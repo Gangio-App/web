@@ -44,6 +44,22 @@ export function UserProfileEditor(props: { user: User }) {
 
   const [initialBio, setInitialBio] = createSignal<readonly [string]>();
 
+  // What the avatar is "supposed" to be: updated right after saving so the
+  // editor doesn't flash back to the old picture before the server event lands.
+  const [avatarBase, setAvatarBase] = createSignal<ImageValue>(
+    props.user.animatedAvatarURL,
+  );
+  createEffect(
+    on(
+      () => props.user.animatedAvatarURL,
+      (url) => {
+        setAvatarBase(url);
+        if (!form.controls.avatar.isDirty) form.controls.avatar.setValue(url);
+      },
+      { defer: true },
+    ),
+  );
+
   createEffect(
     on(
       () => profile.data,
@@ -58,7 +74,7 @@ export function UserProfileEditor(props: { user: User }) {
 
   function reset() {
     form.controls.displayName.setValue(props.user.displayName);
-    form.controls.avatar.setValue(props.user.animatedAvatarURL);
+    form.controls.avatar.setValue(avatarBase());
     if (profile.data) {
       form.controls.banner.setValue(profile.data.animatedBannerURL || null);
       form.controls.bio.setValue(profile.data.content || "");
@@ -102,6 +118,14 @@ export function UserProfileEditor(props: { user: User }) {
     }
 
     await props.user.edit(changes);
+
+    if (c.avatar.isDirty) {
+      setAvatarBase(
+        changes.avatar
+          ? `${CONFIGURATION.DEFAULT_MEDIA_URL}/avatars/${changes.avatar}`
+          : null,
+      );
+    }
 
     if (c.banner.isDirty && profile.data) {
       queryClient.setQueryData(["profile", props.user.id], {
