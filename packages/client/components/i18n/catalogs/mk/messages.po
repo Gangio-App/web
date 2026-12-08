@@ -4273,3 +4273,35 @@ msgstr ""
 #: src/interface/Shop.tsx
 msgid "Remove"
 msgstr ""
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Preview"
+msgstr ""
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "This is how other people see you."
+msgstr ""
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Your profile"
+msgstr ""
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Profile picture, banner, display name and bio."
+msgstr ""
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "A frame around your avatar in chat, DMs, member lists and your profile."
+msgstr ""
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Server profiles"
+msgstr ""
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Optional: use a different name or picture in a specific server."
+msgstr ""
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Get more frames"
+msgstr ""

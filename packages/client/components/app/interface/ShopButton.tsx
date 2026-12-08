@@ -25,12 +25,11 @@ const shopButton = cva({
   },
   variants: {
     kind: {
-      // Buy: Gangio gradient
+      // Buy: solid Gangio purple
       buy: {
         color: "#fff",
-        background: "linear-gradient(135deg, #7c5cff 0%, #a855f7 55%, #f472b6 100%)",
-        boxShadow: "0 6px 18px rgba(124, 92, 255, 0.35)",
-        _hover: { boxShadow: "0 8px 24px rgba(124, 92, 255, 0.5)" },
+        background: "#7c5cff",
+        _hover: { background: "#6a48f5" },
       },
       // Equip: clean white pill
       equip: {

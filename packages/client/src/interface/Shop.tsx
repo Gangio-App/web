@@ -307,8 +307,7 @@ const Hero = styled("div", {
     padding: "24px 28px",
     borderRadius: "24px",
     color: "#fff",
-    background: "linear-gradient(135deg, #7c5cff 0%, #a855f7 55%, #f472b6 100%)",
-    boxShadow: "0 12px 40px rgba(124,92,255,0.35)",
+    background: "#7c5cff",
   },
 });
 
@@ -369,8 +368,7 @@ const Card = styled("div", {
     _hover: { transform: "translateY(-3px)", background: "var(--md-sys-color-surface-container-high)" },
     "&[data-equipped]": {
       borderColor: "#a78bfa",
-      background: "linear-gradient(180deg, rgba(124,92,255,0.16), var(--md-sys-color-surface-container))",
-      boxShadow: "0 0 0 4px rgba(124,92,255,0.12)",
+      background: "rgba(124,92,255,0.12)",
     },
   },
 });

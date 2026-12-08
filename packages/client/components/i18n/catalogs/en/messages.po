@@ -4807,3 +4807,35 @@ msgstr "Equipped"
 #: src/interface/Shop.tsx
 msgid "Remove"
 msgstr "Remove"
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Preview"
+msgstr "Preview"
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "This is how other people see you."
+msgstr "This is how other people see you."
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Your profile"
+msgstr "Your profile"
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Profile picture, banner, display name and bio."
+msgstr "Profile picture, banner, display name and bio."
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "A frame around your avatar in chat, DMs, member lists and your profile."
+msgstr "A frame around your avatar in chat, DMs, member lists and your profile."
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Server profiles"
+msgstr "Server profiles"
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Optional: use a different name or picture in a specific server."
+msgstr "Optional: use a different name or picture in a specific server."
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Get more frames"
+msgstr "Get more frames"

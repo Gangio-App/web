@@ -5,7 +5,6 @@ import { useNavigate } from "@solidjs/router";
 import { styled } from "styled-system/jsx";
 
 import { GangCoin } from "@revolt/app/interface/GangCoin";
-import { ShopButton } from "@revolt/app/interface/ShopButton";
 import { useClient } from "@revolt/client";
 import {
   ShopItem,
@@ -16,7 +15,7 @@ import {
 } from "@revolt/common/lib/gangio";
 import { useModals } from "@revolt/modal";
 import { useState } from "@revolt/state";
-import { Avatar, Column, Text } from "@revolt/ui";
+import { Avatar, Column } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 /**
@@ -59,30 +58,27 @@ export function AvatarFrameSettings() {
 
   return (
     <Column>
-      <Header>
-        <Text class="title" size="large">
-          <Trans>Avatar Frame</Trans>
-        </Text>
-        <Show when={shop()}>
-          <Wallet>
-            <GangCoin size={20} />
+      <TopRow>
+        <Wallet>
+          <GangCoin size={20} />
+          <Show when={shop()} fallback="…">
             {shop()!.balance.toLocaleString()} GC
-          </Wallet>
-        </Show>
-      </Header>
-      <Text class="label">
-        <Trans>Frames go around your avatar everywhere: chat, DMs, member lists and your profile.</Trans>
-      </Text>
+          </Show>
+        </Wallet>
+        <ShopLink onClick={openShop}>
+          <Symbol size={18}>storefront</Symbol> <Trans>Get more frames</Trans> →
+        </ShopLink>
+      </TopRow>
 
       <Show when={shop()} fallback={<Muted><Trans>Loading…</Trans></Muted>}>
-        <Grid>
+        <Row>
           <Tile
             data-active={!shop()!.equipped ? "" : undefined}
             onClick={() => equip(null)}
             title={t`No frame`}
           >
             <Avatar
-              size={56}
+              size={44}
               src={client().user?.animatedAvatarURL}
               fallback={client().user?.displayName}
             />
@@ -97,7 +93,7 @@ export function AvatarFrameSettings() {
                 title={item.name}
               >
                 <Avatar
-                  size={56}
+                  size={44}
                   src={client().user?.animatedAvatarURL}
                   fallback={client().user?.displayName}
                   frame={item.image}
@@ -110,33 +106,52 @@ export function AvatarFrameSettings() {
             {(item) => (
               <Tile data-locked="" onClick={openShop} title={item.name}>
                 <Avatar
-                  size={56}
+                  size={44}
                   src={client().user?.animatedAvatarURL}
                   fallback={client().user?.displayName}
                   frame={item.image}
                 />
                 <TileName>
-                  <GangCoin size={14} /> {item.price.toLocaleString()}
+                  <GangCoin size={12} /> {item.price.toLocaleString()}
                 </TileName>
               </Tile>
             )}
           </For>
-        </Grid>
+        </Row>
         <Show when={error()}>
           <ErrorText>{error()}</ErrorText>
         </Show>
-        <div>
-          <ShopButton kind="buy" onClick={openShop}>
-            <Symbol size={18}>storefront</Symbol> <Trans>Open Gang Shop</Trans>
-          </ShopButton>
-        </div>
       </Show>
     </Column>
   );
 }
 
-const Header = styled("div", {
+const TopRow = styled("div", {
   base: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--gap-md)" },
+});
+
+const ShopLink = styled("button", {
+  base: {
+    all: "unset",
+    cursor: "pointer",
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "6px",
+    fontSize: "13px",
+    fontWeight: 700,
+    color: "#a78bfa",
+    _hover: { textDecoration: "underline" },
+  },
+});
+
+const Row = styled("div", {
+  base: {
+    display: "flex",
+    gap: "10px",
+    overflowX: "auto",
+    padding: "6px 2px 10px",
+    scrollbarColor: "var(--md-sys-color-primary) transparent",
+  },
 });
 
 const Wallet = styled("div", {
@@ -152,10 +167,6 @@ const Wallet = styled("div", {
   },
 });
 
-const Grid = styled("div", {
-  base: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(104px, 1fr))", gap: "var(--gap-md)" },
-});
-
 const Tile = styled("button", {
   base: {
     all: "unset",
@@ -163,9 +174,11 @@ const Tile = styled("button", {
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
-    gap: "10px",
-    padding: "18px 8px 12px",
-    borderRadius: "16px",
+    gap: "8px",
+    flexShrink: 0,
+    width: "92px",
+    padding: "14px 6px 10px",
+    borderRadius: "14px",
     background: "var(--md-sys-color-surface-container)",
     border: "2px solid transparent",
     transition: "var(--transitions-fast) all",
@@ -182,9 +195,13 @@ const TileName = styled("span", {
     display: "inline-flex",
     alignItems: "center",
     gap: "4px",
-    fontSize: "12px",
+    fontSize: "11.5px",
     fontWeight: 700,
     textAlign: "center",
+    maxWidth: "100%",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
     color: "var(--md-sys-color-on-surface)",
   },
 });

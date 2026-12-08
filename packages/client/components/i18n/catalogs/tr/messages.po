@@ -4918,3 +4918,35 @@ msgstr "Takılı"
 #: src/interface/Shop.tsx
 msgid "Remove"
 msgstr "Çıkar"
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Preview"
+msgstr "Önizleme"
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "This is how other people see you."
+msgstr "Diğer insanlar seni böyle görüyor."
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Your profile"
+msgstr "Profilin"
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Profile picture, banner, display name and bio."
+msgstr "Profil resmi, afiş, görünen ad ve biyografi."
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "A frame around your avatar in chat, DMs, member lists and your profile."
+msgstr "Sohbette, DM'lerde, üye listelerinde ve profilinde avatarının etrafında bir çerçeve."
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Server profiles"
+msgstr "Sunucu profilleri"
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Optional: use a different name or picture in a specific server."
+msgstr "İsteğe bağlı: belirli bir sunucuda farklı bir ad veya resim kullan."
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Get more frames"
+msgstr "Daha fazla çerçeve al"

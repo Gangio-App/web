@@ -7,8 +7,9 @@ import { API, User } from "stoat.js";
 
 import { useClient } from "@revolt/client";
 import { CONFIGURATION } from "@revolt/common";
+import { styled } from "styled-system/jsx";
+
 import {
-  CategoryButton,
   CircularProgress,
   Column,
   Form2,
@@ -151,37 +152,43 @@ export function UserProfileEditor(props: Props) {
   return (
     <form onSubmit={submit}>
       <Column>
-        <Form2.FileInput
-          control={editGroup.controls.avatar}
-          accept="image/*"
-          label={t`Avatar`}
-          imageJustify={false}
-        />
-        <Form2.FileInput
-          control={editGroup.controls.banner}
-          accept="image/*"
-          label={t`Banner`}
-          imageAspect="232/100"
-          imageRounded={false}
-          imageJustify={false}
-        />
+        <Images>
+          <div>
+            <Form2.FileInput
+              control={editGroup.controls.avatar}
+              accept="image/*"
+              label={t`Avatar`}
+              imageJustify={false}
+            />
+          </div>
+          <div>
+            <Form2.FileInput
+              control={editGroup.controls.banner}
+              accept="image/*"
+              label={t`Banner`}
+              imageAspect="232/100"
+              imageRounded={false}
+              imageJustify={false}
+            />
+          </div>
+        </Images>
+
         <Form2.TextField
           name="displayName"
           control={editGroup.controls.displayName}
           label={t`Display Name`}
         />
-
         <Show when={!props.user.bot}>
-          <CategoryButton
-            icon={<MdBadge />}
-            action="chevron"
-            description={
-              <Trans>Go to account settings to edit your username</Trans>
-            }
-            onClick={() => navigate("account")}
-          >
-            <Trans>Want to change username?</Trans>
-          </CategoryButton>
+          <UsernameHint>
+            <MdBadge />
+            <span>
+              {props.user.username}#{props.user.discriminator}
+            </span>
+            <span>·</span>
+            <a onClick={() => navigate("account")}>
+              <Trans>Change username</Trans>
+            </a>
+          </UsernameHint>
         </Show>
 
         <Text class="label">
@@ -206,3 +213,27 @@ export function UserProfileEditor(props: Props) {
     </form>
   );
 }
+
+const Images = styled("div", {
+  base: {
+    display: "grid",
+    gridTemplateColumns: "auto 1fr",
+    gap: "24px",
+    alignItems: "start",
+    "@media (max-width: 560px)": { gridTemplateColumns: "1fr" },
+  },
+});
+
+const UsernameHint = styled("div", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "6px",
+    marginTop: "-6px",
+    fontSize: "13px",
+    color: "var(--md-sys-color-on-surface-variant)",
+    "& svg": { width: "16px", height: "16px", fill: "currentColor" },
+    "& a": { color: "#a78bfa", fontWeight: 700, cursor: "pointer" },
+    "& a:hover": { textDecoration: "underline" },
+  },
+});
