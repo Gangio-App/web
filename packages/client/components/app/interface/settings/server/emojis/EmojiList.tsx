@@ -7,6 +7,7 @@ import { css } from "styled-system/css";
 
 import { useClient } from "@revolt/client";
 import { CONFIGURATION } from "@revolt/common";
+import { maxEmojiFor } from "@revolt/common/lib/gangio";
 import { useError } from "@revolt/i18n";
 import { useModals } from "@revolt/modal";
 import {
@@ -29,7 +30,7 @@ export function EmojiList(props: { server: Server }) {
   const { openModal } = useModals();
 
   function isDisabled() {
-    return props.server.emojis.length >= CONFIGURATION.MAX_EMOJI;
+    return props.server.emojis.length >= maxEmojiFor(props.server.id);
   }
 
   const editGroup = createFormGroup(
@@ -110,7 +111,7 @@ export function EmojiList(props: { server: Server }) {
                 <Switch
                   fallback={
                     <Trans>
-                      {CONFIGURATION.MAX_EMOJI - props.server.emojis.length}{" "}
+                      {maxEmojiFor(props.server.id) - props.server.emojis.length}{" "}
                       emoji slots remaining
                     </Trans>
                   }

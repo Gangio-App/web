@@ -356,3 +356,73 @@ export const giftInfo = (token: string | undefined, id: string) =>
   giftCall<GiftInfo>("info", token, { id });
 export const claimGift = (token: string | undefined, id: string) =>
   giftCall<ShopProfile & { ok: true }>("claim", token, { id });
+
+// ---------- Server boosts ----------
+
+export const BOOST_EMOJI = { base: 100, boosted: 250 };
+
+const [boosts, setBoosts] = createSignal<{
+  price: number;
+  days: number;
+  boosts: Record<string, { level: number; expires: string }>;
+}>({ price: 15000, days: 30, boosts: {} });
+
+/** Boost price and duration */
+export const boostPricing = () => ({ price: boosts().price, days: boosts().days });
+
+/**
+ * Active boost for a server, if any
+ * @param serverId Server ID
+ */
+export const boostFor = (serverId?: string) =>
+  serverId ? boosts().boosts[serverId] : undefined;
+
+/** Emoji slots a server gets */
+export const maxEmojiFor = (serverId?: string) =>
+  boostFor(serverId) ? BOOST_EMOJI.boosted : BOOST_EMOJI.base;
+
+/**
+ * Refresh every server's boost status
+ */
+export async function refreshBoosts() {
+  try {
+    const res = await fetch("/api/boosts/public", { cache: "no-store" });
+    if (!res.ok) return;
+    setBoosts(await res.json());
+  } catch {
+    // ignore
+  }
+}
+
+export interface BoostStatus {
+  server: string;
+  level: number;
+  expires: string | null;
+  boosters: string[];
+  vanity: string | null;
+  can_manage?: boolean;
+  price?: number;
+  days?: number;
+  balance?: number;
+}
+
+async function boostCall(path: string, token: string | undefined, body: Record<string, unknown>) {
+  const res = await fetch(`/api/boosts/public/${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token, ...body }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error ?? "Request failed");
+  return data as BoostStatus;
+}
+
+export const boostStatus = (token: string | undefined, server: string) =>
+  boostCall("status", token, { server });
+export async function boostServer(token: string | undefined, server: string) {
+  const s = await boostCall("boost", token, { server });
+  refreshBoosts();
+  return s;
+}
+export const setVanityInvite = (token: string | undefined, server: string, code: string) =>
+  boostCall("vanity", token, { server, code });

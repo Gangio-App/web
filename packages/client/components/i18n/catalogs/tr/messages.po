@@ -5078,3 +5078,91 @@ msgstr "Mağazadaki her şeye zaten sahip."
 #: components/modal/modals/SendGift.tsx
 msgid "Coins leave your wallet now. If the gift isn't claimed in 14 days, you get them back."
 msgstr "Coin'ler şimdi cüzdanından çıkar. Hediye 14 gün içinde alınmazsa geri alırsın."
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Server boosted! Thanks for supporting it."
+msgstr "Sunucu boostlandı! Desteğin için teşekkürler."
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "1 boost"
+msgstr "1 boost"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "{level} boosts"
+msgstr "{level} boost"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "{n} boosts"
+msgstr "{n} boost"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "{price} coins boosts a server for {days} days: custom invite link, 250 emoji slots and an animated icon."
+msgstr "{price} coin ile bir sunucu {days} gün boostlanır: özel davet linki, 250 emoji yuvası ve hareketli ikon."
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Boost a server"
+msgstr "Sunucu boostla"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Not boosted"
+msgstr "Boostlanmamış"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Confirm boost"
+msgstr "Boostu onayla"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Boosted until {date}"
+msgstr "{date} tarihine kadar boostlu"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Each boost adds {days} days for everyone in the server."
+msgstr "Her boost sunucudaki herkes için {days} gün ekler."
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "{to} emoji slots instead of {from}"
+msgstr "{from} yerine {to} emoji yuvası"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Boost this server"
+msgstr "Bu sunucuyu boostla"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "boosted by"
+msgstr "boostlayanlar"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Boost"
+msgstr "Boostla"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Tap again to spend"
+msgstr "Harcamak için tekrar bas"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Custom invite link"
+msgstr "Özel davet linki"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "More emoji slots"
+msgstr "Daha fazla emoji yuvası"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Animated server icon"
+msgstr "Hareketli sunucu ikonu"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Upload a GIF as the server icon"
+msgstr "Sunucu ikonu olarak GIF yükle"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Live at"
+msgstr "Yayında:"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Server Boost"
+msgstr "Sunucu Boostu"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Animated server icons need a server boost"
+msgstr "Hareketli sunucu ikonu için sunucu boostu gerekir"

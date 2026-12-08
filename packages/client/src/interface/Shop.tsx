@@ -8,6 +8,9 @@ import { useClient } from "@revolt/client";
 import {
   NameStyle,
   ShopItem,
+  boostFor,
+  boostPricing,
+  boostServer,
   ShopProfile,
   fetchShop,
   refreshFrames,
@@ -85,6 +88,32 @@ export function Shop() {
   const myName = () => client().user?.displayName ?? client().user?.username ?? "Gangio";
   const ofType = (p: ShopProfile, type: ShopItem["type"]) =>
     p.items.filter((i) => i.type === type);
+  const [boostConfirm, setBoostConfirm] = createSignal<string>();
+  async function boost(serverId: string) {
+    if (boostConfirm() !== serverId) return setBoostConfirm(serverId);
+    setBoostConfirm();
+    setBusy("boost:" + serverId);
+    try {
+      await boostServer(token(), serverId);
+      mutate(await fetchShop(token()));
+      say(t`Server boosted! Thanks for supporting it.`);
+    } catch (e) {
+      say((e as Error).message, true);
+    } finally {
+      setBusy(undefined);
+    }
+  }
+  const boostLevelText = (level: number) => (level === 1 ? t`1 boost` : t`${level} boosts`);
+  const boostIntro = () => {
+    const price = boostPricing().price.toLocaleString();
+    const days = boostPricing().days;
+    return t`${price} coins boosts a server for ${days} days: custom invite link, 250 emoji slots and an animated icon.`;
+  };
+  const myServers = () =>
+    client()
+      .servers.toList()
+      .sort((a, b) => (boostFor(b.id)?.level ?? 0) - (boostFor(a.id)?.level ?? 0));
+
   const boughtNameText = (name: string) => t`You got ${name}! It's on your name now.`;
 
   const rarityLabel = (r: ShopItem["rarity"]) =>
@@ -380,6 +409,43 @@ export function Shop() {
                   );
                 })()}
 
+                {/* Server boosts */}
+                <SectionTitle><Trans>Boost a server</Trans></SectionTitle>
+                <Footnote style={{ "text-align": "left", "font-size": "13px", "margin-top": "-8px" }}>{boostIntro()}</Footnote>
+                <BoostList>
+                  <For each={myServers()}>
+                    {(server) => {
+                      const level = () => boostFor(server.id)?.level ?? 0;
+                      const affordable = () => p().balance >= boostPricing().price;
+                      return (
+                        <BoostRow data-boosted={level() ? "" : undefined}>
+                          <Avatar size={40} src={server.animatedIconURL} fallback={server.name} shape="rounded-square" />
+                          <div class="info">
+                            <strong>{server.name}</strong>
+                            <span>
+                              <Show when={level()} fallback={<Trans>Not boosted</Trans>}>
+                                <Symbol size={14}>rocket_launch</Symbol> {boostLevelText(level())}
+                              </Show>
+                            </span>
+                          </div>
+                          <ShopButton
+                            kind={!affordable() ? "locked" : boostConfirm() === server.id ? "equip" : "buy"}
+                            disabled={!affordable() || busy() === "boost:" + server.id}
+                            onClick={() => boost(server.id)}
+                          >
+                            <Show
+                              when={boostConfirm() === server.id}
+                              fallback={<><Coin size={18} /> {boostPricing().price.toLocaleString()}</>}
+                            >
+                              <Trans>Confirm boost</Trans>
+                            </Show>
+                          </ShopButton>
+                        </BoostRow>
+                      );
+                    }}
+                  </For>
+                </BoostList>
+
                 {/* Ways to earn */}
                 <SectionTitle><Trans>Ways to earn Gang Coins</Trans></SectionTitle>
                 <EarnGrid>
@@ -630,6 +696,29 @@ const ColorRow = styled("div", {
       background: "transparent",
       cursor: "pointer",
     },
+  },
+});
+
+const BoostList = styled("div", {
+  base: { display: "flex", flexDirection: "column", gap: "8px" },
+});
+
+const BoostRow = styled("div", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "14px",
+    padding: "12px 14px",
+    borderRadius: "18px",
+    background: "var(--md-sys-color-surface-container)",
+    color: "var(--md-sys-color-on-surface)",
+    "& .info": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column" },
+    "& .info strong": { fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" },
+    "& .info span": { display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "13px", color: "var(--md-sys-color-outline)" },
+    "&[data-boosted]": {
+      background: "linear-gradient(90deg, rgba(124, 92, 255, 0.18), rgba(236, 72, 153, 0.08)), var(--md-sys-color-surface-container)",
+    },
+    "&[data-boosted] .info span": { color: "#c4b5fd" },
   },
 });
 

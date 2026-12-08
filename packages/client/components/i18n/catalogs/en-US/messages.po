@@ -4392,3 +4392,91 @@ msgstr "They already own everything in the shop."
 #: components/modal/modals/SendGift.tsx
 msgid "Coins leave your wallet now. If the gift isn't claimed in 14 days, you get them back."
 msgstr "Coins leave your wallet now. If the gift isn't claimed in 14 days, you get them back."
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Server boosted! Thanks for supporting it."
+msgstr "Server boosted! Thanks for supporting it."
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "1 boost"
+msgstr "1 boost"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "{level} boosts"
+msgstr "{level} boosts"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "{n} boosts"
+msgstr "{n} boosts"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "{price} coins boosts a server for {days} days: custom invite link, 250 emoji slots and an animated icon."
+msgstr "{price} coins boosts a server for {days} days: custom invite link, 250 emoji slots and an animated icon."
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Boost a server"
+msgstr "Boost a server"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Not boosted"
+msgstr "Not boosted"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Confirm boost"
+msgstr "Confirm boost"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Boosted until {date}"
+msgstr "Boosted until {date}"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Each boost adds {days} days for everyone in the server."
+msgstr "Each boost adds {days} days for everyone in the server."
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "{to} emoji slots instead of {from}"
+msgstr "{to} emoji slots instead of {from}"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Boost this server"
+msgstr "Boost this server"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "boosted by"
+msgstr "boosted by"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Boost"
+msgstr "Boost"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Tap again to spend"
+msgstr "Tap again to spend"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Custom invite link"
+msgstr "Custom invite link"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "More emoji slots"
+msgstr "More emoji slots"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Animated server icon"
+msgstr "Animated server icon"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Upload a GIF as the server icon"
+msgstr "Upload a GIF as the server icon"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Live at"
+msgstr "Live at"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Server Boost"
+msgstr "Server Boost"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Animated server icons need a server boost"
+msgstr "Animated server icons need a server boost"

@@ -4,6 +4,7 @@ import {
   BiSolidGroup,
   BiSolidHappyBeaming,
   BiSolidInfoCircle,
+  BiSolidRocket,
   BiSolidTrash,
   BiSolidUserX,
 } from "solid-icons/bi";
@@ -19,6 +20,7 @@ import { ColouredText } from "@revolt/ui";
 import { SettingsConfiguration } from ".";
 import { ChannelPermissionsEditor } from "./channel/permissions/ChannelPermissionsEditor";
 import Overview from "./server/Overview";
+import { ServerBoost } from "./server/Boost";
 import { ListServerBans } from "./server/bans/ListBans";
 import { EmojiList } from "./server/emojis/EmojiList";
 import { ListServerInvites } from "./server/invites/ListServerInvites";
@@ -72,6 +74,8 @@ const Config: SettingsConfiguration<Server> = {
         return <Overview server={server} />;
       case "emojis":
         return <EmojiList server={server} />;
+      case "boost":
+        return <ServerBoost server={server} />;
       case "roles":
         return <ServerRoleOverview context={server} />;
       case "invites":
@@ -103,6 +107,11 @@ const Config: SettingsConfiguration<Server> = {
               id: "overview",
               icon: <BiSolidInfoCircle size={20} />,
               title: <Trans>Overview</Trans>,
+            },
+            {
+              id: "boost",
+              icon: <BiSolidRocket size={20} />,
+              title: <Trans>Server Boost</Trans>,
             },
           ],
         },

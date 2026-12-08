@@ -6,6 +6,7 @@ import type { API } from "stoat.js";
 
 import { useClient } from "@revolt/client";
 import { CONFIGURATION } from "@revolt/common";
+import { boostFor } from "@revolt/common/lib/gangio";
 import { useModals } from "@revolt/modal";
 import {
   CircularProgress,
@@ -200,6 +201,12 @@ export default function ServerOverview(props: ServerSettingsProps) {
       if (!editGroup.controls.icon.value) {
         changes.remove!.push("Icon");
       } else if (Array.isArray(editGroup.controls.icon.value)) {
+        if (
+          editGroup.controls.icon.value[0]?.type === "image/gif" &&
+          !boostFor(props.server.id)
+        ) {
+          throw new Error(t`Animated server icons need a server boost`);
+        }
         changes.icon = await client().uploadFile(
           "icons",
           editGroup.controls.icon.value[0],

@@ -13,6 +13,7 @@ import { useLingui } from "@lingui-solid/solid/macro";
 import type { API, Channel, Server, ServerFlags } from "stoat.js";
 import { styled } from "styled-system/jsx";
 
+import { boostFor } from "@revolt/common/lib/gangio";
 import { KeybindAction, createKeybind } from "@revolt/keybinds";
 import { TextWithEmoji } from "@revolt/markdown";
 import { useModals } from "@revolt/modal";
@@ -266,6 +267,14 @@ function ServerInfo(
       <ServerName onClick={props.openServerInfo}>
         <TextWithEmoji content={props.server.name} />
       </ServerName>
+      <Show when={boostFor(props.server.id)}>
+        {(b) => (
+          <BoostPill title={`Boosted · ${b().level}`}>
+            <Symbol size={14}>rocket_launch</Symbol>
+            {b().level}
+          </BoostPill>
+        )}
+      </Show>
       <Show when={props.canManageServer}>
         <IconButton
           size="xs"
@@ -279,6 +288,22 @@ function ServerInfo(
     </Row>
   );
 }
+
+const BoostPill = styled("span", {
+  base: {
+    flexShrink: 0,
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "3px",
+    padding: "2px 8px 2px 6px",
+    borderRadius: "999px",
+    fontSize: "12px",
+    fontWeight: 800,
+    color: "#fff",
+    background: "linear-gradient(90deg, #7c5cff, #ec4899)",
+    boxShadow: "0 2px 10px -2px rgba(236, 72, 153, 0.7)",
+  },
+});
 
 /**
  * Server name
