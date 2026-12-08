@@ -8,6 +8,8 @@ import { styled } from "styled-system/jsx";
 
 import { ChannelContextMenu, UserContextMenu } from "@revolt/app";
 import { useClient } from "@revolt/client";
+import { OFFICIAL_ACCOUNT_ID } from "@revolt/common/lib/gangio";
+import { OfficialTag } from "@revolt/app/interface/OfficialTag";
 import { TextWithEmoji } from "@revolt/markdown";
 import { useModals } from "@revolt/modal";
 import { useVoice } from "@revolt/rtc";
@@ -437,9 +439,14 @@ function Entry(
               </span>
             </Match>
             <Match when={local.channel.type === "DirectMessage"}>
-              <OverflowingText>
-                {local.channel?.recipient?.displayName}
-              </OverflowingText>
+              <div class={css({ display: "flex", alignItems: "center", gap: "6px", minWidth: 0 })}>
+                <OverflowingText>
+                  {local.channel?.recipient?.displayName}
+                </OverflowingText>
+                <Show when={local.channel?.recipient?.id === OFFICIAL_ACCOUNT_ID}>
+                  <OfficialTag />
+                </Show>
+              </div>
               <Show when={status()}>
                 <Tooltip
                   content={() => <TextWithEmoji content={status()!} />}
