@@ -19,7 +19,7 @@ import { useSettingsNavigation } from "../Settings";
 
 import { ServerSettingsProps } from "../ServerSettings";
 
-const BOOST_BADGE = "/assets/web/boosted.webp";
+export const BOOST_BADGE = "/assets/web/boosted.webp";
 const ICON_SIZE = 64;
 
 interface Draft {
@@ -342,7 +342,7 @@ export function ServerTagSettings(props: ServerSettingsProps) {
   );
 }
 
-const Layout = styled("div", {
+export const Layout = styled("div", {
   base: {
     display: "grid",
     gridTemplateColumns: "minmax(0, 1fr) 300px",
@@ -354,7 +354,7 @@ const Layout = styled("div", {
   },
 });
 
-const Editor = styled("div", {
+export const Editor = styled("div", {
   base: {
     display: "flex",
     flexDirection: "column",
@@ -364,7 +364,7 @@ const Editor = styled("div", {
   },
 });
 
-const Fields = styled("div", {
+export const Fields = styled("div", {
   base: {
     display: "flex",
     flexDirection: "column",
@@ -390,7 +390,7 @@ const Fields = styled("div", {
   },
 });
 
-const UnlockButton = styled("button", {
+export const UnlockButton = styled("button", {
   base: {
     alignSelf: "flex-start",
     display: "inline-flex",
@@ -426,7 +426,7 @@ const UnlockButton = styled("button", {
   },
 });
 
-const Card = styled("div", {
+export const Card = styled("div", {
   base: {
     padding: "14px 16px",
     borderRadius: "14px",
@@ -438,7 +438,7 @@ const Card = styled("div", {
   },
 });
 
-const Switch = styled("span", {
+export const Switch = styled("span", {
   base: {
     position: "relative",
     flexShrink: 0,
@@ -468,12 +468,23 @@ const Switch = styled("span", {
   },
 });
 
-const Section = styled("div", {
+export const Section = styled("div", {
   base: {
     display: "flex",
     flexDirection: "column",
     gap: "10px",
-    "& > h3": { margin: 0, fontSize: "11px", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.09em", color: "var(--md-sys-color-outline)" },
+    "& > h3": {
+      display: "flex",
+      alignItems: "center",
+      gap: "8px",
+      margin: 0,
+      fontSize: "11px",
+      fontWeight: 800,
+      textTransform: "uppercase",
+      letterSpacing: "0.09em",
+      color: "var(--md-sys-color-outline)",
+    },
+    "& > h3 .count": { fontVariantNumeric: "tabular-nums", color: "var(--md-sys-color-on-surface-variant)" },
     "& small": { fontSize: "12px", lineHeight: 1.45, color: "var(--md-sys-color-outline)" },
     "& .name-row": { display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap" },
   },
@@ -563,7 +574,7 @@ const Swatch = styled("button", {
   },
 });
 
-const PreviewCol = styled("div", {
+export const PreviewCol = styled("div", {
   base: {
     position: "sticky",
     top: "0",
@@ -574,7 +585,7 @@ const PreviewCol = styled("div", {
   },
 });
 
-const Chat = styled("div", {
+export const Chat = styled("div", {
   base: {
     display: "flex",
     flexDirection: "column",
@@ -592,7 +603,7 @@ const Chat = styled("div", {
   },
 });
 
-const SaveBar = styled("div", {
+export const SaveBar = styled("div", {
   base: {
     position: "sticky",
     bottom: "12px",
@@ -615,6 +626,6 @@ const SaveBar = styled("div", {
   },
 });
 
-const Muted = styled("div", {
+export const Muted = styled("div", {
   base: { fontSize: "12px", color: "var(--md-sys-color-outline)" },
 });

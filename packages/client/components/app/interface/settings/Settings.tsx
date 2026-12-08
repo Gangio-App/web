@@ -29,6 +29,11 @@ export interface SettingsProps {
    * Settings context
    */
   context: never;
+
+  /**
+   * Page to open first
+   */
+  page?: string;
 }
 
 /**
@@ -50,7 +55,7 @@ const SettingsNavigationContext = createContext<{
 export function Settings(props: SettingsProps & SettingsConfiguration<never>) {
   const [page, setPage] = createSignal<undefined | string>(
     // eslint-disable-next-line
-    (props.context as any)?.page,
+    props.page ?? (props.context as any)?.page,
   );
   const [transition, setTransition] =
     createSignal<SettingsTransition>("normal");

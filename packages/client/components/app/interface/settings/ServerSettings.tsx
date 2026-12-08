@@ -1,4 +1,5 @@
 import {
+  BiSolidDoorOpen,
   BiSolidEnvelope,
   BiSolidFlagAlt,
   BiSolidGroup,
@@ -6,6 +7,7 @@ import {
   BiSolidInfoCircle,
   BiSolidPurchaseTag,
   BiSolidRocket,
+  BiSolidStar,
   BiSolidTrash,
   BiSolidUserX,
 } from "solid-icons/bi";
@@ -22,6 +24,8 @@ import { SettingsConfiguration } from ".";
 import { ChannelPermissionsEditor } from "./channel/permissions/ChannelPermissionsEditor";
 import Overview from "./server/Overview";
 import { ServerBoost } from "./server/Boost";
+import { BoostPerks } from "./server/BoostPerks";
+import { Engagement } from "./server/Engagement";
 import { ServerTagSettings } from "./server/ServerTagSettings";
 import { ListServerBans } from "./server/bans/ListBans";
 import { EmojiList } from "./server/emojis/EmojiList";
@@ -80,6 +84,10 @@ const Config: SettingsConfiguration<Server> = {
         return <ServerBoost server={server} />;
       case "tag":
         return <ServerTagSettings server={server} />;
+      case "perks":
+        return <BoostPerks server={server} />;
+      case "engagement":
+        return <Engagement server={server} />;
       case "roles":
         return <ServerRoleOverview context={server} />;
       case "invites":
@@ -122,6 +130,18 @@ const Config: SettingsConfiguration<Server> = {
               id: "tag",
               icon: <BiSolidPurchaseTag size={20} />,
               title: <Trans>Server Tag</Trans>,
+            },
+            {
+              hidden: !server.havePermission("ManageServer"),
+              id: "perks",
+              icon: <BiSolidStar size={20} />,
+              title: <Trans>Boost Perks</Trans>,
+            },
+            {
+              hidden: !server.havePermission("ManageServer"),
+              id: "engagement",
+              icon: <BiSolidDoorOpen size={20} />,
+              title: <Trans>Engagement</Trans>,
             },
           ],
         },

@@ -7,6 +7,7 @@ import { PublicChannelInvite, ServerPublicInvite } from "stoat.js";
 import { styled } from "styled-system/jsx";
 
 import { useClient } from "@revolt/client";
+import { inviteBgURL, perksFor } from "@revolt/common/lib/gangio";
 import { useModals } from "@revolt/modal";
 import {
   Avatar,
@@ -47,8 +48,18 @@ export function Invite(props: Props) {
     onError: showError,
   }));
 
+  /** Boosted servers can set a background for their invites */
+  const background = () => {
+    if (!(query.data instanceof ServerPublicInvite)) return undefined;
+    const v = perksFor(query.data.serverId)?.invite_bg_v;
+    return v ? inviteBgURL(query.data.serverId, v) : undefined;
+  };
+
   return (
-    <Base>
+    <Base
+      data-bg={background() ? "" : undefined}
+      style={background() ? { "--bg": `url('${background()}')` } : undefined}
+    >
       <Suspense fallback={<CircularProgress />}>
         <Avatar
           size={42}
@@ -108,5 +119,12 @@ const Base = styled("div", {
 
     color: "var(--md-sys-color-on-secondary-container)",
     background: "var(--md-sys-color-secondary-container)",
+
+    "&[data-bg]": {
+      color: "#fff",
+      background:
+        "linear-gradient(90deg, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.35)), var(--bg) center / cover no-repeat",
+      textShadow: "0 1px 2px rgba(0, 0, 0, 0.5)",
+    },
   },
 });

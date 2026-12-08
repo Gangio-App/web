@@ -53,6 +53,7 @@ export function SettingsModal(
                 title={config.title}
                 list={config.list}
                 context={props.context as never}
+                page={props.page}
               />
             </Motion.div>
           </Show>

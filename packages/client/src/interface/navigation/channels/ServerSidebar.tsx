@@ -14,7 +14,8 @@ import type { API, Channel, Server, ServerFlags } from "stoat.js";
 import { css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
-import { boostFor, serverBoostLevel } from "@revolt/common/lib/gangio";
+import { BoostGoal } from "@revolt/app/interface/BoostGoal";
+import { boostFor, perksFor, serverBoostLevel } from "@revolt/common/lib/gangio";
 import { KeybindAction, createKeybind } from "@revolt/keybinds";
 import { TextWithEmoji } from "@revolt/markdown";
 import { useModals } from "@revolt/modal";
@@ -63,7 +64,7 @@ interface Props {
   /**
    * Open server settings modal
    */
-  openServerSettings: () => void;
+  openServerSettings: (page?: string) => void;
 
   /**
    * Menu generator
@@ -225,6 +226,9 @@ export const ServerSidebar = (props: Props) => {
           </Header>
         </Match>
       </Switch>
+      <Show when={perksFor(props.server.id)?.progress_bar ? perksFor(props.server.id) : undefined}>
+        {(perks) => <BoostGoal perks={perks()} onClick={() => props.openServerSettings("boost")} />}
+      </Show>
       <div
         use:invisibleScrollable
         style={{ "flex-grow": 1 }}
@@ -305,7 +309,7 @@ function ServerInfo(
           size="xs"
           width="narrow"
           variant={props.server.banner ? "_header" : "standard"}
-          onPress={props.openServerSettings}
+          onPress={() => props.openServerSettings()}
         >
           <MdSettings {...symbolSize(24)} />
         </IconButton>

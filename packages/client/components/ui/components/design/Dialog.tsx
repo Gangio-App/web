@@ -47,6 +47,12 @@ export function Dialog(props: Props) {
           "--background": props.scrimBackground
             ? `url('${props.scrimBackground}'), rgba(0, 0, 0, 0.6)`
             : "rgba(0, 0, 0, 0.6)",
+          // a picture behind the dialog (invites), dimmed so the dialog stays readable
+          ...(props.scrimBackground && props.show
+            ? {
+                background: `linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)), url('${props.scrimBackground}') center / cover no-repeat, #000`,
+              }
+            : {}),
         }}
       >
         <Presence>

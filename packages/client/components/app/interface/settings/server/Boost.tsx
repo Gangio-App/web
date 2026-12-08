@@ -153,6 +153,7 @@ export function ServerBoost(props: ServerSettingsProps) {
       [
         { icon: "workspace_premium", text: t`Boosted badge on the server banner` },
         { icon: "gif_box", text: t`Animated server icon` },
+        { icon: "wallpaper", text: t`Invite background` },
         { icon: "add_reaction", text: emojiPerk(BOOST_TIERS[0].emoji) },
         { icon: "upload_file", text: uploadPerk(1) },
       ],

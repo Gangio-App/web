@@ -5,6 +5,7 @@ import { useNavigate } from "@solidjs/router";
 import { useMutation } from "@tanstack/solid-query";
 import { ServerPublicInvite } from "stoat.js";
 
+import { inviteBgURL, perksFor } from "@revolt/common/lib/gangio";
 import { Avatar, Dialog, DialogProps, Row } from "@revolt/ui";
 
 import { useModals } from "..";
@@ -24,6 +25,13 @@ export function InviteModal(props: DialogProps & Modals & { type: "invite" }) {
     },
     onError: showError,
   }));
+
+  /** Boosted servers can set their own invite background; otherwise the banner */
+  const inviteBackground = () => {
+    if (!(props.invite instanceof ServerPublicInvite)) return undefined;
+    const v = perksFor(props.invite.serverId)?.invite_bg_v;
+    return v ? inviteBgURL(props.invite.serverId, v) : props.invite.serverBanner?.originalUrl;
+  };
 
   return (
     <Dialog
@@ -64,11 +72,7 @@ export function InviteModal(props: DialogProps & Modals & { type: "invite" }) {
         },
       ]}
       isDisabled={join.isPending}
-      scrimBackground={
-        props.invite instanceof ServerPublicInvite
-          ? props.invite.serverBanner?.originalUrl
-          : undefined
-      }
+      scrimBackground={inviteBackground()}
     >
       <Switch>
         <Match when={props.invite.type === "Server"}>

@@ -34,6 +34,8 @@ import { Avatar, Header, StyledName, main } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { GangCoin as Coin } from "@revolt/app/interface/GangCoin";
+import { CoinsBanner, ShopHero } from "@revolt/app/interface/ShopArt";
+import { useNavigate } from "@revolt/routing";
 
 import { HeaderIcon } from "./common/CommonHeader";
 
@@ -75,6 +77,7 @@ export function Shop() {
   const state = useState();
   const client = useClient();
   const { openModal } = useModals();
+  const navigate = useNavigate();
   const token = () => state.auth.getSession()?.token;
 
   const [tab, setTab] = createSignal<Tab>("frames");
@@ -269,10 +272,12 @@ export function Shop() {
 
       <main class={main()}>
         <Scroll>
-          <Show when={profile()} fallback={<Skeleton />}>
-            {(p) => (
-              <Inner>
-                {/* Top bar */}
+          <ShopHero
+            title={<Trans>Gang Shop</Trans>}
+            subtitle={<Trans>Earn Gang Coins by hanging out with your friends, then spend them on frames, name styles and more.</Trans>}
+          >
+            <Show when={profile()} fallback={<Top><Shimmer style={{ width: "140px", height: "38px" }} /></Top>}>
+              {(p) => (
                 <Top>
                   <Wallet>
                     <Coin size={22} />
@@ -293,6 +298,13 @@ export function Shop() {
                     </Show>
                   </Checkin>
                 </Top>
+              )}
+            </Show>
+          </ShopHero>
+
+          <Show when={profile()} fallback={<Skeleton />}>
+            {(p) => (
+              <Inner>
 
                 {/* Tabs */}
                 <Tabs>
@@ -488,6 +500,8 @@ export function Shop() {
                   </EarnList>
                   <Footnote><Trans>Coins from chatting and voice are added every few minutes.</Trans></Footnote>
                 </Show>
+
+                <CoinsBanner onLearnMore={() => navigate("/gang-coins")} />
               </Inner>
             )}
           </Show>
@@ -504,10 +518,6 @@ export function Shop() {
 function Skeleton() {
   return (
     <Inner>
-      <Top>
-        <Shimmer style={{ width: "140px", height: "38px" }} />
-        <Shimmer style={{ width: "150px", height: "38px" }} />
-      </Top>
       <Shimmer style={{ width: "300px", height: "38px" }} />
       <Grid>
         <For each={[0, 1, 2, 3, 4, 5]}>{() => <Shimmer style={{ height: "196px" }} />}</For>
@@ -516,7 +526,7 @@ function Skeleton() {
   );
 }
 
-const ACCENT = "#7c5cff";
+const ACCENT = "#10b981";
 
 const Base = styled("div", {
   base: { position: "relative", width: "100%", display: "flex", flexDirection: "column", minHeight: 0 },
@@ -533,8 +543,11 @@ const Scroll = styled("div", {
 
 const Inner = styled("div", {
   base: {
+    position: "relative",
     maxWidth: "980px",
-    margin: "0 auto",
+    width: "100%",
+    // sit over the blurred bottom of the hero
+    margin: "-44px auto 0",
     display: "flex",
     flexDirection: "column",
     gap: "16px",
@@ -542,7 +555,7 @@ const Inner = styled("div", {
 });
 
 const Top = styled("div", {
-  base: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" },
+  base: { display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", marginTop: "10px" },
 });
 
 const Wallet = styled("div", {
@@ -550,11 +563,14 @@ const Wallet = styled("div", {
     display: "inline-flex",
     alignItems: "center",
     gap: "8px",
-    height: "38px",
-    padding: "0 14px 0 9px",
+    height: "40px",
+    padding: "0 16px 0 10px",
     borderRadius: "12px",
-    background: "var(--md-sys-color-surface-container)",
-    color: "var(--md-sys-color-on-surface)",
+    // glass over the hero art
+    background: "rgba(2, 20, 14, 0.45)",
+    backdropFilter: "blur(10px)",
+    boxShadow: "inset 0 0 0 1px rgba(110, 231, 183, 0.22)",
+    color: "#fff",
     "& .amount": { fontSize: "17px", fontWeight: 800, letterSpacing: "-0.01em", fontVariantNumeric: "tabular-nums" },
     "& img": { transition: "transform 0.4s cubic-bezier(.34,1.56,.64,1)" },
     _hover: { "& img": { transform: "rotate(-14deg) scale(1.1)" } },
@@ -566,23 +582,25 @@ const Checkin = styled("button", {
     display: "inline-flex",
     alignItems: "center",
     gap: "7px",
-    height: "38px",
+    height: "40px",
     padding: "0 14px 0 10px",
     borderRadius: "12px",
     border: "none",
     fontSize: "13px",
     fontWeight: 700,
     cursor: "default",
-    color: "var(--md-sys-color-on-surface-variant)",
-    background: "var(--md-sys-color-surface-container)",
+    color: "rgba(236, 253, 245, 0.85)",
+    background: "rgba(2, 20, 14, 0.45)",
+    backdropFilter: "blur(10px)",
+    boxShadow: "inset 0 0 0 1px rgba(110, 231, 183, 0.22)",
     transition: "transform 0.15s, filter 0.15s, background 0.15s",
     "& .flame": { color: "#f97316", display: "grid" },
     "&[data-ready]": {
       cursor: "pointer",
-      color: "#fff",
-      background: ACCENT,
-      boxShadow: "0 6px 18px -8px rgba(124, 92, 255, 0.9)",
-      "& .flame": { color: "#fde68a", animation: "gangioBob 1.6s ease-in-out infinite" },
+      color: "#062b22",
+      background: "#fff",
+      boxShadow: "0 0 0 1px rgba(52, 211, 153, 0.4), 0 8px 26px -6px rgba(52, 211, 153, 0.7)",
+      "& .flame": { color: "#f97316", animation: "gangioBob 1.6s ease-in-out infinite" },
       _hover: { filter: "brightness(1.08)", transform: "translateY(-1px)" },
       _active: { transform: "scale(0.97)" },
     },
@@ -711,7 +729,7 @@ const Card = styled("div", {
     },
     "&:focus-within .action": { opacity: 1, transform: "translateY(0)" },
     "&[data-equipped]": { boxShadow: `inset 0 0 0 1.5px ${ACCENT}` },
-    "&[data-equipped] .owned": { color: "#a78bfa" },
+    "&[data-equipped] .owned": { color: "#34d399" },
     "&[data-flash]": { animation: "gangioPop 0.45s ease-out" },
     "@media (hover: none)": { "& .action": { opacity: 1, transform: "none" } },
   },
@@ -814,7 +832,7 @@ const EarnRow = styled("div", {
     color: "var(--md-sys-color-on-surface)",
     animation: "gangioFadeUp 0.3s ease-out both",
     transition: "background 0.15s, transform 0.15s",
-    "& .ico": { display: "grid", placeItems: "center", width: "34px", height: "34px", borderRadius: "10px", color: "#a78bfa", background: "rgba(124, 92, 255, 0.12)", flexShrink: 0 },
+    "& .ico": { display: "grid", placeItems: "center", width: "34px", height: "34px", borderRadius: "10px", color: "#34d399", background: "rgba(16, 185, 129, 0.12)", flexShrink: 0 },
     "& .txt": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "4px" },
     "& .txt strong": { fontSize: "13px", fontWeight: 700 },
     "& .txt span": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
@@ -835,7 +853,7 @@ const Meter = styled("div", {
       display: "block",
       height: "100%",
       borderRadius: "999px",
-      background: `linear-gradient(90deg, ${ACCENT}, #a78bfa)`,
+      background: `linear-gradient(90deg, ${ACCENT}, #6ee7b7)`,
       transition: "width 0.8s cubic-bezier(.22,1,.36,1)",
     },
   },

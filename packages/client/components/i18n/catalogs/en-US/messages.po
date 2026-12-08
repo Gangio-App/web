@@ -4968,3 +4968,275 @@ msgstr "Careful, you have unsaved changes!"
 #: server tag
 msgid "Save changes"
 msgstr "Save changes"
+
+#: src/interface/GangCoins.tsx
+msgid "Boost Perks"
+msgstr "Boost Perks"
+
+#: src/interface/GangCoins.tsx
+msgid "Engagement"
+msgstr "Engagement"
+
+#: src/interface/GangCoins.tsx
+msgid "Invite background"
+msgstr "Invite background"
+
+#: src/interface/GangCoins.tsx
+msgid "Earn coins by hanging out and spend them on frames, name styles, gifts and boosts."
+msgstr "Earn coins by hanging out and spend them on frames, name styles, gifts and boosts."
+
+#: src/interface/GangCoins.tsx
+msgid "What are Gang Coins?"
+msgstr "What are Gang Coins?"
+
+#: src/interface/GangCoins.tsx
+msgid "Earn Gang Coins by hanging out with your friends, then spend them on frames, name styles and more."
+msgstr "Earn Gang Coins by hanging out with your friends, then spend them on frames, name styles and more."
+
+#: src/interface/GangCoins.tsx
+msgid "What can I get with Gang Coins?"
+msgstr "What can I get with Gang Coins?"
+
+#: src/interface/GangCoins.tsx
+msgid "Dress up your profile with frames and name styles, send super reactions, gift your friends or boost your favourite servers."
+msgstr "Dress up your profile with frames and name styles, send super reactions, gift your friends or boost your favourite servers."
+
+#: src/interface/GangCoins.tsx
+msgid "Learn more"
+msgstr "Learn more"
+
+#: src/interface/GangCoins.tsx
+msgid "Welcome"
+msgstr "Welcome"
+
+#: src/interface/GangCoins.tsx
+msgid "Welcome to"
+msgstr "Welcome to"
+
+#: src/interface/GangCoins.tsx
+msgid "Here are some channels to start with"
+msgstr "Here are some channels to start with"
+
+#: src/interface/GangCoins.tsx
+msgid "Goal: Level {0}"
+msgstr "Goal: Level {0}"
+
+#: src/interface/GangCoins.tsx
+msgid "Level {0} reached"
+msgstr "Level {0} reached"
+
+#: src/interface/GangCoins.tsx
+msgid "Couldn't load boost perks."
+msgstr "Couldn't load boost perks."
+
+#: src/interface/GangCoins.tsx
+msgid "Show off your boosts and make your server's invites stand out. Every perk here comes from boosting."
+msgstr "Show off your boosts and make your server's invites stand out. Every perk here comes from boosting."
+
+#: src/interface/GangCoins.tsx
+msgid "Boost goal bar"
+msgstr "Boost goal bar"
+
+#: src/interface/GangCoins.tsx
+msgid "Show boost goal bar"
+msgstr "Show boost goal bar"
+
+#: src/interface/GangCoins.tsx
+msgid "Shows how close the server is to its next level, right under the server name."
+msgstr "Shows how close the server is to its next level, right under the server name."
+
+#: src/interface/GangCoins.tsx
+msgid "People see this behind your invite when they're asked to join. Pick a wide image; we crop it to 16:9."
+msgstr "People see this behind your invite when they're asked to join. Pick a wide image; we crop it to 16:9."
+
+#: src/interface/GangCoins.tsx
+msgid "You've been invited to join"
+msgstr "You've been invited to join"
+
+#: src/interface/GangCoins.tsx
+msgid "Uploading…"
+msgstr "Uploading…"
+
+#: src/interface/GangCoins.tsx
+msgid "Upload image"
+msgstr "Upload image"
+
+#: src/interface/GangCoins.tsx
+msgid "Change image"
+msgstr "Change image"
+
+#: src/interface/GangCoins.tsx
+msgid "More perks"
+msgstr "More perks"
+
+#: src/interface/GangCoins.tsx
+msgid "A tag members can wear next to their name"
+msgstr "A tag members can wear next to their name"
+
+#: src/interface/GangCoins.tsx
+msgid "Set it up on the Server Boost page"
+msgstr "Set it up on the Server Boost page"
+
+#: src/interface/GangCoins.tsx
+msgid "What is this server about? What should new members do first?"
+msgstr "What is this server about? What should new members do first?"
+
+#: src/interface/GangCoins.tsx
+msgid "Emoji"
+msgstr "Emoji"
+
+#: src/interface/GangCoins.tsx
+msgid "Channel"
+msgstr "Channel"
+
+#: src/interface/GangCoins.tsx
+msgid "What happens in this channel?"
+msgstr "What happens in this channel?"
+
+#: src/interface/GangCoins.tsx
+msgid "Move up"
+msgstr "Move up"
+
+#: src/interface/GangCoins.tsx
+msgid "Move down"
+msgstr "Move down"
+
+#: src/interface/GangCoins.tsx
+msgid "Greet new members with a short message and point them to the right channels. They see it once, the first time they open the server."
+msgstr "Greet new members with a short message and point them to the right channels. They see it once, the first time they open the server."
+
+#: src/interface/GangCoins.tsx
+msgid "Enable welcome screen"
+msgstr "Enable welcome screen"
+
+#: src/interface/GangCoins.tsx
+msgid "Shown to people who joined in the last 7 days."
+msgstr "Shown to people who joined in the last 7 days."
+
+#: src/interface/GangCoins.tsx
+msgid "Server description"
+msgstr "Server description"
+
+#: src/interface/GangCoins.tsx
+msgid "Suggested channels"
+msgstr "Suggested channels"
+
+#: src/interface/GangCoins.tsx
+msgid "Pick up to 5 channels and say what each one is for. Use an emoji to make them easy to spot."
+msgstr "Pick up to 5 channels and say what each one is for. Use an emoji to make them easy to spot."
+
+#: src/interface/GangCoins.tsx
+msgid "Add a channel"
+msgstr "Add a channel"
+
+#: src/interface/GangCoins.tsx
+msgid "Claim coins once a day in the shop. Keep your streak going and every 7th day gives +{bonus} extra."
+msgstr "Claim coins once a day in the shop. Keep your streak going and every 7th day gives +{bonus} extra."
+
+#: src/interface/GangCoins.tsx
+msgid "Claim coins once a day in the shop. Keep your streak going for bigger rewards."
+msgstr "Claim coins once a day in the shop. Keep your streak going for bigger rewards."
+
+#: src/interface/GangCoins.tsx
+msgid "Talking in servers and DMs earns coins, up to {cap} a day."
+msgstr "Talking in servers and DMs earns coins, up to {cap} a day."
+
+#: src/interface/GangCoins.tsx
+msgid "Talking in servers and DMs earns coins every day."
+msgstr "Talking in servers and DMs earns coins every day."
+
+#: src/interface/GangCoins.tsx
+msgid "Time in voice channels earns coins, up to {cap} a day."
+msgstr "Time in voice channels earns coins, up to {cap} a day."
+
+#: src/interface/GangCoins.tsx
+msgid "Time in voice channels earns coins every day."
+msgstr "Time in voice channels earns coins every day."
+
+#: src/interface/GangCoins.tsx
+msgid "Get {reward} coins for every friend who joins with your link and verifies their email."
+msgstr "Get {reward} coins for every friend who joins with your link and verifies their email."
+
+#: src/interface/GangCoins.tsx
+msgid "Get coins for every friend who joins with your link and verifies their email."
+msgstr "Get coins for every friend who joins with your link and verifies their email."
+
+#: src/interface/GangCoins.tsx
+msgid "Add a profile picture and bio, connect Spotify or Steam and create your first server for one-time bonuses."
+msgstr "Add a profile picture and bio, connect Spotify or Steam and create your first server for one-time bonuses."
+
+#: src/interface/GangCoins.tsx
+msgid "Frames that wrap your avatar everywhere: in chat, the member list and on your profile."
+msgstr "Frames that wrap your avatar everywhere: in chat, the member list and on your profile."
+
+#: src/interface/GangCoins.tsx
+msgid "Glowing effects, fonts and colours for your name."
+msgstr "Glowing effects, fonts and colours for your name."
+
+#: src/interface/GangCoins.tsx
+msgid "Super reactions"
+msgstr "Super reactions"
+
+#: src/interface/GangCoins.tsx
+msgid "React with a burst of particles for {cost} coins. Everyone in the channel sees it."
+msgstr "React with a burst of particles for {cost} coins. Everyone in the channel sees it."
+
+#: src/interface/GangCoins.tsx
+msgid "Gifts"
+msgstr "Gifts"
+
+#: src/interface/GangCoins.tsx
+msgid "Send coins or a shop item to a friend in a DM. They claim it with one click."
+msgstr "Send coins or a shop item to a friend in a DM. They claim it with one click."
+
+#: src/interface/GangCoins.tsx
+msgid "Server boosts"
+msgstr "Server boosts"
+
+#: src/interface/GangCoins.tsx
+msgid "Chip in to a server's boost pool. Every {price} coins boosts it for {days} days and unlocks perks for everyone."
+msgstr "Chip in to a server's boost pool. Every {price} coins boosts it for {days} days and unlocks perks for everyone."
+
+#: src/interface/GangCoins.tsx
+msgid "Hang out"
+msgstr "Hang out"
+
+#: src/interface/GangCoins.tsx
+msgid "Chat, join voice and check in daily."
+msgstr "Chat, join voice and check in daily."
+
+#: src/interface/GangCoins.tsx
+msgid "Collect"
+msgstr "Collect"
+
+#: src/interface/GangCoins.tsx
+msgid "Coins land in your wallet automatically."
+msgstr "Coins land in your wallet automatically."
+
+#: src/interface/GangCoins.tsx
+msgid "Spend"
+msgstr "Spend"
+
+#: src/interface/GangCoins.tsx
+msgid "Pick up frames, styles, gifts and boosts."
+msgstr "Pick up frames, styles, gifts and boosts."
+
+#: src/interface/GangCoins.tsx
+msgid "Gangio's reward coin. You earn it just by being around, and spend it on things that make your profile and servers yours."
+msgstr "Gangio's reward coin. You earn it just by being around, and spend it on things that make your profile and servers yours."
+
+#: src/interface/GangCoins.tsx
+msgid "Ways to earn"
+msgstr "Ways to earn"
+
+#: src/interface/GangCoins.tsx
+msgid "Ways to spend"
+msgstr "Ways to spend"
+
+#: src/interface/GangCoins.tsx
+msgid "Coins from chatting and voice are added every few minutes. Daily limits keep things fair, so spamming won't earn more."
+msgstr "Coins from chatting and voice are added every few minutes. Daily limits keep things fair, so spamming won't earn more."
+
+#: components/app/interface/WelcomeScreen.tsx
+msgid "Welcome to <0>{0}</0>"
+msgstr "Welcome to <0>{0}</0>"

@@ -260,6 +260,8 @@ export type Modals =
       config: keyof typeof SettingsConfigurations;
       // eslint-disable-next-line
       context?: any;
+      /** page to open first */
+      page?: string;
     }
   | {
       type: "signed_out";

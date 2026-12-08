@@ -719,6 +719,81 @@ export async function refreshBoosters() {
 export const UPLOAD_LIMITS = [20_000_000, 50_000_000, 100_000_000, 200_000_000];
 export const uploadLimitFor = (serverId?: string) => UPLOAD_LIMITS[serverBoostLevel(serverId)] ?? UPLOAD_LIMITS[0];
 
+// ---------- Server perks: boost goal bar, invite background, welcome screen ----------
+
+export interface WelcomeChannel {
+  channel: string;
+  emoji: string;
+  text: string;
+}
+export interface WelcomeScreen {
+  enabled: boolean;
+  description: string;
+  channels: WelcomeChannel[];
+}
+export interface ServerPerks {
+  progress_bar: boolean;
+  invite_bg_v: string | null;
+  /** only set while enabled */
+  welcome: WelcomeScreen | null;
+  /** active boosts */
+  boosts: number;
+  level: number;
+  tiers: number[];
+  pool: { balance: number; goal: number };
+}
+/** Boost level needed for an invite background */
+export const INVITE_BG_LEVEL = 1;
+
+const [perks, setPerks] = createSignal<Record<string, ServerPerks>>({});
+const perksLoading = new Map<string, number>();
+
+/** Perks of a server (loads them the first time; refetches after a minute) */
+export function perksFor(serverId?: string) {
+  if (!serverId) return undefined;
+  const at = perksLoading.get(serverId) ?? 0;
+  if (Date.now() - at > 60_000) {
+    perksLoading.set(serverId, Date.now());
+    void refreshPerks(serverId);
+  }
+  return perks()[serverId];
+}
+
+export async function refreshPerks(serverId: string) {
+  try {
+    const res = await fetch(`/api/social/public/perks/${serverId}`, { cache: "no-store" });
+    if (res.ok) {
+      const body = (await res.json()) as ServerPerks;
+      setPerks((p) => ({ ...p, [serverId]: body }));
+    }
+  } catch {
+    // ignore
+  }
+}
+
+/** URL of a server's invite background */
+export const inviteBgURL = (server: string, v?: string | null) =>
+  `/api/social/public/invite-bg/${server}${v ? `?v=${v}` : ""}`;
+
+export const perksConfig = (token: string | undefined, server: string) =>
+  socialCall<Omit<ServerPerks, "welcome"> & { welcome: WelcomeScreen; invite_level: number }>("perks/get", token, { server });
+
+export async function savePerks(
+  token: string | undefined,
+  server: string,
+  body: { progress_bar?: boolean; welcome?: WelcomeScreen },
+) {
+  const r = await socialCall<{ success: true }>("perks/set", token, { server, ...body });
+  await refreshPerks(server);
+  return r;
+}
+
+export async function saveInviteBg(token: string | undefined, server: string, body: { image: string } | { remove: true }) {
+  const r = await socialCall<{ invite_bg_v: string | null }>("perks/invite-bg", token, { server, ...body });
+  await refreshPerks(server);
+  return r;
+}
+
 /** Which special Gangio message a content string is, if any */
 export function specialMessageKind(content?: string | null): "gift" | "poll" | "forward" | undefined {
   if (!content || !content.startsWith("gangio:")) return undefined;

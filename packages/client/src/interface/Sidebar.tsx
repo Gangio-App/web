@@ -13,6 +13,8 @@ import { useLocation, useParams, useSmartParams } from "@revolt/routing";
 import { useState } from "@revolt/state";
 import { LAYOUT_SECTIONS } from "@revolt/state/stores/Layout";
 
+import { WelcomeGate } from "@revolt/app/interface/WelcomeScreen";
+
 import { HomeSidebar, ServerList, ServerSidebar } from "./navigation";
 
 /**
@@ -136,16 +138,18 @@ const Server: Component = () => {
   /**
    * Open the server settings modal
    */
-  function openServerSettings() {
+  function openServerSettings(page?: string) {
     openModal({
       type: "settings",
       config: "server",
       context: server(),
+      page,
     });
   }
 
   return (
     <Show when={server()}>
+      <WelcomeGate server={server()} />
       <ServerSidebar
         server={server()}
         channelId={params().channelId}

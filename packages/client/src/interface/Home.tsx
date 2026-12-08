@@ -30,6 +30,8 @@ import MdSettings from "@material-design-icons/svg/filled/settings.svg?component
 
 import Wordmark from "../../public/assets/web/wordmark.svg?component-solid";
 
+import { GangCoin } from "@revolt/app/interface/GangCoin";
+
 import { HeaderIcon } from "./common/CommonHeader";
 
 /**
@@ -168,6 +170,18 @@ export function HomePage() {
               icon={<MdPersonAdd />}
             >
               <Trans>Invite friends, earn badges</Trans>
+            </CategoryButton>
+            <CategoryButton
+              onClick={() => navigate("/gang-coins")}
+              description={
+                <Trans>
+                  Earn coins by hanging out and spend them on frames, name
+                  styles, gifts and boosts.
+                </Trans>
+              }
+              icon={<GangCoin size={24} />}
+            >
+              <Trans>What are Gang Coins?</Trans>
             </CategoryButton>
             <Switch fallback={null}>
               <Match when={showLoungeButton && isInLounge()}>
