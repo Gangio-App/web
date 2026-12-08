@@ -103,9 +103,6 @@ export function StyledName(props: { style: NameStyle; children: JSX.Element }) {
 
 const base = css({
   display: "inline-block",
-  maxWidth: "100%",
-  overflow: "hidden",
-  textOverflow: "ellipsis",
   verticalAlign: "bottom",
   "@media (prefers-reduced-motion: reduce)": { animation: "none !important" },
 });
@@ -119,13 +116,10 @@ const gradientText = {
 
 const EFFECTS: Record<string, string> = {
   "red-glow": css({
-    padding: "0 7px",
-    borderRadius: "6px",
-    color: "#fff",
+    "--nc": "#ff2d55",
     fontWeight: 700,
-    background: "var(--nc, #e11d48)",
-    textShadow: "0 0 6px rgba(255, 255, 255, 0.5)",
-    animation: "gangioNameGlow 2.4s ease-in-out infinite",
+    color: "color-mix(in srgb, var(--nc) 22%, #fff)",
+    animation: "gangioNameGlow 2.6s ease-in-out infinite",
   }),
   "gold-shimmer": css({
     ...gradientText,
@@ -136,9 +130,10 @@ const EFFECTS: Record<string, string> = {
     animation: "gangioShimmer 2.8s linear infinite",
   }),
   "neon-pulse": css({
-    color: "var(--nc, #22d3ee)",
+    "--nc": "#22d3ee",
     fontWeight: 700,
-    animation: "gangioNeon 1.8s ease-in-out infinite",
+    color: "color-mix(in srgb, var(--nc) 45%, #fff)",
+    animation: "gangioNeon 3.2s linear infinite",
   }),
   rainbow: css({
     ...gradientText,

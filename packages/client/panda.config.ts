@@ -15,16 +15,16 @@ export default defineConfig({
     extend: {
       keyframes: {
         gangioNameGlow: {
-          "0%, 100%": { boxShadow: "0 0 8px 0 color-mix(in srgb, var(--nc, #e11d48) 55%, transparent)" },
-          "50%": { boxShadow: "0 0 16px 3px color-mix(in srgb, var(--nc, #e11d48) 85%, transparent)" },
+          "0%, 100%": { textShadow: "0 0 2px color-mix(in srgb, var(--nc) 70%, #fff), 0 0 6px var(--nc), 0 0 14px color-mix(in srgb, var(--nc) 80%, transparent), 0 0 26px color-mix(in srgb, var(--nc) 40%, transparent)" },
+          "50%": { textShadow: "0 0 2px color-mix(in srgb, var(--nc) 70%, #fff), 0 0 10px var(--nc), 0 0 22px var(--nc), 0 0 42px color-mix(in srgb, var(--nc) 60%, transparent)" },
         },
         gangioShimmer: {
           "0%": { backgroundPosition: "0% 0" },
           "100%": { backgroundPosition: "-200% 0" },
         },
         gangioNeon: {
-          "0%, 100%": { textShadow: "0 0 2px var(--nc, #22d3ee), 0 0 6px var(--nc, #22d3ee)" },
-          "50%": { textShadow: "0 0 3px var(--nc, #22d3ee), 0 0 12px var(--nc, #22d3ee), 0 0 22px var(--nc, #22d3ee)" },
+          "0%, 18%, 22%, 25%, 53%, 57%, 100%": { opacity: 1, textShadow: "0 0 2px #fff, 0 0 7px var(--nc), 0 0 16px var(--nc), 0 0 30px var(--nc)" },
+          "20%, 24%, 55%": { opacity: 0.55, textShadow: "none" },
         },
         gangioFire: {
           "0%": { backgroundPosition: "0 0" },
