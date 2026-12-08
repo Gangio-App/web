@@ -22,6 +22,14 @@ export default defineConfig({
           "0%, 100%": { transform: "translateY(0)" },
           "50%": { transform: "translateY(-4px)" },
         },
+        gangioBannerGlow: {
+          "0%, 100%": { boxShadow: "inset 0 0 0 1.5px rgba(52, 211, 153, 0.55), inset 0 0 26px rgba(52, 211, 153, 0.22), 0 0 14px -2px rgba(52, 211, 153, 0.45)" },
+          "50%": { boxShadow: "inset 0 0 0 1.5px rgba(110, 231, 183, 0.85), inset 0 0 38px rgba(52, 211, 153, 0.34), 0 0 22px 0 rgba(52, 211, 153, 0.6)" },
+        },
+        gangioBannerSweep: {
+          "0%, 55%": { transform: "translateX(-130%) skewX(-18deg)" },
+          "85%, 100%": { transform: "translateX(330%) skewX(-18deg)" },
+        },
         gangioSheen: {
           "0%": { transform: "translateX(-120%) skewX(-20deg)" },
           "60%, 100%": { transform: "translateX(320%) skewX(-20deg)" },

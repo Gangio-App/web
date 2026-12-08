@@ -9,6 +9,7 @@ import { styled } from "styled-system/jsx";
 import { ChannelContextMenu, UserContextMenu } from "@revolt/app";
 import { useClient } from "@revolt/client";
 import { OFFICIAL_ACCOUNT_ID, frameFor } from "@revolt/common/lib/gangio";
+import { GangCoin } from "@revolt/app/interface/GangCoin";
 import { OfficialTag } from "@revolt/app/interface/OfficialTag";
 import { TextWithEmoji } from "@revolt/markdown";
 import { useModals } from "@revolt/modal";
@@ -143,6 +144,20 @@ export const HomeSidebar = (props: Props) => {
               </a>
             </Match>
           </Switch>
+
+          <div style={{ height: "5px" }} />
+
+          <a href="/shop">
+            <MenuButton
+              size="normal"
+              icon={<GangCoin size={22} />}
+              attention={location.pathname === "/shop" ? "selected" : "normal"}
+            >
+              <ButtonTitle>
+                <Trans>Gang Shop</Trans>
+              </ButtonTitle>
+            </MenuButton>
+          </a>
 
           <Category>
             <Trans>Direct Messages</Trans>

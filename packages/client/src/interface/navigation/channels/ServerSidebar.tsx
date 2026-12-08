@@ -11,6 +11,7 @@ import {
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import type { API, Channel, Server, ServerFlags } from "stoat.js";
+import { css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
 import { boostFor, serverBoostLevel } from "@revolt/common/lib/gangio";
@@ -196,7 +197,7 @@ export const ServerSidebar = (props: Props) => {
     <SidebarBase use:floating={props.menuGenerator(props.server)}>
       <Switch
         fallback={
-          <Header placement="secondary">
+          <Header placement="secondary" class={boostFor(props.server.id) ? boostedHeader : undefined}>
             <ServerInfo
               server={props.server}
               canManageServer={canManageServer()}
@@ -210,6 +211,7 @@ export const ServerSidebar = (props: Props) => {
           <Header
             image
             placement="secondary"
+            class={boostFor(props.server.id) ? boostedHeader : undefined}
             style={{
               background: `url('${props.server.bannerURL}')`,
             }}
@@ -311,6 +313,27 @@ function ServerInfo(
     </Row>
   );
 }
+
+/** Boosted servers: a soft breathing emerald glow and a light sweep across the banner */
+const boostedHeader = css({
+  animation: "gangioBannerGlow 4.5s ease-in-out infinite",
+  "&::after": {
+    content: '""',
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    left: 0,
+    width: "40%",
+    background: "linear-gradient(90deg, transparent, rgba(209, 250, 229, 0.22), transparent)",
+    animation: "gangioBannerSweep 7s ease-in-out infinite",
+    pointerEvents: "none",
+  },
+  "@media (prefers-reduced-motion: reduce)": {
+    animation: "none",
+    boxShadow: "inset 0 0 0 1.5px rgba(52, 211, 153, 0.6), inset 0 0 26px rgba(52, 211, 153, 0.22)",
+    "&::after": { display: "none" },
+  },
+});
 
 const BoostChip = styled("button", {
   base: {

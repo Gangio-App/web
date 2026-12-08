@@ -5334,3 +5334,11 @@ msgstr "Özel"
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Anyone in the server can donate Gang Coins (1,000 minimum). Every 20,000 coins in the pool boosts the server for 30 days, and boosts stack."
 msgstr "Sunucudaki herkes Gang Coin bağışlayabilir (en az 1.000). Havuzdaki her 20.000 coin sunucuyu 30 gün boyunca boostlar ve boostlar üst üste eklenir."
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "You have"
+msgstr "Bakiyen"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Not enough coins"
+msgstr "Yetersiz coin"

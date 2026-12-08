@@ -1,4 +1,4 @@
-import { For, JSX, Show, createResource, createSignal } from "solid-js";
+import { For, JSX, Show, createResource, createSignal, onMount } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
@@ -10,6 +10,7 @@ import {
   BoostStatus,
   boostLevel,
   donateBoost,
+  fetchShop,
   boostStatus,
   setVanityInvite,
 } from "@revolt/common/lib/gangio";
@@ -61,6 +62,13 @@ export function ServerBoost(props: ServerSettingsProps) {
   const [custom, setCustom] = createSignal(false);
   const [thanks, setThanks] = createSignal(false);
   const CHIPS = [1000, 2500, 5000, 10000];
+  const [wallet, setWallet] = createSignal<number>();
+  onMount(() => {
+    fetchShop(token())
+      .then((p) => setWallet(p.balance))
+      .catch(() => {});
+  });
+  const short = () => wallet() !== undefined && amount() > wallet()!;
 
   async function boost() {
     if (amount() < minimum()) {
@@ -72,6 +80,7 @@ export function ServerBoost(props: ServerSettingsProps) {
     if (await act(async () => {
       const next = await donateBoost(token(), props.server.id, amount());
       made = next.boosted ?? 0;
+      if (typeof next.balance === "number") setWallet(next.balance);
       return next;
     })) {
       setThanks(true);
@@ -164,7 +173,6 @@ export function ServerBoost(props: ServerSettingsProps) {
             <div class="head">
               <Avatar size={52} src={props.server.animatedIconURL} fallback={props.server.name} shape="rounded-square" />
               <div class="title">
-                <span class="eyebrow"><Trans>Server Boost</Trans></span>
                 <h2>{props.server.name}</h2>
                 <span class="sub">
                   <Show when={count()} fallback={<Trans>No boosts yet. Be the first!</Trans>}>
@@ -228,11 +236,20 @@ export function ServerBoost(props: ServerSettingsProps) {
               <div class="bar">
                 <div class="fill" style={{ width: `${poolPct()}%` }} />
               </div>
-              <span class="hint">
-                <Show when={thanks()} fallback={poolHint()}>
-                  <Trans>Thanks for chipping in!</Trans>
+              <div class="row">
+                <span class="hint">
+                  <Show when={thanks()} fallback={poolHint()}>
+                    <Trans>Thanks for chipping in!</Trans>
+                  </Show>
+                </span>
+                <Show when={wallet() !== undefined}>
+                  <span class="wallet" data-short={short() ? "" : undefined}>
+                    <Trans>You have</Trans>
+                    <GangCoin size={13} />
+                    <b>{wallet()!.toLocaleString()}</b>
+                  </span>
                 </Show>
-              </span>
+              </div>
               <div class="give">
                 <div class="chips">
                   <For each={CHIPS}>
@@ -274,11 +291,16 @@ export function ServerBoost(props: ServerSettingsProps) {
                     />
                   </Show>
                 </div>
-                <BoostButton data-confirm={confirm() ? "" : undefined} disabled={busy()} onClick={boost}>
+                <BoostButton data-confirm={confirm() ? "" : undefined} disabled={busy() || short()} onClick={boost}>
                   <i class="sheen" />
                   <img src={BOOST_BADGE} alt="" />
-                  <Show when={confirm()} fallback={<Trans>Donate</Trans>}>
-                    <Trans>Tap again to confirm</Trans>
+                  <Show
+                    when={!short()}
+                    fallback={<Trans>Not enough coins</Trans>}
+                  >
+                    <Show when={confirm()} fallback={<Trans>Donate</Trans>}>
+                      <Trans>Tap again to confirm</Trans>
+                    </Show>
                   </Show>
                   <span class="price">
                     <GangCoin size={15} /> {amount().toLocaleString()}
@@ -552,6 +574,17 @@ const Pool = styled("div", {
     },
     "& .hint": { fontSize: "12px", color: "rgba(236, 253, 245, 0.62)", transition: "color 0.2s" },
     "&[data-thanks] .hint": { color: "#fcd34d", fontWeight: 700 },
+    "& .wallet": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "5px",
+      flexShrink: 0,
+      fontSize: "12px",
+      color: "rgba(236, 253, 245, 0.62)",
+      fontVariantNumeric: "tabular-nums",
+    },
+    "& .wallet b": { color: "#ecfdf5", fontWeight: 800 },
+    "& .wallet[data-short] b": { color: "#fca5a5" },
     "& .give": { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", flexWrap: "wrap", marginTop: "4px" },
     "& .chips": { display: "flex", gap: "6px", flexWrap: "wrap" },
     "& .chip": {
@@ -591,29 +624,35 @@ const BoostButton = styled("button", {
     display: "inline-flex",
     alignItems: "center",
     gap: "8px",
-    padding: "10px 12px 10px 10px",
+    height: "46px",
+    padding: "0 6px 0 12px",
     borderRadius: "14px",
     border: "none",
     cursor: "pointer",
     fontWeight: 800,
     fontSize: "14px",
-    color: "#052e22",
-    background: "linear-gradient(180deg, #6ee7b7, #10b981)",
-    boxShadow: "0 10px 24px -10px rgba(16, 185, 129, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.4)",
-    transition: "transform 0.15s cubic-bezier(.34,1.56,.64,1), filter 0.15s",
-    _hover: { transform: "translateY(-1px)", filter: "brightness(1.05)" },
+    color: "#064e3b",
+    background: "linear-gradient(180deg, #ffffff, #ecfdf5)",
+    boxShadow: "0 0 0 1px rgba(52, 211, 153, 0.35), 0 8px 26px -6px rgba(52, 211, 153, 0.65), 0 0 18px rgba(52, 211, 153, 0.25)",
+    transition: "transform 0.15s cubic-bezier(.34,1.56,.64,1), box-shadow 0.2s, filter 0.15s",
+    _hover: {
+      transform: "translateY(-1px)",
+      boxShadow: "0 0 0 1px rgba(52, 211, 153, 0.55), 0 10px 32px -6px rgba(52, 211, 153, 0.85), 0 0 26px rgba(52, 211, 153, 0.35)",
+    },
     _active: { transform: "scale(0.97)" },
-    _disabled: { opacity: 0.6, cursor: "default", transform: "none" },
-    "& > img": { width: "22px", height: "22px" },
+    _disabled: { cursor: "default", transform: "none", filter: "grayscale(0.7)", opacity: 0.55, boxShadow: "none" },
+    "& > img": { width: "24px", height: "24px", filter: "drop-shadow(0 2px 4px rgba(6, 78, 59, 0.35))" },
     "& .price": {
       display: "inline-flex",
       alignItems: "center",
       gap: "5px",
+      height: "34px",
       marginLeft: "4px",
-      padding: "4px 9px",
-      borderRadius: "9px",
+      padding: "0 10px",
+      borderRadius: "10px",
       fontVariantNumeric: "tabular-nums",
-      background: "rgba(5, 46, 34, 0.14)",
+      color: "#ecfdf5",
+      background: "#065f46",
     },
     "& .sheen": {
       position: "absolute",
@@ -621,11 +660,16 @@ const BoostButton = styled("button", {
       bottom: 0,
       left: 0,
       width: "30%",
-      background: "linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent)",
+      background: "linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.22), transparent)",
       animation: "gangioSheen 3.6s ease-in-out infinite",
       pointerEvents: "none",
     },
-    "&[data-confirm]": { background: "#ecfdf5", color: "#065f46" },
+    "&[data-confirm]": {
+      color: "#ecfdf5",
+      background: "linear-gradient(180deg, #10b981, #047857)",
+      boxShadow: "0 0 0 1px rgba(110, 231, 183, 0.6), 0 8px 28px -6px rgba(16, 185, 129, 0.9)",
+    },
+    "&[data-confirm] .price": { color: "#064e3b", background: "#ecfdf5" },
   },
 });
 
