@@ -4525,3 +4525,31 @@ msgstr ""
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Animated server icons need a server boost"
 msgstr ""
+
+#: components/ui/components/features/voice/WatchTogether.tsx
+msgid "Something went wrong"
+msgstr ""
+
+#: components/ui/components/features/voice/WatchTogether.tsx
+msgid "Paste a YouTube link"
+msgstr ""
+
+#: components/ui/components/features/voice/WatchTogether.tsx
+msgid "Watch together"
+msgstr ""
+
+#: components/ui/components/features/voice/WatchTogether.tsx
+msgid "Play"
+msgstr ""
+
+#: components/ui/components/features/voice/WatchTogether.tsx
+msgid "Watching together"
+msgstr ""
+
+#: components/ui/components/features/voice/WatchTogether.tsx
+msgid "Change video"
+msgstr ""
+
+#: components/ui/components/features/voice/WatchTogether.tsx
+msgid "Stop"
+msgstr ""

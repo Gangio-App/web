@@ -28,6 +28,7 @@ import { OverflowingText } from "@revolt/ui/components/utils";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { VoiceStatefulUserIcons } from "../VoiceStatefulUserIcons";
+import { WatchTogether } from "../WatchTogether";
 
 import { VoiceCallCardActions } from "./VoiceCallCardActions";
 import { VoiceCallCardStatus } from "./VoiceCallCardStatus";
@@ -40,6 +41,9 @@ import { Channel, Message as MessageInterface } from "stoat.js";
 export function VoiceCallCardActiveRoom(props: { channel?: Channel }) {
   return (
     <View>
+      <Show when={props.channel}>
+        {(channel) => <WatchTogether channelId={channel().id} />}
+      </Show>
       <Call>
         <InRoom>
           <Participants />

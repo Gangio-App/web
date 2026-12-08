@@ -5166,3 +5166,31 @@ msgstr "Sunucu Boostu"
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Animated server icons need a server boost"
 msgstr "Hareketli sunucu ikonu için sunucu boostu gerekir"
+
+#: components/ui/components/features/voice/WatchTogether.tsx
+msgid "Something went wrong"
+msgstr "Bir şeyler ters gitti"
+
+#: components/ui/components/features/voice/WatchTogether.tsx
+msgid "Paste a YouTube link"
+msgstr "Bir YouTube linki yapıştır"
+
+#: components/ui/components/features/voice/WatchTogether.tsx
+msgid "Watch together"
+msgstr "Birlikte izle"
+
+#: components/ui/components/features/voice/WatchTogether.tsx
+msgid "Play"
+msgstr "Oynat"
+
+#: components/ui/components/features/voice/WatchTogether.tsx
+msgid "Watching together"
+msgstr "Birlikte izleniyor"
+
+#: components/ui/components/features/voice/WatchTogether.tsx
+msgid "Change video"
+msgstr "Videoyu değiştir"
+
+#: components/ui/components/features/voice/WatchTogether.tsx
+msgid "Stop"
+msgstr "Durdur"
