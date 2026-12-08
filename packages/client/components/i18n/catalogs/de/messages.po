@@ -4317,3 +4317,27 @@ msgstr ""
 #: components/app/interface/settings/user/profile/EditProfile.tsx
 msgid "Get more frames"
 msgstr ""
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Change banner"
+msgstr ""
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Remove banner"
+msgstr ""
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Change avatar"
+msgstr ""
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Remove avatar"
+msgstr ""
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "About me"
+msgstr ""
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "You have unsaved changes"
+msgstr ""

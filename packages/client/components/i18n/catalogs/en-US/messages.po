@@ -4260,3 +4260,27 @@ msgstr "Optional: use a different name or picture in a specific server."
 #: components/app/interface/settings/user/profile/EditProfile.tsx
 msgid "Get more frames"
 msgstr "Get more frames"
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Change banner"
+msgstr "Change banner"
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Remove banner"
+msgstr "Remove banner"
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Change avatar"
+msgstr "Change avatar"
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Remove avatar"
+msgstr "Remove avatar"
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "About me"
+msgstr "About me"
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "You have unsaved changes"
+msgstr "You have unsaved changes"
