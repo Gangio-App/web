@@ -1,4 +1,13 @@
-import { For, Match, Show, Switch, createResource, createSignal } from "solid-js";
+import {
+  For,
+  JSX,
+  Show,
+  createEffect,
+  createResource,
+  createSignal,
+  on,
+  onCleanup,
+} from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { cva } from "styled-system/css";
@@ -8,9 +17,6 @@ import { useClient } from "@revolt/client";
 import {
   NameStyle,
   ShopItem,
-  boostFor,
-  boostPricing,
-  boostServer,
   ShopProfile,
   fetchShop,
   refreshFrames,
@@ -28,12 +34,41 @@ import { Avatar, Header, StyledName, main } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { GangCoin as Coin } from "@revolt/app/interface/GangCoin";
-import { ShopButton } from "@revolt/app/interface/ShopButton";
 
 import { HeaderIcon } from "./common/CommonHeader";
 
+type Tab = "frames" | "names" | "earn";
+
 /**
- * Gang Shop: spend Gang Coins on avatar frames
+ * Smoothly count to a number
+ */
+function CountUp(props: { value: number }) {
+  const [shown, setShown] = createSignal(props.value);
+  let raf = 0;
+  createEffect(
+    on(
+      () => props.value,
+      (to) => {
+        cancelAnimationFrame(raf);
+        const from = shown();
+        const start = performance.now();
+        const step = (now: number) => {
+          const k = Math.min(1, (now - start) / 650);
+          const eased = 1 - Math.pow(1 - k, 3);
+          setShown(Math.round(from + (to - from) * eased));
+          if (k < 1) raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
+      },
+      { defer: true },
+    ),
+  );
+  onCleanup(() => cancelAnimationFrame(raf));
+  return <>{shown().toLocaleString()}</>;
+}
+
+/**
+ * Gang Shop: spend Gang Coins on frames and name styles
  */
 export function Shop() {
   const { t } = useLingui();
@@ -42,16 +77,30 @@ export function Shop() {
   const { openModal } = useModals();
   const token = () => state.auth.getSession()?.token;
 
+  const [tab, setTab] = createSignal<Tab>("frames");
   const [busy, setBusy] = createSignal<string>();
-  const [toast, setToast] = createSignal<{ text: string; error?: boolean }>();
+  const [flash, setFlash] = createSignal<string>();
+  const [toast, setToast] = createSignal<{ text: string; error?: boolean; key: number }>();
   const [profile, { mutate }] = createResource(() => fetchShop(token()));
 
   let toastTimer: ReturnType<typeof setTimeout> | undefined;
   function say(text: string, error = false) {
-    setToast({ text, error });
+    setToast({ text, error, key: Date.now() });
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => setToast(undefined), 3500);
+    toastTimer = setTimeout(() => setToast(undefined), 3000);
   }
+
+  /** Turn equipped item ids into a renderable style */
+  const nameStyleOf = (p: ShopProfile, patch: NameStyle = {}): NameStyle => {
+    const styleOf = (id: string | null) =>
+      (p.items.find((i) => i.id === id)?.style ?? null) as never;
+    return {
+      effect: styleOf(p.name_style.effect),
+      font: styleOf(p.name_style.font),
+      color: p.name_style.color,
+      ...patch,
+    };
+  };
 
   async function run(key: string, fn: () => Promise<ShopProfile>, ok?: (p: ShopProfile) => string) {
     setBusy(key);
@@ -66,6 +115,8 @@ export function Shop() {
       }
       refreshFrames();
       refreshNames();
+      setFlash(key);
+      setTimeout(() => setFlash(undefined), 700);
       if (ok) say(ok(next));
     } catch (e) {
       say((e as Error).message, true);
@@ -74,98 +125,138 @@ export function Shop() {
     }
   }
 
-  /** Turn equipped item ids into a renderable style */
-  const nameStyleOf = (p: ShopProfile, patch: NameStyle = {}): NameStyle => {
-    const styleOf = (id: string | null) =>
-      (p.items.find((i) => i.id === id)?.style ?? null) as never;
-    return {
-      effect: styleOf(p.name_style.effect),
-      font: styleOf(p.name_style.font),
-      color: p.name_style.color,
-      ...patch,
-    };
-  };
-  const myName = () => client().user?.displayName ?? client().user?.username ?? "Gangio";
-  const ofType = (p: ShopProfile, type: ShopItem["type"]) =>
-    p.items.filter((i) => i.type === type);
-  const [boostConfirm, setBoostConfirm] = createSignal<string>();
-  async function boost(serverId: string) {
-    if (boostConfirm() !== serverId) return setBoostConfirm(serverId);
-    setBoostConfirm();
-    setBusy("boost:" + serverId);
-    try {
-      await boostServer(token(), serverId);
-      mutate(await fetchShop(token()));
-      say(t`Server boosted! Thanks for supporting it.`);
-    } catch (e) {
-      say((e as Error).message, true);
-    } finally {
-      setBusy(undefined);
-    }
-  }
-  const boostLevelText = (level: number) => (level === 1 ? t`1 boost` : t`${level} boosts`);
-  const boostIntro = () => {
-    const price = boostPricing().price.toLocaleString();
-    const days = boostPricing().days;
-    return t`${price} coins boosts a server for ${days} days: custom invite link, 250 emoji slots and an animated icon.`;
-  };
-  const myServers = () =>
-    client()
-      .servers.toList()
-      .sort((a, b) => (boostFor(b.id)?.level ?? 0) - (boostFor(a.id)?.level ?? 0));
-
-  const boughtNameText = (name: string) => t`You got ${name}! It's on your name now.`;
-
+  const myName = () => client().user?.displayName ?? client().user?.username ?? "gangio";
+  const ofType = (p: ShopProfile, type: ShopItem["type"]) => p.items.filter((i) => i.type === type);
   const rarityLabel = (r: ShopItem["rarity"]) =>
     ({ common: t`Common`, rare: t`Rare`, epic: t`Epic`, legendary: t`Legendary` })[r];
-
-  const todayText = (p: ShopProfile) => {
-    const chat = `${p.today.chat}/${p.rules.chat_daily_cap}`;
-    const voice = `${p.today.voice}/${p.rules.voice_daily_cap}`;
-    return t`Today: ${chat} from chatting · ${voice} from voice`;
+  const needText = (n: number) => {
+    const missing = n.toLocaleString();
+    return t`Need ${missing} more`;
   };
+  const equippedText = (name: string) => t`${name} equipped!`;
+  const boughtText = (name: string) => t`You got ${name}! It's on your avatar now.`;
+  const boughtNameText = (name: string) => t`You got ${name}! It's on your name now.`;
   const streakText = (p: ShopProfile) => {
     const streak = p.streak;
     return t`${streak} day streak`;
   };
-  const checkinText = (p: ShopProfile) => {
+  const claimText = (p: ShopProfile) => {
     const next = p.next_checkin;
-    return t`Daily check-in +${next}`;
+    return t`Claim +${next}`;
   };
   const checkinDone = (p: ShopProfile) => {
     const coins = p.coins ?? 0;
     return t`+${coins} Gang Coins! See you tomorrow.`;
   };
-  const equippedText = (name: string) => t`${name} equipped!`;
-  const boughtText = (name: string) => t`You got ${name}! It's on your avatar now.`;
-  const earnCheckin = (p: ShopProfile) => {
-    const bonus = p.rules.checkin_week_bonus;
-    return t`Bigger every day you keep your streak, +${bonus} bonus every 7th day`;
-  };
-  const earnChat = (p: ShopProfile) => {
-    const cap = p.rules.chat_daily_cap;
-    return t`1 coin per active minute, up to ${cap} a day`;
-  };
-  const earnVoice = (p: ShopProfile) => {
-    const minutes = p.rules.voice_secs_per_coin / 60;
-    const vcap = p.rules.voice_daily_cap;
-    return t`1 coin every ${minutes} minutes, up to ${vcap} a day`;
-  };
-  const earnInvite = (p: ShopProfile) => {
-    const reward = p.rules.referral;
-    return t`+${reward} for every friend who joins and verifies their email`;
-  };
 
   const milestoneLabel = (key: string) =>
-    ({
-      avatar: t`Set a profile picture`,
-      bio: t`Write a bio`,
-      spotify: t`Connect Spotify`,
-      steam: t`Connect Steam`,
-      first_server: t`Create your first server`,
-      official: t`Join the Gangio Official Server`,
-      first1k: t`First 1K users welcome bonus`,
-    })[key] ?? key;
+    (
+      {
+        avatar: t`Set a profile picture`,
+        bio: t`Write a bio`,
+        spotify: t`Connect Spotify`,
+        steam: t`Connect Steam`,
+        first_server: t`Create your first server`,
+        official: t`Join the Gangio Official Server`,
+        first1k: t`First 1K users welcome bonus`,
+      } as Record<string, string>
+    )[key] ?? key;
+
+  /** Shared card: preview, name, price/state and an action that slides up on hover */
+  function ItemCard(props: {
+    p: ShopProfile;
+    item: ShopItem;
+    index: number;
+    equipped: boolean;
+    preview: JSX.Element;
+    onBuy: () => void;
+    onEquip: () => void;
+    onRemove: () => void;
+  }) {
+    const owned = () => props.p.owned.includes(props.item.id);
+    const missing = () => props.item.price - props.p.balance;
+    return (
+      <Card
+        class={glow({ r: props.item.rarity })}
+        data-equipped={props.equipped ? "" : undefined}
+        data-flash={flash() === props.item.id ? "" : undefined}
+        style={{ "animation-delay": `${Math.min(props.index, 12) * 35}ms` }}
+      >
+        <div class="stage">
+          {props.preview}
+          <Show when={props.equipped}>
+            <span class="tick">
+              <Symbol size={14} fill>check</Symbol>
+            </span>
+          </Show>
+          <div class="action">
+            <Show
+              when={owned()}
+              fallback={
+                <Action
+                  data-kind={missing() > 0 ? "locked" : "buy"}
+                  disabled={missing() > 0 || busy() === props.item.id}
+                  onClick={props.onBuy}
+                >
+                  <Show when={missing() > 0} fallback={<Trans>Buy</Trans>}>
+                    {needText(missing())}
+                  </Show>
+                </Action>
+              }
+            >
+              <Show
+                when={props.equipped}
+                fallback={
+                  <Action data-kind="equip" disabled={busy() === props.item.id} onClick={props.onEquip}>
+                    <Trans>Equip</Trans>
+                  </Action>
+                }
+              >
+                <Action data-kind="remove" disabled={busy() === props.item.id} onClick={props.onRemove}>
+                  <Trans>Remove</Trans>
+                </Action>
+              </Show>
+            </Show>
+          </div>
+        </div>
+        <div class="meta">
+          <span class="name">{props.item.name}</span>
+          <span class="row">
+            <span class="rarity">
+              <i />
+              {rarityLabel(props.item.rarity)}
+            </span>
+            <Show
+              when={owned()}
+              fallback={
+                <span class="price">
+                  <Coin size={13} />
+                  {props.item.price.toLocaleString()}
+                </span>
+              }
+            >
+              <span class="owned">
+                <Show when={props.equipped} fallback={<Trans>Owned</Trans>}>
+                  <Trans>Equipped</Trans>
+                </Show>
+              </span>
+            </Show>
+          </span>
+        </div>
+      </Card>
+    );
+  }
+
+  // sliding tab indicator
+  const tabRefs: Partial<Record<Tab, HTMLButtonElement>> = {};
+  const [indicator, setIndicator] = createSignal({ left: 0, width: 0 });
+  createEffect(() => {
+    const el = tabRefs[tab()];
+    if (el) setIndicator({ left: el.offsetLeft, width: el.offsetWidth });
+  });
+
+  let colorTimer: ReturnType<typeof setTimeout> | undefined;
+  const [draftColor, setDraftColor] = createSignal<string>();
 
   return (
     <Base>
@@ -178,408 +269,385 @@ export function Shop() {
 
       <main class={main()}>
         <Scroll>
-          <Show when={profile()} fallback={<Loading><Trans>Loading the shop…</Trans></Loading>}>
+          <Show when={profile()} fallback={<Skeleton />}>
             {(p) => (
-              <>
-                {/* Wallet hero */}
-                <Hero>
-                  <div>
-                    <HeroLabel><Trans>Your Gang Coins</Trans></HeroLabel>
-                    <Balance>
-                      <Coin size={34} />
-                      {p().balance.toLocaleString()}
-                    </Balance>
-                    <HeroSub>{todayText(p())}</HeroSub>
-                  </div>
-                  <CheckinBox>
-                    <Streak>
-                      <Symbol size={18}>local_fire_department</Symbol>
-                      {streakText(p())}
-                    </Streak>
-                    <ShopButton
-                      kind="equip"
-                      disabled={!p().can_checkin || busy() === "checkin"}
-                      onClick={() => run("checkin", () => shopCheckin(token()), checkinDone)}
-                    >
-                      <Show when={p().can_checkin} fallback={<Trans>Come back tomorrow</Trans>}>
-                        <Coin size={18} /> {checkinText(p())}
-                      </Show>
-                    </ShopButton>
-                  </CheckinBox>
-                </Hero>
+              <Inner>
+                {/* Top bar */}
+                <Top>
+                  <Wallet>
+                    <Coin size={22} />
+                    <span class="amount">
+                      <CountUp value={p().balance} />
+                    </span>
+                  </Wallet>
+                  <Checkin
+                    data-ready={p().can_checkin ? "" : undefined}
+                    disabled={!p().can_checkin || busy() === "checkin"}
+                    onClick={() => run("checkin", () => shopCheckin(token()), checkinDone)}
+                  >
+                    <span class="flame">
+                      <Symbol size={16} fill>local_fire_department</Symbol>
+                    </span>
+                    <Show when={p().can_checkin} fallback={streakText(p())}>
+                      {claimText(p())}
+                    </Show>
+                  </Checkin>
+                </Top>
 
-                <Show when={toast()}>
-                  {(m) => <Toast data-error={m().error ? "" : undefined}>{m().text}</Toast>}
-                </Show>
+                {/* Tabs */}
+                <Tabs>
+                  <span class="ind" style={{ left: `${indicator().left}px`, width: `${indicator().width}px` }} />
+                  <button ref={(el) => (tabRefs.frames = el)} data-active={tab() === "frames" ? "" : undefined} onClick={() => setTab("frames")}>
+                    <Trans>Frames</Trans>
+                  </button>
+                  <button ref={(el) => (tabRefs.names = el)} data-active={tab() === "names" ? "" : undefined} onClick={() => setTab("names")}>
+                    <Trans>Name styles</Trans>
+                  </button>
+                  <button ref={(el) => (tabRefs.earn = el)} data-active={tab() === "earn" ? "" : undefined} onClick={() => setTab("earn")}>
+                    <Trans>Earn coins</Trans>
+                  </button>
+                </Tabs>
 
                 {/* Frames */}
-                <SectionTitle><Trans>Avatar frames</Trans></SectionTitle>
-                <Grid>
-                  <For each={ofType(p(), "frame")}>
-                    {(item) => {
-                      const owned = () => p().owned.includes(item.id);
-                      const equipped = () => p().equipped === item.id;
-                      const affordable = () => p().balance >= item.price;
-                      return (
-                        <Card data-equipped={equipped() ? "" : undefined}>
-                          <RarityChip class={rarity({ r: item.rarity })}>{rarityLabel(item.rarity)}</RarityChip>
-                          <Preview>
+                <Show when={tab() === "frames"}>
+                  <Grid>
+                    <For each={ofType(p(), "frame")}>
+                      {(item, i) => (
+                        <ItemCard
+                          p={p()}
+                          item={item}
+                          index={i()}
+                          equipped={p().equipped === item.id}
+                          preview={
                             <Avatar
-                              size={84}
+                              size={76}
                               src={client().user?.animatedAvatarURL}
                               fallback={client().user?.displayName}
-                              frame={item.image}
+                              frame={item.image ?? undefined}
                             />
-                          </Preview>
-                          <ItemName>{item.name}</ItemName>
-                          <Switch>
-                            <Match when={equipped()}>
-                              <ShopButton
-                                kind="equipped"
-                                disabled={busy() === item.id}
-                                onClick={() => run(item.id, () => shopEquip(token(), null), () => t`Frame removed`)}
-                              >
-                                <span class="idle">✓ <Trans>Equipped</Trans></span>
-                                <span class="hover"><Trans>Remove</Trans></span>
-                              </ShopButton>
-                            </Match>
-                            <Match when={owned()}>
-                              <ShopButton
-                                kind="equip"
-                                disabled={busy() === item.id}
-                                onClick={() => run(item.id, () => shopEquip(token(), item.id), () => equippedText(item.name))}
-                              >
-                                <Trans>Equip</Trans>
-                              </ShopButton>
-                            </Match>
-                            <Match when={!owned()}>
-                              <ShopButton
-                                kind={affordable() ? "buy" : "locked"}
-                                disabled={!affordable() || busy() === item.id}
-                                onClick={() => run(item.id, () => shopBuy(token(), item.id), () => boughtText(item.name))}
-                              >
-                                <Coin size={18} /> {item.price.toLocaleString()}
-                              </ShopButton>
-                            </Match>
-                          </Switch>
-                        </Card>
-                      );
-                    }}
-                  </For>
-                </Grid>
+                          }
+                          onBuy={() => run(item.id, () => shopBuy(token(), item.id), () => boughtText(item.name))}
+                          onEquip={() => run(item.id, () => shopEquip(token(), item.id), () => equippedText(item.name))}
+                          onRemove={() => run(item.id, () => shopEquip(token(), null), () => t`Frame removed`)}
+                        />
+                      )}
+                    </For>
+                  </Grid>
+                </Show>
 
                 {/* Name styles */}
-                <SectionTitle><Trans>Name styles</Trans></SectionTitle>
-                <NameHero>
-                  <span class="label"><Trans>How your name looks</Trans></span>
-                  <span class="name">
-                    <StyledName style={nameStyleOf(p())}>{myName()}</StyledName>
-                  </span>
-                </NameHero>
+                <Show when={tab() === "names"}>
+                  <NamePreview>
+                    <span class="lbl"><Trans>How your name looks</Trans></span>
+                    <span class="name">
+                      <StyledName style={nameStyleOf(p(), draftColor() ? { color: draftColor() } : {})}>{myName()}</StyledName>
+                    </span>
+                  </NamePreview>
 
-                {(() => {
-                  const NameCard = (props: { item: ShopItem; preview: NameStyle }) => {
-                    const item = props.item;
-                    const slotId = () =>
-                      item.type === "name_effect" ? p().name_style.effect : p().name_style.font;
-                    const owned = () => p().owned.includes(item.id);
-                    const equipped = () => slotId() === item.id;
-                    const affordable = () => p().balance >= item.price;
-                    return (
-                      <Card data-equipped={equipped() ? "" : undefined}>
-                        <RarityChip class={rarity({ r: item.rarity })}>{rarityLabel(item.rarity)}</RarityChip>
-                        <NamePreview>
-                          <StyledName style={props.preview}>{myName()}</StyledName>
-                        </NamePreview>
-                        <ItemName>{item.name}</ItemName>
-                        <Switch>
-                          <Match when={equipped()}>
-                            <ShopButton
-                              kind="equipped"
-                              disabled={busy() === item.id}
-                              onClick={() => run(item.id, () => shopEquip(token(), null, item.type), () => t`Name style removed`)}
-                            >
-                              <span class="idle">✓ <Trans>Equipped</Trans></span>
-                              <span class="hover"><Trans>Remove</Trans></span>
-                            </ShopButton>
-                          </Match>
-                          <Match when={owned()}>
-                            <ShopButton
-                              kind="equip"
-                              disabled={busy() === item.id}
-                              onClick={() => run(item.id, () => shopEquip(token(), item.id), () => equippedText(item.name))}
-                            >
-                              <Trans>Equip</Trans>
-                            </ShopButton>
-                          </Match>
-                          <Match when={!owned()}>
-                            <ShopButton
-                              kind={affordable() ? "buy" : "locked"}
-                              disabled={!affordable() || busy() === item.id}
-                              onClick={() => run(item.id, () => shopBuy(token(), item.id), () => boughtNameText(item.name))}
-                            >
-                              <Coin size={18} /> {item.price.toLocaleString()}
-                            </ShopButton>
-                          </Match>
-                        </Switch>
-                      </Card>
-                    );
-                  };
+                  <SubTitle><Trans>Effects</Trans></SubTitle>
+                  <Grid>
+                    <For each={ofType(p(), "name_effect")}>
+                      {(item, i) => (
+                        <ItemCard
+                          p={p()}
+                          item={item}
+                          index={i()}
+                          equipped={p().name_style.effect === item.id}
+                          preview={<span class="nameprev"><StyledName style={nameStyleOf(p(), { effect: item.style as never })}>{myName()}</StyledName></span>}
+                          onBuy={() => run(item.id, () => shopBuy(token(), item.id), () => boughtNameText(item.name))}
+                          onEquip={() => run(item.id, () => shopEquip(token(), item.id), () => equippedText(item.name))}
+                          onRemove={() => run(item.id, () => shopEquip(token(), null, "name_effect"), () => t`Name style removed`)}
+                        />
+                      )}
+                    </For>
+                  </Grid>
 
-                  const colorItem = () => ofType(p(), "name_color")[0];
-                  const ownsColor = () => !!colorItem() && p().owned.includes(colorItem()!.id);
-                  let colorTimer: ReturnType<typeof setTimeout> | undefined;
-                  const [draft, setDraft] = createSignal<string>();
-                  const shownColor = () => draft() ?? p().name_style.color ?? "#e11d48";
+                  <SubTitle><Trans>Fonts</Trans></SubTitle>
+                  <Grid>
+                    <For each={ofType(p(), "name_font")}>
+                      {(item, i) => (
+                        <ItemCard
+                          p={p()}
+                          item={item}
+                          index={i()}
+                          equipped={p().name_style.font === item.id}
+                          preview={<span class="nameprev"><StyledName style={nameStyleOf(p(), { font: item.style as never })}>{myName()}</StyledName></span>}
+                          onBuy={() => run(item.id, () => shopBuy(token(), item.id), () => boughtNameText(item.name))}
+                          onEquip={() => run(item.id, () => shopEquip(token(), item.id), () => equippedText(item.name))}
+                          onRemove={() => run(item.id, () => shopEquip(token(), null, "name_font"), () => t`Name style removed`)}
+                        />
+                      )}
+                    </For>
+                  </Grid>
 
-                  return (
-                    <>
-                      <SubTitle><Trans>Effects</Trans></SubTitle>
-                      <Grid>
-                        <For each={ofType(p(), "name_effect")}>
-                          {(item) => (
-                            <NameCard item={item} preview={nameStyleOf(p(), { effect: item.style as never })} />
-                          )}
-                        </For>
-                      </Grid>
-
-                      <SubTitle><Trans>Fonts</Trans></SubTitle>
-                      <Grid>
-                        <For each={ofType(p(), "name_font")}>
-                          {(item) => (
-                            <NameCard item={item} preview={nameStyleOf(p(), { font: item.style as never })} />
-                          )}
-                        </For>
-                      </Grid>
-
-                      <Show when={colorItem()}>
-                        {(item) => (
-                          <>
-                            <SubTitle><Trans>Colour</Trans></SubTitle>
-                            <ColorRow>
-                              <div class="text">
-                                <strong>{item().name}</strong>
-                                <span>
-                                  <Trans>Pick any colour for Crimson Glow and Neon Pulse, or use it on its own.</Trans>
-                                </span>
-                              </div>
-                              <Show
-                                when={ownsColor()}
-                                fallback={
-                                  <ShopButton
-                                    kind={p().balance >= item().price ? "buy" : "locked"}
-                                    disabled={p().balance < item().price || busy() === item().id}
-                                    onClick={() => run(item().id, () => shopBuy(token(), item().id), () => boughtNameText(item().name))}
-                                  >
-                                    <Coin size={18} /> {item().price.toLocaleString()}
-                                  </ShopButton>
-                                }
-                              >
-                                <input
-                                  type="color"
-                                  value={shownColor()}
-                                  aria-label={t`Name colour`}
-                                  onInput={(e) => {
-                                    const value = e.currentTarget.value;
-                                    setDraft(value);
-                                    const me = client().user?.id;
-                                    if (me) setLocalNameStyle(me, nameStyleOf(p(), { color: value }));
-                                    clearTimeout(colorTimer);
-                                    colorTimer = setTimeout(
-                                      () => run("color", () => shopNameColor(token(), value)).then(() => setDraft(undefined)),
-                                      600,
-                                    );
-                                  }}
-                                />
-                                <Show when={p().name_style.color}>
-                                  <ShopButton
-                                    kind="equip"
-                                    disabled={busy() === "color"}
-                                    onClick={() => run("color", () => shopNameColor(token(), null), () => t`Colour reset`)}
-                                  >
-                                    <Trans>Reset</Trans>
-                                  </ShopButton>
-                                </Show>
-                              </Show>
-                            </ColorRow>
-                          </>
-                        )}
-                      </Show>
-                    </>
-                  );
-                })()}
-
-                {/* Server boosts */}
-                <SectionTitle><Trans>Boost a server</Trans></SectionTitle>
-                <Footnote style={{ "text-align": "left", "font-size": "13px", "margin-top": "-8px" }}>{boostIntro()}</Footnote>
-                <BoostList>
-                  <For each={myServers()}>
-                    {(server) => {
-                      const level = () => boostFor(server.id)?.level ?? 0;
-                      const affordable = () => p().balance >= boostPricing().price;
-                      return (
-                        <BoostRow data-boosted={level() ? "" : undefined}>
-                          <Avatar size={40} src={server.animatedIconURL} fallback={server.name} shape="rounded-square" />
-                          <div class="info">
-                            <strong>{server.name}</strong>
-                            <span>
-                              <Show when={level()} fallback={<Trans>Not boosted</Trans>}>
-                                <Symbol size={14}>rocket_launch</Symbol> {boostLevelText(level())}
-                              </Show>
-                            </span>
+                  <Show when={ofType(p(), "name_color")[0]}>
+                    {(item) => (
+                      <>
+                        <SubTitle><Trans>Colour</Trans></SubTitle>
+                        <ColorRow>
+                          <span class="swatch" style={{ background: draftColor() ?? p().name_style.color ?? "#ff2d55" }} />
+                          <div class="text">
+                            <strong>{item().name}</strong>
+                            <span><Trans>Pick any colour for Crimson Glow and Neon Pulse, or use it on its own.</Trans></span>
                           </div>
-                          <ShopButton
-                            kind={!affordable() ? "locked" : boostConfirm() === server.id ? "equip" : "buy"}
-                            disabled={!affordable() || busy() === "boost:" + server.id}
-                            onClick={() => boost(server.id)}
+                          <Show
+                            when={p().owned.includes(item().id)}
+                            fallback={
+                              <Action
+                                data-kind={p().balance >= item().price ? "buy" : "locked"}
+                                disabled={p().balance < item().price || busy() === item().id}
+                                onClick={() => run(item().id, () => shopBuy(token(), item().id), () => boughtNameText(item().name))}
+                              >
+                                <Coin size={14} /> {item().price.toLocaleString()}
+                              </Action>
+                            }
                           >
-                            <Show
-                              when={boostConfirm() === server.id}
-                              fallback={<><Coin size={18} /> {boostPricing().price.toLocaleString()}</>}
-                            >
-                              <Trans>Confirm boost</Trans>
+                            <label class="picker">
+                              <Symbol size={18}>palette</Symbol>
+                              <input
+                                type="color"
+                                value={draftColor() ?? p().name_style.color ?? "#ff2d55"}
+                                aria-label={t`Name colour`}
+                                onInput={(e) => {
+                                  const value = e.currentTarget.value;
+                                  setDraftColor(value);
+                                  const me = client().user?.id;
+                                  if (me) setLocalNameStyle(me, nameStyleOf(p(), { color: value }));
+                                  clearTimeout(colorTimer);
+                                  colorTimer = setTimeout(
+                                    () => run("color", () => shopNameColor(token(), value)).then(() => setDraftColor(undefined)),
+                                    600,
+                                  );
+                                }}
+                              />
+                            </label>
+                            <Show when={p().name_style.color}>
+                              <Action data-kind="remove" disabled={busy() === "color"} onClick={() => run("color", () => shopNameColor(token(), null), () => t`Colour reset`)}>
+                                <Trans>Reset</Trans>
+                              </Action>
                             </Show>
-                          </ShopButton>
-                        </BoostRow>
-                      );
-                    }}
-                  </For>
-                </BoostList>
-
-                {/* Ways to earn */}
-                <SectionTitle><Trans>Ways to earn Gang Coins</Trans></SectionTitle>
-                <EarnGrid>
-                  <Earn>
-                    <Symbol>event_available</Symbol>
-                    <div>
-                      <strong><Trans>Daily check-in</Trans></strong>
-                      <span>{earnCheckin(p())}</span>
-                    </div>
-                  </Earn>
-                  <Earn>
-                    <Symbol>chat</Symbol>
-                    <div>
-                      <strong><Trans>Chat with people</Trans></strong>
-                      <span>{earnChat(p())}</span>
-                    </div>
-                  </Earn>
-                  <Earn>
-                    <Symbol>headset_mic</Symbol>
-                    <div>
-                      <strong><Trans>Hang out in voice</Trans></strong>
-                      <span>{earnVoice(p())}</span>
-                    </div>
-                  </Earn>
-                  <Earn
-                    data-clickable=""
-                    onClick={() => openModal({ type: "settings", config: "user", context: { page: "referrals" } })}
-                  >
-                    <Symbol>person_add</Symbol>
-                    <div>
-                      <strong><Trans>Invite friends</Trans></strong>
-                      <span>{earnInvite(p())}</span>
-                    </div>
-                  </Earn>
-                </EarnGrid>
-
-                <SectionTitle><Trans>One-time rewards</Trans></SectionTitle>
-                <Milestones>
-                  <For each={p().milestones}>
-                    {(m) => (
-                      <Milestone data-done={m.done ? "" : undefined}>
-                        <Symbol size={20}>{m.done ? "check_circle" : "radio_button_unchecked"}</Symbol>
-                        <span>{milestoneLabel(m.key)}</span>
-                        <MilestoneCoins><Coin size={14} /> {m.coins}</MilestoneCoins>
-                      </Milestone>
+                          </Show>
+                        </ColorRow>
+                      </>
                     )}
-                  </For>
-                </Milestones>
-                <Footnote>
-                  <Trans>Coins from chatting and voice are added every few minutes.</Trans>
-                </Footnote>
-              </>
+                  </Show>
+                </Show>
+
+                {/* Earn */}
+                <Show when={tab() === "earn"}>
+                  <EarnList>
+                    <EarnRow style={{ "animation-delay": "0ms" }}>
+                      <span class="ico"><Symbol size={20}>event_available</Symbol></span>
+                      <div class="txt">
+                        <strong><Trans>Daily check-in</Trans></strong>
+                        <span>{(() => { const bonus = p().rules.checkin_week_bonus; return t`Bigger every day you keep your streak, +${bonus} bonus every 7th day`; })()}</span>
+                      </div>
+                      <span class="val">+{p().next_checkin}</span>
+                    </EarnRow>
+                    <EarnRow style={{ "animation-delay": "40ms" }}>
+                      <span class="ico"><Symbol size={20}>chat</Symbol></span>
+                      <div class="txt">
+                        <strong><Trans>Chat with people</Trans></strong>
+                        <Meter><i style={{ width: `${Math.min(100, (p().today.chat / p().rules.chat_daily_cap) * 100)}%` }} /></Meter>
+                      </div>
+                      <span class="val">{p().today.chat}/{p().rules.chat_daily_cap}</span>
+                    </EarnRow>
+                    <EarnRow style={{ "animation-delay": "80ms" }}>
+                      <span class="ico"><Symbol size={20}>headset_mic</Symbol></span>
+                      <div class="txt">
+                        <strong><Trans>Hang out in voice</Trans></strong>
+                        <Meter><i style={{ width: `${Math.min(100, (p().today.voice / p().rules.voice_daily_cap) * 100)}%` }} /></Meter>
+                      </div>
+                      <span class="val">{p().today.voice}/{p().rules.voice_daily_cap}</span>
+                    </EarnRow>
+                    <EarnRow
+                      data-clickable=""
+                      style={{ "animation-delay": "120ms" }}
+                      onClick={() => openModal({ type: "settings", config: "user", context: { page: "referrals" } })}
+                    >
+                      <span class="ico"><Symbol size={20}>person_add</Symbol></span>
+                      <div class="txt">
+                        <strong><Trans>Invite friends</Trans></strong>
+                        <span>{(() => { const reward = p().rules.referral; return t`+${reward} for every friend who joins and verifies their email`; })()}</span>
+                      </div>
+                      <span class="val"><Symbol size={18}>chevron_right</Symbol></span>
+                    </EarnRow>
+                  </EarnList>
+
+                  <SubTitle><Trans>One-time rewards</Trans></SubTitle>
+                  <EarnList>
+                    <For each={p().milestones}>
+                      {(m, i) => (
+                        <EarnRow data-done={m.done ? "" : undefined} style={{ "animation-delay": `${i() * 30}ms` }}>
+                          <span class="ico"><Symbol size={20} fill={m.done}>{m.done ? "check_circle" : "radio_button_unchecked"}</Symbol></span>
+                          <div class="txt"><strong>{milestoneLabel(m.key)}</strong></div>
+                          <span class="val"><Coin size={13} /> {m.coins}</span>
+                        </EarnRow>
+                      )}
+                    </For>
+                  </EarnList>
+                  <Footnote><Trans>Coins from chatting and voice are added every few minutes.</Trans></Footnote>
+                </Show>
+              </Inner>
             )}
           </Show>
         </Scroll>
       </main>
+
+      <Show when={toast()} keyed>
+        {(m) => <Toast data-error={m.error ? "" : undefined}>{m.text}</Toast>}
+      </Show>
     </Base>
   );
 }
 
+function Skeleton() {
+  return (
+    <Inner>
+      <Top>
+        <Shimmer style={{ width: "140px", height: "38px" }} />
+        <Shimmer style={{ width: "150px", height: "38px" }} />
+      </Top>
+      <Shimmer style={{ width: "300px", height: "38px" }} />
+      <Grid>
+        <For each={[0, 1, 2, 3, 4, 5]}>{() => <Shimmer style={{ height: "196px" }} />}</For>
+      </Grid>
+    </Inner>
+  );
+}
+
+const ACCENT = "#7c5cff";
+
 const Base = styled("div", {
-  base: { width: "100%", display: "flex", flexDirection: "column", minHeight: 0 },
+  base: { position: "relative", width: "100%", display: "flex", flexDirection: "column", minHeight: 0 },
 });
 
 const Scroll = styled("div", {
   base: {
     height: "100%",
     overflowY: "auto",
-    padding: "var(--gap-lg) var(--gap-xl) 48px",
-    display: "flex",
-    flexDirection: "column",
-    gap: "var(--gap-lg)",
-    scrollbarColor: "var(--md-sys-color-primary) transparent",
+    padding: "20px 24px 56px",
+    scrollbarColor: "var(--md-sys-color-outline-variant) transparent",
   },
 });
 
-const Loading = styled("div", {
-  base: { padding: "48px", textAlign: "center", color: "var(--md-sys-color-outline)" },
+const Inner = styled("div", {
+  base: {
+    maxWidth: "980px",
+    margin: "0 auto",
+    display: "flex",
+    flexDirection: "column",
+    gap: "16px",
+  },
 });
 
-const Hero = styled("div", {
+const Top = styled("div", {
+  base: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" },
+});
+
+const Wallet = styled("div", {
   base: {
-    display: "flex",
+    display: "inline-flex",
     alignItems: "center",
-    justifyContent: "space-between",
-    flexWrap: "wrap",
-    gap: "var(--gap-lg)",
-    padding: "24px 28px",
-    borderRadius: "24px",
-    color: "#fff",
-    background: "#7c5cff",
+    gap: "8px",
+    height: "38px",
+    padding: "0 14px 0 9px",
+    borderRadius: "12px",
+    background: "var(--md-sys-color-surface-container)",
+    color: "var(--md-sys-color-on-surface)",
+    "& .amount": { fontSize: "17px", fontWeight: 800, letterSpacing: "-0.01em", fontVariantNumeric: "tabular-nums" },
+    "& img": { transition: "transform 0.4s cubic-bezier(.34,1.56,.64,1)" },
+    _hover: { "& img": { transform: "rotate(-14deg) scale(1.1)" } },
   },
 });
 
-const HeroLabel = styled("div", {
-  base: { fontSize: "13px", fontWeight: 700, opacity: 0.85, textTransform: "uppercase", letterSpacing: "0.06em" },
-});
-
-const Balance = styled("div", {
-  base: { display: "flex", alignItems: "center", gap: "10px", fontSize: "44px", fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1.15 },
-});
-
-const HeroSub = styled("div", { base: { fontSize: "13px", opacity: 0.85, marginTop: "4px" } });
-
-const CheckinBox = styled("div", {
+const Checkin = styled("button", {
   base: {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "flex-end",
-    gap: "10px",
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "7px",
+    height: "38px",
+    padding: "0 14px 0 10px",
+    borderRadius: "12px",
+    border: "none",
+    fontSize: "13px",
+    fontWeight: 700,
+    cursor: "default",
+    color: "var(--md-sys-color-on-surface-variant)",
+    background: "var(--md-sys-color-surface-container)",
+    transition: "transform 0.15s, filter 0.15s, background 0.15s",
+    "& .flame": { color: "#f97316", display: "grid" },
+    "&[data-ready]": {
+      cursor: "pointer",
+      color: "#fff",
+      background: ACCENT,
+      boxShadow: "0 6px 18px -8px rgba(124, 92, 255, 0.9)",
+      "& .flame": { color: "#fde68a", animation: "gangioBob 1.6s ease-in-out infinite" },
+      _hover: { filter: "brightness(1.08)", transform: "translateY(-1px)" },
+      _active: { transform: "scale(0.97)" },
+    },
   },
 });
 
-const Streak = styled("div", {
-  base: { display: "flex", alignItems: "center", gap: "6px", fontWeight: 700, fontSize: "14px" },
-});
-
-const Toast = styled("div", {
+const Tabs = styled("div", {
   base: {
-    padding: "12px 16px",
-    borderRadius: "14px",
-    fontWeight: 600,
-    background: "var(--md-sys-color-primary-container)",
-    color: "var(--md-sys-color-on-primary-container)",
-    "&[data-error]": { background: "var(--md-sys-color-error-container)", color: "var(--md-sys-color-on-error-container)" },
+    position: "relative",
+    alignSelf: "flex-start",
+    display: "inline-flex",
+    padding: "4px",
+    borderRadius: "12px",
+    background: "var(--md-sys-color-surface-container)",
+    "& .ind": {
+      position: "absolute",
+      top: "4px",
+      bottom: "4px",
+      borderRadius: "9px",
+      background: "var(--md-sys-color-surface-container-highest)",
+      boxShadow: "0 1px 3px rgba(0, 0, 0, 0.25)",
+      transition: "left 0.25s cubic-bezier(.22,1,.36,1), width 0.25s cubic-bezier(.22,1,.36,1)",
+    },
+    "& button": {
+      position: "relative",
+      padding: "7px 14px",
+      border: "none",
+      background: "transparent",
+      cursor: "pointer",
+      fontSize: "13px",
+      fontWeight: 700,
+      color: "var(--md-sys-color-outline)",
+      transition: "color 0.15s",
+      _hover: { color: "var(--md-sys-color-on-surface)" },
+      "&[data-active]": { color: "var(--md-sys-color-on-surface)" },
+    },
   },
 });
 
-const SectionTitle = styled("h2", {
-  base: { fontSize: "20px", fontWeight: 800, letterSpacing: "-0.02em", marginTop: "8px", color: "var(--md-sys-color-on-surface)" },
+const SubTitle = styled("h3", {
+  base: {
+    fontSize: "11px",
+    fontWeight: 800,
+    textTransform: "uppercase",
+    letterSpacing: "0.09em",
+    color: "var(--md-sys-color-outline)",
+    marginTop: "6px",
+    marginBottom: "-6px",
+  },
 });
 
 const Grid = styled("div", {
-  base: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: "var(--gap-md)" },
+  base: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(156px, 1fr))", gap: "10px" },
+});
+
+const glow = cva({
+  base: {},
+  variants: {
+    r: {
+      common: { "--rc": "161, 161, 170" },
+      rare: { "--rc": "34, 211, 238" },
+      epic: { "--rc": "167, 139, 250" },
+      legendary: { "--rc": "251, 191, 36" },
+    },
+  },
 });
 
 const Card = styled("div", {
@@ -587,91 +655,113 @@ const Card = styled("div", {
     position: "relative",
     display: "flex",
     flexDirection: "column",
+    borderRadius: "16px",
+    background: "var(--md-sys-color-surface-container-low)",
+    boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.04)",
+    animation: "gangioFadeUp 0.35s cubic-bezier(.22,1,.36,1) both",
+    transition: "transform 0.22s cubic-bezier(.22,1,.36,1), box-shadow 0.22s",
+    "& .stage": {
+      position: "relative",
+      overflow: "hidden",
+      height: "128px",
+      display: "grid",
+      placeItems: "center",
+      borderRadius: "16px 16px 12px 12px",
+      background: "radial-gradient(70% 80% at 50% 60%, rgba(var(--rc), 0.22), transparent 70%), var(--md-sys-color-surface-container)",
+      transition: "background 0.3s",
+    },
+    "& .stage > :first-child": { transition: "transform 0.35s cubic-bezier(.34,1.56,.64,1)" },
+    "& .nameprev": { fontSize: "18px", lineHeight: 1.5, padding: "0 10px", maxWidth: "100%", textAlign: "center" },
+    "& .tick": {
+      position: "absolute",
+      top: "8px",
+      right: "8px",
+      display: "grid",
+      placeItems: "center",
+      width: "22px",
+      height: "22px",
+      borderRadius: "50%",
+      color: "#fff",
+      background: ACCENT,
+      boxShadow: "0 0 0 3px var(--md-sys-color-surface-container)",
+      animation: "gangioPop 0.4s ease-out",
+    },
+    "& .action": {
+      position: "absolute",
+      left: "8px",
+      right: "8px",
+      bottom: "8px",
+      opacity: 0,
+      transform: "translateY(8px)",
+      transition: "opacity 0.18s, transform 0.22s cubic-bezier(.22,1,.36,1)",
+    },
+    "& .meta": { display: "flex", flexDirection: "column", gap: "3px", padding: "10px 12px 12px" },
+    "& .name": { fontSize: "13px", fontWeight: 700, color: "var(--md-sys-color-on-surface)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" },
+    "& .row": { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "6px" },
+    "& .rarity": { display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "11px", fontWeight: 600, color: "var(--md-sys-color-outline)" },
+    "& .rarity i": { width: "6px", height: "6px", borderRadius: "50%", background: "rgb(var(--rc))", boxShadow: "0 0 6px rgb(var(--rc))" },
+    "& .price": { display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "12px", fontWeight: 700, color: "var(--md-sys-color-on-surface)", fontVariantNumeric: "tabular-nums" },
+    "& .owned": { fontSize: "11px", fontWeight: 700, color: "var(--md-sys-color-outline)" },
+    _hover: {
+      transform: "translateY(-3px)",
+      boxShadow: "inset 0 0 0 1px rgba(var(--rc), 0.35), 0 14px 30px -18px rgba(var(--rc), 0.8)",
+      "& .stage": { background: "radial-gradient(75% 85% at 50% 60%, rgba(var(--rc), 0.34), transparent 72%), var(--md-sys-color-surface-container)" },
+      "& .stage > :first-child": { transform: "scale(1.07) translateY(-6px)" },
+      "& .action": { opacity: 1, transform: "translateY(0)" },
+    },
+    "&:focus-within .action": { opacity: 1, transform: "translateY(0)" },
+    "&[data-equipped]": { boxShadow: `inset 0 0 0 1.5px ${ACCENT}` },
+    "&[data-equipped] .owned": { color: "#a78bfa" },
+    "&[data-flash]": { animation: "gangioPop 0.45s ease-out" },
+    "@media (hover: none)": { "& .action": { opacity: 1, transform: "none" } },
+  },
+});
+
+const Action = styled("button", {
+  base: {
+    width: "100%",
+    display: "inline-flex",
     alignItems: "center",
-    gap: "10px",
-    padding: "28px 14px 16px",
-    borderRadius: "20px",
-    background: "var(--md-sys-color-surface-container)",
-    border: "2px solid transparent",
-    transition: "var(--transitions-fast) all",
-    _hover: { transform: "translateY(-3px)", background: "var(--md-sys-color-surface-container-high)" },
-    "&[data-equipped]": {
-      borderColor: "#a78bfa",
-      background: "rgba(124,92,255,0.12)",
-    },
-  },
-});
-
-const rarity = cva({
-  base: {},
-  variants: {
-    r: {
-      common: { background: "rgba(138,138,143,0.2)", color: "#a1a1aa" },
-      rare: { background: "rgba(34,211,238,0.18)", color: "#22d3ee" },
-      epic: { background: "rgba(167,139,250,0.2)", color: "#a78bfa" },
-      legendary: { background: "rgba(245,158,11,0.2)", color: "#fbbf24" },
-    },
-  },
-});
-
-const RarityChip = styled("span", {
-  base: {
-    position: "absolute",
-    top: "10px",
-    left: "10px",
-    fontSize: "10px",
-    fontWeight: 800,
-    textTransform: "uppercase",
-    letterSpacing: "0.05em",
-    padding: "2px 8px",
-    borderRadius: "999px",
-  },
-});
-
-const Preview = styled("div", {
-  base: { padding: "10px", display: "grid", placeItems: "center" },
-});
-
-const ItemName = styled("div", {
-  base: { fontWeight: 800, fontSize: "15px", textAlign: "center", color: "var(--md-sys-color-on-surface)" },
-});
-
-const SubTitle = styled("h3", {
-  base: {
+    justifyContent: "center",
+    gap: "5px",
+    height: "32px",
+    padding: "0 12px",
+    borderRadius: "10px",
+    border: "none",
+    cursor: "pointer",
     fontSize: "12px",
     fontWeight: 800,
-    textTransform: "uppercase",
-    letterSpacing: "0.08em",
-    color: "var(--md-sys-color-outline)",
-    marginBottom: "-6px",
-  },
-});
-
-const NameHero = styled("div", {
-  base: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: "16px",
-    flexWrap: "wrap",
-    padding: "20px 24px",
-    borderRadius: "20px",
-    background: "var(--md-sys-color-surface-container)",
-    color: "var(--md-sys-color-on-surface)",
-    "& .label": { fontSize: "13px", fontWeight: 700, color: "var(--md-sys-color-outline)" },
-    "& .name": { fontSize: "26px", lineHeight: 1.4 },
+    whiteSpace: "nowrap",
+    backdropFilter: "blur(8px)",
+    transition: "transform 0.12s, filter 0.15s, background 0.15s",
+    _active: { transform: "scale(0.96)" },
+    "&[data-kind=buy]": { color: "#fff", background: ACCENT, _hover: { filter: "brightness(1.1)" } },
+    "&[data-kind=equip]": { color: "#0a0a0a", background: "#fff", _hover: { background: "#ede9fe" } },
+    "&[data-kind=remove]": {
+      color: "var(--md-sys-color-on-surface)",
+      background: "rgba(0, 0, 0, 0.35)",
+      _hover: { background: "rgba(239, 68, 68, 0.75)", color: "#fff" },
+    },
+    "&[data-kind=locked]": { cursor: "not-allowed", color: "rgba(255, 255, 255, 0.75)", background: "rgba(0, 0, 0, 0.4)" },
+    _disabled: { opacity: 0.85 },
   },
 });
 
 const NamePreview = styled("div", {
   base: {
-    minHeight: "64px",
-    maxWidth: "100%",
-    display: "grid",
-    placeItems: "center",
-    fontSize: "19px",
-    lineHeight: 1.5,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "12px",
+    flexWrap: "wrap",
+    padding: "16px 20px",
+    borderRadius: "16px",
+    background: "var(--md-sys-color-surface-container-low)",
+    boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.04)",
     color: "var(--md-sys-color-on-surface)",
+    animation: "gangioFadeUp 0.3s ease-out both",
+    "& .lbl": { fontSize: "12px", fontWeight: 600, color: "var(--md-sys-color-outline)" },
+    "& .name": { fontSize: "22px", lineHeight: 1.4 },
   },
 });
 
@@ -679,93 +769,108 @@ const ColorRow = styled("div", {
   base: {
     display: "flex",
     alignItems: "center",
-    gap: "14px",
-    flexWrap: "wrap",
-    padding: "16px 20px",
-    borderRadius: "20px",
-    background: "var(--md-sys-color-surface-container)",
-    color: "var(--md-sys-color-on-surface)",
-    "& .text": { flex: 1, minWidth: "200px", display: "flex", flexDirection: "column", gap: "2px" },
-    "& .text span": { fontSize: "13px", color: "var(--md-sys-color-on-surface-variant)" },
-    "& input[type=color]": {
-      width: "48px",
-      height: "40px",
-      padding: 0,
-      border: "none",
-      borderRadius: "12px",
-      background: "transparent",
-      cursor: "pointer",
-    },
-  },
-});
-
-const BoostList = styled("div", {
-  base: { display: "flex", flexDirection: "column", gap: "8px" },
-});
-
-const BoostRow = styled("div", {
-  base: {
-    display: "flex",
-    alignItems: "center",
-    gap: "14px",
-    padding: "12px 14px",
-    borderRadius: "18px",
-    background: "var(--md-sys-color-surface-container)",
-    color: "var(--md-sys-color-on-surface)",
-    "& .info": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column" },
-    "& .info strong": { fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" },
-    "& .info span": { display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "13px", color: "var(--md-sys-color-outline)" },
-    "&[data-boosted]": {
-      background: "linear-gradient(90deg, rgba(124, 92, 255, 0.18), rgba(236, 72, 153, 0.08)), var(--md-sys-color-surface-container)",
-    },
-    "&[data-boosted] .info span": { color: "#c4b5fd" },
-  },
-});
-
-const EarnGrid = styled("div", {
-  base: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: "var(--gap-md)" },
-});
-
-const Earn = styled("div", {
-  base: {
-    display: "flex",
     gap: "12px",
-    alignItems: "flex-start",
-    padding: "16px",
+    flexWrap: "wrap",
+    padding: "12px 14px",
     borderRadius: "16px",
-    background: "var(--md-sys-color-surface-container)",
+    background: "var(--md-sys-color-surface-container-low)",
+    boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.04)",
     color: "var(--md-sys-color-on-surface)",
-    "& strong": { display: "block", fontWeight: 700, marginBottom: "2px" },
-    "& span": { fontSize: "13px", color: "var(--md-sys-color-on-surface-variant)" },
-    "& > span:first-child": { color: "var(--md-sys-color-primary)" },
-    "&[data-clickable]": { cursor: "pointer", _hover: { background: "var(--md-sys-color-surface-container-high)" } },
+    "& .swatch": { width: "34px", height: "34px", borderRadius: "10px", flexShrink: 0, boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.15)", transition: "background 0.2s" },
+    "& .text": { flex: 1, minWidth: "200px", display: "flex", flexDirection: "column", gap: "1px" },
+    "& .text strong": { fontSize: "13px", fontWeight: 700 },
+    "& .text span": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& > button": { width: "auto" },
+    "& .picker": {
+      position: "relative",
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "6px",
+      height: "32px",
+      padding: "0 12px",
+      borderRadius: "10px",
+      cursor: "pointer",
+      fontSize: "12px",
+      fontWeight: 800,
+      color: "#0a0a0a",
+      background: "#fff",
+    },
+    "& .picker input": { position: "absolute", inset: 0, opacity: 0, cursor: "pointer" },
   },
 });
 
-const Milestones = styled("div", {
+const EarnList = styled("div", {
   base: { display: "flex", flexDirection: "column", gap: "6px" },
 });
 
-const Milestone = styled("div", {
+const EarnRow = styled("div", {
   base: {
     display: "flex",
     alignItems: "center",
-    gap: "10px",
-    padding: "10px 14px",
-    borderRadius: "12px",
+    gap: "12px",
+    padding: "11px 14px",
+    borderRadius: "14px",
     background: "var(--md-sys-color-surface-container-low)",
     color: "var(--md-sys-color-on-surface)",
-    "& > span:first-child": { color: "var(--md-sys-color-outline)" },
-    "&[data-done]": { opacity: 0.6 },
-    "&[data-done] > span:first-child": { color: "var(--md-sys-color-primary)" },
+    animation: "gangioFadeUp 0.3s ease-out both",
+    transition: "background 0.15s, transform 0.15s",
+    "& .ico": { display: "grid", placeItems: "center", width: "34px", height: "34px", borderRadius: "10px", color: "#a78bfa", background: "rgba(124, 92, 255, 0.12)", flexShrink: 0 },
+    "& .txt": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "4px" },
+    "& .txt strong": { fontSize: "13px", fontWeight: 700 },
+    "& .txt span": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& .val": { display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "13px", fontWeight: 800, fontVariantNumeric: "tabular-nums", color: "var(--md-sys-color-on-surface-variant)" },
+    "&[data-clickable]": { cursor: "pointer", _hover: { background: "var(--md-sys-color-surface-container)", transform: "translateX(2px)" } },
+    "&[data-done]": { opacity: 0.55 },
+    "&[data-done] .ico": { color: "#34d399", background: "rgba(52, 211, 153, 0.12)" },
   },
 });
 
-const MilestoneCoins = styled("span", {
-  base: { marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: "4px", fontWeight: 700 },
+const Meter = styled("div", {
+  base: {
+    height: "5px",
+    borderRadius: "999px",
+    background: "var(--md-sys-color-surface-container-highest)",
+    overflow: "hidden",
+    "& i": {
+      display: "block",
+      height: "100%",
+      borderRadius: "999px",
+      background: `linear-gradient(90deg, ${ACCENT}, #a78bfa)`,
+      transition: "width 0.8s cubic-bezier(.22,1,.36,1)",
+    },
+  },
+});
+
+const Toast = styled("div", {
+  base: {
+    position: "absolute",
+    left: "50%",
+    bottom: "24px",
+    zIndex: 5,
+    maxWidth: "min(480px, calc(100% - 32px))",
+    padding: "10px 16px",
+    borderRadius: "12px",
+    fontSize: "13px",
+    fontWeight: 700,
+    color: "#fff",
+    background: "rgba(24, 24, 27, 0.92)",
+    backdropFilter: "blur(10px)",
+    boxShadow: "0 12px 32px -12px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.08)",
+    animation: "gangioToastIn 0.25s cubic-bezier(.22,1,.36,1) both",
+    "&[data-error]": { background: "rgba(127, 29, 29, 0.95)" },
+  },
+});
+
+const Shimmer = styled("div", {
+  base: {
+    borderRadius: "14px",
+    background:
+      "linear-gradient(90deg, var(--md-sys-color-surface-container-low) 0%, var(--md-sys-color-surface-container) 50%, var(--md-sys-color-surface-container-low) 100%)",
+    backgroundSize: "200% 100%",
+    animation: "gangioShimmer 1.4s linear infinite",
+  },
 });
 
 const Footnote = styled("div", {
-  base: { fontSize: "12px", color: "var(--md-sys-color-outline)", textAlign: "center" },
+  base: { fontSize: "12px", color: "var(--md-sys-color-outline)", textAlign: "center", marginTop: "4px" },
 });
-

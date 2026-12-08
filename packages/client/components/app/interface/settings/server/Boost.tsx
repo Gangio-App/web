@@ -1,4 +1,4 @@
-import { For, Show, createResource, createSignal } from "solid-js";
+import { For, JSX, Show, createResource, createSignal } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
@@ -6,8 +6,9 @@ import { styled } from "styled-system/jsx";
 import { GangCoin } from "@revolt/app/interface/GangCoin";
 import { useClient } from "@revolt/client";
 import {
-  BOOST_EMOJI,
+  BOOST_TIERS,
   BoostStatus,
+  boostLevel,
   boostServer,
   boostStatus,
   setVanityInvite,
@@ -18,8 +19,10 @@ import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { ServerSettingsProps } from "../ServerSettings";
 
+export const BOOST_BADGE = "/assets/web/boosted.webp";
+
 /**
- * Server boost: status, perks and the custom invite link
+ * Server Boost page: level progress, perks per level, boosters and the boost button
  */
 export function ServerBoost(props: ServerSettingsProps) {
   const { t } = useLingui();
@@ -35,6 +38,7 @@ export function ServerBoost(props: ServerSettingsProps) {
   const [error, setError] = createSignal<string>();
   const [code, setCode] = createSignal<string>();
   const [saved, setSaved] = createSignal(false);
+  const [celebrate, setCelebrate] = createSignal(false);
 
   async function act(fn: () => Promise<BoostStatus>) {
     setBusy(true);
@@ -53,116 +57,217 @@ export function ServerBoost(props: ServerSettingsProps) {
     }
   }
 
+  async function boost() {
+    if (!confirm()) return setConfirm(true);
+    if (await act(() => boostServer(token(), props.server.id))) {
+      setCelebrate(true);
+      setTimeout(() => setCelebrate(false), 1400);
+    }
+  }
+
   const base = `${window.location.host}/invite/`;
+  const count = () => status()?.level ?? 0;
+  const level = () => boostLevel(count());
+  const next = () => BOOST_TIERS.find((tier) => count() < tier.boosts);
   const price = () => (status()?.price ?? 15000).toLocaleString();
-  const untilText = (s: BoostStatus) => {
-    const date = new Date(s.expires!).toLocaleDateString(undefined, { day: "numeric", month: "long" });
-    return t`Boosted until ${date}`;
+
+  /** Fill of the progress bar: nodes sit at 0, 1/3, 2/3 and 1 */
+  const progress = () => {
+    const n = count();
+    const stops = [0, ...BOOST_TIERS.map((tier) => tier.boosts)];
+    for (let i = 1; i < stops.length; i++) {
+      if (n < stops[i]) {
+        return ((i - 1) + (n - stops[i - 1]) / (stops[i] - stops[i - 1])) / (stops.length - 1);
+      }
+    }
+    return 1;
   };
-  const levelText = (s: BoostStatus) => {
-    const n = s.level;
+
+  const levelTitle = (l: number) => t`Level ${l}`;
+  const boostsNeeded = (n: number) => (n === 1 ? t`1 boost` : t`${n} boosts`);
+  const countText = () => {
+    const n = count();
     return n === 1 ? t`1 boost` : t`${n} boosts`;
   };
-  const daysText = () => {
-    const days = status()?.days ?? 30;
-    return t`Each boost adds ${days} days for everyone in the server.`;
+  const nextText = () => {
+    const tier = next();
+    if (!tier) return t`Max level reached. Thank you, boosters!`;
+    const missing = tier.boosts - count();
+    const lvl = tier.level;
+    return missing === 1
+      ? t`1 more boost to reach Level ${lvl}`
+      : t`${missing} more boosts to reach Level ${lvl}`;
   };
-  const emojiText = () => {
-    const from = BOOST_EMOJI.base;
-    const to = BOOST_EMOJI.boosted;
-    return t`${to} emoji slots instead of ${from}`;
+  const untilText = () => {
+    const date = new Date(status()!.expires!).toLocaleDateString(undefined, { day: "numeric", month: "long" });
+    return t`Active until ${date}`;
   };
+  const emojiPerk = (n: number) => t`${n} emoji slots`;
+  const lockedText = (n: number) => {
+    const missing = n - count();
+    return missing === 1 ? t`1 more boost` : t`${missing} more boosts`;
+  };
+
+  const perks = (l: number): { icon: string; text: JSX.Element }[] =>
+    [
+      [
+        { icon: "workspace_premium", text: t`Boosted badge on the server banner` },
+        { icon: "gif_box", text: t`Animated server icon` },
+        { icon: "add_reaction", text: emojiPerk(BOOST_TIERS[0].emoji) },
+      ],
+      [
+        { icon: "link", text: t`Custom invite link` },
+        { icon: "add_reaction", text: emojiPerk(BOOST_TIERS[1].emoji) },
+      ],
+      [
+        { icon: "panorama", text: t`Animated server banner` },
+        { icon: "add_reaction", text: emojiPerk(BOOST_TIERS[2].emoji) },
+      ],
+    ][l - 1];
 
   return (
     <Show when={status()} fallback={<Muted><Trans>Loading…</Trans></Muted>}>
       {(s) => (
-        <Wrap>
-          <Hero data-active={s().level ? "" : undefined}>
-            <div class="glow" />
-            <div class="top">
-              <Symbol size={30}>rocket_launch</Symbol>
-              <div>
-                <h2>
-                  <Show when={s().level} fallback={<Trans>Boost this server</Trans>}>
-                    {levelText(s())}
+        <Page>
+          {/* Hero */}
+          <Hero
+            data-pop={celebrate() ? "" : undefined}
+            style={props.server.bannerURL ? { "--banner": `url('${props.server.bannerURL}')` } : undefined}
+          >
+            <div class="bg" />
+            <div class="aura" />
+            <div class="head">
+              <Avatar size={52} src={props.server.animatedIconURL} fallback={props.server.name} shape="rounded-square" />
+              <div class="title">
+                <span class="eyebrow"><Trans>Server Boost</Trans></span>
+                <h2>{props.server.name}</h2>
+                <span class="sub">
+                  <Show when={count()} fallback={<Trans>No boosts yet. Be the first!</Trans>}>
+                    {countText()} · <Show when={level()} fallback={<Trans>no level yet</Trans>}>{levelTitle(level())}</Show>
                   </Show>
-                </h2>
-                <p>
-                  <Show when={s().level} fallback={daysText()}>
-                    {untilText(s())}
-                  </Show>
-                </p>
+                </span>
+              </div>
+              <div class="badge">
+                <img src={BOOST_BADGE} alt="" draggable={false} />
+                <Show when={celebrate()}>
+                  <i class="ring" />
+                  <i class="ring two" />
+                </Show>
               </div>
             </div>
 
-            <Show when={s().boosters.length}>
-              <Boosters>
-                <For each={s().boosters.slice(0, 8)}>
-                  {(id) => {
-                    const u = () => client().users.get(id);
-                    return (
-                      <span title={u()?.displayName ?? ""}>
-                        <Avatar size={28} src={u()?.animatedAvatarURL} fallback={u()?.displayName} />
+            {/* Level progress */}
+            <Progress>
+              <div class="track">
+                <div class="fill" style={{ width: `${progress() * 100}%` }} />
+              </div>
+              <div class="nodes">
+                <For each={BOOST_TIERS}>
+                  {(tier, i) => (
+                    <div
+                      class="node"
+                      data-on={count() >= tier.boosts ? "" : undefined}
+                      style={{ left: `${((i() + 1) / BOOST_TIERS.length) * 100}%` }}
+                    >
+                      <span class="dot">
+                        <Show when={count() >= tier.boosts} fallback={<Symbol size={13}>lock</Symbol>}>
+                          <Symbol size={14} fill>check</Symbol>
+                        </Show>
                       </span>
-                    );
-                  }}
+                      <span class="lbl">{levelTitle(tier.level)}</span>
+                    </div>
+                  )}
                 </For>
-                <span class="label"><Trans>boosted by</Trans></span>
-              </Boosters>
-            </Show>
+              </div>
+            </Progress>
 
-            <BoostButton
-              data-confirm={confirm() ? "" : undefined}
-              disabled={busy()}
-              onClick={() =>
-                confirm()
-                  ? act(() => boostServer(token(), props.server.id))
-                  : setConfirm(true)
-              }
-            >
-              <Show
-                when={confirm()}
-                fallback={
-                  <>
-                    <GangCoin size={18} /> <Trans>Boost</Trans> · {price()}
-                  </>
-                }
-              >
-                <Trans>Tap again to spend</Trans> {price()}
-              </Show>
-            </BoostButton>
+            <div class="foot">
+              <span class="next">
+                {nextText()}
+                <Show when={s().expires}>
+                  <span class="until"> · {untilText()}</span>
+                </Show>
+              </span>
+              <BoostButton data-confirm={confirm() ? "" : undefined} disabled={busy()} onClick={boost}>
+                <i class="sheen" />
+                <img src={BOOST_BADGE} alt="" />
+                <Show when={confirm()} fallback={<Trans>Boost this server</Trans>}>
+                  <Trans>Tap again to confirm</Trans>
+                </Show>
+                <span class="price">
+                  <GangCoin size={15} /> {price()}
+                </span>
+              </BoostButton>
+            </div>
           </Hero>
 
           <Show when={error()}>
             <ErrorText>{error()}</ErrorText>
           </Show>
 
-          <Perks>
-            <Perk data-on={s().level ? "" : undefined}>
-              <Symbol>link</Symbol>
-              <div>
-                <strong><Trans>Custom invite link</Trans></strong>
-                <span>{base}<b>yourname</b></span>
-              </div>
-            </Perk>
-            <Perk data-on={s().level ? "" : undefined}>
-              <Symbol>add_reaction</Symbol>
-              <div>
-                <strong><Trans>More emoji slots</Trans></strong>
-                <span>{emojiText()}</span>
-              </div>
-            </Perk>
-            <Perk data-on={s().level ? "" : undefined}>
-              <Symbol>gif_box</Symbol>
-              <div>
-                <strong><Trans>Animated server icon</Trans></strong>
-                <span><Trans>Upload a GIF as the server icon</Trans></span>
-              </div>
-            </Perk>
-          </Perks>
+          {/* Boosters */}
+          <Show when={s().boosters.length}>
+            <Block>
+              <h3><Trans>Boosted by</Trans></h3>
+              <Boosters>
+                <For each={s().boosters}>
+                  {(id, i) => {
+                    const u = () => client().users.get(id);
+                    return (
+                      <span class="booster" style={{ "animation-delay": `${i() * 40}ms` }}>
+                        <Avatar size={24} src={u()?.animatedAvatarURL} fallback={u()?.displayName} />
+                        <span>{u()?.displayName ?? u()?.username ?? "…"}</span>
+                        <img src={BOOST_BADGE} alt="" />
+                      </span>
+                    );
+                  }}
+                </For>
+              </Boosters>
+            </Block>
+          </Show>
 
-          <Show when={s().level && s().can_manage}>
-            <Section>
+          {/* Levels */}
+          <Block>
+            <h3><Trans>Perks</Trans></h3>
+            <Tiers>
+              <For each={BOOST_TIERS}>
+                {(tier, i) => (
+                  <Tier
+                    data-on={level() >= tier.level ? "" : undefined}
+                    data-current={level() === tier.level ? "" : undefined}
+                    style={{ "animation-delay": `${i() * 60}ms` }}
+                  >
+                    <div class="top">
+                      <img src={BOOST_BADGE} alt="" />
+                      <div>
+                        <strong>{levelTitle(tier.level)}</strong>
+                        <span>{boostsNeeded(tier.boosts)}</span>
+                      </div>
+                      <span class="state">
+                        <Show when={level() >= tier.level} fallback={lockedText(tier.boosts)}>
+                          <Symbol size={14} fill>check_circle</Symbol> <Trans>Unlocked</Trans>
+                        </Show>
+                      </span>
+                    </div>
+                    <ul>
+                      <For each={perks(tier.level)}>
+                        {(perk) => (
+                          <li>
+                            <Symbol size={18}>{perk.icon}</Symbol>
+                            <span>{perk.text}</span>
+                          </li>
+                        )}
+                      </For>
+                    </ul>
+                  </Tier>
+                )}
+              </For>
+            </Tiers>
+          </Block>
+
+          {/* Custom invite */}
+          <Show when={s().can_manage && level() >= 2}>
+            <Block>
               <h3><Trans>Custom invite link</Trans></h3>
               <VanityRow>
                 <span class="prefix">{base}</span>
@@ -189,16 +294,28 @@ export function ServerBoost(props: ServerSettingsProps) {
                   <Trans>Live at</Trans> {base}{s().vanity}
                 </Muted>
               </Show>
-            </Section>
+            </Block>
           </Show>
-        </Wrap>
+
+          <Muted>
+            <Trans>Boosts last 30 days and stack. Anyone in the server can boost it with Gang Coins.</Trans>
+          </Muted>
+        </Page>
       )}
     </Show>
   );
 }
 
-const Wrap = styled("div", {
-  base: { display: "flex", flexDirection: "column", gap: "16px", color: "var(--md-sys-color-on-surface)" },
+const EMERALD = "#34d399";
+
+const Page = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "18px",
+    color: "var(--md-sys-color-on-surface)",
+    animation: "gangioFadeUp 0.3s ease-out both",
+  },
 });
 
 const Hero = styled("div", {
@@ -207,86 +324,223 @@ const Hero = styled("div", {
     overflow: "hidden",
     display: "flex",
     flexDirection: "column",
-    gap: "18px",
-    padding: "24px",
-    borderRadius: "24px",
-    color: "#fff",
-    background: "linear-gradient(135deg, #2a1f5c 0%, #1b1535 100%)",
-    "& .glow": {
+    gap: "22px",
+    padding: "22px 22px 18px",
+    borderRadius: "22px",
+    color: "#ecfdf5",
+    background: "#08201a",
+    boxShadow: "inset 0 0 0 1px rgba(52, 211, 153, 0.16), 0 20px 50px -30px rgba(16, 185, 129, 0.7)",
+    "& .bg": {
       position: "absolute",
-      inset: "-40% -20% auto auto",
-      width: "320px",
-      height: "320px",
+      inset: 0,
+      backgroundImage: "var(--banner, none)",
+      backgroundSize: "cover",
+      backgroundPosition: "center",
+      opacity: 0.22,
+      filter: "blur(18px) saturate(1.3)",
+      transform: "scale(1.15)",
+    },
+    "& .aura": {
+      position: "absolute",
+      right: "-90px",
+      top: "-120px",
+      width: "340px",
+      height: "340px",
       borderRadius: "50%",
-      background: "radial-gradient(circle, rgba(236, 72, 153, 0.45), transparent 65%)",
+      background: "radial-gradient(circle, rgba(52, 211, 153, 0.32), transparent 62%)",
+      animation: "gangioBob 6s ease-in-out infinite",
       pointerEvents: "none",
     },
-    "&[data-active] .glow": {
-      background: "radial-gradient(circle, rgba(167, 139, 250, 0.7), transparent 65%)",
+    "& .head": { position: "relative", display: "flex", alignItems: "center", gap: "14px" },
+    "& .title": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column" },
+    "& .eyebrow": { fontSize: "11px", fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: EMERALD },
+    "& h2": { fontSize: "22px", fontWeight: 800, letterSpacing: "-0.02em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" },
+    "& .sub": { fontSize: "13px", color: "rgba(236, 253, 245, 0.72)" },
+    "& .badge": { position: "relative", width: "64px", height: "64px", flexShrink: 0 },
+    "& .badge img": {
+      width: "100%",
+      height: "100%",
+      filter: "drop-shadow(0 8px 18px rgba(16, 185, 129, 0.55))",
+      animation: "gangioBob 3.2s ease-in-out infinite",
+      userSelect: "none",
     },
-    "& .top": { position: "relative", display: "flex", alignItems: "center", gap: "14px" },
-    "& h2": { fontSize: "22px", fontWeight: 800, letterSpacing: "-0.02em" },
-    "& p": { fontSize: "14px", opacity: 0.8, marginTop: "2px" },
+    "& .ring": {
+      position: "absolute",
+      inset: "-8px",
+      borderRadius: "50%",
+      border: `2px solid ${EMERALD}`,
+      animation: "gangioRing 0.9s ease-out forwards",
+    },
+    "& .ring.two": { animationDelay: "0.25s", opacity: 0 },
+    "&[data-pop] .badge": { animation: "gangioPop 0.5s ease-out" },
+    "& .foot": { position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" },
+    "& .next": { fontSize: "13px", fontWeight: 600, color: "rgba(236, 253, 245, 0.85)" },
+    "& .until": { fontWeight: 500, color: "rgba(236, 253, 245, 0.55)" },
+    "@media (prefers-reduced-motion: reduce)": { "& .badge img, & .aura": { animation: "none" } },
   },
 });
 
-const Boosters = styled("div", {
+const Progress = styled("div", {
   base: {
     position: "relative",
-    display: "flex",
-    alignItems: "center",
-    "& > span:not(.label)": { marginRight: "-8px", borderRadius: "50%", boxShadow: "0 0 0 3px #231a48" },
-    "& .label": { marginLeft: "16px", fontSize: "13px", opacity: 0.75 },
+    height: "44px",
+    margin: "0 10px 0 4px",
+    "& .track": {
+      position: "absolute",
+      left: 0,
+      right: 0,
+      top: "9px",
+      height: "6px",
+      borderRadius: "999px",
+      background: "rgba(255, 255, 255, 0.1)",
+      overflow: "hidden",
+    },
+    "& .fill": {
+      height: "100%",
+      borderRadius: "999px",
+      background: "linear-gradient(90deg, #10b981, #6ee7b7)",
+      boxShadow: "0 0 12px rgba(52, 211, 153, 0.8)",
+      transition: "width 0.9s cubic-bezier(.22,1,.36,1)",
+    },
+    "& .nodes": { position: "absolute", inset: 0 },
+    "& .node": {
+      position: "absolute",
+      top: 0,
+      transform: "translateX(-50%)",
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      gap: "5px",
+    },
+    "& .dot": {
+      display: "grid",
+      placeItems: "center",
+      width: "24px",
+      height: "24px",
+      borderRadius: "50%",
+      color: "rgba(236, 253, 245, 0.55)",
+      background: "#12332a",
+      boxShadow: "0 0 0 3px #08201a",
+      transition: "background 0.3s, color 0.3s, transform 0.3s",
+    },
+    "& .node[data-on] .dot": { color: "#052e22", background: EMERALD, transform: "scale(1.08)" },
+    "& .lbl": { fontSize: "11px", fontWeight: 700, whiteSpace: "nowrap", color: "rgba(236, 253, 245, 0.6)" },
+    "& .node[data-on] .lbl": { color: "#ecfdf5" },
   },
 });
 
 const BoostButton = styled("button", {
   base: {
     position: "relative",
-    alignSelf: "flex-start",
+    overflow: "hidden",
     display: "inline-flex",
     alignItems: "center",
     gap: "8px",
-    padding: "11px 22px",
-    borderRadius: "999px",
+    padding: "10px 12px 10px 10px",
+    borderRadius: "14px",
     border: "none",
     cursor: "pointer",
     fontWeight: 800,
-    fontSize: "15px",
-    color: "#fff",
-    background: "linear-gradient(90deg, #7c5cff, #ec4899)",
-    boxShadow: "0 8px 24px -8px rgba(236, 72, 153, 0.8)",
-    transition: "transform 0.15s, filter 0.15s",
-    _hover: { transform: "translateY(-1px)", filter: "brightness(1.08)" },
-    _disabled: { opacity: 0.6, cursor: "default" },
-    "&[data-confirm]": { background: "#fff", color: "#1b1535" },
+    fontSize: "14px",
+    color: "#052e22",
+    background: "linear-gradient(180deg, #6ee7b7, #10b981)",
+    boxShadow: "0 10px 24px -10px rgba(16, 185, 129, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.4)",
+    transition: "transform 0.15s cubic-bezier(.34,1.56,.64,1), filter 0.15s",
+    _hover: { transform: "translateY(-1px)", filter: "brightness(1.05)" },
+    _active: { transform: "scale(0.97)" },
+    _disabled: { opacity: 0.6, cursor: "default", transform: "none" },
+    "& > img": { width: "22px", height: "22px" },
+    "& .price": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "5px",
+      marginLeft: "4px",
+      padding: "4px 9px",
+      borderRadius: "9px",
+      fontVariantNumeric: "tabular-nums",
+      background: "rgba(5, 46, 34, 0.14)",
+    },
+    "& .sheen": {
+      position: "absolute",
+      top: 0,
+      bottom: 0,
+      left: 0,
+      width: "30%",
+      background: "linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent)",
+      animation: "gangioSheen 3.6s ease-in-out infinite",
+      pointerEvents: "none",
+    },
+    "&[data-confirm]": { background: "#ecfdf5", color: "#065f46" },
   },
 });
 
-const Perks = styled("div", {
-  base: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: "10px" },
-});
-
-const Perk = styled("div", {
-  base: {
-    display: "flex",
-    gap: "12px",
-    padding: "16px",
-    borderRadius: "18px",
-    background: "var(--md-sys-color-surface-container)",
-    "& > span:first-child": { color: "var(--md-sys-color-outline)" },
-    "& strong": { display: "block", fontWeight: 700, marginBottom: "2px" },
-    "& div > span": { fontSize: "13px", color: "var(--md-sys-color-on-surface-variant)", wordBreak: "break-all" },
-    "&[data-on] > span:first-child": { color: "#a78bfa" },
-  },
-});
-
-const Section = styled("div", {
+const Block = styled("div", {
   base: {
     display: "flex",
     flexDirection: "column",
     gap: "10px",
-    "& h3": { fontSize: "12px", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--md-sys-color-outline)" },
+    "& > h3": { fontSize: "11px", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.09em", color: "var(--md-sys-color-outline)" },
+  },
+});
+
+const Boosters = styled("div", {
+  base: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "6px",
+    "& .booster": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "7px",
+      padding: "4px 10px 4px 4px",
+      borderRadius: "999px",
+      fontSize: "13px",
+      fontWeight: 600,
+      background: "var(--md-sys-color-surface-container)",
+      animation: "gangioFadeUp 0.3s ease-out both",
+    },
+    "& .booster img": { width: "14px", height: "14px" },
+  },
+});
+
+const Tiers = styled("div", {
+  base: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: "10px" },
+});
+
+const Tier = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "12px",
+    padding: "14px",
+    borderRadius: "18px",
+    background: "var(--md-sys-color-surface-container)",
+    boxShadow: "inset 0 0 0 1px transparent",
+    animation: "gangioFadeUp 0.35s ease-out both",
+    transition: "transform 0.2s, box-shadow 0.2s, background 0.2s",
+    _hover: { transform: "translateY(-2px)", background: "var(--md-sys-color-surface-container-high)" },
+    "& .top": { display: "flex", alignItems: "center", gap: "10px" },
+    "& .top img": { width: "30px", height: "30px", filter: "grayscale(1) opacity(0.45)", transition: "filter 0.3s" },
+    "& .top > div": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column" },
+    "& strong": { fontSize: "14px", fontWeight: 800 },
+    "& .top > div > span": { fontSize: "12px", color: "var(--md-sys-color-outline)" },
+    "& .state": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "3px",
+      fontSize: "11px",
+      fontWeight: 700,
+      whiteSpace: "nowrap",
+      color: "var(--md-sys-color-outline)",
+    },
+    "& ul": { display: "flex", flexDirection: "column", gap: "8px", listStyle: "none", margin: 0, padding: 0 },
+    "& li": { display: "flex", alignItems: "center", gap: "9px", fontSize: "13px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& li > span:first-child": { color: "var(--md-sys-color-outline)" },
+    "&[data-on] .top img": { filter: "drop-shadow(0 3px 8px rgba(16, 185, 129, 0.5))" },
+    "&[data-on] .state": { color: EMERALD },
+    "&[data-on] li": { color: "var(--md-sys-color-on-surface)" },
+    "&[data-on] li > span:first-child": { color: EMERALD },
+    "&[data-current]": { boxShadow: `inset 0 0 0 1.5px ${EMERALD}`, background: "rgba(16, 185, 129, 0.08)" },
   },
 });
 
@@ -294,11 +548,14 @@ const VanityRow = styled("div", {
   base: {
     display: "flex",
     alignItems: "center",
-    gap: "8px",
-    padding: "6px 6px 6px 16px",
-    borderRadius: "16px",
+    gap: "6px",
+    padding: "5px 5px 5px 14px",
+    borderRadius: "14px",
     background: "var(--md-sys-color-surface-container-high)",
-    "& .prefix": { fontSize: "14px", color: "var(--md-sys-color-outline)", whiteSpace: "nowrap" },
+    boxShadow: "inset 0 0 0 1px transparent",
+    transition: "box-shadow 0.15s",
+    "&:focus-within": { boxShadow: `inset 0 0 0 1px ${EMERALD}` },
+    "& .prefix": { fontSize: "13px", color: "var(--md-sys-color-outline)", whiteSpace: "nowrap" },
     "& input": {
       flex: 1,
       minWidth: 0,
@@ -306,7 +563,7 @@ const VanityRow = styled("div", {
       outline: "none",
       background: "transparent",
       color: "inherit",
-      fontSize: "15px",
+      fontSize: "14px",
       fontWeight: 700,
     },
   },
@@ -314,14 +571,17 @@ const VanityRow = styled("div", {
 
 const SaveButton = styled("button", {
   base: {
-    padding: "9px 18px",
-    borderRadius: "12px",
+    padding: "8px 16px",
+    borderRadius: "10px",
     border: "none",
     cursor: "pointer",
-    fontWeight: 800,
-    color: "#fff",
-    background: "#7c5cff",
-    _disabled: { opacity: 0.45, cursor: "default" },
+    fontWeight: 700,
+    fontSize: "13px",
+    color: "#052e22",
+    background: EMERALD,
+    transition: "transform 0.12s, opacity 0.15s",
+    _active: { transform: "scale(0.96)" },
+    _disabled: { opacity: 0.35, cursor: "default" },
   },
 });
 
@@ -330,5 +590,5 @@ const ErrorText = styled("div", {
 });
 
 const Muted = styled("div", {
-  base: { fontSize: "13px", color: "var(--md-sys-color-outline)" },
+  base: { fontSize: "12px", color: "var(--md-sys-color-outline)" },
 });

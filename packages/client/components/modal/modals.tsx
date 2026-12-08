@@ -41,6 +41,7 @@ import { InboxModal } from "./modals/Inbox";
 import { JoinServerModal } from "./modals/JoinServer";
 import { KickMemberModal } from "./modals/KickMember";
 import { SendGiftModal } from "./modals/SendGift";
+import { ServerBoostModal } from "./modals/ServerBoost";
 import { LeaveServerModal } from "./modals/LeaveServer";
 import { LinkWarningModal } from "./modals/LinkWarning";
 import { MFAEnableTOTPModal } from "./modals/MFAEnableTOTP";
@@ -153,6 +154,8 @@ export function RenderModal(props: ActiveModal & { onClose: () => void }) {
       return <KickMemberModal {...modalProps} />;
     case "send_gift":
       return <SendGiftModal {...modalProps} />;
+    case "server_boost":
+      return <ServerBoostModal {...modalProps} />;
     case "leave_server":
       return <LeaveServerModal {...modalProps} />;
     case "link_warning":

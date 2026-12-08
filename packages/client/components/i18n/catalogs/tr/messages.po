@@ -5194,3 +5194,99 @@ msgstr "Videoyu değiştir"
 #: components/ui/components/features/voice/WatchTogether.tsx
 msgid "Stop"
 msgstr "Durdur"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Need {missing} more"
+msgstr "{missing} daha lazım"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Claim +{next}"
+msgstr "Al +{next}"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Frames"
+msgstr "Çerçeveler"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Earn coins"
+msgstr "Coin kazan"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Buy"
+msgstr "Satın al"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Owned"
+msgstr "Sahipsin"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Boosted"
+msgstr "Boostlu"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Animated server banners unlock at boost Level 3"
+msgstr "Hareketli sunucu afişi boost Seviye 3'te açılır"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Level {l}"
+msgstr "Seviye {l}"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Max level reached. Thank you, boosters!"
+msgstr "Maksimum seviyeye ulaşıldı. Teşekkürler boostçular!"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "1 more boost to reach Level {lvl}"
+msgstr "Seviye {lvl} için 1 boost daha"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "{missing} more boosts to reach Level {lvl}"
+msgstr "Seviye {lvl} için {missing} boost daha"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Active until {date}"
+msgstr "{date} tarihine kadar aktif"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "{n} emoji slots"
+msgstr "{n} emoji yuvası"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "1 more boost"
+msgstr "1 boost daha"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "{missing} more boosts"
+msgstr "{missing} boost daha"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Boosted badge on the server banner"
+msgstr "Sunucu afişinde Boostlu rozeti"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Animated server banner"
+msgstr "Hareketli sunucu afişi"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "No boosts yet. Be the first!"
+msgstr "Henüz boost yok. İlk sen ol!"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "no level yet"
+msgstr "henüz seviye yok"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Tap again to confirm"
+msgstr "Onaylamak için tekrar bas"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Boosted by"
+msgstr "Boostlayanlar"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Perks"
+msgstr "Ayrıcalıklar"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Boosts last 30 days and stack. Anyone in the server can boost it with Gang Coins."
+msgstr "Boostlar 30 gün sürer ve birikir. Sunucudaki herkes Gang Coin ile boostlayabilir."

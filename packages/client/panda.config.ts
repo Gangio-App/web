@@ -18,6 +18,35 @@ export default defineConfig({
           "0%, 100%": { textShadow: "0 0 2px color-mix(in srgb, var(--nc) 70%, #fff), 0 0 6px var(--nc), 0 0 14px color-mix(in srgb, var(--nc) 80%, transparent), 0 0 26px color-mix(in srgb, var(--nc) 40%, transparent)" },
           "50%": { textShadow: "0 0 2px color-mix(in srgb, var(--nc) 70%, #fff), 0 0 10px var(--nc), 0 0 22px var(--nc), 0 0 42px color-mix(in srgb, var(--nc) 60%, transparent)" },
         },
+        gangioBob: {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-4px)" },
+        },
+        gangioSheen: {
+          "0%": { transform: "translateX(-120%) skewX(-20deg)" },
+          "60%, 100%": { transform: "translateX(320%) skewX(-20deg)" },
+        },
+        gangioFadeUp: {
+          "0%": { opacity: 0, transform: "translateY(8px)" },
+          "100%": { opacity: 1, transform: "translateY(0)" },
+        },
+        gangioPop: {
+          "0%": { transform: "scale(1)" },
+          "40%": { transform: "scale(1.06)" },
+          "100%": { transform: "scale(1)" },
+        },
+        gangioRing: {
+          "0%": { opacity: 0.9, transform: "scale(0.85)" },
+          "100%": { opacity: 0, transform: "scale(1.35)" },
+        },
+        gangioToastIn: {
+          "0%": { opacity: 0, transform: "translate(-50%, 12px) scale(0.98)" },
+          "100%": { opacity: 1, transform: "translate(-50%, 0) scale(1)" },
+        },
+        gangioSpinSlow: {
+          "0%": { transform: "rotate(0deg)" },
+          "100%": { transform: "rotate(360deg)" },
+        },
         gangioShimmer: {
           "0%": { backgroundPosition: "0% 0" },
           "100%": { backgroundPosition: "-200% 0" },

@@ -6,7 +6,7 @@ import type { API } from "stoat.js";
 
 import { useClient } from "@revolt/client";
 import { CONFIGURATION } from "@revolt/common";
-import { boostFor } from "@revolt/common/lib/gangio";
+import { boostFor, serverBoostLevel } from "@revolt/common/lib/gangio";
 import { useModals } from "@revolt/modal";
 import {
   CircularProgress,
@@ -219,6 +219,12 @@ export default function ServerOverview(props: ServerSettingsProps) {
       if (!editGroup.controls.banner.value) {
         changes.remove!.push("Banner");
       } else if (Array.isArray(editGroup.controls.banner.value)) {
+        if (
+          editGroup.controls.banner.value[0]?.type === "image/gif" &&
+          serverBoostLevel(props.server.id) < 3
+        ) {
+          throw new Error(t`Animated server banners unlock at boost Level 3`);
+        }
         changes.banner = await client().uploadFile(
           "banners",
           editGroup.controls.banner.value[0],

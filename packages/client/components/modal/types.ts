@@ -236,6 +236,10 @@ export type Modals =
       member: ServerMember;
     }
   | {
+      type: "server_boost";
+      server: Server;
+    }
+  | {
       type: "server_info";
       server: Server;
     }

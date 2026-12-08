@@ -243,7 +243,7 @@ export async function setChannelSlowmode(
 // ---------- Name styles (Gang Shop) ----------
 
 export type NameEffect = "red-glow" | "gold-shimmer" | "neon-pulse" | "rainbow" | "fire";
-export type NameFont = "orbitron" | "pacifico" | "bungee" | "marker" | "cinzel" | "pixel";
+export type NameFont = "orbitron" | "pacifico" | "righteous" | "caveat" | "comfortaa" | "pixel";
 
 export interface NameStyle {
   effect?: NameEffect | null;
@@ -255,9 +255,9 @@ export interface NameStyle {
 export const NAME_FONTS: Record<NameFont, { family: string; css: string }> = {
   orbitron: { family: "Orbitron:wght@700", css: "'Orbitron', sans-serif" },
   pacifico: { family: "Pacifico", css: "'Pacifico', cursive" },
-  bungee: { family: "Bungee", css: "'Bungee', sans-serif" },
-  marker: { family: "Permanent+Marker", css: "'Permanent Marker', cursive" },
-  cinzel: { family: "Cinzel:wght@700", css: "'Cinzel', serif" },
+  righteous: { family: "Righteous", css: "'Righteous', sans-serif" },
+  caveat: { family: "Caveat:wght@700", css: "'Caveat', cursive" },
+  comfortaa: { family: "Comfortaa:wght@700", css: "'Comfortaa', sans-serif" },
   pixel: { family: "Press+Start+2P", css: "'Press Start 2P', monospace" },
 };
 
@@ -359,7 +359,17 @@ export const claimGift = (token: string | undefined, id: string) =>
 
 // ---------- Server boosts ----------
 
-export const BOOST_EMOJI = { base: 100, boosted: 250 };
+/** Boost levels (like Discord): boosts needed and emoji slots for each */
+export const BOOST_TIERS = [
+  { level: 1, boosts: 1, emoji: 150 },
+  { level: 2, boosts: 3, emoji: 250 },
+  { level: 3, boosts: 6, emoji: 400 },
+];
+export const BASE_EMOJI = 100;
+
+/** Level reached with this many boosts (0 = none) */
+export const boostLevel = (boosts: number) =>
+  BOOST_TIERS.filter((t) => boosts >= t.boosts).length;
 
 const [boosts, setBoosts] = createSignal<{
   price: number;
@@ -378,8 +388,14 @@ export const boostFor = (serverId?: string) =>
   serverId ? boosts().boosts[serverId] : undefined;
 
 /** Emoji slots a server gets */
-export const maxEmojiFor = (serverId?: string) =>
-  boostFor(serverId) ? BOOST_EMOJI.boosted : BOOST_EMOJI.base;
+export const maxEmojiFor = (serverId?: string) => {
+  const level = boostLevel(boostFor(serverId)?.level ?? 0);
+  return level ? BOOST_TIERS[level - 1].emoji : BASE_EMOJI;
+};
+
+/** Boost level of a server (0 = not boosted) */
+export const serverBoostLevel = (serverId?: string) =>
+  boostLevel(boostFor(serverId)?.level ?? 0);
 
 /**
  * Refresh every server's boost status
@@ -396,7 +412,9 @@ export async function refreshBoosts() {
 
 export interface BoostStatus {
   server: string;
+  /** number of active boosts */
   level: number;
+  tier: number;
   expires: string | null;
   boosters: string[];
   vanity: string | null;

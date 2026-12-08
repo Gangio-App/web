@@ -4508,3 +4508,103 @@ msgstr "Change video"
 #: components/ui/components/features/voice/WatchTogether.tsx
 msgid "Stop"
 msgstr "Stop"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Need {missing} more"
+msgstr "Need {missing} more"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Claim +{next}"
+msgstr "Claim +{next}"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Frames"
+msgstr "Frames"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Earn coins"
+msgstr "Earn coins"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Buy"
+msgstr "Buy"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Owned"
+msgstr "Owned"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Boosted"
+msgstr "Boosted"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Animated server banners unlock at boost Level 3"
+msgstr "Animated server banners unlock at boost Level 3"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Level {l}"
+msgstr "Level {l}"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Max level reached. Thank you, boosters!"
+msgstr "Max level reached. Thank you, boosters!"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "1 more boost to reach Level {lvl}"
+msgstr "1 more boost to reach Level {lvl}"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "{missing} more boosts to reach Level {lvl}"
+msgstr "{missing} more boosts to reach Level {lvl}"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Active until {date}"
+msgstr "Active until {date}"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "{n} emoji slots"
+msgstr "{n} emoji slots"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "1 more boost"
+msgstr "1 more boost"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "{missing} more boosts"
+msgstr "{missing} more boosts"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Boosted badge on the server banner"
+msgstr "Boosted badge on the server banner"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Animated server banner"
+msgstr "Animated server banner"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "No boosts yet. Be the first!"
+msgstr "No boosts yet. Be the first!"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "no level yet"
+msgstr "no level yet"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Tap again to confirm"
+msgstr "Tap again to confirm"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Boosted by"
+msgstr "Boosted by"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Perks"
+msgstr "Perks"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Unlocked"
+msgstr "Unlocked"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Boosts last 30 days and stack. Anyone in the server can boost it with Gang Coins."
+msgstr "Boosts last 30 days and stack. Anyone in the server can boost it with Gang Coins."
