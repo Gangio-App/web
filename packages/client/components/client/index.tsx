@@ -15,7 +15,11 @@ import { State } from "@revolt/state";
 
 import { State as LifecycleState } from "./Controller";
 
-import { CHANGELOG_MODAL_CONST } from "@revolt/modal/modals/Changelog";
+import {
+  fetchChangelogPosts,
+  refreshOfficialMessages,
+} from "@revolt/common/lib/gangio";
+import { toChangelogPost } from "@revolt/modal/modals/Changelog";
 import ClientController from "./Controller";
 
 export type { default as ClientController } from "./Controller";
@@ -32,24 +36,35 @@ export function ClientContext(props: { state: State; children: JSXElement }) {
   const controller = new ClientController(props.state);
   onCleanup(() => controller.dispose());
 
+  // Once connected: load official inbox messages and show the newest
+  // "What's new" post (published from the admin panel) once per user.
+  let welcomeDone = false;
+  let inboxTimer: ReturnType<typeof setInterval> | undefined;
+  onCleanup(() => clearInterval(inboxTimer));
   createEffect(() => {
-    const lastIndex = props.state.settings.getValue("changelog:last_index");
-    if (controller.lifecycle.state() === LifecycleState.Ready) return;
+    if (controller.lifecycle.state() !== LifecycleState.Connected) return;
+    if (welcomeDone) return;
+    welcomeDone = true;
 
-    if (
-      lastIndex !== CHANGELOG_MODAL_CONST.index &&
-      new Date() < CHANGELOG_MODAL_CONST.until
-    ) {
+    const token = props.state.auth.getSession()?.token;
+    refreshOfficialMessages(token);
+    inboxTimer = setInterval(
+      () => refreshOfficialMessages(props.state.auth.getSession()?.token),
+      5 * 60_000,
+    );
+
+    fetchChangelogPosts().then((remote) => {
+      const index = remote.findIndex((post) => post.popup);
+      if (index === -1) return;
+      const key = "gangio:changelog_seen";
+      if (localStorage.getItem(key) === remote[index].id) return;
+      localStorage.setItem(key, remote[index].id);
       openModal({
         type: "changelog",
-        initial: CHANGELOG_MODAL_CONST.index,
+        initial: index,
+        posts: remote.map(toChangelogPost),
       });
-
-      props.state.settings.setValue(
-        "changelog:last_index",
-        CHANGELOG_MODAL_CONST.index,
-      );
-    }
+    });
   });
 
   createEffect(

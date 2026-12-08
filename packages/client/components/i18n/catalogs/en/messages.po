@@ -4611,3 +4611,27 @@ msgstr "Could not load referral data. Please try again later."
 #: components/app/interface/settings/user/Referrals.tsx
 msgid "Refresh"
 msgstr "Refresh"
+
+#: src/interface/Home.tsx
+msgid "Invite friends, earn badges"
+msgstr "Invite friends, earn badges"
+
+#: src/interface/Home.tsx
+msgid "Share your invite link and unlock exclusive Genesis profile badges."
+msgstr "Share your invite link and unlock exclusive Genesis profile badges."
+
+#: src/interface/Home.tsx
+msgid "Go to the Gangio Official Server"
+msgstr "Go to the Gangio Official Server"
+
+#: src/interface/Home.tsx
+msgid "Join the Gangio Official Server"
+msgstr "Join the Gangio Official Server"
+
+#: components/modal/modals/Inbox.tsx
+msgid "Official"
+msgstr "Official"
+
+#: components/modal/modals/Changelog.tsx
+msgid "No updates yet."
+msgstr "No updates yet."

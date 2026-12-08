@@ -5,6 +5,7 @@ import { Channel, Server, User } from "stoat.js";
 import { cva } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
+import { unreadOfficialMessages } from "@revolt/common/lib/gangio";
 import { useClient } from "@revolt/client";
 import { CONFIGURATION } from "@revolt/common";
 import { KeybindAction, createKeybind } from "@revolt/keybinds";
@@ -137,7 +138,14 @@ export const ServerList = (props: Props) => {
     const hasReward = client().user && (client().user!.badges ?? 0) & 256 && !localStorage.getItem("reward_early_adopter_seen");
     const rewards = hasReward ? 1 : 0;
 
-    return { mentions, rewards, unread: unread || mentions > 0 || hasReward, total: mentions + rewards };
+    const official = unreadOfficialMessages().length;
+
+    return {
+      mentions,
+      rewards,
+      unread: unread || mentions > 0 || hasReward || official > 0,
+      total: mentions + rewards + official,
+    };
   });
 
   // Ref for floating menu

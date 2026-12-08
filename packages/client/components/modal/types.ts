@@ -1,3 +1,4 @@
+import type { ChangelogPost } from "./modals/Changelog";
 import {
   API,
   Bot,
@@ -49,6 +50,7 @@ export type Modals =
   | {
       type: "changelog";
       initial?: number;
+      posts?: ChangelogPost[];
     }
   | {
       type: "channel_info";

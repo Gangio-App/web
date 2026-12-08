@@ -4097,3 +4097,19 @@ msgstr ""
 #: components/i18n/errors.ts
 msgid "Your user has already been created? Try logging in again or refreshing the app."
 msgstr ""
+
+#: src/interface/Home.tsx
+msgid "Invite friends, earn badges"
+msgstr "Invita amigos, gana insignias"
+
+#: src/interface/Home.tsx
+msgid "Share your invite link and unlock exclusive Genesis profile badges."
+msgstr "Comparte tu enlace de invitación y desbloquea insignias de perfil Genesis exclusivas."
+
+#: src/interface/Home.tsx
+msgid "Go to the Gangio Official Server"
+msgstr "Ir al servidor oficial de Gangio"
+
+#: src/interface/Home.tsx
+msgid "Join the Gangio Official Server"
+msgstr "Únete al servidor oficial de Gangio"

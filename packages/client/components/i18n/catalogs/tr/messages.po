@@ -4722,3 +4722,27 @@ msgstr "Davet bilgileri yüklenemedi. Lütfen daha sonra tekrar dene."
 #: components/app/interface/settings/user/Referrals.tsx
 msgid "Refresh"
 msgstr "Yenile"
+
+#: src/interface/Home.tsx
+msgid "Invite friends, earn badges"
+msgstr "Arkadaşlarını davet et, rozet kazan"
+
+#: src/interface/Home.tsx
+msgid "Share your invite link and unlock exclusive Genesis profile badges."
+msgstr "Davet bağlantını paylaş, özel Genesis profil rozetlerinin kilidini aç."
+
+#: src/interface/Home.tsx
+msgid "Go to the Gangio Official Server"
+msgstr "Gangio Resmi Sunucusuna git"
+
+#: src/interface/Home.tsx
+msgid "Join the Gangio Official Server"
+msgstr "Gangio Resmi Sunucusuna katıl"
+
+#: components/modal/modals/Inbox.tsx
+msgid "Official"
+msgstr "Resmi"
+
+#: components/modal/modals/Changelog.tsx
+msgid "No updates yet."
+msgstr "Henüz güncelleme yok."

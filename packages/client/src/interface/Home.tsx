@@ -24,6 +24,7 @@ import MdExplore from "@material-design-icons/svg/filled/explore.svg?component-s
 import MdGroups3 from "@material-design-icons/svg/filled/groups_3.svg?component-solid";
 import MdHome from "@material-design-icons/svg/filled/home.svg?component-solid";
 import MdPayments from "@material-design-icons/svg/filled/payments.svg?component-solid";
+import MdPersonAdd from "@material-design-icons/svg/filled/person_add.svg?component-solid";
 import MdRateReview from "@material-design-icons/svg/filled/rate_review.svg?component-solid";
 import MdSettings from "@material-design-icons/svg/filled/settings.svg?component-solid";
 
@@ -105,10 +106,13 @@ export function HomePage() {
   const navigate = useNavigate();
   const client = useClient();
 
-  // check if we're stoat.chat; if so, check if the user is in the Lounge
-  const showLoungeButton = CONFIGURATION.IS_STOAT;
-  const isInLounge =
-    client()!.servers.get("01F7ZSBSFHQ8TA81725KQCSDDP") !== undefined;
+  // Gangio Official Server: go to it if the user is a member, otherwise
+  // offer to join through its permanent invite.
+  const OFFICIAL_SERVER_ID = "01M9AM86F4VSJHW1QYPPWW9HB9";
+  const OFFICIAL_INVITE = "Testers";
+  const showLoungeButton = true;
+  const isInLounge = () =>
+    client()!.servers.get(OFFICIAL_SERVER_ID) !== undefined;
 
   return (
     <Base>
@@ -146,10 +150,29 @@ export function HomePage() {
             >
               <Trans>Create a group or server</Trans>
             </CategoryButton>
+            <CategoryButton
+              variant="filled"
+              onClick={() =>
+                openModal({
+                  type: "settings",
+                  config: "user",
+                  context: { page: "referrals" },
+                })
+              }
+              description={
+                <Trans>
+                  Share your invite link and unlock exclusive Genesis profile
+                  badges.
+                </Trans>
+              }
+              icon={<MdPersonAdd />}
+            >
+              <Trans>Invite friends, earn badges</Trans>
+            </CategoryButton>
             <Switch fallback={null}>
-              <Match when={showLoungeButton && isInLounge}>
+              <Match when={showLoungeButton && isInLounge()}>
                 <CategoryButton
-                  onClick={() => navigate("/server/01F7ZSBSFHQ8TA81725KQCSDDP")}
+                  onClick={() => navigate(`/server/${OFFICIAL_SERVER_ID}`)}
                   description={
                     <Trans>
                       You can report issues and discuss improvements with us
@@ -158,14 +181,14 @@ export function HomePage() {
                   }
                   icon={<MdGroups3 />}
                 >
-                  <Trans>Go to the Gangio Lounge</Trans>
+                  <Trans>Go to the Gangio Official Server</Trans>
                 </CategoryButton>
               </Match>
-              <Match when={showLoungeButton && !isInLounge}>
+              <Match when={showLoungeButton && !isInLounge()}>
                 <CategoryButton
                   onClick={() => {
                     client()
-                      .api.get("/invites/Testers")
+                      .api.get(`/invites/${OFFICIAL_INVITE}`)
                       .then((invite) =>
                         PublicChannelInvite.from(client(), invite),
                       )
@@ -179,7 +202,7 @@ export function HomePage() {
                   }
                   icon={<MdGroups3 />}
                 >
-                  <Trans>Join the Gangio Lounge</Trans>
+                  <Trans>Join the Gangio Official Server</Trans>
                 </CategoryButton>
               </Match>
             </Switch>

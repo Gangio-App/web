@@ -1,6 +1,15 @@
-import { For, Match, Show, Switch, createMemo, createSignal } from "solid-js";
+import { For, Match, Show, Switch, createMemo, createSignal, onMount } from "solid-js";
 
-import { Trans } from "@lingui-solid/solid/macro";
+import { Trans, useLingui } from "@lingui-solid/solid/macro";
+import { BiSolidCheckCircle } from "solid-icons/bi";
+
+import {
+  type OfficialMessage,
+  markOfficialMessagesRead,
+  refreshOfficialMessages,
+  unreadOfficialMessages,
+} from "@revolt/common/lib/gangio";
+import { Markdown } from "@revolt/markdown";
 import { styled } from "styled-system/jsx";
 
 import { useClient } from "@revolt/client";
@@ -14,6 +23,7 @@ import {
   DialogProps,
   IconButton,
   Text,
+  Tooltip,
   Unreads as UnreadsUI,
   symbolSize,
 } from "@revolt/ui";
@@ -37,8 +47,29 @@ export function InboxModal(props: DialogProps & Modals & { type: "inbox" }) {
   const client = useClient();
   const state = useState();
   const navigate = useNavigate();
+  const { t } = useLingui();
+
+  const token = () => state.auth.getSession()?.token;
+  const [openOfficial, setOpenOfficial] = createSignal<OfficialMessage>();
+  onMount(() => refreshOfficialMessages(token()));
+
+  /**
+   * Open an official message and mark it as read
+   */
+  const showOfficial = (message: OfficialMessage) => {
+    setOpenOfficial(message);
+    markOfficialMessagesRead(token(), [message.id]);
+  };
 
   const [tab, setTab] = createSignal<"unreads" | "mentions" | "invites" | "rewards">("unreads");
+
+  /**
+   * Switch tab and close any open official message
+   */
+  const selectTab = (name: "unreads" | "mentions" | "invites" | "rewards") => {
+    setOpenOfficial(undefined);
+    setTab(name);
+  };
   const [rewardSeen, setRewardSeen] = createSignal(!!localStorage.getItem("reward_early_adopter_seen"));
 
   /**
@@ -97,6 +128,7 @@ export function InboxModal(props: DialogProps & Modals & { type: "inbox" }) {
    * Mark all as read
    */
   const markAllRead = () => {
+    markOfficialMessagesRead(token());
     for (const channel of unreads()) {
       (channel as any).ack();
     }
@@ -141,25 +173,25 @@ export function InboxModal(props: DialogProps & Modals & { type: "inbox" }) {
             gap: "var(--gap-sm)",
           }}
         >
-          <TabButton active={tab() === "unreads"} onClick={() => setTab("unreads")}>
+          <TabButton active={tab() === "unreads"} onClick={() => selectTab("unreads")}>
             <Trans>Unreads</Trans>
           </TabButton>
           <TabButton
             active={tab() === "mentions"}
-            onClick={() => setTab("mentions")}
+            onClick={() => selectTab("mentions")}
           >
             <Trans>Mentions</Trans>
           </TabButton>
           <TabButton
             active={tab() === "invites"}
-            onClick={() => setTab("invites")}
+            onClick={() => selectTab("invites")}
           >
             <Trans>Invitations</Trans>
           </TabButton>
           <Show when={client().user && (client().user!.badges ?? 0) & 256 && !rewardSeen()}>
             <TabButton
               active={tab() === "rewards"}
-              onClick={() => setTab("rewards")}
+              onClick={() => selectTab("rewards")}
               style={{ color: "var(--md-sys-color-primary)" }}
             >
               <Trans id="inbox.tabs.rewards">Rewards</Trans>
@@ -176,10 +208,27 @@ export function InboxModal(props: DialogProps & Modals & { type: "inbox" }) {
       ]}
     >
       <Column gap="sm" use:scrollable={{ direction: "y", showOnHover: true }} style={{ "max-height": "400px" }}>
+        <Show when={openOfficial()}>
+          {(message) => (
+            <Column gap="md">
+              <div style={{ display: "flex", "align-items": "center", gap: "var(--gap-sm)" }}>
+                <IconButton onPress={() => setOpenOfficial(undefined)}>
+                  <span style={{ "font-size": "18px" }}>&larr;</span>
+                </IconButton>
+                <strong>{message().title}</strong>
+                <OfficialBadge label={t`Official`} />
+              </div>
+              <div style={{ opacity: 0.6, "font-size": "0.8rem" }}>
+                {new Date(message().created_at).toLocaleString()}
+              </div>
+              <Markdown content={message().body} />
+            </Column>
+          )}
+        </Show>
         <Switch>
-          <Match when={tab() === "unreads"}>
+          <Match when={!openOfficial() && tab() === "unreads"}>
             <Show
-              when={unreads().length > 0}
+              when={unreads().length > 0 || unreadOfficialMessages().length > 0}
               fallback={
                 <EmptyState>
                   <MdNotifications {...symbolSize(48)} style={{ opacity: 0.2 }} />
@@ -189,6 +238,31 @@ export function InboxModal(props: DialogProps & Modals & { type: "inbox" }) {
                 </EmptyState>
               }
             >
+              <For each={unreadOfficialMessages()}>
+                {(message) => (
+                  <CategoryButton
+                    onClick={() => showOfficial(message)}
+                    icon={
+                      <Avatar
+                        src="/assets/web/android-chrome-192x192.png"
+                        fallback="Gangio"
+                        size={32}
+                        shape="rounded-square"
+                      />
+                    }
+                    description={
+                      <div style={{ opacity: 0.6, "font-size": "0.85rem", overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap" }}>
+                        {message.body}
+                      </div>
+                    }
+                  >
+                    <div style={{ display: "flex", "align-items": "center", gap: "var(--gap-sm)" }}>
+                      {message.title}
+                      <OfficialBadge label={t`Official`} />
+                    </div>
+                  </CategoryButton>
+                )}
+              </For>
               <For each={unreads()}>
                 {(channel: any) => (
                   <CategoryButton
@@ -229,7 +303,7 @@ export function InboxModal(props: DialogProps & Modals & { type: "inbox" }) {
               </For>
             </Show>
           </Match>
-          <Match when={tab() === "mentions"}>
+          <Match when={!openOfficial() && tab() === "mentions"}>
              <Show
               when={mentions().length > 0}
               fallback={
@@ -283,7 +357,7 @@ export function InboxModal(props: DialogProps & Modals & { type: "inbox" }) {
               </For>
             </Show>
           </Match>
-          <Match when={tab() === "invites"}>
+          <Match when={!openOfficial() && tab() === "invites"}>
              <Show
               when={invitations().length > 0}
               fallback={
@@ -356,7 +430,7 @@ export function InboxModal(props: DialogProps & Modals & { type: "inbox" }) {
               </For>
             </Show>
           </Match>
-          <Match when={tab() === "rewards"}>
+          <Match when={!openOfficial() && tab() === "rewards"}>
              <Column gap="md">
                 <Text size="large" align="center" style={{ "font-weight": 700, opacity: 0.9 }}>
                     <Trans id="inbox.rewards.congrats">Congratulations!</Trans>
@@ -515,3 +589,21 @@ const RewardIconContainer = styled("div", {
     },
   },
 });
+
+/**
+ * Verified-style badge marking an official Gangio message
+ */
+function OfficialBadge(props: { label: string }) {
+  return (
+    <Tooltip content={props.label} placement="top">
+      <span
+        style={{
+          display: "inline-flex",
+          color: "var(--md-sys-color-primary)",
+        }}
+      >
+        <BiSolidCheckCircle size={14} />
+      </span>
+    </Tooltip>
+  );
+}

@@ -1,4 +1,6 @@
-import { For, Match, Switch, createSignal } from "solid-js";
+import { For, Match, Show, Switch, createResource, createSignal } from "solid-js";
+
+import { type RemoteChangelogPost, fetchChangelogPosts } from "@revolt/common/lib/gangio";
 
 import { Trans } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
@@ -31,46 +33,22 @@ export interface ChangelogPost {
   content: Element[];
 }
 
-const ChangelogPosts: ChangelogPost[] = [
-  {
-    icon: "person_outline",
-    date: new Date("2026-04-01T18:00:00.000Z"),
-    link: "https://gangio.pro/updates/profile-modernization",
-    title: "Gangio: Profile Modernization",
-    content: [
-      `We've completely overhauled user profiles to provide a more premium and information-rich experience.
-
-## Modern Profile Cards
-User cards are now more compact, information-dense, and follow a sleek modern design language. 
-
-## Automated Updates
-We've implemented a brand new CI/CD pipeline using GitHub Actions and Watchtower to ensure you always have the latest features without server downtime.`,
-      "Enjoy the new look and feel of Gangio!",
-    ],
-  },
-  {
-    icon: "voice_chat",
-    date: new Date("2025-11-08T14:00:00.000Z"),
-    link: "https://gangio.pro/updates/web-0013",
-    title: "Gangio for Web: 0.0.13",
-    content: [
-      `This update brings a host of improvements to voice chats along with an improved messaging experience.
-
-## Improved Voice Chats
-A brand new user interface with picture-in-picture support to keep an eye on your voice chats while you multitask.`,
-
-      `You can now also see who is in a voice chat and who is speaking, making it easier to keep track of conversations.
-
-## Improved Text Editor
-The text editor has been revamped to provide a smoother and more intuitive messaging experience. We've taken and improved the experience from our old web app, featuring rich text preview while not intruding on what you're typing.`,
-      {
-        type: "image",
-        src: "https://gangio.pro/content/changelog/web-0.0.13/text_editor.png",
-      },
-      `For an in-depth look at all the new features and improvements, check out our blog post by pressing read more!`,
-    ],
-  },
-];
+/**
+ * Convert a post published from the admin panel
+ * @param post Remote post
+ * @returns Changelog post
+ */
+export function toChangelogPost(post: RemoteChangelogPost): ChangelogPost {
+  return {
+    icon: post.icon || "new_releases",
+    date: new Date(post.date),
+    link: post.link || "",
+    title: post.title,
+    content: post.image
+      ? [post.body, { type: "image", src: post.image }]
+      : [post.body],
+  };
+}
 
 export const CHANGELOG_MODAL_CONST = {
   index: 0,
@@ -84,24 +62,29 @@ export function ChangelogModal(
   props: DialogProps & Modals & { type: "changelog" },
 ) {
   const [log, setLog] = createSignal(props.initial);
+  const [remote] = createResource(async () =>
+    props.posts ?? (await fetchChangelogPosts()).map(toChangelogPost),
+  );
+  const ChangelogPosts = () => remote() ?? [];
 
   /**
    * Get the currently selected log
    * @returns Log
    */
   const currentLog = () =>
-    typeof log() !== "undefined" ? ChangelogPosts[log()!] : undefined;
+    typeof log() !== "undefined" ? ChangelogPosts()[log()!] : undefined;
 
   const actions = () => {
-    const actionList: DialogAction[] = [
-      {
+    const actionList: DialogAction[] = [];
+    if (currentLog()?.link) {
+      actionList.push({
         text: <Trans>Read More</Trans>,
         onClick() {
           window.open(currentLog()?.link, "_blank");
         },
-      },
-      { text: <Trans>Close</Trans> },
-    ];
+      });
+    }
+    actionList.push({ text: <Trans>Close</Trans> });
 
     // if (currentLog()) {
     //   actionList.push({
@@ -130,7 +113,10 @@ export function ChangelogModal(
       <Switch
         fallback={
           <Column>
-            <For each={ChangelogPosts}>
+            <Show when={remote.state === "ready" && ChangelogPosts().length === 0}>
+              <Trans>No updates yet.</Trans>
+            </Show>
+            <For each={ChangelogPosts()}>
               {(entry, index) => {
                 /**
                  * Handle changing post
