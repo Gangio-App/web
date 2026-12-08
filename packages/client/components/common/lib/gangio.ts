@@ -94,3 +94,91 @@ export async function fetchChangelogPosts(): Promise<RemoteChangelogPost[]> {
  * "Official" tag instead of the usual bot tag.
  */
 export const OFFICIAL_ACCOUNT_ID = "01M9AS91MM8RV0Y6VD9SNDQC4B";
+
+// ==================== GANG SHOP ====================
+
+export interface ShopItem {
+  id: string;
+  name: string;
+  type: "frame";
+  image: string;
+  price: number;
+  rarity: "common" | "rare" | "epic" | "legendary";
+}
+
+export interface ShopProfile {
+  balance: number;
+  streak: number;
+  can_checkin: boolean;
+  next_checkin: number;
+  today: { chat: number; voice: number };
+  milestones: { key: string; coins: number; done: boolean }[];
+  rules: {
+    chat_daily_cap: number;
+    voice_daily_cap: number;
+    voice_secs_per_coin: number;
+    referral: number;
+    checkin_week_bonus: number;
+  };
+  equipped: string | null;
+  owned: string[];
+  items: ShopItem[];
+  coins?: number;
+}
+
+async function shopCall(
+  path: string,
+  token: string | undefined,
+  body: Record<string, unknown> = {},
+): Promise<ShopProfile> {
+  const res = await fetch(`/api/shop/public/${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token, ...body }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error ?? "Request failed");
+  return data as ShopProfile;
+}
+
+export const fetchShop = (token?: string) => shopCall("me", token);
+export const shopCheckin = (token?: string) => shopCall("checkin", token);
+export const shopBuy = (token: string | undefined, item: string) =>
+  shopCall("buy", token, { item });
+export const shopEquip = (token: string | undefined, item: string | null) =>
+  shopCall("equip", token, { item });
+
+const [frames, setFrames] = createSignal<Record<string, string>>({});
+
+/**
+ * Avatar frame (decoration) URL for a user, if they have one equipped
+ * @param userId User ID
+ */
+export const frameFor = (userId?: string) =>
+  userId ? frames()[userId] : undefined;
+
+/**
+ * Set a user's frame locally (instant feedback after equipping)
+ */
+export function setLocalFrame(userId: string, url?: string) {
+  setFrames((map) => {
+    const next = { ...map };
+    if (url) next[userId] = url;
+    else delete next[userId];
+    return next;
+  });
+}
+
+/**
+ * Refresh everyone's equipped avatar frames
+ */
+export async function refreshFrames() {
+  try {
+    const res = await fetch("/api/shop/public/frames");
+    if (!res.ok) return;
+    const data = (await res.json()) as { frames: Record<string, string> };
+    setFrames(data.frames ?? {});
+  } catch {
+    // ignore
+  }
+}

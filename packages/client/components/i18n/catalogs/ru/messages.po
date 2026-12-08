@@ -4121,3 +4121,143 @@ msgstr ""
 #: components/app/interface/channels/text/Message.tsx
 msgid "Official Gangio account"
 msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Gang Shop"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Loading the shop…"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Your Gang Coins"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Come back tomorrow"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Avatar frames"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Equipped · Remove"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Equip"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Ways to earn Gang Coins"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Daily check-in"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Chat with people"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Hang out in voice"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Invite friends"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "One-time rewards"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Coins from chatting and voice are added every few minutes."
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Frame removed"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Common"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Rare"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Epic"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Legendary"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Set a profile picture"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Write a bio"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Connect Spotify"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Connect Steam"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Create your first server"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "First 1K users welcome bonus"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Today: {chat} from chatting · {voice} from voice"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "{streak} day streak"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Daily check-in +{next}"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "+{coins} Gang Coins! See you tomorrow."
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "{name} equipped!"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "You got {name}! It's on your avatar now."
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Bigger every day you keep your streak, +{bonus} bonus every 7th day"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "1 coin per active minute, up to {cap} a day"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "1 coin every {minutes} minutes, up to {vcap} a day"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "+{reward} for every friend who joins and verifies their email"
+msgstr ""

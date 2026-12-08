@@ -6,6 +6,7 @@ import { styled } from "styled-system/jsx";
 
 import { Avatar, Ripple, UserStatus, typography } from "../../design";
 import { Row } from "../../layout";
+import { frameFor } from "@revolt/common/lib/gangio";
 
 export function ProfileBanner(props: {
   user: User;
@@ -31,6 +32,7 @@ export function ProfileBanner(props: {
       <Row align gap="xl" class={css({ padding: "var(--gap-md)", borderRadius: "var(--borderRadius-lg)", background: "rgba(0,0,0,0.3)", backdropFilter: "blur(4px)", border: "1px solid rgba(255,255,255,0.1)", width: "100%" })}>
         <Avatar
           src={props.user.animatedAvatarURL}
+          frame={frameFor(props.user.id)}
           size={56}
           holepunch="bottom-right"
           onClick={props.onClickAvatar}

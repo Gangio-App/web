@@ -18,6 +18,7 @@ import MdEdit from "@material-design-icons/svg/filled/edit.svg?component-solid";
 import MdPersonAdd from "@material-design-icons/svg/filled/person_add.svg?component-solid";
 import MdHowToReg from "@material-design-icons/svg/filled/how_to_reg.svg?component-solid";
 import MdPersonRemove from "@material-design-icons/svg/filled/person_remove.svg?component-solid";
+import { frameFor } from "@revolt/common/lib/gangio";
 
 const NameText = styled("div", {
   base: {
@@ -233,6 +234,7 @@ export function UserCard(
         >
           <Avatar
             src={props.user.animatedAvatarURL}
+            frame={frameFor(props.user.id)}
             size={80}
             holepunch="bottom-right"
             interactive

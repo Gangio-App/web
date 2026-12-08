@@ -47,6 +47,7 @@ import { Friends } from "./interface/Friends";
 import { HomePage } from "./interface/Home";
 import { Privacy } from "./interface/Privacy";
 import { Safety } from "./interface/Safety";
+import { Shop } from "./interface/Shop";
 import { ServerHome } from "./interface/ServerHome";
 import { Terms } from "./interface/Terms";
 import { ChannelPage } from "./interface/channels/ChannelPage";
@@ -177,6 +178,7 @@ render(
           <Route path="/invite/:code" component={InviteRedirect} />
           <Route path="/bot/:code" component={BotRedirect} />
           <Route path="/friends" component={Friends} />
+          <Route path="/shop" component={Shop} />
           <Route path="/server/:server/*">
             <Route path="/channel/:channel/*" component={ChannelPage} />
             <Route path="/*" component={ServerHome} />

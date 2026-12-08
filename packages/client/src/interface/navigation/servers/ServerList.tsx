@@ -24,6 +24,8 @@ import { Tooltip } from "../../../../components/ui/components/floating";
 import { Draggable } from "../../../../components/ui/components/utils/Draggable";
 
 import { UserMenu } from "./UserMenu";
+import { frameFor } from "@revolt/common/lib/gangio";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 interface Props {
   /**
@@ -196,6 +198,7 @@ export const ServerList = (props: Props) => {
             <Avatar
               size={42}
               src={props.user.avatarURL}
+              frame={frameFor(props.user.id)}
               holepunch={"bottom-right"}
               overlay={<UserStatus.Graphic status={props.user.presence} />}
               interactive
@@ -330,6 +333,15 @@ export const ServerList = (props: Props) => {
             onClick={() => props.onCreateOrJoinServer()}
           >
             <Avatar size={42} fallback={<MdAdd />} />
+          </a>
+        </Tooltip>
+        <Tooltip placement="right" content={t`Gang Shop`}>
+          <a href="/shop" class={entryContainer()}>
+            <Avatar
+              size={42}
+              fallback={<Symbol size={24}>storefront</Symbol>}
+              interactive
+            />
           </a>
         </Tooltip>
         <Show when={CONFIGURATION.IS_STOAT}>

@@ -7,7 +7,7 @@ import { styled } from "styled-system/jsx";
 import { decodeTime } from "ulid";
 
 import { useClient } from "@revolt/client";
-import { OFFICIAL_ACCOUNT_ID } from "@revolt/common/lib/gangio";
+import { OFFICIAL_ACCOUNT_ID, frameFor } from "@revolt/common/lib/gangio";
 import { OfficialTag } from "@revolt/app/interface/OfficialTag";
 import { useTime } from "@revolt/i18n";
 import { Markdown } from "@revolt/markdown";
@@ -117,6 +117,7 @@ export function Message(props: Props) {
         >
           <Avatar
             size={36}
+            frame={frameFor(props.message.authorId)}
             src={
               isHovering()
                 ? props.message.animatedAvatarURL

@@ -8,7 +8,7 @@ import { styled } from "styled-system/jsx";
 
 import { ChannelContextMenu, UserContextMenu } from "@revolt/app";
 import { useClient } from "@revolt/client";
-import { OFFICIAL_ACCOUNT_ID } from "@revolt/common/lib/gangio";
+import { OFFICIAL_ACCOUNT_ID, frameFor } from "@revolt/common/lib/gangio";
 import { OfficialTag } from "@revolt/app/interface/OfficialTag";
 import { TextWithEmoji } from "@revolt/markdown";
 import { useModals } from "@revolt/modal";
@@ -386,6 +386,7 @@ function Entry(
               <Avatar
                 size={32}
                 src={local.channel.iconURL}
+                frame={frameFor(local.channel.recipient?.id)}
                 holepunch="bottom-right"
                 overlay={
                   <UserStatus.Graphic

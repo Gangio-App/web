@@ -46,6 +46,11 @@ export type Props = {
     | false;
 
   /**
+   * Avatar frame (decoration) image, drawn at 120% around the avatar
+   */
+  frame?: string;
+
+  /**
    * Specify overlay component
    */
   overlay?: JSXElement;
@@ -164,6 +169,22 @@ export function Avatar(props: Props) {
           </Shape>
         </foreignObject>
       </g>
+      <Show when={props.frame}>
+        <foreignObject
+          x="-3.2"
+          y="-3.2"
+          width="38.4"
+          height="38.4"
+          class={css({ pointerEvents: "none", overflow: "visible" })}
+        >
+          <img
+            src={props.frame}
+            draggable={false}
+            alt=""
+            class={css({ width: "100%", height: "100%", display: "block" })}
+          />
+        </foreignObject>
+      </Show>
       {props.overlay}
     </ParentBase>
   );
@@ -176,6 +197,7 @@ const ParentBase = styled("svg", {
   base: {
     flexShrink: 0,
     userSelect: "none",
+    overflow: "visible",
     cursor: "inherit",
   },
   variants: {

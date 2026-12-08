@@ -9,6 +9,7 @@ import { useClient } from "@revolt/client";
 
 import { useModals } from "..";
 import { Modals } from "../types";
+import { frameFor } from "@revolt/common/lib/gangio";
 
 // --- Activity types ---
 type SteamActivity = {
@@ -284,6 +285,7 @@ export function UserProfileModal(
             <CustomAvatarWrapper>
               <Avatar
                 src={props.user.animatedAvatarURL}
+                frame={frameFor(props.user.id)}
                 size={92}
                 onClick={(e: Event) => {
                   e.stopPropagation();

@@ -4754,3 +4754,143 @@ msgstr "Resmi Hesap"
 #: components/app/interface/channels/text/Message.tsx
 msgid "Official Gangio account"
 msgstr "Resmi Gangio hesabı"
+
+#: src/interface/Shop.tsx
+msgid "Gang Shop"
+msgstr "Gang Mağazası"
+
+#: src/interface/Shop.tsx
+msgid "Loading the shop…"
+msgstr "Mağaza yükleniyor…"
+
+#: src/interface/Shop.tsx
+msgid "Your Gang Coins"
+msgstr "Gang Coin'lerin"
+
+#: src/interface/Shop.tsx
+msgid "Come back tomorrow"
+msgstr "Yarın tekrar gel"
+
+#: src/interface/Shop.tsx
+msgid "Avatar frames"
+msgstr "Avatar çerçeveleri"
+
+#: src/interface/Shop.tsx
+msgid "Equipped · Remove"
+msgstr "Takılı · Çıkar"
+
+#: src/interface/Shop.tsx
+msgid "Equip"
+msgstr "Tak"
+
+#: src/interface/Shop.tsx
+msgid "Ways to earn Gang Coins"
+msgstr "Gang Coin kazanma yolları"
+
+#: src/interface/Shop.tsx
+msgid "Daily check-in"
+msgstr "Günlük giriş"
+
+#: src/interface/Shop.tsx
+msgid "Chat with people"
+msgstr "İnsanlarla sohbet et"
+
+#: src/interface/Shop.tsx
+msgid "Hang out in voice"
+msgstr "Sesli kanalda takıl"
+
+#: src/interface/Shop.tsx
+msgid "Invite friends"
+msgstr "Arkadaşlarını davet et"
+
+#: src/interface/Shop.tsx
+msgid "One-time rewards"
+msgstr "Tek seferlik ödüller"
+
+#: src/interface/Shop.tsx
+msgid "Coins from chatting and voice are added every few minutes."
+msgstr "Sohbet ve sesli kanaldan kazanılan coin'ler birkaç dakikada bir eklenir."
+
+#: src/interface/Shop.tsx
+msgid "Frame removed"
+msgstr "Çerçeve çıkarıldı"
+
+#: src/interface/Shop.tsx
+msgid "Common"
+msgstr "Sıradan"
+
+#: src/interface/Shop.tsx
+msgid "Rare"
+msgstr "Nadir"
+
+#: src/interface/Shop.tsx
+msgid "Epic"
+msgstr "Epik"
+
+#: src/interface/Shop.tsx
+msgid "Legendary"
+msgstr "Efsanevi"
+
+#: src/interface/Shop.tsx
+msgid "Set a profile picture"
+msgstr "Profil fotoğrafı ekle"
+
+#: src/interface/Shop.tsx
+msgid "Write a bio"
+msgstr "Biyografi yaz"
+
+#: src/interface/Shop.tsx
+msgid "Connect Spotify"
+msgstr "Spotify'ı bağla"
+
+#: src/interface/Shop.tsx
+msgid "Connect Steam"
+msgstr "Steam'i bağla"
+
+#: src/interface/Shop.tsx
+msgid "Create your first server"
+msgstr "İlk sunucunu oluştur"
+
+#: src/interface/Shop.tsx
+msgid "First 1K users welcome bonus"
+msgstr "İlk 1K kullanıcı hoş geldin bonusu"
+
+#: src/interface/Shop.tsx
+msgid "Today: {chat} from chatting · {voice} from voice"
+msgstr "Bugün: sohbetten {chat} · sesten {voice}"
+
+#: src/interface/Shop.tsx
+msgid "{streak} day streak"
+msgstr "{streak} günlük seri"
+
+#: src/interface/Shop.tsx
+msgid "Daily check-in +{next}"
+msgstr "Günlük giriş +{next}"
+
+#: src/interface/Shop.tsx
+msgid "+{coins} Gang Coins! See you tomorrow."
+msgstr "+{coins} Gang Coin! Yarın görüşürüz."
+
+#: src/interface/Shop.tsx
+msgid "{name} equipped!"
+msgstr "{name} takıldı!"
+
+#: src/interface/Shop.tsx
+msgid "You got {name}! It's on your avatar now."
+msgstr "{name} senin! Artık avatarında."
+
+#: src/interface/Shop.tsx
+msgid "Bigger every day you keep your streak, +{bonus} bonus every 7th day"
+msgstr "Seriyi korudukça her gün artar, her 7. günde +{bonus} bonus"
+
+#: src/interface/Shop.tsx
+msgid "1 coin per active minute, up to {cap} a day"
+msgstr "Aktif dakika başına 1 coin, günde en fazla {cap}"
+
+#: src/interface/Shop.tsx
+msgid "1 coin every {minutes} minutes, up to {vcap} a day"
+msgstr "Her {minutes} dakikada 1 coin, günde en fazla {vcap}"
+
+#: src/interface/Shop.tsx
+msgid "+{reward} for every friend who joins and verifies their email"
+msgstr "Katılıp e-postasını doğrulayan her arkadaş için +{reward}"

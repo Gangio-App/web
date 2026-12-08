@@ -33,6 +33,7 @@ import {
   typography,
 } from "@revolt/ui";
 import { useQuery } from "@tanstack/solid-query";
+import { frameFor } from "@revolt/common/lib/gangio";
 
 interface Props {
   /**
@@ -727,6 +728,7 @@ function Member(props: { user?: User; member?: ServerMember }) {
         icon={
           <Avatar
             src={user().avatar}
+            frame={frameFor((props.user ?? props.member?.user)?.id)}
             size={32}
             holepunch="bottom-right"
             overlay={

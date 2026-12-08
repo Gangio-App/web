@@ -41,6 +41,7 @@ import { Column } from "@revolt/ui/components/layout/Column";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { HeaderIcon } from "./common/CommonHeader";
+import { frameFor } from "@revolt/common/lib/gangio";
 
 /**
  * Base layout of the friends page
@@ -352,6 +353,7 @@ function Entry(
           slot="icon"
           size={36}
           src={local.user.animatedAvatarURL}
+          frame={frameFor(local.user.id)}
           holepunch={
             local.user.relationship === "Friend" ? "bottom-right" : "none"
           }
