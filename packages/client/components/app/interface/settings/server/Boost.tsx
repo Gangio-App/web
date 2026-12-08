@@ -9,7 +9,7 @@ import {
   BOOST_TIERS,
   BoostStatus,
   boostLevel,
-  boostServer,
+  donateBoost,
   boostStatus,
   setVanityInvite,
 } from "@revolt/common/lib/gangio";
@@ -57,11 +57,29 @@ export function ServerBoost(props: ServerSettingsProps) {
     }
   }
 
+  const [amount, setAmount] = createSignal(1000);
+  const [custom, setCustom] = createSignal(false);
+  const [thanks, setThanks] = createSignal(false);
+  const CHIPS = [1000, 2500, 5000, 10000];
+
   async function boost() {
+    if (amount() < minimum()) {
+      const min = minimum().toLocaleString();
+      return setError(t`The minimum donation is ${min} coins`);
+    }
     if (!confirm()) return setConfirm(true);
-    if (await act(() => boostServer(token(), props.server.id))) {
-      setCelebrate(true);
-      setTimeout(() => setCelebrate(false), 1400);
+    let made = 0;
+    if (await act(async () => {
+      const next = await donateBoost(token(), props.server.id, amount());
+      made = next.boosted ?? 0;
+      return next;
+    })) {
+      setThanks(true);
+      setTimeout(() => setThanks(false), 2600);
+      if (made) {
+        setCelebrate(true);
+        setTimeout(() => setCelebrate(false), 1400);
+      }
     }
   }
 
@@ -69,7 +87,14 @@ export function ServerBoost(props: ServerSettingsProps) {
   const count = () => status()?.level ?? 0;
   const level = () => boostLevel(count());
   const next = () => BOOST_TIERS.find((tier) => count() < tier.boosts);
-  const price = () => (status()?.price ?? 15000).toLocaleString();
+  const pool = () => status()?.pool ?? { balance: 0, goal: 20000, min: 1000, total: 0 };
+  const minimum = () => pool().min;
+  const poolPct = () => Math.min(100, (pool().balance / pool().goal) * 100);
+  const poolLeft = () => Math.max(0, pool().goal - pool().balance).toLocaleString();
+  const poolHint = () => {
+    const left = poolLeft();
+    return t`${left} more coins boost this server for 30 days`;
+  };
 
   /** Fill of the progress bar: nodes sit at 0, 1/3, 2/3 and 1 */
   const progress = () => {
@@ -188,17 +213,79 @@ export function ServerBoost(props: ServerSettingsProps) {
                   <span class="until"> · {untilText()}</span>
                 </Show>
               </span>
-              <BoostButton data-confirm={confirm() ? "" : undefined} disabled={busy()} onClick={boost}>
-                <i class="sheen" />
-                <img src={BOOST_BADGE} alt="" />
-                <Show when={confirm()} fallback={<Trans>Boost this server</Trans>}>
-                  <Trans>Tap again to confirm</Trans>
-                </Show>
-                <span class="price">
-                  <GangCoin size={15} /> {price()}
-                </span>
-              </BoostButton>
             </div>
+
+            {/* Community pool */}
+            <Pool data-thanks={thanks() ? "" : undefined}>
+              <div class="row">
+                <span class="label"><Trans>Boost pool</Trans></span>
+                <span class="amt">
+                  <GangCoin size={14} />
+                  <b>{pool().balance.toLocaleString()}</b>
+                  <span>/ {pool().goal.toLocaleString()}</span>
+                </span>
+              </div>
+              <div class="bar">
+                <div class="fill" style={{ width: `${poolPct()}%` }} />
+              </div>
+              <span class="hint">
+                <Show when={thanks()} fallback={poolHint()}>
+                  <Trans>Thanks for chipping in!</Trans>
+                </Show>
+              </span>
+              <div class="give">
+                <div class="chips">
+                  <For each={CHIPS}>
+                    {(c) => (
+                      <button
+                        class="chip"
+                        data-on={!custom() && amount() === c ? "" : undefined}
+                        onClick={() => {
+                          setCustom(false);
+                          setAmount(c);
+                          setConfirm(false);
+                          setError();
+                        }}
+                      >
+                        {c >= 1000 ? `${c / 1000}k` : c}
+                      </button>
+                    )}
+                  </For>
+                  <Show
+                    when={custom()}
+                    fallback={
+                      <button class="chip" onClick={() => setCustom(true)}>
+                        <Trans>Custom</Trans>
+                      </button>
+                    }
+                  >
+                    <input
+                      class="chip input"
+                      type="number"
+                      min={minimum()}
+                      step={500}
+                      value={amount()}
+                      ref={(el) => setTimeout(() => el.focus())}
+                      onInput={(e) => {
+                        setAmount(Math.floor(Number(e.currentTarget.value) || 0));
+                        setConfirm(false);
+                        setError();
+                      }}
+                    />
+                  </Show>
+                </div>
+                <BoostButton data-confirm={confirm() ? "" : undefined} disabled={busy()} onClick={boost}>
+                  <i class="sheen" />
+                  <img src={BOOST_BADGE} alt="" />
+                  <Show when={confirm()} fallback={<Trans>Donate</Trans>}>
+                    <Trans>Tap again to confirm</Trans>
+                  </Show>
+                  <span class="price">
+                    <GangCoin size={15} /> {amount().toLocaleString()}
+                  </span>
+                </BoostButton>
+              </div>
+            </Pool>
           </Hero>
 
           <Show when={error()}>
@@ -213,12 +300,18 @@ export function ServerBoost(props: ServerSettingsProps) {
                 <For each={s().boosters}>
                   {(id, i) => {
                     const u = () => client().users.get(id);
+                    const gave = () => s().contributors?.find((c) => c.user === id)?.amount;
                     return (
                       <span class="booster" style={{ "animation-delay": `${i() * 40}ms` }}>
                         <Avatar size={28} src={u()?.animatedAvatarURL} fallback={u()?.displayName} />
                         <span class="who">
                           <NameGlow userId={id}>{u()?.displayName ?? u()?.username ?? "…"}</NameGlow>
                         </span>
+                        <Show when={gave()}>
+                          <span class="gave">
+                            <GangCoin size={12} /> {gave()!.toLocaleString()}
+                          </span>
+                        </Show>
                         <img class="bb" src={BOOST_BADGE} alt="" />
                       </span>
                     );
@@ -300,7 +393,7 @@ export function ServerBoost(props: ServerSettingsProps) {
           </Show>
 
           <Muted>
-            <Trans>Boosts last 30 days and stack. Anyone in the server can boost it with Gang Coins.</Trans>
+            <Trans>Anyone in the server can donate Gang Coins (1,000 minimum). Every 20,000 coins in the pool boosts the server for 30 days, and boosts stack.</Trans>
           </Muted>
         </Page>
       )}
@@ -431,6 +524,66 @@ const Progress = styled("div", {
   },
 });
 
+const Pool = styled("div", {
+  base: {
+    position: "relative",
+    display: "flex",
+    flexDirection: "column",
+    gap: "8px",
+    padding: "14px",
+    borderRadius: "16px",
+    background: "rgba(255, 255, 255, 0.05)",
+    boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.06)",
+    backdropFilter: "blur(8px)",
+    "& .row": { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px" },
+    "& .label": { fontSize: "11px", fontWeight: 800, letterSpacing: "0.09em", textTransform: "uppercase", color: "rgba(236, 253, 245, 0.6)" },
+    "& .amt": { display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "13px", fontVariantNumeric: "tabular-nums" },
+    "& .amt b": { fontWeight: 800, color: "#ecfdf5" },
+    "& .amt span": { color: "rgba(236, 253, 245, 0.5)" },
+    "& .bar": { height: "8px", borderRadius: "999px", background: "rgba(255, 255, 255, 0.08)", overflow: "hidden" },
+    "& .fill": {
+      height: "100%",
+      borderRadius: "999px",
+      backgroundImage: "linear-gradient(90deg, #f59e0b, #fcd34d, #f59e0b)",
+      backgroundSize: "200% 100%",
+      boxShadow: "0 0 10px rgba(252, 211, 77, 0.6)",
+      transition: "width 0.9s cubic-bezier(.22,1,.36,1)",
+      animation: "gangioShimmer 3s linear infinite",
+    },
+    "& .hint": { fontSize: "12px", color: "rgba(236, 253, 245, 0.62)", transition: "color 0.2s" },
+    "&[data-thanks] .hint": { color: "#fcd34d", fontWeight: 700 },
+    "& .give": { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", flexWrap: "wrap", marginTop: "4px" },
+    "& .chips": { display: "flex", gap: "6px", flexWrap: "wrap" },
+    "& .chip": {
+      minWidth: "52px",
+      height: "34px",
+      padding: "0 12px",
+      borderRadius: "10px",
+      border: "none",
+      cursor: "pointer",
+      fontSize: "13px",
+      fontWeight: 700,
+      color: "rgba(236, 253, 245, 0.8)",
+      background: "rgba(255, 255, 255, 0.07)",
+      transition: "background 0.15s, color 0.15s, transform 0.15s cubic-bezier(.34,1.56,.64,1)",
+      _hover: { background: "rgba(255, 255, 255, 0.12)", transform: "translateY(-1px)" },
+      _active: { transform: "scale(0.95)" },
+    },
+    "& .chip[data-on]": { color: "#052e22", background: EMERALD },
+    "& .chip.input": {
+      width: "96px",
+      outline: "none",
+      cursor: "text",
+      boxShadow: `inset 0 0 0 1.5px ${EMERALD}`,
+      color: "#ecfdf5",
+      fontVariantNumeric: "tabular-nums",
+      MozAppearance: "textfield",
+      "&::-webkit-inner-spin-button, &::-webkit-outer-spin-button": { WebkitAppearance: "none", margin: 0 },
+    },
+    "@media (prefers-reduced-motion: reduce)": { "& .fill": { animation: "none" } },
+  },
+});
+
 const BoostButton = styled("button", {
   base: {
     position: "relative",
@@ -502,6 +655,15 @@ const Boosters = styled("div", {
       animation: "gangioFadeUp 0.3s ease-out both",
     },
     "& .booster .who": { lineHeight: 1.5 },
+    "& .booster .gave": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "3px",
+      fontSize: "11px",
+      fontWeight: 700,
+      fontVariantNumeric: "tabular-nums",
+      color: "var(--md-sys-color-outline)",
+    },
     "& .booster .bb": { width: "16px", height: "16px", filter: "drop-shadow(0 0 4px rgba(52, 211, 153, 0.6))" },
   },
 });

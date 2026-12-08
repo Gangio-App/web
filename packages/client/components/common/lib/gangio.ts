@@ -1,6 +1,19 @@
 import { createSignal } from "solid-js";
 
 /**
+ * Plain-text preview of a markdown string (drops formatting symbols, keeps link text)
+ */
+export function stripMarkdown(text?: string) {
+  return String(text ?? "")
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/^\s{0,3}(#{1,6}|>|[-*+]|\d+[.)])\s+/gm, "")
+    .replace(/(\*\*|__|~~|\|\||\*|`)/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
  * Official message sent by Gangio staff from the admin panel.
  * Shown in the Inbox "Unreads" tab with an Official badge.
  */
@@ -373,12 +386,18 @@ export const boostLevel = (boosts: number) =>
 
 const [boosts, setBoosts] = createSignal<{
   price: number;
+  goal?: number;
+  min?: number;
   days: number;
   boosts: Record<string, { level: number; expires: string }>;
-}>({ price: 15000, days: 30, boosts: {} });
+}>({ price: 20000, goal: 20000, min: 1000, days: 30, boosts: {} });
 
-/** Boost price and duration */
-export const boostPricing = () => ({ price: boosts().price, days: boosts().days });
+/** Coins the pool needs for one boost, the smallest donation and how long a boost lasts */
+export const boostPricing = () => ({
+  price: boosts().goal ?? boosts().price,
+  min: boosts().min ?? 1000,
+  days: boosts().days,
+});
 
 /**
  * Active boost for a server, if any
@@ -417,6 +436,12 @@ export interface BoostStatus {
   tier: number;
   expires: string | null;
   boosters: string[];
+  /** who donated in the last 30 days, biggest first */
+  contributors?: { user: string; amount: number }[];
+  /** the community pool: every `goal` coins becomes a boost */
+  pool?: { balance: number; goal: number; min: number; total: number };
+  /** boosts created by the last donation */
+  boosted?: number;
   vanity: string | null;
   can_manage?: boolean;
   price?: number;
@@ -437,9 +462,13 @@ async function boostCall(path: string, token: string | undefined, body: Record<s
 
 export const boostStatus = (token: string | undefined, server: string) =>
   boostCall("status", token, { server });
-export async function boostServer(token: string | undefined, server: string) {
-  const s = await boostCall("boost", token, { server });
-  refreshBoosts();
+/**
+ * Donate coins into a server's boost pool
+ * @param amount Coins (at least the minimum donation)
+ */
+export async function donateBoost(token: string | undefined, server: string, amount: number) {
+  const s = await boostCall("donate", token, { server, amount });
+  if (s.boosted) refreshBoosts();
   return s;
 }
 export const setVanityInvite = (token: string | undefined, server: string, code: string) =>

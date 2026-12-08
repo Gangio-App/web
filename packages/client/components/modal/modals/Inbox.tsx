@@ -5,6 +5,7 @@ import { BiSolidCheckCircle } from "solid-icons/bi";
 
 import {
   type OfficialMessage,
+  stripMarkdown,
   markOfficialMessagesRead,
   refreshOfficialMessages,
   unreadOfficialMessages,
@@ -254,7 +255,7 @@ export function InboxModal(props: DialogProps & Modals & { type: "inbox" }) {
                     }
                     description={
                       <div style={{ opacity: 0.6, "font-size": "0.85rem", overflow: "hidden", display: "-webkit-box", "-webkit-line-clamp": 2, "-webkit-box-orient": "vertical", "word-break": "break-word" }}>
-                        {message.body}
+                        {stripMarkdown(message.body)}
                       </div>
                     }
                   >
@@ -289,7 +290,7 @@ export function InboxModal(props: DialogProps & Modals & { type: "inbox" }) {
                         <Show when={client().messages.get(channel.lastMessageId)}>
                           {(msg: any) => (
                             <div style={{ opacity: 0.6, "font-size": "0.85rem", overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap" }}>
-                               {msg.contentPlain}
+                               {stripMarkdown(msg.contentPlain)}
                             </div>
                           )}
                         </Show>
@@ -343,7 +344,7 @@ export function InboxModal(props: DialogProps & Modals & { type: "inbox" }) {
                         <Show when={client().messages.get(channel.lastMessageId)}>
                           {(msg: any) => (
                             <div style={{ opacity: 0.6, "font-size": "0.85rem", overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap" }}>
-                               {msg.contentPlain}
+                               {stripMarkdown(msg.contentPlain)}
                             </div>
                           )}
                         </Show>

@@ -4619,3 +4619,27 @@ msgstr ""
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
 msgid "Unlock Custom Colour in the Gang Shop"
 msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "The minimum donation is {min} coins"
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "{left} more coins boost this server for 30 days"
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Boost pool"
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Thanks for chipping in!"
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Custom"
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Anyone in the server can donate Gang Coins (1,000 minimum). Every 20,000 coins in the pool boosts the server for 30 days, and boosts stack."
+msgstr ""

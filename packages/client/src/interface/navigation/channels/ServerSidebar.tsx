@@ -356,7 +356,7 @@ const BoostChip = styled("button", {
     },
     _active: { transform: "scale(0.94)" },
     "&[data-boosted]": {
-      "& img": { filter: "drop-shadow(0 0 5px rgba(52, 211, 153, 0.75))", animation: "gangioBob 3s ease-in-out infinite" },
+      "& img": { filter: "drop-shadow(0 0 5px rgba(52, 211, 153, 0.75))" },
       "& .sheen": {
         display: "block",
         position: "absolute",
