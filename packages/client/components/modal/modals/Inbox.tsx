@@ -10,6 +10,7 @@ import {
   unreadOfficialMessages,
 } from "@revolt/common/lib/gangio";
 import { Markdown } from "@revolt/markdown";
+import { css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
 import { useClient } from "@revolt/client";
@@ -207,7 +208,7 @@ export function InboxModal(props: DialogProps & Modals & { type: "inbox" }) {
         { text: <Trans>Close</Trans> },
       ]}
     >
-      <ScrollArea>
+      <div class={scrollArea} use:scrollable={{ direction: "y", showOnHover: true }}>
       <Column gap="sm">
         <Show when={openOfficial()}>
           {(message) => (
@@ -471,7 +472,7 @@ export function InboxModal(props: DialogProps & Modals & { type: "inbox" }) {
           </Match>
         </Switch>
       </Column>
-      </ScrollArea>
+      </div>
     </Dialog>
   );
 }
@@ -613,14 +614,12 @@ function OfficialBadge(props: { label: string }) {
 /**
  * Scrollable body that stays inside the dialog (never scrolls the page)
  */
-const ScrollArea = styled("div", {
-  base: {
-    maxHeight: "min(60vh, 520px)",
-    overflowY: "auto",
-    overscrollBehavior: "contain",
-    paddingInlineEnd: "8px",
-    wordBreak: "break-word",
-    "& pre": { whiteSpace: "pre-wrap" },
-    "& img": { maxWidth: "100%" },
-  },
+const scrollArea = css({
+  maxHeight: "min(60vh, 520px)",
+  overflowY: "auto",
+  overscrollBehavior: "contain",
+  paddingInlineEnd: "8px",
+  wordBreak: "break-word",
+  "& pre": { whiteSpace: "pre-wrap" },
+  "& img": { maxWidth: "100%" },
 });

@@ -3,6 +3,7 @@ import { For, Match, Show, Switch, createResource, createSignal } from "solid-js
 import { type RemoteChangelogPost, fetchChangelogPosts } from "@revolt/common/lib/gangio";
 
 import { Trans } from "@lingui-solid/solid/macro";
+import { css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
 import { CategoryButton, Column, Dialog, DialogProps } from "@revolt/ui";
@@ -110,7 +111,7 @@ export function ChangelogModal(
       }
       actions={actions()}
     >
-      <ScrollArea>
+      <div class={scrollArea} use:scrollable={{ direction: "y", showOnHover: true }}>
       <Switch
         fallback={
           <Column>
@@ -141,7 +142,7 @@ export function ChangelogModal(
           <RenderLog post={currentLog()!} />
         </Match>
       </Switch>
-      </ScrollArea>
+      </div>
     </Dialog>
   );
 }
@@ -180,14 +181,12 @@ const Image = styled("img", {
 /**
  * Scrollable body that stays inside the dialog (never scrolls the page)
  */
-const ScrollArea = styled("div", {
-  base: {
-    maxHeight: "min(60vh, 520px)",
-    overflowY: "auto",
-    overscrollBehavior: "contain",
-    paddingInlineEnd: "8px",
-    wordBreak: "break-word",
-    "& pre": { whiteSpace: "pre-wrap" },
-    "& img": { maxWidth: "100%" },
-  },
+const scrollArea = css({
+  maxHeight: "min(60vh, 520px)",
+  overflowY: "auto",
+  overscrollBehavior: "contain",
+  paddingInlineEnd: "8px",
+  wordBreak: "break-word",
+  "& pre": { whiteSpace: "pre-wrap" },
+  "& img": { maxWidth: "100%" },
 });
