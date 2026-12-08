@@ -4933,3 +4933,95 @@ msgstr ""
 #: gangio batch
 msgid "Nothing found"
 msgstr ""
+
+#: server tag
+msgid "Server Tag"
+msgstr ""
+
+#: server tag
+msgid "Pick an image file"
+msgstr ""
+
+#: server tag
+msgid "That image couldn't be read"
+msgstr ""
+
+#: server tag
+msgid "1 member wears this tag"
+msgstr ""
+
+#: server tag
+msgid "{n} members wear this tag"
+msgstr ""
+
+#: server tag
+msgid "Tag"
+msgstr ""
+
+#: server tag
+msgid "Server icon"
+msgstr ""
+
+#: server tag
+msgid "Upload your own"
+msgstr ""
+
+#: server tag
+msgid "No colour"
+msgstr ""
+
+#: server tag
+msgid "Give your members a short tag to show next to their name. It appears in chat, the member list and on profiles."
+msgstr ""
+
+#: server tag
+msgid "Unlock with Boosting"
+msgstr ""
+
+#: server tag
+msgid "Enable server tag"
+msgstr ""
+
+#: server tag
+msgid "Choose name"
+msgstr ""
+
+#: server tag
+msgid "2 to 4 letters or numbers."
+msgstr ""
+
+#: server tag
+msgid "Choose badge"
+msgstr ""
+
+#: server tag
+msgid "Upload any square image (PNG, JPG, WebP or GIF). We shrink it to 64×64, so simple shapes and pixel art look best."
+msgstr ""
+
+#: server tag
+msgid "Choose colour"
+msgstr ""
+
+#: server tag
+msgid "Remove tag"
+msgstr ""
+
+#: server tag
+msgid "where do I get that?"
+msgstr ""
+
+#: server tag
+msgid "new tag just dropped"
+msgstr ""
+
+#: server tag
+msgid "repping the tag 😎"
+msgstr ""
+
+#: server tag
+msgid "Careful, you have unsaved changes!"
+msgstr ""
+
+#: server tag
+msgid "Save changes"
+msgstr ""

@@ -742,8 +742,9 @@ function Member(props: { user?: User; member?: ServerMember }) {
         }
       >
         <NameStatusStack>
-          <div style={{ display: "flex", "align-items": "center", gap: "6px", "min-width": 0 }}>
-            <OverflowingText>
+          <div style={{ display: "flex", "align-items": "center", gap: "5px", "min-width": 0 }}>
+            {/* 1px smaller so styled name fonts still fit next to the tag and gem */}
+            <OverflowingText style={{ "font-size": "calc(1em - 1px)", "line-height": "1.25" }}>
               <Username
                 username={user().username}
                 colour={user().colour!}
@@ -751,7 +752,7 @@ function Member(props: { user?: User; member?: ServerMember }) {
               />
             </OverflowingText>
             <ServerTag userId={(props.user ?? props.member?.user)?.id} />
-            <BoosterIcon userId={(props.user ?? props.member?.user)?.id} size={15} />
+            <BoosterIcon userId={(props.user ?? props.member?.user)?.id} size={14} />
           </div>
           <Show when={status()}>
             <Tooltip

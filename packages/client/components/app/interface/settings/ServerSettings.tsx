@@ -4,6 +4,7 @@ import {
   BiSolidGroup,
   BiSolidHappyBeaming,
   BiSolidInfoCircle,
+  BiSolidPurchaseTag,
   BiSolidRocket,
   BiSolidTrash,
   BiSolidUserX,
@@ -21,6 +22,7 @@ import { SettingsConfiguration } from ".";
 import { ChannelPermissionsEditor } from "./channel/permissions/ChannelPermissionsEditor";
 import Overview from "./server/Overview";
 import { ServerBoost } from "./server/Boost";
+import { ServerTagSettings } from "./server/ServerTagSettings";
 import { ListServerBans } from "./server/bans/ListBans";
 import { EmojiList } from "./server/emojis/EmojiList";
 import { ListServerInvites } from "./server/invites/ListServerInvites";
@@ -76,6 +78,8 @@ const Config: SettingsConfiguration<Server> = {
         return <EmojiList server={server} />;
       case "boost":
         return <ServerBoost server={server} />;
+      case "tag":
+        return <ServerTagSettings server={server} />;
       case "roles":
         return <ServerRoleOverview context={server} />;
       case "invites":
@@ -112,6 +116,12 @@ const Config: SettingsConfiguration<Server> = {
               id: "boost",
               icon: <BiSolidRocket size={20} />,
               title: <Trans>Server Boost</Trans>,
+            },
+            {
+              hidden: !server.havePermission("ManageServer"),
+              id: "tag",
+              icon: <BiSolidPurchaseTag size={20} />,
+              title: <Trans>Server Tag</Trans>,
             },
           ],
         },

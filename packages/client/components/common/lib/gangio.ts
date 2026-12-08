@@ -616,6 +616,33 @@ export interface ServerTag {
   tag: string;
   name: string;
   icon: string | null;
+  /** "server" (server icon), "custom" (uploaded icon) or "sym:<symbol>" */
+  badge?: string;
+  color?: string | null;
+  /** Version of the uploaded icon */
+  v?: string | null;
+}
+
+/** Colours a server tag can use */
+export const TAG_COLORS = [
+  "#f472b6", "#fb7185", "#f97316", "#fbbf24", "#a3e635", "#34d399",
+  "#2dd4bf", "#38bdf8", "#818cf8", "#a78bfa", "#e879f9", "#cbd5e1",
+];
+
+/** URL of a server's uploaded tag icon */
+export const tagIconURL = (server: string, v?: string | null) =>
+  `/api/social/public/tag-icon/${server}${v ? `?v=${v}` : ""}`;
+
+export interface ServerTagConfig {
+  tag: string | null;
+  badge: string;
+  color: string | null;
+  enabled: boolean;
+  v: string | null;
+  wearers: number;
+  level: number;
+  unlock: number;
+  symbols: string[];
 }
 
 const [tags, setTags] = createSignal<{ servers: Record<string, ServerTag>; users: Record<string, string>; level: number }>({
@@ -650,8 +677,15 @@ export async function wearTag(token: string | undefined, server: string | null) 
   refreshTags();
   return r;
 }
-export async function setServerTag(token: string | undefined, server: string, tag: string) {
-  const r = await socialCall<{ tag: string | null }>("tag/set", token, { server, tag });
+export const serverTagConfig = (token: string | undefined, server: string) =>
+  socialCall<ServerTagConfig>("tag/get", token, { server });
+
+export async function saveServerTag(
+  token: string | undefined,
+  server: string,
+  body: { tag: string; badge: string; color: string | null; enabled: boolean; icon?: string } | { remove: true },
+) {
+  const r = await socialCall<Partial<ServerTagConfig>>("tag/set", token, { server, ...body });
   refreshTags();
   return r;
 }

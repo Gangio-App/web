@@ -19,6 +19,7 @@ import {
 } from "@revolt/common/lib/gangio";
 import { useModals } from "@revolt/modal";
 import { useState } from "@revolt/state";
+import { TagPill } from "@revolt/app/interface/ServerTag";
 import { StyledName } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
@@ -96,12 +97,9 @@ export function NameStyleSettings() {
               <StyledName style={styleOf(p())}>{name()}</StyledName>
               <Show when={wornTag()}>
                 {(w) => (
-                  <TagChip>
-                    <Show when={w().icon} fallback={<i />}>
-                      <img src={`/autumn/icons/${w().icon}`} alt="" />
-                    </Show>
-                    {w().tag}
-                  </TagChip>
+                  <span style={{ "margin-left": "8px", display: "inline-flex", "vertical-align": "middle" }}>
+                    <TagPill server={w().server} tag={w()} />
+                  </span>
                 )}
               </Show>
             </span>
@@ -224,12 +222,7 @@ export function NameStyleSettings() {
                       onClick={() => wear(o.server)}
                       title={o.name}
                     >
-                      <TagChip style={{ "margin-left": 0 }}>
-                        <Show when={o.icon} fallback={<i />}>
-                          <img src={`/autumn/icons/${o.icon}`} alt="" />
-                        </Show>
-                        {o.tag}
-                      </TagChip>
+                      <TagPill server={o.server} tag={o} />
                       <span class="srv">{o.name}</span>
                     </Chip>
                   )}
@@ -360,28 +353,6 @@ const Swatch = styled("label", {
     },
     _hover: { "& span": { transform: "scale(1.06)" } },
     "& input": { position: "absolute", inset: 0, opacity: 0, cursor: "pointer" },
-  },
-});
-
-const TagChip = styled("span", {
-  base: {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: "4px",
-    height: "18px",
-    marginLeft: "8px",
-    padding: "0 6px 0 3px",
-    borderRadius: "6px",
-    fontSize: "10.5px",
-    fontWeight: 800,
-    letterSpacing: "0.05em",
-    lineHeight: 1,
-    verticalAlign: "middle",
-    color: "var(--md-sys-color-on-surface)",
-    background: "color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
-    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent)",
-    "& img, & i": { width: "13px", height: "13px", borderRadius: "4px", objectFit: "cover" },
-    "& i": { background: "var(--md-sys-color-primary)" },
   },
 });
 

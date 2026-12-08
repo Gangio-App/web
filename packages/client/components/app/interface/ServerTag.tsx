@@ -1,10 +1,11 @@
-import { Show } from "solid-js";
+import { Match, Show, Switch } from "solid-js";
 
 import { useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
-import { tagFor } from "@revolt/common/lib/gangio";
+import { type ServerTag as Tag, tagFor, tagIconURL } from "@revolt/common/lib/gangio";
 import { Tooltip } from "@revolt/ui";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 /**
  * Server tag a user wears next to their name (unlocked by server boosts)
@@ -19,12 +20,7 @@ export function ServerTag(props: { userId?: string }) {
         const serverName = s().name;
         return (
           <Tooltip content={t`Server tag of ${serverName}`} placement="top">
-            <Tag>
-              <Show when={s().icon} fallback={<span class="dot" />}>
-                <img src={`/autumn/icons/${s().icon}`} alt="" draggable={false} />
-              </Show>
-              {s().tag}
-            </Tag>
+            <TagPill server={s().server} tag={s()} />
           </Tooltip>
         );
       }}
@@ -32,8 +28,53 @@ export function ServerTag(props: { userId?: string }) {
   );
 }
 
-const Tag = styled("span", {
+/**
+ * The tag itself: badge + short text, tinted with the tag colour
+ */
+export function TagPill(props: {
+  server: string;
+  tag: Pick<Tag, "tag" | "icon" | "badge" | "color" | "v">;
+  /** Local preview of an uploaded icon (data URL) */
+  preview?: string;
+  size?: "sm" | "md";
+}) {
+  const badge = () => props.tag.badge ?? "server";
+
+  return (
+    <Pill
+      data-size={props.size ?? "sm"}
+      data-tinted={props.tag.color ? "" : undefined}
+      style={props.tag.color ? { "--tag": props.tag.color } : undefined}
+    >
+      <Switch
+        fallback={
+          <Show when={props.tag.icon} fallback={<span class="dot" />}>
+            <img src={`/autumn/icons/${props.tag.icon}`} alt="" draggable={false} />
+          </Show>
+        }
+      >
+        <Match when={badge() === "custom"}>
+          <img
+            class="custom"
+            src={props.preview ?? tagIconURL(props.server, props.tag.v)}
+            alt=""
+            draggable={false}
+          />
+        </Match>
+        <Match when={badge().startsWith("sym:")}>
+          <span class="sym">
+            <Symbol fill>{badge().slice(4)}</Symbol>
+          </span>
+        </Match>
+      </Switch>
+      {props.tag.tag}
+    </Pill>
+  );
+}
+
+const Pill = styled("span", {
   base: {
+    "--tag": "var(--md-sys-color-primary)",
     display: "inline-flex",
     alignItems: "center",
     gap: "4px",
@@ -51,12 +92,33 @@ const Tag = styled("span", {
     background: "color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
     boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent)",
     userSelect: "none",
+    "&[data-tinted]": {
+      background: "color-mix(in srgb, var(--tag) 16%, transparent)",
+      boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--tag) 34%, transparent)",
+    },
     "& img, & .dot": {
       width: "13px",
       height: "13px",
       borderRadius: "4px",
       objectFit: "cover",
     },
-    "& .dot": { background: "var(--md-sys-color-primary)" },
+    "& img.custom": { borderRadius: 0, objectFit: "contain", imageRendering: "auto" },
+    "& .dot": { background: "var(--tag)" },
+    "& .sym": {
+      display: "grid",
+      placeItems: "center",
+      width: "13px",
+      height: "13px",
+      fontSize: "13px",
+      color: "var(--tag)",
+    },
+    "&[data-size=md]": {
+      height: "26px",
+      gap: "6px",
+      padding: "0 9px 0 5px",
+      borderRadius: "8px",
+      fontSize: "14px",
+      "& img, & .dot, & .sym": { width: "18px", height: "18px", fontSize: "18px" },
+    },
   },
 });

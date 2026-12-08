@@ -4876,3 +4876,95 @@ msgstr "Add a message (optional)"
 #: gangio batch
 msgid "Nothing found"
 msgstr "Nothing found"
+
+#: server tag
+msgid "Server Tag"
+msgstr "Server Tag"
+
+#: server tag
+msgid "Pick an image file"
+msgstr "Pick an image file"
+
+#: server tag
+msgid "That image couldn't be read"
+msgstr "That image couldn't be read"
+
+#: server tag
+msgid "1 member wears this tag"
+msgstr "1 member wears this tag"
+
+#: server tag
+msgid "{n} members wear this tag"
+msgstr "{n} members wear this tag"
+
+#: server tag
+msgid "Tag"
+msgstr "Tag"
+
+#: server tag
+msgid "Server icon"
+msgstr "Server icon"
+
+#: server tag
+msgid "Upload your own"
+msgstr "Upload your own"
+
+#: server tag
+msgid "No colour"
+msgstr "No colour"
+
+#: server tag
+msgid "Give your members a short tag to show next to their name. It appears in chat, the member list and on profiles."
+msgstr "Give your members a short tag to show next to their name. It appears in chat, the member list and on profiles."
+
+#: server tag
+msgid "Unlock with Boosting"
+msgstr "Unlock with Boosting"
+
+#: server tag
+msgid "Enable server tag"
+msgstr "Enable server tag"
+
+#: server tag
+msgid "Choose name"
+msgstr "Choose name"
+
+#: server tag
+msgid "2 to 4 letters or numbers."
+msgstr "2 to 4 letters or numbers."
+
+#: server tag
+msgid "Choose badge"
+msgstr "Choose badge"
+
+#: server tag
+msgid "Upload any square image (PNG, JPG, WebP or GIF). We shrink it to 64×64, so simple shapes and pixel art look best."
+msgstr "Upload any square image (PNG, JPG, WebP or GIF). We shrink it to 64×64, so simple shapes and pixel art look best."
+
+#: server tag
+msgid "Choose colour"
+msgstr "Choose colour"
+
+#: server tag
+msgid "Remove tag"
+msgstr "Remove tag"
+
+#: server tag
+msgid "where do I get that?"
+msgstr "where do I get that?"
+
+#: server tag
+msgid "new tag just dropped"
+msgstr "new tag just dropped"
+
+#: server tag
+msgid "repping the tag 😎"
+msgstr "repping the tag 😎"
+
+#: server tag
+msgid "Careful, you have unsaved changes!"
+msgstr "Careful, you have unsaved changes!"
+
+#: server tag
+msgid "Save changes"
+msgstr "Save changes"

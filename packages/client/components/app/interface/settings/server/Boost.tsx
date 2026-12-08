@@ -12,8 +12,6 @@ import {
   donateBoost,
   fetchShop,
   boostStatus,
-  serverTagOf,
-  setServerTag,
   setVanityInvite,
   UPLOAD_LIMITS,
 } from "@revolt/common/lib/gangio";
@@ -42,24 +40,7 @@ export function ServerBoost(props: ServerSettingsProps) {
   const [error, setError] = createSignal<string>();
   const [code, setCode] = createSignal<string>();
   const [saved, setSaved] = createSignal(false);
-  const [tagDraft, setTagDraft] = createSignal<string>();
-  const [tagSaved, setTagSaved] = createSignal(false);
-  const currentTag = () => serverTagOf(props.server.id)?.tag ?? "";
 
-  async function saveTag() {
-    setBusy(true);
-    setError();
-    try {
-      await setServerTag(token(), props.server.id, tagDraft() ?? "");
-      setTagDraft();
-      setTagSaved(true);
-      setTimeout(() => setTagSaved(false), 2500);
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
   const [celebrate, setCelebrate] = createSignal(false);
 
   async function act(fn: () => Promise<BoostStatus>) {
@@ -410,39 +391,6 @@ export function ServerBoost(props: ServerSettingsProps) {
               </For>
             </Tiers>
           </Block>
-
-          {/* Server tag */}
-          <Show when={s().can_manage && level() >= 2}>
-            <Block>
-              <h3><Trans>Server tag</Trans></h3>
-              <VanityRow>
-                <TagPreview>
-                  <Show when={props.server.iconURL} fallback={<i />}>
-                    <img src={props.server.iconURL} alt="" />
-                  </Show>
-                  {(tagDraft() ?? currentTag()) || "TAG"}
-                </TagPreview>
-                <input
-                  value={tagDraft() ?? currentTag()}
-                  placeholder="GANG"
-                  maxLength={4}
-                  style={{ "text-transform": "uppercase", "letter-spacing": "0.08em" }}
-                  onInput={(e) => setTagDraft(e.currentTarget.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
-                />
-                <SaveButton
-                  disabled={busy() || tagDraft() === undefined || tagDraft() === currentTag() || (tagDraft()!.length > 0 && tagDraft()!.length < 2)}
-                  onClick={saveTag}
-                >
-                  <Trans>Save</Trans>
-                </SaveButton>
-              </VanityRow>
-              <Muted>
-                <Show when={tagSaved()} fallback={<Trans>Members can wear this tag next to their name from Profile, Name style.</Trans>}>
-                  <Trans>Saved. Members can now wear it.</Trans>
-                </Show>
-              </Muted>
-            </Block>
-          </Show>
 
           {/* Custom invite */}
           <Show when={s().can_manage && level() >= 2}>
@@ -840,25 +788,6 @@ const VanityRow = styled("div", {
   },
 });
 
-const TagPreview = styled("span", {
-  base: {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: "4px",
-    flexShrink: 0,
-    height: "20px",
-    padding: "0 7px 0 3px",
-    borderRadius: "6px",
-    fontSize: "11px",
-    fontWeight: 800,
-    letterSpacing: "0.05em",
-    color: "var(--md-sys-color-on-surface)",
-    background: "color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
-    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent)",
-    "& img, & i": { width: "14px", height: "14px", borderRadius: "4px", objectFit: "cover" },
-    "& i": { background: "var(--md-sys-color-primary)" },
-  },
-});
 
 const SaveButton = styled("button", {
   base: {

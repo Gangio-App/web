@@ -5558,3 +5558,95 @@ msgstr "Mesaj ekle (isteğe bağlı)"
 #: gangio batch
 msgid "Nothing found"
 msgstr "Hiçbir şey bulunamadı"
+
+#: server tag
+msgid "Server Tag"
+msgstr "Sunucu Etiketi"
+
+#: server tag
+msgid "Pick an image file"
+msgstr "Bir resim dosyası seç"
+
+#: server tag
+msgid "That image couldn't be read"
+msgstr "Bu resim okunamadı"
+
+#: server tag
+msgid "1 member wears this tag"
+msgstr "1 üye bu etiketi taşıyor"
+
+#: server tag
+msgid "{n} members wear this tag"
+msgstr "{n} üye bu etiketi taşıyor"
+
+#: server tag
+msgid "Tag"
+msgstr "Etiket"
+
+#: server tag
+msgid "Server icon"
+msgstr "Sunucu simgesi"
+
+#: server tag
+msgid "Upload your own"
+msgstr "Kendin yükle"
+
+#: server tag
+msgid "No colour"
+msgstr "Renksiz"
+
+#: server tag
+msgid "Give your members a short tag to show next to their name. It appears in chat, the member list and on profiles."
+msgstr "Üyelerine adlarının yanında gösterebilecekleri kısa bir etiket ver. Sohbette, üye listesinde ve profillerde görünür."
+
+#: server tag
+msgid "Unlock with Boosting"
+msgstr "Boost ile aç"
+
+#: server tag
+msgid "Enable server tag"
+msgstr "Sunucu etiketini etkinleştir"
+
+#: server tag
+msgid "Choose name"
+msgstr "Ad seç"
+
+#: server tag
+msgid "2 to 4 letters or numbers."
+msgstr "2 ile 4 arası harf veya rakam."
+
+#: server tag
+msgid "Choose badge"
+msgstr "Rozet seç"
+
+#: server tag
+msgid "Upload any square image (PNG, JPG, WebP or GIF). We shrink it to 64×64, so simple shapes and pixel art look best."
+msgstr "Kare bir resim yükle (PNG, JPG, WebP veya GIF). 64×64 boyutuna küçültülür, bu yüzden sade şekiller ve piksel sanatı en iyi görünür."
+
+#: server tag
+msgid "Choose colour"
+msgstr "Renk seç"
+
+#: server tag
+msgid "Remove tag"
+msgstr "Etiketi kaldır"
+
+#: server tag
+msgid "where do I get that?"
+msgstr "bunu nereden alıyorum?"
+
+#: server tag
+msgid "new tag just dropped"
+msgstr "yeni etiket geldi"
+
+#: server tag
+msgid "repping the tag 😎"
+msgstr "etiketi taşıyorum 😎"
+
+#: server tag
+msgid "Careful, you have unsaved changes!"
+msgstr "Dikkat, kaydedilmemiş değişikliklerin var!"
+
+#: server tag
+msgid "Save changes"
+msgstr "Değişiklikleri kaydet"
