@@ -10,7 +10,9 @@ import { ChannelContextMenu, UserContextMenu } from "@revolt/app";
 import { useClient } from "@revolt/client";
 import { OFFICIAL_ACCOUNT_ID, frameFor } from "@revolt/common/lib/gangio";
 import { GangCoin } from "@revolt/app/interface/GangCoin";
+import { BoosterIcon } from "@revolt/app/interface/BoosterIcon";
 import { OfficialTag } from "@revolt/app/interface/OfficialTag";
+import { ServerTag } from "@revolt/app/interface/ServerTag";
 import { TextWithEmoji } from "@revolt/markdown";
 import { useModals } from "@revolt/modal";
 import { useVoice } from "@revolt/rtc";
@@ -19,6 +21,7 @@ import {
   Avatar,
   Deferred,
   MenuButton,
+  NameGlow,
   OverflowingText,
   Tooltip,
   UserStatus,
@@ -455,11 +458,22 @@ function Entry(
               </span>
             </Match>
             <Match when={local.channel.type === "DirectMessage"}>
-              <div class={css({ display: "flex", alignItems: "center", gap: "6px", minWidth: 0 })}>
-                <OverflowingText>
-                  {local.channel?.recipient?.displayName}
+              <div class={css({ display: "flex", alignItems: "center", gap: "5px", minWidth: 0 })}>
+                {/* 1px smaller so styled name fonts fit next to the tag and gem */}
+                <OverflowingText style={{ "font-size": "calc(1em - 1px)", "line-height": "1.25" }}>
+                  <NameGlow userId={local.channel?.recipient?.id}>
+                    {local.channel?.recipient?.displayName}
+                  </NameGlow>
                 </OverflowingText>
-                <Show when={local.channel?.recipient?.id === OFFICIAL_ACCOUNT_ID}>
+                <Show
+                  when={local.channel?.recipient?.id === OFFICIAL_ACCOUNT_ID}
+                  fallback={
+                    <>
+                      <ServerTag userId={local.channel?.recipient?.id} />
+                      <BoosterIcon userId={local.channel?.recipient?.id} size={14} />
+                    </>
+                  }
+                >
                   <OfficialTag />
                 </Show>
               </div>
