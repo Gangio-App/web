@@ -5918,3 +5918,23 @@ msgstr "Sohbet ve sesten gelen jetonlar birkaç dakikada bir eklenir. Günlük s
 #: components/app/interface/WelcomeScreen.tsx
 msgid "Welcome to <0>{0}</0>"
 msgstr "<0>{0}</0> sunucusuna hoş geldin"
+
+#: components/ui/components/floating/UserCard.tsx
+msgid "Edit profile"
+msgstr "Profili düzenle"
+
+#: components/ui/components/floating/UserCard.tsx
+msgid "You're friends"
+msgstr "Arkadaşsınız"
+
+#: components/ui/components/floating/UserCard.tsx
+msgid "More"
+msgstr "Daha fazla"
+
+#: components/ui/components/floating/UserCard.tsx
+msgid "View full profile"
+msgstr "Tam profili gör"
+
+#: components/ui/components/floating/UserCard.tsx
+msgid "Message @{0}"
+msgstr "@{0} kişisine mesaj gönder"

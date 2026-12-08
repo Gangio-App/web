@@ -128,7 +128,7 @@ export function ProfileActivity(props: { userId: string }) {
   });
 
   return (
-    <Show when={status() !== "idle"}>
+    <Show when={status() === "steam" || status() === "anime" || status() === "spotify"}>
       <Column gap="xs" style={{ padding: "0 4px" }}>
         <SectionTitle>Activity</SectionTitle>
 

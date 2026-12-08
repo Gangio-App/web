@@ -1,135 +1,19 @@
-import { JSX, Show, createSignal, createMemo } from "solid-js";
-import { userInformation } from "@revolt/markdown/users";
+import { JSX, Match, Show, Switch, createMemo, createSignal } from "solid-js";
+
+import { useLingui } from "@lingui-solid/solid/macro";
 import { useQuery } from "@tanstack/solid-query";
-import { cva } from "styled-system/css";
+import { css, cva } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
-import { useModals } from "@revolt/modal";
 import { UserContextMenu } from "@revolt/app";
 import { ServerTag as GangServerTag } from "@revolt/app/interface/ServerTag";
-
-import { NameGlow, Profile } from "../features";
-import { Avatar, UserStatus, Text, IconButton } from "../design";
-import { Column, Row } from "../layout";
-import { Symbol as IconSymbol } from "../utils/Symbol";
-
-import MdSend from "@material-design-icons/svg/filled/send.svg?component-solid";
-import MdMoreVert from "@material-design-icons/svg/filled/more_vert.svg?component-solid";
-import MdEdit from "@material-design-icons/svg/filled/edit.svg?component-solid";
-import MdPersonAdd from "@material-design-icons/svg/filled/person_add.svg?component-solid";
-import MdHowToReg from "@material-design-icons/svg/filled/how_to_reg.svg?component-solid";
-import MdPersonRemove from "@material-design-icons/svg/filled/person_remove.svg?component-solid";
 import { frameFor } from "@revolt/common/lib/gangio";
+import { userInformation } from "@revolt/markdown/users";
+import { useModals } from "@revolt/modal";
 
-const NameText = styled("div", {
-  base: {
-    fontWeight: "900", // Extra bold
-    fontSize: "22px",
-    lineHeight: "1.1",
-    letterSpacing: "-0.02em",
-    display: "flex",
-    alignItems: "center",
-    gap: "8px",
-  },
-});
-
-const ServerTag = styled("div", {
-    base: {
-        background: "rgba(255,255,255,0.1)",
-        border: "1px solid rgba(255,255,255,0.15)",
-        borderRadius: "4px",
-        padding: "2px 6px",
-        fontSize: "10px",
-        fontWeight: "800",
-        textTransform: "uppercase",
-        color: "white",
-        display: "flex",
-        alignItems: "center",
-        gap: "4px",
-        letterSpacing: "0.05em",
-    }
-});
-
-const ThinkingCircle = styled("div", {
-    base: {
-        position: "absolute",
-        background: "rgba(255, 255, 255, 0.15)",
-        backdropFilter: "blur(12px)",
-        borderRadius: "100%",
-        boxShadow: "0 4px 12px rgba(0,0,0,0.25)",
-        border: "1px solid rgba(255,255,255,0.1)",
-    }
-});
-
-const StatusBubble = styled("div", {
-  base: {
-    padding: "6px 12px",
-    background: "rgba(255, 255, 255, 0.15)",
-    backdropFilter: "blur(16px)",
-    borderRadius: "18px",
-    fontSize: "12px",
-    fontWeight: "500",
-    color: "#fff",
-    maxWidth: "140px",
-    whiteSpace: "nowrap",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    boxShadow: "0 8px 24px rgba(0,0,0,0.3), inset 0 0 0 1px rgba(255,255,255,0.1)",
-    position: "relative",
-    zIndex: 20,
-    textAlign: "center",
-    transition: "all 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
-    cursor: "help",
-
-    "&:hover": {
-        maxWidth: "240px",
-        whiteSpace: "normal",
-        overflow: "visible",
-        zIndex: 50,
-        background: "rgba(255, 255, 255, 0.25)",
-        transform: "scale(1.05) translateY(-2px)",
-    }
-  }
-});
-
-const UsernameText = styled("div", {
-  base: {
-    opacity: 0.5,
-    fontSize: "13px",
-    fontWeight: "600",
-    color: "var(--md-sys-color-on-surface-variant)",
-    cursor: "pointer",
-    transition: "all 0.2s ease",
-    "&:hover": {
-        textDecoration: "underline",
-        opacity: 1,
-        color: "var(--md-sys-color-primary)",
-    }
-  },
-});
-
-/**
- * Base element for the card
- */
-const base = cva({
-  base: {
-    color: "var(--md-sys-color-on-surface)",
-    background: "var(--md-sys-color-surface-container-low)",
-    boxShadow: "0 8px 32px var(--md-sys-color-shadow)",
-
-    width: "300px",
-    maxHeight: "680px",
-    height: "auto",
-    minHeight: "fit-content",
-
-    borderRadius: "24px", // More premium rounded corners
-    overflowY: "auto",
-    overflowX: "hidden",
-    position: "relative",
-    display: "flex",
-    flexDirection: "column",
-  },
-});
+import { Avatar, UserStatus } from "../design";
+import { NameGlow, Profile } from "../features";
+import { Symbol } from "../utils/Symbol";
 
 /**
  * User Card
@@ -138,9 +22,11 @@ export function UserCard(
   props: JSX.Directives["floating"]["userCard"] &
     object & { onClose: () => void },
 ) {
+  const { t } = useLingui();
   const { openModal } = useModals();
   const [message, setMessage] = createSignal("");
-  
+  const [busy, setBusy] = createSignal(false);
+
   const info = createMemo(() => userInformation(props.user, props.member));
 
   const query = useQuery(() => ({
@@ -155,10 +41,11 @@ export function UserCard(
 
   function sendMessage(e?: Event) {
     e?.preventDefault();
-    if (!message().trim()) return;
-    props.user.openDM().then(channel => {
-        channel.sendMessage({ content: message() });
-        setMessage("");
+    const content = message().trim();
+    if (!content) return;
+    props.user.openDM().then((channel) => {
+      channel.sendMessage({ content });
+      setMessage("");
     });
   }
 
@@ -171,301 +58,437 @@ export function UserCard(
     props.onClose();
   }
 
+  async function act(fn: () => Promise<unknown>) {
+    setBusy(true);
+    try {
+      await fn();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const banner = () => query.data?.animatedBannerURL;
+  const username = () => props.user.username;
+  const placeholder = () => t`Message @${username()}`;
+
   return (
     <div
       use:invisibleScrollable={{ class: base() }}
       onMouseDown={(e) => {
         const target = e.target as HTMLElement;
-        // Only prevent default if it's not a focusable element to fix input issues
+        // keep inputs focusable
         if (!target.closest("input, textarea, [contenteditable=true]")) {
           e.preventDefault();
         }
         e.stopImmediatePropagation();
       }}
     >
-      <BannerWrapper>
-        <Banner 
-          style={{ "background-image": `url(${query.data?.animatedBannerURL ?? ""})` }}
+      {/* Banner and actions */}
+      <BannerWrap>
+        <Banner
+          data-empty={banner() ? undefined : ""}
+          style={banner() ? { "background-image": `url('${banner()}')` } : undefined}
           onClick={openFull}
         />
-        <BannerActions>
-            <Show when={props.user.self}>
-              <BannerIconButton size="small" onPress={openEdit} title="Edit Profile">
-                 <MdEdit />
-              </BannerIconButton>
-            </Show>
-
-            <Show when={!props.user.self && !props.user.bot}>
-               <Show when={props.user.relationship === "None"}>
-                  <BannerIconButton size="small" onPress={() => props.user.addFriend()} title="Add Friend">
-                     <MdPersonAdd />
-                  </BannerIconButton>
-               </Show>
-               <Show when={props.user.relationship === "Incoming"}>
-                  <BannerIconButton size="small" onPress={() => props.user.addFriend()} title="Accept Friend Request">
-                     <MdHowToReg />
-                  </BannerIconButton>
-               </Show>
-               <Show when={props.user.relationship === "Outgoing"}>
-                  <BannerIconButton size="small" onPress={() => props.user.removeFriend()} title="Cancel Friend Request" color="var(--md-sys-color-error)">
-                     <MdPersonRemove />
-                  </BannerIconButton>
-               </Show>
-            </Show>
-
-            <BannerIconButton
-              size="small"
-              use:floating={{
-                contextMenu: () => (
-                  <UserContextMenu user={props.user} member={props.member} />
-                ),
-                contextMenuHandler: "click",
-              }}
+        <div class={actions}>
+          <Show when={props.user.self}>
+            <button
+              class={pill}
+              use:floating={{ tooltip: { placement: "top", content: t`Edit profile` } }}
+              onClick={openEdit}
             >
-              <MdMoreVert />
-            </BannerIconButton>
-        </BannerActions>
-      </BannerWrapper>
-      
-      <HeaderSection>
-        <AvatarWrapper 
-          onMouseDown={(e: MouseEvent) => {
-             e.stopPropagation();
-          }}
-        >
+              <Symbol size={18}>edit</Symbol>
+            </button>
+          </Show>
+
+          <Show when={!props.user.self && !props.user.bot}>
+            <Switch>
+              <Match when={props.user.relationship === "None"}>
+                <button class={pill} data-accent="" disabled={busy()} onClick={() => act(() => props.user.addFriend())}>
+                  <Symbol size={18}>person_add</Symbol>
+                  <span>{t`Add friend`}</span>
+                </button>
+              </Match>
+              <Match when={props.user.relationship === "Incoming"}>
+                <button class={pill} data-accent="" disabled={busy()} onClick={() => act(() => props.user.addFriend())}>
+                  <Symbol size={18}>how_to_reg</Symbol>
+                  <span>{t`Accept`}</span>
+                </button>
+              </Match>
+              <Match when={props.user.relationship === "Outgoing"}>
+                <button
+                  class={pill}
+                  disabled={busy()}
+                  use:floating={{ tooltip: { placement: "top", content: t`Cancel friend request` } }}
+                  onClick={() => act(() => props.user.removeFriend())}
+                >
+                  <Symbol size={18}>schedule_send</Symbol>
+                  <span>{t`Pending`}</span>
+                </button>
+              </Match>
+              <Match when={props.user.relationship === "Friend"}>
+                <button
+                  class={pill}
+                  use:floating={{ tooltip: { placement: "top", content: t`You're friends` } }}
+                  onClick={openFull}
+                >
+                  <Symbol size={18} fill>group</Symbol>
+                </button>
+              </Match>
+            </Switch>
+          </Show>
+
+          <button
+            class={pill}
+            aria-label={t`More`}
+            use:floating={{
+              contextMenu: () => <UserContextMenu user={props.user} member={props.member} />,
+              contextMenuHandler: "click",
+            }}
+          >
+            <Symbol size={18}>more_horiz</Symbol>
+          </button>
+        </div>
+      </BannerWrap>
+
+      {/* Avatar, status bubble and badges */}
+      <Head>
+        <AvatarRing onMouseDown={(e: MouseEvent) => e.stopPropagation()}>
           <Avatar
             src={props.user.animatedAvatarURL}
-            frame={frameFor(props.user.id)}
+            frame={frameFor(props.user.id) ?? undefined}
             size={80}
             holepunch="bottom-right"
             interactive
             overlay={<UserStatus.Graphic status={props.user.presence} />}
           />
-        </AvatarWrapper>
-        
+        </AvatarRing>
+
         <Show when={props.user.status?.text}>
-            <div style={{ 
-                position: "absolute", 
-                top: "-42px", 
-                left: "90px", 
-                display: "flex", 
-                "flex-direction": "column",
-                "align-items": "center"
-            }}>
-                <StatusBubble>
-                    {props.user.status?.text}
-                </StatusBubble>
-                <div style={{ position: "relative", width: "100%", height: "12px" }}>
-                    <ThinkingCircle style={{ width: "8px", height: "8px", bottom: "-4px", left: "10px" }} />
-                    <ThinkingCircle style={{ width: "4px", height: "4px", bottom: "-12px", left: "4px" }} />
-                </div>
-            </div>
+          <Bubble title={props.user.status?.text ?? undefined}>
+            <span class="text">{props.user.status?.text}</span>
+            <i class="dot a" />
+            <i class="dot b" />
+          </Bubble>
         </Show>
-        
-        <BadgesContainer>
-            <Profile.Badges user={props.user} compact />
-        </BadgesContainer>
-      </HeaderSection>
 
-      <ContentArea>
-        <Column gap="sm">
-            <Column gap="none" style={{ padding: "0 4px" }}>
-              <NameText style={{ color: info().colour ?? "var(--md-sys-color-on-surface)" }}>
-                <NameGlow userId={props.user.id}>{info().username}</NameGlow>
-              </NameText>
-              <div style={{ display: "flex", "align-items": "center", gap: "6px", "min-width": 0 }}>
-                <UsernameText onClick={openFull}>
-                  @{props.user.username}
-                </UsernameText>
-                <GangServerTag userId={props.user.id} />
-              </div>
-            </Column>
+        <Badges>
+          <Profile.Badges user={props.user} compact />
+        </Badges>
+      </Head>
 
-            <Show when={query.data?.content}>
-                <Divider />
-                <InfoSection>
-                    <SectionTitle>Bio</SectionTitle>
-                    <BioContent>{query.data?.content}</BioContent>
-                </InfoSection>
-            </Show>
+      {/* Name */}
+      <Identity>
+        <div class="name" style={{ color: info().colour ?? "var(--md-sys-color-on-surface)" }} onClick={openFull}>
+          <NameGlow userId={props.user.id}>{info().username}</NameGlow>
+        </div>
+        <div class="handle">
+          <span class="user" onClick={openFull}>
+            @{username()}
+          </span>
+          <GangServerTag userId={props.user.id} />
+          <Show when={props.user.bot}>
+            <span class="bot">BOT</span>
+          </Show>
+        </div>
+      </Identity>
 
-            <Show when={true}>
-                <Divider />
-                <Profile.Activity userId={props.user.id} />
-            </Show>
+      {/* Bio, activity and roles */}
+      <Body>
+        <Show when={query.data?.content}>
+          <section>
+            <h4>{t`About me`}</h4>
+            <p class="bio">{query.data?.content}</p>
+          </section>
+        </Show>
 
-            <Show when={props.member}>
-                <Divider />
-                <Profile.Roles member={props.member} />
-            </Show>
-        </Column>
-      </ContentArea>
+        <Profile.Activity userId={props.user.id} />
 
+        <Show when={props.member}>
+          <Profile.Roles member={props.member} />
+        </Show>
+
+        <button class={css(fullLink)} onClick={openFull}>
+          {t`View full profile`}
+          <Symbol size={16}>arrow_forward</Symbol>
+        </button>
+      </Body>
+
+      {/* Quick message */}
       <Show when={!props.user.self && !props.user.bot}>
-          <MessageInputArea>
-             <form onSubmit={(e: Event) => sendMessage(e)} style={{ display: "flex", width: "100%", gap: "8px" }}>
-                <StyledInput 
-                    placeholder={`Message @${props.user.username}`} 
-                    value={message()}
-                    onInput={(e: InputEvent & { currentTarget: HTMLInputElement }) => setMessage(e.currentTarget.value)}
-                    onContextMenu={(e) => e.stopPropagation()}
-                />
-                <IconButton onPress={sendMessage} size="small" disabled={!message().trim()}>
-                    <MdSend />
-                </IconButton>
-             </form>
-          </MessageInputArea>
+        <Composer onSubmit={(e: Event) => sendMessage(e)}>
+          <input
+            placeholder={placeholder()}
+            value={message()}
+            onInput={(e) => setMessage(e.currentTarget.value)}
+            onContextMenu={(e) => e.stopPropagation()}
+          />
+          <button type="submit" aria-label={t`Send`} disabled={!message().trim()}>
+            <Symbol size={18} fill>send</Symbol>
+          </button>
+        </Composer>
       </Show>
     </div>
   );
 }
 
-const BannerWrapper = styled("div", {
+const CARD_BG = "var(--md-sys-color-surface-container-low)";
+
+const base = cva({
   base: {
-     position: "relative",
-     width: "100%",
-  }
+    color: "var(--md-sys-color-on-surface)",
+    background: CARD_BG,
+    boxShadow: "0 18px 48px -12px rgba(0, 0, 0, 0.45), 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent)",
+    width: "310px",
+    maxHeight: "680px",
+    borderRadius: "22px",
+    overflowY: "auto",
+    overflowX: "hidden",
+    position: "relative",
+    display: "flex",
+    flexDirection: "column",
+  },
+});
+
+const BannerWrap = styled("div", {
+  base: { position: "relative", width: "100%", flexShrink: 0 },
 });
 
 const Banner = styled("div", {
   base: {
-    height: "105px",
+    height: "116px",
     width: "100%",
-    backgroundColor: "var(--md-sys-color-primary)",
     backgroundSize: "cover",
     backgroundPosition: "center",
     cursor: "pointer",
+    "&[data-empty]": {
+      background:
+        "linear-gradient(135deg, color-mix(in srgb, var(--md-sys-color-primary) 85%, black), color-mix(in srgb, var(--md-sys-color-tertiary, var(--md-sys-color-primary)) 70%, black))",
+    },
   },
 });
 
-const BannerActions = styled("div", {
-  base: {
-    position: "absolute",
-    top: "8px",
-    right: "8px",
-    display: "flex",
-    gap: "4px",
+const actions = css({
+  position: "absolute",
+  top: "10px",
+  right: "10px",
+  display: "flex",
+  gap: "6px",
+});
+
+const pill = css({
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: "5px",
+  minWidth: "32px",
+  height: "32px",
+  padding: "0 8px",
+  border: "none",
+  borderRadius: "999px",
+  cursor: "pointer",
+  font: "inherit",
+  fontSize: "12px",
+  fontWeight: 700,
+  color: "#fff",
+  background: "rgba(0, 0, 0, 0.5)",
+  backdropFilter: "blur(12px)",
+  boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.12)",
+  transition: "background 0.15s, transform 0.15s",
+  _hover: { background: "rgba(0, 0, 0, 0.7)", transform: "translateY(-1px)" },
+  _active: { transform: "scale(0.96)" },
+  _disabled: { opacity: 0.6, cursor: "default" },
+  "& span": { paddingRight: "2px" },
+  "&[data-accent]": {
+    background: "#10b981",
+    boxShadow: "0 4px 14px -4px rgba(16, 185, 129, 0.8)",
+    _hover: { background: "#0ea371" },
   },
 });
 
-const BannerIconButton = styled(IconButton, {
-    base: {
-        background: "rgba(0,0,0,0.55) !important",
-        backdropFilter: "blur(12px)",
-        borderRadius: "100% !important",
-        color: "white !important",
-        boxShadow: "0 2px 4px rgba(0,0,0,0.3)",
-        transition: "all 0.15s ease",
-        "&:hover": {
-            background: "rgba(0,0,0,0.75) !important",
-            transform: "translateY(-1px)",
-        },
-        "&:active": {
-            transform: "translateY(1px)",
-        }
-    }
-});
-
-const HeaderSection = styled("div", {
+const Head = styled("div", {
   base: {
     position: "relative",
-    height: "44px",
-    padding: "0 16px",
+    display: "flex",
+    justifyContent: "flex-end",
+    minHeight: "48px",
+    padding: "10px 12px 0 112px",
   },
 });
 
-const AvatarWrapper = styled("div", {
+const AvatarRing = styled("div", {
   base: {
     position: "absolute",
-    top: "-42px",
+    top: "-46px",
     left: "14px",
-    border: "6px solid var(--md-sys-color-surface-container-low)",
-    borderRadius: "100%",
-    background: "var(--md-sys-color-surface-container-low)",
+    padding: "5px",
+    borderRadius: "50%",
+    background: CARD_BG,
   },
 });
 
-const BadgesContainer = styled("div", {
+const Bubble = styled("div", {
   base: {
     position: "absolute",
-    top: "8px",
-    right: "12px",
+    bottom: "calc(100% + 8px)",
+    left: "100px",
+    maxWidth: "170px",
+    padding: "6px 11px",
+    borderRadius: "14px",
+    fontSize: "12px",
+    fontWeight: 600,
+    lineHeight: 1.35,
+    color: "var(--md-sys-color-on-surface)",
+    background: CARD_BG,
+    boxShadow: "0 6px 18px -6px rgba(0, 0, 0, 0.45)",
+    cursor: "default",
+    "& .text": {
+      lineClamp: "2",
+      wordBreak: "break-word",
+    },
+    "& .dot": { position: "absolute", borderRadius: "50%", background: CARD_BG },
+    "& .dot.a": { width: "9px", height: "9px", left: "6px", bottom: "-6px" },
+    "& .dot.b": { width: "5px", height: "5px", left: "0", bottom: "-12px" },
   },
 });
 
-const ContentArea = styled("div", {
+const Badges = styled("div", {
   base: {
-    padding: "0 16px 16px 16px",
-    overflowY: "auto",
+    display: "flex",
+    alignItems: "center",
+    maxWidth: "100%",
+    "&:has(img, svg)": {
+      padding: "4px 6px",
+      borderRadius: "10px",
+      background: "var(--md-sys-color-surface-container)",
+    },
+    "& > div": { gap: "4px", justifyContent: "flex-end" },
+    "& img, & svg": { width: "18px !important", height: "18px !important" },
   },
 });
 
-const SectionTitle = styled("div", {
-  base: {
-    fontSize: "11px",
-    fontWeight: "700",
-    textTransform: "uppercase",
-    color: "var(--md-sys-color-on-surface-variant)",
-    letterSpacing: "0.04em",
-  },
-});
-
-const Divider = styled("div", {
-  base: {
-    height: "1px",
-    background: "color-mix(in srgb, var(--md-sys-color-outline-variant) 40%, transparent)",
-    margin: "2px 0",
-  },
-});
-
-const InfoSection = styled("div", {
+const Identity = styled("div", {
   base: {
     display: "flex",
     flexDirection: "column",
-    gap: "6px",
-    padding: "0 4px",
+    gap: "3px",
+    padding: "10px 18px 12px",
+    "& .name": {
+      width: "fit-content",
+      maxWidth: "100%",
+      fontSize: "21px",
+      fontWeight: 800,
+      lineHeight: 1.15,
+      letterSpacing: "-0.01em",
+      wordBreak: "break-word",
+      cursor: "pointer",
+    },
+    "& .handle": { display: "flex", alignItems: "center", flexWrap: "wrap", gap: "6px", minWidth: 0 },
+    "& .user": {
+      fontSize: "13px",
+      fontWeight: 600,
+      color: "var(--md-sys-color-on-surface-variant)",
+      cursor: "pointer",
+      _hover: { color: "var(--md-sys-color-on-surface)" },
+    },
+    "& .bot": {
+      padding: "1px 5px",
+      borderRadius: "5px",
+      fontSize: "10px",
+      fontWeight: 800,
+      letterSpacing: "0.05em",
+      color: "#fff",
+      background: "#5865f2",
+    },
   },
 });
 
-const BioContent = styled("div", {
+const Body = styled("div", {
   base: {
-    fontSize: "13px",
-    lineHeight: "1.5",
-    color: "var(--md-sys-color-on-surface-variant)",
-    wordBreak: "break-word",
+    display: "flex",
+    flexDirection: "column",
+    gap: "14px",
+    margin: "0 12px 12px",
+    padding: "14px 12px 10px",
+    borderRadius: "16px",
+    background: "var(--md-sys-color-surface-container)",
+    "& section": { display: "flex", flexDirection: "column", gap: "6px", padding: "0 4px" },
+    "& h4": {
+      margin: 0,
+      fontSize: "11px",
+      fontWeight: 700,
+      textTransform: "uppercase",
+      letterSpacing: "0.06em",
+      color: "var(--md-sys-color-on-surface-variant)",
+    },
+    "& .bio": {
+      margin: 0,
+      fontSize: "13px",
+      lineHeight: 1.5,
+      whiteSpace: "pre-wrap",
+      wordBreak: "break-word",
+      color: "var(--md-sys-color-on-surface)",
+      lineClamp: "6",
+    },
   },
 });
 
-const StatusText = styled("div", {
-  base: {
-    fontSize: "13px",
-    opacity: 0.8,
-  },
-});
+const fullLink = {
+  alignSelf: "flex-start",
+  display: "inline-flex",
+  alignItems: "center",
+  gap: "4px",
+  padding: "2px 4px",
+  border: "none",
+  background: "none",
+  cursor: "pointer",
+  font: "inherit",
+  fontSize: "12px",
+  fontWeight: 700,
+  color: "var(--md-sys-color-primary)",
+  _hover: { textDecoration: "underline" },
+} as const;
 
-const MessageInputArea = styled("div", {
+const Composer = styled("form", {
   base: {
-    padding: "12px 16px",
-    borderTop: "1px solid var(--md-sys-color-outline-variant)",
-    background: "var(--md-sys-color-surface-container-low)",
     position: "sticky",
     bottom: 0,
-  },
-});
-
-const StyledInput = styled("input", {
-  base: {
-    flexGrow: 1,
+    display: "flex",
+    alignItems: "center",
+    gap: "4px",
+    margin: "0 12px 12px",
+    padding: "4px 4px 4px 14px",
+    borderRadius: "999px",
     background: "var(--md-sys-color-surface-container-high)",
-    border: "none",
-    borderRadius: "8px",
-    padding: "8px 12px",
-    color: "var(--md-sys-color-on-surface)",
-    fontSize: "14px",
-    outline: "none",
-    "&::placeholder": {
-      color: "var(--md-sys-color-on-surface-variant)",
-      opacity: 0.5,
+    boxShadow: "inset 0 0 0 1.5px transparent, 0 -10px 16px -6px " + CARD_BG,
+    transition: "box-shadow 0.15s",
+    _focusWithin: { boxShadow: "inset 0 0 0 1.5px var(--md-sys-color-primary), 0 -10px 16px -6px " + CARD_BG },
+    "& input": {
+      flex: 1,
+      minWidth: 0,
+      height: "32px",
+      border: "none",
+      outline: "none",
+      background: "transparent",
+      font: "inherit",
+      fontSize: "14px",
+      color: "var(--md-sys-color-on-surface)",
+      "&::placeholder": { color: "var(--md-sys-color-on-surface-variant)", opacity: 0.7 },
+    },
+    "& button": {
+      display: "grid",
+      placeItems: "center",
+      width: "32px",
+      height: "32px",
+      flexShrink: 0,
+      border: "none",
+      borderRadius: "50%",
+      cursor: "pointer",
+      color: "var(--md-sys-color-on-primary)",
+      background: "var(--md-sys-color-primary)",
+      transition: "opacity 0.15s, transform 0.15s",
+      _hover: { transform: "scale(1.05)" },
+      _disabled: { opacity: 0.35, cursor: "default", transform: "none" },
     },
   },
 });

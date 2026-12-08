@@ -5807,3 +5807,23 @@ msgstr "Coins from chatting and voice are added every few minutes. Daily limits 
 #: components/app/interface/WelcomeScreen.tsx
 msgid "Welcome to <0>{0}</0>"
 msgstr "Welcome to <0>{0}</0>"
+
+#: components/ui/components/floating/UserCard.tsx
+msgid "Edit profile"
+msgstr "Edit profile"
+
+#: components/ui/components/floating/UserCard.tsx
+msgid "You're friends"
+msgstr "You're friends"
+
+#: components/ui/components/floating/UserCard.tsx
+msgid "More"
+msgstr "More"
+
+#: components/ui/components/floating/UserCard.tsx
+msgid "View full profile"
+msgstr "View full profile"
+
+#: components/ui/components/floating/UserCard.tsx
+msgid "Message @{0}"
+msgstr "Message @{0}"
