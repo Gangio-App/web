@@ -6,6 +6,7 @@ import { styled } from "styled-system/jsx";
 
 import { useModals } from "@revolt/modal";
 import { UserContextMenu } from "@revolt/app";
+import { ServerTag as GangServerTag } from "@revolt/app/interface/ServerTag";
 
 import { NameGlow, Profile } from "../features";
 import { Avatar, UserStatus, Text, IconButton } from "../design";
@@ -272,9 +273,12 @@ export function UserCard(
               <NameText style={{ color: info().colour ?? "var(--md-sys-color-on-surface)" }}>
                 <NameGlow userId={props.user.id}>{info().username}</NameGlow>
               </NameText>
-              <UsernameText onClick={openFull}>
-                @{props.user.username}
-              </UsernameText>
+              <div style={{ display: "flex", "align-items": "center", gap: "6px", "min-width": 0 }}>
+                <UsernameText onClick={openFull}>
+                  @{props.user.username}
+                </UsernameText>
+                <GangServerTag userId={props.user.id} />
+              </div>
             </Column>
 
             <Show when={query.data?.content}>

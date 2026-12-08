@@ -16,6 +16,7 @@ import { useModals } from "@revolt/modal";
 import { useSmartParams } from "@revolt/routing";
 import { useState } from "@revolt/state";
 import { Slider, Text } from "@revolt/ui";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import MdAddCircleOutline from "@material-design-icons/svg/outlined/add_circle_outline.svg?component-solid";
 import MdAdminPanelSettings from "@material-design-icons/svg/outlined/admin_panel_settings.svg?component-solid";
@@ -70,6 +71,16 @@ export function UserContextMenu(props: {
     props.user
       .openDM()
       .then((channel) => navigate(channel.path ?? `/channel/${channel.id}`));
+  }
+
+  /**
+   * Open the gift window in a DM with this user
+   */
+  function sendGift() {
+    props.user
+      .openDM()
+      .then((channel) => openModal({ type: "send_gift", user: props.user, channel }))
+      .catch(showError);
   }
 
   /**
@@ -276,6 +287,9 @@ export function UserContextMenu(props: {
       >
         <ContextMenuButton icon={MdChat} onClick={openDm}>
           <Trans>Message</Trans>
+        </ContextMenuButton>
+        <ContextMenuButton icon={<Symbol size={16}>redeem</Symbol>} onClick={sendGift}>
+          <Trans>Send a gift</Trans>
         </ContextMenuButton>
       </Show>
 

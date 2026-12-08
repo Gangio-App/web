@@ -1,4 +1,4 @@
-import { For, Show, createMemo } from "solid-js";
+import { For, Show, createEffect, createMemo, createSignal, on, onCleanup } from "solid-js";
 
 import { useLingui } from "@lingui-solid/solid/macro";
 import { API } from "stoat.js";
@@ -30,6 +30,16 @@ interface Props {
    * ID of current user
    */
   userId?: string;
+
+  /**
+   * Super reaction counts: { emoji: count }
+   */
+  supers?: Record<string, number>;
+
+  /**
+   * Latest super reaction burst on this message
+   */
+  burst?: { emoji: string; at: number };
 
   /**
    * Add a reaction
@@ -102,6 +112,8 @@ export function Reactions(props: Props) {
               reaction={entry}
               active={props.reactions?.get(entry)?.has(props.userId!)}
               users={props.reactions?.get(entry)}
+              supers={props.supers?.[entry]}
+              burst={props.burst?.emoji === entry ? props.burst.at : undefined}
               addReaction={props.addReaction}
               removeReaction={props.removeReaction}
             />
@@ -116,6 +128,8 @@ export function Reactions(props: Props) {
               reaction={entry}
               active={props.reactions?.get(entry)?.has(props.userId!)}
               users={props.reactions?.get(entry)}
+              supers={props.supers?.[entry]}
+              burst={props.burst?.emoji === entry ? props.burst.at : undefined}
               addReaction={props.addReaction}
               removeReaction={props.removeReaction}
             />
@@ -154,10 +168,31 @@ function Reaction(props: {
   reaction: string;
   active?: boolean;
   users?: Set<string>;
+  supers?: number;
+  burst?: number;
   addReaction(id: string): void;
   removeReaction(id: string): void;
 }) {
   const { t } = useLingui();
+
+  // Play the burst when a super reaction lands (or landed just before the chip appeared)
+  const [bursting, setBursting] = createSignal<number>();
+  createEffect(
+    on(
+      () => props.burst,
+      (at) => {
+        if (!at || Date.now() - at > 2500) return;
+        setBursting(at);
+        const timer = setTimeout(() => setBursting((b) => (b === at ? undefined : b)), 1300);
+        onCleanup(() => clearTimeout(timer));
+      },
+    ),
+  );
+
+  const superText = () => {
+    const count = props.supers ?? 0;
+    return count === 1 ? t`1 super reaction` : t`${count} super reactions`;
+  };
   const users = useUsers(() => [...(props.users?.values() ?? [])]);
 
   /**
@@ -208,18 +243,122 @@ function Reaction(props: {
           </span>
           <Text class="_messages">
             <PeopleList>{peopleList()}</PeopleList>
+            <Show when={props.supers}>
+              <SuperLine>✦ {superText()}</SuperLine>
+            </Show>
           </Text>
         </Row>
       )}
       aria={peopleList()}
     >
-      <ReactionBase active={props.active} onClick={onClick}>
-        <Ripple />
-        <Emoji emoji={props.reaction} /> {props.users?.size || 0}
-      </ReactionBase>
+      <ReactionWrap data-super={props.supers ? "" : undefined}>
+        <ReactionBase active={props.active} onClick={onClick}>
+          <Ripple />
+          <Emoji emoji={props.reaction} /> {props.users?.size || 0}
+        </ReactionBase>
+        {/* keyed by timestamp: each new burst mounts a fresh animation */}
+        <For each={bursting() ? [bursting()!] : []}>
+          {() => <SuperBurst emoji={props.reaction} />}
+        </For>
+      </ReactionWrap>
     </Tooltip>
   );
 }
+
+/** Particle layout for a burst: evenly spread with a little jitter */
+const PARTICLES = Array.from({ length: 12 }, (_, i) => {
+  const angle = (i / 12) * Math.PI * 2 + (i % 2 ? 0.2 : -0.15);
+  const dist = 34 + (i % 3) * 14;
+  return {
+    dx: `${Math.round(Math.cos(angle) * dist)}px`,
+    dy: `${Math.round(Math.sin(angle) * dist - 10)}px`,
+    s: [0.7, 1, 0.85][i % 3],
+    r: `${(i % 2 ? 1 : -1) * (20 + i * 9)}deg`,
+    delay: `${(i % 4) * 25}ms`,
+  };
+});
+
+/**
+ * Burst of emoji particles played on a super reaction
+ */
+function SuperBurst(props: { emoji: string }) {
+  return (
+    <BurstLayer aria-hidden="true">
+      <span class="flash" />
+      <For each={PARTICLES}>
+        {(p) => (
+          <span
+            class="particle"
+            style={{
+              "--dx": p.dx,
+              "--dy": p.dy,
+              "--s": String(p.s),
+              "--r": p.r,
+              "animation-delay": p.delay,
+            }}
+          >
+            <Emoji emoji={props.emoji} />
+          </span>
+        )}
+      </For>
+    </BurstLayer>
+  );
+}
+
+const ReactionWrap = styled("div", {
+  base: {
+    position: "relative",
+    display: "flex",
+    borderRadius: "calc(var(--borderRadius-md) + 2px)",
+    // super reacted: animated gradient ring around the chip
+    "&[data-super]": {
+      margin: "-2px",
+      padding: "2px",
+      backgroundImage: "linear-gradient(90deg, #ffb400, #ff5ca8, #8b5cf6, #ffb400)",
+      backgroundSize: "200% 100%",
+      animation: "gangioSuperSheen 3s linear infinite",
+      boxShadow: "0 0 12px -3px rgba(255, 110, 150, 0.6)",
+    },
+  },
+});
+
+const BurstLayer = styled("div", {
+  base: {
+    position: "absolute",
+    inset: 0,
+    pointerEvents: "none",
+    zIndex: 2,
+    "& .flash": {
+      position: "absolute",
+      left: "50%",
+      top: "50%",
+      width: "34px",
+      height: "34px",
+      borderRadius: "50%",
+      background: "radial-gradient(circle, rgba(255, 196, 0, 0.55), rgba(255, 92, 170, 0.25) 55%, transparent 70%)",
+      animation: "gangioSuperFlash 0.6s ease-out both",
+    },
+    "& .particle": {
+      position: "absolute",
+      left: "50%",
+      top: "50%",
+      "--emoji-size": "18px",
+      fontSize: "18px",
+      lineHeight: 1,
+      animation: "gangioSuperParticle 1.1s cubic-bezier(0.2, 0.7, 0.3, 1) both",
+    },
+    "& .particle img": { width: "18px", height: "18px", objectFit: "contain" },
+  },
+});
+
+const SuperLine = styled("span", {
+  base: {
+    display: "block",
+    marginTop: "2px",
+    fontWeight: 700,
+    color: "#ffc247",
+  },
+});
 
 /**
  * Reaction styling

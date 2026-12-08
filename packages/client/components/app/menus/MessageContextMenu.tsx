@@ -1,9 +1,13 @@
 import { For, Match, Show, Switch } from "solid-js";
 
-import { Trans } from "@lingui-solid/solid/macro";
+import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { File, Message } from "stoat.js";
 
+import { styled } from "styled-system/jsx";
+
+import { GangCoin } from "@revolt/app/interface/GangCoin";
 import { useClient, useUser } from "@revolt/client";
+import { SUPER_COST, superReact } from "@revolt/common/lib/gangio";
 import { CustomEmoji, UnicodeEmoji } from "@revolt/markdown/emoji";
 import { useModals } from "@revolt/modal";
 import { useState } from "@revolt/state";
@@ -21,9 +25,14 @@ import MdPin from "@material-design-icons/svg/outlined/pin_invoke.svg?component-
 import MdReply from "@material-design-icons/svg/outlined/reply.svg?component-solid";
 import MdReport from "@material-design-icons/svg/outlined/report.svg?component-solid";
 import MdShare from "@material-design-icons/svg/outlined/share.svg?component-solid";
+import MdShortcut from "@material-design-icons/svg/outlined/shortcut.svg?component-solid";
 import MdShield from "@material-design-icons/svg/outlined/shield.svg?component-solid";
 
 import MdSentimentContent from "@material-symbols/svg-400/outlined/sentiment_content.svg?component-solid";
+import MdAutoAwesome from "@material-design-icons/svg/outlined/auto_awesome.svg?component-solid";
+
+/** Emojis offered for super reactions, after the ones already on the message */
+const SUPER_EMOJIS = ["🔥", "❤️", "😂", "🎉", "👑", "💯", "😮", "🙏"];
 
 import {
   ContextMenu,
@@ -40,6 +49,7 @@ export function MessageContextMenu(props: { message?: Message; file?: File }) {
   const state = useState();
   const client = useClient();
   const { openModal, showError } = useModals();
+  const { t } = useLingui();
 
   /**
    * Reply to this message
@@ -47,6 +57,37 @@ export function MessageContextMenu(props: { message?: Message; file?: File }) {
   function reply() {
     state.draft.addReply(props.message!, user()!.id);
   }
+
+  /**
+   * Forward this message to other conversations
+   */
+  function forward() {
+    openModal({ type: "forward_message", message: props.message! });
+  }
+
+  /** Emojis to offer for a super reaction */
+  const superEmojis = () =>
+    [...new Set([...props.message!.reactions.keys(), ...SUPER_EMOJIS])].slice(0, 12);
+
+  /**
+   * Super react: costs coins and plays a burst for everyone in the channel
+   */
+  async function superReactWith(emoji: string) {
+    const message = props.message!;
+    try {
+      await superReact(state.auth.getSession()?.token, message.channelId, message.id, emoji);
+      if (!message.reactions.get(emoji)?.has(user()!.id)) {
+        await message.react(emoji).catch(() => {});
+      }
+    } catch (e) {
+      showError(e);
+    }
+  }
+
+  const superLabel = () => {
+    const cost = SUPER_COST;
+    return t`${cost} Gang Coins each`;
+  };
 
   /**
    * Mark message as unread
@@ -162,6 +203,34 @@ export function MessageContextMenu(props: { message?: Message; file?: File }) {
         <ContextMenuButton icon={MdContentCopy} onClick={copyText}>
           <Trans>Copy text</Trans>
         </ContextMenuButton>
+        <ContextMenuButton icon={MdShortcut} onClick={forward}>
+          <Trans>Forward</Trans>
+        </ContextMenuButton>
+        <Show when={props.message!.channel?.havePermission("React")}>
+          <ContextMenuSubMenu
+            icon={MdAutoAwesome}
+            buttonContent={<Trans>Super react</Trans>}
+          >
+            <SuperGrid>
+              <span class="cost">
+                <GangCoin size={14} /> {superLabel()}
+              </span>
+              <div class="emojis">
+                <For each={superEmojis()}>
+                  {(emoji) => (
+                    <button onClick={() => superReactWith(emoji)}>
+                      <Switch fallback={<UnicodeEmoji emoji={emoji} />}>
+                        <Match when={emoji.length === 26}>
+                          <CustomEmoji id={emoji} />
+                        </Match>
+                      </Switch>
+                    </button>
+                  )}
+                </For>
+              </div>
+            </SuperGrid>
+          </ContextMenuSubMenu>
+        </Show>
         <ContextMenuDivider />
         <Show
           when={
@@ -272,3 +341,39 @@ export function MessageContextMenu(props: { message?: Message; file?: File }) {
     </ContextMenu>
   );
 }
+
+const SuperGrid = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "6px",
+    padding: "6px",
+    "& .cost": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "5px",
+      paddingInline: "4px",
+      fontSize: "12px",
+      fontWeight: 600,
+      color: "var(--md-sys-color-on-surface-variant)",
+    },
+    "& .emojis": { display: "grid", gridTemplateColumns: "repeat(4, 36px)", gap: "4px" },
+    "& .emojis button": {
+      display: "grid",
+      placeItems: "center",
+      width: "36px",
+      height: "36px",
+      borderRadius: "10px",
+      border: "none",
+      cursor: "pointer",
+      fontSize: "20px",
+      background: "transparent",
+      transition: "transform 0.12s, background 0.12s",
+      _hover: {
+        transform: "scale(1.15)",
+        background: "color-mix(in srgb, #ffb400 18%, transparent)",
+      },
+    },
+    "& .emojis img": { width: "22px", height: "22px", objectFit: "contain" },
+  },
+});

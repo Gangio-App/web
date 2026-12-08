@@ -14,6 +14,8 @@ import {
   setLocalNameStyle,
   shopEquip,
   shopNameColor,
+  tagOptions,
+  wearTag,
 } from "@revolt/common/lib/gangio";
 import { useModals } from "@revolt/modal";
 import { useState } from "@revolt/state";
@@ -32,6 +34,21 @@ export function NameStyleSettings() {
   const token = () => state.auth.getSession()?.token;
 
   const [shop, { mutate }] = createResource(() => fetchShop(token()));
+  const [tags, { mutate: mutateTags }] = createResource(() => tagOptions(token()).catch(() => null));
+  const wornTag = () => tags()?.options.find((o) => o.server === tags()?.current);
+
+  async function wear(server: string | null) {
+    setBusy("tag");
+    setError();
+    try {
+      await wearTag(token(), server);
+      mutateTags((v) => (v ? { ...v, current: server } : v));
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy();
+    }
+  }
   const [busy, setBusy] = createSignal<string>();
   const [error, setError] = createSignal<string>();
   const [draft, setDraft] = createSignal<string>();
@@ -77,6 +94,16 @@ export function NameStyleSettings() {
           <Preview>
             <span class="name">
               <StyledName style={styleOf(p())}>{name()}</StyledName>
+              <Show when={wornTag()}>
+                {(w) => (
+                  <TagChip>
+                    <Show when={w().icon} fallback={<i />}>
+                      <img src={`/autumn/icons/${w().icon}`} alt="" />
+                    </Show>
+                    {w().tag}
+                  </TagChip>
+                )}
+              </Show>
             </span>
             <button class="shop" onClick={openShop}>
               <Symbol size={16}>storefront</Symbol>
@@ -171,6 +198,46 @@ export function NameStyleSettings() {
             </Show>
           </Row>
 
+          <Row>
+            <span class="label"><Trans>Server tag</Trans></span>
+            <Show
+              when={tags()?.options.length}
+              fallback={
+                <Muted>
+                  <Trans>Servers boosted to Level 2 can set a tag. Join one to wear its tag next to your name.</Trans>
+                </Muted>
+              }
+            >
+              <Chips>
+                <Chip
+                  data-active={!tags()?.current ? "" : undefined}
+                  disabled={!!busy()}
+                  onClick={() => wear(null)}
+                >
+                  <Trans>None</Trans>
+                </Chip>
+                <For each={tags()!.options}>
+                  {(o) => (
+                    <Chip
+                      data-active={tags()?.current === o.server ? "" : undefined}
+                      disabled={!!busy()}
+                      onClick={() => wear(o.server)}
+                      title={o.name}
+                    >
+                      <TagChip style={{ "margin-left": 0 }}>
+                        <Show when={o.icon} fallback={<i />}>
+                          <img src={`/autumn/icons/${o.icon}`} alt="" />
+                        </Show>
+                        {o.tag}
+                      </TagChip>
+                      <span class="srv">{o.name}</span>
+                    </Chip>
+                  )}
+                </For>
+              </Chips>
+            </Show>
+          </Row>
+
           <Show when={error()}>
             <ErrorText>{error()}</ErrorText>
           </Show>
@@ -234,6 +301,7 @@ const Chip = styled("button", {
   base: {
     display: "inline-flex",
     alignItems: "center",
+    gap: "8px",
     height: "34px",
     padding: "0 14px",
     borderRadius: "10px",
@@ -248,6 +316,7 @@ const Chip = styled("button", {
     _hover: { background: "var(--md-sys-color-surface-container-high)" },
     _active: { transform: "scale(0.96)" },
     _disabled: { cursor: "default" },
+    "& .srv": { fontSize: "13px", fontWeight: 600, color: "var(--md-sys-color-outline)" },
     "&[data-active]": {
       background: "rgba(124, 92, 255, 0.14)",
       boxShadow: "inset 0 0 0 1.5px #7c5cff",
@@ -292,6 +361,32 @@ const Swatch = styled("label", {
     _hover: { "& span": { transform: "scale(1.06)" } },
     "& input": { position: "absolute", inset: 0, opacity: 0, cursor: "pointer" },
   },
+});
+
+const TagChip = styled("span", {
+  base: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "4px",
+    height: "18px",
+    marginLeft: "8px",
+    padding: "0 6px 0 3px",
+    borderRadius: "6px",
+    fontSize: "10.5px",
+    fontWeight: 800,
+    letterSpacing: "0.05em",
+    lineHeight: 1,
+    verticalAlign: "middle",
+    color: "var(--md-sys-color-on-surface)",
+    background: "color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
+    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent)",
+    "& img, & i": { width: "13px", height: "13px", borderRadius: "4px", objectFit: "cover" },
+    "& i": { background: "var(--md-sys-color-primary)" },
+  },
+});
+
+const Muted = styled("div", {
+  base: { fontSize: "13px", color: "var(--md-sys-color-outline)" },
 });
 
 const ErrorText = styled("div", {

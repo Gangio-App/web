@@ -19,6 +19,7 @@ import { css, cva } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
 import { UserContextMenu } from "@revolt/app";
+import { frameFor } from "@revolt/common/lib/gangio";
 import { useClient } from "@revolt/client";
 import { Markdown } from "@revolt/markdown";
 import { useUser } from "@revolt/markdown/users";
@@ -27,6 +28,7 @@ import { Avatar, IconButton } from "@revolt/ui/components/design";
 import { OverflowingText } from "@revolt/ui/components/utils";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
+import { NameGlow } from "../../legacy/Username";
 import { VoiceStatefulUserIcons } from "../VoiceStatefulUserIcons";
 import { WatchTogether } from "../WatchTogether";
 
@@ -430,13 +432,19 @@ function UserTile() {
       }}>
         <Switch
           fallback={
-            <AvatarOnly>
-              <Avatar
-                src={user().avatar}
-                fallback={user().username}
-                size={48}
-                interactive={false}
-              />
+            <AvatarOnly data-speaking={isSpeaking() ? "" : undefined}>
+              <Show when={user().avatar}>
+                <div class="backdrop" style={{ "background-image": `url("${user().avatar}")` }} />
+              </Show>
+              <div class="ring">
+                <Avatar
+                  src={user().avatar}
+                  fallback={user().username}
+                  size={64}
+                  interactive={false}
+                  frame={frameFor(participant.identity)}
+                />
+              </div>
             </AvatarOnly>
           }
         >
@@ -477,7 +485,9 @@ function UserTile() {
           }}
         >
           <OverlayInner>
-            <OverflowingText>{user().username}</OverflowingText>
+            <OverflowingText>
+              <NameGlow userId={participant.identity}>{user().username}</NameGlow>
+            </OverflowingText>
             <VoiceStatefulUserIcons
               userId={participant.identity}
               muted={isMuted()}
@@ -539,9 +549,35 @@ function UserTile() {
 
 const AvatarOnly = styled("div", {
   base: {
+    position: "relative",
     gridArea: "1/1",
     display: "grid",
     placeItems: "center",
+    overflow: "hidden",
+
+    "& .backdrop": {
+      position: "absolute",
+      inset: "-20%",
+      backgroundSize: "cover",
+      backgroundPosition: "center",
+      filter: "blur(28px) saturate(1.4)",
+      opacity: 0.32,
+      transform: "scale(1.1)",
+      pointerEvents: "none",
+    },
+
+    "& .ring": {
+      position: "relative",
+      display: "inline-flex",
+      borderRadius: "50%",
+      transition: "box-shadow 0.25s ease, transform 0.25s cubic-bezier(.34,1.56,.64,1)",
+    },
+
+    "&[data-speaking] .ring": {
+      transform: "scale(1.04)",
+      boxShadow:
+        "0 0 0 3px var(--md-sys-color-primary), 0 0 22px 4px color-mix(in srgb, var(--md-sys-color-primary) 50%, transparent)",
+    },
   },
 });
 
@@ -700,7 +736,9 @@ function ScreenshareTile() {
           }}
         >
           <OverlayInner>
-            <OverflowingText>{user().username}</OverflowingText>
+            <OverflowingText>
+              <NameGlow userId={participant.identity}>{user().username}</NameGlow>
+            </OverflowingText>
             <Show when={isMuted()}>
               <Symbol size={18}>no_sound</Symbol>
             </Show>

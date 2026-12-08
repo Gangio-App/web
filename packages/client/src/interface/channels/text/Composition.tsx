@@ -16,7 +16,7 @@ import { Channel } from "stoat.js";
 import { CompositionContextMenu } from "@revolt/app";
 import { useClient } from "@revolt/client";
 import { CONFIGURATION, debounce } from "@revolt/common";
-import { slowmodeFor } from "@revolt/common/lib/gangio";
+import { slowmodeFor, uploadLimitFor } from "@revolt/common/lib/gangio";
 import { Keybind, KeybindAction, createKeybind } from "@revolt/keybinds";
 import { useModals } from "@revolt/modal";
 import { useState } from "@revolt/state";
@@ -278,9 +278,14 @@ export function MessageComposition(props: Props) {
   function onFiles(files: File[]) {
     const rejectedFiles: File[] = [];
     const validFiles: File[] = [];
+    // boosted servers get a bigger upload limit
+    const maxSize = Math.max(
+      Number(CONFIGURATION.MAX_FILE_SIZE) || 0,
+      uploadLimitFor(props.channel.serverId || undefined),
+    );
 
     for (const file of files) {
-      if (file.size > CONFIGURATION.MAX_FILE_SIZE) {
+      if (file.size > maxSize) {
         console.log("File too large:", file);
         rejectedFiles.push(file);
       } else {
@@ -289,7 +294,7 @@ export function MessageComposition(props: Props) {
     }
 
     if (rejectedFiles.length > 0) {
-      const maxSizeFormatted = humanFileSize(CONFIGURATION.MAX_FILE_SIZE);
+      const maxSizeFormatted = humanFileSize(maxSize);
 
       if (rejectedFiles.length === 1) {
         const file = rejectedFiles[0];
@@ -518,6 +523,24 @@ export function MessageComposition(props: Props) {
                       >
                         <Symbol>redeem</Symbol>
                       </IconButton>
+                    </MessageBox.InlineIcon>
+                  </Show>
+                  <Show when={props.channel.type !== "SavedMessages"}>
+                    <MessageBox.InlineIcon size="normal">
+                      <span
+                        style={{ display: "inline-flex" }}
+                        use:floating={{
+                          tooltip: { placement: "top", content: t`Create a poll` },
+                        }}
+                      >
+                        <IconButton
+                          onPress={() =>
+                            openModal({ type: "create_poll", channel: props.channel })
+                          }
+                        >
+                          <Symbol>ballot</Symbol>
+                        </IconButton>
+                      </span>
                     </MessageBox.InlineIcon>
                   </Show>
                   <MessageBox.InlineIcon size="normal">

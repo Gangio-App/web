@@ -34,6 +34,19 @@ export default defineConfig({
           "0%": { transform: "translateX(-120%) skewX(-20deg)" },
           "60%, 100%": { transform: "translateX(320%) skewX(-20deg)" },
         },
+        gangioSuperParticle: {
+          "0%": { opacity: 0, transform: "translate(-50%, -50%) scale(0.3)" },
+          "15%": { opacity: 1 },
+          "100%": { opacity: 0, transform: "translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(var(--s, 1)) rotate(var(--r, 0deg))" },
+        },
+        gangioSuperFlash: {
+          "0%": { opacity: 0.9, transform: "translate(-50%, -50%) scale(0.4)" },
+          "100%": { opacity: 0, transform: "translate(-50%, -50%) scale(2.6)" },
+        },
+        gangioSuperSheen: {
+          "0%": { backgroundPosition: "0% 50%" },
+          "100%": { backgroundPosition: "200% 50%" },
+        },
         gangioFadeUp: {
           "0%": { opacity: 0, transform: "translateY(8px)" },
           "100%": { opacity: 1, transform: "translateY(0)" },

@@ -473,3 +473,214 @@ export async function donateBoost(token: string | undefined, server: string, amo
 }
 export const setVanityInvite = (token: string | undefined, server: string, code: string) =>
   boostCall("vanity", token, { server, code });
+
+// ---------- Social: polls, forwards, super reactions, server tags, booster tenure ----------
+
+async function socialCall<T>(path: string, token: string | undefined, body: Record<string, unknown>) {
+  const res = await fetch(`/api/social/public/${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token, ...body }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error ?? "Request failed");
+  return data as T;
+}
+
+/** Poll message marker */
+export const POLL_MESSAGE = /^gangio:poll\/([a-f0-9]{16})$/;
+/** Forwarded message marker */
+export const FORWARD_MESSAGE = /^gangio:fwd\/([a-f0-9]{16})$/;
+
+export interface Poll {
+  id: string;
+  channel: string;
+  author: string;
+  question: string;
+  multi: boolean;
+  options: { id: string; text: string }[];
+  counts: Record<string, number>;
+  voters: number;
+  ends: string | null;
+  closed: boolean;
+  mine: string[];
+}
+
+export const createPoll = (
+  token: string | undefined,
+  body: { channel: string; question: string; options: string[]; multi: boolean; hours: number },
+) => socialCall<Poll>("poll/create", token, body);
+export const pollInfo = (token: string | undefined, id: string, channel: string) =>
+  socialCall<Poll>("poll/info", token, { id, channel });
+export const votePoll = (token: string | undefined, id: string, options: string[]) =>
+  socialCall<Poll>("poll/vote", token, { id, options });
+export const endPoll = (token: string | undefined, id: string) =>
+  socialCall<Poll>("poll/end", token, { id });
+
+export interface ForwardSnapshot {
+  id: string;
+  content: string;
+  message: string;
+  created: string;
+  attachments: { _id: string; tag: string; filename: string; content_type: string; size: number; metadata?: { type?: string; width?: number; height?: number } }[];
+  author: { id: string | null; username: string; display_name?: string | null; avatar: string | null } | null;
+  source: { channel: string; name: string | null; dm: boolean; server: { id: string; name: string; icon: string | null } | null } | null;
+}
+
+export const createForward = (token: string | undefined, channel: string, message: string) =>
+  socialCall<{ id: string }>("forward/create", token, { channel, message });
+
+const forwardCache = new Map<string, Promise<ForwardSnapshot | null>>();
+/** Snapshot of a forwarded message (cached) */
+export function forwardInfo(id: string) {
+  if (!forwardCache.has(id)) {
+    forwardCache.set(
+      id,
+      fetch(`/api/social/public/forward/${id}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+    );
+  }
+  return forwardCache.get(id)!;
+}
+
+/** Coins a super reaction costs */
+export const SUPER_COST = 50;
+
+export const superReact = (token: string | undefined, channel: string, message: string, emoji: string) =>
+  socialCall<{ balance: number; cost: number }>("super", token, { channel, message, emoji });
+
+const [supers, setSupers] = createSignal<Record<string, Record<string, Record<string, number>>>>({});
+/** Super reaction counts for a message: { emoji: count } */
+export const supersFor = (channel: string, message: string) => supers()[channel]?.[message];
+
+/** A burst to play: bumped whenever someone super reacts */
+const [burst, setBurst] = createSignal<{ message: string; emoji: string; at: number }>();
+export const superBurst = burst;
+export const playSuperBurst = (message: string, emoji: string) => setBurst({ message, emoji, at: Date.now() });
+
+/** Live poll vote counts pushed from the stream */
+const [pollLive, setPollLive] = createSignal<Record<string, { counts: Record<string, number>; voters: number; closed?: boolean }>>({});
+export const livePoll = (id: string) => pollLive()[id];
+
+let stream: { channel: string; source: EventSource; users: number } | undefined;
+
+/**
+ * Follow a channel's live social events (super reactions, poll votes).
+ * Returns a function to stop following.
+ */
+export function watchChannelSocial(channel: string) {
+  fetch(`/api/social/public/supers/${channel}`, { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : {}))
+    .then((map) => setSupers((s) => ({ ...s, [channel]: map })))
+    .catch(() => {});
+
+  if (stream?.channel === channel) {
+    stream.users++;
+  } else {
+    stream?.source.close();
+    const source = new EventSource(`/api/social/public/stream/${channel}`);
+    source.onmessage = (e) => {
+      try {
+        const ev = JSON.parse(e.data);
+        if (ev.type === "super") {
+          setSupers((s) => {
+            const ch = { ...(s[channel] ?? {}) };
+            const m = { ...(ch[ev.message] ?? {}) };
+            m[ev.emoji] = (m[ev.emoji] ?? 0) + 1;
+            ch[ev.message] = m;
+            return { ...s, [channel]: ch };
+          });
+          playSuperBurst(ev.message, ev.emoji);
+        } else if (ev.type === "poll") {
+          setPollLive((p) => ({ ...p, [ev.id]: { counts: ev.counts, voters: ev.voters, closed: ev.closed } }));
+        }
+      } catch {
+        // ignore
+      }
+    };
+    stream = { channel, source, users: 1 };
+  }
+
+  return () => {
+    if (stream?.channel !== channel) return;
+    stream.users--;
+    if (stream.users <= 0) {
+      stream.source.close();
+      stream = undefined;
+    }
+  };
+}
+
+export interface ServerTag {
+  tag: string;
+  name: string;
+  icon: string | null;
+}
+
+const [tags, setTags] = createSignal<{ servers: Record<string, ServerTag>; users: Record<string, string>; level: number }>({
+  servers: {},
+  users: {},
+  level: 2,
+});
+
+/** Server tag a user is wearing */
+export const tagFor = (userId?: string) => {
+  const server = userId ? tags().users[userId] : undefined;
+  return server ? { server, ...tags().servers[server] } : undefined;
+};
+/** Tag set on a server (only while it's boosted enough) */
+export const serverTagOf = (serverId?: string) => (serverId ? tags().servers[serverId] : undefined);
+/** Boost level needed for server tags */
+export const tagLevel = () => tags().level;
+
+export async function refreshTags() {
+  try {
+    const res = await fetch("/api/social/public/tags", { cache: "no-store" });
+    if (res.ok) setTags(await res.json());
+  } catch {
+    // ignore
+  }
+}
+
+export const tagOptions = (token: string | undefined) =>
+  socialCall<{ options: (ServerTag & { server: string })[]; current: string | null; level: number }>("tag/options", token, {});
+export async function wearTag(token: string | undefined, server: string | null) {
+  const r = await socialCall<{ current: string | null }>("tag/wear", token, { server });
+  refreshTags();
+  return r;
+}
+export async function setServerTag(token: string | undefined, server: string, tag: string) {
+  const r = await socialCall<{ tag: string | null }>("tag/set", token, { server, tag });
+  refreshTags();
+  return r;
+}
+
+/** Booster badge steps, in months of continuous boosting */
+export const BOOSTER_STEPS = [0, 1, 2, 3, 6, 9, 12, 18, 24];
+
+const [boosters, setBoosters] = createSignal<Record<string, { since: string; months: number }>>({});
+/** Booster tenure of a user, if they're boosting */
+export const boosterFor = (userId?: string) => (userId ? boosters()[userId] : undefined);
+
+export async function refreshBoosters() {
+  try {
+    const res = await fetch("/api/social/public/boosters", { cache: "no-store" });
+    if (res.ok) setBoosters(await res.json());
+  } catch {
+    // ignore
+  }
+}
+
+/** Upload limit (bytes) for a channel: boosted servers get more */
+export const UPLOAD_LIMITS = [20_000_000, 50_000_000, 100_000_000, 200_000_000];
+export const uploadLimitFor = (serverId?: string) => UPLOAD_LIMITS[serverBoostLevel(serverId)] ?? UPLOAD_LIMITS[0];
+
+/** Which special Gangio message a content string is, if any */
+export function specialMessageKind(content?: string | null): "gift" | "poll" | "forward" | undefined {
+  if (!content || !content.startsWith("gangio:")) return undefined;
+  if (GIFT_MESSAGE.test(content)) return "gift";
+  if (POLL_MESSAGE.test(content)) return "poll";
+  if (FORWARD_MESSAGE.test(content)) return "forward";
+  return undefined;
+}

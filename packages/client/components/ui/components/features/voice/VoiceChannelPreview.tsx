@@ -13,10 +13,12 @@ import { cva } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
 import { UserContextMenu } from "@revolt/app";
+import { frameFor } from "@revolt/common/lib/gangio";
 import { useUser } from "@revolt/markdown/users";
 import { InRoom } from "@revolt/rtc";
 
 import { Avatar, Ripple, typography } from "../../design";
+import { NameGlow } from "../legacy/Username";
 import { Row } from "../../layout";
 
 import { VoiceStatefulUserIcons } from "./VoiceStatefulUserIcons";
@@ -149,8 +151,17 @@ function CommonUser(props: {
       }}
     >
       <Ripple />
-      <Avatar size={24} src={user().avatar} fallback={user().username} />{" "}
-      <PreviewUsername>{user().username}</PreviewUsername>
+      <span class="av">
+        <Avatar
+          size={24}
+          src={user().avatar}
+          fallback={user().username}
+          frame={frameFor(rest.userId)}
+        />
+      </span>{" "}
+      <PreviewUsername>
+        <NameGlow userId={rest.userId}>{user().username}</NameGlow>
+      </PreviewUsername>
       <Row gap="sm">
         <VoiceStatefulUserIcons {...iconProps} userId={rest.userId} />
       </Row>
@@ -182,16 +193,21 @@ const previewUser = cva({
     gap: "var(--gap-md)",
     alignItems: "center",
     borderRadius: "var(--borderRadius-md)",
+
+    "& .av": {
+      display: "inline-flex",
+      flexShrink: 0,
+      borderRadius: "50%",
+      transition: "box-shadow 0.2s ease",
+    },
   },
   variants: {
     speaking: {
       true: {
         color: "var(--md-sys-color-on-surface)",
 
-        "& svg": {
-          outlineOffset: "1px",
-          outline: "2px solid var(--md-sys-color-primary)",
-          borderRadius: "var(--borderRadius-circle)",
+        "& .av": {
+          boxShadow: "0 0 0 2px var(--md-sys-color-primary), 0 0 10px 1px color-mix(in srgb, var(--md-sys-color-primary) 55%, transparent)",
         },
       },
     },
@@ -202,6 +218,7 @@ const PreviewUsername = styled("span", {
   base: {
     ...typography.raw(),
 
+    paddingBlock: "2px",
     flexGrow: 1,
     overflow: "hidden",
     whiteSpace: "nowrap",

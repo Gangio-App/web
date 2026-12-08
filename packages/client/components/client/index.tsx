@@ -18,8 +18,10 @@ import { State as LifecycleState } from "./Controller";
 import {
   fetchChangelogPosts,
   refreshFrames,
+  refreshBoosters,
   refreshNames,
   refreshBoosts,
+  refreshTags,
   refreshOfficialMessages,
   refreshSlowmode,
 } from "@revolt/common/lib/gangio";
@@ -55,12 +57,16 @@ export function ClientContext(props: { state: State; children: JSXElement }) {
     refreshFrames();
     refreshNames();
     refreshBoosts();
+    refreshTags();
+    refreshBoosters();
     refreshSlowmode();
     inboxTimer = setInterval(() => {
       refreshOfficialMessages(props.state.auth.getSession()?.token);
       refreshFrames();
       refreshNames();
       refreshBoosts();
+      refreshTags();
+      refreshBoosters();
       refreshSlowmode();
     }, 2 * 60_000);
 

@@ -41,6 +41,8 @@ import { InboxModal } from "./modals/Inbox";
 import { JoinServerModal } from "./modals/JoinServer";
 import { KickMemberModal } from "./modals/KickMember";
 import { SendGiftModal } from "./modals/SendGift";
+import { CreatePollModal } from "./modals/CreatePoll";
+import { ForwardMessageModal } from "./modals/ForwardMessage";
 import { ServerBoostModal } from "./modals/ServerBoost";
 import { LeaveServerModal } from "./modals/LeaveServer";
 import { LinkWarningModal } from "./modals/LinkWarning";
@@ -152,6 +154,10 @@ export function RenderModal(props: ActiveModal & { onClose: () => void }) {
       return <JoinServerModal {...modalProps} />;
     case "kick_member":
       return <KickMemberModal {...modalProps} />;
+    case "create_poll":
+      return <CreatePollModal {...modalProps} />;
+    case "forward_message":
+      return <ForwardMessageModal {...modalProps} />;
     case "send_gift":
       return <SendGiftModal {...modalProps} />;
     case "server_boost":

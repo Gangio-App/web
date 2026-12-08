@@ -7,8 +7,9 @@ import { styled } from "styled-system/jsx";
 import { decodeTime } from "ulid";
 
 import { useClient } from "@revolt/client";
-import { GIFT_MESSAGE, OFFICIAL_ACCOUNT_ID, frameFor } from "@revolt/common/lib/gangio";
+import { FORWARD_MESSAGE, GIFT_MESSAGE, OFFICIAL_ACCOUNT_ID, POLL_MESSAGE, frameFor, superBurst, supersFor } from "@revolt/common/lib/gangio";
 import { OfficialTag } from "@revolt/app/interface/OfficialTag";
+import { ServerTag } from "@revolt/app/interface/ServerTag";
 import { useTime } from "@revolt/i18n";
 import { Markdown } from "@revolt/markdown";
 import { useState } from "@revolt/state";
@@ -35,7 +36,9 @@ import {
 } from "../../../menus/UserContextMenu";
 
 import { EditMessage } from "./EditMessage";
+import { ForwardCard } from "./ForwardCard";
 import { GiftCard } from "./GiftCard";
+import { PollCard } from "./PollCard";
 
 /**
  * Regex for matching URLs
@@ -98,7 +101,10 @@ export function Message(props: Props) {
       message={props.message}
       onHover={setIsHovering}
       username={
-        <div use:floating={floatingUserMenusFromMessage(props.message)}>
+        <div
+          use:floating={floatingUserMenusFromMessage(props.message)}
+          style={{ display: "inline-flex", "align-items": "center", gap: "6px", "min-width": 0 }}
+        >
           <Username
             username={
               props.message.masquerade?.name ??
@@ -112,6 +118,9 @@ export function Message(props: Props) {
               props.message.masquerade ? undefined : props.message.authorId
             }
           />
+          <Show when={!props.message.masquerade}>
+            <ServerTag userId={props.message.authorId} />
+          </Show>
         </div>
       }
       avatar={
@@ -280,6 +289,12 @@ export function Message(props: Props) {
         <Match when={props.message.content?.match(GIFT_MESSAGE)}>
           {(m) => <GiftCard id={m()[1]} />}
         </Match>
+        <Match when={props.message.content?.match(POLL_MESSAGE)}>
+          {(m) => <PollCard id={m()[1]} channel={props.message.channelId} />}
+        </Match>
+        <Match when={props.message.content?.match(FORWARD_MESSAGE)}>
+          {(m) => <ForwardCard id={m()[1]} />}
+        </Match>
         <Match when={props.message.content}>
           <BreakText>
             <Markdown content={props.message.content!} />
@@ -302,6 +317,8 @@ export function Message(props: Props) {
         reactions={props.message.reactions as never as Map<string, Set<string>>}
         interactions={props.message.interactions}
         userId={client().user!.id}
+        supers={supersFor(props.message.channelId, props.message.id)}
+        burst={superBurst()?.message === props.message.id ? superBurst() : undefined}
         addReaction={react}
         removeReaction={unreact}
         sendGIF={(content) =>

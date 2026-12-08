@@ -7,6 +7,7 @@ import { cva } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
 import { floatingUserMenusFromMessage } from "@revolt/app/menus/UserContextMenu";
+import { specialMessageKind } from "@revolt/common/lib/gangio";
 import { renderSimpleMarkdown } from "@revolt/markdown";
 import { Avatar, typography } from "@revolt/ui/components/design";
 import { NonBreakingText } from "@revolt/ui/components/utils";
@@ -147,7 +148,17 @@ export function MessageReply(props: Props) {
             </Show>
             <Show when={props.message!.content}>
               <ReplyContent>
-                {renderReplyContent(props.message!.content!)}
+                <Switch fallback={renderReplyContent(props.message!.content!)}>
+                  <Match when={specialMessageKind(props.message!.content) === "gift"}>
+                    <Trans>🎁 Sent a gift</Trans>
+                  </Match>
+                  <Match when={specialMessageKind(props.message!.content) === "poll"}>
+                    <Trans>📊 Started a poll</Trans>
+                  </Match>
+                  <Match when={specialMessageKind(props.message!.content) === "forward"}>
+                    <Trans>↪ Forwarded a message</Trans>
+                  </Match>
+                </Switch>
               </ReplyContent>
             </Show>
           </Link>

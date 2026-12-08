@@ -5,6 +5,7 @@ import { css } from "styled-system/css";
 import { ServerMember, User, Server } from "stoat.js";
 
 import { Dialog, DialogProps, Profile, Avatar, OverflowingText, NameGlow } from "@revolt/ui";
+import { ServerTag } from "@revolt/app/interface/ServerTag";
 import { useClient } from "@revolt/client";
 
 import { useModals } from "..";
@@ -333,6 +334,7 @@ export function UserProfileModal(
                   <Show when={props.user.discriminator !== "0000"}>
                     <span>#{props.user.discriminator}</span>
                   </Show>
+                  <ServerTag userId={props.user.id} />
                 </UsernameText>
                 <BadgeList>
                   <Profile.Badges user={props.user} compact />

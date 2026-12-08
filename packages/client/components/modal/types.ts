@@ -179,6 +179,14 @@ export type Modals =
       client: Client;
     }
   | {
+      type: "create_poll";
+      channel: Channel;
+    }
+  | {
+      type: "forward_message";
+      message: Message;
+    }
+  | {
       type: "send_gift";
       user: User;
       channel: Channel;

@@ -33,6 +33,7 @@ import {
   typography,
 } from "@revolt/ui";
 import { useQuery } from "@tanstack/solid-query";
+import { ServerTag } from "@revolt/app/interface/ServerTag";
 import { frameFor } from "@revolt/common/lib/gangio";
 
 interface Props {
@@ -740,13 +741,16 @@ function Member(props: { user?: User; member?: ServerMember }) {
         }
       >
         <NameStatusStack>
-          <OverflowingText>
-            <Username
-              username={user().username}
-              colour={user().colour!}
-              userId={(props.user ?? props.member?.user)?.id}
-            />
-          </OverflowingText>
+          <div style={{ display: "flex", "align-items": "center", gap: "6px", "min-width": 0 }}>
+            <OverflowingText>
+              <Username
+                username={user().username}
+                colour={user().colour!}
+                userId={(props.user ?? props.member?.user)?.id}
+              />
+            </OverflowingText>
+            <ServerTag userId={(props.user ?? props.member?.user)?.id} />
+          </div>
           <Show when={status()}>
             <Tooltip
               content={() => (

@@ -1,5 +1,5 @@
 import { Show } from "solid-js";
-import { Trans } from "@lingui-solid/solid/macro";
+import { Trans, useLingui } from "@lingui-solid/solid/macro";
 
 import { useNavigate } from "@revolt/routing";
 import { ServerMember, User, UserPermission } from "stoat.js";
@@ -16,6 +16,7 @@ import MdMoreVert from "@material-design-icons/svg/filled/more_vert.svg?componen
 import { Button, IconButton } from "../../design";
 import { dismissFloatingElements } from "../../floating";
 import { iconSize } from "../../utils";
+import { Symbol } from "../../utils/Symbol";
 
 /**
  * Actions shown on profile cards
@@ -26,6 +27,7 @@ export function ProfileActions(props: {
   user: User;
   member?: ServerMember;
 }) {
+  const { t } = useLingui();
   const navigate = useNavigate();
   const { openModal } = useModals();
   const state = useState();
@@ -40,6 +42,19 @@ export function ProfileActions(props: {
     }).catch(err => {
       console.error('Failed to open DM:', err);
     });
+  }
+
+  /**
+   * Open the gift window in a DM with this user
+   */
+  function openGift() {
+    props.user
+      .openDM()
+      .then((channel) => {
+        dismissFloatingElements();
+        openModal({ type: "send_gift", user: props.user, channel });
+      })
+      .catch((err) => console.error("Failed to open DM:", err));
   }
 
   /**
@@ -85,6 +100,14 @@ export function ProfileActions(props: {
         <Button onPress={openDm}>
           <Trans>Message</Trans>
         </Button>
+        <span
+          style={{ display: "inline-flex" }}
+          use:floating={{ tooltip: { placement: "top", content: t`Send a gift` } }}
+        >
+          <IconButton onPress={openGift}>
+            <Symbol size={20}>redeem</Symbol>
+          </IconButton>
+        </span>
       </Show>
 
       <Show

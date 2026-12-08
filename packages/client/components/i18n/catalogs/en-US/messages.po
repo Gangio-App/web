@@ -4660,3 +4660,219 @@ msgstr "You have"
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Not enough coins"
 msgstr "Not enough coins"
+
+#: gangio batch
+msgid "Upload files up to {size} MB"
+msgstr "Upload files up to {size} MB"
+
+#: gangio batch
+msgid "Server tag next to members' names"
+msgstr "Server tag next to members' names"
+
+#: gangio batch
+msgid "Server tag"
+msgstr "Server tag"
+
+#: gangio batch
+msgid "Members can wear this tag next to their name from Profile, Name style."
+msgstr "Members can wear this tag next to their name from Profile, Name style."
+
+#: gangio batch
+msgid "Saved. Members can now wear it."
+msgstr "Saved. Members can now wear it."
+
+#: gangio batch
+msgid "Servers boosted to Level 2 can set a tag. Join one to wear its tag next to your name."
+msgstr "Servers boosted to Level 2 can set a tag. Join one to wear its tag next to your name."
+
+#: gangio batch
+msgid "{cost} Gang Coins each"
+msgstr "{cost} Gang Coins each"
+
+#: gangio batch
+msgid "Forward"
+msgstr "Forward"
+
+#: gangio batch
+msgid "Super react"
+msgstr "Super react"
+
+#: gangio batch
+msgid "Send a gift"
+msgstr "Send a gift"
+
+#: gangio batch
+msgid "🎁 Sent a gift"
+msgstr "🎁 Sent a gift"
+
+#: gangio batch
+msgid "📊 Started a poll"
+msgstr "📊 Started a poll"
+
+#: gangio batch
+msgid "↪ Forwarded a message"
+msgstr "↪ Forwarded a message"
+
+#: gangio batch
+msgid "1 super reaction"
+msgstr "1 super reaction"
+
+#: gangio batch
+msgid "{count} super reactions"
+msgstr "{count} super reactions"
+
+#: gangio batch
+msgid "less than a month"
+msgstr "less than a month"
+
+#: gangio batch
+msgid "1 month"
+msgstr "1 month"
+
+#: gangio batch
+msgid "{months} months"
+msgstr "{months} months"
+
+#: gangio batch
+msgid "Server booster since {since}"
+msgstr "Server booster since {since}"
+
+#: gangio batch
+msgid "Create a poll"
+msgstr "Create a poll"
+
+#: gangio batch
+msgid "Server tag of {serverName}"
+msgstr "Server tag of {serverName}"
+
+#: gangio batch
+msgid "Forwarded message unavailable"
+msgstr "Forwarded message unavailable"
+
+#: gangio batch
+msgid "Forwarded"
+msgstr "Forwarded"
+
+#: gangio batch
+msgid "From a direct message"
+msgstr "From a direct message"
+
+#: gangio batch
+msgid "1 vote"
+msgstr "1 vote"
+
+#: gangio batch
+msgid "{n} votes"
+msgstr "{n} votes"
+
+#: gangio batch
+msgid "Poll closed"
+msgstr "Poll closed"
+
+#: gangio batch
+msgid "Pick as many as you like"
+msgstr "Pick as many as you like"
+
+#: gangio batch
+msgid "Pick one"
+msgstr "Pick one"
+
+#: gangio batch
+msgid "{mins}m left"
+msgstr "{mins}m left"
+
+#: gangio batch
+msgid "{hours}h left"
+msgstr "{hours}h left"
+
+#: gangio batch
+msgid "{days}d left"
+msgstr "{days}d left"
+
+#: gangio batch
+msgid "Loading poll…"
+msgstr "Loading poll…"
+
+#: gangio batch
+msgid "This poll isn't available"
+msgstr "This poll isn't available"
+
+#: gangio batch
+msgid "Poll"
+msgstr "Poll"
+
+#: gangio batch
+msgid "End poll"
+msgstr "End poll"
+
+#: gangio batch
+msgid "1 hour"
+msgstr "1 hour"
+
+#: gangio batch
+msgid "1 day"
+msgstr "1 day"
+
+#: gangio batch
+msgid "3 days"
+msgstr "3 days"
+
+#: gangio batch
+msgid "1 week"
+msgstr "1 week"
+
+#: gangio batch
+msgid "No end"
+msgstr "No end"
+
+#: gangio batch
+msgid "What do you want to ask?"
+msgstr "What do you want to ask?"
+
+#: gangio batch
+msgid "Answer {n}"
+msgstr "Answer {n}"
+
+#: gangio batch
+msgid "Post poll"
+msgstr "Post poll"
+
+#: gangio batch
+msgid "Question"
+msgstr "Question"
+
+#: gangio batch
+msgid "Answers"
+msgstr "Answers"
+
+#: gangio batch
+msgid "Add an answer"
+msgstr "Add an answer"
+
+#: gangio batch
+msgid "Duration"
+msgstr "Duration"
+
+#: gangio batch
+msgid "Allow multiple answers"
+msgstr "Allow multiple answers"
+
+#: gangio batch
+msgid "Send to {count}"
+msgstr "Send to {count}"
+
+#: gangio batch
+msgid "Forward message"
+msgstr "Forward message"
+
+#: gangio batch
+msgid "Search conversations"
+msgstr "Search conversations"
+
+#: gangio batch
+msgid "Add a message (optional)"
+msgstr "Add a message (optional)"
+
+#: gangio batch
+msgid "Nothing found"
+msgstr "Nothing found"

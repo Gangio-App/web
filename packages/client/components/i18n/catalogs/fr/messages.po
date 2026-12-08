@@ -4717,3 +4717,219 @@ msgstr ""
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Not enough coins"
 msgstr ""
+
+#: gangio batch
+msgid "Upload files up to {size} MB"
+msgstr ""
+
+#: gangio batch
+msgid "Server tag next to members' names"
+msgstr ""
+
+#: gangio batch
+msgid "Server tag"
+msgstr ""
+
+#: gangio batch
+msgid "Members can wear this tag next to their name from Profile, Name style."
+msgstr ""
+
+#: gangio batch
+msgid "Saved. Members can now wear it."
+msgstr ""
+
+#: gangio batch
+msgid "Servers boosted to Level 2 can set a tag. Join one to wear its tag next to your name."
+msgstr ""
+
+#: gangio batch
+msgid "{cost} Gang Coins each"
+msgstr ""
+
+#: gangio batch
+msgid "Forward"
+msgstr ""
+
+#: gangio batch
+msgid "Super react"
+msgstr ""
+
+#: gangio batch
+msgid "Send a gift"
+msgstr ""
+
+#: gangio batch
+msgid "🎁 Sent a gift"
+msgstr ""
+
+#: gangio batch
+msgid "📊 Started a poll"
+msgstr ""
+
+#: gangio batch
+msgid "↪ Forwarded a message"
+msgstr ""
+
+#: gangio batch
+msgid "1 super reaction"
+msgstr ""
+
+#: gangio batch
+msgid "{count} super reactions"
+msgstr ""
+
+#: gangio batch
+msgid "less than a month"
+msgstr ""
+
+#: gangio batch
+msgid "1 month"
+msgstr ""
+
+#: gangio batch
+msgid "{months} months"
+msgstr ""
+
+#: gangio batch
+msgid "Server booster since {since}"
+msgstr ""
+
+#: gangio batch
+msgid "Create a poll"
+msgstr ""
+
+#: gangio batch
+msgid "Server tag of {serverName}"
+msgstr ""
+
+#: gangio batch
+msgid "Forwarded message unavailable"
+msgstr ""
+
+#: gangio batch
+msgid "Forwarded"
+msgstr ""
+
+#: gangio batch
+msgid "From a direct message"
+msgstr ""
+
+#: gangio batch
+msgid "1 vote"
+msgstr ""
+
+#: gangio batch
+msgid "{n} votes"
+msgstr ""
+
+#: gangio batch
+msgid "Poll closed"
+msgstr ""
+
+#: gangio batch
+msgid "Pick as many as you like"
+msgstr ""
+
+#: gangio batch
+msgid "Pick one"
+msgstr ""
+
+#: gangio batch
+msgid "{mins}m left"
+msgstr ""
+
+#: gangio batch
+msgid "{hours}h left"
+msgstr ""
+
+#: gangio batch
+msgid "{days}d left"
+msgstr ""
+
+#: gangio batch
+msgid "Loading poll…"
+msgstr ""
+
+#: gangio batch
+msgid "This poll isn't available"
+msgstr ""
+
+#: gangio batch
+msgid "Poll"
+msgstr ""
+
+#: gangio batch
+msgid "End poll"
+msgstr ""
+
+#: gangio batch
+msgid "1 hour"
+msgstr ""
+
+#: gangio batch
+msgid "1 day"
+msgstr ""
+
+#: gangio batch
+msgid "3 days"
+msgstr ""
+
+#: gangio batch
+msgid "1 week"
+msgstr ""
+
+#: gangio batch
+msgid "No end"
+msgstr ""
+
+#: gangio batch
+msgid "What do you want to ask?"
+msgstr ""
+
+#: gangio batch
+msgid "Answer {n}"
+msgstr ""
+
+#: gangio batch
+msgid "Post poll"
+msgstr ""
+
+#: gangio batch
+msgid "Question"
+msgstr ""
+
+#: gangio batch
+msgid "Answers"
+msgstr ""
+
+#: gangio batch
+msgid "Add an answer"
+msgstr ""
+
+#: gangio batch
+msgid "Duration"
+msgstr ""
+
+#: gangio batch
+msgid "Allow multiple answers"
+msgstr ""
+
+#: gangio batch
+msgid "Send to {count}"
+msgstr ""
+
+#: gangio batch
+msgid "Forward message"
+msgstr ""
+
+#: gangio batch
+msgid "Search conversations"
+msgstr ""
+
+#: gangio batch
+msgid "Add a message (optional)"
+msgstr ""
+
+#: gangio batch
+msgid "Nothing found"
+msgstr ""

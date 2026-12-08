@@ -14,6 +14,7 @@ import { decodeTime, ulid } from "ulid";
 
 import { DraftMessages, Messages } from "@revolt/app";
 import { useClient } from "@revolt/client";
+import { watchChannelSocial } from "@revolt/common/lib/gangio";
 import { Keybind, KeybindAction, createKeybind } from "@revolt/keybinds";
 import { useNavigate, useSmartParams } from "@revolt/routing";
 import { useState } from "@revolt/state";
@@ -82,6 +83,14 @@ export function TextChannel(props: ChannelPageProps) {
 
   // Get a reference to the message list's "end status"
   let atEndRef: (() => boolean) | undefined;
+
+  // Follow live polls and super reactions for this channel
+  createEffect(
+    on(
+      () => props.channel.id,
+      (id) => onCleanup(watchChannelSocial(id)),
+    ),
+  );
 
   // Store last unread message id
   createEffect(

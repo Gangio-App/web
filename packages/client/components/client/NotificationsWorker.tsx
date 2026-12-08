@@ -17,6 +17,7 @@ import { useState } from "@revolt/state";
 
 import { useClient } from ".";
 import { playSound } from "../common/lib/sounds";
+import { specialMessageKind } from "../common/lib/gangio";
 
 function readBool(key: string, fallback: boolean) {
   if (typeof localStorage === "undefined") return fallback;
@@ -106,7 +107,15 @@ export function NotificationsWorker() {
     // Find body/icon
     let body, icon;
     if (message.content) {
-      body = message.contentPlain;
+      const kind = specialMessageKind(message.content);
+      body =
+        kind === "gift"
+          ? t`🎁 Sent a gift`
+          : kind === "poll"
+            ? t`📊 Started a poll`
+            : kind === "forward"
+              ? t`↪ Forwarded a message`
+              : message.contentPlain;
       icon = message.avatarURL;
     } else if (message.systemMessage) {
       switch (message.systemMessage.type) {

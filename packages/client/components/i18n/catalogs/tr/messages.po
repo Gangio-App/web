@@ -5342,3 +5342,219 @@ msgstr "Bakiyen"
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Not enough coins"
 msgstr "Yetersiz coin"
+
+#: gangio batch
+msgid "Upload files up to {size} MB"
+msgstr "{size} MB'a kadar dosya yükleme"
+
+#: gangio batch
+msgid "Server tag next to members' names"
+msgstr "Üyelerin adının yanında sunucu etiketi"
+
+#: gangio batch
+msgid "Server tag"
+msgstr "Sunucu etiketi"
+
+#: gangio batch
+msgid "Members can wear this tag next to their name from Profile, Name style."
+msgstr "Üyeler bu etiketi Profil > Ad stili bölümünden adlarının yanına takabilir."
+
+#: gangio batch
+msgid "Saved. Members can now wear it."
+msgstr "Kaydedildi. Üyeler artık takabilir."
+
+#: gangio batch
+msgid "Servers boosted to Level 2 can set a tag. Join one to wear its tag next to your name."
+msgstr "Seviye 2'ye boostlanan sunucular etiket belirleyebilir. Etiketini adının yanında taşımak için birine katıl."
+
+#: gangio batch
+msgid "{cost} Gang Coins each"
+msgstr "Her biri {cost} Gang Coin"
+
+#: gangio batch
+msgid "Forward"
+msgstr "İlet"
+
+#: gangio batch
+msgid "Super react"
+msgstr "Süper tepki"
+
+#: gangio batch
+msgid "Send a gift"
+msgstr "Hediye gönder"
+
+#: gangio batch
+msgid "🎁 Sent a gift"
+msgstr "🎁 Bir hediye gönderdi"
+
+#: gangio batch
+msgid "📊 Started a poll"
+msgstr "📊 Bir anket başlattı"
+
+#: gangio batch
+msgid "↪ Forwarded a message"
+msgstr "↪ Bir mesaj iletti"
+
+#: gangio batch
+msgid "1 super reaction"
+msgstr "1 süper tepki"
+
+#: gangio batch
+msgid "{count} super reactions"
+msgstr "{count} süper tepki"
+
+#: gangio batch
+msgid "less than a month"
+msgstr "bir aydan az"
+
+#: gangio batch
+msgid "1 month"
+msgstr "1 ay"
+
+#: gangio batch
+msgid "{months} months"
+msgstr "{months} ay"
+
+#: gangio batch
+msgid "Server booster since {since}"
+msgstr "{since} tarihinden beri sunucu boostçusu"
+
+#: gangio batch
+msgid "Create a poll"
+msgstr "Anket oluştur"
+
+#: gangio batch
+msgid "Server tag of {serverName}"
+msgstr "{serverName} sunucu etiketi"
+
+#: gangio batch
+msgid "Forwarded message unavailable"
+msgstr "İletilen mesaj kullanılamıyor"
+
+#: gangio batch
+msgid "Forwarded"
+msgstr "İletildi"
+
+#: gangio batch
+msgid "From a direct message"
+msgstr "Özel mesajdan"
+
+#: gangio batch
+msgid "1 vote"
+msgstr "1 oy"
+
+#: gangio batch
+msgid "{n} votes"
+msgstr "{n} oy"
+
+#: gangio batch
+msgid "Poll closed"
+msgstr "Anket kapandı"
+
+#: gangio batch
+msgid "Pick as many as you like"
+msgstr "İstediğin kadar seç"
+
+#: gangio batch
+msgid "Pick one"
+msgstr "Birini seç"
+
+#: gangio batch
+msgid "{mins}m left"
+msgstr "{mins} dk kaldı"
+
+#: gangio batch
+msgid "{hours}h left"
+msgstr "{hours} sa kaldı"
+
+#: gangio batch
+msgid "{days}d left"
+msgstr "{days} gün kaldı"
+
+#: gangio batch
+msgid "Loading poll…"
+msgstr "Anket yükleniyor…"
+
+#: gangio batch
+msgid "This poll isn't available"
+msgstr "Bu anket kullanılamıyor"
+
+#: gangio batch
+msgid "Poll"
+msgstr "Anket"
+
+#: gangio batch
+msgid "End poll"
+msgstr "Anketi bitir"
+
+#: gangio batch
+msgid "1 hour"
+msgstr "1 saat"
+
+#: gangio batch
+msgid "1 day"
+msgstr "1 gün"
+
+#: gangio batch
+msgid "3 days"
+msgstr "3 gün"
+
+#: gangio batch
+msgid "1 week"
+msgstr "1 hafta"
+
+#: gangio batch
+msgid "No end"
+msgstr "Süresiz"
+
+#: gangio batch
+msgid "What do you want to ask?"
+msgstr "Ne sormak istiyorsun?"
+
+#: gangio batch
+msgid "Answer {n}"
+msgstr "Cevap {n}"
+
+#: gangio batch
+msgid "Post poll"
+msgstr "Anketi paylaş"
+
+#: gangio batch
+msgid "Question"
+msgstr "Soru"
+
+#: gangio batch
+msgid "Answers"
+msgstr "Cevaplar"
+
+#: gangio batch
+msgid "Add an answer"
+msgstr "Cevap ekle"
+
+#: gangio batch
+msgid "Duration"
+msgstr "Süre"
+
+#: gangio batch
+msgid "Allow multiple answers"
+msgstr "Birden fazla cevaba izin ver"
+
+#: gangio batch
+msgid "Send to {count}"
+msgstr "{count} sohbete gönder"
+
+#: gangio batch
+msgid "Forward message"
+msgstr "Mesajı ilet"
+
+#: gangio batch
+msgid "Search conversations"
+msgstr "Sohbetlerde ara"
+
+#: gangio batch
+msgid "Add a message (optional)"
+msgstr "Mesaj ekle (isteğe bağlı)"
+
+#: gangio batch
+msgid "Nothing found"
+msgstr "Hiçbir şey bulunamadı"
