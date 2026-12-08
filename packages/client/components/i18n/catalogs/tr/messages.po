@@ -4746,3 +4746,11 @@ msgstr "Resmi"
 #: components/modal/modals/Changelog.tsx
 msgid "No updates yet."
 msgstr "Henüz güncelleme yok."
+
+#: components/app/interface/channels/text/Message.tsx
+msgid "Official account"
+msgstr "Resmi Hesap"
+
+#: components/app/interface/channels/text/Message.tsx
+msgid "Official Gangio account"
+msgstr "Resmi Gangio hesabı"

@@ -4635,3 +4635,11 @@ msgstr "Official"
 #: components/modal/modals/Changelog.tsx
 msgid "No updates yet."
 msgstr "No updates yet."
+
+#: components/app/interface/channels/text/Message.tsx
+msgid "Official account"
+msgstr "Official"
+
+#: components/app/interface/channels/text/Message.tsx
+msgid "Official Gangio account"
+msgstr "Official Gangio account"

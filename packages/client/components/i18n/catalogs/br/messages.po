@@ -4097,3 +4097,11 @@ msgstr ""
 #: components/i18n/errors.ts
 msgid "Your user has already been created? Try logging in again or refreshing the app."
 msgstr ""
+
+#: components/app/interface/channels/text/Message.tsx
+msgid "Official account"
+msgstr ""
+
+#: components/app/interface/channels/text/Message.tsx
+msgid "Official Gangio account"
+msgstr ""

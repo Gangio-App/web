@@ -4052,3 +4052,11 @@ msgstr "Login with Steam"
 
 msgid "OR CONTINUE WITH"
 msgstr "OR CONTINUE WITH"
+
+#: components/app/interface/channels/text/Message.tsx
+msgid "Official account"
+msgstr ""
+
+#: components/app/interface/channels/text/Message.tsx
+msgid "Official Gangio account"
+msgstr ""

@@ -5,8 +5,10 @@ import { Message as MessageInterface, WebsiteEmbed } from "stoat.js";
 import { cva, css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 import { decodeTime } from "ulid";
+import { BiSolidCheckCircle } from "solid-icons/bi";
 
 import { useClient } from "@revolt/client";
+import { OFFICIAL_ACCOUNT_ID } from "@revolt/common/lib/gangio";
 import { useTime } from "@revolt/i18n";
 import { Markdown } from "@revolt/markdown";
 import { useState } from "@revolt/state";
@@ -173,6 +175,14 @@ export function Message(props: Props) {
               <Symbol size={16}>link</Symbol>
             </Tooltip>
           </Match>
+          <Match when={props.message.authorId === OFFICIAL_ACCOUNT_ID}>
+            <Tooltip content={t`Official Gangio account`} placement="top">
+              <OfficialTag>
+                <BiSolidCheckCircle size={12} />
+                {t`Official account`}
+              </OfficialTag>
+            </Tooltip>
+          </Match>
           <Match when={props.message.author?.privileged}>
             <Tooltip content={t`Official Communication`} placement="top">
               <Symbol size={16}>brightness_alert</Symbol>
@@ -305,6 +315,24 @@ export function Message(props: Props) {
 /**
  * New user indicator
  */
+const OfficialTag = styled("span", {
+  base: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "3px",
+    padding: "1px 6px",
+    borderRadius: "999px",
+    background: "var(--md-sys-color-primary)",
+    color: "var(--md-sys-color-on-primary)",
+    fontSize: "10px",
+    fontWeight: 700,
+    letterSpacing: "0.04em",
+    textTransform: "uppercase",
+    lineHeight: "16px",
+    whiteSpace: "nowrap",
+  },
+});
+
 const NewUser = styled("div", {
   base: {
     fill: "var(--md-sys-color-primary)",

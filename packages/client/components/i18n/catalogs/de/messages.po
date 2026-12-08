@@ -4113,3 +4113,11 @@ msgstr "Zum offiziellen Gangio-Server"
 #: src/interface/Home.tsx
 msgid "Join the Gangio Official Server"
 msgstr "Tritt dem offiziellen Gangio-Server bei"
+
+#: components/app/interface/channels/text/Message.tsx
+msgid "Official account"
+msgstr ""
+
+#: components/app/interface/channels/text/Message.tsx
+msgid "Official Gangio account"
+msgstr ""
