@@ -4220,3 +4220,11 @@ msgstr "No frame"
 #: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
 msgid "Open Gang Shop"
 msgstr "Open Gang Shop"
+
+#: src/interface/Shop.tsx
+msgid "Equipped"
+msgstr "Equipped"
+
+#: src/interface/Shop.tsx
+msgid "Remove"
+msgstr "Remove"

@@ -17,10 +17,11 @@ import {
 } from "@revolt/common/lib/gangio";
 import { useModals } from "@revolt/modal";
 import { useState } from "@revolt/state";
-import { Avatar, Button, Header, main } from "@revolt/ui";
+import { Avatar, Header, main } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { GangCoin as Coin } from "@revolt/app/interface/GangCoin";
+import { ShopButton } from "@revolt/app/interface/ShopButton";
 
 import { HeaderIcon } from "./common/CommonHeader";
 
@@ -144,18 +145,15 @@ export function Shop() {
                       <Symbol size={18}>local_fire_department</Symbol>
                       {streakText(p())}
                     </Streak>
-                    <Button
-                      size="sm"
-                      variant={p().can_checkin ? "filled" : "tonal"}
-                      isDisabled={!p().can_checkin || busy() === "checkin"}
-                      onPress={() =>
-                        run("checkin", () => shopCheckin(token()), checkinDone)
-                      }
+                    <ShopButton
+                      kind="equip"
+                      disabled={!p().can_checkin || busy() === "checkin"}
+                      onClick={() => run("checkin", () => shopCheckin(token()), checkinDone)}
                     >
                       <Show when={p().can_checkin} fallback={<Trans>Come back tomorrow</Trans>}>
-                        {checkinText(p())}
+                        <Coin size={18} /> {checkinText(p())}
                       </Show>
-                    </Button>
+                    </ShopButton>
                   </CheckinBox>
                 </Hero>
 
@@ -185,34 +183,32 @@ export function Shop() {
                           <ItemName>{item.name}</ItemName>
                           <Switch>
                             <Match when={equipped()}>
-                              <Button
-                                size="xs"
-                                variant="tonal"
-                                isDisabled={busy() === item.id}
-                                onPress={() => run(item.id, () => shopEquip(token(), null), () => t`Frame removed`)}
+                              <ShopButton
+                                kind="equipped"
+                                disabled={busy() === item.id}
+                                onClick={() => run(item.id, () => shopEquip(token(), null), () => t`Frame removed`)}
                               >
-                                <Trans>Equipped · Remove</Trans>
-                              </Button>
+                                <span class="idle">✓ <Trans>Equipped</Trans></span>
+                                <span class="hover"><Trans>Remove</Trans></span>
+                              </ShopButton>
                             </Match>
                             <Match when={owned()}>
-                              <Button
-                                size="xs"
-                                variant="filled"
-                                isDisabled={busy() === item.id}
-                                onPress={() => run(item.id, () => shopEquip(token(), item.id), () => equippedText(item.name))}
+                              <ShopButton
+                                kind="equip"
+                                disabled={busy() === item.id}
+                                onClick={() => run(item.id, () => shopEquip(token(), item.id), () => equippedText(item.name))}
                               >
                                 <Trans>Equip</Trans>
-                              </Button>
+                              </ShopButton>
                             </Match>
                             <Match when={!owned()}>
-                              <Button
-                                size="xs"
-                                variant={affordable() ? "filled" : "outlined"}
-                                isDisabled={!affordable() || busy() === item.id}
-                                onPress={() => run(item.id, () => shopBuy(token(), item.id), () => boughtText(item.name))}
+                              <ShopButton
+                                kind={affordable() ? "buy" : "locked"}
+                                disabled={!affordable() || busy() === item.id}
+                                onClick={() => run(item.id, () => shopBuy(token(), item.id), () => boughtText(item.name))}
                               >
-                                <Coin size={14} /> {item.price.toLocaleString()}
-                              </Button>
+                                <Coin size={18} /> {item.price.toLocaleString()}
+                              </ShopButton>
                             </Match>
                           </Switch>
                         </Card>
@@ -332,8 +328,6 @@ const CheckinBox = styled("div", {
     flexDirection: "column",
     alignItems: "flex-end",
     gap: "10px",
-    "& button": { background: "#fff !important", "--color": "#5b21b6 !important" },
-    "& button[disabled]": { opacity: 0.7 },
   },
 });
 
@@ -373,7 +367,11 @@ const Card = styled("div", {
     border: "2px solid transparent",
     transition: "var(--transitions-fast) all",
     _hover: { transform: "translateY(-3px)", background: "var(--md-sys-color-surface-container-high)" },
-    "&[data-equipped]": { borderColor: "var(--md-sys-color-primary)" },
+    "&[data-equipped]": {
+      borderColor: "#a78bfa",
+      background: "linear-gradient(180deg, rgba(124,92,255,0.16), var(--md-sys-color-surface-container))",
+      boxShadow: "0 0 0 4px rgba(124,92,255,0.12)",
+    },
   },
 });
 

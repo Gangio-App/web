@@ -174,7 +174,7 @@ export function setLocalFrame(userId: string, url?: string) {
  */
 export async function refreshFrames() {
   try {
-    const res = await fetch("/api/shop/public/frames");
+    const res = await fetch("/api/shop/public/frames", { cache: "no-store" });
     if (!res.ok) return;
     const data = (await res.json()) as { frames: Record<string, string> };
     setFrames(data.frames ?? {});

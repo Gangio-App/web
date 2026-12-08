@@ -4277,3 +4277,11 @@ msgstr ""
 #: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
 msgid "Open Gang Shop"
 msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Equipped"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Remove"
+msgstr ""

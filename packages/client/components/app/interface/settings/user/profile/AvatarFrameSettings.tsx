@@ -5,6 +5,7 @@ import { useNavigate } from "@solidjs/router";
 import { styled } from "styled-system/jsx";
 
 import { GangCoin } from "@revolt/app/interface/GangCoin";
+import { ShopButton } from "@revolt/app/interface/ShopButton";
 import { useClient } from "@revolt/client";
 import {
   ShopItem,
@@ -15,7 +16,7 @@ import {
 } from "@revolt/common/lib/gangio";
 import { useModals } from "@revolt/modal";
 import { useState } from "@revolt/state";
-import { Avatar, Button, Column, Text } from "@revolt/ui";
+import { Avatar, Column, Text } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 /**
@@ -125,9 +126,9 @@ export function AvatarFrameSettings() {
           <ErrorText>{error()}</ErrorText>
         </Show>
         <div>
-          <Button size="sm" variant="tonal" onPress={openShop}>
+          <ShopButton kind="buy" onClick={openShop}>
             <Symbol size={18}>storefront</Symbol> <Trans>Open Gang Shop</Trans>
-          </Button>
+          </ShopButton>
         </div>
       </Show>
     </Column>
@@ -169,7 +170,7 @@ const Tile = styled("button", {
     border: "2px solid transparent",
     transition: "var(--transitions-fast) all",
     _hover: { background: "var(--md-sys-color-surface-container-high)" },
-    "&[data-active]": { borderColor: "var(--md-sys-color-primary)", background: "var(--md-sys-color-primary-container)" },
+    "&[data-active]": { borderColor: "#a78bfa", background: "rgba(124, 92, 255, 0.16)" },
     "&[data-locked]": { opacity: 0.55, filter: "saturate(0.6)" },
     "&[data-locked]:hover": { opacity: 0.85 },
     "&[data-busy]": { opacity: 0.6, pointerEvents: "none" },

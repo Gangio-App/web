@@ -4910,3 +4910,11 @@ msgstr "Çerçeve yok"
 #: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
 msgid "Open Gang Shop"
 msgstr "Gang Mağazasını aç"
+
+#: src/interface/Shop.tsx
+msgid "Equipped"
+msgstr "Takılı"
+
+#: src/interface/Shop.tsx
+msgid "Remove"
+msgstr "Çıkar"
