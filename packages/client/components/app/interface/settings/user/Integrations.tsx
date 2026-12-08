@@ -54,7 +54,7 @@ export function Integrations() {
     if (!userId) return;
 
     const clientId = import.meta.env.VITE_SPOTIFY_CLIENT_ID || "1c3e239518c74651a4e758e37be6947d";
-    const callbackUrl = import.meta.env.VITE_SPOTIFY_CALLBACK || "https://gangio.pro/api/spotify/callback";
+    const callbackUrl = import.meta.env.VITE_SPOTIFY_CALLBACK || `${window.location.origin}/api/spotify/callback`;
     const authUrl = `https://accounts.spotify.com/authorize?client_id=${clientId}&response_type=code&redirect_uri=${encodeURIComponent(callbackUrl)}&scope=${encodeURIComponent("user-read-currently-playing")}&state=${userId}`;
 
     const popup = window.open(authUrl, "_blank", "width=600,height=800");

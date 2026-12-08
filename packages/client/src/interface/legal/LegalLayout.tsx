@@ -25,7 +25,7 @@ import Wordmark from "../../../public/assets/web/wordmark.svg?component-solid";
 
 const URLS = {
   signup: "/login/create",
-  login: "/login/auth",
+  login: "/login",
   donate: "https://buymeacoffee.com/korybantes",
   bluesky: "https://bsky.app/profile/gangio.pro",
   github: "https://github.com/Gangio-App",

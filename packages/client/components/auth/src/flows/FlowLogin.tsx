@@ -88,7 +88,7 @@ export default function FlowLogin() {
     const top = window.screen.height / 2 - height / 2;
 
     window.open(
-      "https://gangio.pro/api/steam/login",
+      `${window.location.origin}/api/steam/login`,
       "Steam Login",
       `width=${width},height=${height},top=${top},left=${left},scrollbars=yes`,
     );

@@ -49,7 +49,7 @@ const URLS = {
     "https://github.com/gangio/for-desktop/releases/latest/download/Gangio.dmg",
   ios: "https://testflight.apple.com/join/4EqcbpG8",
   signup: "/login/create",
-  login: "/login/auth",
+  login: "/login",
   donate: "https://buymeacoffee.com/korybantes",
   bluesky: "https://bsky.app/profile/gangio.pro",
   github: "https://github.com/Gangio-App",
