@@ -6,18 +6,22 @@ import { styled } from "styled-system/jsx";
 
 import { useClient } from "@revolt/client";
 import {
+  NameStyle,
   ShopItem,
   ShopProfile,
   fetchShop,
   refreshFrames,
+  refreshNames,
   setLocalFrame,
+  setLocalNameStyle,
   shopBuy,
   shopCheckin,
   shopEquip,
+  shopNameColor,
 } from "@revolt/common/lib/gangio";
 import { useModals } from "@revolt/modal";
 import { useState } from "@revolt/state";
-import { Avatar, Header, main } from "@revolt/ui";
+import { Avatar, Header, StyledName, main } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { GangCoin as Coin } from "@revolt/app/interface/GangCoin";
@@ -54,9 +58,11 @@ export function Shop() {
       const me = client().user?.id;
       if (me) {
         const item = next.items.find((i) => i.id === next.equipped);
-        setLocalFrame(me, item?.image);
+        setLocalFrame(me, item?.image ?? undefined);
+        setLocalNameStyle(me, nameStyleOf(next));
       }
       refreshFrames();
+      refreshNames();
       if (ok) say(ok(next));
     } catch (e) {
       say((e as Error).message, true);
@@ -64,6 +70,22 @@ export function Shop() {
       setBusy(undefined);
     }
   }
+
+  /** Turn equipped item ids into a renderable style */
+  const nameStyleOf = (p: ShopProfile, patch: NameStyle = {}): NameStyle => {
+    const styleOf = (id: string | null) =>
+      (p.items.find((i) => i.id === id)?.style ?? null) as never;
+    return {
+      effect: styleOf(p.name_style.effect),
+      font: styleOf(p.name_style.font),
+      color: p.name_style.color,
+      ...patch,
+    };
+  };
+  const myName = () => client().user?.displayName ?? client().user?.username ?? "Gangio";
+  const ofType = (p: ShopProfile, type: ShopItem["type"]) =>
+    p.items.filter((i) => i.type === type);
+  const boughtNameText = (name: string) => t`You got ${name}! It's on your name now.`;
 
   const rarityLabel = (r: ShopItem["rarity"]) =>
     ({ common: t`Common`, rare: t`Rare`, epic: t`Epic`, legendary: t`Legendary` })[r];
@@ -164,7 +186,7 @@ export function Shop() {
                 {/* Frames */}
                 <SectionTitle><Trans>Avatar frames</Trans></SectionTitle>
                 <Grid>
-                  <For each={p().items}>
+                  <For each={ofType(p(), "frame")}>
                     {(item) => {
                       const owned = () => p().owned.includes(item.id);
                       const equipped = () => p().equipped === item.id;
@@ -216,6 +238,147 @@ export function Shop() {
                     }}
                   </For>
                 </Grid>
+
+                {/* Name styles */}
+                <SectionTitle><Trans>Name styles</Trans></SectionTitle>
+                <NameHero>
+                  <span class="label"><Trans>How your name looks</Trans></span>
+                  <span class="name">
+                    <StyledName style={nameStyleOf(p())}>{myName()}</StyledName>
+                  </span>
+                </NameHero>
+
+                {(() => {
+                  const NameCard = (props: { item: ShopItem; preview: NameStyle }) => {
+                    const item = props.item;
+                    const slotId = () =>
+                      item.type === "name_effect" ? p().name_style.effect : p().name_style.font;
+                    const owned = () => p().owned.includes(item.id);
+                    const equipped = () => slotId() === item.id;
+                    const affordable = () => p().balance >= item.price;
+                    return (
+                      <Card data-equipped={equipped() ? "" : undefined}>
+                        <RarityChip class={rarity({ r: item.rarity })}>{rarityLabel(item.rarity)}</RarityChip>
+                        <NamePreview>
+                          <StyledName style={props.preview}>{myName()}</StyledName>
+                        </NamePreview>
+                        <ItemName>{item.name}</ItemName>
+                        <Switch>
+                          <Match when={equipped()}>
+                            <ShopButton
+                              kind="equipped"
+                              disabled={busy() === item.id}
+                              onClick={() => run(item.id, () => shopEquip(token(), null, item.type), () => t`Name style removed`)}
+                            >
+                              <span class="idle">✓ <Trans>Equipped</Trans></span>
+                              <span class="hover"><Trans>Remove</Trans></span>
+                            </ShopButton>
+                          </Match>
+                          <Match when={owned()}>
+                            <ShopButton
+                              kind="equip"
+                              disabled={busy() === item.id}
+                              onClick={() => run(item.id, () => shopEquip(token(), item.id), () => equippedText(item.name))}
+                            >
+                              <Trans>Equip</Trans>
+                            </ShopButton>
+                          </Match>
+                          <Match when={!owned()}>
+                            <ShopButton
+                              kind={affordable() ? "buy" : "locked"}
+                              disabled={!affordable() || busy() === item.id}
+                              onClick={() => run(item.id, () => shopBuy(token(), item.id), () => boughtNameText(item.name))}
+                            >
+                              <Coin size={18} /> {item.price.toLocaleString()}
+                            </ShopButton>
+                          </Match>
+                        </Switch>
+                      </Card>
+                    );
+                  };
+
+                  const colorItem = () => ofType(p(), "name_color")[0];
+                  const ownsColor = () => !!colorItem() && p().owned.includes(colorItem()!.id);
+                  let colorTimer: ReturnType<typeof setTimeout> | undefined;
+                  const [draft, setDraft] = createSignal<string>();
+                  const shownColor = () => draft() ?? p().name_style.color ?? "#e11d48";
+
+                  return (
+                    <>
+                      <SubTitle><Trans>Effects</Trans></SubTitle>
+                      <Grid>
+                        <For each={ofType(p(), "name_effect")}>
+                          {(item) => (
+                            <NameCard item={item} preview={nameStyleOf(p(), { effect: item.style as never })} />
+                          )}
+                        </For>
+                      </Grid>
+
+                      <SubTitle><Trans>Fonts</Trans></SubTitle>
+                      <Grid>
+                        <For each={ofType(p(), "name_font")}>
+                          {(item) => (
+                            <NameCard item={item} preview={nameStyleOf(p(), { font: item.style as never })} />
+                          )}
+                        </For>
+                      </Grid>
+
+                      <Show when={colorItem()}>
+                        {(item) => (
+                          <>
+                            <SubTitle><Trans>Colour</Trans></SubTitle>
+                            <ColorRow>
+                              <div class="text">
+                                <strong>{item().name}</strong>
+                                <span>
+                                  <Trans>Pick any colour for Crimson Glow and Neon Pulse, or use it on its own.</Trans>
+                                </span>
+                              </div>
+                              <Show
+                                when={ownsColor()}
+                                fallback={
+                                  <ShopButton
+                                    kind={p().balance >= item().price ? "buy" : "locked"}
+                                    disabled={p().balance < item().price || busy() === item().id}
+                                    onClick={() => run(item().id, () => shopBuy(token(), item().id), () => boughtNameText(item().name))}
+                                  >
+                                    <Coin size={18} /> {item().price.toLocaleString()}
+                                  </ShopButton>
+                                }
+                              >
+                                <input
+                                  type="color"
+                                  value={shownColor()}
+                                  aria-label={t`Name colour`}
+                                  onInput={(e) => {
+                                    const value = e.currentTarget.value;
+                                    setDraft(value);
+                                    const me = client().user?.id;
+                                    if (me) setLocalNameStyle(me, nameStyleOf(p(), { color: value }));
+                                    clearTimeout(colorTimer);
+                                    colorTimer = setTimeout(
+                                      () => run("color", () => shopNameColor(token(), value)).then(() => setDraft(undefined)),
+                                      600,
+                                    );
+                                  }}
+                                />
+                                <Show when={p().name_style.color}>
+                                  <ShopButton
+                                    kind="equip"
+                                    disabled={busy() === "color"}
+                                    onClick={() => run("color", () => shopNameColor(token(), null), () => t`Colour reset`)}
+                                  >
+                                    <Trans>Reset</Trans>
+                                  </ShopButton>
+                                </Show>
+                              </Show>
+                            </ColorRow>
+                          </>
+                        )}
+                      </Show>
+                    </>
+                  );
+                })()}
 
                 {/* Ways to earn */}
                 <SectionTitle><Trans>Ways to earn Gang Coins</Trans></SectionTitle>
@@ -405,6 +568,69 @@ const Preview = styled("div", {
 
 const ItemName = styled("div", {
   base: { fontWeight: 800, fontSize: "15px", textAlign: "center", color: "var(--md-sys-color-on-surface)" },
+});
+
+const SubTitle = styled("h3", {
+  base: {
+    fontSize: "12px",
+    fontWeight: 800,
+    textTransform: "uppercase",
+    letterSpacing: "0.08em",
+    color: "var(--md-sys-color-outline)",
+    marginBottom: "-6px",
+  },
+});
+
+const NameHero = styled("div", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "16px",
+    flexWrap: "wrap",
+    padding: "20px 24px",
+    borderRadius: "20px",
+    background: "var(--md-sys-color-surface-container)",
+    color: "var(--md-sys-color-on-surface)",
+    "& .label": { fontSize: "13px", fontWeight: 700, color: "var(--md-sys-color-outline)" },
+    "& .name": { fontSize: "26px", lineHeight: 1.4 },
+  },
+});
+
+const NamePreview = styled("div", {
+  base: {
+    minHeight: "64px",
+    maxWidth: "100%",
+    display: "grid",
+    placeItems: "center",
+    fontSize: "19px",
+    lineHeight: 1.5,
+    color: "var(--md-sys-color-on-surface)",
+  },
+});
+
+const ColorRow = styled("div", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "14px",
+    flexWrap: "wrap",
+    padding: "16px 20px",
+    borderRadius: "20px",
+    background: "var(--md-sys-color-surface-container)",
+    color: "var(--md-sys-color-on-surface)",
+    "& .text": { flex: 1, minWidth: "200px", display: "flex", flexDirection: "column", gap: "2px" },
+    "& .text span": { fontSize: "13px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& input[type=color]": {
+      width: "48px",
+      height: "40px",
+      padding: 0,
+      border: "none",
+      borderRadius: "12px",
+      background: "transparent",
+      cursor: "pointer",
+    },
+  },
 });
 
 const EarnGrid = styled("div", {

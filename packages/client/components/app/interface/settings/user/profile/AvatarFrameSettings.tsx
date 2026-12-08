@@ -33,8 +33,8 @@ export function AvatarFrameSettings() {
   const [busy, setBusy] = createSignal<string | null>();
   const [error, setError] = createSignal<string>();
 
-  const owned = () => shop()?.items.filter((i) => shop()!.owned.includes(i.id)) ?? [];
-  const locked = () => shop()?.items.filter((i) => !shop()!.owned.includes(i.id)) ?? [];
+  const owned = () => shop()?.items.filter((i) => i.type === "frame" && shop()!.owned.includes(i.id)) ?? [];
+  const locked = () => shop()?.items.filter((i) => i.type === "frame" && !shop()!.owned.includes(i.id)) ?? [];
 
   async function equip(item: ShopItem | null) {
     setBusy(item?.id ?? "none");

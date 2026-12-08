@@ -15,8 +15,20 @@ export default defineConfig({
     extend: {
       keyframes: {
         gangioNameGlow: {
-          "0%, 100%": { boxShadow: "0 0 8px 0 rgba(225, 29, 72, 0.55)" },
-          "50%": { boxShadow: "0 0 16px 3px rgba(225, 29, 72, 0.85)" },
+          "0%, 100%": { boxShadow: "0 0 8px 0 color-mix(in srgb, var(--nc, #e11d48) 55%, transparent)" },
+          "50%": { boxShadow: "0 0 16px 3px color-mix(in srgb, var(--nc, #e11d48) 85%, transparent)" },
+        },
+        gangioShimmer: {
+          "0%": { backgroundPosition: "0% 0" },
+          "100%": { backgroundPosition: "-200% 0" },
+        },
+        gangioNeon: {
+          "0%, 100%": { textShadow: "0 0 2px var(--nc, #22d3ee), 0 0 6px var(--nc, #22d3ee)" },
+          "50%": { textShadow: "0 0 3px var(--nc, #22d3ee), 0 0 12px var(--nc, #22d3ee), 0 0 22px var(--nc, #22d3ee)" },
+        },
+        gangioFire: {
+          "0%": { backgroundPosition: "0 0" },
+          "100%": { backgroundPosition: "0 200%" },
         },
         materialPhysicsButtonSelect: {
           "0%": {

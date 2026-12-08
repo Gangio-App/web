@@ -4974,3 +4974,43 @@ msgstr "Hakkımda"
 #: components/app/interface/settings/user/profile/EditProfile.tsx
 msgid "You have unsaved changes"
 msgstr "Kaydedilmemiş değişikliklerin var"
+
+#: src/interface/Shop.tsx
+msgid "Name styles"
+msgstr "İsim stilleri"
+
+#: src/interface/Shop.tsx
+msgid "How your name looks"
+msgstr "İsmin böyle görünüyor"
+
+#: src/interface/Shop.tsx
+msgid "Effects"
+msgstr "Efektler"
+
+#: src/interface/Shop.tsx
+msgid "Fonts"
+msgstr "Yazı tipleri"
+
+#: src/interface/Shop.tsx
+msgid "Colour"
+msgstr "Renk"
+
+#: src/interface/Shop.tsx
+msgid "Pick any colour for Crimson Glow and Neon Pulse, or use it on its own."
+msgstr "Crimson Glow ve Neon Pulse için istediğin rengi seç ya da tek başına kullan."
+
+#: src/interface/Shop.tsx
+msgid "Name colour"
+msgstr "İsim rengi"
+
+#: src/interface/Shop.tsx
+msgid "Colour reset"
+msgstr "Renk sıfırlandı"
+
+#: src/interface/Shop.tsx
+msgid "Name style removed"
+msgstr "İsim stili kaldırıldı"
+
+#: src/interface/Shop.tsx
+msgid "You got {name}! It's on your name now."
+msgstr "{name} senin! Artık isminde."

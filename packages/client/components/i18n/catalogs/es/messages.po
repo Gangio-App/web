@@ -4341,3 +4341,43 @@ msgstr ""
 #: components/app/interface/settings/user/profile/EditProfile.tsx
 msgid "You have unsaved changes"
 msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Name styles"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "How your name looks"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Effects"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Fonts"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Colour"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Pick any colour for Crimson Glow and Neon Pulse, or use it on its own."
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Name colour"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Colour reset"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Name style removed"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "You got {name}! It's on your name now."
+msgstr ""

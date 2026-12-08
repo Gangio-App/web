@@ -100,8 +100,9 @@ export const OFFICIAL_ACCOUNT_ID = "01M9AS91MM8RV0Y6VD9SNDQC4B";
 export interface ShopItem {
   id: string;
   name: string;
-  type: "frame";
-  image: string;
+  type: "frame" | "name_effect" | "name_font" | "name_color";
+  image: string | null;
+  style: string | null;
   price: number;
   rarity: "common" | "rare" | "epic" | "legendary";
 }
@@ -121,6 +122,8 @@ export interface ShopProfile {
     checkin_week_bonus: number;
   };
   equipped: string | null;
+  /** Equipped item ids (effect, font) and the chosen colour */
+  name_style: { effect: string | null; font: string | null; color: string | null };
   owned: string[];
   items: ShopItem[];
   coins?: number;
@@ -145,8 +148,13 @@ export const fetchShop = (token?: string) => shopCall("me", token);
 export const shopCheckin = (token?: string) => shopCall("checkin", token);
 export const shopBuy = (token: string | undefined, item: string) =>
   shopCall("buy", token, { item });
-export const shopEquip = (token: string | undefined, item: string | null) =>
-  shopCall("equip", token, { item });
+export const shopEquip = (
+  token: string | undefined,
+  item: string | null,
+  slot: ShopItem["type"] = "frame",
+) => shopCall("equip", token, { item, slot });
+export const shopNameColor = (token: string | undefined, color: string | null) =>
+  shopCall("name-color", token, { color });
 
 const [frames, setFrames] = createSignal<Record<string, string>>({});
 
@@ -232,18 +240,72 @@ export async function setChannelSlowmode(
   });
 }
 
-// ---------- Name effects ----------
+// ---------- Name styles (Gang Shop) ----------
 
-export type NameEffect = "red-glow";
+export type NameEffect = "red-glow" | "gold-shimmer" | "neon-pulse" | "rainbow" | "fire";
+export type NameFont = "orbitron" | "pacifico" | "bungee" | "marker" | "cinzel" | "pixel";
 
-/** Users with a special name style (ready to become a Gang Shop item later) */
-const NAME_EFFECTS: Record<string, NameEffect> = {
-  "01M9AKM382N48MKYQNZJJ2X3VF": "red-glow", // korybantes
+export interface NameStyle {
+  effect?: NameEffect | null;
+  font?: NameFont | null;
+  color?: string | null;
+}
+
+/** CSS font stacks for purchasable name fonts (loaded from Google Fonts on demand) */
+export const NAME_FONTS: Record<NameFont, { family: string; css: string }> = {
+  orbitron: { family: "Orbitron:wght@700", css: "'Orbitron', sans-serif" },
+  pacifico: { family: "Pacifico", css: "'Pacifico', cursive" },
+  bungee: { family: "Bungee", css: "'Bungee', sans-serif" },
+  marker: { family: "Permanent+Marker", css: "'Permanent Marker', cursive" },
+  cinzel: { family: "Cinzel:wght@700", css: "'Cinzel', serif" },
+  pixel: { family: "Press+Start+2P", css: "'Press Start 2P', monospace" },
 };
 
+let fontsLoaded = false;
+/** Add the name fonts stylesheet once, the first time someone uses one */
+export function ensureNameFonts() {
+  if (fontsLoaded || typeof document === "undefined") return;
+  fontsLoaded = true;
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href =
+    "https://fonts.googleapis.com/css2?" +
+    Object.values(NAME_FONTS)
+      .map((f) => `family=${f.family}`)
+      .join("&") +
+    "&display=swap";
+  document.head.appendChild(link);
+}
+
+const [names, setNames] = createSignal<Record<string, NameStyle>>({});
+
 /**
- * Name effect for a user, if any
+ * Name style for a user, if they have one
  * @param userId User ID
  */
-export const nameEffectFor = (userId?: string): NameEffect | undefined =>
-  userId ? NAME_EFFECTS[userId] : undefined;
+export function nameStyleFor(userId?: string): NameStyle | undefined {
+  if (!userId) return;
+  const s = names()[userId];
+  if (!s || (!s.effect && !s.font && !s.color)) return;
+  if (s.font) ensureNameFonts();
+  return s;
+}
+
+/** Set a user's name style locally (instant feedback after equipping) */
+export function setLocalNameStyle(userId: string, style: NameStyle) {
+  setNames((map) => ({ ...map, [userId]: style }));
+}
+
+/**
+ * Refresh everyone's name styles
+ */
+export async function refreshNames() {
+  try {
+    const res = await fetch("/api/shop/public/names", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = (await res.json()) as { names: Record<string, NameStyle> };
+    setNames(data.names ?? {});
+  } catch {
+    // ignore
+  }
+}
