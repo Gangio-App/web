@@ -11,6 +11,7 @@ import MdGroups from "@material-design-icons/svg/outlined/groups.svg?component-s
 
 import { UserSummary } from "../account/index";
 
+import { AvatarFrameSettings } from "./AvatarFrameSettings";
 import { UserProfileEditor } from "./UserProfileEditor";
 
 /**
@@ -58,6 +59,8 @@ export function EditProfile() {
           </For>
         </CategoryButton.Collapse>
       </CategoryButton.Group>
+
+      <AvatarFrameSettings />
 
       <Column>
         <Text class="title" size="large">

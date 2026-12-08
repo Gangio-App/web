@@ -4204,3 +4204,19 @@ msgstr "1 coin every {minutes} minutes, up to {vcap} a day"
 #: src/interface/Shop.tsx
 msgid "+{reward} for every friend who joins and verifies their email"
 msgstr "+{reward} for every friend who joins and verifies their email"
+
+#: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
+msgid "Avatar Frame"
+msgstr "Avatar Frame"
+
+#: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
+msgid "Frames go around your avatar everywhere: chat, DMs, member lists and your profile."
+msgstr "Frames go around your avatar everywhere: chat, DMs, member lists and your profile."
+
+#: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
+msgid "No frame"
+msgstr "No frame"
+
+#: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
+msgid "Open Gang Shop"
+msgstr "Open Gang Shop"

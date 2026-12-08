@@ -20,6 +20,8 @@ import { useState } from "@revolt/state";
 import { Avatar, Button, Header, main } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
+import { GangCoin as Coin } from "@revolt/app/interface/GangCoin";
+
 import { HeaderIcon } from "./common/CommonHeader";
 
 /**
@@ -276,25 +278,6 @@ export function Shop() {
         </Scroll>
       </main>
     </Base>
-  );
-}
-
-/**
- * Gang Coin icon
- */
-export function Coin(props: { size: number }) {
-  return (
-    <svg width={props.size} height={props.size} viewBox="0 0 24 24" aria-hidden="true" style={{ "flex-shrink": 0 }}>
-      <defs>
-        <linearGradient id="gangcoin" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#ffd86b" />
-          <stop offset="1" stop-color="#f59e0b" />
-        </linearGradient>
-      </defs>
-      <circle cx="12" cy="12" r="11" fill="url(#gangcoin)" />
-      <circle cx="12" cy="12" r="8.3" fill="none" stroke="#b45309" stroke-opacity="0.35" stroke-width="1.4" />
-      <text x="12" y="16.4" text-anchor="middle" font-size="12" font-weight="900" fill="#92400e" font-family="inherit">g</text>
-    </svg>
   );
 }
 

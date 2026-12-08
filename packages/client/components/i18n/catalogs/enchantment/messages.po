@@ -4249,3 +4249,19 @@ msgstr ""
 #: src/interface/Shop.tsx
 msgid "+{reward} for every friend who joins and verifies their email"
 msgstr ""
+
+#: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
+msgid "Avatar Frame"
+msgstr ""
+
+#: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
+msgid "Frames go around your avatar everywhere: chat, DMs, member lists and your profile."
+msgstr ""
+
+#: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
+msgid "No frame"
+msgstr ""
+
+#: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
+msgid "Open Gang Shop"
+msgstr ""

@@ -4894,3 +4894,19 @@ msgstr "Her {minutes} dakikada 1 coin, günde en fazla {vcap}"
 #: src/interface/Shop.tsx
 msgid "+{reward} for every friend who joins and verifies their email"
 msgstr "Katılıp e-postasını doğrulayan her arkadaş için +{reward}"
+
+#: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
+msgid "Avatar Frame"
+msgstr "Avatar Çerçevesi"
+
+#: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
+msgid "Frames go around your avatar everywhere: chat, DMs, member lists and your profile."
+msgstr "Çerçeveler avatarını her yerde süsler: sohbet, DM'ler, üye listeleri ve profilin."
+
+#: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
+msgid "No frame"
+msgstr "Çerçeve yok"
+
+#: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
+msgid "Open Gang Shop"
+msgstr "Gang Mağazasını aç"
