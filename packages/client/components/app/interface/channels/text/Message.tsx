@@ -107,6 +107,9 @@ export function Message(props: Props) {
               props.message.username
             }
             colour={props.message.roleColour!}
+            userId={
+              props.message.masquerade ? undefined : props.message.authorId
+            }
           />
         </div>
       }

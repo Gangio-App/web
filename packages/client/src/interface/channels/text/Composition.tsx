@@ -16,6 +16,7 @@ import { Channel } from "stoat.js";
 import { CompositionContextMenu } from "@revolt/app";
 import { useClient } from "@revolt/client";
 import { CONFIGURATION, debounce } from "@revolt/common";
+import { slowmodeFor } from "@revolt/common/lib/gangio";
 import { Keybind, KeybindAction, createKeybind } from "@revolt/keybinds";
 import { useModals } from "@revolt/modal";
 import { useState } from "@revolt/state";
@@ -120,14 +121,18 @@ export function MessageComposition(props: Props) {
    * Check if the user is exempt from slow mode
    */
   function isSlowModeExempt() {
-    return false;
+    return (
+      props.channel.havePermission("ExcludeFromSlowmode") ||
+      props.channel.havePermission("ManageMessages") ||
+      props.channel.havePermission("ManageChannel")
+    );
   }
 
   /**
    * Get the current slow mode value for this channel
    */
   function getSlowModeSeconds(): number {
-    return props.channel.slowMode || (props.channel as any).slow_mode || (props.channel as any).slowmode || 0;
+    return slowmodeFor(props.channel.id) || props.channel.slowMode || 0;
   }
 
   /**

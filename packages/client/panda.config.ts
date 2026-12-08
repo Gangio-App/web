@@ -14,6 +14,10 @@ export default defineConfig({
   theme: {
     extend: {
       keyframes: {
+        gangioNameGlow: {
+          "0%, 100%": { boxShadow: "0 0 8px 0 rgba(225, 29, 72, 0.55)" },
+          "50%": { boxShadow: "0 0 16px 3px rgba(225, 29, 72, 0.85)" },
+        },
         materialPhysicsButtonSelect: {
           "0%": {
             paddingInline: "var(--padding-inline)",

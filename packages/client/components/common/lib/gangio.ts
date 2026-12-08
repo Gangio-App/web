@@ -182,3 +182,68 @@ export async function refreshFrames() {
     // ignore
   }
 }
+
+// ---------- Channel slowmode ----------
+// The upstream API has no slowmode, so Gangio stores it in the admin-panel service.
+
+const [slowmodes, setSlowmodes] = createSignal<Record<string, number>>({});
+
+/**
+ * Slowmode in seconds for a channel (0 = off)
+ * @param channelId Channel ID
+ */
+export const slowmodeFor = (channelId?: string) =>
+  channelId ? (slowmodes()[channelId] ?? 0) : 0;
+
+/**
+ * Refresh slowmode settings for every channel
+ */
+export async function refreshSlowmode() {
+  try {
+    const res = await fetch("/api/slowmode/public", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = (await res.json()) as { slowmode: Record<string, number> };
+    setSlowmodes(data.slowmode ?? {});
+  } catch {
+    // ignore
+  }
+}
+
+/**
+ * Change a channel's slowmode (needs Manage Channel)
+ */
+export async function setChannelSlowmode(
+  token: string | undefined,
+  channelId: string,
+  seconds: number,
+) {
+  const res = await fetch("/api/slowmode/public/set", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token, channel: channelId, seconds }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error ?? "Couldn't change slowmode");
+  setSlowmodes((map) => {
+    const next = { ...map };
+    if (seconds > 0) next[channelId] = seconds;
+    else delete next[channelId];
+    return next;
+  });
+}
+
+// ---------- Name effects ----------
+
+export type NameEffect = "red-glow";
+
+/** Users with a special name style (ready to become a Gang Shop item later) */
+const NAME_EFFECTS: Record<string, NameEffect> = {
+  "01M9AKM382N48MKYQNZJJ2X3VF": "red-glow", // korybantes
+};
+
+/**
+ * Name effect for a user, if any
+ * @param userId User ID
+ */
+export const nameEffectFor = (userId?: string): NameEffect | undefined =>
+  userId ? NAME_EFFECTS[userId] : undefined;

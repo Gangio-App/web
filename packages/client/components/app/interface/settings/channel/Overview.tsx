@@ -6,7 +6,9 @@ import type { API } from "stoat.js";
 
 import { useClient } from "@revolt/client";
 import { CONFIGURATION } from "@revolt/common";
+import { setChannelSlowmode, slowmodeFor } from "@revolt/common/lib/gangio";
 import { useModals } from "@revolt/modal";
+import { useState } from "@revolt/state";
 import { Button, CircularProgress, Column, Form2, Row, Text, MenuItem, FloatingSelect } from "@revolt/ui";
 
 import { ChannelSettingsProps } from "../ChannelSettings";
@@ -15,17 +17,19 @@ import { ChannelSettingsProps } from "../ChannelSettings";
  * Channel overview
  */
 export default function ChannelOverview(props: ChannelSettingsProps) {
-  console.log("ChannelOverview Initial:", props.channel.id, (props.channel as any).slowMode, props.channel.slowMode);
   const { t } = useLingui();
   const client = useClient();
   const { openModal } = useModals();
+  const state = useState();
+  const currentSlowmode = () =>
+    String(slowmodeFor(props.channel.id) || props.channel.slowMode || 0);
 
   /* eslint-disable solid/reactivity */
   // we want to take the initial value only
   const editGroup = createFormGroup({
     name: createFormControl(props.channel.name),
     description: createFormControl(props.channel.description || ""),
-    slowMode: createFormControl(props.channel.slowMode?.toString() || "0"),
+    slowMode: createFormControl(currentSlowmode()),
     icon: createFormControl<string | File[] | null>(
       props.channel.animatedIconURL,
     ),
@@ -35,12 +39,12 @@ export default function ChannelOverview(props: ChannelSettingsProps) {
   function onReset() {
     editGroup.controls.name.setValue(props.channel.name);
     editGroup.controls.description.setValue(props.channel.description || "");
-    editGroup.controls.slowMode.setValue(props.channel.slowMode?.toString() || "0");
+    editGroup.controls.slowMode.setValue(currentSlowmode());
     editGroup.controls.icon.setValue(props.channel.animatedIconURL ?? null);
   }
 
   async function onSubmit() {
-    const changes: API.DataEditChannel & { slow_mode?: number } = {
+    const changes: API.DataEditChannel = {
       remove: [],
     };
 
@@ -61,8 +65,11 @@ export default function ChannelOverview(props: ChannelSettingsProps) {
     if (editGroup.controls.slowMode.isDirty) {
       const slowMode = parseInt(editGroup.controls.slowMode.value, 10);
       if (!isNaN(slowMode)) {
-        changes.slow_mode = slowMode;
-        (changes as any).slowmode = slowMode;
+        await setChannelSlowmode(
+          state.auth.getSession()?.token,
+          props.channel.id,
+          slowMode,
+        );
       }
     }
 
@@ -89,8 +96,12 @@ export default function ChannelOverview(props: ChannelSettingsProps) {
       }
     }
 
-    console.log("Saving changes for channel:", props.channel.id, changes);
-    await props.channel.edit(changes);
+    const onlySlowmode =
+      !changes.name &&
+      changes.description === undefined &&
+      !changes.icon &&
+      !changes.remove!.length;
+    if (!onlySlowmode) await props.channel.edit(changes);
   }
 
   const submit = Form2.useSubmitHandler(editGroup, onSubmit, onReset);

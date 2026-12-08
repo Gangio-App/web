@@ -130,6 +130,7 @@ export function MessageReply(props: Props) {
               <Username
                 colour={props.message!.roleColour!}
                 username={(props.mention ? "@" : "") + props.message!.username}
+                userId={props.message!.authorId}
               />
             </NonBreakingText>
           </div>

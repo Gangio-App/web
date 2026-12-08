@@ -4,7 +4,7 @@ import { styled } from "styled-system/jsx";
 import { css } from "styled-system/css";
 import { ServerMember, User, Server } from "stoat.js";
 
-import { Dialog, DialogProps, Profile, Avatar, OverflowingText } from "@revolt/ui";
+import { Dialog, DialogProps, Profile, Avatar, OverflowingText, NameGlow } from "@revolt/ui";
 import { useClient } from "@revolt/client";
 
 import { useModals } from "..";
@@ -322,7 +322,11 @@ export function UserProfileModal(
             </ActionsWrapper>
 
             <IdentitySection>
-              <DisplayName>{props.user.displayName || props.user.username}</DisplayName>
+              <DisplayName>
+                <NameGlow userId={props.user.id}>
+                  {props.user.displayName || props.user.username}
+                </NameGlow>
+              </DisplayName>
               <UsernameRow>
                 <UsernameText>
                   {props.user.username}

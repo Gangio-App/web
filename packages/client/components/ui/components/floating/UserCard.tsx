@@ -7,7 +7,7 @@ import { styled } from "styled-system/jsx";
 import { useModals } from "@revolt/modal";
 import { UserContextMenu } from "@revolt/app";
 
-import { Profile } from "../features";
+import { NameGlow, Profile } from "../features";
 import { Avatar, UserStatus, Text, IconButton } from "../design";
 import { Column, Row } from "../layout";
 import { Symbol as IconSymbol } from "../utils/Symbol";
@@ -270,7 +270,7 @@ export function UserCard(
         <Column gap="sm">
             <Column gap="none" style={{ padding: "0 4px" }}>
               <NameText style={{ color: info().colour ?? "var(--md-sys-color-on-surface)" }}>
-                {info().username}
+                <NameGlow userId={props.user.id}>{info().username}</NameGlow>
               </NameText>
               <UsernameText onClick={openFull}>
                 @{props.user.username}

@@ -741,7 +741,11 @@ function Member(props: { user?: User; member?: ServerMember }) {
       >
         <NameStatusStack>
           <OverflowingText>
-            <Username username={user().username} colour={user().colour!} />
+            <Username
+              username={user().username}
+              colour={user().colour!}
+              userId={(props.user ?? props.member?.user)?.id}
+            />
           </OverflowingText>
           <Show when={status()}>
             <Tooltip
