@@ -5014,3 +5014,67 @@ msgstr "İsim stili kaldırıldı"
 #: src/interface/Shop.tsx
 msgid "You got {name}! It's on your name now."
 msgstr "{name} senin! Artık isminde."
+
+#: components/modal/modals/SendGift.tsx
+msgid "{amount} Gang Coins"
+msgstr "{amount} Gang Coin"
+
+#: components/modal/modals/SendGift.tsx
+msgid "{name} sent you a gift"
+msgstr "{name} sana hediye gönderdi"
+
+#: components/modal/modals/SendGift.tsx
+msgid "Gift unavailable"
+msgstr "Hediye kullanılamıyor"
+
+#: components/modal/modals/SendGift.tsx
+msgid "You sent a gift"
+msgstr "Hediye gönderdin"
+
+#: components/modal/modals/SendGift.tsx
+msgid "Claimed"
+msgstr "Alındı"
+
+#: components/modal/modals/SendGift.tsx
+msgid "Expired"
+msgstr "Süresi doldu"
+
+#: components/modal/modals/SendGift.tsx
+msgid "Claim"
+msgstr "Al"
+
+#: components/modal/modals/SendGift.tsx
+msgid "Waiting"
+msgstr "Bekliyor"
+
+#: components/modal/modals/SendGift.tsx
+msgid "Send a gift to {name}"
+msgstr "{name} kişisine hediye gönder"
+
+#: components/modal/modals/SendGift.tsx
+msgid "You have {amount}"
+msgstr "{amount} coin'in var"
+
+#: components/modal/modals/SendGift.tsx
+msgid "Send gift"
+msgstr "Hediyeyi gönder"
+
+#: components/modal/modals/SendGift.tsx
+msgid "Gang Coins"
+msgstr "Gang Coin"
+
+#: components/modal/modals/SendGift.tsx
+msgid "Shop items"
+msgstr "Mağaza ürünleri"
+
+#: components/modal/modals/SendGift.tsx
+msgid "Amount"
+msgstr "Miktar"
+
+#: components/modal/modals/SendGift.tsx
+msgid "They already own everything in the shop."
+msgstr "Mağazadaki her şeye zaten sahip."
+
+#: components/modal/modals/SendGift.tsx
+msgid "Coins leave your wallet now. If the gift isn't claimed in 14 days, you get them back."
+msgstr "Coin'ler şimdi cüzdanından çıkar. Hediye 14 gün içinde alınmazsa geri alırsın."

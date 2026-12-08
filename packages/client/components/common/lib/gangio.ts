@@ -309,3 +309,50 @@ export async function refreshNames() {
     // ignore
   }
 }
+
+// ---------- Gifts ----------
+// A gift is paid up front and sent as a "gangio:gift/<id>" message in a DM,
+// which renders as a card the recipient can claim.
+
+export const GIFT_MESSAGE = /^gangio:gift\/([a-f0-9]{16})$/;
+
+export interface GiftOptions {
+  balance: number;
+  min: number;
+  items: ShopItem[];
+  recipient_owned: string[];
+}
+
+export interface GiftInfo {
+  id: string;
+  from: string;
+  to: string;
+  coins: number | null;
+  item: ShopItem | null;
+  status: "pending" | "claimed" | "refunded";
+  mine: boolean;
+  expires: string;
+}
+
+async function giftCall<T>(path: string, token: string | undefined, body: Record<string, unknown>) {
+  const res = await fetch(`/api/shop/public/gift/${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token, ...body }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error ?? "Request failed");
+  return data as T;
+}
+
+export const giftOptions = (token: string | undefined, to: string) =>
+  giftCall<GiftOptions>("options", token, { to });
+export const sendGift = (
+  token: string | undefined,
+  to: string,
+  gift: { coins: number } | { item: string },
+) => giftCall<{ id: string }>("send", token, { to, ...gift });
+export const giftInfo = (token: string | undefined, id: string) =>
+  giftCall<GiftInfo>("info", token, { id });
+export const claimGift = (token: string | undefined, id: string) =>
+  giftCall<ShopProfile & { ok: true }>("claim", token, { id });

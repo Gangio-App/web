@@ -179,6 +179,11 @@ export type Modals =
       client: Client;
     }
   | {
+      type: "send_gift";
+      user: User;
+      channel: Channel;
+    }
+  | {
       type: "kick_member";
       member: ServerMember;
     }

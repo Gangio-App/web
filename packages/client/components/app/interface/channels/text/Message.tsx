@@ -7,7 +7,7 @@ import { styled } from "styled-system/jsx";
 import { decodeTime } from "ulid";
 
 import { useClient } from "@revolt/client";
-import { OFFICIAL_ACCOUNT_ID, frameFor } from "@revolt/common/lib/gangio";
+import { GIFT_MESSAGE, OFFICIAL_ACCOUNT_ID, frameFor } from "@revolt/common/lib/gangio";
 import { OfficialTag } from "@revolt/app/interface/OfficialTag";
 import { useTime } from "@revolt/i18n";
 import { Markdown } from "@revolt/markdown";
@@ -35,6 +35,7 @@ import {
 } from "../../../menus/UserContextMenu";
 
 import { EditMessage } from "./EditMessage";
+import { GiftCard } from "./GiftCard";
 
 /**
  * Regex for matching URLs
@@ -275,6 +276,9 @@ export function Message(props: Props) {
         </Match>
         <Match when={props.message.content?.startsWith("[CALL_START_EVENT:") || props.message.content?.startsWith("[CALL_END_EVENT:") || props.message.content === "[CALL_START_EVENT]"}>
           <CallEventCard message={props.message} />
+        </Match>
+        <Match when={props.message.content?.match(GIFT_MESSAGE)}>
+          {(m) => <GiftCard id={m()[1]} />}
         </Match>
         <Match when={props.message.content}>
           <BreakText>

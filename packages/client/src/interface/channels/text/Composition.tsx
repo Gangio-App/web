@@ -499,6 +499,27 @@ export function MessageComposition(props: Props) {
             >
               {(triggerProps) => (
                 <>
+                  <Show
+                    when={
+                      props.channel.type === "DirectMessage" &&
+                      props.channel.recipient &&
+                      !props.channel.recipient.bot
+                    }
+                  >
+                    <MessageBox.InlineIcon size="normal">
+                      <IconButton
+                        onPress={() =>
+                          openModal({
+                            type: "send_gift",
+                            user: props.channel.recipient!,
+                            channel: props.channel,
+                          })
+                        }
+                      >
+                        <Symbol>redeem</Symbol>
+                      </IconButton>
+                    </MessageBox.InlineIcon>
+                  </Show>
                   <MessageBox.InlineIcon size="normal">
                     <IconButton onPress={triggerProps.onClickGif}>
                       <Symbol>gif</Symbol>

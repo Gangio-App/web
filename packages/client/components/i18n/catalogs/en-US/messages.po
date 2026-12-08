@@ -4324,3 +4324,71 @@ msgstr "Name style removed"
 #: src/interface/Shop.tsx
 msgid "You got {name}! It's on your name now."
 msgstr "You got {name}! It's on your name now."
+
+#: components/modal/modals/SendGift.tsx
+msgid "Someone"
+msgstr "Someone"
+
+#: components/modal/modals/SendGift.tsx
+msgid "{amount} Gang Coins"
+msgstr "{amount} Gang Coins"
+
+#: components/modal/modals/SendGift.tsx
+msgid "{name} sent you a gift"
+msgstr "{name} sent you a gift"
+
+#: components/modal/modals/SendGift.tsx
+msgid "Gift unavailable"
+msgstr "Gift unavailable"
+
+#: components/modal/modals/SendGift.tsx
+msgid "You sent a gift"
+msgstr "You sent a gift"
+
+#: components/modal/modals/SendGift.tsx
+msgid "Claimed"
+msgstr "Claimed"
+
+#: components/modal/modals/SendGift.tsx
+msgid "Expired"
+msgstr "Expired"
+
+#: components/modal/modals/SendGift.tsx
+msgid "Claim"
+msgstr "Claim"
+
+#: components/modal/modals/SendGift.tsx
+msgid "Waiting"
+msgstr "Waiting"
+
+#: components/modal/modals/SendGift.tsx
+msgid "Send a gift to {name}"
+msgstr "Send a gift to {name}"
+
+#: components/modal/modals/SendGift.tsx
+msgid "You have {amount}"
+msgstr "You have {amount}"
+
+#: components/modal/modals/SendGift.tsx
+msgid "Send gift"
+msgstr "Send gift"
+
+#: components/modal/modals/SendGift.tsx
+msgid "Gang Coins"
+msgstr "Gang Coins"
+
+#: components/modal/modals/SendGift.tsx
+msgid "Shop items"
+msgstr "Shop items"
+
+#: components/modal/modals/SendGift.tsx
+msgid "Amount"
+msgstr "Amount"
+
+#: components/modal/modals/SendGift.tsx
+msgid "They already own everything in the shop."
+msgstr "They already own everything in the shop."
+
+#: components/modal/modals/SendGift.tsx
+msgid "Coins leave your wallet now. If the gift isn't claimed in 14 days, you get them back."
+msgstr "Coins leave your wallet now. If the gift isn't claimed in 14 days, you get them back."
