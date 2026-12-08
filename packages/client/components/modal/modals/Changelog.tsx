@@ -110,6 +110,7 @@ export function ChangelogModal(
       }
       actions={actions()}
     >
+      <ScrollArea>
       <Switch
         fallback={
           <Column>
@@ -140,6 +141,7 @@ export function ChangelogModal(
           <RenderLog post={currentLog()!} />
         </Match>
       </Switch>
+      </ScrollArea>
     </Dialog>
   );
 }
@@ -172,5 +174,20 @@ function RenderLog(props: { post: ChangelogPost }) {
 const Image = styled("img", {
   base: {
     borderRadius: "var(--borderRadius-md)",
+  },
+});
+
+/**
+ * Scrollable body that stays inside the dialog (never scrolls the page)
+ */
+const ScrollArea = styled("div", {
+  base: {
+    maxHeight: "min(60vh, 520px)",
+    overflowY: "auto",
+    overscrollBehavior: "contain",
+    paddingInlineEnd: "8px",
+    wordBreak: "break-word",
+    "& pre": { whiteSpace: "pre-wrap" },
+    "& img": { maxWidth: "100%" },
   },
 });

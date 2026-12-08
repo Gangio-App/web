@@ -207,7 +207,8 @@ export function InboxModal(props: DialogProps & Modals & { type: "inbox" }) {
         { text: <Trans>Close</Trans> },
       ]}
     >
-      <Column gap="sm" use:scrollable={{ direction: "y", showOnHover: true }} style={{ "max-height": "400px" }}>
+      <ScrollArea>
+      <Column gap="sm">
         <Show when={openOfficial()}>
           {(message) => (
             <Column gap="md">
@@ -251,7 +252,7 @@ export function InboxModal(props: DialogProps & Modals & { type: "inbox" }) {
                       />
                     }
                     description={
-                      <div style={{ opacity: 0.6, "font-size": "0.85rem", overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap" }}>
+                      <div style={{ opacity: 0.6, "font-size": "0.85rem", overflow: "hidden", display: "-webkit-box", "-webkit-line-clamp": 2, "-webkit-box-orient": "vertical", "word-break": "break-word" }}>
                         {message.body}
                       </div>
                     }
@@ -470,6 +471,7 @@ export function InboxModal(props: DialogProps & Modals & { type: "inbox" }) {
           </Match>
         </Switch>
       </Column>
+      </ScrollArea>
     </Dialog>
   );
 }
@@ -607,3 +609,18 @@ function OfficialBadge(props: { label: string }) {
     </Tooltip>
   );
 }
+
+/**
+ * Scrollable body that stays inside the dialog (never scrolls the page)
+ */
+const ScrollArea = styled("div", {
+  base: {
+    maxHeight: "min(60vh, 520px)",
+    overflowY: "auto",
+    overscrollBehavior: "contain",
+    paddingInlineEnd: "8px",
+    wordBreak: "break-word",
+    "& pre": { whiteSpace: "pre-wrap" },
+    "& img": { maxWidth: "100%" },
+  },
+});
