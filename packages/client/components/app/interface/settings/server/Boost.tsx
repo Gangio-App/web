@@ -14,7 +14,7 @@ import {
   setVanityInvite,
 } from "@revolt/common/lib/gangio";
 import { useState } from "@revolt/state";
-import { Avatar } from "@revolt/ui";
+import { Avatar, NameGlow } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { ServerSettingsProps } from "../ServerSettings";
@@ -215,9 +215,11 @@ export function ServerBoost(props: ServerSettingsProps) {
                     const u = () => client().users.get(id);
                     return (
                       <span class="booster" style={{ "animation-delay": `${i() * 40}ms` }}>
-                        <Avatar size={24} src={u()?.animatedAvatarURL} fallback={u()?.displayName} />
-                        <span>{u()?.displayName ?? u()?.username ?? "…"}</span>
-                        <img src={BOOST_BADGE} alt="" />
+                        <Avatar size={28} src={u()?.animatedAvatarURL} fallback={u()?.displayName} />
+                        <span class="who">
+                          <NameGlow userId={id}>{u()?.displayName ?? u()?.username ?? "…"}</NameGlow>
+                        </span>
+                        <img class="bb" src={BOOST_BADGE} alt="" />
                       </span>
                     );
                   }}
@@ -491,15 +493,16 @@ const Boosters = styled("div", {
     "& .booster": {
       display: "inline-flex",
       alignItems: "center",
-      gap: "7px",
-      padding: "4px 10px 4px 4px",
+      gap: "8px",
+      padding: "4px 12px 4px 4px",
       borderRadius: "999px",
       fontSize: "13px",
       fontWeight: 600,
       background: "var(--md-sys-color-surface-container)",
       animation: "gangioFadeUp 0.3s ease-out both",
     },
-    "& .booster img": { width: "14px", height: "14px" },
+    "& .booster .who": { lineHeight: 1.5 },
+    "& .booster .bb": { width: "16px", height: "16px", filter: "drop-shadow(0 0 4px rgba(52, 211, 153, 0.6))" },
   },
 });
 
@@ -522,8 +525,8 @@ const Tier = styled("div", {
     "& .top": { display: "flex", alignItems: "center", gap: "10px" },
     "& .top img": { width: "30px", height: "30px", filter: "grayscale(1) opacity(0.45)", transition: "filter 0.3s" },
     "& .top > div": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column" },
-    "& strong": { fontSize: "14px", fontWeight: 800 },
-    "& .top > div > span": { fontSize: "12px", color: "var(--md-sys-color-outline)" },
+    "& strong": { fontSize: "14px", fontWeight: 800, whiteSpace: "nowrap" },
+    "& .top > div > span": { fontSize: "12px", color: "var(--md-sys-color-outline)", whiteSpace: "nowrap" },
     "& .state": {
       display: "inline-flex",
       alignItems: "center",

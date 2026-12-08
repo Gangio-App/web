@@ -10,6 +10,7 @@ import { Avatar, CategoryButton, iconSize } from "@revolt/ui";
 import MdGroups from "@material-design-icons/svg/outlined/groups.svg?component-solid";
 
 import { AvatarFrameSettings } from "./AvatarFrameSettings";
+import { NameStyleSettings } from "./NameStyleSettings";
 import { UserProfileEditor } from "./UserProfileEditor";
 
 /**
@@ -25,6 +26,10 @@ export function EditProfile() {
 
       <Group title={<Trans>Avatar Frame</Trans>}>
         <AvatarFrameSettings />
+      </Group>
+
+      <Group title={<Trans>Name style</Trans>}>
+        <NameStyleSettings />
       </Group>
 
       <Group title={<Trans>Server profiles</Trans>}>

@@ -21,6 +21,7 @@ export const Header = styled("div", {
     fontWeight: 600,
     userSelect: "none",
     overflow: "hidden",
+    position: "relative",
     height: "48px",
     borderRadius: "var(--borderRadius-lg)",
 

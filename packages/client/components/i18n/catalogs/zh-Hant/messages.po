@@ -4599,3 +4599,23 @@ msgstr ""
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Boosts last 30 days and stack. Anyone in the server can boost it with Gang Coins."
 msgstr ""
+
+#: components/app/interface/settings/user/profile/NameStyleSettings.tsx
+msgid "Name style"
+msgstr ""
+
+#: components/app/interface/settings/user/profile/NameStyleSettings.tsx
+msgid "Get more styles"
+msgstr ""
+
+#: components/app/interface/settings/user/profile/NameStyleSettings.tsx
+msgid "Effect"
+msgstr ""
+
+#: components/app/interface/settings/user/profile/NameStyleSettings.tsx
+msgid "Font"
+msgstr ""
+
+#: components/app/interface/settings/user/profile/NameStyleSettings.tsx
+msgid "Unlock Custom Colour in the Gang Shop"
+msgstr ""

@@ -5290,3 +5290,23 @@ msgstr "Ayrıcalıklar"
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Boosts last 30 days and stack. Anyone in the server can boost it with Gang Coins."
 msgstr "Boostlar 30 gün sürer ve birikir. Sunucudaki herkes Gang Coin ile boostlayabilir."
+
+#: components/app/interface/settings/user/profile/NameStyleSettings.tsx
+msgid "Name style"
+msgstr "İsim stili"
+
+#: components/app/interface/settings/user/profile/NameStyleSettings.tsx
+msgid "Get more styles"
+msgstr "Daha fazla stil al"
+
+#: components/app/interface/settings/user/profile/NameStyleSettings.tsx
+msgid "Effect"
+msgstr "Efekt"
+
+#: components/app/interface/settings/user/profile/NameStyleSettings.tsx
+msgid "Font"
+msgstr "Yazı tipi"
+
+#: components/app/interface/settings/user/profile/NameStyleSettings.tsx
+msgid "Unlock Custom Colour in the Gang Shop"
+msgstr "Gang Shop'ta Özel Renk kilidini aç"

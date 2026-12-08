@@ -42,7 +42,7 @@ export function AvatarFrameSettings() {
     try {
       const next = await shopEquip(token(), item?.id ?? null);
       mutate(next);
-      setLocalFrame(client().user!.id, item?.image);
+      setLocalFrame(client().user!.id, item?.image ?? undefined);
       refreshFrames();
     } catch (e) {
       setError((e as Error).message);

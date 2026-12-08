@@ -281,7 +281,14 @@ function ServerInfo(
         }}
       >
         <img src="/assets/web/boosted.webp" alt="" draggable={false} />
-        <Show when={serverBoostLevel(props.server.id)}>
+        <Show
+          when={serverBoostLevel(props.server.id)}
+          fallback={
+            <span class="label">
+              <Trans>Boost</Trans>
+            </span>
+          }
+        >
           {(level) => (
             <span class="label">
               <Trans>Boosted</Trans>
@@ -312,57 +319,76 @@ const BoostChip = styled("button", {
     flexShrink: 0,
     display: "inline-flex",
     alignItems: "center",
-    gap: "5px",
-    height: "26px",
+    height: "28px",
     padding: "0 5px",
     border: "none",
     borderRadius: "999px",
     cursor: "pointer",
     color: "#d1fae5",
     background: "transparent",
-    transition: "background 0.18s, transform 0.18s, box-shadow 0.18s",
+    transition: "background 0.2s, box-shadow 0.2s, transform 0.15s",
     "& img": {
       width: "18px",
       height: "18px",
-      filter: "grayscale(1) opacity(0.55)",
-      transition: "filter 0.2s, transform 0.25s cubic-bezier(.34,1.56,.64,1)",
+      flexShrink: 0,
+      filter: "grayscale(1) opacity(0.6)",
+      transition: "filter 0.2s, transform 0.3s cubic-bezier(.34,1.56,.64,1)",
     },
-    _hover: {
-      background: "rgba(52, 211, 153, 0.14)",
-      "& img": { filter: "none", transform: "scale(1.15) rotate(-6deg)" },
-    },
-    _active: { transform: "scale(0.94)" },
     "& .label": {
       display: "inline-flex",
       alignItems: "center",
       gap: "4px",
+      maxWidth: 0,
+      opacity: 0,
+      overflow: "hidden",
+      whiteSpace: "nowrap",
       fontSize: "11px",
       fontWeight: 800,
       letterSpacing: "0.02em",
-      paddingRight: "4px",
+      transition: "max-width 0.3s cubic-bezier(.22,1,.36,1), opacity 0.2s, padding 0.3s",
     },
     "& .lvl": { opacity: 0.75, fontWeight: 700 },
     "& .sheen": { display: "none" },
+    _hover: {
+      background: "rgba(52, 211, 153, 0.16)",
+      "& img": { filter: "none", transform: "scale(1.12) rotate(-6deg)" },
+      "& .label": { maxWidth: "120px", opacity: 1, padding: "0 4px 0 5px" },
+    },
+    _active: { transform: "scale(0.94)" },
     "&[data-boosted]": {
-      padding: "0 6px 0 4px",
-      background: "rgba(16, 185, 129, 0.16)",
-      boxShadow: "inset 0 0 0 1px rgba(52, 211, 153, 0.35), 0 0 14px -4px rgba(52, 211, 153, 0.6)",
-      "& img": { filter: "drop-shadow(0 0 4px rgba(52, 211, 153, 0.6))", animation: "gangioBob 3s ease-in-out infinite" },
+      "& img": { filter: "drop-shadow(0 0 5px rgba(52, 211, 153, 0.75))", animation: "gangioBob 3s ease-in-out infinite" },
       "& .sheen": {
         display: "block",
         position: "absolute",
         top: 0,
         bottom: 0,
         left: 0,
-        width: "40%",
-        background: "linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent)",
+        width: "45%",
+        background: "linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent)",
         animation: "gangioSheen 4.5s ease-in-out infinite",
         pointerEvents: "none",
       },
-      _hover: { background: "rgba(16, 185, 129, 0.26)" },
+      _hover: {
+        background: "rgba(6, 40, 30, 0.6)",
+        boxShadow: "inset 0 0 0 1px rgba(52, 211, 153, 0.4), 0 0 14px -4px rgba(52, 211, 153, 0.6)",
+      },
     },
-    "&[data-banner]": { backdropFilter: "blur(10px)", background: "rgba(0, 0, 0, 0.28)" },
-    "&[data-banner][data-boosted]": { background: "rgba(6, 40, 30, 0.55)" },
+    // On a banner: sits in the top right corner as a glass button
+    "&[data-banner]": {
+      position: "absolute",
+      top: "10px",
+      right: "10px",
+      zIndex: 2,
+      height: "30px",
+      padding: "0 6px",
+      background: "rgba(0, 0, 0, 0.32)",
+      backdropFilter: "blur(10px)",
+      boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.08)",
+    },
+    "&[data-banner][data-boosted]": {
+      background: "rgba(6, 40, 30, 0.55)",
+      boxShadow: "inset 0 0 0 1px rgba(52, 211, 153, 0.35)",
+    },
     "@media (prefers-reduced-motion: reduce)": { "& img, & .sheen": { animation: "none !important" } },
   },
 });
