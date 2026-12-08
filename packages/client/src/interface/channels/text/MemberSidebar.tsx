@@ -34,6 +34,7 @@ import {
 } from "@revolt/ui";
 import { useQuery } from "@tanstack/solid-query";
 import { ServerTag } from "@revolt/app/interface/ServerTag";
+import { BoosterIcon } from "@revolt/app/interface/BoosterIcon";
 import { frameFor } from "@revolt/common/lib/gangio";
 
 interface Props {
@@ -750,6 +751,7 @@ function Member(props: { user?: User; member?: ServerMember }) {
               />
             </OverflowingText>
             <ServerTag userId={(props.user ?? props.member?.user)?.id} />
+            <BoosterIcon userId={(props.user ?? props.member?.user)?.id} size={15} />
           </div>
           <Show when={status()}>
             <Tooltip

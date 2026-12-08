@@ -17,7 +17,7 @@ import badgePaw from "../../../../../public/assets/badges/paw.svg";
 import badgeRaccoon from "../../../../../public/assets/badges/raccoon.svg";
 import badgeSupporter from "../../../../../public/assets/badges/supporter.svg";
 import badgeTranslator from "../../../../../public/assets/badges/translator.svg";
-import { BOOSTER_STEPS, boosterFor } from "@revolt/common/lib/gangio";
+import { boosterFilter, boosterFor } from "@revolt/common/lib/gangio";
 
 import { Text } from "../../design";
 
@@ -70,11 +70,6 @@ export function ProfileBadges(props: { user: User; compact?: boolean }) {
 
   // Booster badge: same gem, it shifts colour and glows brighter the longer they boost
   const booster = () => boosterFor(props.user.id);
-  const boosterStep = () => {
-    const months = booster()?.months ?? 0;
-    return BOOSTER_STEPS.filter((m) => months >= m).length - 1;
-  };
-  const BOOSTER_HUES = [0, 25, 50, 80, 115, 150, 185, 215, -100];
   const boosterTooltip = () => {
     const since = dayjs(booster()!.since).format("MMM D, YYYY");
     const months = booster()!.months;
@@ -95,7 +90,7 @@ ${length}`;
             },
           }}
           style={{
-            filter: `hue-rotate(${BOOSTER_HUES[boosterStep()]}deg) saturate(${1 + boosterStep() * 0.06}) drop-shadow(0 0 ${2 + boosterStep() * 0.8}px rgba(255, 255, 255, ${0.15 + boosterStep() * 0.06}))`,
+            filter: boosterFilter(booster()?.months ?? 0),
           }}
           src="/assets/web/boosted.webp"
         />

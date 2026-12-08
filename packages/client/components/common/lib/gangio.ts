@@ -663,6 +663,15 @@ const [boosters, setBoosters] = createSignal<Record<string, { since: string; mon
 /** Booster tenure of a user, if they're boosting */
 export const boosterFor = (userId?: string) => (userId ? boosters()[userId] : undefined);
 
+const BOOSTER_HUES = [0, 25, 50, 80, 115, 150, 185, 215, -100];
+/** Step on the booster ladder (0 = under a month) */
+export const boosterStep = (months: number) => BOOSTER_STEPS.filter((m) => months >= m).length - 1;
+/** CSS filter that tints the booster gem for its tenure */
+export const boosterFilter = (months: number) => {
+  const step = boosterStep(months);
+  return `hue-rotate(${BOOSTER_HUES[step]}deg) saturate(${1 + step * 0.06}) drop-shadow(0 0 ${2 + step * 0.8}px rgba(255, 255, 255, ${0.15 + step * 0.06}))`;
+};
+
 export async function refreshBoosters() {
   try {
     const res = await fetch("/api/social/public/boosters", { cache: "no-store" });
