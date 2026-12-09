@@ -172,9 +172,6 @@ export function UserCard(
           </Bubble>
         </Show>
 
-        <Badges>
-          <Profile.Badges user={props.user} compact />
-        </Badges>
       </Head>
 
       {/* Name */}
@@ -191,6 +188,9 @@ export function UserCard(
             <span class="bot">BOT</span>
           </Show>
         </div>
+        <Badges>
+          <Profile.Badges user={props.user} compact />
+        </Badges>
       </Identity>
 
       {/* Bio, activity and roles */}
@@ -311,8 +311,7 @@ const Head = styled("div", {
     position: "relative",
     display: "flex",
     justifyContent: "flex-end",
-    minHeight: "48px",
-    padding: "10px 12px 0 112px",
+    minHeight: "44px",
   },
 });
 
@@ -355,15 +354,10 @@ const Bubble = styled("div", {
 const Badges = styled("div", {
   base: {
     display: "flex",
-    alignItems: "center",
-    maxWidth: "100%",
-    "&:has(img, svg)": {
-      padding: "4px 6px",
-      borderRadius: "10px",
-      background: "var(--md-sys-color-surface-container)",
-    },
-    "& > div": { gap: "4px", justifyContent: "flex-end" },
-    "& img, & svg": { width: "18px !important", height: "18px !important" },
+    marginTop: "6px",
+    "&:not(:has(img, svg))": { display: "none" },
+    "& > div": { gap: "6px", flexWrap: "wrap" },
+    "& img, & svg": { width: "20px !important", height: "20px !important" },
   },
 });
 

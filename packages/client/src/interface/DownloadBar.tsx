@@ -25,6 +25,7 @@ export function DownloadBar() {
   );
 
   const isWindows = /Windows/i.test(navigator.userAgent);
+  const isMac = /Macintosh|Mac OS X/i.test(navigator.userAgent);
 
   function close() {
     localStorage.setItem(HIDE_KEY, "1");
@@ -39,20 +40,40 @@ export function DownloadBar() {
   return (
     <Show when={!hidden()}>
       <Bar role="region" aria-label={t`Get the desktop app`}>
-        <img src="/assets/web/android-chrome-192x192.png" alt="" />
+        <span class="os" aria-hidden="true">
+          <Show when={isWindows} fallback={<Show when={isMac} fallback={<Symbol size={20}>computer</Symbol>}><AppleLogo /></Show>}>
+            <WindowsLogo />
+          </Show>
+        </span>
         <span class="text">
           <strong>{t`Gangio is better on desktop.`}</strong>{" "}
           <span class="sub">{t`Quicker to open and always one click away.`}</span>
         </span>
         <button class="get" onClick={download}>
           <Symbol size={16}>download</Symbol>
-          {isWindows ? t`Download for Windows` : t`Download the app`}
+          {isWindows ? t`Download for Windows` : isMac ? t`Download for Mac` : t`Download the app`}
         </button>
         <button class="close" aria-label={t`Close`} onClick={close}>
           <Symbol size={18}>close</Symbol>
         </button>
       </Bar>
     </Show>
+  );
+}
+
+function WindowsLogo() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+      <path d="M3 5.1 10.4 4v7.2H3V5.1Zm8.3-1.2L21 2.5v8.7h-9.7V3.9ZM3 12.8h7.4V20L3 18.9v-6.1Zm8.3 0H21v8.7l-9.7-1.4v-7.3Z" />
+    </svg>
+  );
+}
+
+function AppleLogo() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+      <path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.5-1-2.5-3.9ZM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4Z" />
+    </svg>
   );
 }
 
@@ -70,7 +91,7 @@ const Bar = styled("div", {
     color: "#ecfdf5",
     background: "linear-gradient(90deg, #064e3b, #047857 50%, #064e3b)",
     animation: "gangioFadeUp 0.3s ease-out both",
-    "& img": { width: "20px", height: "20px", borderRadius: "6px" },
+    "& .os": { display: "grid", placeItems: "center", flexShrink: 0, opacity: 0.95 },
     "& .text": { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
     "& strong": { fontWeight: 700 },
     "& .sub": { opacity: 0.8, "@media (max-width: 900px)": { display: "none" } },

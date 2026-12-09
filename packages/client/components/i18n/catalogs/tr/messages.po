@@ -5966,3 +5966,7 @@ msgstr "Açması daha hızlı, her zaman bir tık uzağında."
 #: src/interface/DownloadBar.tsx
 msgid "Download the app"
 msgstr "Uygulamayı indir"
+
+#: src/interface/DownloadBar.tsx
+msgid "Download for Mac"
+msgstr "Mac için indir"

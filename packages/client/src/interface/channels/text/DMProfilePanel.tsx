@@ -19,7 +19,7 @@ import { Symbol } from "@revolt/ui/components/utils/Symbol";
  * Profile shown next to a DM: same look as the profile card
  */
 export function DMProfilePanel(props: { user: User }) {
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
   const { openModal } = useModals();
 
   const query = useQuery(() => ({
@@ -29,8 +29,6 @@ export function DMProfilePanel(props: { user: User }) {
 
   const banner = () => query.data?.animatedBannerURL;
   const openFull = () => openModal({ type: "user_profile", user: props.user });
-  const since = () =>
-    props.user.createdAt.toLocaleDateString(i18n().locale, { day: "numeric", month: "long", year: "numeric" });
 
   return (
     <Panel>
@@ -107,9 +105,6 @@ export function DMProfilePanel(props: { user: User }) {
             <i class="dot b" />
           </div>
         </Show>
-        <div class="badges">
-          <Profile.Badges user={props.user} compact />
-        </div>
       </div>
 
       <div class="identity">
@@ -120,6 +115,9 @@ export function DMProfilePanel(props: { user: User }) {
           <span>@{props.user.username}</span>
           <ServerTag userId={props.user.id} />
           <BoosterIcon userId={props.user.id} size={14} />
+        </div>
+        <div class="badges">
+          <Profile.Badges user={props.user} compact />
         </div>
       </div>
 
@@ -132,13 +130,6 @@ export function DMProfilePanel(props: { user: User }) {
             </div>
           </section>
         </Show>
-        <section>
-          <h4>{t`Member since`}</h4>
-          <div class="since">
-            <img src="/assets/web/android-chrome-192x192.png" alt="" />
-            {since()}
-          </div>
-        </section>
         <Profile.Activity userId={props.user.id} />
       </div>
 
@@ -216,8 +207,7 @@ const Panel = styled("div", {
       position: "relative",
       display: "flex",
       justifyContent: "flex-end",
-      minHeight: "48px",
-      padding: "10px 12px 0 112px",
+      minHeight: "46px",
     },
     "& .avatar": {
       position: "absolute",
@@ -244,14 +234,10 @@ const Panel = styled("div", {
     "& .bubble .dot": { position: "absolute", borderRadius: "50%", background: BG },
     "& .bubble .dot.a": { width: "9px", height: "9px", left: "6px", bottom: "-6px" },
     "& .bubble .dot.b": { width: "5px", height: "5px", left: "0", bottom: "-12px" },
-    "& .badges": { display: "flex", alignItems: "center", maxWidth: "100%" },
-    "& .badges:has(img, svg)": {
-      padding: "4px 6px",
-      borderRadius: "10px",
-      background: "var(--md-sys-color-surface-container)",
-    },
-    "& .badges > div": { gap: "4px", justifyContent: "flex-end" },
-    "& .badges img, & .badges svg": { width: "18px !important", height: "18px !important" },
+    "& .badges": { display: "flex", marginTop: "6px" },
+    "& .badges:not(:has(img, svg))": { display: "none" },
+    "& .badges > div": { gap: "6px", flexWrap: "wrap" },
+    "& .badges img, & .badges svg": { width: "20px !important", height: "20px !important" },
     "& .identity": { display: "flex", flexDirection: "column", gap: "3px", padding: "10px 18px 12px" },
     "& .identity .name": {
       width: "fit-content",
@@ -280,6 +266,7 @@ const Panel = styled("div", {
       borderRadius: "16px",
       background: "var(--md-sys-color-surface-container)",
     },
+    "& .body:empty": { display: "none" },
     "& .body section": { display: "flex", flexDirection: "column", gap: "6px" },
     "& .body h4": {
       margin: 0,

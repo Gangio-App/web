@@ -5287,3 +5287,7 @@ msgstr ""
 #: src/interface/DownloadBar.tsx
 msgid "Decline"
 msgstr ""
+
+#: src/interface/DownloadBar.tsx
+msgid "Download for Mac"
+msgstr ""

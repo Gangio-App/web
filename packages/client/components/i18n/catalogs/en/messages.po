@@ -5855,3 +5855,7 @@ msgstr "Quicker to open and always one click away."
 #: src/interface/DownloadBar.tsx
 msgid "Download the app"
 msgstr "Download the app"
+
+#: src/interface/DownloadBar.tsx
+msgid "Download for Mac"
+msgstr "Download for Mac"
