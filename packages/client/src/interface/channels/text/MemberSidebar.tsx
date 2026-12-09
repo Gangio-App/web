@@ -34,7 +34,7 @@ import {
 } from "@revolt/ui";
 import { ServerTag } from "@revolt/app/interface/ServerTag";
 import { BoosterIcon } from "@revolt/app/interface/BoosterIcon";
-import { frameFor } from "@revolt/common/lib/gangio";
+import { activityFor, frameFor, watchActivity } from "@revolt/common/lib/gangio";
 
 import { DMProfilePanel } from "./DMProfilePanel";
 
@@ -584,10 +584,59 @@ function Member(props: { user?: User; member?: ServerMember }) {
     onCleanup(() => clearInterval(interval));
   });
 
+  const client = useClient();
+
+  // screen sharing: "Watching YouTube" (from the shared window) or just "Streaming"
+  createEffect(() => {
+    const id = u()?.id;
+    if (id) onCleanup(watchActivity(id));
+  });
+  const sharing = createMemo(() => {
+    const id = u()?.id;
+    if (!id) return false;
+    const channel = client().channels.find((c) => c.voiceParticipants?.has(id));
+    return !!channel?.voiceParticipants.get(id)?.isScreensharing();
+  });
+  const streamStatus = () => {
+    const id = u()?.id;
+    if (!id) return null;
+    const a = activityFor(id, client().user?.id);
+    if (a) {
+      const app = a.text;
+      switch (a.kind) {
+        case "watching":
+          return t`Watching ${app}`;
+        case "listening":
+          return t`Listening to ${app}`;
+        case "playing":
+          return t`Playing ${app}`;
+        default:
+          return t`Streaming ${app}`;
+      }
+    }
+    return sharing() ? t`Streaming` : null;
+  };
+
   const activityStatus = () =>
-    u()?.online ? (steamGame() ? `Playing ${steamGame()}` : (animeStatus() ? `Watching ${animeStatus()?.title}${animeStatus()?.episode ? ` • Ep ${animeStatus()?.episode}` : ""}` : spotifyTrack())) : null;
+    streamStatus() ||
+    (u()?.online ? (steamGame() ? `Playing ${steamGame()}` : (animeStatus() ? `Watching ${animeStatus()?.title}${animeStatus()?.episode ? ` • Ep ${animeStatus()?.episode}` : ""}` : spotifyTrack())) : null);
 
   const activityIcon = () => {
+    if (streamStatus()) {
+      return (
+        <span
+          style={{
+            width: "7px",
+            height: "7px",
+            "flex-shrink": "0",
+            "border-radius": "50%",
+            background: "#ef4444",
+            "box-shadow": "0 0 0 2px rgba(239, 68, 68, 0.25)",
+          }}
+        />
+      );
+    }
+
     if (steamGame()) {
       return (
         <img

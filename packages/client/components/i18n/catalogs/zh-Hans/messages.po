@@ -5635,3 +5635,7 @@ msgstr ""
 #: components/ui/components/features/voice/VoiceChannelPreview.tsx
 msgid "Streaming {app}"
 msgstr ""
+
+#: src/interface/channels/text/MemberSidebar.tsx
+msgid "Streaming"
+msgstr ""

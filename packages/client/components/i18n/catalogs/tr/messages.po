@@ -6314,3 +6314,7 @@ msgstr "{app} oynuyor"
 #: components/ui/components/features/voice/VoiceChannelPreview.tsx
 msgid "Streaming {app}"
 msgstr "{app} yayınlıyor"
+
+#: src/interface/channels/text/MemberSidebar.tsx
+msgid "Streaming"
+msgstr "Yayında"
