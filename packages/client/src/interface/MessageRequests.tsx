@@ -292,10 +292,10 @@ const Info = styled("div", {
     borderRadius: "14px",
     fontSize: "13px",
     color: "var(--md-sys-color-on-surface)",
-    background: "linear-gradient(135deg, rgba(16,185,129,0.12), rgba(14,165,233,0.08))",
-    boxShadow: "inset 0 0 0 1px rgba(16,185,129,0.25)",
-    "& > :first-child": { color: "#10b981", flexShrink: 0 },
-    "& a": { color: "#10b981", fontWeight: 700, cursor: "pointer" },
+    background: "var(--md-sys-color-surface-container)",
+    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
+    "& > :first-child": { color: "var(--md-sys-color-primary)", flexShrink: 0 },
+    "& a": { color: "var(--md-sys-color-primary)", fontWeight: 700, cursor: "pointer" },
   },
 });
 
@@ -337,7 +337,7 @@ const Row = styled("div", {
       _disabled: { opacity: 0.5, cursor: "default" },
     },
     "& .ghost": { color: "var(--md-sys-color-on-surface)", background: "var(--md-sys-color-surface-container-high)" },
-    "& .accept": { color: "#fff", background: "linear-gradient(135deg, #10b981, #059669)" },
+    "& .accept": { color: "#fff", background: "#10b981" },
   },
 });
 
@@ -366,8 +366,8 @@ const Bar = styled("div", {
     fontSize: "13px",
     color: "var(--md-sys-color-on-surface)",
     background: "var(--md-sys-color-surface-container-high)",
-    boxShadow: "inset 0 0 0 1px rgba(16,185,129,0.3)",
-    "& > :first-child": { color: "#10b981", flexShrink: 0 },
+    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
+    "& > :first-child": { color: "var(--md-sys-color-primary)", flexShrink: 0 },
     "& > span": { flex: 1, minWidth: 0 },
     "& button": {
       height: "32px",
@@ -381,6 +381,6 @@ const Bar = styled("div", {
       _disabled: { opacity: 0.5, cursor: "default" },
     },
     "& .ghost": { color: "var(--md-sys-color-on-surface)", background: "var(--md-sys-color-surface-container-highest)" },
-    "& .accept": { color: "#fff", background: "linear-gradient(135deg, #10b981, #059669)" },
+    "& .accept": { color: "#fff", background: "#10b981" },
   },
 });

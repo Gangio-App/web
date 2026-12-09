@@ -302,8 +302,8 @@ const Row = styled("a", {
       fontWeight: 900,
       letterSpacing: "0.04em",
       textTransform: "uppercase",
-      color: "#fff",
-      background: "linear-gradient(135deg, #10b981, #0ea5e9)",
+      color: "var(--md-sys-color-on-primary)",
+      background: "var(--md-sys-color-primary)",
     },
     _hover: {
       color: "var(--md-sys-color-on-surface)",

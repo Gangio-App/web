@@ -1,6 +1,6 @@
 import { Accessor, createSignal } from "solid-js";
 
-import { Fonts, MonospaceFonts } from "@revolt/ui/themes/fonts";
+import { FONT_KEYS, Fonts, MONOSPACE_FONT_KEYS, MonospaceFonts } from "@revolt/ui/themes/fonts";
 
 import { State } from "..";
 
@@ -180,12 +180,23 @@ export class Theme extends AbstractStore {
       data.blur = input.blur;
     }
 
-    if (typeof input.messageSize === "number") {
-      data.messageSize = input.messageSize;
+    // older versions saved these as strings
+    const size = Number(input.messageSize);
+    if (Number.isFinite(size) && size >= 10 && size <= 30) {
+      data.messageSize = size;
     }
 
-    if (typeof input.messageGroupSpacing === "number") {
-      data.messageGroupSpacing = input.messageGroupSpacing;
+    const spacing = Number(input.messageGroupSpacing);
+    if (Number.isFinite(spacing) && spacing >= 0 && spacing <= 40) {
+      data.messageGroupSpacing = spacing;
+    }
+
+    if ((FONT_KEYS as string[]).includes(input.interfaceFont as string)) {
+      data.interfaceFont = input.interfaceFont!;
+    }
+
+    if ((MONOSPACE_FONT_KEYS as string[]).includes(input.monospaceFont as string)) {
+      data.monospaceFont = input.monospaceFont!;
     }
 
     return data;
@@ -345,7 +356,7 @@ export class Theme extends AbstractStore {
    * Set message size
    */
   set messageSize(size: number) {
-    this.set("messageSize", size);
+    this.set("messageSize", Number(size));
   }
 
   /**
@@ -359,6 +370,6 @@ export class Theme extends AbstractStore {
    * Set message group spacing
    */
   set messageGroupSpacing(space: number) {
-    this.set("messageGroupSpacing", space);
+    this.set("messageGroupSpacing", Number(space));
   }
 }

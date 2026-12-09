@@ -29,6 +29,7 @@ import { ModalContext, ModalRenderer, useModals } from "@revolt/modal";
 import { VoiceContext } from "@revolt/rtc";
 import { StateContext, SyncWorker, useState } from "@revolt/state";
 import { FloatingManager, LoadTheme } from "@revolt/ui";
+import { TagCardHost } from "@revolt/app/interface/ServerTag";
 
 /* @refresh reload */
 import "@revolt/ui/styles";
@@ -139,6 +140,7 @@ function MountContext(props: { children?: JSX.Element }) {
                 {props.children}
                 <ModalRenderer />
                 <FloatingManager />
+                <TagCardHost />
               </QueryClientProvider>
             </VoiceContext>
           </I18nProvider>

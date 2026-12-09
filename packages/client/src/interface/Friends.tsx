@@ -442,10 +442,10 @@ const Tabs = styled("div", {
     "& button.add": {
       marginLeft: "6px",
       color: "#fff",
-      background: "linear-gradient(135deg, #10b981, #059669)",
-      _hover: { color: "#fff", filter: "brightness(1.08)", background: "linear-gradient(135deg, #10b981, #059669)" },
+      background: "var(--md-sys-color-primary)",
+      _hover: { color: "var(--md-sys-color-on-primary)", filter: "brightness(1.08)", background: "var(--md-sys-color-primary)" },
     },
-    "& button.add[data-on]": { color: "#10b981", background: "rgba(16,185,129,0.14)" },
+    "& button.add[data-on]": { color: "var(--md-sys-color-primary)", background: "color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent)" },
   },
 });
 
@@ -551,7 +551,7 @@ const Row = styled("div", {
       whiteSpace: "nowrap",
       textOverflow: "ellipsis",
     },
-    "& .who small[data-live]": { color: "#10b981", fontWeight: 600 },
+    "& .who small[data-live]": { color: "var(--md-sys-color-primary)", fontWeight: 600 },
     "& .actions": { display: "flex", gap: "8px", flexShrink: 0 },
   },
 });
@@ -634,8 +634,8 @@ const AddBase = styled("div", {
       font: "inherit",
       fontSize: "13.5px",
       fontWeight: 800,
-      color: "#fff",
-      background: "linear-gradient(135deg, #10b981, #059669)",
+      color: "var(--md-sys-color-on-primary)",
+      background: "var(--md-sys-color-primary)",
       _disabled: { opacity: 0.45, cursor: "default" },
     },
     "& .ok": { fontSize: "13px", fontWeight: 600, color: "#10b981" },
@@ -681,8 +681,7 @@ const AddBase = styled("div", {
     "& .ways strong": { fontSize: "14px" },
     "& .ways small": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
     "& .ico": { display: "grid", placeItems: "center", width: "42px", height: "42px", borderRadius: "12px" },
-    "& .ico[data-tone=green]": { color: "#10b981", background: "rgba(16,185,129,0.14)" },
-    "& .ico[data-tone=amber]": { color: "#f59e0b", background: "rgba(245,158,11,0.14)" },
+    "& span.ico": { color: "var(--md-sys-color-primary)", background: "color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent)" },
     "@media (max-width: 700px)": { "& .ways": { gridTemplateColumns: "1fr" } },
   },
 });
@@ -709,8 +708,8 @@ const EmptyBase = styled("div", {
       font: "inherit",
       fontSize: "13px",
       fontWeight: 800,
-      color: "#fff",
-      background: "linear-gradient(135deg, #10b981, #059669)",
+      color: "var(--md-sys-color-on-primary)",
+      background: "var(--md-sys-color-primary)",
     },
   },
 });

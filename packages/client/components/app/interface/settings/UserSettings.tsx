@@ -43,7 +43,8 @@ import Native from "./user/Native";
 import Notifications from "./user/Notifications";
 import { Sessions } from "./user/Sessions";
 import { AccountCard } from "./user/_AccountCard";
-import { AppearanceMenu } from "./user/appearance";
+import { AppearanceMenu, AppearanceMenuClassic } from "./user/appearance";
+import { useClassicSettings } from "./_layout/Sidebar";
 import { MyBots, ViewBot } from "./user/bots";
 import { Integrations } from "./user/Integrations";
 import { EditProfile } from "./user/profile";
@@ -85,7 +86,7 @@ const Config: SettingsConfiguration<{ server: Server }> = {
       case "account":
         return <MyAccount />;
       case "appearance":
-        return <AppearanceMenu />;
+        return useClassicSettings() ? <AppearanceMenuClassic /> : <AppearanceMenu />;
       case "advanced":
         return <AdvancedSettings />;
       case "profile":
@@ -290,6 +291,12 @@ const Config: SettingsConfiguration<{ server: Server }> = {
               id: "appearance",
               icon: <MdPalette {...iconSize(20)} />,
               title: <Trans>Appearance</Trans>,
+              keywords: "theme dark light accent colour color font size emoji",
+              sections: [
+                { id: "theme", title: <Trans>Theme</Trans> },
+                { id: "text", title: <Trans>Text & spacing</Trans> },
+                { id: "chat", title: <Trans>Chat</Trans> },
+              ],
             },
             // {
             //   id: "accessibility",

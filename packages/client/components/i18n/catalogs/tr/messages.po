@@ -7446,3 +7446,135 @@ msgstr "Hesabını kurarken alacağın tek seferlik ödüller"
 #: src/interface/Shop.tsx
 msgid "{count} left · up to {coins} coins"
 msgstr "{count} kaldı · {coins} coine kadar"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Text & spacing"
+msgstr "Metin ve aralık"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Chat"
+msgstr "Sohbet"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "This is how your chat looks. Changes apply as you make them."
+msgstr "Sohbetin böyle görünüyor. Değişiklikler anında uygulanır."
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Match system"
+msgstr "Sistemle eşleştir"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Custom colour"
+msgstr "Özel renk"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Balanced"
+msgstr "Dengeli"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Subtle"
+msgstr "Sade"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Vibrant"
+msgstr "Canlı"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Soft"
+msgstr "Yumuşak"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "High"
+msgstr "Yüksek"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Accent"
+msgstr "Vurgu"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Surface"
+msgstr "Yüzey"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Mode"
+msgstr "Mod"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Accent colour"
+msgstr "Vurgu rengi"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Used for buttons, switches, highlights and selections."
+msgstr "Butonlar, anahtarlar, vurgular ve seçimler için kullanılır."
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Colour style"
+msgstr "Renk stili"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "How much of your accent tints the rest of the app."
+msgstr "Vurgu renginin uygulamanın geri kalanını ne kadar renklendireceği."
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Contrast"
+msgstr "Kontrast"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Glass effects"
+msgstr "Cam efektleri"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Blur behind menus and panels. Turn off if things feel slow."
+msgstr "Menü ve panellerin arkasında bulanıklık. Yavaşlık hissedersen kapat."
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Message text size"
+msgstr "Mesaj yazı boyutu"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Space between message groups"
+msgstr "Mesaj grupları arası boşluk"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Interface font"
+msgstr "Arayüz yazı tipi"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Code font"
+msgstr "Kod yazı tipi"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Show send button"
+msgstr "Gönder butonunu göster"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Adds a send button next to the message box."
+msgstr "Mesaj kutusunun yanına bir gönder butonu ekler."
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Emoji style"
+msgstr "Emoji stili"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Changes how emoji look for you."
+msgstr "Emojilerin sana nasıl görüneceğini değiştirir."
+
+#: components/app/interface/ServerTag.tsx
+msgid "{count} Members"
+msgstr "{count} Üye"
+
+#: components/app/interface/ServerTag.tsx
+msgid "Est. {date}"
+msgstr "Kuruluş: {date}"
+
+#: components/app/interface/ServerTag.tsx
+msgid "This server tag isn't available right now."
+msgstr "Bu sunucu etiketi şu an kullanılamıyor."
+
+#: components/app/interface/ServerTag.tsx
+msgid "Go to server"
+msgstr "Sunucuya git"
+
+#: components/app/interface/ServerTag.tsx
+msgid "Invite only"
+msgstr "Yalnızca davetle"

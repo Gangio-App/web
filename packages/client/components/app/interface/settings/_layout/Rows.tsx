@@ -84,11 +84,7 @@ const Row = styled("div", {
       height: "38px",
       borderRadius: "12px",
     },
-    "& .icon[data-tone=green]": { color: "#10b981", background: "rgba(16,185,129,0.14)" },
-    "& .icon[data-tone=blue]": { color: "#3b82f6", background: "rgba(59,130,246,0.14)" },
-    "& .icon[data-tone=purple]": { color: "#a855f7", background: "rgba(168,85,247,0.14)" },
-    "& .icon[data-tone=amber]": { color: "#f59e0b", background: "rgba(245,158,11,0.14)" },
-    "& .icon[data-tone=red]": { color: "#ef4444", background: "rgba(239,68,68,0.14)" },
+    "& span.icon": { color: "var(--md-sys-color-on-surface-variant)", background: "var(--md-sys-color-surface-container-high)" },
     "& .text": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "3px" },
     "& .text strong": { fontSize: "14px", fontWeight: 700 },
     "& .text span": { fontSize: "12.5px", lineHeight: 1.45, color: "var(--md-sys-color-on-surface-variant)" },
@@ -139,8 +135,8 @@ const ToggleBase = styled("button", {
       boxShadow: "0 1px 3px rgba(0,0,0,0.3)",
       transition: "transform 0.2s cubic-bezier(.22,1,.36,1)",
     },
-    "&[data-on]": { background: "#10b981" },
-    "&[data-on] i": { transform: "translateX(18px)" },
+    "&[data-on]": { background: "var(--md-sys-color-primary)" },
+    "&[data-on] i": { background: "var(--md-sys-color-on-primary)", transform: "translateX(18px)" },
     _disabled: { opacity: 0.5, cursor: "default" },
   },
 });
@@ -167,7 +163,7 @@ export function Choice<T extends string>(props: {
             <Show when={o.icon}>
               <Symbol size={18}>{o.icon!}</Symbol>
             </Show>
-            <span>
+            <span class="label">
               {o.label}
               <Show when={o.hint}>
                 <small>{o.hint}</small>
@@ -209,14 +205,15 @@ const ChoiceBase = styled("div", {
       _hover: { background: "var(--md-sys-color-surface-container-highest)" },
       _disabled: { opacity: 0.6, cursor: "default" },
     },
-    "& button > span": { flex: 1, display: "flex", flexDirection: "column", gap: "2px" },
+    "& button > .label": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "2px" },
+    "& button > :not(.label)": { flexShrink: 0 },
     "& button small": { fontSize: "11.5px", fontWeight: 500, color: "var(--md-sys-color-on-surface-variant)" },
     "& button[data-on]": {
-      boxShadow: "inset 0 0 0 2px #10b981",
-      background: "rgba(16,185,129,0.08)",
+      boxShadow: "inset 0 0 0 2px var(--md-sys-color-primary)",
+      background: "color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent)",
       color: "var(--md-sys-color-on-surface)",
     },
-    "& button[data-on] > :last-child": { color: "#10b981" },
+    "& button[data-on] > :last-child:not(.label)": { color: "var(--md-sys-color-primary)" },
   },
 });
 
@@ -232,11 +229,11 @@ export const Callout = styled("div", {
     fontSize: "13px",
     lineHeight: 1.55,
     color: "var(--md-sys-color-on-surface)",
-    background: "linear-gradient(135deg, rgba(16,185,129,0.12), rgba(14,165,233,0.08))",
-    boxShadow: "inset 0 0 0 1px rgba(16,185,129,0.25)",
-    "& > span:first-child": { flexShrink: 0, color: "#10b981" },
+    background: "var(--md-sys-color-surface-container)",
+    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
+    "& > span:first-child": { flexShrink: 0, color: "var(--md-sys-color-primary)" },
     "& strong": { display: "block", marginBottom: "2px", fontSize: "14px" },
-    "& a": { color: "#10b981", fontWeight: 700, textDecoration: "none", cursor: "pointer" },
+    "& a": { color: "var(--md-sys-color-primary)", fontWeight: 700, textDecoration: "none", cursor: "pointer" },
   },
 });
 
@@ -261,7 +258,7 @@ export const RowButton = styled("button", {
     background: "var(--md-sys-color-surface-container-highest)",
     _hover: { filter: "brightness(1.05)" },
     _disabled: { opacity: 0.55, cursor: "default" },
-    "&[data-kind=primary]": { color: "#fff", background: "linear-gradient(135deg, #10b981, #059669)" },
-    "&[data-kind=danger]": { color: "#fff", background: "#ef4444" },
+    "&[data-kind=primary]": { color: "var(--md-sys-color-on-primary)", background: "var(--md-sys-color-primary)" },
+    "&[data-kind=danger]": { color: "var(--md-sys-color-on-error)", background: "var(--md-sys-color-error)" },
   },
 });

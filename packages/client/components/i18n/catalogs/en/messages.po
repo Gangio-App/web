@@ -7335,3 +7335,135 @@ msgstr "One-time rewards for setting things up"
 #: src/interface/Shop.tsx
 msgid "{count} left · up to {coins} coins"
 msgstr "{count} left · up to {coins} coins"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Text & spacing"
+msgstr "Text & spacing"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Chat"
+msgstr "Chat"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "This is how your chat looks. Changes apply as you make them."
+msgstr "This is how your chat looks. Changes apply as you make them."
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Match system"
+msgstr "Match system"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Custom colour"
+msgstr "Custom colour"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Balanced"
+msgstr "Balanced"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Subtle"
+msgstr "Subtle"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Vibrant"
+msgstr "Vibrant"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Soft"
+msgstr "Soft"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "High"
+msgstr "High"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Accent"
+msgstr "Accent"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Surface"
+msgstr "Surface"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Mode"
+msgstr "Mode"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Accent colour"
+msgstr "Accent colour"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Used for buttons, switches, highlights and selections."
+msgstr "Used for buttons, switches, highlights and selections."
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Colour style"
+msgstr "Colour style"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "How much of your accent tints the rest of the app."
+msgstr "How much of your accent tints the rest of the app."
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Contrast"
+msgstr "Contrast"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Glass effects"
+msgstr "Glass effects"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Blur behind menus and panels. Turn off if things feel slow."
+msgstr "Blur behind menus and panels. Turn off if things feel slow."
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Message text size"
+msgstr "Message text size"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Space between message groups"
+msgstr "Space between message groups"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Interface font"
+msgstr "Interface font"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Code font"
+msgstr "Code font"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Show send button"
+msgstr "Show send button"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Adds a send button next to the message box."
+msgstr "Adds a send button next to the message box."
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Emoji style"
+msgstr "Emoji style"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Changes how emoji look for you."
+msgstr "Changes how emoji look for you."
+
+#: components/app/interface/ServerTag.tsx
+msgid "{count} Members"
+msgstr "{count} Members"
+
+#: components/app/interface/ServerTag.tsx
+msgid "Est. {date}"
+msgstr "Est. {date}"
+
+#: components/app/interface/ServerTag.tsx
+msgid "This server tag isn't available right now."
+msgstr "This server tag isn't available right now."
+
+#: components/app/interface/ServerTag.tsx
+msgid "Go to server"
+msgstr "Go to server"
+
+#: components/app/interface/ServerTag.tsx
+msgid "Invite only"
+msgstr "Invite only"
