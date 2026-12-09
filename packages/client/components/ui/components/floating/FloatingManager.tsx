@@ -12,7 +12,7 @@ import {
 import { Portal } from "solid-js/web";
 import { Motion, Presence } from "solid-motionone";
 
-import { autoUpdate, flip, offset, shift } from "@floating-ui/dom";
+import { autoUpdate, flip, offset, shift, size } from "@floating-ui/dom";
 
 import { Keybind, KeybindAction } from "@revolt/keybinds";
 
@@ -123,12 +123,36 @@ function Floating(props: FloatingElement & { mouseX: number; mouseY: number }) {
     }
   };
 
+  const isMenu = () => !!props.show()?.contextMenu;
+
   const position = useFloating(element, floating, {
     placement: placement(),
-    middleware: [offset(5), flip(), shift()],
+    middleware: [
+      offset(5),
+      flip({ padding: 8 }),
+      shift({ padding: 8 }),
+      // context menus never run off screen: cap them to the space left and scroll
+      ...(isMenu()
+        ? [
+            size({
+              padding: 8,
+              apply({ availableHeight, elements }) {
+                elements.floating.style.maxHeight = `${Math.max(160, availableHeight)}px`;
+                elements.floating.style.overflowY = "auto";
+              },
+            }),
+          ]
+        : []),
+    ],
+    // keep following size changes (menus whose items load in after opening)
     whileElementsMounted:
-      props.show()?.tooltip || props.show()?.autoComplete
-        ? autoUpdate
+      props.show()?.tooltip || props.show()?.autoComplete || isMenu()
+        ? (reference, floatingEl, update) =>
+            autoUpdate(reference, floatingEl, update, {
+              ancestorScroll: !isMenu(),
+              ancestorResize: true,
+              elementResize: true,
+            })
         : undefined,
   });
 
