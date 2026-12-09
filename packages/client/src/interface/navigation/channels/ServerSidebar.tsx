@@ -843,7 +843,6 @@ function Entry(
             </span>
           </Show>
           <span class="actions" onClick={(e) => e.stopPropagation()}>
-            <>
               <Show when={canInvite()}>
                 <a
                   use:floating={{
@@ -882,7 +881,6 @@ function Entry(
                   </Symbol>
                 </a>
               </Show>
-            </>
           </span>
         </div>
 
