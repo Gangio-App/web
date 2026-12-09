@@ -7738,3 +7738,15 @@ msgstr "{0} içinde"
 #: components/modal/modals/CreateChannel.tsx
 msgid "Group channels together in {0}"
 msgstr "{0} içindeki kanalları gruplandır"
+
+#: components/rtc/state.tsx
+msgid "Disconnect from voice"
+msgstr "Sesten çıkar"
+
+#: components/rtc/state.tsx
+msgid "You were moved to {name}"
+msgstr "{name} kanalına taşındın"
+
+#: components/rtc/state.tsx
+msgid "You were disconnected from {name}"
+msgstr "{name} kanalından çıkarıldın"

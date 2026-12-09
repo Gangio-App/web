@@ -974,7 +974,15 @@ export async function handleEvent(
       break;
     }
     case "VoiceChannelMove": {
-      // todo
+      // someone was moved: take them out of the old channel, add them to the new one
+      client.channels.getOrPartial(event.from)?.voiceParticipants.delete(event.user);
+      const channel = client.channels.getOrPartial(event.to);
+      if (channel) {
+        channel.voiceParticipants.set(
+          event.user,
+          new VoiceParticipant(client, event.state),
+        );
+      }
       break;
     }
     case "UserVoiceStateUpdate": {

@@ -18,6 +18,10 @@ export default defineConfig({
           from: { transform: "scaleY(0)", opacity: 0 },
           to: { transform: "none", opacity: 1 },
         },
+        voiceNoticeIn: {
+          from: { opacity: 0, transform: "translate(-50%, 16px) scale(0.96)" },
+          to: { opacity: 1, transform: "translate(-50%, 0)" },
+        },
         tagOfferIn: {
           from: { opacity: 0, transform: "translateY(10px) scale(0.94)" },
           to: { opacity: 1, transform: "none" },

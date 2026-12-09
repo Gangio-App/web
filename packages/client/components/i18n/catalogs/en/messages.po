@@ -7623,3 +7623,15 @@ msgstr "in {0}"
 #: components/modal/modals/CreateChannel.tsx
 msgid "Group channels together in {0}"
 msgstr "Group channels together in {0}"
+
+#: components/rtc/state.tsx
+msgid "Disconnect from voice"
+msgstr "Disconnect from voice"
+
+#: components/rtc/state.tsx
+msgid "You were moved to {name}"
+msgstr "You were moved to {name}"
+
+#: components/rtc/state.tsx
+msgid "You were disconnected from {name}"
+msgstr "You were disconnected from {name}"

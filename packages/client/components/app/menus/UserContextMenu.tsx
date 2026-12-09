@@ -69,6 +69,16 @@ export function UserContextMenu(props: {
   /**
    * Voice channels we can move this person to (they must already be in voice here)
    */
+  const inServerVoice = () => {
+    const server = props.member?.server;
+    return (
+      !!server &&
+      !props.user.self &&
+      canMoveMembers(server) &&
+      !!voiceChannelOf(server, props.user.id)
+    );
+  };
+
   const moveTargets = () => {
     const server = props.member?.server;
     if (!server || !canMoveMembers(server)) return [];
@@ -275,7 +285,8 @@ export function UserContextMenu(props: {
         <ContextMenuDivider />
       </Show>
 
-      <Show when={moveTargets().length}>
+      <Show when={inServerVoice()}>
+        <Show when={moveTargets().length}>
         <ContextMenuSubMenu
           icon={<Symbol size={16}>move_down</Symbol>}
           buttonContent={<Trans>Move to</Trans>}
@@ -297,6 +308,21 @@ export function UserContextMenu(props: {
             )}
           </For>
         </ContextMenuSubMenu>
+        </Show>
+        <ContextMenuButton
+          icon={<Symbol size={16}>call_end</Symbol>}
+          destructive
+          onClick={() =>
+            client()
+              .api.patch(
+                `/servers/${props.member!.id.server as ""}/members/${props.user.id as ""}`,
+                { remove: ["VoiceChannel" as never] },
+              )
+              .catch(showError)
+          }
+        >
+          <Trans>Disconnect from voice</Trans>
+        </ContextMenuButton>
         <ContextMenuDivider />
       </Show>
 

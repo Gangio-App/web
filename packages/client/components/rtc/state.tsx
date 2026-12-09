@@ -11,10 +11,12 @@ import {
   onCleanup,
 } from "solid-js";
 import { useClient } from "@revolt/client";
+import { useLingui } from "@lingui-solid/solid/macro";
 import { useModals } from "@revolt/modal";
+import { useLocation, useNavigate } from "@revolt/routing";
 import { RoomContext } from "solid-livekit-components";
 
-import { AudioPresets, Room, RoomEvent, Track, ScreenSharePresets, VideoPresets } from "livekit-client";
+import { AudioPresets, DisconnectReason, Room, RoomEvent, Track, ScreenSharePresets, VideoPresets } from "livekit-client";
 import E2EEWorker from "livekit-client/e2ee-worker?worker";
 import { DenoiseTrackProcessor } from "livekit-rnnoise-processor";
 import { Channel } from "stoat.js";
@@ -26,6 +28,7 @@ import { VoiceCallCardContext } from "@revolt/ui/components/features/voice/callC
 import { CONFIGURATION } from "@revolt/common";
 import { InRoom } from "./components/InRoom";
 import { RoomAudioManager } from "./components/RoomAudioManager";
+import { VoiceNoticeHost, showVoiceNotice } from "./components/VoiceNotice";
 import { CallEncryption, callEncryptionSupported } from "./e2ee";
 import { nodeUrl, pickVoiceNode } from "./nodes";
 import { playSound } from "../common/lib/sounds";
@@ -148,6 +151,9 @@ export function buildScreenShareOptions(
 
 class Voice {
   #settings: VoiceSettings;
+
+  /** Called when a moderator removes us from the voice channel */
+  onRemoved?: (channel: Channel) => void;
 
   /** End-to-end encryption for the current call (undefined if unsupported) */
   encryption: Accessor<CallEncryption | undefined>;
@@ -351,7 +357,15 @@ class Voice {
         });
     });
 
-    room.addListener("disconnected", () => {
+    room.addListener("disconnected", (reason?: DisconnectReason) => {
+      // kicked from the channel by someone with Move Members: leave properly
+      if (reason === DisconnectReason.PARTICIPANT_REMOVED) {
+        void playSound("user_leave_voice");
+        this.disconnect();
+        this.onRemoved?.(channel);
+        return;
+      }
+
       this.#setState("DISCONNECTED");
       void playSound("user_leave_voice");
     });
@@ -562,6 +576,14 @@ export function VoiceContext(props: { children: JSX.Element }) {
   const voice = new Voice(state.voice);
   const modals = useModals();
   const client = useClient();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { t } = useLingui();
+
+  voice.onRemoved = (channel) => {
+    const name = channel.name ?? "";
+    showVoiceNotice("call_end", t`You were disconnected from ${name}`);
+  };
 
   // Someone with Move Members moved us: reconnect to the new channel with the token we were given
   createEffect(() => {
@@ -571,7 +593,15 @@ export function VoiceContext(props: { children: JSX.Element }) {
       if (voice.channel()?.id !== move.from) return;
       const target = c.channels.get(move.to);
       const url = await nodeUrl(move.node);
-      if (target && url) await voice.connect(target, { url, token: move.token });
+      if (!target || !url) return;
+
+      // looking at the old channel's call? follow the move
+      const viewingOld = location.pathname.includes(move.from);
+      await voice.connect(target, { url, token: move.token });
+      if (viewingOld) navigate(target.path);
+
+      const name = target.name ?? "";
+      showVoiceNotice("move_down", t`You were moved to ${name}`);
     };
     c.on("voiceMove", onMove);
     onCleanup(() => c.removeListener("voiceMove", onMove));
@@ -721,6 +751,7 @@ export function VoiceContext(props: { children: JSX.Element }) {
         <InRoom>
           <RoomAudioManager />
         </InRoom>
+        <VoiceNoticeHost />
       </RoomContext.Provider>
     </voiceContext.Provider>
   );

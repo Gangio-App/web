@@ -7113,3 +7113,15 @@ msgstr ""
 #: components/modal/modals/CreateChannel.tsx
 msgid "Group channels together in {0}"
 msgstr ""
+
+#: components/rtc/state.tsx
+msgid "Disconnect from voice"
+msgstr ""
+
+#: components/rtc/state.tsx
+msgid "You were moved to {name}"
+msgstr ""
+
+#: components/rtc/state.tsx
+msgid "You were disconnected from {name}"
+msgstr ""
