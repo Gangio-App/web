@@ -6587,3 +6587,531 @@ msgstr "Super react (50 Gang Coins)"
 #: components/ui/components/features/messaging/elements/Reactions.tsx
 msgid "Couldn't super react"
 msgstr "Couldn't super react"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "email password username two-factor 2fa mfa delete disable"
+msgstr "email password username two-factor 2fa mfa delete disable"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "avatar banner bio frame name style"
+msgstr "avatar banner bio frame name style"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "activity streamer mode bio visibility data request"
+msgstr "activity streamer mode bio visibility data request"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "messages dm direct message requests blocked friends"
+msgstr "messages dm direct message requests blocked friends"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "parent guardian teen safety"
+msgstr "parent guardian teen safety"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "sessions logged in log out"
+msgstr "sessions logged in log out"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "spotify steam integrations"
+msgstr "spotify steam integrations"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Account"
+msgstr "Account"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Account info"
+msgstr "Account info"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Password & security"
+msgstr "Password & security"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Account status"
+msgstr "Account status"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "How Gangio uses your data"
+msgstr "How Gangio uses your data"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Profile privacy"
+msgstr "Profile privacy"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Streamer mode"
+msgstr "Streamer mode"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Your data"
+msgstr "Your data"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Content & Social"
+msgstr "Content & Social"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Direct messages"
+msgstr "Direct messages"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "People"
+msgstr "People"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Family Center"
+msgstr "Family Center"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Weekly summary"
+msgstr "Weekly summary"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "What's shared"
+msgstr "What's shared"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Devices"
+msgstr "Devices"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Connections"
+msgstr "Connections"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "App Settings"
+msgstr "App Settings"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Experiments"
+msgstr "Experiments"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Search settings"
+msgstr "Search settings"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Clear"
+msgstr "Clear"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Keep your account safe with two-factor authentication."
+msgstr "Keep your account safe with two-factor authentication."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Take a break or leave for good."
+msgstr "Take a break or leave for good."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Use the classic settings sidebar (applies next time you open settings)"
+msgstr "Use the classic settings sidebar (applies next time you open settings)"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Manage account"
+msgstr "Manage account"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Share my activity"
+msgstr "Share my activity"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Only me"
+msgstr "Only me"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Enable streamer mode"
+msgstr "Enable streamer mode"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Request data"
+msgstr "Request data"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Straight answers about what we keep and why."
+msgstr "Straight answers about what we keep and why."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "No ads. We don't sell your data."
+msgstr "No ads. We don't sell your data."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "We keep what Gangio needs to work: your account, the servers you're in, and your messages so you and your friends can read them. Gang Coins and quests use how much you chat and hang out in voice, never what you say."
+msgstr "We keep what Gangio needs to work: your account, the servers you're in, and your messages so you and your friends can read them. Gang Coins and quests use how much you chat and hang out in voice, never what you say."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Use data to make Gangio work"
+msgstr "Use data to make Gangio work"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Needed for the basics like messages, servers and calls. You can stop this by deleting your account."
+msgstr "Needed for the basics like messages, servers and calls. You can stop this by deleting your account."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Show what you're watching or streaming, like \"Watching YouTube\", and appear in your friends' Active now."
+msgstr "Show what you're watching or streaming, like \"Watching YouTube\", and appear in your friends' Active now."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Connected accounts"
+msgstr "Connected accounts"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Spotify and Steam show what you listen to and play. Connect or remove them in Integrations."
+msgstr "Spotify and Steam show what you listen to and play. Connect or remove them in Integrations."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Choose who can see the About me part of your profile."
+msgstr "Choose who can see the About me part of your profile."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Who can see my bio"
+msgstr "Who can see my bio"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Going live? Hide things you don't want on stream."
+msgstr "Going live? Hide things you don't want on stream."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Hides personal information like your email and turns off some popups while you stream."
+msgstr "Hides personal information like your email and turns off some popups while you stream."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Request my data"
+msgstr "Request my data"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Get a copy of the personal data on your account."
+msgstr "Get a copy of the personal data on your account."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "How we collect and use information."
+msgstr "How we collect and use information."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "The rules for using Gangio."
+msgstr "The rules for using Gangio."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "People you share a server with"
+msgstr "People you share a server with"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Friends only"
+msgstr "Friends only"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Nobody else can start a DM"
+msgstr "Nobody else can start a DM"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Message requests"
+msgstr "Message requests"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "You've blocked 1 person."
+msgstr "You've blocked 1 person."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "You've blocked {count} people."
+msgstr "You've blocked {count} people."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Decide who can slide into your DMs."
+msgstr "Decide who can slide into your DMs."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "DMs from people you're not friends with wait in Message requests until you accept them, so they don't land in your main list."
+msgstr "DMs from people you're not friends with wait in Message requests until you accept them, so they don't land in your main list."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Manage friends and the people you've blocked."
+msgstr "Manage friends and the people you've blocked."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "See your friends, pending requests and who's active now."
+msgstr "See your friends, pending requests and who's active now."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Blocked people"
+msgstr "Blocked people"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Request sent! {name} needs to accept it in their Family Center."
+msgstr "Request sent! {name} needs to accept it in their Family Center."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Expires in {hours}h"
+msgstr "Expires in {hours}h"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "You're connected."
+msgstr "You're connected."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Get code"
+msgstr "Get code"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Send request"
+msgstr "Send request"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Disconnect"
+msgstr "Disconnect"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Stay in the loop on how your teen uses Gangio, without reading their messages. Teens choose to connect, and both of you can see exactly what's shared."
+msgstr "Stay in the loop on how your teen uses Gangio, without reading their messages. Teens choose to connect, and both of you can see exactly what's shared."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Learn more about Family Center"
+msgstr "Learn more about Family Center"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Requests"
+msgstr "Requests"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "wants to connect as your parent or guardian."
+msgstr "wants to connect as your parent or guardian."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "The teen makes a code, the parent or guardian enters it, and the teen accepts."
+msgstr "The teen makes a code, the parent or guardian enters it, and the teen accepts."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "I'm a teen"
+msgstr "I'm a teen"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Make a code to share with your parent or guardian."
+msgstr "Make a code to share with your parent or guardian."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "I'm a parent or guardian"
+msgstr "I'm a parent or guardian"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Enter the code your teen gave you."
+msgstr "Enter the code your teen gave you."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Your connection code"
+msgstr "Your connection code"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Codes work for 24 hours. Only share it with your parent or guardian."
+msgstr "Codes work for 24 hours. Only share it with your parent or guardian."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Your parent or guardian enters this in Settings → Family Center. You'll get a request here to accept."
+msgstr "Your parent or guardian enters this in Settings → Family Center. You'll get a request here to accept."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Teen's code"
+msgstr "Teen's code"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Your teen"
+msgstr "Your teen"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Your parent or guardian"
+msgstr "Your parent or guardian"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Waiting for them to accept"
+msgstr "Waiting for them to accept"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "This week"
+msgstr "This week"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Updated live. Counts only, never message content."
+msgstr "Updated live. Counts only, never message content."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "What your guardian sees"
+msgstr "What your guardian sees"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "The same weekly summary your parent or guardian gets."
+msgstr "The same weekly summary your parent or guardian gets."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Messages stay private."
+msgstr "Messages stay private."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Guardians see who your teen messaged and how many messages they sent, servers they joined and friends they added in the last 7 days. They never see what anyone wrote. Either of you can disconnect at any time."
+msgstr "Guardians see who your teen messaged and how many messages they sent, servers they joined and friends they added in the last 7 days. They never see what anyone wrote. Either of you can disconnect at any time."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "people messaged"
+msgstr "people messaged"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "messages sent"
+msgstr "messages sent"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "servers joined"
+msgstr "servers joined"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "new friends"
+msgstr "new friends"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Messaged"
+msgstr "Messaged"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Joined servers"
+msgstr "Joined servers"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "New friends"
+msgstr "New friends"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Nothing new in the last 7 days."
+msgstr "Nothing new in the last 7 days."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Teen makes a code"
+msgstr "Teen makes a code"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "In Settings → Family Center, your teen taps \"I'm a teen\" and gets a code."
+msgstr "In Settings → Family Center, your teen taps \"I'm a teen\" and gets a code."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "You enter it"
+msgstr "You enter it"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "On your own Gangio account, pick \"I'm a parent or guardian\" and type the code."
+msgstr "On your own Gangio account, pick \"I'm a parent or guardian\" and type the code."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Teen accepts"
+msgstr "Teen accepts"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Nothing is shared until your teen says yes. Either of you can disconnect any time."
+msgstr "Nothing is shared until your teen says yes. Either of you can disconnect any time."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Who they messaged and how many messages they sent"
+msgstr "Who they messaged and how many messages they sent"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Servers they joined"
+msgstr "Servers they joined"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Friends they added"
+msgstr "Friends they added"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "What anyone wrote, in DMs or servers"
+msgstr "What anyone wrote, in DMs or servers"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Pictures, files or voice"
+msgstr "Pictures, files or voice"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Their password or account controls"
+msgstr "Their password or account controls"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Limit DMs to friends only."
+msgstr "Limit DMs to friends only."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "DMs from strangers wait until accepted."
+msgstr "DMs from strangers wait until accepted."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Hide the About me from people who aren't friends."
+msgstr "Hide the About me from people who aren't friends."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Block and report"
+msgstr "Block and report"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Block anyone, report messages to our team."
+msgstr "Block anyone, report messages to our team."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Can a guardian read my messages?"
+msgstr "Can a guardian read my messages?"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "No. Family Center only shows counts and names, never what was written."
+msgstr "No. Family Center only shows counts and names, never what was written."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Does my teen know they're connected?"
+msgstr "Does my teen know they're connected?"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Yes. Teens have to accept the connection, and they can see the same summary their guardian sees."
+msgstr "Yes. Teens have to accept the connection, and they can see the same summary their guardian sees."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Can we disconnect?"
+msgstr "Can we disconnect?"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Either of you can disconnect at any time from Settings → Family Center."
+msgstr "Either of you can disconnect at any time from Settings → Family Center."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "How many guardians can connect?"
+msgstr "How many guardians can connect?"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Up to three parents or guardians per teen account."
+msgstr "Up to three parents or guardians per teen account."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "A simple way for parents and guardians to know how their teen uses Gangio: who they talk to, which servers they join and who they add. Built on trust, so teens choose to connect and messages stay private."
+msgstr "A simple way for parents and guardians to know how their teen uses Gangio: who they talk to, which servers they join and who they add. Built on trust, so teens choose to connect and messages stay private."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Open Family Center"
+msgstr "Open Family Center"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "How to connect"
+msgstr "How to connect"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "What guardians see"
+msgstr "What guardians see"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "A summary of the last 7 days"
+msgstr "A summary of the last 7 days"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "What guardians never see"
+msgstr "What guardians never see"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Privacy for teens is part of the deal"
+msgstr "Privacy for teens is part of the deal"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Tools that keep everyone safer"
+msgstr "Tools that keep everyone safer"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Questions"
+msgstr "Questions"

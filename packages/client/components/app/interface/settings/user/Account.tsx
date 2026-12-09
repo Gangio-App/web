@@ -20,6 +20,7 @@ import MdPassword from "@material-design-icons/svg/outlined/password.svg?compone
 import MdVerifiedUser from "@material-design-icons/svg/outlined/verified_user.svg?component-solid";
 
 import { useSettingsNavigation } from "../Settings";
+import { SettingsSection } from "../_layout/Section";
 
 import { UserSummary } from "./account/index";
 
@@ -39,9 +40,23 @@ export function MyAccount() {
         onEdit={() => navigate("profile")}
         showBadges
       />
-      <EditAccount />
-      <MultiFactorAuth />
-      <ManageAccount />
+      <SettingsSection id="info" title={<Trans>Account info</Trans>}>
+        <EditAccount />
+      </SettingsSection>
+      <SettingsSection
+        id="security"
+        title={<Trans>Password & security</Trans>}
+        description={<Trans>Keep your account safe with two-factor authentication.</Trans>}
+      >
+        <MultiFactorAuth />
+      </SettingsSection>
+      <SettingsSection
+        id="status"
+        title={<Trans>Account status</Trans>}
+        description={<Trans>Take a break or leave for good.</Trans>}
+      >
+        <ManageAccount />
+      </SettingsSection>
     </Column>
   );
 }

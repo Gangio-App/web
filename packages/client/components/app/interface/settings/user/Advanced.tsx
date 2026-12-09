@@ -1,4 +1,6 @@
-import { For } from "solid-js";
+import { For, createSignal } from "solid-js";
+
+import { Trans } from "@lingui-solid/solid/macro";
 
 import { useState } from "@revolt/state";
 import {
@@ -12,11 +14,14 @@ import {
   Column,
 } from "@revolt/ui";
 
+import { setClassicSettings, useClassicSettings } from "../_layout/Sidebar";
+
 /**
  * Advanced settings
  */
 export default function AdvancedSettings() {
   const state = useState();
+  const [classic, setClassic] = createSignal(useClassicSettings());
 
   return (
     <Column gap="xl">
@@ -39,6 +44,15 @@ export default function AdvancedSettings() {
           }
         >
           Show 'copy ID' in context menus
+        </Checkbox>
+        <Checkbox
+          checked={classic()}
+          onChange={(e) => {
+            setClassic(e.currentTarget.checked);
+            setClassicSettings(e.currentTarget.checked);
+          }}
+        >
+          <Trans>Use the classic settings sidebar (applies next time you open settings)</Trans>
         </Checkbox>
       </Column>
       <CategoryButtonGroup>

@@ -48,6 +48,7 @@ import { HomePage } from "./interface/Home";
 import { Privacy } from "./interface/Privacy";
 import { Safety } from "./interface/Safety";
 import { Shop } from "./interface/Shop";
+import { FamilyCenterInfo } from "./interface/FamilyCenterInfo";
 import { GangCoins } from "./interface/GangCoins";
 import { ServerHome } from "./interface/ServerHome";
 import { PaidServices } from "./interface/PaidServices";
@@ -184,6 +185,7 @@ render(
           <Route path="/friends" component={Friends} />
           <Route path="/shop" component={Shop} />
           <Route path="/gang-coins" component={GangCoins} />
+          <Route path="/family-center" component={FamilyCenterInfo} />
           <Route path="/server/:server/*">
             <Route path="/channel/:channel/*" component={ChannelPage} />
             <Route path="/*" component={ServerHome} />

@@ -1,6 +1,6 @@
 import { Show } from "solid-js";
 
-import { Trans } from "@lingui-solid/solid/macro";
+import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { Server } from "stoat.js";
 import { css } from "styled-system/css";
 
@@ -32,6 +32,8 @@ import pkg from "../../../../../../package.json";
 
 import { SettingsConfiguration } from ".";
 import { MyAccount } from "./user/Account";
+import { ContentSocial } from "./user/ContentSocial";
+import { FamilyCenter } from "./user/FamilyCenter";
 import AdvancedSettings from "./user/Advanced";
 import DataPrivacy from "./user/DataPrivacy";
 import { Feedback } from "./user/Feedback";
@@ -94,6 +96,10 @@ const Config: SettingsConfiguration<{ server: Server }> = {
         return <Sessions />;
       case "privacy":
         return <DataPrivacy />;
+      case "social":
+        return <ContentSocial />;
+      case "family":
+        return <FamilyCenter />;
       case "bots":
         return <MyBots />;
       case "language":
@@ -124,6 +130,8 @@ const Config: SettingsConfiguration<{ server: Server }> = {
   list() {
     const { pop, openModal } = useModals();
     const { logout } = useClientLifecycle();
+    const { t } = useLingui();
+    const isNew = <Trans>New</Trans>;
 
     return {
       context: null!,
@@ -163,33 +171,72 @@ const Config: SettingsConfiguration<{ server: Server }> = {
       ),
       entries: [
         {
-          title: <Trans>User Settings</Trans>,
+          title: <Trans>Account</Trans>,
           entries: [
             {
               id: "account",
-              icon: <></>,
-              title: <></>,
-              hidden: true,
+              icon: <Symbol size={20}>person</Symbol>,
+              title: <Trans>My Account</Trans>,
+              keywords: t`email password username two-factor 2fa mfa delete disable`,
+              sections: [
+                { id: "info", title: <Trans>Account info</Trans> },
+                { id: "security", title: <Trans>Password & security</Trans> },
+                { id: "status", title: <Trans>Account status</Trans> },
+              ],
             },
             {
               id: "profile",
               icon: <MdAccountCircle {...iconSize(20)} />,
               title: <Trans>Profile</Trans>,
-            },
-            {
-              id: "integrations",
-              icon: <MdLink {...iconSize(20)} />,
-              title: "Integrations",
-            },
-            {
-              id: "sessions",
-              icon: <MdVerifiedUser {...iconSize(20)} />,
-              title: <Trans>Sessions</Trans>,
+              keywords: t`avatar banner bio frame name style`,
             },
             {
               id: "privacy",
               icon: <MdPrivacyTip {...iconSize(20)} />,
               title: <Trans>Data & Privacy</Trans>,
+              badge: isNew,
+              keywords: t`activity streamer mode bio visibility data request`,
+              sections: [
+                { id: "how", title: <Trans>How Gangio uses your data</Trans> },
+                { id: "profile", title: <Trans>Profile privacy</Trans> },
+                { id: "streamer", title: <Trans>Streamer mode</Trans> },
+                { id: "data", title: <Trans>Your data</Trans> },
+              ],
+            },
+            {
+              id: "social",
+              icon: <Symbol size={20}>forum</Symbol>,
+              title: <Trans>Content & Social</Trans>,
+              badge: isNew,
+              keywords: t`messages dm direct message requests blocked friends`,
+              sections: [
+                { id: "dms", title: <Trans>Direct messages</Trans> },
+                { id: "people", title: <Trans>People</Trans> },
+              ],
+            },
+            {
+              id: "family",
+              icon: <Symbol size={20}>family_restroom</Symbol>,
+              title: <Trans>Family Center</Trans>,
+              badge: isNew,
+              keywords: t`parent guardian teen safety`,
+              sections: [
+                { id: "connect", title: <Trans>Connect</Trans> },
+                { id: "activity", title: <Trans>Weekly summary</Trans> },
+                { id: "privacy", title: <Trans>What's shared</Trans> },
+              ],
+            },
+            {
+              id: "sessions",
+              icon: <MdVerifiedUser {...iconSize(20)} />,
+              title: <Trans>Devices</Trans>,
+              keywords: t`sessions logged in log out`,
+            },
+            {
+              id: "integrations",
+              icon: <MdLink {...iconSize(20)} />,
+              title: <Trans>Connections</Trans>,
+              keywords: t`spotify steam integrations`,
             },
           ],
         },
@@ -225,7 +272,7 @@ const Config: SettingsConfiguration<{ server: Server }> = {
           ],
         },
         {
-          title: <Trans>Client Settings</Trans>,
+          title: <Trans>App Settings</Trans>,
           entries: [
             // {
             //   id: "audio",

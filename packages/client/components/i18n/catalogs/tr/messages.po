@@ -6698,3 +6698,531 @@ msgstr "Süper tepki (50 Gang Coin)"
 #: components/ui/components/features/messaging/elements/Reactions.tsx
 msgid "Couldn't super react"
 msgstr "Süper tepki verilemedi"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "email password username two-factor 2fa mfa delete disable"
+msgstr "e-posta şifre kullanıcı adı iki adımlı doğrulama 2fa sil devre dışı email password"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "avatar banner bio frame name style"
+msgstr "avatar afiş biyografi hakkımda çerçeve isim stili banner"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "activity streamer mode bio visibility data request"
+msgstr "etkinlik yayıncı modu biyografi görünürlük veri talebi gizlilik"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "messages dm direct message requests blocked friends"
+msgstr "mesajlar dm direkt mesaj istekleri engellenen arkadaşlar"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "parent guardian teen safety"
+msgstr "ebeveyn veli genç güvenlik aile"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "sessions logged in log out"
+msgstr "oturumlar cihazlar giriş çıkış"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "spotify steam integrations"
+msgstr "spotify steam entegrasyonlar bağlantılar"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Account"
+msgstr "Hesap"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Account info"
+msgstr "Hesap bilgileri"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Password & security"
+msgstr "Şifre ve güvenlik"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Account status"
+msgstr "Hesap durumu"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "How Gangio uses your data"
+msgstr "Gangio verilerini nasıl kullanır"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Profile privacy"
+msgstr "Profil gizliliği"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Streamer mode"
+msgstr "Yayıncı modu"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Your data"
+msgstr "Verilerin"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Content & Social"
+msgstr "İçerik ve Sosyal"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Direct messages"
+msgstr "Direkt mesajlar"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "People"
+msgstr "Kişiler"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Family Center"
+msgstr "Aile Merkezi"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Weekly summary"
+msgstr "Haftalık özet"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "What's shared"
+msgstr "Neler paylaşılır"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Devices"
+msgstr "Cihazlar"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Connections"
+msgstr "Bağlantılar"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "App Settings"
+msgstr "Uygulama Ayarları"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Experiments"
+msgstr "Deneyler"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Search settings"
+msgstr "Ayarlarda ara"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Clear"
+msgstr "Temizle"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Keep your account safe with two-factor authentication."
+msgstr "İki adımlı doğrulamayla hesabını güvende tut."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Take a break or leave for good."
+msgstr "Ara ver ya da tamamen ayrıl."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Use the classic settings sidebar (applies next time you open settings)"
+msgstr "Klasik ayarlar kenar çubuğunu kullan (ayarları bir sonraki açışında uygulanır)"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Manage account"
+msgstr "Hesabı yönet"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Share my activity"
+msgstr "Etkinliğimi paylaş"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Only me"
+msgstr "Sadece ben"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Enable streamer mode"
+msgstr "Yayıncı modunu aç"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Request data"
+msgstr "Veri iste"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Straight answers about what we keep and why."
+msgstr "Neleri sakladığımız ve nedenine dair net cevaplar."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "No ads. We don't sell your data."
+msgstr "Reklam yok. Verilerini satmıyoruz."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "We keep what Gangio needs to work: your account, the servers you're in, and your messages so you and your friends can read them. Gang Coins and quests use how much you chat and hang out in voice, never what you say."
+msgstr "Gangio'nun çalışması için gerekenleri saklarız: hesabın, bulunduğun sunucular ve sen ile arkadaşlarının okuyabilmesi için mesajların. Gang Coin ve görevler ne kadar sohbet ettiğine ve seste ne kadar kaldığına bakar, ne söylediğine asla."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Use data to make Gangio work"
+msgstr "Gangio'nun çalışması için veri kullanımı"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Needed for the basics like messages, servers and calls. You can stop this by deleting your account."
+msgstr "Mesajlar, sunucular ve aramalar gibi temel şeyler için gerekli. Hesabını silerek bunu durdurabilirsin."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Show what you're watching or streaming, like \"Watching YouTube\", and appear in your friends' Active now."
+msgstr "\"YouTube izliyor\" gibi ne izlediğini veya yayınladığını göster ve arkadaşlarının Şu an aktif listesinde görün."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Connected accounts"
+msgstr "Bağlı hesaplar"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Spotify and Steam show what you listen to and play. Connect or remove them in Integrations."
+msgstr "Spotify ve Steam ne dinlediğini ve oynadığını gösterir. Bağlantılar'dan ekleyip kaldırabilirsin."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Choose who can see the About me part of your profile."
+msgstr "Profilindeki Hakkımda kısmını kimlerin görebileceğini seç."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Who can see my bio"
+msgstr "Biyografimi kimler görebilir"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Going live? Hide things you don't want on stream."
+msgstr "Yayına mı giriyorsun? Yayında görünmesini istemediğin şeyleri gizle."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Hides personal information like your email and turns off some popups while you stream."
+msgstr "Yayın yaparken e-postan gibi kişisel bilgileri gizler ve bazı açılır pencereleri kapatır."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Request my data"
+msgstr "Verilerimi iste"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Get a copy of the personal data on your account."
+msgstr "Hesabındaki kişisel verilerin bir kopyasını al."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "How we collect and use information."
+msgstr "Bilgileri nasıl topladığımız ve kullandığımız."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "The rules for using Gangio."
+msgstr "Gangio'yu kullanma kuralları."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "People you share a server with"
+msgstr "Ortak sunucuda olduğun kişiler"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Friends only"
+msgstr "Sadece arkadaşlar"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Nobody else can start a DM"
+msgstr "Başka kimse DM başlatamaz"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Message requests"
+msgstr "Mesaj istekleri"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "You've blocked 1 person."
+msgstr "1 kişiyi engelledin."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "You've blocked {count} people."
+msgstr "{count} kişiyi engelledin."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Decide who can slide into your DMs."
+msgstr "DM'lerine kimlerin yazabileceğine karar ver."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "DMs from people you're not friends with wait in Message requests until you accept them, so they don't land in your main list."
+msgstr "Arkadaşın olmayan kişilerden gelen DM'ler sen kabul edene kadar Mesaj isteklerinde bekler, ana listene düşmez."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Manage friends and the people you've blocked."
+msgstr "Arkadaşlarını ve engellediğin kişileri yönet."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "See your friends, pending requests and who's active now."
+msgstr "Arkadaşlarını, bekleyen istekleri ve şu an kimin aktif olduğunu gör."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Blocked people"
+msgstr "Engellenen kişiler"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Request sent! {name} needs to accept it in their Family Center."
+msgstr "İstek gönderildi! {name} bunu kendi Aile Merkezi'nden kabul etmeli."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Expires in {hours}h"
+msgstr "{hours} saat içinde sona erer"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "You're connected."
+msgstr "Bağlandınız."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Get code"
+msgstr "Kod al"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Send request"
+msgstr "İstek gönder"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Disconnect"
+msgstr "Bağlantıyı kes"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Stay in the loop on how your teen uses Gangio, without reading their messages. Teens choose to connect, and both of you can see exactly what's shared."
+msgstr "Mesajlarını okumadan gencinin Gangio'yu nasıl kullandığından haberdar ol. Bağlanmayı gençler seçer ve ikiniz de neyin paylaşıldığını tam olarak görebilirsiniz."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Learn more about Family Center"
+msgstr "Aile Merkezi hakkında daha fazla bilgi"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Requests"
+msgstr "İstekler"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "wants to connect as your parent or guardian."
+msgstr "ebeveynin veya velin olarak bağlanmak istiyor."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "The teen makes a code, the parent or guardian enters it, and the teen accepts."
+msgstr "Genç bir kod oluşturur, ebeveyn veya veli kodu girer ve genç kabul eder."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "I'm a teen"
+msgstr "Ben bir gencim"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Make a code to share with your parent or guardian."
+msgstr "Ebeveyninle veya velinle paylaşmak için bir kod oluştur."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "I'm a parent or guardian"
+msgstr "Ebeveyn veya veliyim"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Enter the code your teen gave you."
+msgstr "Gencinin sana verdiği kodu gir."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Your connection code"
+msgstr "Bağlantı kodun"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Codes work for 24 hours. Only share it with your parent or guardian."
+msgstr "Kodlar 24 saat geçerlidir. Sadece ebeveyninle veya velinle paylaş."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Your parent or guardian enters this in Settings → Family Center. You'll get a request here to accept."
+msgstr "Ebeveynin veya velin bunu Ayarlar → Aile Merkezi'ne girer. Kabul etmen için burada bir istek alırsın."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Teen's code"
+msgstr "Gencin kodu"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Your teen"
+msgstr "Gencin"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Your parent or guardian"
+msgstr "Ebeveynin veya velin"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Waiting for them to accept"
+msgstr "Kabul etmeleri bekleniyor"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "This week"
+msgstr "Bu hafta"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Updated live. Counts only, never message content."
+msgstr "Canlı güncellenir. Sadece sayılar, asla mesaj içeriği yok."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "What your guardian sees"
+msgstr "Velinin gördükleri"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "The same weekly summary your parent or guardian gets."
+msgstr "Ebeveyninin veya velinin aldığı haftalık özetin aynısı."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Messages stay private."
+msgstr "Mesajlar gizli kalır."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Guardians see who your teen messaged and how many messages they sent, servers they joined and friends they added in the last 7 days. They never see what anyone wrote. Either of you can disconnect at any time."
+msgstr "Veliler, gencin son 7 günde kime mesaj attığını ve kaç mesaj gönderdiğini, katıldığı sunucuları ve eklediği arkadaşları görür. Kimsenin ne yazdığını asla görmezler. İkinizden biri istediği zaman bağlantıyı kesebilir."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "people messaged"
+msgstr "kişiye mesaj"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "messages sent"
+msgstr "gönderilen mesaj"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "servers joined"
+msgstr "katılınan sunucu"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "new friends"
+msgstr "yeni arkadaş"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Messaged"
+msgstr "Mesajlaştıkları"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Joined servers"
+msgstr "Katıldığı sunucular"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "New friends"
+msgstr "Yeni arkadaşlar"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Nothing new in the last 7 days."
+msgstr "Son 7 günde yeni bir şey yok."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Teen makes a code"
+msgstr "Genç bir kod oluşturur"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "In Settings → Family Center, your teen taps \"I'm a teen\" and gets a code."
+msgstr "Gencin Ayarlar → Aile Merkezi'nde \"Ben bir gencim\"e dokunur ve bir kod alır."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "You enter it"
+msgstr "Sen kodu girersin"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "On your own Gangio account, pick \"I'm a parent or guardian\" and type the code."
+msgstr "Kendi Gangio hesabında \"Ebeveyn veya veliyim\"i seç ve kodu yaz."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Teen accepts"
+msgstr "Genç kabul eder"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Nothing is shared until your teen says yes. Either of you can disconnect any time."
+msgstr "Gencin evet diyene kadar hiçbir şey paylaşılmaz. İkinizden biri istediği zaman bağlantıyı kesebilir."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Who they messaged and how many messages they sent"
+msgstr "Kime mesaj attıkları ve kaç mesaj gönderdikleri"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Servers they joined"
+msgstr "Katıldıkları sunucular"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Friends they added"
+msgstr "Ekledikleri arkadaşlar"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "What anyone wrote, in DMs or servers"
+msgstr "DM'lerde veya sunucularda kimin ne yazdığı"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Pictures, files or voice"
+msgstr "Fotoğraflar, dosyalar veya sesler"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Their password or account controls"
+msgstr "Şifreleri veya hesap kontrolleri"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Limit DMs to friends only."
+msgstr "DM'leri sadece arkadaşlarla sınırla."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "DMs from strangers wait until accepted."
+msgstr "Yabancılardan gelen DM'ler kabul edilene kadar bekler."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Hide the About me from people who aren't friends."
+msgstr "Hakkımda kısmını arkadaşın olmayanlardan gizle."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Block and report"
+msgstr "Engelle ve bildir"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Block anyone, report messages to our team."
+msgstr "Herkesi engelleyebilir, mesajları ekibimize bildirebilirsin."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Can a guardian read my messages?"
+msgstr "Velim mesajlarımı okuyabilir mi?"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "No. Family Center only shows counts and names, never what was written."
+msgstr "Hayır. Aile Merkezi sadece sayıları ve isimleri gösterir, ne yazıldığını asla."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Does my teen know they're connected?"
+msgstr "Gencim bağlı olduğunu biliyor mu?"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Yes. Teens have to accept the connection, and they can see the same summary their guardian sees."
+msgstr "Evet. Gençlerin bağlantıyı kabul etmesi gerekir ve velilerinin gördüğü özetin aynısını görebilirler."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Can we disconnect?"
+msgstr "Bağlantıyı kesebilir miyiz?"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Either of you can disconnect at any time from Settings → Family Center."
+msgstr "İkinizden biri istediği zaman Ayarlar → Aile Merkezi'nden bağlantıyı kesebilir."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "How many guardians can connect?"
+msgstr "Kaç veli bağlanabilir?"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Up to three parents or guardians per teen account."
+msgstr "Her genç hesabına en fazla üç ebeveyn veya veli."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "A simple way for parents and guardians to know how their teen uses Gangio: who they talk to, which servers they join and who they add. Built on trust, so teens choose to connect and messages stay private."
+msgstr "Ebeveyn ve velilerin, gençlerinin Gangio'yu nasıl kullandığını bilmesinin basit bir yolu: kiminle konuştukları, hangi sunuculara katıldıkları ve kimi ekledikleri. Güvene dayalıdır; bağlanmayı gençler seçer ve mesajlar gizli kalır."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Open Family Center"
+msgstr "Aile Merkezi'ni aç"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "How to connect"
+msgstr "Nasıl bağlanılır"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "What guardians see"
+msgstr "Velilerin gördükleri"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "A summary of the last 7 days"
+msgstr "Son 7 günün özeti"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "What guardians never see"
+msgstr "Velilerin asla görmedikleri"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Privacy for teens is part of the deal"
+msgstr "Gençlerin gizliliği de işin parçası"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Tools that keep everyone safer"
+msgstr "Herkesi daha güvende tutan araçlar"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Questions"
+msgstr "Sorular"

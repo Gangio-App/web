@@ -1,255 +1,225 @@
-import { Trans } from "@lingui-solid/solid/macro";
+import { createResource, createSignal } from "solid-js";
 
-import { styled } from "styled-system/jsx";
-
-import { createEffect, createSignal, on } from "solid-js";
+import { Trans, useLingui } from "@lingui-solid/solid/macro";
 
 import { useClient } from "@revolt/client";
+import { PrivacyPrefs, fetchPrefs, savePrefs } from "@revolt/common/lib/gangio";
 import { useState } from "@revolt/state";
-import {
-  CategoryButton,
-  CategoryButtonGroup,
-  CategoryCollapse,
-  Checkbox,
-  Column,
-  iconSize,
-} from "@revolt/ui";
+import { Column } from "@revolt/ui";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
-import MdLiveTv from "@material-design-icons/svg/outlined/live_tv.svg?component-solid";
-import MdBadge from "@material-design-icons/svg/filled/badge.svg?component-solid";
-import MdPolicy from "@material-design-icons/svg/outlined/policy.svg?component-solid";
-import MdGavel from "@material-design-icons/svg/outlined/gavel.svg?component-solid";
-import MdDownload from "@material-design-icons/svg/outlined/download.svg?component-solid";
-import MdMail from "@material-design-icons/svg/outlined/mail.svg?component-solid";
-import MdPublic from "@material-design-icons/svg/filled/public.svg?component-solid";
-import MdPeople from "@material-design-icons/svg/filled/people.svg?component-solid";
-import MdVisibilityOff from "@material-design-icons/svg/filled/visibility_off.svg?component-solid";
+import { useSettingsNavigation } from "../Settings";
+import { Callout, Choice, RowButton, SettingsCard, SettingsRow, Toggle } from "../_layout/Rows";
+import { SettingsSection } from "../_layout/Section";
+
+type BioVisibility = "Everyone" | "Friends" | "Nobody";
+
+/** Shared by Data & Privacy and Content & Social */
+export function usePrivacyPrefs() {
+  const state = useState();
+  const token = () => state.auth.getSession()?.token;
+  const [prefs, { mutate }] = createResource(() => fetchPrefs(token()).catch(() => undefined));
+  const [saving, setSaving] = createSignal(false);
+
+  async function set(patch: Partial<PrivacyPrefs>) {
+    const prev = prefs();
+    if (!prev) return;
+    mutate({ ...prev, ...patch });
+    setSaving(true);
+    try {
+      mutate(await savePrefs(token(), patch));
+    } catch {
+      mutate(prev);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return { prefs, set, saving };
+}
+
+/** Read a field from the profile once, patch it on change */
+export function useProfileField<T extends string>(field: string, fallback: T) {
+  const client = useClient();
+  const [value, setValue] = createSignal<T>(fallback);
+  const [busy, setBusy] = createSignal(false);
+
+  client()
+    .api.get("/users/@me/profile")
+    .then((p) => {
+      const v = (p as Record<string, unknown>)?.[field];
+      if (typeof v === "string") setValue(() => v as T);
+    })
+    .catch(() => void 0);
+
+  async function update(next: T) {
+    if (busy() || next === value()) return;
+    const prev = value();
+    setValue(() => next);
+    setBusy(true);
+    try {
+      await client().api.patch("/users/@me", { profile: { [field]: next } } as never);
+    } catch {
+      setValue(() => prev);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return { value, update, busy };
+}
 
 /**
  * Data & Privacy
  */
 export default function DataPrivacy() {
-  const client = useClient();
+  const { t } = useLingui();
   const state = useState();
-  const streamerMode = () => state.settings.getValue("privacy:streamer_mode");
+  const { navigate } = useSettingsNavigation();
+  const { prefs, set, saving } = usePrivacyPrefs();
+  const bio = useProfileField<BioVisibility>("content_visibility", "Everyone");
 
-  type BioVisibility = "Everyone" | "Friends" | "Nobody";
-  type DMVisibility = "Everyone" | "Friends";
-
-  const [bioVisibility, setBioVisibility] = createSignal<BioVisibility>(
-    "Everyone",
-  );
-  const [dmVisibility, setDMVisibility] = createSignal<DMVisibility>(
-    "Everyone",
-  );
-  const [visibilityUpdateInFlight, setVisibilityUpdateInFlight] =
-    createSignal(false);
-
-  createEffect(
-    on(client, (c) => {
-      c?.api
-        .get("/users/@me/profile")
-        .then((profile: any) => {
-          const visibility = profile?.content_visibility as
-            | BioVisibility
-            | undefined;
-          if (visibility) setBioVisibility(visibility);
-
-          const dmViabilityRes = profile?.direct_message_visibility as
-            | DMVisibility
-            | undefined;
-          if (dmViabilityRes) setDMVisibility(dmViabilityRes);
-        })
-        .catch(() => void 0);
-    }),
-  );
-
-  async function setVisibility(next: BioVisibility) {
-    if (visibilityUpdateInFlight()) return;
-
-    const prev = bioVisibility();
-    if (prev === next) return;
-
-    setVisibilityUpdateInFlight(true);
-    setBioVisibility(next);
-
-    try {
-      await client().api.patch("/users/@me", {
-        profile: {
-          content_visibility: next,
-        },
-      } as any);
-    } catch (err) {
-      setBioVisibility(prev);
-      console.error("Failed to update bio visibility", err);
-    } finally {
-      setVisibilityUpdateInFlight(false);
-    }
-  }
-
-  async function updateDMVisibility(next: DMVisibility) {
-    if (visibilityUpdateInFlight()) return;
-
-    const prev = dmVisibility();
-    if (prev === next) return;
-
-    setVisibilityUpdateInFlight(true);
-    setDMVisibility(next);
-
-    try {
-      await client().api.patch("/users/@me", {
-        profile: {
-          direct_message_visibility: next,
-        },
-      } as any);
-    } catch (err) {
-      setDMVisibility(prev);
-      console.error("Failed to update DM visibility", err);
-    } finally {
-      setVisibilityUpdateInFlight(false);
-    }
-  }
-
-  const visibilityDescription = () => {
-    switch (bioVisibility()) {
-      case "Friends":
-        return <Trans>Friends</Trans>;
-      case "Nobody":
-        return <Trans>Nobody</Trans>;
-      default:
-        return <Trans>Everyone</Trans>;
-    }
-  };
+  const streamerMode = () => !!state.settings.getValue("privacy:streamer_mode");
 
   return (
     <Column gap="lg">
-      <CategoryButtonGroup>
-        <CategoryButton
-          icon={<MdLiveTv {...iconSize(22)} />}
-          action={<Checkbox checked={streamerMode()} />}
-          onClick={() =>
-            state.settings.setValue("privacy:streamer_mode", !streamerMode())
-          }
-          description={
+      <SettingsSection
+        id="how"
+        title={<Trans>How Gangio uses your data</Trans>}
+        description={<Trans>Straight answers about what we keep and why.</Trans>}
+      >
+        <Callout>
+          <Symbol size={24}>verified_user</Symbol>
+          <div>
+            <strong>
+              <Trans>No ads. We don't sell your data.</Trans>
+            </strong>
             <Trans>
-              Hides personal information and disables certain UI features while streaming.
+              We keep what Gangio needs to work: your account, the servers you're in, and your messages so you and
+              your friends can read them. Gang Coins and quests use how much you chat and hang out in voice, never
+              what you say.
             </Trans>
-          }
-        >
-          <Trans>Enable Streamer Mode</Trans>
-        </CategoryButton>
-      </CategoryButtonGroup>
-
-      <CategoryCollapse
-        icon={<MdMail {...iconSize(22)} />}
-        title={<Trans>Who can message me</Trans>}
-        description={
-          <>
-            <Trans>Control who can send you direct messages.</Trans>{" "}
-            <Trans>Current:</Trans>{" "}
-            {dmVisibility() === "Everyone" ? (
-              <Trans>Everyone</Trans>
-            ) : (
-              <Trans>Friends Only</Trans>
-            )}
-          </>
-        }
-      >
-        <CategoryButton
-          icon={<MdPublic {...iconSize(22)} />}
-          action={<Checkbox checked={dmVisibility() === "Everyone"} />}
-          onClick={() => updateDMVisibility("Everyone")}
-        >
-          <Trans>Everyone</Trans>
-        </CategoryButton>
-        <CategoryButton
-          icon={<MdPeople {...iconSize(22)} />}
-          action={<Checkbox checked={dmVisibility() === "Friends"} />}
-          onClick={() => updateDMVisibility("Friends")}
-        >
-          <Trans>Friends Only</Trans>
-        </CategoryButton>
-      </CategoryCollapse>
-
-      <CategoryCollapse
-        icon={<MdBadge {...iconSize(22)} />}
-        title={<Trans>Bio visibility</Trans>}
-        description={
-          <>
-            <Trans>Who can see your profile bio?</Trans> <Trans>Current:</Trans>{" "}
-            {visibilityDescription()}
-          </>
-        }
-      >
-        <CategoryButton
-          icon={<MdPublic {...iconSize(22)} />}
-          action={<Checkbox checked={bioVisibility() === "Everyone"} />}
-          onClick={() => setVisibility("Everyone")}
-        >
-          <Trans>Everyone</Trans>
-        </CategoryButton>
-        <CategoryButton
-          icon={<MdPeople {...iconSize(22)} />}
-          action={<Checkbox checked={bioVisibility() === "Friends"} />}
-          onClick={() => setVisibility("Friends")}
-        >
-          <Trans>Friends</Trans>
-        </CategoryButton>
-        <CategoryButton
-          icon={<MdVisibilityOff {...iconSize(22)} />}
-          action={<Checkbox checked={bioVisibility() === "Nobody"} />}
-          onClick={() => setVisibility("Nobody")}
-        >
-          <Trans>Nobody</Trans>
-        </CategoryButton>
-      </CategoryCollapse>
-
-      <CategoryButtonGroup>
-        <Link href="https://gangio.pro/privacy" target="_blank">
-          <CategoryButton
-            action="external"
-            icon={<MdPolicy {...iconSize(22)} />}
-            onClick={() => void 0}
-            description={<Trans>Learn how we collect and use information.</Trans>}
-          >
-            <Trans>Privacy Policy</Trans>
-          </CategoryButton>
-        </Link>
-        <Link href="https://gangio.pro/terms" target="_blank">
-          <CategoryButton
-            action="external"
-            icon={<MdGavel {...iconSize(22)} />}
-            onClick={() => void 0}
-            description={<Trans>Review the rules and terms for using the service.</Trans>}
-          >
-            <Trans>Terms of Service</Trans>
-          </CategoryButton>
-        </Link>
-      </CategoryButtonGroup>
-
-      <CategoryButtonGroup>
-        <Link href="https://gangio.pro/privacy" target="_blank">
-          <CategoryButton
-            action="external"
-            icon={<MdDownload {...iconSize(22)} />}
-            onClick={() => void 0}
+          </div>
+        </Callout>
+        <SettingsCard>
+          <SettingsRow
+            icon="database"
+            tone="blue"
+            title={<Trans>Use data to make Gangio work</Trans>}
             description={
               <Trans>
-                Request a copy of your personal data. This feature may not be available on all
-                instances.
+                Needed for the basics like messages, servers and calls. You can stop this by deleting your account.
               </Trans>
             }
-          >
-            <Trans>Request Your Data</Trans>
-          </CategoryButton>
-        </Link>
-      </CategoryButtonGroup>
+            control={<RowButton onClick={() => navigate("account")}>{t`Manage account`}</RowButton>}
+          />
+          <SettingsRow
+            icon="sensors"
+            title={<Trans>Share my activity</Trans>}
+            description={
+              <Trans>
+                Show what you're watching or streaming, like "Watching YouTube", and appear in your friends' Active now.
+              </Trans>
+            }
+            control={
+              <Toggle
+                label={t`Share my activity`}
+                checked={prefs()?.share_activity ?? true}
+                disabled={!prefs() || saving()}
+                onChange={(v) => set({ share_activity: v })}
+              />
+            }
+          />
+          <SettingsRow
+            icon="link"
+            tone="purple"
+            title={<Trans>Connected accounts</Trans>}
+            description={<Trans>Spotify and Steam show what you listen to and play. Connect or remove them in Integrations.</Trans>}
+            chevron
+            onClick={() => navigate("integrations")}
+          />
+        </SettingsCard>
+      </SettingsSection>
+
+      <SettingsSection
+        id="profile"
+        title={<Trans>Profile privacy</Trans>}
+        description={<Trans>Choose who can see the About me part of your profile.</Trans>}
+      >
+        <SettingsCard>
+          <SettingsRow
+            icon="badge"
+            tone="purple"
+            title={<Trans>Who can see my bio</Trans>}
+            below={
+              <Choice<BioVisibility>
+                value={bio.value()}
+                disabled={bio.busy()}
+                onChange={bio.update}
+                options={[
+                  { value: "Everyone", label: t`Everyone`, icon: "public" },
+                  { value: "Friends", label: t`Friends`, icon: "group" },
+                  { value: "Nobody", label: t`Only me`, icon: "lock" },
+                ]}
+              />
+            }
+          />
+        </SettingsCard>
+      </SettingsSection>
+
+      <SettingsSection
+        id="streamer"
+        title={<Trans>Streamer mode</Trans>}
+        description={<Trans>Going live? Hide things you don't want on stream.</Trans>}
+      >
+        <SettingsCard>
+          <SettingsRow
+            icon="live_tv"
+            tone="red"
+            title={<Trans>Enable streamer mode</Trans>}
+            description={<Trans>Hides personal information like your email and turns off some popups while you stream.</Trans>}
+            control={
+              <Toggle
+                label={t`Enable streamer mode`}
+                checked={streamerMode()}
+                onChange={(v) => state.settings.setValue("privacy:streamer_mode", v)}
+              />
+            }
+          />
+        </SettingsCard>
+      </SettingsSection>
+
+      <SettingsSection id="data" title={<Trans>Your data</Trans>}>
+        <SettingsCard>
+          <SettingsRow
+            icon="download"
+            tone="green"
+            title={<Trans>Request my data</Trans>}
+            description={<Trans>Get a copy of the personal data on your account.</Trans>}
+            control={
+              <RowButton onClick={() => window.open("https://gangio.pro/privacy", "_blank", "noopener")}>
+                {t`Request data`}
+              </RowButton>
+            }
+          />
+          <SettingsRow
+            icon="policy"
+            tone="blue"
+            title={<Trans>Privacy Policy</Trans>}
+            description={<Trans>How we collect and use information.</Trans>}
+            chevron
+            onClick={() => window.open("https://gangio.pro/privacy", "_blank", "noopener")}
+          />
+          <SettingsRow
+            icon="gavel"
+            tone="amber"
+            title={<Trans>Terms of Service</Trans>}
+            description={<Trans>The rules for using Gangio.</Trans>}
+            chevron
+            onClick={() => window.open("https://gangio.pro/terms", "_blank", "noopener")}
+          />
+        </SettingsCard>
+      </SettingsSection>
     </Column>
   );
 }
-
-const Link = styled("a", {
-  base: {
-    textDecoration: "none",
-  },
-});

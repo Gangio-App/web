@@ -992,3 +992,50 @@ export const pingStreaming = (token: string | undefined) =>
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ token }),
   }).catch(() => {});
+
+/* ---------- privacy preferences ---------- */
+
+export interface PrivacyPrefs {
+  share_activity: boolean;
+  message_requests: boolean;
+}
+
+export const fetchPrefs = (token: string | undefined) => socialCall<PrivacyPrefs>("prefs/get", token, {});
+export const savePrefs = (token: string | undefined, patch: Partial<PrivacyPrefs>) =>
+  socialCall<PrivacyPrefs>("prefs/set", token, patch);
+
+/* ---------- Family Center ---------- */
+
+export interface FamilyUser {
+  id: string;
+  username: string;
+  discriminator: string;
+  display_name?: string | null;
+  avatar?: string | null;
+}
+
+export interface FamilyLink {
+  user: FamilyUser;
+  status: "pending" | "active";
+  since: string;
+}
+
+export interface FamilyActivity {
+  since: number;
+  servers: { id: string; name: string; icon: string | null; at: string }[];
+  people: ({ user: FamilyUser; count: number } | { group: string; members: number; count: number })[];
+  friends: { user: FamilyUser; at: string }[];
+}
+
+export const familyStatus = (token: string | undefined) =>
+  socialCall<{ guardians: FamilyLink[]; teens: FamilyLink[] }>("family/status", token, {});
+export const familyCode = (token: string | undefined) =>
+  socialCall<{ code: string; expires: string }>("family/code", token, {});
+export const familyRequest = (token: string | undefined, code: string) =>
+  socialCall<{ ok: true; teen: FamilyUser }>("family/request", token, { code });
+export const familyRespond = (token: string | undefined, guardian: string, accept: boolean) =>
+  socialCall<{ ok: true }>("family/respond", token, { guardian, accept });
+export const familyDisconnect = (token: string | undefined, user: string) =>
+  socialCall<{ ok: boolean }>("family/disconnect", token, { user });
+export const familyActivity = (token: string | undefined, teen?: string) =>
+  socialCall<FamilyActivity>("family/activity", token, teen ? { teen } : {});

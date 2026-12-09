@@ -16,7 +16,8 @@ import { Rerun } from "@solid-primitives/keyed";
 
 import { SettingsConfiguration, SettingsEntry, SettingsList } from ".";
 import { SettingsContent } from "./_layout/Content";
-import { SettingsSidebar } from "./_layout/Sidebar";
+import { SettingsSidebar, useClassicSettings } from "./_layout/Sidebar";
+import { SettingsSidebarClassic } from "./_layout/SidebarClassic";
 import { styled } from "styled-system/jsx";
 
 export interface SettingsProps {
@@ -61,6 +62,8 @@ export function Settings(props: SettingsProps & SettingsConfiguration<never>) {
     createSignal<SettingsTransition>("normal");
 
   const [isMobile, setIsMobile] = createSignal(false);
+  // backup: the old sidebar, switchable from Advanced
+  const classic = useClassicSettings();
 
   onMount(() => {
     if (typeof window === "undefined") return;
@@ -139,12 +142,24 @@ export function Settings(props: SettingsProps & SettingsConfiguration<never>) {
         {(list) => (
           <Layout onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
             <Show when={!isMobile() || !page()}>
-              <SettingsSidebar
-                list={list}
-                page={page}
-                setPage={setPage}
-                autoSelectFirst={!isMobile()}
-              />
+              <Show
+                when={!classic}
+                fallback={
+                  <SettingsSidebarClassic
+                    list={list}
+                    page={page}
+                    setPage={setPage}
+                    autoSelectFirst={!isMobile()}
+                  />
+                }
+              >
+                <SettingsSidebar
+                  list={list}
+                  page={page}
+                  setPage={setPage}
+                  autoSelectFirst={!isMobile()}
+                />
+              </Show>
             </Show>
 
             <Show when={!isMobile() || page()}>

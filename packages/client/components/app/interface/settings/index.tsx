@@ -56,6 +56,15 @@ export type SettingsEntry = {
 
   icon: JSX.Element;
   title: JSX.Element;
+
+  /** Parts of the page, shown under the entry while it's open */
+  sections?: { id: string; title: JSX.Element }[];
+
+  /** Extra words the settings search matches */
+  keywords?: string;
+
+  /** Small pill after the title, e.g. "New" */
+  badge?: JSX.Element;
 };
 
 // eslint-disable-next-line
