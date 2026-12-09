@@ -55,7 +55,7 @@ export function UserPanel() {
     <Show when={user()}>
       {(me) => (
         <>
-          <Panel ref={panel} data-plate={banner() ? "" : undefined}>
+          <Panel onContextMenu={(e) => e.preventDefault()} ref={panel} data-plate={banner() ? "" : undefined}>
             <Show when={banner()}>
               <div class="plate" style={{ "background-image": `url('${banner()}')` }} />
             </Show>
@@ -198,7 +198,7 @@ function SelfPopout(props: { anchor: HTMLDivElement; banner?: string; bio?: stri
 
   return (
     <Portal mount={document.getElementById("floating")!}>
-      <Popout ref={card} style={pos}>
+      <Popout onContextMenu={(e) => e.preventDefault()} ref={card} style={pos}>
         <Show when={user()}>
           {(me) => (
             <>
@@ -336,7 +336,7 @@ function SelfPopout(props: { anchor: HTMLDivElement; banner?: string; bio?: stri
         </Show>
       </Popout>
       <Show when={statusOpen()}>
-        <Flyout
+        <Flyout onContextMenu={(e) => e.preventDefault()}
           ref={flyout}
           style={{ left: `${flyPos().left}px`, top: `${flyPos().top}px` }}
           onMouseEnter={keepFlyout}
@@ -415,7 +415,7 @@ const Panel = styled("div", {
       color: "var(--md-sys-color-on-surface)",
       background: "transparent",
       transition: "background 0.15s",
-      _hover: { background: "rgba(255, 255, 255, 0.07)" },
+      _hover: { background: "color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)" },
     },
     "& .me[data-open]": { background: "rgba(255, 255, 255, 0.1)" },
     "& .who": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", lineHeight: 1.25 },
@@ -444,7 +444,7 @@ const Panel = styled("div", {
       color: "var(--md-sys-color-on-surface-variant)",
       background: "transparent",
       transition: "background 0.15s, color 0.15s",
-      _hover: { color: "var(--md-sys-color-on-surface)", background: "rgba(255, 255, 255, 0.08)" },
+      _hover: { color: "var(--md-sys-color-on-surface)", background: "color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)" },
     },
     "& .tool[data-off]": { color: "#f87171", background: "rgba(239, 68, 68, 0.14)" },
     "& .tool[data-off]:hover": { background: "rgba(239, 68, 68, 0.24)" },
@@ -460,9 +460,9 @@ const Popout = styled("div", {
     width: "320px",
     maxHeight: "calc(100vh - 100px)",
     overflowY: "auto",
+    scrollbarWidth: "none",
+    "&::-webkit-scrollbar": { display: "none" },
     overscrollBehavior: "contain",
-    scrollbarWidth: "thin",
-    scrollbarColor: "var(--md-sys-color-outline-variant) transparent",
     paddingBottom: "10px",
     borderRadius: "20px",
     color: "var(--md-sys-color-on-surface)",
@@ -533,15 +533,15 @@ const Popout = styled("div", {
       color: "var(--md-sys-color-on-surface)",
       background: "transparent",
       transition: "background 0.12s",
-      _hover: { background: "rgba(255, 255, 255, 0.06)" },
+      _hover: { background: "color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)" },
     },
     "& .row > span:first-child": { color: "var(--md-sys-color-on-surface-variant)" },
     "& .row .label": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column" },
     "& .row .label small": { fontSize: "11px", fontWeight: 500, color: "var(--md-sys-color-outline)" },
     "& .row .presence": { width: "20px", display: "grid", placeItems: "center" },
     "& .row.small": { padding: "7px 10px", fontSize: "13px" },
-    "& .row.small[data-active]": { background: "rgba(255, 255, 255, 0.06)" },
-    "& .row[data-open]": { background: "rgba(255, 255, 255, 0.06)" },
+    "& .row.small[data-active]": { background: "color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)" },
+    "& .row[data-open]": { background: "color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)" },
     "& .challenge": {
       display: "flex",
       alignItems: "center",
@@ -605,9 +605,12 @@ const Flyout = styled("div", {
       color: "inherit",
       background: "transparent",
       transition: "background 0.12s",
-      _hover: { background: "rgba(255, 255, 255, 0.06)" },
+      _hover: { background: "color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)" },
     },
-    "& .opt[data-active]": { background: "color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent)" },
+    "& .opt[data-active]": { background: "color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent)" },
+    "& .opt:hover": { background: "color-mix(in srgb, var(--md-sys-color-on-surface) 9%, transparent)" },
+    "& .opt[data-active]:hover": { background: "color-mix(in srgb, var(--md-sys-color-primary) 20%, transparent)" },
+    "& .opt:active": { transform: "scale(0.99)" },
     "& .opt > span:last-child": { color: "var(--md-sys-color-primary)" },
     "& .presence": { width: "18px", display: "grid", placeItems: "center", flexShrink: 0 },
     "& .label": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column" },
