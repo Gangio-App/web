@@ -20,6 +20,12 @@ import { playSound } from "../common/lib/sounds";
 import { specialMessageKind } from "../common/lib/gangio";
 import { rememberMassMention, restoreMassMentions } from "../common/lib/massMentions";
 import { setMentionSelf } from "../common/lib/mentionFix";
+import {
+  isAcceptedChannel,
+  messageRequestsEnabled,
+  refreshMessageRequests,
+  startMessageRequests,
+} from "../common/lib/messageRequests";
 
 function readBool(key: string, fallback: boolean) {
   if (typeof localStorage === "undefined") return fallback;
@@ -79,6 +85,17 @@ export function NotificationsWorker() {
 
     // Ignore muted channels
     if (state.notifications.isMuted(message.channel)) return;
+
+    // DMs from people who aren't friends go to Message requests quietly
+    if (
+      message.channel?.type === "DirectMessage" &&
+      message.author?.relationship !== "Friend" &&
+      !message.author?.bot &&
+      !isAcceptedChannel(message.channelId)
+    ) {
+      refreshMessageRequests();
+      if (messageRequestsEnabled()) return;
+    }
 
     // Check channel notification settings
     switch (state.notifications.computeForChannel(message.channel!)) {
@@ -231,6 +248,7 @@ export function NotificationsWorker() {
     const restore = () => {
       setMentionSelf(c.user?.id);
       restoreMassMentions(c);
+      startMessageRequests(state.auth.getSession()?.token);
     };
     if (c.ready()) restore();
     c.addListener("ready", restore);

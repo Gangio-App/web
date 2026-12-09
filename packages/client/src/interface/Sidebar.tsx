@@ -1,3 +1,4 @@
+import { isRequestChannel } from "@revolt/common/lib/messageRequests";
 import { Component, JSX, Match, Show, Switch, createMemo } from "solid-js";
 
 import { Channel, Server as ServerI } from "stoat.js";
@@ -89,8 +90,11 @@ const Home: Component = () => {
   const params = useSmartParams();
   const client = useClient();
   const state = useState();
+  // message requests stay out of the DM list until accepted (unless you're looking at one)
   const conversations = createMemo(() =>
-    state.ordering.orderedConversations(client()),
+    state.ordering
+      .orderedConversations(client())
+      .filter((c) => c.id === params().channelId || !isRequestChannel(c.id)),
   );
 
   return (

@@ -1,114 +1,77 @@
-import {
-  Accessor,
-  JSX,
-  Match,
-  Show,
-  Switch,
-  createMemo,
-  createSignal,
-  splitProps,
-} from "solid-js";
-
-import { useVoice } from "@revolt/rtc";
-import { css } from "styled-system/css";
+import { For, Match, Show, Switch, createMemo, createSignal } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
-import { VirtualContainer } from "@minht11/solid-virtual-container";
 import type { User } from "stoat.js";
 import { styled } from "styled-system/jsx";
 
 import { UserContextMenu } from "@revolt/app";
 import { useClient } from "@revolt/client";
+import { activityFor, frameFor } from "@revolt/common/lib/gangio";
 import { useModals } from "@revolt/modal";
-import {
-  Avatar,
-  Badge,
-  Deferred,
-  Header,
-  IconButton,
-  List,
-  ListItem,
-  ListSubheader,
-  NavigationRail,
-  NavigationRailItem,
-  OverflowingText,
-  Text,
-  UserStatus,
-  main,
-  typography,
-} from "@revolt/ui";
-import { Column } from "@revolt/ui/components/layout/Column";
+import { useVoice } from "@revolt/rtc";
+import { useNavigate, useSearchParams } from "@revolt/routing";
+import { Avatar, Header, UserStatus, main } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
-import { ActivityFeed } from "./ActivityFeed";
+import { ActiveNow } from "./ActivityFeed";
 import { HeaderIcon } from "./common/CommonHeader";
-import { frameFor } from "@revolt/common/lib/gangio";
+
+type Tab = "online" | "all" | "pending" | "blocked" | "add";
+const TABS: Tab[] = ["online", "all", "pending", "blocked", "add"];
 
 /**
- * Base layout of the friends page
- */
-const Base = styled("div", {
-  base: {
-    width: "100%",
-    display: "flex",
-    flexDirection: "column",
-
-    "& .FriendsList": {
-      height: "100%",
-      paddingInline: "var(--gap-lg)",
-    },
-  },
-});
-
-/**
- * Friends menu
+ * Friends hub: your people, requests, adding friends and who's active now
  */
 export function Friends() {
   const { t } = useLingui();
   const client = useClient();
-  const { openModal } = useModals();
+  const [params] = useSearchParams();
+  const [tab, setTab] = createSignal<Tab>(TABS.includes(params.tab as Tab) ? (params.tab as Tab) : "online");
+  const [query, setQuery] = createSignal("");
 
-  /**
-   * Reference to the parent scroll container
-   */
-  let scrollTargetElement!: HTMLDivElement;
-
-  /**
-   * Signal required for reacting to ref changes
-   */
-  const targetSignal = () => scrollTargetElement;
-
-  /**
-   * Generate lists of all users
-   */
   const lists = createMemo(() => {
-    const list = client()!.users.toList();
-
-    const friends = list
-      .filter((user) => user.relationship === "Friend")
-      .sort((a, b) => a.displayName.localeCompare(b.displayName));
-
+    const all = client().users.toList();
+    const byName = (a: User, b: User) => a.displayName.localeCompare(b.displayName);
+    const friends = all.filter((u) => u.relationship === "Friend").sort(byName);
     return {
       friends,
-      online: friends.filter((user) => user.online),
-      incoming: list
-        .filter((user) => user.relationship === "Incoming")
-        .sort((a, b) => a.displayName.localeCompare(b.displayName)),
-      outgoing: list
-        .filter((user) => user.relationship === "Outgoing")
-        .sort((a, b) => a.displayName.localeCompare(b.displayName)),
-      blocked: list
-        .filter((user) => user.relationship === "Blocked")
-        .sort((a, b) => a.displayName.localeCompare(b.displayName)),
+      online: friends.filter((u) => u.online),
+      incoming: all.filter((u) => u.relationship === "Incoming").sort(byName),
+      outgoing: all.filter((u) => u.relationship === "Outgoing").sort(byName),
+      blocked: all.filter((u) => u.relationship === "Blocked").sort(byName),
     };
   });
 
-  const pending = () => {
-    const incoming = lists().incoming;
-    return incoming.length > 99 ? "99+" : incoming.length;
+  const match = (u: User) => {
+    const q = query().trim().toLocaleLowerCase();
+    return !q || `${u.displayName} ${u.username}#${u.discriminator}`.toLocaleLowerCase().includes(q);
   };
 
-  const [page, setPage] = createSignal("active");
+  const shown = createMemo(() => {
+    const l = lists();
+    switch (tab()) {
+      case "all":
+        return [{ title: t`All friends`, users: l.friends.filter(match) }];
+      case "pending":
+        return [
+          { title: t`Incoming`, users: l.incoming.filter(match) },
+          { title: t`Sent`, users: l.outgoing.filter(match) },
+        ];
+      case "blocked":
+        return [{ title: t`Blocked`, users: l.blocked.filter(match) }];
+      default:
+        return [{ title: t`Online`, users: l.online.filter(match) }];
+    }
+  });
+
+  const tabs = () => [
+    { id: "online" as const, label: t`Online`, count: 0 },
+    { id: "all" as const, label: t`All`, count: 0 },
+    { id: "pending" as const, label: t`Pending`, count: lists().incoming.length },
+    { id: "blocked" as const, label: t`Blocked`, count: 0 },
+  ];
+
+  const pendingEmpty = () => tab() === "pending" && !shown().some((g) => g.users.length);
 
   return (
     <Base>
@@ -117,275 +80,637 @@ export function Friends() {
           <Symbol>group</Symbol>
         </HeaderIcon>
         <Trans>Friends</Trans>
+        <Tabs>
+          <i class="sep" />
+          <For each={tabs()}>
+            {(item) => (
+              <button type="button" data-on={tab() === item.id ? "" : undefined} onClick={() => setTab(item.id)}>
+                {item.label}
+                <Show when={item.count}>
+                  <b>{item.count}</b>
+                </Show>
+              </button>
+            )}
+          </For>
+          <button type="button" class="add" data-on={tab() === "add" ? "" : undefined} onClick={() => setTab("add")}>
+            <Symbol size={18}>person_add</Symbol>
+            <Trans>Add Friend</Trans>
+          </button>
+        </Tabs>
       </Header>
 
       <main class={main()}>
-        <div
-          style={{
-            position: "relative",
-            "min-height": 0,
-          }}
-        >
-          <NavigationRail contained value={page} onValue={setPage}>
-            <div style={{ "margin-top": "6px", "margin-bottom": "12px" }}>
-              <IconButton
-                variant="filled"
-                shape="square"
-                onPress={() =>
-                  openModal({
-                    type: "add_friend",
-                    client: client(),
-                  })
-                }
-                use:floating={{
-                  tooltip: {
-                    placement: "right",
-                    content: t`Add a new friend`,
-                  },
-                }}
+        <Body>
+          <Column use:scrollable>
+            <Show when={tab() !== "add"} fallback={<AddFriend />}>
+              <Search>
+                <Symbol size={18}>search</Symbol>
+                <input value={query()} onInput={(e) => setQuery(e.currentTarget.value)} placeholder={t`Search`} />
+              </Search>
+              <Show
+                when={!pendingEmpty()}
+                fallback={<Empty tab="pending" onAdd={() => setTab("add")} searching={!!query()} />}
               >
-                <Symbol>add</Symbol>
-              </IconButton>
-            </div>
-
-            <NavigationRailItem icon={<Symbol>bolt</Symbol>} value="active">
-              <Trans>Active now</Trans>
-            </NavigationRailItem>
-            <NavigationRailItem
-              icon={<Symbol>waving_hand</Symbol>}
-              value="online"
-            >
-              <Trans>Online</Trans>
-            </NavigationRailItem>
-            <NavigationRailItem icon={<Symbol>all_inbox</Symbol>} value="all">
-              <Trans>All</Trans>
-            </NavigationRailItem>
-            <NavigationRailItem
-              icon={<Symbol>notifications</Symbol>}
-              value="pending"
-            >
-              <Trans>Pending</Trans>
-              <Show when={pending()}>
-                <Badge slot="badge" variant="large">
-                  {pending()}
-                </Badge>
+                <For each={shown()}>
+                  {(group) => (
+                    <Show when={group.users.length || shown().length === 1}>
+                      <h4>
+                        {group.title} — {group.users.length}
+                      </h4>
+                      <Show
+                        when={group.users.length}
+                        fallback={<Empty tab={tab()} onAdd={() => setTab("add")} searching={!!query()} />}
+                      >
+                        <div class="list">
+                          <For each={group.users}>{(user) => <Person user={user} />}</For>
+                        </div>
+                      </Show>
+                    </Show>
+                  )}
+                </For>
               </Show>
-            </NavigationRailItem>
-            <NavigationRailItem icon={<Symbol>block</Symbol>} value="blocked">
-              <Trans>Blocked</Trans>
-            </NavigationRailItem>
-          </NavigationRail>
-
-          <Deferred>
-            <div class="FriendsList" ref={scrollTargetElement} use:scrollable>
-              <Switch
-                fallback={
-                  <People
-                    title="Online"
-                    users={lists().online}
-                    scrollTargetElement={targetSignal}
-                  />
-                }
-              >
-                <Match when={page() === "active"}>
-                  <ActivityFeed />
-                </Match>
-                <Match when={page() === "all"}>
-                  <People
-                    title="All"
-                    users={lists().friends}
-                    scrollTargetElement={targetSignal}
-                  />
-                </Match>
-                <Match when={page() === "pending"}>
-                  <People
-                    title="Incoming"
-                    users={lists().incoming}
-                    scrollTargetElement={targetSignal}
-                  />
-                  <People
-                    title="Outgoing"
-                    users={lists().outgoing}
-                    scrollTargetElement={targetSignal}
-                  />
-                </Match>
-                <Match when={page() === "blocked"}>
-                  <People
-                    title="Blocked"
-                    users={lists().blocked}
-                    scrollTargetElement={targetSignal}
-                  />
-                </Match>
-              </Switch>
-            </div>
-          </Deferred>
-        </div>
+            </Show>
+          </Column>
+          <Side>
+            <ActiveNow />
+          </Side>
+        </Body>
       </main>
     </Base>
   );
 }
 
-/**
- * List of users
- */
-function People(props: {
-  users: User[];
-  title: string;
-  scrollTargetElement: Accessor<HTMLDivElement>;
-}) {
-  return (
-    <List>
-      <ListSubheader>
-        {props.title} {"–"} {props.users.length}
-      </ListSubheader>
-
-      <Show when={props.users.length === 0}>
-        <ListItem disabled>
-          <Trans>Nobody here right now!</Trans>
-        </ListItem>
-      </Show>
-
-      <VirtualContainer
-        items={props.users}
-        scrollTarget={props.scrollTargetElement()}
-        itemSize={{ height: 58 }}
-        // grid rendering:
-        // itemSize={{ height: 60, width: 240 }}
-        // crossAxisCount={(measurements) =>
-        //   Math.floor(measurements.container.cross / measurements.itemSize.cross)
-        // }
-        // width: 100% needs to be removed from listentry below for this to work ^^^
-      >
-        {(item) => (
-          <ContainerListEntry
-            style={{
-              ...item.style,
-            }}
-          >
-            <Entry
-              role="listitem"
-              tabIndex={item.tabIndex}
-              style={item.style}
-              user={item.item}
-            />
-          </ContainerListEntry>
-        )}
-      </VirtualContainer>
-    </List>
-  );
-}
-
-const ContainerListEntry = styled("div", {
-  base: {
-    width: "100%",
-  },
-});
-
-/**
- * Single user entry
- */
-function Entry(
-  props: { user: User } & Omit<
-    JSX.AnchorHTMLAttributes<HTMLAnchorElement>,
-    "href"
-  >,
-) {
-  const { openModal } = useModals();
-  const [local, remote] = splitProps(props, ["user"]);
+/** Row for one person, with actions that fit their relationship */
+function Person(props: { user: User }) {
   const { t } = useLingui();
   const client = useClient();
   const voice = useVoice();
+  const navigate = useNavigate();
+  const { openModal, showError } = useModals();
 
-  const voiceRoom = createMemo(() => {
-    const recipientId = local.user.id;
-    const cl = client();
-    if (!cl || !cl.channels) return;
-    
-    const vChannel = cl.channels.find((channel) => {
-      return channel.voiceParticipants.has(recipientId);
-    });
-
-    if (vChannel) {
-      const participant = vChannel.voiceParticipants.get(recipientId);
-      const isSharing = participant?.isScreensharing();
-
-      if (
-        (vChannel.type === "DirectMessage" || vChannel.type === "Group") &&
-        voice.channel()?.id === vChannel.id
-      ) {
-        return { type: "with_you" as const, isSharing };
-      }
-
-      if (vChannel.server) {
-        return {
-          type: "mutual" as const,
-          serverName: vChannel.server.name,
-          channelName: vChannel.name,
-          isSharing,
-        };
-      }
-      
-      return { type: "other" as const, isSharing };
-    }
+  const room = createMemo(() => {
+    const id = props.user.id;
+    const ch = client().channels.find((c) => !!c.voiceParticipants?.has(id));
+    if (!ch) return;
+    const sharing = !!ch.voiceParticipants.get(id)?.isScreensharing();
+    if (ch.server) return { sharing, text: `${ch.name} · ${ch.server.name}` };
+    return { sharing, text: voice.channel()?.id === ch.id ? t`In a call with you` : t`In a call` };
   });
 
-  const status = () => {
-    const vr = voiceRoom();
-    if (vr) {
-      if (vr.isSharing) {
-        if (vr.type === "with_you") return t`Sharing screen with you`;
-        if (vr.type === "mutual") return t`Sharing screen in ${vr.channelName} in ${vr.serverName}`;
-        return t`Sharing Screen`;
-      }
+  const line = () => {
+    const r = room();
+    if (r) return r.sharing ? `${t`Streaming`} · ${r.text}` : r.text;
+    const shared = activityFor(props.user.id)?.text;
+    if (shared) return shared;
+    if (props.user.relationship === "Incoming") return t`Wants to be your friend`;
+    if (props.user.relationship === "Outgoing") return t`Request sent`;
+    return props.user.status?.text ?? `${props.user.username}#${props.user.discriminator}`;
+  };
 
-      if (vr.type === "with_you") return t`In a voice chat with you`;
-      if (vr.type === "mutual") {
-        return t`In ${vr.channelName} in ${vr.serverName}`;
-      }
-    }
+  const run = (fn: () => Promise<unknown>) => () => {
+    fn().catch(showError);
+  };
 
-    return local.user.status?.text;
+  const message = async () => {
+    const dm = await props.user.openDM();
+    navigate(`/channel/${dm.id}`);
   };
 
   return (
-    <a
-      {...remote}
-      use:floating={{
-        contextMenu: () => <UserContextMenu user={local.user} />,
-      }}
-      onClick={() => openModal({ type: "user_profile", user: local.user })}
+    <Row
+      use:floating={{ contextMenu: () => <UserContextMenu user={props.user} /> }}
+      onClick={() => openModal({ type: "user_profile", user: props.user })}
     >
-      <ListItem>
-        <Avatar
-          slot="icon"
-          size={36}
-          src={local.user.animatedAvatarURL}
-          frame={frameFor(local.user.id)}
-          holepunch={
-            local.user.relationship === "Friend" ? "bottom-right" : "none"
-          }
-          overlay={
-            <Show when={local.user.relationship === "Friend"}>
-              <UserStatus.Graphic
-                status={local.user.presence}
-              />
-            </Show>
-          }
-        />
-        <Column gap="none">
-          <OverflowingText>{local.user.displayName}</OverflowingText>
-          <Show when={status()}>
-            <div class={css({ display: "flex", alignItems: "center", gap: "4px", opacity: 0.7 })}>
-              <Show when={voiceRoom()?.isSharing}>
-                <Symbol size={12}>screen_share</Symbol>
-              </Show>
-              <Text size="small" class={typography({ class: "_status" })}>
-                {status()}
-              </Text>
-            </div>
+      <Avatar
+        size={40}
+        src={props.user.animatedAvatarURL}
+        frame={frameFor(props.user.id) ?? undefined}
+        holepunch={props.user.relationship === "Friend" ? "bottom-right" : "none"}
+        overlay={
+          <Show when={props.user.relationship === "Friend"}>
+            <UserStatus.Graphic status={props.user.presence} />
           </Show>
-        </Column>
-      </ListItem>
-    </a>
+        }
+      />
+      <div class="who">
+        <strong>
+          {props.user.displayName}
+          <span>
+            {props.user.username}#{props.user.discriminator}
+          </span>
+        </strong>
+        <small data-live={room() ? "" : undefined}>
+          <Show when={room()}>
+            <Symbol size={13}>{room()!.sharing ? "screen_share" : "headset_mic"}</Symbol>
+          </Show>
+          {line()}
+        </small>
+      </div>
+      <div class="actions" onClick={(e) => e.stopPropagation()}>
+        <Switch>
+          <Match when={props.user.relationship === "Friend"}>
+            <IconAction title={t`Message`} onClick={run(message)}>
+              <Symbol size={20}>chat_bubble</Symbol>
+            </IconAction>
+            <IconAction
+              title={t`More`}
+              use:floating={{ contextMenu: () => <UserContextMenu user={props.user} />, contextMenuHandler: "click" }}
+            >
+              <Symbol size={20}>more_vert</Symbol>
+            </IconAction>
+          </Match>
+          <Match when={props.user.relationship === "Incoming"}>
+            <IconAction data-tone="green" title={t`Accept`} onClick={run(() => props.user.addFriend())}>
+              <Symbol size={20}>check</Symbol>
+            </IconAction>
+            <IconAction data-tone="red" title={t`Decline`} onClick={run(() => props.user.removeFriend())}>
+              <Symbol size={20}>close</Symbol>
+            </IconAction>
+          </Match>
+          <Match when={props.user.relationship === "Outgoing"}>
+            <IconAction data-tone="red" title={t`Cancel request`} onClick={run(() => props.user.removeFriend())}>
+              <Symbol size={20}>close</Symbol>
+            </IconAction>
+          </Match>
+          <Match when={props.user.relationship === "Blocked"}>
+            <TextAction onClick={run(() => props.user.unblockUser())}>
+              <Trans>Unblock</Trans>
+            </TextAction>
+          </Match>
+        </Switch>
+      </div>
+    </Row>
   );
 }
+
+/** Add a friend by name#tag, right on the page */
+function AddFriend() {
+  const { t } = useLingui();
+  const client = useClient();
+  const navigate = useNavigate();
+  const { openModal } = useModals();
+  const [name, setName] = createSignal("");
+  const [busy, setBusy] = createSignal(false);
+  const [result, setResult] = createSignal<{ ok: boolean; text: string }>();
+  const me = () => client().user!;
+
+  async function send(e: Event) {
+    e.preventDefault();
+    const username = name().trim();
+    if (!username || busy()) return;
+    setBusy(true);
+    setResult(undefined);
+    try {
+      await client().api.post("/users/friend", { username });
+      setResult({ ok: true, text: t`Friend request sent to ${username}!` });
+      setName("");
+    } catch (err) {
+      const raw = typeof err === "string" ? err : JSON.stringify(err ?? "");
+      setResult({
+        ok: false,
+        text: raw.includes("AlreadyFriends")
+          ? t`You're already friends.`
+          : raw.includes("AlreadySentRequest")
+            ? t`You already sent them a request.`
+            : raw.includes("NotFound")
+              ? t`Hmm, we couldn't find that person. Check the spelling and the #tag.`
+              : t`Couldn't send the request. Try again.`,
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <AddBase>
+      <h2>
+        <Trans>Add a friend</Trans>
+      </h2>
+      <p>
+        <Trans>Type their username and #tag. Capitals matter.</Trans>
+      </p>
+      <form onSubmit={send} data-state={result() ? (result()!.ok ? "ok" : "bad") : undefined}>
+        <Symbol size={20}>alternate_email</Symbol>
+        <input
+          autofocus
+          value={name()}
+          onInput={(e) => {
+            setName(e.currentTarget.value);
+            setResult(undefined);
+          }}
+          placeholder={t`username#1234`}
+          spellcheck={false}
+          autocomplete="off"
+        />
+        <button type="submit" disabled={!name().trim() || busy()}>
+          <Trans>Send request</Trans>
+        </button>
+      </form>
+      <Show when={result()}>{(r) => <div class={r().ok ? "ok" : "bad"}>{r().text}</div>}</Show>
+      <div class="tag">
+        <Trans>Your tag:</Trans>
+        <button
+          type="button"
+          title={t`Copy`}
+          onClick={() => navigator.clipboard.writeText(`${me().username}#${me().discriminator}`)}
+        >
+          {me().username}#{me().discriminator}
+          <Symbol size={14}>content_copy</Symbol>
+        </button>
+      </div>
+
+      <h3>
+        <Trans>Other ways to find your people</Trans>
+      </h3>
+      <div class="ways">
+        <button type="button" onClick={() => navigate("/discover")}>
+          <span class="ico" data-tone="green">
+            <Symbol size={22}>explore</Symbol>
+          </span>
+          <span>
+            <strong>
+              <Trans>Discover servers</Trans>
+            </strong>
+            <small>
+              <Trans>Gaming, music, anime and more</Trans>
+            </small>
+          </span>
+          <Symbol size={20}>chevron_right</Symbol>
+        </button>
+        <button
+          type="button"
+          onClick={() => openModal({ type: "settings", config: "user", context: { page: "referrals" } })}
+        >
+          <span class="ico" data-tone="amber">
+            <Symbol size={22}>redeem</Symbol>
+          </span>
+          <span>
+            <strong>
+              <Trans>Invite your friends</Trans>
+            </strong>
+            <small>
+              <Trans>Earn Gang Coins when they join</Trans>
+            </small>
+          </span>
+          <Symbol size={20}>chevron_right</Symbol>
+        </button>
+      </div>
+    </AddBase>
+  );
+}
+
+function Empty(props: { tab: Tab; searching: boolean; onAdd: () => void }) {
+  const icon = () =>
+    props.searching ? "search_off" : props.tab === "blocked" ? "shield" : props.tab === "pending" ? "mark_email_read" : "group";
+  return (
+    <EmptyBase>
+      <Symbol size={40}>{icon()}</Symbol>
+      <strong>
+        <Switch fallback={<Trans>No one's around right now.</Trans>}>
+          <Match when={props.searching}>
+            <Trans>Nobody matches that search.</Trans>
+          </Match>
+          <Match when={props.tab === "pending"}>
+            <Trans>No pending requests.</Trans>
+          </Match>
+          <Match when={props.tab === "blocked"}>
+            <Trans>You haven't blocked anyone.</Trans>
+          </Match>
+          <Match when={props.tab === "all"}>
+            <Trans>No friends yet.</Trans>
+          </Match>
+        </Switch>
+      </strong>
+      <Show when={props.tab !== "blocked" && !props.searching}>
+        <button type="button" onClick={props.onAdd}>
+          <Symbol size={18}>person_add</Symbol>
+          <Trans>Add a friend</Trans>
+        </button>
+      </Show>
+    </EmptyBase>
+  );
+}
+
+const Base = styled("div", {
+  base: { width: "100%", display: "flex", flexDirection: "column", minHeight: 0 },
+});
+
+const Tabs = styled("div", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "4px",
+    marginLeft: "8px",
+    minWidth: 0,
+    overflowX: "auto",
+    scrollbarWidth: "none",
+    "& .sep": { flexShrink: 0, width: "4px", height: "4px", margin: "0 8px", borderRadius: "50%", background: "var(--md-sys-color-outline)" },
+    "& button": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "6px",
+      height: "32px",
+      padding: "0 12px",
+      border: "none",
+      borderRadius: "10px",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "14px",
+      fontWeight: 700,
+      whiteSpace: "nowrap",
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "transparent",
+      transition: "background 0.12s, color 0.12s",
+      _hover: { color: "var(--md-sys-color-on-surface)", background: "color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent)" },
+    },
+    "& button[data-on]": {
+      color: "var(--md-sys-color-on-surface)",
+      background: "color-mix(in srgb, var(--md-sys-color-on-surface) 11%, transparent)",
+    },
+    "& button b": {
+      minWidth: "18px",
+      height: "18px",
+      padding: "0 5px",
+      display: "grid",
+      placeItems: "center",
+      borderRadius: "999px",
+      fontSize: "11px",
+      fontWeight: 900,
+      color: "#fff",
+      background: "#ef4444",
+    },
+    "& button.add": {
+      marginLeft: "6px",
+      color: "#fff",
+      background: "linear-gradient(135deg, #10b981, #059669)",
+      _hover: { color: "#fff", filter: "brightness(1.08)", background: "linear-gradient(135deg, #10b981, #059669)" },
+    },
+    "& button.add[data-on]": { color: "#10b981", background: "rgba(16,185,129,0.14)" },
+  },
+});
+
+const Body = styled("div", {
+  base: { display: "flex", height: "100%", minHeight: 0 },
+});
+
+const Column = styled("div", {
+  base: {
+    flex: 1,
+    minWidth: 0,
+    padding: "16px 20px 40px",
+    display: "flex",
+    flexDirection: "column",
+    gap: "8px",
+    "& h4": {
+      margin: "10px 6px 2px",
+      fontSize: "11.5px",
+      fontWeight: 800,
+      letterSpacing: "0.06em",
+      textTransform: "uppercase",
+      color: "var(--md-sys-color-outline)",
+    },
+    "& .list": { display: "flex", flexDirection: "column" },
+  },
+});
+
+const Side = styled("aside", {
+  base: {
+    width: "340px",
+    flexShrink: 0,
+    padding: "16px",
+    overflowY: "auto",
+    scrollbarWidth: "none",
+    borderLeft: "1px solid var(--md-sys-color-outline-variant)",
+    "@media (max-width: 1100px)": { display: "none" },
+  },
+});
+
+const Search = styled("label", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "8px",
+    flexShrink: 0,
+    height: "40px",
+    padding: "0 12px",
+    borderRadius: "12px",
+    color: "var(--md-sys-color-on-surface-variant)",
+    background: "var(--md-sys-color-surface-container-high)",
+    "&:focus-within": { boxShadow: "inset 0 0 0 2px var(--md-sys-color-primary)" },
+    "& input": {
+      flex: 1,
+      minWidth: 0,
+      border: "none",
+      outline: "none",
+      background: "transparent",
+      font: "inherit",
+      fontSize: "14px",
+      color: "var(--md-sys-color-on-surface)",
+    },
+  },
+});
+
+const Row = styled("div", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "12px",
+    padding: "10px",
+    borderRadius: "14px",
+    cursor: "pointer",
+    transition: "background 0.12s",
+    _hover: { background: "color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent)" },
+    "& .who": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "2px" },
+    "& .who strong": {
+      display: "flex",
+      alignItems: "baseline",
+      gap: "6px",
+      minWidth: 0,
+      fontSize: "15px",
+      fontWeight: 700,
+      color: "var(--md-sys-color-on-surface)",
+      overflow: "hidden",
+      whiteSpace: "nowrap",
+      textOverflow: "ellipsis",
+    },
+    "& .who strong span": {
+      fontSize: "12.5px",
+      fontWeight: 500,
+      color: "var(--md-sys-color-on-surface-variant)",
+      opacity: 0,
+      transition: "opacity 0.12s",
+    },
+    "&:hover .who strong span": { opacity: 1 },
+    "& .who small": {
+      display: "flex",
+      alignItems: "center",
+      gap: "4px",
+      fontSize: "12.5px",
+      color: "var(--md-sys-color-on-surface-variant)",
+      overflow: "hidden",
+      whiteSpace: "nowrap",
+      textOverflow: "ellipsis",
+    },
+    "& .who small[data-live]": { color: "#10b981", fontWeight: 600 },
+    "& .actions": { display: "flex", gap: "8px", flexShrink: 0 },
+  },
+});
+
+const IconAction = styled("button", {
+  base: {
+    display: "grid",
+    placeItems: "center",
+    width: "36px",
+    height: "36px",
+    border: "none",
+    borderRadius: "50%",
+    cursor: "pointer",
+    color: "var(--md-sys-color-on-surface-variant)",
+    background: "var(--md-sys-color-surface-container-high)",
+    transition: "color 0.12s, background 0.12s",
+    _hover: { color: "var(--md-sys-color-on-surface)", background: "var(--md-sys-color-surface-container-highest)" },
+    "&[data-tone=green]:hover": { color: "#10b981" },
+    "&[data-tone=red]:hover": { color: "#ef4444" },
+  },
+});
+
+const TextAction = styled("button", {
+  base: {
+    height: "32px",
+    padding: "0 14px",
+    border: "none",
+    borderRadius: "10px",
+    cursor: "pointer",
+    font: "inherit",
+    fontSize: "13px",
+    fontWeight: 800,
+    color: "var(--md-sys-color-on-surface)",
+    background: "var(--md-sys-color-surface-container-high)",
+    _hover: { background: "var(--md-sys-color-surface-container-highest)" },
+  },
+});
+
+const AddBase = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "10px",
+    maxWidth: "640px",
+    paddingTop: "8px",
+    animation: "gangioFadeUp 0.25s ease-out both",
+    "& h2": { margin: 0, fontSize: "20px", fontWeight: 900 },
+    "& > p": { margin: 0, fontSize: "13.5px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& form": {
+      display: "flex",
+      alignItems: "center",
+      gap: "10px",
+      height: "54px",
+      padding: "0 8px 0 14px",
+      borderRadius: "14px",
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "var(--md-sys-color-surface-container-high)",
+      boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
+      "&:focus-within": { boxShadow: "inset 0 0 0 2px var(--md-sys-color-primary)" },
+      "&[data-state=ok]": { boxShadow: "inset 0 0 0 2px #10b981" },
+      "&[data-state=bad]": { boxShadow: "inset 0 0 0 2px #ef4444" },
+    },
+    "& form input": {
+      flex: 1,
+      minWidth: 0,
+      border: "none",
+      outline: "none",
+      background: "transparent",
+      font: "inherit",
+      fontSize: "15px",
+      fontWeight: 600,
+      color: "var(--md-sys-color-on-surface)",
+    },
+    "& form button": {
+      height: "38px",
+      padding: "0 16px",
+      border: "none",
+      borderRadius: "10px",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "13.5px",
+      fontWeight: 800,
+      color: "#fff",
+      background: "linear-gradient(135deg, #10b981, #059669)",
+      _disabled: { opacity: 0.45, cursor: "default" },
+    },
+    "& .ok": { fontSize: "13px", fontWeight: 600, color: "#10b981" },
+    "& .bad": { fontSize: "13px", fontWeight: 600, color: "#ef4444" },
+    "& .tag": { display: "flex", alignItems: "center", gap: "8px", fontSize: "12.5px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& .tag button": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "4px",
+      padding: "3px 8px",
+      border: "none",
+      borderRadius: "8px",
+      cursor: "pointer",
+      font: "inherit",
+      fontWeight: 700,
+      color: "var(--md-sys-color-on-surface)",
+      background: "var(--md-sys-color-surface-container-high)",
+    },
+    "& h3": {
+      margin: "26px 0 0",
+      paddingTop: "22px",
+      borderTop: "1px solid var(--md-sys-color-outline-variant)",
+      fontSize: "16px",
+      fontWeight: 900,
+    },
+    "& .ways": { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" },
+    "& .ways button": {
+      display: "flex",
+      alignItems: "center",
+      gap: "12px",
+      padding: "14px",
+      border: "none",
+      borderRadius: "16px",
+      cursor: "pointer",
+      font: "inherit",
+      textAlign: "left",
+      color: "var(--md-sys-color-on-surface)",
+      background: "var(--md-sys-color-surface-container)",
+      transition: "transform 0.15s",
+      _hover: { transform: "translateY(-2px)" },
+    },
+    "& .ways button > span:nth-child(2)": { flex: 1, display: "flex", flexDirection: "column", gap: "2px" },
+    "& .ways strong": { fontSize: "14px" },
+    "& .ways small": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& .ico": { display: "grid", placeItems: "center", width: "42px", height: "42px", borderRadius: "12px" },
+    "& .ico[data-tone=green]": { color: "#10b981", background: "rgba(16,185,129,0.14)" },
+    "& .ico[data-tone=amber]": { color: "#f59e0b", background: "rgba(245,158,11,0.14)" },
+    "@media (max-width: 700px)": { "& .ways": { gridTemplateColumns: "1fr" } },
+  },
+});
+
+const EmptyBase = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: "10px",
+    padding: "56px 16px",
+    textAlign: "center",
+    color: "var(--md-sys-color-on-surface-variant)",
+    "& strong": { fontSize: "15px", color: "var(--md-sys-color-on-surface)" },
+    "& button": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "6px",
+      height: "36px",
+      padding: "0 14px",
+      border: "none",
+      borderRadius: "10px",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "13px",
+      fontWeight: 800,
+      color: "#fff",
+      background: "linear-gradient(135deg, #10b981, #059669)",
+    },
+  },
+});

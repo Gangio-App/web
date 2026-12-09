@@ -6551,3 +6551,199 @@ msgstr ""
 #: components/app/interface/settings/UserSettings.tsx
 msgid "Questions"
 msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "invited by {name}"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "Paste an invite link or code."
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "Create my own instead"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "When a friend plays a game, listens to music or hangs out in voice, you'll see it here."
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "Private call"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "All friends"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "Incoming"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "In a call with you"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "In a call"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "Wants to be your friend"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "Request sent"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "Cancel request"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "Friend request sent to {username}!"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "You're already friends."
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "You already sent them a request."
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "Hmm, we couldn't find that person. Check the spelling and the #tag."
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "Couldn't send the request. Try again."
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "Unblock"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "Add a friend"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "Type their username and #tag. Capitals matter."
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "Your tag:"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "Other ways to find your people"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "Discover servers"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "Gaming, music, anime and more"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "Invite your friends"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "Earn Gang Coins when they join"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "No one's around right now."
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "Nobody matches that search."
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "No pending requests."
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "You haven't blocked anyone."
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "No friends yet."
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "Ignored ({count})"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "Ignored"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "Pending requests"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "{mins}m ago"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "{hours}h ago"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid ">30d ago"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "{days}d ago"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "No mutual servers"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "1 mutual server"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "{count} mutual servers"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "Message requests are off, so all DMs go straight to your list."
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "Turn them on"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "DMs from people you're not friends with wait here. They can't see if you've read or ignored them."
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "You're all caught up."
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "Nothing ignored."
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "New message requests will show up here."
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "Ignore"
+msgstr ""
+
+#: src/interface/Friends.tsx
+msgid "{who} wants to message you. Accept to move this chat to your DMs."
+msgstr ""

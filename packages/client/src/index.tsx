@@ -49,6 +49,7 @@ import { Privacy } from "./interface/Privacy";
 import { Safety } from "./interface/Safety";
 import { Shop } from "./interface/Shop";
 import { FamilyCenterInfo } from "./interface/FamilyCenterInfo";
+import { MessageRequests } from "./interface/MessageRequests";
 import { GangCoins } from "./interface/GangCoins";
 import { ServerHome } from "./interface/ServerHome";
 import { PaidServices } from "./interface/PaidServices";
@@ -183,6 +184,7 @@ render(
           <Route path="/invite/:code" component={InviteRedirect} />
           <Route path="/bot/:code" component={BotRedirect} />
           <Route path="/friends" component={Friends} />
+          <Route path="/message-requests" component={MessageRequests} />
           <Route path="/shop" component={Shop} />
           <Route path="/gang-coins" component={GangCoins} />
           <Route path="/family-center" component={FamilyCenterInfo} />

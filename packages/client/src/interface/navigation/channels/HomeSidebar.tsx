@@ -9,6 +9,7 @@ import { styled } from "styled-system/jsx";
 import { ChannelContextMenu, UserContextMenu } from "@revolt/app";
 import { useClient } from "@revolt/client";
 import { OFFICIAL_ACCOUNT_ID, frameFor } from "@revolt/common/lib/gangio";
+import { messageRequests } from "@revolt/common/lib/messageRequests";
 import { GangCoin } from "@revolt/app/interface/GangCoin";
 import { BoosterIcon } from "@revolt/app/interface/BoosterIcon";
 import { OfficialTag } from "@revolt/app/interface/OfficialTag";
@@ -108,7 +109,25 @@ export const HomeSidebar = (props: Props) => {
                 <Trans>Friends</Trans>
                 <div style={{ flex: "1 1 auto" }} />
                 <Show when={pendingRequests()}>
-                  <PendingBadge>{pendingRequests()} requests</PendingBadge>
+                  <PendingBadge>{pendingRequests()}</PendingBadge>
+                </Show>
+              </ButtonTitle>
+            </MenuButton>
+          </a>
+
+          <div style={{ height: "5px" }} />
+
+          <a href="/message-requests">
+            <MenuButton
+              size="normal"
+              icon={<Symbol>mark_email_unread</Symbol>}
+              attention={location.pathname === "/message-requests" ? "selected" : "normal"}
+            >
+              <ButtonTitle>
+                <Trans>Message requests</Trans>
+                <div style={{ flex: "1 1 auto" }} />
+                <Show when={messageRequests().length}>
+                  <PendingBadge>{messageRequests().length}</PendingBadge>
                 </Show>
               </ButtonTitle>
             </MenuButton>
@@ -246,11 +265,16 @@ const ButtonTitle = styled("div", {
 
 const PendingBadge = styled("div", {
   base: {
-    ...typography.raw({ class: "label", size: "small" }),
-    padding: "var(--gap-sm) var(--gap-md)",
-    color: "var(--md-sys-color-on-error)",
-    background: "var(--md-sys-color-error)",
-    borderRadius: "var(--borderRadius-md)",
+    minWidth: "20px",
+    height: "20px",
+    padding: "0 6px",
+    display: "grid",
+    placeItems: "center",
+    fontSize: "11px",
+    fontWeight: 900,
+    color: "#fff",
+    background: "#ef4444",
+    borderRadius: "999px",
   },
 });
 

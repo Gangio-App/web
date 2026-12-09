@@ -34,6 +34,8 @@ import { ChannelHeader } from "../ChannelHeader";
 import { ChannelPageProps } from "../ChannelPage";
 
 import { MessageComposition } from "./Composition";
+import { isRequestChannel } from "@revolt/common/lib/messageRequests";
+import { RequestBar } from "../../MessageRequests";
 import { MemberSidebar } from "./MemberSidebar";
 import { TextSearchSidebar } from "./TextSearchSidebar";
 
@@ -219,6 +221,9 @@ export function TextChannel(props: ChannelPageProps) {
             jumpToBottomRef={(ref) => (jumpToBottomRef = ref)}
           />
 
+          <Show when={props.channel.type === "DirectMessage" && isRequestChannel(props.channel.id)}>
+            <RequestBar channelId={props.channel.id} name={props.channel.recipient?.displayName ?? ""} />
+          </Show>
           <MessageComposition
             channel={props.channel}
             onMessageSend={() => jumpToBottomRef?.()}

@@ -7226,3 +7226,199 @@ msgstr "Herkesi daha güvende tutan araçlar"
 #: components/app/interface/settings/UserSettings.tsx
 msgid "Questions"
 msgstr "Sorular"
+
+#: src/interface/Friends.tsx
+msgid "invited by {name}"
+msgstr "davet eden: {name}"
+
+#: src/interface/Friends.tsx
+msgid "Paste an invite link or code."
+msgstr "Bir davet bağlantısı ya da kodu yapıştır."
+
+#: src/interface/Friends.tsx
+msgid "Create my own instead"
+msgstr "Bunun yerine kendiminkini oluştur"
+
+#: src/interface/Friends.tsx
+msgid "When a friend plays a game, listens to music or hangs out in voice, you'll see it here."
+msgstr "Bir arkadaşın oyun oynadığında, müzik dinlediğinde ya da seste takıldığında burada göreceksin."
+
+#: src/interface/Friends.tsx
+msgid "Private call"
+msgstr "Özel arama"
+
+#: src/interface/Friends.tsx
+msgid "All friends"
+msgstr "Tüm arkadaşlar"
+
+#: src/interface/Friends.tsx
+msgid "Incoming"
+msgstr "Gelen"
+
+#: src/interface/Friends.tsx
+msgid "In a call with you"
+msgstr "Seninle aramada"
+
+#: src/interface/Friends.tsx
+msgid "In a call"
+msgstr "Aramada"
+
+#: src/interface/Friends.tsx
+msgid "Wants to be your friend"
+msgstr "Arkadaşın olmak istiyor"
+
+#: src/interface/Friends.tsx
+msgid "Request sent"
+msgstr "İstek gönderildi"
+
+#: src/interface/Friends.tsx
+msgid "Cancel request"
+msgstr "İsteği iptal et"
+
+#: src/interface/Friends.tsx
+msgid "Friend request sent to {username}!"
+msgstr "{username} kişisine arkadaşlık isteği gönderildi!"
+
+#: src/interface/Friends.tsx
+msgid "You're already friends."
+msgstr "Zaten arkadaşsınız."
+
+#: src/interface/Friends.tsx
+msgid "You already sent them a request."
+msgstr "Ona zaten istek gönderdin."
+
+#: src/interface/Friends.tsx
+msgid "Hmm, we couldn't find that person. Check the spelling and the #tag."
+msgstr "Hmm, bu kişiyi bulamadık. Yazımı ve #etiketi kontrol et."
+
+#: src/interface/Friends.tsx
+msgid "Couldn't send the request. Try again."
+msgstr "İstek gönderilemedi. Tekrar dene."
+
+#: src/interface/Friends.tsx
+msgid "Unblock"
+msgstr "Engeli kaldır"
+
+#: src/interface/Friends.tsx
+msgid "Add a friend"
+msgstr "Arkadaş ekle"
+
+#: src/interface/Friends.tsx
+msgid "Type their username and #tag. Capitals matter."
+msgstr "Kullanıcı adını ve #etiketini yaz. Büyük harfler önemli."
+
+#: src/interface/Friends.tsx
+msgid "Your tag:"
+msgstr "Etiketin:"
+
+#: src/interface/Friends.tsx
+msgid "Other ways to find your people"
+msgstr "İnsanlarını bulmanın diğer yolları"
+
+#: src/interface/Friends.tsx
+msgid "Discover servers"
+msgstr "Sunucuları keşfet"
+
+#: src/interface/Friends.tsx
+msgid "Gaming, music, anime and more"
+msgstr "Oyun, müzik, anime ve daha fazlası"
+
+#: src/interface/Friends.tsx
+msgid "Invite your friends"
+msgstr "Arkadaşlarını davet et"
+
+#: src/interface/Friends.tsx
+msgid "Earn Gang Coins when they join"
+msgstr "Katıldıklarında Gang Coin kazan"
+
+#: src/interface/Friends.tsx
+msgid "No one's around right now."
+msgstr "Şu an kimse ortalıkta yok."
+
+#: src/interface/Friends.tsx
+msgid "Nobody matches that search."
+msgstr "Bu aramayla eşleşen kimse yok."
+
+#: src/interface/Friends.tsx
+msgid "No pending requests."
+msgstr "Bekleyen istek yok."
+
+#: src/interface/Friends.tsx
+msgid "You haven't blocked anyone."
+msgstr "Kimseyi engellemedin."
+
+#: src/interface/Friends.tsx
+msgid "No friends yet."
+msgstr "Henüz arkadaşın yok."
+
+#: src/interface/Friends.tsx
+msgid "Ignored ({count})"
+msgstr "Yok sayılan ({count})"
+
+#: src/interface/Friends.tsx
+msgid "Ignored"
+msgstr "Yok sayılan"
+
+#: src/interface/Friends.tsx
+msgid "Pending requests"
+msgstr "Bekleyen istekler"
+
+#: src/interface/Friends.tsx
+msgid "{mins}m ago"
+msgstr "{mins}dk önce"
+
+#: src/interface/Friends.tsx
+msgid "{hours}h ago"
+msgstr "{hours}s önce"
+
+#: src/interface/Friends.tsx
+msgid ">30d ago"
+msgstr ">30g önce"
+
+#: src/interface/Friends.tsx
+msgid "{days}d ago"
+msgstr "{days}g önce"
+
+#: src/interface/Friends.tsx
+msgid "No mutual servers"
+msgstr "Ortak sunucu yok"
+
+#: src/interface/Friends.tsx
+msgid "1 mutual server"
+msgstr "1 ortak sunucu"
+
+#: src/interface/Friends.tsx
+msgid "{count} mutual servers"
+msgstr "{count} ortak sunucu"
+
+#: src/interface/Friends.tsx
+msgid "Message requests are off, so all DMs go straight to your list."
+msgstr "Mesaj istekleri kapalı, bu yüzden tüm DM'ler doğrudan listene gelir."
+
+#: src/interface/Friends.tsx
+msgid "Turn them on"
+msgstr "Aç"
+
+#: src/interface/Friends.tsx
+msgid "DMs from people you're not friends with wait here. They can't see if you've read or ignored them."
+msgstr "Arkadaşın olmayan kişilerden gelen DM'ler burada bekler. Okuyup okumadığını ya da yok saydığını göremezler."
+
+#: src/interface/Friends.tsx
+msgid "You're all caught up."
+msgstr "Her şeye yetiştin."
+
+#: src/interface/Friends.tsx
+msgid "Nothing ignored."
+msgstr "Yok sayılan bir şey yok."
+
+#: src/interface/Friends.tsx
+msgid "New message requests will show up here."
+msgstr "Yeni mesaj istekleri burada görünecek."
+
+#: src/interface/Friends.tsx
+msgid "Ignore"
+msgstr "Yok say"
+
+#: src/interface/Friends.tsx
+msgid "{who} wants to message you. Accept to move this chat to your DMs."
+msgstr "{who} sana mesaj atmak istiyor. Bu sohbeti DM'lerine taşımak için kabul et."
