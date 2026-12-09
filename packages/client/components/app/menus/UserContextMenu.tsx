@@ -1,4 +1,4 @@
-import { JSX, Match, Show, Switch } from "solid-js";
+import { For, JSX, Match, Show, Switch } from "solid-js";
 
 import { Trans } from "@lingui-solid/solid/macro";
 import { useNavigate } from "@solidjs/router";
@@ -41,7 +41,9 @@ import {
   ContextMenu,
   ContextMenuButton,
   ContextMenuDivider,
+  ContextMenuSubMenu,
 } from "./ContextMenu";
+import { canMoveMembers, moveOrInvite, voiceChannelOf } from "@revolt/common/lib/voiceMove";
 import { NotificationContextMenu } from "./shared/NotificationContextMenu";
 
 /**
@@ -63,6 +65,19 @@ export function UserContextMenu(props: {
 
   // server context
   const params = useSmartParams();
+
+  /**
+   * Voice channels we can move this person to (they must already be in voice here)
+   */
+  const moveTargets = () => {
+    const server = props.member?.server;
+    if (!server || !canMoveMembers(server)) return [];
+    const current = voiceChannelOf(server, props.user.id);
+    if (!current) return [];
+    return server.orderedChannels
+      .flatMap((category) => category.channels)
+      .filter((channel) => channel.isVoice && channel.id !== current.id);
+  };
 
   /**
    * Open direct message channel
@@ -257,6 +272,31 @@ export function UserContextMenu(props: {
           <Trans>Mute</Trans>
         </ContextMenuButton>
 
+        <ContextMenuDivider />
+      </Show>
+
+      <Show when={moveTargets().length}>
+        <ContextMenuSubMenu
+          icon={<Symbol size={16}>move_down</Symbol>}
+          buttonContent={<Trans>Move to</Trans>}
+        >
+          <For each={moveTargets()}>
+            {(channel) => (
+              <ContextMenuButton
+                icon={
+                  <Symbol size={16}>
+                    {channel.havePermission("Connect") ? "headset_mic" : "lock"}
+                  </Symbol>
+                }
+                onClick={() =>
+                  moveOrInvite(client(), channel, props.user.id, "").catch(showError)
+                }
+              >
+                {channel.name}
+              </ContextMenuButton>
+            )}
+          </For>
+        </ContextMenuSubMenu>
         <ContextMenuDivider />
       </Show>
 

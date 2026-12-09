@@ -81,8 +81,9 @@ export function TextChannel(props: ChannelPageProps) {
     props.channel.isVoice && props.channel.havePermission("Connect");
 
   // Voice channels in servers open as a call stage; chat is a side panel
+  // (locked voice channels still open as a room: the join screen explains the lock)
   const voiceRoom = () =>
-    canConnect() &&
+    props.channel.isVoice &&
     props.channel.type !== "DirectMessage" &&
     props.channel.type !== "Group";
 

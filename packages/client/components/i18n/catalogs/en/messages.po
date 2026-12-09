@@ -7507,3 +7507,47 @@ msgstr "Join Voice"
 #: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
 msgid "Switch to this channel"
 msgstr "Switch to this channel"
+
+#: src/interface/navigation/channels/ServerSidebar.tsx
+msgid "Move to"
+msgstr "Move to"
+
+#: src/interface/navigation/channels/ServerSidebar.tsx
+msgid "This channel is locked. Someone who can move members can bring you in."
+msgstr "This channel is locked. Someone who can move members can bring you in."
+
+#: src/interface/navigation/channels/ServerSidebar.tsx
+msgid "Adopt this tag to show it next to your name across Gangio."
+msgstr "Adopt this tag to show it next to your name across Gangio."
+
+#: src/interface/navigation/channels/ServerSidebar.tsx
+msgid "Adopt Tag"
+msgstr "Adopt Tag"
+
+#: src/interface/navigation/channels/ServerSidebar.tsx
+msgid "You can now wear a tag from {0}"
+msgstr "You can now wear a tag from {0}"
+
+#: src/interface/navigation/channels/ServerSidebar.tsx
+msgid "Come hang out with us in voice:"
+msgstr "Come hang out with us in voice:"
+
+#: src/interface/navigation/channels/ServerSidebar.tsx
+msgid "Moved {name}"
+msgstr "Moved {name}"
+
+#: src/interface/navigation/channels/ServerSidebar.tsx
+msgid "Invited {name} to join"
+msgstr "Invited {name} to join"
+
+#: src/interface/navigation/channels/ServerSidebar.tsx
+msgid "{name} is already here"
+msgstr "{name} is already here"
+
+#: src/interface/navigation/channels/ServerSidebar.tsx
+msgid "Couldn't move {name} here"
+msgstr "Couldn't move {name} here"
+
+#: src/interface/navigation/channels/ServerSidebar.tsx
+msgid "Locked: you can only join if someone moves you"
+msgstr "Locked: you can only join if someone moves you"

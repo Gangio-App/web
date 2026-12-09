@@ -52,6 +52,9 @@ export type Events = {
 
   connected: [];
   connecting: [];
+
+  /** We were moved to another voice channel; reconnect with this token */
+  voiceMove: [move: { from: string; to: string; node: string; token: string }];
   disconnected: [];
   ready: [];
   logout: [];

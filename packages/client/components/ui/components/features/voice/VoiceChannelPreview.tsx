@@ -18,6 +18,12 @@ import { styled } from "styled-system/jsx";
 import { UserContextMenu } from "@revolt/app";
 import { useClient } from "@revolt/client";
 import { activityFor, fetchStreamThumb, frameFor, watchActivity } from "@revolt/common/lib/gangio";
+import {
+  canMoveMembers,
+  draggedUser,
+  endUserDrag,
+  startUserDrag,
+} from "@revolt/common/lib/voiceMove";
 import { useUser } from "@revolt/markdown/users";
 import { InRoom, useVoice } from "@revolt/rtc";
 import { useNavigate } from "@revolt/routing";
@@ -188,9 +194,29 @@ function CommonUser(props: {
   };
   onCleanup(() => clearTimeout(hoverTimer));
 
+  // people with Move Members can drag others between voice channels
+  const canDrag = () => !!rest.channel?.server && canMoveMembers(rest.channel.server);
+
   return (
     <div
       ref={row}
+      draggable={canDrag()}
+      onDragStart={(event) => {
+        event.stopPropagation();
+        if (!canDrag()) return;
+        setCard();
+        startUserDrag(event, {
+          id: rest.userId,
+          serverId: rest.channel!.serverId,
+          name: user().username,
+          avatar: user().avatar,
+        });
+      }}
+      onDragEnd={endUserDrag}
+      style={{
+        opacity: draggedUser()?.id === rest.userId ? 0.4 : 1,
+        transition: "opacity 0.15s ease",
+      }}
       onMouseEnter={openCard}
       onMouseLeave={closeCard}
       class={previewUser({ speaking: rest.speaking })}

@@ -10,6 +10,7 @@ import {
   on,
   onCleanup,
 } from "solid-js";
+import { useClient } from "@revolt/client";
 import { useModals } from "@revolt/modal";
 import { RoomContext } from "solid-livekit-components";
 
@@ -26,7 +27,7 @@ import { CONFIGURATION } from "@revolt/common";
 import { InRoom } from "./components/InRoom";
 import { RoomAudioManager } from "./components/RoomAudioManager";
 import { CallEncryption, callEncryptionSupported } from "./e2ee";
-import { pickVoiceNode } from "./nodes";
+import { nodeUrl, pickVoiceNode } from "./nodes";
 import { playSound } from "../common/lib/sounds";
 import { activityFromTitle, pingStreaming, setMyActivity, setStreamThumb, snapshotTrack } from "../common/lib/gangio";
 
@@ -560,6 +561,21 @@ export function VoiceContext(props: { children: JSX.Element }) {
   const state = useState();
   const voice = new Voice(state.voice);
   const modals = useModals();
+  const client = useClient();
+
+  // Someone with Move Members moved us: reconnect to the new channel with the token we were given
+  createEffect(() => {
+    const c = client();
+    if (!c) return;
+    const onMove = async (move: { from: string; to: string; node: string; token: string }) => {
+      if (voice.channel()?.id !== move.from) return;
+      const target = c.channels.get(move.to);
+      const url = await nodeUrl(move.node);
+      if (target && url) await voice.connect(target, { url, token: move.token });
+    };
+    c.on("voiceMove", onMove);
+    onCleanup(() => c.removeListener("voiceMove", onMove));
+  });
 
   // While sharing, upload a small preview frame for the voice list hover card
   let thumbTimer: ReturnType<typeof setInterval> | undefined;

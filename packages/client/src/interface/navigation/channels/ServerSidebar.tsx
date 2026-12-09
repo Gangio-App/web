@@ -7,6 +7,8 @@ import {
   Show,
   Switch,
   createMemo,
+  createSignal,
+  onCleanup,
 } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
@@ -15,6 +17,14 @@ import { css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
 import { BoostGoal } from "@revolt/app/interface/BoostGoal";
+import { useClient } from "@revolt/client";
+import {
+  canMoveMembers,
+  draggedUser,
+  endUserDrag,
+  moveOrInvite,
+  readUserDrag,
+} from "@revolt/common/lib/voiceMove";
 import { boostFor, perksFor, serverBoostLevel } from "@revolt/common/lib/gangio";
 import { KeybindAction, createKeybind } from "@revolt/keybinds";
 import { TextWithEmoji } from "@revolt/markdown";
@@ -611,6 +621,59 @@ function Entry(
 
   const inCall = () => props.channel.id === voice.channel()?.id;
 
+  const client = useClient();
+  const { t } = useLingui();
+
+  /** Voice channel our roles can't join (only a move gets us in) */
+  const locked = () =>
+    props.channel.isVoice && !props.channel.havePermission("Connect");
+
+  // drop someone here to move them in (or invite them if they aren't in voice)
+  const droppable = () => {
+    const dragged = draggedUser();
+    return (
+      props.channel.isVoice &&
+      !!dragged &&
+      dragged.serverId === props.channel.serverId &&
+      canMoveMembers(props.channel.server)
+    );
+  };
+  const [over, setOver] = createSignal(false);
+  const [note, setNote] = createSignal<string>();
+  let noteTimer: ReturnType<typeof setTimeout> | undefined;
+  const flash = (text: string) => {
+    setNote(text);
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => setNote(), 2400);
+  };
+  onCleanup(() => clearTimeout(noteTimer));
+
+  async function onDrop(event: DragEvent) {
+    event.preventDefault();
+    setOver(false);
+    const dragged = readUserDrag(event);
+    endUserDrag();
+    if (!dragged) return;
+    const name = dragged.name;
+    try {
+      const result = await moveOrInvite(
+        client(),
+        props.channel,
+        dragged.id,
+        t`Come hang out with us in voice:`,
+      );
+      flash(
+        result === "moved"
+          ? t`Moved ${name}`
+          : result === "invited"
+            ? t`Invited ${name} to join`
+            : t`${name} is already here`,
+      );
+    } catch {
+      flash(t`Couldn't move ${name} here`);
+    }
+  }
+
   const attentionState = createMemo(() =>
     props.active
       ? "selected"
@@ -624,6 +687,22 @@ function Entry(
   );
 
   return (
+    <div
+      class={dropZone}
+      data-drop={droppable() ? "" : undefined}
+      data-over={droppable() && over() ? "" : undefined}
+      onDragOver={(event) => {
+        if (!droppable()) return;
+        event.preventDefault();
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+        setOver(true);
+      }}
+      onDragLeave={(event) => {
+        const next = event.relatedTarget as Node | null;
+        if (!next || !(event.currentTarget as HTMLElement).contains(next)) setOver(false);
+      }}
+      onDrop={onDrop}
+    >
     <a href={`/server/${props.channel.serverId}/channel/${props.channel.id}`}>
       <Column gap="sm">
         <MenuButton
@@ -693,16 +772,77 @@ function Entry(
             </>
           }
         >
-          <OverflowingText>
-            <TextWithEmoji content={props.channel.name!} />
-          </OverflowingText>
+          <span class={nameWithLock}>
+            <OverflowingText>
+              <TextWithEmoji content={props.channel.name!} />
+            </OverflowingText>
+            <Show when={locked()}>
+              <span
+                class="lock"
+                use:floating={{
+                  tooltip: {
+                    placement: "top",
+                    content: t`Locked: you can only join if someone moves you`,
+                  },
+                }}
+              >
+                <Symbol size={14}>lock</Symbol>
+              </span>
+            </Show>
+          </span>
         </MenuButton>
 
         <VoiceChannelPreview channel={props.channel} />
       </Column>
     </a>
+      <Show when={note()}>
+        <div class="note">{note()}</div>
+      </Show>
+    </div>
   );
 }
+
+/**
+ * Voice channel drop target while someone is being dragged
+ */
+const dropZone = css({
+  position: "relative",
+  borderRadius: "var(--borderRadius-lg)",
+  outline: "2px solid transparent",
+  outlineOffset: "-2px",
+  transition: "outline-color 0.18s ease, background 0.18s ease, transform 0.18s cubic-bezier(.34,1.56,.64,1)",
+
+  "&[data-drop]": {
+    outline: "2px dashed color-mix(in srgb, var(--md-sys-color-primary) 45%, transparent)",
+  },
+
+  "&[data-over]": {
+    outline: "2px solid var(--md-sys-color-primary)",
+    background: "color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent)",
+    transform: "scale(1.02)",
+  },
+
+  "& .note": {
+    padding: "2px 14px 6px",
+    fontSize: "12px",
+    fontWeight: 600,
+    color: "var(--md-sys-color-primary)",
+    animation: "gangioNoteIn 0.25s ease",
+  },
+});
+
+const nameWithLock = css({
+  display: "flex",
+  alignItems: "center",
+  gap: "4px",
+  minWidth: 0,
+
+  "& .lock": {
+    display: "inline-grid",
+    flexShrink: 0,
+    color: "var(--md-sys-color-on-surface-variant)",
+  },
+});
 
 /**
  * Channel icon styling

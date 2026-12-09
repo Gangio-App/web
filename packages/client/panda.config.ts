@@ -14,6 +14,14 @@ export default defineConfig({
   theme: {
     extend: {
       keyframes: {
+        tagOfferIn: {
+          from: { opacity: 0, transform: "translateY(10px) scale(0.94)" },
+          to: { opacity: 1, transform: "none" },
+        },
+        gangioNoteIn: {
+          from: { opacity: 0, transform: "translateY(-4px)" },
+          to: { opacity: 1, transform: "none" },
+        },
         gangioNameGlow: {
           "0%, 100%": { textShadow: "0 0 2px color-mix(in srgb, var(--nc) 70%, #fff), 0 0 6px var(--nc), 0 0 14px color-mix(in srgb, var(--nc) 80%, transparent), 0 0 26px color-mix(in srgb, var(--nc) 40%, transparent)" },
           "50%": { textShadow: "0 0 2px color-mix(in srgb, var(--nc) 70%, #fff), 0 0 10px var(--nc), 0 0 22px var(--nc), 0 0 42px color-mix(in srgb, var(--nc) 60%, transparent)" },

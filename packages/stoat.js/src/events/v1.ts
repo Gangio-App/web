@@ -202,6 +202,8 @@ type ServerMessage =
   | {
       type: "UserMoveVoiceChannel";
       node: string;
+      from: string;
+      to: string;
       token: string;
     };
 
@@ -984,7 +986,13 @@ export async function handleEvent(
       break;
     }
     case "UserMoveVoiceChannel": {
-      // todo
+      // we were moved to another voice channel by someone with Move Members
+      client.emit("voiceMove", {
+        from: event.from,
+        to: event.to,
+        node: event.node,
+        token: event.token,
+      });
       break;
     }
   }

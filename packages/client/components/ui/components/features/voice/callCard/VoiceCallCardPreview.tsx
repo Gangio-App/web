@@ -20,6 +20,7 @@ export function VoiceCallCardPreview(props: { channel: Channel; chat?: StageChat
 
   const people = () => [...props.channel.voiceParticipants.values()];
   const busyElsewhere = () => voice.state() !== "READY";
+  const locked = () => !props.channel.havePermission("Connect");
 
   return (
     <Screen>
@@ -75,16 +76,26 @@ export function VoiceCallCardPreview(props: { channel: Channel; chat?: StageChat
           </Show>
         </p>
 
-        <button
-          type="button"
-          class="join"
-          onClick={() => voice.connect(props.channel)}
+        <Show
+          when={!locked()}
+          fallback={
+            <div class="locked">
+              <Symbol size={18}>lock</Symbol>
+              <Trans>This channel is locked. Someone who can move members can bring you in.</Trans>
+            </div>
+          }
         >
-          <Symbol size={20}>call</Symbol>
-          <Show when={busyElsewhere()} fallback={<Trans>Join Voice</Trans>}>
-            <Trans>Switch to this channel</Trans>
-          </Show>
-        </button>
+          <button
+            type="button"
+            class="join"
+            onClick={() => voice.connect(props.channel)}
+          >
+            <Symbol size={20}>call</Symbol>
+            <Show when={busyElsewhere()} fallback={<Trans>Join Voice</Trans>}>
+              <Trans>Switch to this channel</Trans>
+            </Show>
+          </button>
+        </Show>
       </div>
     </Screen>
   );
@@ -163,6 +174,19 @@ const Screen = styled("div", {
       margin: 0,
       fontSize: "14px",
       color: "var(--md-sys-color-on-surface-variant)",
+    },
+
+    "& .locked": {
+      marginTop: "var(--gap-md)",
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "8px",
+      padding: "10px 16px",
+      borderRadius: "var(--borderRadius-lg)",
+      fontSize: "13px",
+      fontWeight: 600,
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "var(--md-sys-color-surface-container-high)",
     },
 
     "& .join": {

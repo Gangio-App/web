@@ -8,12 +8,12 @@ import { styled } from "styled-system/jsx";
 
 import { BoosterIcon } from "@revolt/app/interface/BoosterIcon";
 import { GangCoin } from "@revolt/app/interface/GangCoin";
-import { ServerTag } from "@revolt/app/interface/ServerTag";
+import { ServerTag, TagPill } from "@revolt/app/interface/ServerTag";
 import { useClient, useUser } from "@revolt/client";
-import { fetchShop, frameFor } from "@revolt/common/lib/gangio";
+import { fetchShop, frameFor, tagFor, tagOptions, wearTag } from "@revolt/common/lib/gangio";
 import { Markdown } from "@revolt/markdown";
 import { useModals } from "@revolt/modal";
-import { useNavigate } from "@revolt/routing";
+import { useNavigate, useSmartParams } from "@revolt/routing";
 import { useVoice } from "@revolt/rtc";
 import { useState } from "@revolt/state";
 import { Avatar, FitText, NameGlow, Profile, UserStatus } from "@revolt/ui";
@@ -113,6 +113,7 @@ export function UserPanel() {
               </button>
             </div>
           </Panel>
+          <TagOffer anchor={panel} hidden={open()} />
           <Show when={open()}>
             <SelfPopout anchor={panel} banner={banner()} bio={profile.data?.content} onClose={() => setOpen(false)} />
           </Show>
@@ -121,6 +122,188 @@ export function UserPanel() {
     </Show>
   );
 }
+
+const DISMISSED_TAGS = "gangio:tag-offers-dismissed";
+const dismissedTags = (): string[] => {
+  try {
+    return JSON.parse(localStorage.getItem(DISMISSED_TAGS) || "[]");
+  } catch {
+    return [];
+  }
+};
+
+/**
+ * "You can now wear a tag from <server>": shown once per server when you open
+ * a server whose tag you can wear and aren't wearing yet
+ */
+function TagOffer(props: { anchor: HTMLDivElement; hidden: boolean }) {
+  const state = useState();
+  const client = useClient();
+  const params = useSmartParams();
+  const { openModal } = useModals();
+  const token = () => state.auth.getSession()?.token;
+  const [busy, setBusy] = createSignal(false);
+  const [closed, setClosed] = createSignal<string[]>(dismissedTags());
+
+  const [options] = createResource(
+    () => params().serverId,
+    () => tagOptions(token()).catch(() => null),
+  );
+
+  const offer = () => {
+    const serverId = params().serverId;
+    const me = client().user?.id;
+    if (!serverId || props.hidden || closed().includes(serverId)) return undefined;
+    if (tagFor(me)?.server === serverId) return undefined;
+    return options()?.options.find((option) => option.server === serverId);
+  };
+
+  const dismiss = (serverId: string) => {
+    const next = [...new Set([...closed(), serverId])];
+    setClosed(next);
+    localStorage.setItem(DISMISSED_TAGS, JSON.stringify(next));
+  };
+
+  const position = () => {
+    const r = props.anchor.getBoundingClientRect();
+    return {
+      left: `${r.left}px`,
+      width: `${r.width}px`,
+      bottom: `${window.innerHeight - r.top + 12}px`,
+    };
+  };
+
+  return (
+    <Show when={offer()}>
+      {(tag) => (
+        <Portal>
+          <Offer style={position()} role="dialog">
+            <button class="x" aria-label="Close" onClick={() => dismiss(tag().server)}>
+              <Symbol size={18}>close</Symbol>
+            </button>
+            <div class="pill">
+              <TagPill server={tag().server} tag={tag()} size="md" />
+            </div>
+            <div class="title">
+              <Trans>You can now wear a tag from {tag().name}</Trans>
+            </div>
+            <div class="text">
+              <Trans>Adopt this tag to show it next to your name across Gangio.</Trans>
+            </div>
+            <button
+              class="adopt"
+              disabled={busy()}
+              onClick={async () => {
+                setBusy(true);
+                try {
+                  await wearTag(token(), tag().server);
+                  dismiss(tag().server);
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              <Trans>Adopt Tag</Trans>
+            </button>
+            <button
+              class="edit"
+              onClick={() => {
+                dismiss(tag().server);
+                openModal({ type: "settings", config: "user", context: { page: "profile" } });
+              }}
+            >
+              <Trans>Edit Profile</Trans>
+            </button>
+          </Offer>
+        </Portal>
+      )}
+    </Show>
+  );
+}
+
+const Offer = styled("div", {
+  base: {
+    position: "fixed",
+    zIndex: 50,
+    boxSizing: "border-box",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: "8px",
+    padding: "28px 18px 18px",
+    borderRadius: "16px",
+    textAlign: "center",
+    color: "var(--md-sys-color-on-surface)",
+    background: "var(--md-sys-color-surface-container-high)",
+    boxShadow: "0 12px 32px -8px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.05)",
+    animation: "tagOfferIn 0.32s cubic-bezier(.34,1.56,.64,1)",
+    transformOrigin: "bottom center",
+
+    "&::after": {
+      content: '""',
+      position: "absolute",
+      bottom: "-6px",
+      left: "28px",
+      width: "12px",
+      height: "12px",
+      transform: "rotate(45deg)",
+      background: "var(--md-sys-color-surface-container-high)",
+    },
+
+    "& .x": {
+      position: "absolute",
+      top: "8px",
+      right: "8px",
+      display: "grid",
+      placeItems: "center",
+      width: "28px",
+      height: "28px",
+      border: "none",
+      borderRadius: "50%",
+      cursor: "pointer",
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "transparent",
+      "&:hover": { background: "var(--md-sys-color-surface-container-highest)" },
+    },
+
+    "& .pill": {
+      padding: "10px 16px",
+      borderRadius: "12px",
+      background: "var(--md-sys-color-surface-container-highest)",
+      transform: "scale(1.25)",
+      margin: "4px 0 10px",
+    },
+
+    "& .title": { fontSize: "15px", fontWeight: 700, lineHeight: 1.3 },
+    "& .text": {
+      fontSize: "13px",
+      lineHeight: 1.4,
+      color: "var(--md-sys-color-on-surface-variant)",
+      marginBottom: "6px",
+    },
+
+    "& button.adopt, & button.edit": {
+      width: "100%",
+      padding: "10px",
+      border: "none",
+      borderRadius: "10px",
+      fontSize: "14px",
+      fontWeight: 600,
+      cursor: "pointer",
+      transition: "filter 0.15s ease",
+      "&:hover": { filter: "brightness(1.1)" },
+      "&:disabled": { opacity: 0.6, cursor: "default" },
+    },
+    "& button.adopt": {
+      color: "var(--md-sys-color-on-primary)",
+      background: "var(--md-sys-color-primary)",
+    },
+    "& button.edit": {
+      color: "var(--md-sys-color-on-surface)",
+      background: "var(--md-sys-color-surface-container-highest)",
+    },
+  },
+});
 
 /**
  * Your own profile card with status and quick links

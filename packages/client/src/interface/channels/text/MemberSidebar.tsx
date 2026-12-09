@@ -35,6 +35,12 @@ import {
 import { ServerTag } from "@revolt/app/interface/ServerTag";
 import { BoosterIcon } from "@revolt/app/interface/BoosterIcon";
 import { activityFor, frameFor, watchActivity } from "@revolt/common/lib/gangio";
+import {
+  canMoveMembers,
+  draggedUser,
+  endUserDrag,
+  startUserDrag,
+} from "@revolt/common/lib/voiceMove";
 
 import { DMProfilePanel } from "./DMProfilePanel";
 
@@ -702,8 +708,29 @@ function Member(props: { user?: User; member?: ServerMember }) {
 
   const status = () => activityStatus() || customStatus() || presenceStatus();
 
+  // people with Move Members can drag members onto voice channels
+  const canDrag = () => !!props.member && canMoveMembers(props.member.server);
+  const beingDragged = () => !!u() && draggedUser()?.id === u()!.id;
+
   return (
     <div
+      draggable={canDrag()}
+      onDragStart={(event) => {
+        const who = u();
+        if (!canDrag() || !who) return;
+        startUserDrag(event, {
+          id: who.id,
+          serverId: props.member!.id.server,
+          name: user().username,
+          avatar: user().avatar,
+        });
+      }}
+      onDragEnd={endUserDrag}
+      style={{
+        opacity: beingDragged() ? 0.4 : 1,
+        transition: "opacity 0.15s ease",
+        cursor: canDrag() ? "grab" : undefined,
+      }}
       use:floating={floatingUserMenus(
         (props.user ?? props.member?.user)!,
         props.member,

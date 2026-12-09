@@ -53,3 +53,9 @@ export async function pickVoiceNode(): Promise<string> {
   cached = { at: Date.now(), name: best };
   return best;
 }
+
+/** Public URL of a voice node by name (used when we're moved to another channel) */
+export async function nodeUrl(name: string): Promise<string | undefined> {
+  const nodes = await listNodes();
+  return nodes.find((n) => n.name === name)?.public_url ?? nodes[0]?.public_url;
+}
