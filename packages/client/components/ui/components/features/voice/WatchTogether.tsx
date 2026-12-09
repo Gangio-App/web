@@ -64,7 +64,12 @@ const DRIFT = 1.5; // seconds of drift before we correct
 /**
  * Synced YouTube player for everyone in a voice channel
  */
-export function WatchTogether(props: { channelId: string }) {
+export function WatchTogether(props: {
+  channelId: string;
+  /** Show the link box (opened from the call's Watch together button) */
+  open?: boolean;
+  onClose?: () => void;
+}) {
   const { t } = useLingui();
   const state = useState();
   const token = () => state.auth.getSession()?.token;
@@ -112,6 +117,7 @@ export function WatchTogether(props: { channelId: string }) {
     if (await control("load", { video })) {
       setLink("");
       setPicking(false);
+      props.onClose?.();
     }
   }
 
@@ -191,16 +197,9 @@ export function WatchTogether(props: { channelId: string }) {
     <Show
       when={session()}
       fallback={
+        <Show when={props.open}>
         <Launcher>
-          <Show
-            when={picking()}
-            fallback={
-              <LaunchButton onClick={() => setPicking(true)}>
-                <Symbol size={18}>smart_display</Symbol>
-                <Trans>Watch together</Trans>
-              </LaunchButton>
-            }
-          >
+          <Show when={true}>
             <LinkRow
               onSubmit={(e) => {
                 e.preventDefault();
@@ -213,7 +212,7 @@ export function WatchTogether(props: { channelId: string }) {
                 value={link()}
                 placeholder={t`Paste a YouTube link`}
                 onInput={(e) => setLink(e.currentTarget.value)}
-                onKeyDown={(e) => e.key === "Escape" && setPicking(false)}
+                onKeyDown={(e) => e.key === "Escape" && props.onClose?.()}
               />
               <button type="submit">
                 <Trans>Play</Trans>
@@ -224,6 +223,7 @@ export function WatchTogether(props: { channelId: string }) {
             <ErrorText>{error()}</ErrorText>
           </Show>
         </Launcher>
+        </Show>
       }
     >
       <Stage>
@@ -270,25 +270,6 @@ const Launcher = styled("div", {
   base: { display: "flex", flexDirection: "column", alignItems: "center", gap: "6px", flexShrink: 0 },
 });
 
-const LaunchButton = styled("button", {
-  base: {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: "8px",
-    padding: "8px 16px",
-    borderRadius: "999px",
-    border: "none",
-    cursor: "pointer",
-    fontWeight: 700,
-    fontSize: "13px",
-    color: "var(--md-sys-color-on-surface)",
-    background: "var(--md-sys-color-surface-container-high)",
-    transition: "background 0.15s, transform 0.15s",
-    _hover: { background: "var(--md-sys-color-surface-container-highest)", transform: "translateY(-1px)" },
-    "& span": { color: "#ff4d6d" },
-  },
-});
-
 const LinkRow = styled("form", {
   base: {
     display: "flex",
@@ -299,7 +280,7 @@ const LinkRow = styled("form", {
     borderRadius: "999px",
     color: "var(--md-sys-color-on-surface)",
     background: "var(--md-sys-color-surface-container-high)",
-    "& > span": { color: "#ff4d6d" },
+    "& > span": { color: "var(--md-sys-color-primary)" },
     "& input": {
       flex: 1,
       minWidth: 0,
@@ -315,8 +296,8 @@ const LinkRow = styled("form", {
       border: "none",
       cursor: "pointer",
       fontWeight: 800,
-      color: "#fff",
-      background: "#7c5cff",
+      color: "var(--md-sys-color-on-primary)",
+      background: "var(--md-sys-color-primary)",
     },
   },
 });
@@ -356,8 +337,7 @@ const Bar = styled("div", {
       width: "8px",
       height: "8px",
       borderRadius: "50%",
-      background: "#ff4d6d",
-      boxShadow: "0 0 8px #ff4d6d",
+      background: "var(--md-sys-color-error)",
     },
   },
 });

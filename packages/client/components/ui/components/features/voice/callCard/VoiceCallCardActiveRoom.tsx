@@ -48,6 +48,7 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
   const { t } = useLingui();
   const channel = () => props.channel ?? voice.channel();
   const count = () => channel()?.voiceParticipants.size ?? 0;
+  const [watchOpen, setWatchOpen] = createSignal(false);
 
   return (
     <Room>
@@ -62,6 +63,18 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
             </span>
           </Show>
         </div>
+        <div class="actions">
+        <Show when={channel()}>
+          <ChatButton
+            type="button"
+            style={{ position: "relative", top: "auto", right: "auto" }}
+            data-open={watchOpen() ? "" : undefined}
+            title={t`Watch together`}
+            onClick={() => setWatchOpen((open) => !open)}
+          >
+            <Symbol size={20}>smart_display</Symbol>
+          </ChatButton>
+        </Show>
         <Show when={props.chat}>
           {(chat) => (
             <ChatButton
@@ -78,10 +91,17 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
             </ChatButton>
           )}
         </Show>
+        </div>
       </TopBar>
 
       <Show when={channel()}>
-        {(c) => <WatchTogether channelId={c().id} />}
+        {(c) => (
+          <WatchTogether
+            channelId={c().id}
+            open={watchOpen()}
+            onClose={() => setWatchOpen(false)}
+          />
+        )}
       </Show>
 
       <Area>
@@ -133,6 +153,12 @@ const TopBar = styled("div", {
       textOverflow: "ellipsis",
       whiteSpace: "nowrap",
       color: "var(--md-sys-color-on-surface)",
+    },
+
+    "& .actions": {
+      display: "flex",
+      alignItems: "center",
+      gap: "var(--gap-sm)",
     },
 
     "& .count": {
@@ -1199,12 +1225,11 @@ const OverlayInner = styled("div", {
   base: {
     minWidth: 0,
     maxWidth: "100%",
-    width: "fit-content",
+    width: "100%",
     gap: "6px",
-    padding: "3px 10px",
-    borderRadius: "var(--borderRadius-md)",
-    fontSize: "13px",
-    background: "rgba(0,0,0,0.5)",
+    padding: "0 4px",
+    fontSize: "14px",
+    textShadow: "0 1px 3px rgba(0,0,0,0.9)",
 
     display: "flex",
     alignItems: "center",
