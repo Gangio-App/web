@@ -14,7 +14,7 @@ import type { TrackReferenceOrPlaceholder } from "@livekit/components-core";
 import { styled } from "styled-system/jsx";
 
 import { useUser } from "@revolt/markdown/users";
-import { useModals } from "@revolt/modal";
+import { useNavigate } from "@revolt/routing";
 import { useVoice } from "@revolt/rtc";
 import { Avatar } from "@revolt/ui/components/design";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
@@ -26,7 +26,7 @@ import { VoiceCallCardStatus } from "./VoiceCallCardStatus";
  * Small floating call card shown while the call's channel is not open
  */
 export function VoiceCallCardPiP() {
-  const { openModal } = useModals();
+  const navigate = useNavigate();
   const voice = useVoice();
   const { t } = useLingui();
 
@@ -62,7 +62,7 @@ export function VoiceCallCardPiP() {
 
   const open = () => {
     const channel = voice.channel();
-    if (channel) openModal({ type: "voice_room", channel });
+    if (channel) navigate(channel.path);
   };
 
   return (

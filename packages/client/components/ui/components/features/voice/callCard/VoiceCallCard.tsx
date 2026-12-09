@@ -69,6 +69,9 @@ export function VoiceCallCardContext(props: { children: JSX.Element }) {
   const [moving, setMoving] = createSignal<boolean>();
   const [offset, setOffset] = createSignal({ x: 0, y: 0 });
 
+  // how far the mouse travelled since it went down; a drag is never a click
+  let dragDistance = 0;
+
   function position() {
     const position = state();
 
@@ -111,6 +114,7 @@ export function VoiceCallCardContext(props: { children: JSX.Element }) {
             const position = state();
             if (position.type !== "floating") return controller.abort();
 
+            dragDistance += Math.abs(event.movementX) + Math.abs(event.movementY);
             setOffset((pos) => ({
               x: pos.x + event.movementX,
               y: pos.y + event.movementY,
@@ -199,7 +203,20 @@ export function VoiceCallCardContext(props: { children: JSX.Element }) {
             "--offset-y": `${moving() ? offset().y : 0}px`,
           }}
           // dragging logic for mice
+          ref={(el: HTMLDivElement) =>
+            el.addEventListener(
+              "click",
+              (event) => {
+                if (state().type === "floating" && dragDistance > 4) {
+                  event.stopPropagation();
+                  event.preventDefault();
+                }
+              },
+              true,
+            )
+          }
           onMouseDown={() => {
+            dragDistance = 0;
             if (state().type === "floating") {
               batch(() => {
                 setMoving(true);
