@@ -16,6 +16,7 @@ import MdLanguage from "@material-design-icons/svg/outlined/language.svg?compone
 import MdLink from "@material-design-icons/svg/outlined/link.svg?component-solid";
 import MdLogout from "@material-design-icons/svg/outlined/logout.svg?component-solid";
 import MdMemory from "@material-design-icons/svg/outlined/memory.svg?component-solid";
+import MdNewReleases from "@material-design-icons/svg/outlined/new_releases.svg?component-solid";
 import MdMic from "@material-design-icons/svg/outlined/mic.svg?component-solid";
 import MdNotifications from "@material-design-icons/svg/outlined/notifications.svg?component-solid";
 import MdPalette from "@material-design-icons/svg/outlined/palette.svg?component-solid";
@@ -121,7 +122,7 @@ const Config: SettingsConfiguration<{ server: Server }> = {
    * @returns List
    */
   list() {
-    const { pop } = useModals();
+    const { pop, openModal } = useModals();
     const { logout } = useClientLifecycle();
 
     return {
@@ -289,12 +290,11 @@ const Config: SettingsConfiguration<{ server: Server }> = {
         },
         {
           entries: [
-            // {
-            //   onClick: () =>
-            //     getController("modal").push({ type: "changelog", posts: [] }),
-            //   icon: <MdFormatListBulleted {...iconSize(20)} />,
-            //   title: t("app.special.modals.changelogs.title"),
-            // },
+            {
+              onClick: () => openModal({ type: "changelog" }),
+              icon: <MdNewReleases {...iconSize(20)} />,
+              title: <Trans>Changelog</Trans>,
+            },
             {
               href: "https://github.com/Gangio-App",
               icon: <MdMemory {...iconSize(20)} />,
