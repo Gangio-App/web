@@ -7674,3 +7674,67 @@ msgstr "Seste {count} kişi"
 #: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
 msgid "and {0} more"
 msgstr "ve {0} kişi daha"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "e.g. 🎮 Gaming"
+msgstr "ör. 🎮 Oyun"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "New category"
+msgstr "Yeni kategori"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Create a category"
+msgstr "Kategori oluştur"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Create Category"
+msgstr "Kategori Oluştur"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Category name"
+msgstr "Kategori adı"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "new-channel"
+msgstr "yeni-kanal"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Create a channel"
+msgstr "Kanal oluştur"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Create Channel"
+msgstr "Kanal Oluştur"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Channel type"
+msgstr "Kanal türü"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Text"
+msgstr "Metin"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Messages, images, GIFs and links"
+msgstr "Mesajlar, görseller, GIF'ler ve bağlantılar"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Hang out with voice, video and screen sharing"
+msgstr "Ses, görüntü ve ekran paylaşımıyla takılın"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Channel name"
+msgstr "Kanal adı"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Category"
+msgstr "Kategori"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "in {0}"
+msgstr "{0} içinde"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Group channels together in {0}"
+msgstr "{0} içindeki kanalları gruplandır"

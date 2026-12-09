@@ -38,6 +38,7 @@ import {
   Header,
   IconButton,
   MenuButton,
+  Unreads,
   OverflowingText,
   Row,
   Tooltip,
@@ -495,8 +496,14 @@ function Category(
     ),
   );
 
+  const { openModal } = useModals();
+  const { t } = useLingui();
+  const canManage = () => props.server.havePermission("ManageChannel");
+  const unreadInside = () =>
+    !isOpen() && props.category.channels.some((channel) => channel.unread);
+
   return (
-    <CategorySection>
+    <CategorySection data-default={props.category.id === "default" ? "" : undefined}>
       <Show when={props.category.id !== "default"}>
         <div use:floating={props.menuGenerator(props.category as never)}>
           <CategoryBase
@@ -506,11 +513,36 @@ function Category(
             }}
             {...createDragHandle(props.dragDisabled, props.setDragDisabled)}
           >
-            {props.category.title}
-            <MdChevronRight {...iconSize(12)} />
+            <span class="chev">
+              <Symbol size={16}>expand_more</Symbol>
+            </span>
+            <span class="title">{props.category.title}</span>
+            <Show when={unreadInside()}>
+              <span class="dot" />
+            </Show>
+            <span class="line" />
+            <Show when={canManage()}>
+              <button
+                class="add"
+                aria-label={t`Create channel`}
+                use:floating={{ tooltip: { placement: "top", content: t`Create channel` } }}
+                onMouseDown={(e) => e.stopPropagation()}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openModal({
+                    type: "create_channel",
+                    server: props.server,
+                    category: props.category.id,
+                  });
+                }}
+              >
+                <Symbol size={16}>add</Symbol>
+              </button>
+            </Show>
           </CategoryBase>
         </div>
       </Show>
+      <div class="rail">
       <Draggable
         type="channels"
         items={channels()}
@@ -534,6 +566,7 @@ function Category(
           />
         )}
       </Draggable>
+      </div>
     </CategorySection>
   );
 }
@@ -541,11 +574,25 @@ function Category(
 const CategorySection = styled("div", {
   base: {
     display: "flex",
-    gap: "var(--gap-md)",
     flexDirection: "column",
-    paddingBlock: "var(--gap-sm)",
-    borderRadius: "var(--borderRadius-sm)",
-    background: "var(--md-sys-color-surface-container-low)",
+    gap: "4px",
+    paddingBlock: "6px 2px",
+
+    // channels hang off a rail coming down from the category header
+    "& > .rail": {
+      position: "relative",
+      marginLeft: "17px",
+      paddingLeft: "2px",
+      borderLeft: "2px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 70%, transparent)",
+      "& .chrow": { marginLeft: "6px" },
+      "& .chrow::before": { left: "-10px !important", width: "2px !important", borderRadius: "2px !important" },
+    },
+    "&[data-default] > .rail": {
+      marginLeft: 0,
+      paddingLeft: 0,
+      borderLeft: "none",
+      "& .chrow": { marginLeft: "8px" },
+    },
   },
 });
 
@@ -556,37 +603,76 @@ const CategoryBase = styled("div", {
   base: {
     display: "flex",
     alignItems: "center",
-    gap: "var(--gap-sm)",
-
-    padding: "0 var(--gap-sm)",
-    paddingLeft: "calc(var(--gap-lg) + 5px)",
-    paddingTop: "10px",
+    gap: "4px",
+    height: "28px",
+    padding: "0 8px 0 10px",
 
     cursor: "pointer",
     userSelect: "none",
-    transition: "var(--transitions-fast) all",
+    fontSize: "11.5px",
+    fontWeight: 800,
+    letterSpacing: "0.06em",
+    textTransform: "uppercase",
+    color: "var(--md-sys-color-on-surface-variant)",
+    transition: "color 0.12s",
 
-    "--color": "var(--md-sys-color-on-surface)",
-    color: "var(--color)",
-    fill: "var(--color)",
-
-    ...typography.raw({ class: "label", size: "small" }),
-    fontSize: "13px",
-
-    "&:hover": {
-      "--color": "var(--md-sys-color-on-surface-variant)",
+    "& .chev": {
+      display: "grid",
+      placeItems: "center",
+      width: "16px",
+      flexShrink: 0,
+      transition: "transform 0.18s ease",
+      transform: "rotate(-90deg)",
+    },
+    "& .title": {
+      minWidth: 0,
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap",
+    },
+    "& .dot": {
+      width: "6px",
+      height: "6px",
+      flexShrink: 0,
+      marginLeft: "2px",
+      borderRadius: "50%",
+      background: "var(--md-sys-color-on-surface)",
+    },
+    "& .line": {
+      flex: 1,
+      minWidth: "12px",
+      height: "1px",
+      marginLeft: "6px",
+      background: "color-mix(in srgb, var(--md-sys-color-outline-variant) 70%, transparent)",
+      transition: "background 0.12s",
+    },
+    "& .add": {
+      display: "grid",
+      placeItems: "center",
+      width: "22px",
+      height: "22px",
+      flexShrink: 0,
+      marginLeft: "2px",
+      border: "none",
+      borderRadius: "6px",
+      cursor: "pointer",
+      color: "inherit",
+      background: "transparent",
+      opacity: 0,
+      transition: "opacity 0.12s, background 0.12s",
+      _hover: { background: "color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent)" },
     },
 
-    "& svg": {
-      transition: "var(--transitions-fast) transform",
+    _hover: {
+      color: "var(--md-sys-color-on-surface)",
+      "& .add": { opacity: 1 },
+      "& .line": { background: "var(--md-sys-color-outline-variant)" },
     },
   },
   variants: {
     open: {
       true: {
-        "& svg": {
-          transform: "rotateZ(90deg)",
-        },
+        "& .chev": { transform: "none" },
       },
     },
   },
@@ -704,32 +790,59 @@ function Entry(
       onDrop={onDrop}
     >
     <a href={`/server/${props.channel.serverId}/channel/${props.channel.id}`}>
-      <Column gap="sm">
-        <MenuButton
-          use:floating={props.menuGenerator(props.channel)}
-          size="normal"
-          alert={alertState()}
-          attention={attentionState()}
-          icon={
-            <>
-              <Switch fallback={<Symbol>grid_3x3</Symbol>}>
-                <Match when={props.channel.isVoice}>
-                  <Symbol
-                    color={inCall() ? "var(--md-sys-color-primary)" : undefined}
-                  >
-                    headset_mic
-                  </Symbol>
-                </Match>
-              </Switch>
-              <Show when={props.channel.icon}>
-                <ChannelIcon
-                  src={props.channel.iconURL}
-                  css={{ marginEnd: "0.2em" }}
-                />
-              </Show>
-            </>
+      <div class={channelStack}>
+        <div
+          class={`chrow ${channelRow}`}
+          data-state={
+            inCall() && !props.active && !props.channel.unread
+              ? "normal"
+              : attentionState()
           }
-          actions={
+          data-call={inCall() ? "" : undefined}
+          use:floating={props.menuGenerator(props.channel)}
+        >
+          <span class="icon">
+            <Show
+              when={props.channel.icon}
+              fallback={
+                <Symbol size={19}>
+                  {props.channel.isVoice ? "volume_up" : "tag"}
+                </Symbol>
+              }
+            >
+              <ChannelIcon src={props.channel.iconURL} />
+            </Show>
+          </span>
+          <span class="name">
+            <span class={nameWithLock}>
+              <OverflowingText>
+                <TextWithEmoji content={props.channel.name!} />
+              </OverflowingText>
+              <Show when={locked()}>
+                <span
+                  class="lock"
+                  use:floating={{
+                    tooltip: {
+                      placement: "top",
+                      content: t`Locked: you can only join if someone moves you`,
+                    },
+                  }}
+                >
+                  <Symbol size={14}>lock</Symbol>
+                </span>
+              </Show>
+            </span>
+          </span>
+          <Show when={alertState()}>
+            <span class="alert">
+              <Unreads
+                count={typeof alertState() === "number" ? (alertState() as number) : 0}
+                size={typeof alertState() === "number" ? "0.85rem" : "0.4rem"}
+                unread
+              />
+            </span>
+          </Show>
+          <span class="actions" onClick={(e) => e.stopPropagation()}>
             <>
               <Show when={canInvite()}>
                 <a
@@ -770,30 +883,11 @@ function Entry(
                 </a>
               </Show>
             </>
-          }
-        >
-          <span class={nameWithLock}>
-            <OverflowingText>
-              <TextWithEmoji content={props.channel.name!} />
-            </OverflowingText>
-            <Show when={locked()}>
-              <span
-                class="lock"
-                use:floating={{
-                  tooltip: {
-                    placement: "top",
-                    content: t`Locked: you can only join if someone moves you`,
-                  },
-                }}
-              >
-                <Symbol size={14}>lock</Symbol>
-              </span>
-            </Show>
           </span>
-        </MenuButton>
+        </div>
 
         <VoiceChannelPreview channel={props.channel} />
-      </Column>
+      </div>
     </a>
       <Show when={note()}>
         <div class="note">{note()}</div>
@@ -801,6 +895,112 @@ function Entry(
     </div>
   );
 }
+
+/**
+ * Channel row: compact, like the settings sidebar
+ */
+const channelStack = css({
+  display: "flex",
+  flexDirection: "column",
+  gap: "2px",
+});
+
+const channelRow = css({
+  position: "relative",
+  display: "flex",
+  alignItems: "center",
+  gap: "8px",
+  height: "34px",
+  margin: "0 8px",
+  padding: "0 8px 0 10px",
+  borderRadius: "10px",
+  cursor: "pointer",
+  userSelect: "none",
+  fontSize: "14px",
+  fontWeight: 600,
+  color: "var(--md-sys-color-on-surface-variant)",
+  fill: "currentColor",
+  transition: "background 0.12s, color 0.12s",
+
+  "& .icon": {
+    display: "grid",
+    placeItems: "center",
+    width: "20px",
+    flexShrink: 0,
+    opacity: 0.75,
+  },
+  "& .name": { flex: 1, minWidth: 0 },
+  "& .alert": { display: "flex", flexShrink: 0 },
+  "& .actions": {
+    display: "none",
+    alignItems: "center",
+    gap: "2px",
+    flexShrink: 0,
+    "& > a": {
+      display: "grid",
+      placeItems: "center",
+      width: "24px",
+      height: "24px",
+      borderRadius: "6px",
+      color: "var(--md-sys-color-on-surface-variant)",
+      _hover: {
+        color: "var(--md-sys-color-on-surface)",
+        background: "color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent)",
+      },
+    },
+  },
+
+  _hover: {
+    color: "var(--md-sys-color-on-surface)",
+    background: "color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent)",
+    "& .actions": { display: "flex" },
+    "& .alert": { display: "none" },
+  },
+
+  // unread: brighter name and a small marker on the left edge
+  "&[data-state=active]": {
+    color: "var(--md-sys-color-on-surface)",
+    "& .icon": { opacity: 1 },
+    "&::before": {
+      content: '""',
+      position: "absolute",
+      left: "-8px",
+      top: "50%",
+      width: "4px",
+      height: "8px",
+      marginTop: "-4px",
+      borderRadius: "0 4px 4px 0",
+      background: "var(--md-sys-color-on-surface)",
+    },
+  },
+  "&[data-state=muted]": {
+    color: "var(--md-sys-color-outline-variant)",
+  },
+  "&[data-state=selected]": {
+    color: "var(--md-sys-color-on-primary-container)",
+    background: "var(--md-sys-color-primary-container)",
+    "& .icon": { opacity: 1 },
+    // the current channel lights up its stretch of the rail
+    "&::before": {
+      content: '""',
+      position: "absolute",
+      left: "-8px",
+      top: "4px",
+      bottom: "4px",
+      width: "4px",
+      borderRadius: "0 4px 4px 0",
+      background: "var(--md-sys-color-primary)",
+      animation: "gangioRailIn 0.22s ease-out",
+    },
+  },
+  "&[data-call] .icon": {
+    color: "var(--md-sys-color-primary)",
+    opacity: 1,
+  },
+  "&[data-call][data-state=selected] .icon": {
+    color: "inherit",
+  },
+});
 
 /**
  * Voice channel drop target while someone is being dragged

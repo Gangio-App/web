@@ -7008,3 +7008,67 @@ msgstr "{count} in voice"
 #: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
 msgid "and {0} more"
 msgstr "and {0} more"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "e.g. 🎮 Gaming"
+msgstr "e.g. 🎮 Gaming"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "New category"
+msgstr "New category"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Create a category"
+msgstr "Create a category"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Create Category"
+msgstr "Create Category"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Category name"
+msgstr "Category name"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "new-channel"
+msgstr "new-channel"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Create a channel"
+msgstr "Create a channel"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Create Channel"
+msgstr "Create Channel"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Channel type"
+msgstr "Channel type"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Text"
+msgstr "Text"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Messages, images, GIFs and links"
+msgstr "Messages, images, GIFs and links"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Hang out with voice, video and screen sharing"
+msgstr "Hang out with voice, video and screen sharing"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Channel name"
+msgstr "Channel name"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Category"
+msgstr "Category"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "in {0}"
+msgstr "in {0}"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Group channels together in {0}"
+msgstr "Group channels together in {0}"

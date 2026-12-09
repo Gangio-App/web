@@ -14,6 +14,10 @@ export default defineConfig({
   theme: {
     extend: {
       keyframes: {
+        gangioRailIn: {
+          from: { transform: "scaleY(0)", opacity: 0 },
+          to: { transform: "none", opacity: 1 },
+        },
         tagOfferIn: {
           from: { opacity: 0, transform: "translateY(10px) scale(0.94)" },
           to: { opacity: 1, transform: "none" },

@@ -73,6 +73,8 @@ export type Modals =
   | {
       type: "create_channel";
       server: Server;
+      /** Category to put the new channel in */
+      category?: string;
       cb?: (channel: Channel) => void;
     }
   | {

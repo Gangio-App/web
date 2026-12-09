@@ -1,4 +1,4 @@
-import { dndzone } from "solid-dnd-directive";
+import { SHADOW_ITEM_MARKER_PROPERTY_NAME, dndzone } from "solid-dnd-directive";
 import {
   Accessor,
   For,
@@ -97,19 +97,26 @@ export function Draggable<T>(props: Props<T>) {
         type: props.type,
         items: containerItems,
         dragDisabled: isDisabled,
-        flipDurationMs: 0,
-        // transformDraggedElement: (el?: HTMLElement) => {
-        //   if (el) {
-        //     el.style.cursor = "grabbing !important";
-        //     el.style.outline = "1px solid red";
-        //   }
-        // },
+        flipDurationMs: 150,
+        // the item under the cursor: lifted card with an accent ring
+        transformDraggedElement: (el?: HTMLElement) => {
+          if (!el) return;
+          Object.assign(el.style, {
+            borderRadius: "12px",
+            background: "var(--md-sys-color-surface-container-high)",
+            boxShadow:
+              "0 0 0 2px var(--md-sys-color-primary), 0 12px 28px -6px rgba(0,0,0,0.55)",
+            opacity: "0.97",
+            cursor: "grabbing",
+          });
+        },
+        // where it can go: a soft tint instead of an outlined box
         dropTargetStyle: {
-          outline:
-            "2px solid color-mix(in srgb, 40% var(--md-sys-color-primary), transparent)",
-          borderRadius: "4px",
-          outlineOffset: "-2px",
-          minHeight: "24px",
+          background:
+            "color-mix(in srgb, var(--md-sys-color-primary) 7%, transparent)",
+          borderRadius: "12px",
+          minHeight: "12px",
+          transition: "background 0.15s",
         },
       }}
       // @ts-expect-error missing jsx typing
@@ -117,13 +124,34 @@ export function Draggable<T>(props: Props<T>) {
       on:finalize={handleDndEvent}
     >
       <For each={containerItems()}>
-        {(containerItem) =>
-          props.children({
-            item: containerItem.item,
-            dragDisabled,
-            setDragDisabled,
-          })
-        }
+        {(containerItem) => (
+          <div
+            // the gap the dragged item leaves behind
+            classList={{
+              "dnd-shadow": !!(containerItem as unknown as Record<string, unknown>)[
+                SHADOW_ITEM_MARKER_PROPERTY_NAME
+              ],
+            }}
+            style={
+              (containerItem as unknown as Record<string, unknown>)[
+                SHADOW_ITEM_MARKER_PROPERTY_NAME
+              ]
+                ? {
+                    opacity: 0.35,
+                    outline: "2px dashed var(--md-sys-color-outline-variant)",
+                    "outline-offset": "-2px",
+                    "border-radius": "12px",
+                  }
+                : undefined
+            }
+          >
+            {props.children({
+              item: containerItem.item,
+              dragDisabled,
+              setDragDisabled,
+            })}
+          </div>
+        )}
       </For>
     </div>
   );
