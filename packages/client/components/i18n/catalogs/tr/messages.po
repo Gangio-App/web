@@ -6298,3 +6298,19 @@ msgstr "Değişikliklerin kaydedilemedi. Tekrar dene."
 #: components/app/interface/settings/server/roles/ServerRoleOverview.tsx
 msgid "Default permissions for every member. Members with Mention Everyone can ping them all with @everyone."
 msgstr "Her üyenin varsayılan izinleri. Herkesten Bahset iznine sahip üyeler @everyone ile hepsine bildirim gönderebilir."
+
+#: components/ui/components/features/voice/VoiceChannelPreview.tsx
+msgid "Watching {app}"
+msgstr "{app} izliyor"
+
+#: components/ui/components/features/voice/VoiceChannelPreview.tsx
+msgid "Listening to {app}"
+msgstr "{app} dinliyor"
+
+#: components/ui/components/features/voice/VoiceChannelPreview.tsx
+msgid "Playing {app}"
+msgstr "{app} oynuyor"
+
+#: components/ui/components/features/voice/VoiceChannelPreview.tsx
+msgid "Streaming {app}"
+msgstr "{app} yayınlıyor"

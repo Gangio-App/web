@@ -6187,3 +6187,19 @@ msgstr "Couldn't save your changes. Try again."
 #: components/app/interface/settings/server/roles/ServerRoleOverview.tsx
 msgid "Default permissions for every member. Members with Mention Everyone can ping them all with @everyone."
 msgstr "Default permissions for every member. Members with Mention Everyone can ping them all with @everyone."
+
+#: components/ui/components/features/voice/VoiceChannelPreview.tsx
+msgid "Watching {app}"
+msgstr "Watching {app}"
+
+#: components/ui/components/features/voice/VoiceChannelPreview.tsx
+msgid "Listening to {app}"
+msgstr "Listening to {app}"
+
+#: components/ui/components/features/voice/VoiceChannelPreview.tsx
+msgid "Playing {app}"
+msgstr "Playing {app}"
+
+#: components/ui/components/features/voice/VoiceChannelPreview.tsx
+msgid "Streaming {app}"
+msgstr "Streaming {app}"

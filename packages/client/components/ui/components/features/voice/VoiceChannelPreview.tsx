@@ -1,4 +1,6 @@
-import { For, Show, splitProps } from "solid-js";
+import { For, Show, onCleanup, splitProps } from "solid-js";
+
+import { useLingui } from "@lingui-solid/solid/macro";
 import {
   TrackLoop,
   useEnsureParticipant,
@@ -13,7 +15,8 @@ import { cva } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
 import { UserContextMenu } from "@revolt/app";
-import { frameFor } from "@revolt/common/lib/gangio";
+import { useClient } from "@revolt/client";
+import { activityFor, frameFor, watchActivity } from "@revolt/common/lib/gangio";
 import { useUser } from "@revolt/markdown/users";
 import { InRoom } from "@revolt/rtc";
 
@@ -132,6 +135,28 @@ function CommonUser(props: {
   ]);
 
   const user = useUser(() => rest.userId);
+  const client = useClient();
+  const { t } = useLingui();
+
+  // what they're sharing, e.g. "Watching YouTube"
+  // eslint-disable-next-line solid/reactivity
+  onCleanup(watchActivity(rest.userId));
+  const activity = () => {
+    if (!iconProps.screenshare) return undefined;
+    const a = activityFor(rest.userId, client().user?.id);
+    if (!a) return undefined;
+    const app = a.text;
+    switch (a.kind) {
+      case "watching":
+        return t`Watching ${app}`;
+      case "listening":
+        return t`Listening to ${app}`;
+      case "playing":
+        return t`Playing ${app}`;
+      default:
+        return t`Streaming ${app}`;
+    }
+  };
 
   return (
     <div
@@ -159,9 +184,17 @@ function CommonUser(props: {
           frame={frameFor(rest.userId)}
         />
       </span>{" "}
-      <PreviewUsername>
-        <NameGlow userId={rest.userId}>{user().username}</NameGlow>
-      </PreviewUsername>
+      <PreviewName>
+        <PreviewUsername>
+          <NameGlow userId={rest.userId}>{user().username}</NameGlow>
+        </PreviewUsername>
+        <Show when={activity()}>
+          <PreviewActivity title={activity()}>
+            <i class="live" />
+            {activity()}
+          </PreviewActivity>
+        </Show>
+      </PreviewName>
       <Row gap="sm">
         <VoiceStatefulUserIcons {...iconProps} userId={rest.userId} />
       </Row>
@@ -210,6 +243,39 @@ const previewUser = cva({
           boxShadow: "0 0 0 2px var(--md-sys-color-primary), 0 0 10px 1px color-mix(in srgb, var(--md-sys-color-primary) 55%, transparent)",
         },
       },
+    },
+  },
+});
+
+const PreviewName = styled("div", {
+  base: {
+    flexGrow: 1,
+    minWidth: 0,
+    display: "flex",
+    flexDirection: "column",
+  },
+});
+
+const PreviewActivity = styled("span", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "5px",
+    marginTop: "-2px",
+    fontSize: "11px",
+    fontWeight: 600,
+    lineHeight: "14px",
+    color: "var(--md-sys-color-on-surface-variant)",
+    overflow: "hidden",
+    whiteSpace: "nowrap",
+    textOverflow: "ellipsis",
+    "& .live": {
+      flexShrink: 0,
+      width: "6px",
+      height: "6px",
+      borderRadius: "50%",
+      background: "#ef4444",
+      boxShadow: "0 0 0 2px rgba(239, 68, 68, 0.25)",
     },
   },
 });

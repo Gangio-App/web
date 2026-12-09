@@ -47,8 +47,8 @@ export function DesktopScreenshareModal(props: DialogProps & Modals & { type: "d
     }
   };
 
-  const handleSelect = (id: string) => {
-    props.callback(id);
+  const handleSelect = (id: string, name?: string) => {
+    props.callback(id, name);
     props.onClose();
   };
 
@@ -109,7 +109,7 @@ export function DesktopScreenshareModal(props: DialogProps & Modals & { type: "d
                   const isValidThumbnail = source.thumbnailDataUrl && source.thumbnailDataUrl.length > 30;
                   const isValidAppIcon = source.appIconDataUrl && source.appIconDataUrl.length > 30;
                   return (
-                   <ThumbnailContainer onClick={() => handleSelect(source.id)}>
+                   <ThumbnailContainer onClick={() => handleSelect(source.id, source.name)}>
                      <ThumbnailImageWrapper>
                        <Show 
                          when={isValidThumbnail} 

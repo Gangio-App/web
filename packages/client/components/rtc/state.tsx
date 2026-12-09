@@ -7,6 +7,7 @@ import {
   createSignal,
   useContext,
   createEffect,
+  on,
 } from "solid-js";
 import { useModals } from "@revolt/modal";
 import { RoomContext } from "solid-livekit-components";
@@ -23,6 +24,10 @@ import { CONFIGURATION } from "@revolt/common";
 import { InRoom } from "./components/InRoom";
 import { RoomAudioManager } from "./components/RoomAudioManager";
 import { playSound } from "../common/lib/sounds";
+import { activityFromTitle, setMyActivity } from "../common/lib/gangio";
+
+/** Title of the window picked in the desktop share picker */
+let lastShareTitle: string | undefined;
 
 type State =
   | "READY"
@@ -486,6 +491,31 @@ export function VoiceContext(props: { children: JSX.Element }) {
   const voice = new Voice(state.voice);
   const modals = useModals();
 
+  // While sharing, tell others what's on screen ("Watching YouTube")
+  let publishedActivity = false;
+  createEffect(
+    on(voice.screenshare, (sharing) => {
+      const token = state.auth.getSession()?.token;
+      if (sharing) {
+        const label = voice
+          .room()
+          ?.localParticipant.getTrackPublication(Track.Source.ScreenShare)
+          ?.track?.mediaStreamTrack?.label;
+        const activity = activityFromTitle(lastShareTitle ?? label);
+        if (activity || publishedActivity) {
+          setMyActivity(token, activity);
+          publishedActivity = !!activity;
+        }
+      } else {
+        lastShareTitle = undefined;
+        if (publishedActivity) {
+          setMyActivity(token, null);
+          publishedActivity = false;
+        }
+      }
+    }),
+  );
+
   createEffect(() => {
     if ((window as any).native?.getDesktopSources) {
       // Monkey-patch to use our own Electron Screenshare picker since Chromium's is missing
@@ -494,7 +524,8 @@ export function VoiceContext(props: { children: JSX.Element }) {
           return new Promise((resolve, reject) => {
             modals.openModal({
               type: "desktop_screenshare",
-              callback: async (sourceId?: string) => {
+              callback: async (sourceId?: string, name?: string) => {
+                lastShareTitle = name;
                 if (!sourceId) {
                   return reject(new DOMException("Canceled by user", "NotAllowedError"));
                 }

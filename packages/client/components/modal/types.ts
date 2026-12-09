@@ -361,7 +361,7 @@ export type Modals =
     }
   | {
       type: "desktop_screenshare";
-      callback: (sourceId?: string) => void;
+      callback: (sourceId?: string, name?: string) => void;
     }
   | {
       type: "voice_room";

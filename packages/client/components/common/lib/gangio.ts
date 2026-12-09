@@ -823,3 +823,103 @@ export function specialMessageKind(content?: string | null): "gift" | "poll" | "
   if (FORWARD_MESSAGE.test(content)) return "forward";
   return undefined;
 }
+
+/* ---------- activities: "Watching YouTube" while sharing your screen ---------- */
+
+export type ActivityKind = "watching" | "listening" | "playing" | "streaming";
+export interface Activity {
+  kind: ActivityKind;
+  text: string;
+}
+
+const ACTIVITY_APPS: [RegExp, ActivityKind, string][] = [
+  [/youtube/i, "watching", "YouTube"],
+  [/netflix/i, "watching", "Netflix"],
+  [/twitch/i, "watching", "Twitch"],
+  [/disney\+|disneyplus/i, "watching", "Disney+"],
+  [/prime video/i, "watching", "Prime Video"],
+  [/crunchyroll/i, "watching", "Crunchyroll"],
+  [/hbo max|\bhbo\b/i, "watching", "HBO Max"],
+  [/kick\.com|\| kick\b/i, "watching", "Kick"],
+  [/spotify/i, "listening", "Spotify"],
+  [/soundcloud/i, "listening", "SoundCloud"],
+  [/visual studio code/i, "streaming", "VS Code"],
+  [/figma/i, "streaming", "Figma"],
+];
+const BROWSERS = /^(google chrome|chrome|mozilla firefox|firefox|microsoft edge|edge|opera|brave|vivaldi|safari|arc)$/i;
+
+/**
+ * Work out what someone is doing from the window they share
+ * ("Lofi beats - YouTube - Google Chrome" → Watching YouTube)
+ */
+export function activityFromTitle(title?: string): Activity | null {
+  if (!title) return null;
+  const clean = title.trim();
+  // plain tab/screen ids from the browser say nothing useful
+  if (!clean || /^(screen|window|web-contents-media-stream):/i.test(clean) || /^(entire )?screen( \d+)?$/i.test(clean)) return null;
+
+  for (const [re, kind, name] of ACTIVITY_APPS) if (re.test(clean)) return { kind, text: name };
+
+  // otherwise name the app: the last " - " part of a window title is usually the app
+  const parts = clean.split(/\s+[-–—|]\s+/).filter(Boolean);
+  let app = parts[parts.length - 1] ?? clean;
+  if (BROWSERS.test(app) && parts.length > 1) app = parts[parts.length - 2];
+  app = app.slice(0, 40);
+  return app ? { kind: "streaming", text: app } : null;
+}
+
+const [activities, setActivities] = createSignal<Record<string, Activity>>({});
+const [myActivity, setMyActivityLocal] = createSignal<Activity | null>(null);
+const watched = new Map<string, number>();
+let activityTimer: ReturnType<typeof setInterval> | undefined;
+
+async function refreshActivities() {
+  const ids = [...watched.keys()];
+  if (!ids.length) return;
+  try {
+    const res = await fetch("/api/social/public/activity/list", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids }),
+    });
+    if (res.ok) setActivities(await res.json());
+  } catch {
+    // keep what we had
+  }
+}
+
+/**
+ * Activity for a user shown in voice lists; registers interest while used
+ */
+export function watchActivity(userId: string) {
+  watched.set(userId, (watched.get(userId) ?? 0) + 1);
+  if (!activityTimer) {
+    activityTimer = setInterval(refreshActivities, 20_000);
+  }
+  queueMicrotask(refreshActivities);
+  return () => {
+    const n = (watched.get(userId) ?? 1) - 1;
+    if (n <= 0) watched.delete(userId);
+    else watched.set(userId, n);
+    if (!watched.size && activityTimer) {
+      clearInterval(activityTimer);
+      activityTimer = undefined;
+    }
+  };
+}
+
+export const activityFor = (userId: string, selfId?: string) =>
+  userId === selfId ? myActivity() ?? activities()[userId] : activities()[userId];
+
+let myActivityBeat: ReturnType<typeof setInterval> | undefined;
+
+/** Publish (or clear) what we're doing; refreshed every minute while set */
+export function setMyActivity(token: string | undefined, activity: Activity | null) {
+  setMyActivityLocal(activity);
+  if (myActivityBeat) clearInterval(myActivityBeat);
+  myActivityBeat = undefined;
+  const send = () =>
+    socialCall("activity/set", token, activity ? { text: activity.text, kind: activity.kind } : {}).catch(() => {});
+  send();
+  if (activity) myActivityBeat = setInterval(send, 60_000);
+}

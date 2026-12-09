@@ -5681,3 +5681,19 @@ msgstr ""
 #: components/app/interface/settings/server/roles/ServerRoleOverview.tsx
 msgid "Default permissions for every member. Members with Mention Everyone can ping them all with @everyone."
 msgstr ""
+
+#: components/ui/components/features/voice/VoiceChannelPreview.tsx
+msgid "Watching {app}"
+msgstr ""
+
+#: components/ui/components/features/voice/VoiceChannelPreview.tsx
+msgid "Listening to {app}"
+msgstr ""
+
+#: components/ui/components/features/voice/VoiceChannelPreview.tsx
+msgid "Playing {app}"
+msgstr ""
+
+#: components/ui/components/features/voice/VoiceChannelPreview.tsx
+msgid "Streaming {app}"
+msgstr ""
