@@ -6924,3 +6924,15 @@ msgstr "End-to-end encrypted. Safety code: {code}"
 #: components/rtc/state.tsx
 msgid "End-to-end encrypted"
 msgstr "End-to-end encrypted"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Show everyone"
+msgstr "Show everyone"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardPiP.tsx
+msgid "Go to channel"
+msgstr "Go to channel"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+msgid "Coming soon! 👀"
+msgstr "Coming soon! 👀"

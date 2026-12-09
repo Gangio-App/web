@@ -188,12 +188,12 @@ export function RequestBar(props: { channelId: string; name: string }) {
   return (
     <Bar>
       <Symbol size={20}>mark_email_unread</Symbol>
-      <span>
+      <div class="text">
         {(() => {
           const who = name();
           return <Trans>{who} wants to message you. Accept to move this chat to your DMs.</Trans>;
         })()}
-      </span>
+      </div>
       <button
         type="button"
         class="ghost"
@@ -368,7 +368,7 @@ const Bar = styled("div", {
     background: "var(--md-sys-color-surface-container-high)",
     boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
     "& > :first-child": { color: "var(--md-sys-color-primary)", flexShrink: 0 },
-    "& > span": { flex: 1, minWidth: 0 },
+    "& > .text": { flex: 1, minWidth: 0, textAlign: "start" },
     "& button": {
       height: "32px",
       padding: "0 14px",

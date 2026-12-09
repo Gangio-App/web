@@ -21,13 +21,6 @@ export function VoiceCallCardActions(props: { size: "xs" | "sm" }) {
 
   return (
     <Actions>
-      <Show when={props.size === "xs"}>
-        <a href={voice.channel()?.path}>
-          <IconButton variant="standard" size={props.size}>
-            <Symbol>arrow_top_left</Symbol>
-          </IconButton>
-        </a>
-      </Show>
       <SplitAction>
         <IconButton
           size={props.size}

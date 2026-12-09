@@ -21,7 +21,7 @@ import { styled } from "styled-system/jsx";
 import { useModals } from "@revolt/modal";
 import { InRoom, useVoice } from "@revolt/rtc";
 
-import { VoiceCallCardActiveRoom } from "./VoiceCallCardActiveRoom";
+import { VoiceCallCardActiveRoom, stageActive } from "./VoiceCallCardActiveRoom";
 import { VoiceCallCardPiP } from "./VoiceCallCardPiP";
 import { VoiceCallCardPreview } from "./VoiceCallCardPreview";
 
@@ -66,12 +66,12 @@ export function VoiceCallCardContext(props: { children: JSX.Element }) {
           // top: position.y + "px",
           // left: position.x + "px",
           width: position.width + "px",
-          height: "40vh",
+          height: stageActive() ? "68vh" : "40vh",
         };
       case "floating":
         return {
-          "--width": "280px",
-          "--height": "158px",
+          "--width": "300px",
+          "--height": "224px",
           "--padding-x": "32px",
           "--padding-y": "96px",
           transform: `translate(${
@@ -284,6 +284,7 @@ function VoiceCallCard(props: { channel: Channel }) {
     <Base>
       <Card
         active={inCall()}
+        style={inCall() ? { height: stageActive() ? "68vh" : "40vh" } : undefined}
         onClick={() => {
           if (inCall()) {
             openModal({
@@ -333,7 +334,6 @@ const Card = styled("div", {
     active: {
       true: {
         width: "100%",
-        height: "40vh",
         background: "var(--md-sys-color-surface-container)",
       },
       false: {

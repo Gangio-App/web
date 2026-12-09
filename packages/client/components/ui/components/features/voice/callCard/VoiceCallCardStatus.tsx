@@ -27,7 +27,7 @@ export function VoiceCallCardStatus(props: { channel?: Channel }) {
   const isRinging = () => 
     voice.state() === "CONNECTED" && 
     props.channel?.type === "DirectMessage" && 
-    tracks.length <= 1;
+    tracks().length <= 1;
 
   return (
     <Status status={voice.state()}>

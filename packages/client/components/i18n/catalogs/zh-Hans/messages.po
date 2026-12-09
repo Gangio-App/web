@@ -6915,3 +6915,15 @@ msgstr ""
 #: components/rtc/state.tsx
 msgid "End-to-end encrypted"
 msgstr ""
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Show everyone"
+msgstr ""
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardPiP.tsx
+msgid "Go to channel"
+msgstr ""
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+msgid "Coming soon! 👀"
+msgstr ""

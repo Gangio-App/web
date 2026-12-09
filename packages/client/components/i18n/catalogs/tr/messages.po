@@ -7590,3 +7590,15 @@ msgstr "Uçtan uca şifreli. Güvenlik kodu: {code}"
 #: components/rtc/state.tsx
 msgid "End-to-end encrypted"
 msgstr "Uçtan uca şifreli"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Show everyone"
+msgstr "Herkesi göster"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardPiP.tsx
+msgid "Go to channel"
+msgstr "Kanala git"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+msgid "Coming soon! 👀"
+msgstr "Çok yakında! 👀"

@@ -4,6 +4,7 @@ import {
   isTrackReference,
   TrackLoop,
   TrackReference,
+  TrackRefContext,
   useEnsureParticipant,
   useIsMuted,
   useIsSpeaking,
@@ -14,7 +15,7 @@ import {
 } from "solid-livekit-components";
 
 import { Track } from "livekit-client";
-import { isLocal } from "@livekit/components-core";
+import { isLocal, type TrackReferenceOrPlaceholder } from "@livekit/components-core";
 import { css, cva } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
@@ -81,9 +82,35 @@ const Call = styled("div", {
 });
 
 /**
- * Show a grid of participants
+ * Which tile is on the stage.
+ * undefined = automatic (first remote screen share), null = grid chosen by the user
+ */
+const [focusChoice, setFocusChoice] = createSignal<string | null | undefined>();
+const [stageOn, setStageOn] = createSignal(false);
+
+/**
+ * Whether a tile is currently shown on the stage (the call card grows taller)
+ */
+export const stageActive = stageOn;
+
+function trackKey(ref: { participant: { identity: string }; source: Track.Source }) {
+  return `${ref.participant.identity}:${ref.source}`;
+}
+
+/**
+ * Toggle a tile on the stage
+ */
+function toggleFocus(key: string) {
+  setFocusChoice((current) => (current === key || (current === undefined && stageKeyNow === key) ? null : key));
+}
+
+let stageKeyNow: string | undefined;
+
+/**
+ * Participants: a grid, or a stage with a strip of the others when something is focused
  */
 function Participants() {
+  const { t } = useLingui();
   const tracks = useTracks(
     [
       { source: Track.Source.Camera, withPlaceholder: true },
@@ -92,10 +119,85 @@ function Participants() {
     { onlySubscribed: false },
   );
 
+  const stageKey = () => {
+    const all = tracks();
+    const choice = focusChoice();
+    if (choice === null) return undefined;
+    if (choice && all.some((ref: TrackReferenceOrPlaceholder) => trackKey(ref) === choice)) return choice;
+    const share = all.find(
+      (ref: TrackReferenceOrPlaceholder) => ref.source === Track.Source.ScreenShare && !isLocal(ref.participant),
+    );
+    return share ? trackKey(share) : undefined;
+  };
+
+  const staged = () => {
+    const key = stageKey();
+    return key ? tracks().find((ref: TrackReferenceOrPlaceholder) => trackKey(ref) === key) : undefined;
+  };
+
+  const others = () => {
+    const key = stageKey();
+    return tracks().filter((ref: TrackReferenceOrPlaceholder) => trackKey(ref) !== key);
+  };
+
+  createEffect(() => {
+    stageKeyNow = stageKey();
+    setStageOn(!!stageKeyNow);
+  });
+
+  onCleanup(() => {
+    stageKeyNow = undefined;
+    setStageOn(false);
+    setFocusChoice(undefined);
+  });
+
+  const columns = () => {
+    const n = tracks().length;
+    return n <= 1 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : 4;
+  };
+
   return (
-    <Grid>
-      <TrackLoop tracks={tracks}>{() => <ParticipantTile />}</TrackLoop>
-    </Grid>
+    <Show
+      when={staged()}
+      keyed
+      fallback={
+        <Grid style={{ "grid-template-columns": `repeat(${columns()}, minmax(0, 1fr))` }}>
+          <TrackLoop tracks={tracks}>
+            {() => (
+              <Cell>
+                <ParticipantTile />
+              </Cell>
+            )}
+          </TrackLoop>
+        </Grid>
+      }
+    >
+      {(ref) => (
+        <Stage>
+          <div class="main">
+            <TrackRefContext.Provider value={ref}>
+              <ParticipantTile />
+            </TrackRefContext.Provider>
+            <button
+              type="button"
+              class="back"
+              title={t`Show everyone`}
+              onClick={(e) => {
+                e.stopPropagation();
+                setFocusChoice(null);
+              }}
+            >
+              <Symbol size={18}>grid_view</Symbol>
+            </button>
+          </div>
+          <Show when={others().length}>
+            <div class="strip">
+              <TrackLoop tracks={others}>{() => <ParticipantTile />}</TrackLoop>
+            </div>
+          </Show>
+        </Stage>
+      )}
+    </Show>
   );
 }
 
@@ -103,10 +205,80 @@ const Grid = styled("div", {
   base: {
     display: "grid",
     gap: "var(--gap-md)",
-    padding: "var(--gap-md)",
-    gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
+    padding: "var(--gap-sm)",
     height: "100%",
-    alignContent: "center",
+    gridAutoRows: "minmax(0, 1fr)",
+  },
+});
+
+const Cell = styled("div", {
+  base: {
+    minWidth: 0,
+    minHeight: 0,
+    display: "grid",
+    placeItems: "center",
+    containerType: "size",
+
+    "& > *": {
+      width: "min(100cqw, calc(100cqh * 16 / 9))",
+    },
+  },
+});
+
+const Stage = styled("div", {
+  base: {
+    height: "100%",
+    display: "flex",
+    flexDirection: "column",
+    gap: "var(--gap-md)",
+    padding: "var(--gap-sm)",
+
+    "& .main": {
+      position: "relative",
+      flex: 1,
+      minHeight: 0,
+      display: "grid",
+      placeItems: "center",
+      containerType: "size",
+
+      "& > :first-child": {
+        width: "min(100cqw, calc(100cqh * 16 / 9))",
+      },
+    },
+
+    "& .back": {
+      position: "absolute",
+      top: "var(--gap-md)",
+      right: "var(--gap-md)",
+      zIndex: 20,
+      display: "grid",
+      placeItems: "center",
+      width: "32px",
+      height: "32px",
+      border: "none",
+      borderRadius: "50%",
+      cursor: "pointer",
+      color: "#fff",
+      background: "rgba(0,0,0,0.55)",
+      opacity: 0,
+      transition: "opacity 0.2s ease",
+    },
+
+    "& .main:hover .back": { opacity: 1 },
+
+    "& .strip": {
+      flexShrink: 0,
+      height: "96px",
+      display: "flex",
+      justifyContent: "center",
+      gap: "var(--gap-sm)",
+      overflowX: "auto",
+
+      "& > *": {
+        height: "100%",
+        flexShrink: 0,
+      },
+    },
   },
 });
 
@@ -390,6 +562,7 @@ function UserTile() {
 
   function toggleFullscreen(e: Event) {
     if ((e.target as HTMLElement).closest('.controls-container') || (e.target as HTMLElement).closest('.top-controls')) return;
+    e.stopPropagation();
 
     if (!videoRef || !isTrackReference(track) || isVideoMuted()) return;
     if (!document.fullscreenElement) {
@@ -406,16 +579,17 @@ function UserTile() {
         speaking: isSpeaking(),
         fullscreen: isFullscreen(),
       }) + " group"}
-      onClick={toggleFullscreen}
+      onClick={(e) => {
+        if (document.fullscreenElement) return;
+        e.stopPropagation();
+        if (track) toggleFocus(trackKey(track));
+      }}
+      onDblClick={toggleFullscreen}
       style={{ 
         cursor: isFullscreen() ? (showOverlay() ? "default" : "none") : "pointer",
         display: isFullscreen() && isChatOpen() ? "flex" : "grid"
       }}
       use:floating={{
-        userCard: {
-          user: user().user!,
-          member: user().member,
-        },
         contextMenu: () => (
           <UserContextMenu user={user().user!} member={user().member} inVoice />
         ),
@@ -493,7 +667,7 @@ function UserTile() {
               muted={isMuted()}
             />
             <Show when={isTrackReference(track) && !isVideoMuted()}>
-              <FullscreenButtonIcon>
+              <FullscreenButtonIcon onClick={toggleFullscreen}>
                 <Symbol size={22}>{isFullscreen() ? "fullscreen_exit" : "fullscreen"}</Symbol>
               </FullscreenButtonIcon>
             </Show>
@@ -627,6 +801,7 @@ function ScreenshareTile() {
 
   const toggleFullscreen = (e: Event) => {
     if ((e.target as HTMLElement).closest('.controls-container') || (e.target as HTMLElement).closest('.top-controls')) return;
+    e.stopPropagation();
     // Don't allow fullscreen for own paused preview
     if (isOwnShare()) return;
     if (!videoRef) return;
@@ -642,7 +817,12 @@ function ScreenshareTile() {
     <div
       ref={videoRef}
       class={tile({ fullscreen: isFullscreen() }) + " group"}
-      onClick={toggleFullscreen}
+      onClick={(e) => {
+        if (document.fullscreenElement) return;
+        e.stopPropagation();
+        if (track) toggleFocus(trackKey(track));
+      }}
+      onDblClick={toggleFullscreen}
       style={{ 
         cursor: isOwnShare() ? "default" : isFullscreen() ? (showOverlay() ? "default" : "none") : "pointer",
         display: isFullscreen() && isChatOpen() ? "flex" : "grid"
@@ -743,7 +923,7 @@ function ScreenshareTile() {
               <Symbol size={18}>no_sound</Symbol>
             </Show>
             <Show when={!isOwnShare()}>
-              <FullscreenButtonIcon>
+              <FullscreenButtonIcon onClick={toggleFullscreen}>
                 <Symbol size={22}>{isFullscreen() ? "fullscreen_exit" : "fullscreen"}</Symbol>
               </FullscreenButtonIcon>
             </Show>
