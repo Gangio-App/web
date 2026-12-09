@@ -142,7 +142,6 @@ function CommonUser(props: {
   // eslint-disable-next-line solid/reactivity
   onCleanup(watchActivity(rest.userId));
   const activity = () => {
-    if (!iconProps.screenshare) return undefined;
     const a = activityFor(rest.userId, client().user?.id);
     if (!a) return undefined;
     const app = a.text;
