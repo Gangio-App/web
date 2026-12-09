@@ -36,7 +36,7 @@ export const STORY_PANELS: {
     eyebrow: "Gang Shop",
     title: "Make your profile yours",
     body: "Earn Gang Coins just by hanging out, then spend them on avatar frames, glowing names and gifts for your friends.",
-    media: { type: "image", src: "/assets/web/shop-hero.webp" },
+    media: { type: "image", src: "/shop-assets/changelog-gang-shop-anim.webp" },
     tint: "251, 191, 36",
   },
   {
@@ -48,24 +48,13 @@ export const STORY_PANELS: {
   },
 ];
 
-/** The big picture that opens up to full width at the end of the story */
-export const STORY_REVEAL = {
-  src: desktopShot,
-  title: "Where your gang hangs out.",
-  body: "Free, no ads, no tracking.",
-};
-
 /**
  * Scroll story for the landing page.
  * Panels stick and stack like cards: each new one slides over the last,
  * which shrinks and dims behind it. Media inside opens up as it arrives.
- * Then one image grows from a card to the full screen.
  */
 export function LandingStory(props: { scroller: () => HTMLElement | undefined }) {
   let stack!: HTMLDivElement;
-  let reveal!: HTMLDivElement;
-  let revealMedia!: HTMLDivElement;
-  let revealCopy!: HTMLDivElement;
   const triggers: ScrollTrigger[] = [];
 
   onMount(() => {
@@ -136,25 +125,6 @@ export function LandingStory(props: { scroller: () => HTMLElement | undefined })
       cancelAnimationFrame(frame);
     });
 
-    // reveal: pinned while the picture grows from a card to the full screen
-    const tl = gsap.timeline();
-    tl.fromTo(
-      revealMedia,
-      { clipPath: "inset(22% 26% 22% 26% round 36px)", scale: 1.12 },
-      { clipPath: "inset(0% 0% 0% 0% round 0px)", scale: 1, ease: "none" },
-    ).fromTo(revealCopy, { opacity: 0, y: 40 }, { opacity: 1, y: 0, ease: "none" }, 0.55);
-    triggers.push(
-      ScrollTrigger.create({
-        scroller,
-        trigger: reveal,
-        start: "top top",
-        end: "+=120%",
-        pin: true,
-        scrub: 0.6,
-        animation: tl,
-      }),
-    );
-
     ScrollTrigger.refresh();
   });
 
@@ -183,17 +153,6 @@ export function LandingStory(props: { scroller: () => HTMLElement | undefined })
           )}
         </For>
       </Stack>
-
-      <Reveal ref={reveal}>
-        <div class="media" ref={revealMedia}>
-          <img src={STORY_REVEAL.src} alt="" loading="lazy" />
-          <div class="shade" />
-        </div>
-        <div class="copy" ref={revealCopy}>
-          <h3>{STORY_REVEAL.title}</h3>
-          <p>{STORY_REVEAL.body}</p>
-        </div>
-      </Reveal>
     </>
   );
 }
@@ -285,32 +244,5 @@ const Panel = styled("div", {
       "& .copy": { order: "0 !important" },
       "& .media": { height: "260px" },
     },
-  },
-});
-
-const Reveal = styled("section", {
-  base: {
-    position: "relative",
-    height: "100vh",
-    overflow: "hidden",
-    background: "#0a0a0a",
-    "& .media": { position: "absolute", inset: 0, willChange: "clip-path, transform" },
-    "& .media img": { width: "100%", height: "100%", objectFit: "cover", display: "block" },
-    "& .shade": {
-      position: "absolute",
-      inset: 0,
-      background: "linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,0,0,0.75) 100%)",
-    },
-    "& .copy": {
-      position: "absolute",
-      left: 0,
-      right: 0,
-      bottom: "10vh",
-      textAlign: "center",
-      color: "#fff",
-      padding: "0 24px",
-    },
-    "& h3": { margin: 0, fontSize: "clamp(2.4rem, 6vw, 5.2rem)", fontWeight: 900, letterSpacing: "-0.035em", lineHeight: 1 },
-    "& p": { margin: "14px 0 0", fontSize: "18px", color: "rgba(255, 255, 255, 0.75)" },
   },
 });
