@@ -6207,3 +6207,243 @@ msgstr "Streaming {app}"
 #: src/interface/channels/text/MemberSidebar.tsx
 msgid "Streaming"
 msgstr "Streaming"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Create my own"
+msgstr "Create my own"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Start from scratch"
+msgstr "Start from scratch"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Lounge"
+msgstr "Lounge"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Squad up and play together"
+msgstr "Squad up and play together"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "clips-and-highlights"
+msgstr "clips-and-highlights"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "looking-for-group"
+msgstr "looking-for-group"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Lobby"
+msgstr "Lobby"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Hang out with your people"
+msgstr "Hang out with your people"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "memes"
+msgstr "memes"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "photos"
+msgstr "photos"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Study group"
+msgstr "Study group"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Learn and stay on track"
+msgstr "Learn and stay on track"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "notes"
+msgstr "notes"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "homework-help"
+msgstr "homework-help"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "off-topic"
+msgstr "off-topic"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Study Room"
+msgstr "Study Room"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "School club"
+msgstr "School club"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Plan, meet and organise"
+msgstr "Plan, meet and organise"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "events"
+msgstr "events"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "ideas"
+msgstr "ideas"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Meeting Room"
+msgstr "Meeting Room"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Artists & creators"
+msgstr "Artists & creators"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Share work and get feedback"
+msgstr "Share work and get feedback"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "showcase"
+msgstr "showcase"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "feedback"
+msgstr "feedback"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "inspiration"
+msgstr "inspiration"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Studio"
+msgstr "Studio"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Local community"
+msgstr "Local community"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Your city, your neighbours"
+msgstr "Your city, your neighbours"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "recommendations"
+msgstr "recommendations"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "rules"
+msgstr "rules"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "announcements"
+msgstr "announcements"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "{user}'s server"
+msgstr "{user}'s server"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Creating your server…"
+msgstr "Creating your server…"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Setting up channels…"
+msgstr "Setting up channels…"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Text Channels"
+msgstr "Text Channels"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Voice Channels"
+msgstr "Voice Channels"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Uploading your icon…"
+msgstr "Uploading your icon…"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "My awesome server"
+msgstr "My awesome server"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "General"
+msgstr "General"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Create your server"
+msgstr "Create your server"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Your server is where you and your gang hang out. Pick a starting point and we'll set up the channels for you."
+msgstr "Your server is where you and your gang hang out. Pick a starting point and we'll set up the channels for you."
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Have an invite already?"
+msgstr "Have an invite already?"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Who's it for?"
+msgstr "Who's it for?"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "This helps us set things up. Not sure? Pick friends, you can change everything later."
+msgstr "This helps us set things up. Not sure? Pick friends, you can change everything later."
+
+#: components/modal/modals/CreateServer.tsx
+msgid "For me and my friends"
+msgstr "For me and my friends"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "A cosy place for a small group"
+msgstr "A cosy place for a small group"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "For a club or community"
+msgstr "For a club or community"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Adds rules and announcements channels"
+msgstr "Adds rules and announcements channels"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Next"
+msgstr "Next"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Make it yours"
+msgstr "Make it yours"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Give your server a name and an icon. You can change them any time."
+msgstr "Give your server a name and an icon. You can change them any time."
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Upload"
+msgstr "Upload"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Server name"
+msgstr "Server name"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "By creating a server, you agree to Gangio's Community Guidelines."
+msgstr "By creating a server, you agree to Gangio's Community Guidelines."
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Read them"
+msgstr "Read them"
+
+#: components/ui/components/features/voice/VoiceChannelPreview.tsx
+msgid "Loading preview…"
+msgstr "Loading preview…"
+
+#: components/ui/components/features/voice/VoiceChannelPreview.tsx
+msgid "Preview coming up"
+msgstr "Preview coming up"
+
+#: components/ui/components/features/voice/VoiceChannelPreview.tsx
+msgid "Watch stream"
+msgstr "Watch stream"
+
+#: components/ui/components/features/voice/VoiceChannelPreview.tsx
+msgid "Join stream"
+msgstr "Join stream"

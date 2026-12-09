@@ -923,3 +923,37 @@ export function setMyActivity(token: string | undefined, activity: Activity | nu
   send();
   if (activity) myActivityBeat = setInterval(send, 60_000);
 }
+
+/* ---------- stream previews (hover a streamer in the voice list) ---------- */
+
+/** Grab one small JPEG from a video track */
+export async function snapshotTrack(track: MediaStreamTrack, width = 384): Promise<string | null> {
+  if (track.readyState !== "live") return null;
+  const video = document.createElement("video");
+  video.muted = true;
+  video.playsInline = true;
+  video.srcObject = new MediaStream([track]);
+  try {
+    await video.play();
+    if (!video.videoWidth) await new Promise((r) => setTimeout(r, 300));
+    const w = video.videoWidth;
+    const h = video.videoHeight;
+    if (!w || !h) return null;
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = Math.round((h / w) * width);
+    canvas.getContext("2d")!.drawImage(video, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/jpeg", 0.62);
+  } catch {
+    return null;
+  } finally {
+    video.pause();
+    video.srcObject = null;
+  }
+}
+
+export const setStreamThumb = (token: string | undefined, image: string | null) =>
+  socialCall("activity/thumb/set", token, { image }).catch(() => {});
+
+export const fetchStreamThumb = (token: string | undefined, user: string) =>
+  socialCall<{ image: string | null; at: number | null }>("activity/thumb/get", token, { user });

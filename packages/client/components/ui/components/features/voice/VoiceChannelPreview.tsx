@@ -1,4 +1,5 @@
-import { For, Show, onCleanup, splitProps } from "solid-js";
+import { For, Show, createSignal, onCleanup, splitProps } from "solid-js";
+import { Portal } from "solid-js/web";
 
 import { useLingui } from "@lingui-solid/solid/macro";
 import {
@@ -16,9 +17,12 @@ import { styled } from "styled-system/jsx";
 
 import { UserContextMenu } from "@revolt/app";
 import { useClient } from "@revolt/client";
-import { activityFor, frameFor, watchActivity } from "@revolt/common/lib/gangio";
+import { activityFor, fetchStreamThumb, frameFor, watchActivity } from "@revolt/common/lib/gangio";
 import { useUser } from "@revolt/markdown/users";
-import { InRoom } from "@revolt/rtc";
+import { InRoom, useVoice } from "@revolt/rtc";
+import { useNavigate } from "@revolt/routing";
+import { useState } from "@revolt/state";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { Avatar, Ripple, typography } from "../../design";
 import { NameGlow } from "../legacy/Username";
@@ -37,7 +41,7 @@ export function VoiceChannelPreview(props: { channel: Channel }) {
       channelId={props.channel.id}
       fallback={<VariantPreview channel={props.channel} />}
     >
-      <VariantLive />
+      <VariantLive channel={props.channel} />
     </InRoom>
   );
 }
@@ -45,7 +49,7 @@ export function VoiceChannelPreview(props: { channel: Channel }) {
 /**
  * Use API as the source of truth
  */
-function VariantLive() {
+function VariantLive(props: { channel: Channel }) {
   const tracks = useTracks(
     [{ source: Track.Source.Camera, withPlaceholder: true }],
     { onlySubscribed: false },
@@ -53,7 +57,7 @@ function VariantLive() {
 
   return (
     <Base>
-      <TrackLoop tracks={tracks}>{() => <ParticipantLive />}</TrackLoop>
+      <TrackLoop tracks={tracks}>{() => <ParticipantLive channel={props.channel} />}</TrackLoop>
     </Base>
   );
 }
@@ -66,7 +70,9 @@ function VariantPreview(props: { channel: Channel }) {
     <Show when={props.channel.voiceParticipants.size}>
       <Base>
         <For each={[...props.channel.voiceParticipants.values()]}>
-          {(participant) => <ParticipantPreview participant={participant} />}
+          {(participant) => (
+            <ParticipantPreview participant={participant} channel={props.channel} />
+          )}
         </For>
       </Base>
     </Show>
@@ -76,8 +82,12 @@ function VariantPreview(props: { channel: Channel }) {
 /**
  * Live variant of participant
  */
-function ParticipantLive() {
+function ParticipantLive(props: { channel: Channel }) {
   const participant = useEnsureParticipant();
+
+  // these were hard-coded off, so your own share never showed in your own call
+  const cameraOff = useIsMuted({ participant, source: Track.Source.Camera });
+  const screenOff = useIsMuted({ participant, source: Track.Source.ScreenShare });
 
   const isMuted = useIsMuted({
     participant,
@@ -92,8 +102,9 @@ function ParticipantLive() {
       speaking={isSpeaking()}
       muted={isMuted()}
       deafened={false}
-      camera={false}
-      screenshare={false}
+      camera={!cameraOff()}
+      screenshare={!screenOff()}
+      channel={props.channel}
       isLive
     />
   );
@@ -102,7 +113,7 @@ function ParticipantLive() {
 /**
  * Preview variant of participant
  */
-function ParticipantPreview(props: { participant: VoiceParticipant }) {
+function ParticipantPreview(props: { participant: VoiceParticipant; channel: Channel }) {
   return (
     <CommonUser
       userId={props.participant.userId}
@@ -111,6 +122,7 @@ function ParticipantPreview(props: { participant: VoiceParticipant }) {
       deafened={!props.participant.isReceiving()}
       camera={props.participant.isCamera()}
       screenshare={props.participant.isScreensharing()}
+      channel={props.channel}
     />
   );
 }
@@ -125,6 +137,7 @@ function CommonUser(props: {
   deafened: boolean;
   camera: boolean;
   screenshare: boolean;
+  channel?: Channel;
   isLive?: boolean;
 }) {
   const [iconProps, rest] = splitProps(props, [
@@ -157,8 +170,29 @@ function CommonUser(props: {
     }
   };
 
+  // hover a streamer: live preview card with "Join stream"
+  const [card, setCard] = createSignal<{ left: number; top: number }>();
+  let row!: HTMLDivElement;
+  let hoverTimer: ReturnType<typeof setTimeout> | undefined;
+  const openCard = () => {
+    clearTimeout(hoverTimer);
+    if (!iconProps.screenshare || !rest.channel) return;
+    hoverTimer = setTimeout(() => {
+      const r = row.getBoundingClientRect();
+      setCard({ left: r.right + 10, top: Math.max(8, Math.min(r.top - 40, window.innerHeight - 290)) });
+    }, 220);
+  };
+  const closeCard = () => {
+    clearTimeout(hoverTimer);
+    hoverTimer = setTimeout(() => setCard(), 160);
+  };
+  onCleanup(() => clearTimeout(hoverTimer));
+
   return (
     <div
+      ref={row}
+      onMouseEnter={openCard}
+      onMouseLeave={closeCard}
       class={previewUser({ speaking: rest.speaking })}
       use:floating={{
         userCard: {
@@ -197,9 +231,161 @@ function CommonUser(props: {
       <Row gap="sm">
         <VoiceStatefulUserIcons {...iconProps} userId={rest.userId} />
       </Row>
+      <Show when={card() && rest.channel}>
+        <Portal>
+          <LivePreview
+            style={{ left: `${card()!.left}px`, top: `${card()!.top}px` }}
+            userId={rest.userId}
+            name={user().username}
+            activity={activity()}
+            channel={rest.channel!}
+            onEnter={() => clearTimeout(hoverTimer)}
+            onLeave={closeCard}
+            onDone={() => setCard()}
+          />
+        </Portal>
+      </Show>
     </div>
   );
 }
+
+/**
+ * Floating stream card: preview frame, what they're sharing, join button
+ */
+function LivePreview(props: {
+  style: Record<string, string>;
+  userId: string;
+  name: string;
+  activity?: string;
+  channel: Channel;
+  onEnter: () => void;
+  onLeave: () => void;
+  onDone: () => void;
+}) {
+  const { t } = useLingui();
+  const state = useState();
+  const voice = useVoice();
+  const navigate = useNavigate();
+  const [image, setImage] = createSignal<string | null>();
+
+  const load = () =>
+    fetchStreamThumb(state.auth.getSession()?.token, props.userId)
+      .then((r) => setImage(r.image))
+      .catch(() => setImage(null));
+  load();
+  const timer = setInterval(load, 15_000);
+  onCleanup(() => clearInterval(timer));
+
+  const inCall = () => voice.channel()?.id === props.channel.id;
+
+  function join() {
+    if (!inCall()) voice.connect(props.channel);
+    navigate(props.channel.path);
+    props.onDone();
+  }
+
+  return (
+    <LiveCard
+      style={props.style}
+      onMouseEnter={props.onEnter}
+      onMouseLeave={props.onLeave}
+      onContextMenu={(e) => e.preventDefault()}
+    >
+      <div class="frame">
+        <Show
+          when={image()}
+          fallback={
+            <div class="empty">
+              <Symbol size={28}>{image() === undefined ? "hourglass_empty" : "screen_share"}</Symbol>
+              <span>{image() === undefined ? t`Loading preview…` : t`Preview coming up`}</span>
+            </div>
+          }
+        >
+          <img src={image()!} alt="" />
+        </Show>
+        <span class="live">{t`LIVE`}</span>
+      </div>
+      <div class="info">
+        <div class="who">
+          <b>{props.name}</b>
+          <span>{props.activity ?? t`Streaming`}</span>
+        </div>
+        <button type="button" onClick={join}>
+          <Symbol size={18}>{inCall() ? "visibility" : "login"}</Symbol>
+          {inCall() ? t`Watch stream` : t`Join stream`}
+        </button>
+      </div>
+    </LiveCard>
+  );
+}
+
+const LiveCard = styled("div", {
+  base: {
+    position: "fixed",
+    zIndex: 10000,
+    width: "300px",
+    overflow: "hidden",
+    borderRadius: "16px",
+    color: "var(--md-sys-color-on-surface)",
+    background: "var(--md-sys-color-surface-container)",
+    boxShadow: "0 22px 50px -16px rgba(0, 0, 0, 0.6), inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent)",
+    animation: "gangioFlyIn 0.18s cubic-bezier(.22,1,.36,1) both",
+    "& .frame": {
+      position: "relative",
+      aspectRatio: "16 / 9",
+      background: "#0b0b10",
+      overflow: "hidden",
+    },
+    "& .frame img": { width: "100%", height: "100%", objectFit: "cover", display: "block" },
+    "& .empty": {
+      position: "absolute",
+      inset: 0,
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: "6px",
+      fontSize: "12px",
+      fontWeight: 600,
+      color: "rgba(255, 255, 255, 0.6)",
+      background: "radial-gradient(80% 80% at 50% 30%, rgba(124, 92, 255, 0.35), transparent 70%), #0b0b10",
+    },
+    "& .live": {
+      position: "absolute",
+      top: "10px",
+      left: "10px",
+      padding: "2px 8px",
+      borderRadius: "6px",
+      fontSize: "11px",
+      fontWeight: 900,
+      letterSpacing: "0.06em",
+      color: "#fff",
+      background: "#ef4444",
+      boxShadow: "0 4px 12px rgba(239, 68, 68, 0.45)",
+    },
+    "& .info": { display: "flex", alignItems: "center", gap: "10px", padding: "12px" },
+    "& .who": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column" },
+    "& .who b": { fontSize: "14px", fontWeight: 800, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+    "& .who span": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+    "& button": {
+      flexShrink: 0,
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "6px",
+      height: "36px",
+      padding: "0 14px",
+      border: "none",
+      borderRadius: "10px",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "13px",
+      fontWeight: 800,
+      color: "#fff",
+      background: "#10b981",
+      _hover: { filter: "brightness(1.08)" },
+    },
+  },
+});
 
 const Base = styled("div", {
   base: {

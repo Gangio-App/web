@@ -51,7 +51,7 @@ export const Sidebar = (props: {
         selectedServer={() => params.server}
         onCreateOrJoinServer={() =>
           openModal({
-            type: "create_or_join_server",
+            type: "create_server",
             client: client(),
           })
         }

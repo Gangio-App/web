@@ -8,6 +8,7 @@ import {
   useContext,
   createEffect,
   on,
+  onCleanup,
 } from "solid-js";
 import { useModals } from "@revolt/modal";
 import { RoomContext } from "solid-livekit-components";
@@ -24,7 +25,7 @@ import { CONFIGURATION } from "@revolt/common";
 import { InRoom } from "./components/InRoom";
 import { RoomAudioManager } from "./components/RoomAudioManager";
 import { playSound } from "../common/lib/sounds";
-import { activityFromTitle, setMyActivity } from "../common/lib/gangio";
+import { activityFromTitle, setMyActivity, setStreamThumb, snapshotTrack } from "../common/lib/gangio";
 
 /** Title of the window picked in the desktop share picker */
 let lastShareTitle: string | undefined;
@@ -490,6 +491,37 @@ export function VoiceContext(props: { children: JSX.Element }) {
   const state = useState();
   const voice = new Voice(state.voice);
   const modals = useModals();
+
+  // While sharing, upload a small preview frame for the voice list hover card
+  let thumbTimer: ReturnType<typeof setInterval> | undefined;
+  let sentThumb = false;
+  createEffect(
+    on(voice.screenshare, (sharing) => {
+      const token = state.auth.getSession()?.token;
+      clearInterval(thumbTimer);
+      thumbTimer = undefined;
+      if (sharing) {
+        const upload = async () => {
+          const track = voice
+            .room()
+            ?.localParticipant.getTrackPublication(Track.Source.ScreenShare)
+            ?.track?.mediaStreamTrack;
+          if (!track) return;
+          const image = await snapshotTrack(track);
+          if (image) {
+            sentThumb = true;
+            setStreamThumb(token, image);
+          }
+        };
+        setTimeout(upload, 1500);
+        thumbTimer = setInterval(upload, 20_000);
+      } else if (sentThumb) {
+        sentThumb = false;
+        setStreamThumb(token, null);
+      }
+    }),
+  );
+  onCleanup(() => clearInterval(thumbTimer));
 
   // While sharing, tell others what's on screen ("Watching YouTube")
   let publishedActivity = false;

@@ -18,6 +18,7 @@ import { useState } from "@revolt/state";
 import { useClient } from ".";
 import { playSound } from "../common/lib/sounds";
 import { specialMessageKind } from "../common/lib/gangio";
+import { rememberMassMention, restoreMassMentions } from "../common/lib/massMentions";
 
 function readBool(key: string, fallback: boolean) {
   if (typeof localStorage === "undefined") return fallback;
@@ -62,6 +63,7 @@ export function NotificationsWorker() {
       !(params().channelId === message.channelId && document.hasFocus())
     ) {
       client().channelUnreads.for(message.channel).messageMentionIds.add(message.id);
+      rememberMassMention(message.channelId, message.id);
     }
 
     // Ignore if we are currently looking at the channel
@@ -220,6 +222,15 @@ export function NotificationsWorker() {
       navigate(message.path);
     });
   }
+
+  // bring back unread @everyone badges after a reload
+  createEffect(() => {
+    const c = client();
+    const restore = () => restoreMassMentions(c);
+    if (c.ready()) restore();
+    c.addListener("ready", restore);
+    onCleanup(() => c.removeListener("ready", restore));
+  });
 
   createEffect(() => {
     client().addListener("messageCreate", onMessage);
