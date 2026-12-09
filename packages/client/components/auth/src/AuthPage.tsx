@@ -57,15 +57,15 @@ export function AuthPage(props: { children: JSX.Element }) {
               </p>
               <ul>
                 <li>
-                  <Symbol size={18}>headset_mic</Symbol>
+                  <i class="ic"><Symbol size={18} fill>headset_mic</Symbol></i>
                   <Trans>Crystal clear voice and screen sharing</Trans>
                 </li>
                 <li>
-                  <Symbol size={18}>groups</Symbol>
+                  <i class="ic"><Symbol size={18} fill>groups</Symbol></i>
                   <Trans>Servers, boosts and Server Tags</Trans>
                 </li>
                 <li>
-                  <Symbol size={18}>storefront</Symbol>
+                  <i class="ic"><Symbol size={18} fill>storefront</Symbol></i>
                   <Trans>Earn Gang Coins and style your profile</Trans>
                 </li>
               </ul>
@@ -219,15 +219,21 @@ const Showcase = styled("div", {
     "& p": { margin: 0, fontSize: "15px", lineHeight: 1.5, opacity: 0.8 },
     "& ul": { listStyle: "none", margin: "8px 0 0", padding: 0, display: "flex", flexDirection: "column", gap: "8px" },
     "& li": { display: "flex", alignItems: "center", gap: "10px", fontSize: "14px", fontWeight: 600 },
-    "& li span": {
-      display: "grid",
-      placeItems: "center",
-      width: "30px",
-      height: "30px",
+    "& li .ic": {
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      flexShrink: 0,
+      width: "32px",
+      height: "32px",
       borderRadius: "10px",
-      color: "#6ee7b7",
-      background: "rgba(255, 255, 255, 0.08)",
+      fontStyle: "normal",
+      color: "#fff",
+      background: "rgba(255, 255, 255, 0.1)",
+      boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.12)",
+      backdropFilter: "blur(6px)",
     },
+    "& li .ic span": { display: "block", lineHeight: 1, color: "#fff" },
     mdDown: { display: "none" },
   },
 });

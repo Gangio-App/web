@@ -1,4 +1,5 @@
-import { For, JSX, createMemo } from "solid-js";
+import { For, JSX, Show, createMemo, createSignal, onCleanup, onMount } from "solid-js";
+import { Portal } from "solid-js/web";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
@@ -41,10 +42,14 @@ export function DateOfBirth() {
   const { t, i18n } = useLingui();
   const months = createMemo(() => {
     const fmt = new Intl.DateTimeFormat(i18n().locale, { month: "long" });
-    return Array.from({ length: 12 }, (_, i) => fmt.format(new Date(2000, i, 1)));
+    return Array.from({ length: 12 }, (_, i) => ({ value: String(i + 1), label: fmt.format(new Date(2000, i, 1)) }));
   });
+  const days = Array.from({ length: 31 }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }));
   const thisYear = new Date().getFullYear();
-  const years = Array.from({ length: 110 }, (_, i) => thisYear - 3 - i);
+  const years = Array.from({ length: 110 }, (_, i) => {
+    const y = String(thisYear - 3 - i);
+    return { value: y, label: y };
+  });
 
   return (
     <DobBox>
@@ -52,31 +57,138 @@ export function DateOfBirth() {
         <Trans>Date of birth</Trans>
       </span>
       <div class="row">
-        <select name="dob_month" required aria-label={t`Month`}>
-          <option value="" disabled selected>
-            {t`Month`}
-          </option>
-          <For each={months()}>{(name, i) => <option value={i() + 1}>{name}</option>}</For>
-        </select>
-        <select name="dob_day" required aria-label={t`Day`}>
-          <option value="" disabled selected>
-            {t`Day`}
-          </option>
-          <For each={Array.from({ length: 31 }, (_, i) => i + 1)}>
-            {(d) => <option value={d}>{d}</option>}
-          </For>
-        </select>
-        <select name="dob_year" required aria-label={t`Year`}>
-          <option value="" disabled selected>
-            {t`Year`}
-          </option>
-          <For each={years}>{(y) => <option value={y}>{y}</option>}</For>
-        </select>
+        <Pick name="dob_month" placeholder={t`Month`} options={months()} />
+        <Pick name="dob_day" placeholder={t`Day`} options={days} />
+        <Pick name="dob_year" placeholder={t`Year`} options={years} />
       </div>
       <span class="hint">
         <Trans>You need to be at least 13. This isn't shown on your profile.</Trans>
       </span>
     </DobBox>
+  );
+}
+
+/**
+ * Our own dropdown: a button and a floating list (native selects use the OS look)
+ */
+function Pick(props: { name: string; placeholder: string; options: { value: string; label: string }[] }) {
+  const [value, setValue] = createSignal("");
+  const [open, setOpen] = createSignal(false);
+  const [active, setActive] = createSignal(0);
+  const [pos, setPos] = createSignal({ left: 0, top: 0, width: 0, up: false });
+  let button!: HTMLButtonElement;
+  let list: HTMLDivElement | undefined;
+  let typed = "";
+  let typedAt = 0;
+
+  const label = () => props.options.find((o) => o.value === value())?.label;
+
+  function show() {
+    const r = button.getBoundingClientRect();
+    const up = window.innerHeight - r.bottom < 260 && r.top > window.innerHeight - r.bottom;
+    setPos({ left: r.left, top: up ? r.top - 6 : r.bottom + 6, width: Math.max(r.width, 120), up });
+    const i = props.options.findIndex((o) => o.value === value());
+    setActive(i < 0 ? 0 : i);
+    setOpen(true);
+    queueMicrotask(() => list?.querySelector("[data-active]")?.scrollIntoView({ block: "center" }));
+  }
+  function choose(i: number) {
+    const o = props.options[i];
+    if (o) setValue(o.value);
+    setOpen(false);
+    button.focus();
+  }
+  function move(i: number) {
+    const n = Math.max(0, Math.min(props.options.length - 1, i));
+    setActive(n);
+    list?.children[n]?.scrollIntoView({ block: "nearest" });
+  }
+  function onKey(e: KeyboardEvent) {
+    if (!open()) {
+      if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) {
+        e.preventDefault();
+        show();
+      }
+      return;
+    }
+    if (e.key === "ArrowDown") (e.preventDefault(), move(active() + 1));
+    else if (e.key === "ArrowUp") (e.preventDefault(), move(active() - 1));
+    else if (e.key === "Enter" || e.key === " ") (e.preventDefault(), choose(active()));
+    else if (e.key === "Escape" || e.key === "Tab") setOpen(false);
+    else if (e.key.length === 1) {
+      // type to jump: "ma" finds March / May, "19" finds 1990s
+      typed = Date.now() - typedAt > 800 ? e.key : typed + e.key;
+      typedAt = Date.now();
+      const i = props.options.findIndex((o) => o.label.toLowerCase().startsWith(typed.toLowerCase()));
+      if (i >= 0) move(i);
+    }
+  }
+
+  const close = (e: Event) => {
+    if (!open()) return;
+    const target = e.target as Node;
+    if (button.contains(target) || list?.contains(target)) return;
+    setOpen(false);
+  };
+  onMount(() => {
+    document.addEventListener("mousedown", close);
+    window.addEventListener("resize", () => setOpen(false));
+  });
+  onCleanup(() => document.removeEventListener("mousedown", close));
+
+  return (
+    <>
+      <input type="hidden" name={props.name} value={value()} />
+      <button
+        ref={button}
+        type="button"
+        class="pick"
+        data-empty={value() ? undefined : ""}
+        data-open={open() ? "" : undefined}
+        aria-haspopup="listbox"
+        aria-expanded={open()}
+        aria-label={props.placeholder}
+        onClick={() => (open() ? setOpen(false) : show())}
+        onKeyDown={onKey}
+      >
+        <span>{label() ?? props.placeholder}</span>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+          <path d="M7 10l5 5 5-5z" />
+        </svg>
+      </button>
+      <Show when={open()}>
+        <Portal>
+          <PickList
+            ref={list}
+            role="listbox"
+            style={{
+              left: `${pos().left}px`,
+              width: `${pos().width}px`,
+              ...(pos().up
+                ? { bottom: `${window.innerHeight - pos().top}px` }
+                : { top: `${pos().top}px` }),
+            }}
+            onScroll={(e) => e.stopPropagation()}
+          >
+            <For each={props.options}>
+              {(o, i) => (
+                <div
+                  role="option"
+                  aria-selected={o.value === value()}
+                  data-active={i() === active() ? "" : undefined}
+                  data-selected={o.value === value() ? "" : undefined}
+                  onMouseEnter={() => setActive(i())}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => choose(i())}
+                >
+                  {o.label}
+                </div>
+              )}
+            </For>
+          </PickList>
+        </Portal>
+      </Show>
+    </>
   );
 }
 
@@ -87,26 +199,61 @@ const DobBox = styled("div", {
     gap: "6px",
     "& .label": { fontSize: "12px", fontWeight: 800, letterSpacing: "0.04em", textTransform: "uppercase", color: "var(--md-sys-color-on-surface-variant)" },
     "& .row": { display: "grid", gridTemplateColumns: "1.4fr 1fr 1.1fr", gap: "8px" },
-    "& select": {
-      appearance: "none",
+    "& .pick": {
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: "4px",
+      minWidth: 0,
       height: "44px",
-      padding: "0 30px 0 12px",
+      padding: "0 8px 0 12px",
       border: "none",
       borderRadius: "12px",
       cursor: "pointer",
       font: "inherit",
       fontSize: "14px",
+      textAlign: "left",
       color: "var(--md-sys-color-on-surface)",
-      background:
-        "var(--md-sys-color-surface-container-highest) url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='%23999'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E\") no-repeat right 10px center",
+      background: "var(--md-sys-color-surface-container-highest)",
       outline: "none",
-      boxShadow: "inset 0 0 0 1px transparent",
-      transition: "box-shadow 0.15s",
-      _focus: { boxShadow: "inset 0 0 0 2px var(--md-sys-color-primary)" },
+      transition: "box-shadow 0.15s, background 0.15s",
+      _hover: { background: "color-mix(in srgb, var(--md-sys-color-surface-container-highest) 85%, var(--md-sys-color-on-surface))" },
+      _focusVisible: { boxShadow: "inset 0 0 0 2px var(--md-sys-color-primary)" },
     },
-    "& select:invalid": { color: "var(--md-sys-color-outline)" },
-    "& option": { color: "var(--md-sys-color-on-surface)", background: "var(--md-sys-color-surface-container-high)" },
+    "& .pick[data-open]": { boxShadow: "inset 0 0 0 2px var(--md-sys-color-primary)" },
+    "& .pick > span": { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+    "& .pick[data-empty]": { color: "var(--md-sys-color-outline)" },
+    "& .pick svg": { flexShrink: 0, color: "var(--md-sys-color-outline)", transition: "transform 0.2s" },
+    "& .pick[data-open] svg": { transform: "rotate(180deg)" },
     "& .hint": { fontSize: "12px", color: "var(--md-sys-color-outline)" },
+  },
+});
+
+const PickList = styled("div", {
+  base: {
+    position: "fixed",
+    zIndex: 2000,
+    maxHeight: "240px",
+    overflowY: "auto",
+    overscrollBehavior: "contain",
+    padding: "6px",
+    borderRadius: "14px",
+    fontSize: "14px",
+    color: "var(--md-sys-color-on-surface)",
+    background: "var(--md-sys-color-surface-container-high)",
+    boxShadow: "0 18px 40px -12px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.06)",
+    scrollbarWidth: "thin",
+    scrollbarColor: "color-mix(in srgb, var(--md-sys-color-primary) 60%, transparent) transparent",
+    animation: "gangioFadeUp 0.16s ease-out both",
+    "& [role=option]": {
+      padding: "8px 10px",
+      borderRadius: "9px",
+      cursor: "pointer",
+      whiteSpace: "nowrap",
+      userSelect: "none",
+    },
+    "& [data-active]": { background: "color-mix(in srgb, var(--md-sys-color-primary) 16%, transparent)" },
+    "& [data-selected]": { fontWeight: 800, color: "var(--md-sys-color-primary)" },
   },
 });
 

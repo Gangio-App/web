@@ -135,6 +135,24 @@ function SelfPopout(props: { anchor: HTMLDivElement; banner?: string; bio?: stri
   const [statusOpen, setStatusOpen] = createSignal(false);
   const [shop] = createResource(() => fetchShop(state.auth.getSession()?.token).catch(() => null));
   let card!: HTMLDivElement;
+  let flyout: HTMLDivElement | undefined;
+  const [flyPos, setFlyPos] = createSignal({ left: 0, top: 0 });
+  let closeTimer: ReturnType<typeof setTimeout> | undefined;
+
+  /** Status choices open as a submenu to the right of the card */
+  function openFlyout(row: HTMLElement) {
+    clearTimeout(closeTimer);
+    const r = row.getBoundingClientRect();
+    const c = card.getBoundingClientRect();
+    const height = 300;
+    setFlyPos({ left: c.right + 8, top: Math.max(8, Math.min(r.top - 6, window.innerHeight - height - 8)) });
+    setStatusOpen(true);
+  }
+  const closeFlyoutSoon = () => {
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(() => setStatusOpen(false), 180);
+  };
+  const keepFlyout = () => clearTimeout(closeTimer);
 
   const rect = props.anchor.getBoundingClientRect();
   const pos = {
@@ -144,7 +162,7 @@ function SelfPopout(props: { anchor: HTMLDivElement; banner?: string; bio?: stri
 
   function onDown(e: MouseEvent) {
     const target = e.target as Node;
-    if (!card.contains(target) && !props.anchor.contains(target)) props.onClose();
+    if (!card.contains(target) && !props.anchor.contains(target) && !flyout?.contains(target)) props.onClose();
   }
   function onKey(e: KeyboardEvent) {
     if (e.key === "Escape") props.onClose();
@@ -240,34 +258,21 @@ function SelfPopout(props: { anchor: HTMLDivElement; banner?: string; bio?: stri
                   </span>
                 </button>
                 <div class="sep" />
-                <button class="row" data-open={statusOpen() ? "" : undefined} onClick={() => setStatusOpen((v) => !v)}>
+                <button
+                  class="row"
+                  data-open={statusOpen() ? "" : undefined}
+                  onMouseEnter={(e) => openFlyout(e.currentTarget)}
+                  onMouseLeave={closeFlyoutSoon}
+                  onClick={(e) => (statusOpen() ? setStatusOpen(false) : openFlyout(e.currentTarget))}
+                >
                   <span class="presence">
                     <UserStatus size="12" status={currentPresence().id} />
                   </span>
                   <span class="label">{currentPresence().label()}</span>
-                  <span class="chev" style={{ transform: statusOpen() ? "rotate(90deg)" : undefined }}>
+                  <span class="chev">
                     <Symbol size={20}>chevron_right</Symbol>
                   </span>
                 </button>
-                <Show when={statusOpen()}>
-                  <div class="presences">
-                    <For each={PRESENCES}>
-                      {(p) => (
-                        <button class="row small" data-active={p.id === currentPresence().id ? "" : undefined} onClick={() => setPresence(p.id)}>
-                          <span class="presence">
-                            <UserStatus size="10" status={p.id} />
-                          </span>
-                          <span class="label">
-                            {p.label()}
-                            <Show when={p.hint}>
-                              <small>{p.hint!()}</small>
-                            </Show>
-                          </span>
-                        </button>
-                      )}
-                    </For>
-                  </div>
-                </Show>
                 <Show when={me().status?.text}>
                   <div class="sep" />
                   <button class="row" onClick={() => user()?.edit({ remove: ["StatusText"] })}>
@@ -330,6 +335,33 @@ function SelfPopout(props: { anchor: HTMLDivElement; banner?: string; bio?: stri
           )}
         </Show>
       </Popout>
+      <Show when={statusOpen()}>
+        <Flyout
+          ref={flyout}
+          style={{ left: `${flyPos().left}px`, top: `${flyPos().top}px` }}
+          onMouseEnter={keepFlyout}
+          onMouseLeave={closeFlyoutSoon}
+        >
+          <For each={PRESENCES}>
+            {(p) => (
+              <button class="opt" data-active={p.id === currentPresence().id ? "" : undefined} onClick={() => setPresence(p.id)}>
+                <span class="presence">
+                  <UserStatus size="10" status={p.id} />
+                </span>
+                <span class="label">
+                  {p.label()}
+                  <Show when={p.hint}>
+                    <small>{p.hint!()}</small>
+                  </Show>
+                </span>
+                <Show when={p.id === currentPresence().id}>
+                  <Symbol size={18}>check</Symbol>
+                </Show>
+              </button>
+            )}
+          </For>
+        </Flyout>
+      </Show>
     </Portal>
   );
 }
@@ -343,8 +375,10 @@ const Panel = styled("div", {
     gap: "4px",
     margin: "0 8px 8px",
     padding: "6px",
-    borderRadius: "14px",
+    borderRadius: "16px",
     overflow: "hidden",
+    isolation: "isolate",
+    clipPath: "inset(0 round 16px)",
     background: "var(--md-sys-color-surface-container-high)",
     boxShadow: "0 8px 24px -12px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.04)",
     "& .plate": {
@@ -355,6 +389,8 @@ const Panel = styled("div", {
       opacity: 0.55,
       maskImage: "linear-gradient(90deg, transparent 0%, #000 45%)",
       pointerEvents: "none",
+      zIndex: 0,
+      borderRadius: "inherit",
     },
     "&[data-plate]::after": {
       content: '""',
@@ -363,8 +399,8 @@ const Panel = styled("div", {
       pointerEvents: "none",
       background: "linear-gradient(90deg, var(--md-sys-color-surface-container-high) 25%, rgba(0, 0, 0, 0.25))",
     },
-    "& > *": { position: "relative", zIndex: 1 },
-    "& .plate, &::after": { zIndex: 0 },
+    "& > :not(.plate)": { position: "relative", zIndex: 1 },
+    "&::after": { zIndex: 0 },
     "& .me": {
       flex: 1,
       minWidth: 0,
@@ -505,7 +541,7 @@ const Popout = styled("div", {
     "& .row .presence": { width: "20px", display: "grid", placeItems: "center" },
     "& .row.small": { padding: "7px 10px", fontSize: "13px" },
     "& .row.small[data-active]": { background: "rgba(255, 255, 255, 0.06)" },
-    "& .presences": { padding: "2px 0 4px 20px", animation: "gangioFadeUp 0.18s ease-out both" },
+    "& .row[data-open]": { background: "rgba(255, 255, 255, 0.06)" },
     "& .challenge": {
       display: "flex",
       alignItems: "center",
@@ -539,5 +575,42 @@ const Popout = styled("div", {
     "& .challenge > span:last-child": { color: "var(--md-sys-color-outline)" },
     "& .chev": { display: "grid", placeItems: "center", color: "var(--md-sys-color-outline)", transition: "transform 0.2s" },
     "& .coins": { fontSize: "13px", fontWeight: 800, color: "#34d399", fontVariantNumeric: "tabular-nums" },
+  },
+});
+
+const Flyout = styled("div", {
+  base: {
+    position: "fixed",
+    zIndex: 101,
+    width: "250px",
+    padding: "6px",
+    borderRadius: "16px",
+    color: "var(--md-sys-color-on-surface)",
+    background: "var(--md-sys-color-surface-container)",
+    boxShadow: "0 20px 50px -14px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.05)",
+    animation: "gangioFlyIn 0.18s cubic-bezier(.22,1,.36,1) both",
+    "& .opt": {
+      display: "flex",
+      alignItems: "center",
+      gap: "10px",
+      width: "100%",
+      padding: "9px 10px",
+      border: "none",
+      borderRadius: "10px",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "14px",
+      fontWeight: 600,
+      textAlign: "left",
+      color: "inherit",
+      background: "transparent",
+      transition: "background 0.12s",
+      _hover: { background: "rgba(255, 255, 255, 0.06)" },
+    },
+    "& .opt[data-active]": { background: "color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent)" },
+    "& .opt > span:last-child": { color: "var(--md-sys-color-primary)" },
+    "& .presence": { width: "18px", display: "grid", placeItems: "center", flexShrink: 0 },
+    "& .label": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column" },
+    "& .label small": { fontSize: "11px", fontWeight: 500, color: "var(--md-sys-color-outline)" },
   },
 });
