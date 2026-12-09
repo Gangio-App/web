@@ -6558,3 +6558,7 @@ msgstr "Yayını izle"
 #: components/ui/components/features/voice/VoiceChannelPreview.tsx
 msgid "Join stream"
 msgstr "Yayına katıl"
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Finishing up…"
+msgstr "Son dokunuşlar…"

@@ -82,22 +82,55 @@ export function CreateServerModal(
     input.click();
   }
 
+  /**
+   * The chat server only allows a few server changes every few seconds,
+   * so wait and try again when it says we're going too fast
+   */
+  async function patiently<T>(run: () => Promise<T>): Promise<T> {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await run();
+      } catch (error) {
+        // the API library throws the response body: {"retry_after": ms} when limited
+        let body: { retry_after?: number } | undefined;
+        try {
+          body = typeof error === "string" ? JSON.parse(error) : (error as typeof body);
+        } catch {
+          body = undefined;
+        }
+        const retryAfter = typeof body?.retry_after === "number" ? body.retry_after : undefined;
+        if (retryAfter === undefined || attempt >= 6) throw error;
+        const wait = Math.min(Math.max(retryAfter, 500), 11000);
+        await new Promise((r) => setTimeout(r, wait + 250));
+      }
+    }
+  }
+
   async function create() {
     const serverName = name().trim();
     if (!serverName || busy()) return;
-    try {
-      setBusy(t`Creating your server…`);
-      const server = await props.client.servers.createServer({ name: serverName });
 
+    setBusy(t`Creating your server…`);
+    let server: Awaited<ReturnType<typeof props.client.servers.createServer>>;
+    try {
+      server = await props.client.servers.createServer({ name: serverName });
+    } catch (error) {
+      setBusy();
+      showError(error);
+      return;
+    }
+
+    // the server exists now: whatever happens next, take them to it
+    try {
       setBusy(t`Setting up channels…`);
-      const textIds: string[] = [...server.channels.map((c) => c.id)];
+      const textIds: string[] = [...server.channelIds];
       const voiceIds: string[] = [];
       for (const channel of plan().text) {
-        const c = await server.createChannel({ type: "Text", name: channel });
+        const c = await patiently(() => server.createChannel({ type: "Text", name: channel }));
         textIds.push(c.id);
       }
       for (const channel of plan().voice) {
-        const c = await server.createChannel({ type: "Voice", name: channel });
+        const c = await patiently(() => server.createChannel({ type: "Voice", name: channel }));
         voiceIds.push(c.id);
       }
 
@@ -114,14 +147,15 @@ export function CreateServerModal(
         setBusy(t`Uploading your icon…`);
         edit.icon = await props.client.uploadFile("icons", file);
       }
-      await server.edit(edit);
-
-      setTimeout(() => navigate(`/server/${server.id}`));
-      props.onClose();
+      setBusy(t`Finishing up…`);
+      await patiently(() => server.edit(edit));
     } catch (error) {
-      setBusy();
-      showError(error);
+      // part of the setup didn't finish; the server is still there to fix up
+      console.error("Server setup was not completed", error);
     }
+
+    setTimeout(() => navigate(`/server/${server.id}`));
+    props.onClose();
   }
 
   return (

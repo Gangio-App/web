@@ -284,46 +284,37 @@ export function UserProfileModal(
                 : undefined
             }
           >
-            <CustomAvatarWrapper>
-              <Avatar
-                src={props.user.animatedAvatarURL}
-                frame={frameFor(props.user.id) ?? undefined}
-                size={92}
-                holepunch="bottom-right"
-                overlay={<UserStatus.Graphic status={props.user.presence} />}
-                onClick={(e: Event) => {
-                  e.stopPropagation();
-                  if (props.user.avatar) {
-                    openModal({ type: "image_viewer", file: props.user.avatar });
-                  }
-                }}
-                interactive={props.user.avatar ? true : false}
-              />
-              <Show when={props.user.status?.text}>
-                  <div style={{ 
-                      position: "absolute", 
-                      top: "-42px", 
-                      left: "90px", 
-                      display: "flex", 
-                      "flex-direction": "column",
-                      "align-items": "center"
-                  }}>
-                      <StatusBubble>
-                          {props.user.status?.text}
-                      </StatusBubble>
-                      <div style={{ position: "relative", width: "100%", height: "12px" }}>
-                          <ThinkingCircle style={{ width: "8px", height: "8px", bottom: "-4px", left: "10px" }} />
-                          <ThinkingCircle style={{ width: "4px", height: "4px", bottom: "-12px", left: "4px" }} />
-                      </div>
-                  </div>
-              </Show>
-            </CustomAvatarWrapper>
           </CustomBanner>
 
           <LeftContent>
-            <ActionsWrapper>
-              <Profile.Actions user={props.user} width={3} />
-            </ActionsWrapper>
+            {/* avatar overlaps the banner; the status bubble sits beside it */}
+            <HeaderRow>
+              <CustomAvatarWrapper>
+                <Avatar
+                  src={props.user.animatedAvatarURL}
+                  frame={frameFor(props.user.id) ?? undefined}
+                  size={92}
+                  holepunch="bottom-right"
+                  overlay={<UserStatus.Graphic status={props.user.presence} />}
+                  onClick={(e: Event) => {
+                    e.stopPropagation();
+                    if (props.user.avatar) {
+                      openModal({ type: "image_viewer", file: props.user.avatar });
+                    }
+                  }}
+                  interactive={props.user.avatar ? true : false}
+                />
+              </CustomAvatarWrapper>
+              <Show when={props.user.status?.text}>
+                <BubbleWrap>
+                  <StatusBubble title={props.user.status?.text ?? undefined}>
+                    {props.user.status?.text}
+                  </StatusBubble>
+                  <ThinkingCircle style={{ width: "9px", height: "9px", bottom: "-6px", left: "2px" }} />
+                  <ThinkingCircle style={{ width: "5px", height: "5px", bottom: "-13px", left: "-6px" }} />
+                </BubbleWrap>
+              </Show>
+            </HeaderRow>
 
             <IdentitySection>
               <DisplayName>
@@ -344,6 +335,10 @@ export function UserProfileModal(
                 </BadgeList>
               </UsernameRow>
             </IdentitySection>
+
+            <ActionsWrapper>
+              <Profile.Actions user={props.user} width={3} />
+            </ActionsWrapper>
 
             <Show when={profileQuery.data?.content}>
               <LeftSectionCard>
@@ -684,10 +679,10 @@ const LeftContent = styled("div", {
   base: {
     display: "flex",
     flexDirection: "column",
-    gap: "20px",
-    padding: "24px",
-    paddingTop: "56px", // Account for large avatar overlap
+    gap: "16px",
+    padding: "0 24px 24px",
     position: "relative",
+    zIndex: 1,
 
     "& > *": {
       gridColumn: "unset !important",
@@ -697,15 +692,33 @@ const LeftContent = styled("div", {
 
 const ActionsWrapper = styled("div", {
   base: {
-    position: "absolute",
-    top: "16px",
-    right: "24px",
-    zIndex: 10,
-    
-    // Override internal Profile.Actions flex to align nicely
+    display: "flex",
     "& > div": {
-      justifyContent: "flex-end",
-    }
+      width: "100%",
+      justifyContent: "flex-start",
+      flexWrap: "wrap",
+      gap: "8px",
+    },
+  },
+});
+
+const HeaderRow = styled("div", {
+  base: {
+    display: "flex",
+    alignItems: "flex-start",
+    gap: "12px",
+    marginTop: "-52px",
+    marginBottom: "-4px",
+  },
+});
+
+const BubbleWrap = styled("div", {
+  base: {
+    position: "relative",
+    minWidth: 0,
+    flex: 1,
+    marginTop: "10px",
+    display: "flex",
   },
 });
 
@@ -724,9 +737,7 @@ const CustomBanner = styled("div", {
 
 const CustomAvatarWrapper = styled("div", {
   base: {
-    position: "absolute",
-    bottom: "-40px",
-    left: "20px",
+    flexShrink: 0,
     borderRadius: "50%",
     border: "6px solid var(--md-sys-color-surface-container)", // Matches LeftPanel background
     background: "var(--md-sys-color-surface-container)",
@@ -821,8 +832,9 @@ const StatusBubble = styled("div", {
     fontWeight: 600,
     lineHeight: 1.35,
     color: "var(--md-sys-color-on-surface)",
-    maxWidth: "190px",
+    maxWidth: "100%",
     lineClamp: "2",
+    overflow: "hidden",
     wordBreak: "break-word",
     boxShadow: "0 6px 18px -6px rgba(0, 0, 0, 0.45)",
     position: "relative",

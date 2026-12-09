@@ -5929,3 +5929,7 @@ msgstr ""
 #: components/ui/components/features/voice/VoiceChannelPreview.tsx
 msgid "Join stream"
 msgstr ""
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Finishing up…"
+msgstr ""
