@@ -46,6 +46,7 @@ import { styled } from "styled-system/jsx";
 import Wordmark from "../../public/assets/web/wordmark.svg?component-solid";
 import desktopShot from "../../assets/web/landing/desktop-screenshot.png";
 import iosShot from "../../assets/web/landing/ios.webp";
+import { LandingStory } from "./LandingStory";
 import streamVideo from "../../assets/web/landing/video-stream_gangioHD_Homepage.mp4?url";
 import serverIcon1 from "../../assets/web/landing/theme-component/gg_landing_server1_icon.png";
 import serverIcon2 from "../../assets/web/landing/theme-component/gg_landing_server2_icon.png";
@@ -822,6 +823,9 @@ export function Landing() {
           not for investors, not for growth metrics.
         </BigStatementSub>
       </BigStatement>
+
+      {/* SCROLL STORY: stacking panels, then a full-screen reveal */}
+      <LandingStory scroller={() => rootRef} />
 
       {/* VOICE & VIDEO */}
       <DarkSection id="voice" data-reveal>
