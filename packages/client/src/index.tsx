@@ -29,7 +29,7 @@ import { ModalContext, ModalRenderer, useModals } from "@revolt/modal";
 import { VoiceContext } from "@revolt/rtc";
 import { StateContext, SyncWorker, useState } from "@revolt/state";
 import { FloatingManager, LoadTheme } from "@revolt/ui";
-import { TagCardHost } from "@revolt/app/interface/ServerTag";
+import { TagCardHost } from "@revolt/app/interface/ServerTagCard";
 
 /* @refresh reload */
 import "@revolt/ui/styles";

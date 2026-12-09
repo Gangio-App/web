@@ -8,7 +8,7 @@ import { useTracks } from "solid-livekit-components";
 import { Track } from "livekit-client";
 
 import { useVoice } from "@revolt/rtc";
-import { Tooltip } from "@revolt/ui/components/floating";
+import { Tooltip } from "@revolt/ui/components/floating/Tooltip";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 export function VoiceCallCardStatus(props: { channel?: Channel }) {
