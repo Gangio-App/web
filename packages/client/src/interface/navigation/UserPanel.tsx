@@ -81,7 +81,7 @@ export function UserPanel() {
                 </span>
                 <span class="sub">
                   <span class="status">{me().status?.text || presenceLabel()}</span>
-                  <span class="handle">{me().username}</span>
+                  <span class="handle">{me().username}#{me().discriminator}</span>
                 </span>
               </span>
             </button>

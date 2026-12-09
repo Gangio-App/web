@@ -5620,3 +5620,7 @@ msgstr "I agree to the immediate delivery"
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Read the terms"
 msgstr "Read the terms"
+
+#: components/app/interface/settings/user/profile/UserProfileEditor.tsx
+msgid "Couldn't save your changes. Try again."
+msgstr "Couldn't save your changes. Try again."

@@ -16,6 +16,7 @@ import { Avatar, NameGlow } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { useSettingsNavigation } from "../Settings";
+import { SaveBar } from "../SaveBar";
 
 import { ServerSettingsProps } from "../ServerSettings";
 
@@ -603,28 +604,7 @@ export const Chat = styled("div", {
   },
 });
 
-export const SaveBar = styled("div", {
-  base: {
-    position: "sticky",
-    bottom: "12px",
-    gridColumn: "1 / -1",
-    display: "flex",
-    alignItems: "center",
-    gap: "10px",
-    padding: "10px 10px 10px 16px",
-    borderRadius: "14px",
-    fontSize: "14px",
-    fontWeight: 600,
-    background: "var(--md-sys-color-surface-container-highest)",
-    boxShadow: "0 12px 32px -12px rgba(0, 0, 0, 0.5)",
-    animation: "gangioFadeUp 0.2s ease-out both",
-    "& > span": { flex: 1 },
-    "& .err": { color: "var(--md-sys-color-error)" },
-    "& button": { height: "34px", padding: "0 14px", border: "none", borderRadius: "10px", cursor: "pointer", font: "inherit", fontWeight: 700 },
-    "& .reset": { color: "var(--md-sys-color-on-surface)", background: "transparent", _hover: { textDecoration: "underline" } },
-    "& .save": { color: "#fff", background: "#10b981", _hover: { filter: "brightness(1.08)" }, _disabled: { opacity: 0.5, cursor: "default" } },
-  },
-});
+export { SaveBar };
 
 export const Muted = styled("div", {
   base: { fontSize: "12px", color: "var(--md-sys-color-outline)" },

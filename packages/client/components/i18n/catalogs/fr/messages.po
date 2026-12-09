@@ -5673,3 +5673,7 @@ msgstr ""
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Read the terms"
 msgstr ""
+
+#: components/app/interface/settings/user/profile/UserProfileEditor.tsx
+msgid "Couldn't save your changes. Try again."
+msgstr ""

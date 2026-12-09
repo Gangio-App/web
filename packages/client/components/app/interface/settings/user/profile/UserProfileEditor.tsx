@@ -1,5 +1,6 @@
 import { createFormControl, createFormGroup } from "solid-forms";
 import { Show, createEffect, createMemo, createSignal, on, onCleanup } from "solid-js";
+import { createStore } from "solid-js/store";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { useQuery, useQueryClient } from "@tanstack/solid-query";
@@ -13,6 +14,7 @@ import { Avatar, CircularProgress, Form2 } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { useSettingsNavigation } from "../../Settings";
+import { SaveBar } from "../../SaveBar";
 
 type ImageValue = string | File[] | null;
 
@@ -42,101 +44,143 @@ export function UserProfileEditor(props: { user: User }) {
   });
   /* eslint-enable solid/reactivity */
 
+  // What is saved right now. Updated the moment a save goes through, so the
+  // editor never jumps back to old values while the server catches up.
+  const [saved, setSaved] = createStore({
+    displayName: props.user.displayName as string | undefined,
+    avatar: props.user.animatedAvatarURL as ImageValue,
+    banner: null as ImageValue,
+    bio: "",
+  });
   const [initialBio, setInitialBio] = createSignal<readonly [string]>();
+  const [failed, setFailed] = createSignal(false);
 
-  // What the avatar is "supposed" to be: updated right after saving so the
-  // editor doesn't flash back to the old picture before the server event lands.
-  const [avatarBase, setAvatarBase] = createSignal<ImageValue>(
-    props.user.animatedAvatarURL,
-  );
+  /** Put the saved bio into the editor (only when it really changed) */
+  function loadBio(bio: string) {
+    if (form.controls.bio.value !== bio || !initialBio()) {
+      form.controls.bio.setValue(bio);
+      setInitialBio([bio]);
+    }
+  }
+
+  // changes from the server (or another device): take them for fields you aren't editing
   createEffect(
     on(
-      () => props.user.animatedAvatarURL,
-      (url) => {
-        setAvatarBase(url);
-        if (!form.controls.avatar.isDirty) form.controls.avatar.setValue(url);
+      () => [props.user.displayName, props.user.animatedAvatarURL] as const,
+      ([name, avatar]) => {
+        if (form.isPending) return;
+        setSaved({ displayName: name, avatar });
+        if (!form.controls.displayName.isDirty) form.controls.displayName.setValue(name);
+        if (!form.controls.avatar.isDirty) form.controls.avatar.setValue(avatar);
       },
       { defer: true },
     ),
   );
-
   createEffect(
     on(
       () => profile.data,
       (data) => {
-        if (!data) return;
-        form.controls.banner.setValue(data.animatedBannerURL || null);
-        form.controls.bio.setValue(data.content || "");
-        setInitialBio([data.content || ""]);
+        if (!data || form.isPending) return;
+        const banner = data.animatedBannerURL || null;
+        const bio = data.content || "";
+        setSaved({ banner, bio });
+        if (!form.controls.banner.isDirty) form.controls.banner.setValue(banner);
+        if (!form.controls.bio.isDirty) loadBio(bio);
       },
     ),
   );
 
-  function reset() {
-    form.controls.displayName.setValue(props.user.displayName);
-    form.controls.avatar.setValue(avatarBase());
-    if (profile.data) {
-      form.controls.banner.setValue(profile.data.animatedBannerURL || null);
-      form.controls.bio.setValue(profile.data.content || "");
-      setInitialBio([profile.data.content || ""]);
+  /** Throw away edits and show what's saved */
+  function discard() {
+    const c = form.controls;
+    for (const control of Object.values(c)) {
+      control.markDirty(false);
+      control.markTouched(false);
     }
+    c.displayName.setValue(saved.displayName ?? "");
+    c.avatar.setValue(saved.avatar);
+    c.banner.setValue(saved.banner);
+    loadBio(saved.bio);
+    setFailed(false);
   }
 
   async function save() {
     const c = form.controls;
     const changes: API.DataEditUser = { remove: [] };
+    const next = { ...saved };
 
-    if (c.displayName.isDirty) changes.display_name = c.displayName.value.trim();
+    if (c.displayName.isDirty) {
+      changes.display_name = c.displayName.value?.trim() || undefined;
+      if (!changes.display_name) {
+        delete changes.display_name;
+        changes.remove!.push("DisplayName");
+      }
+      next.displayName = changes.display_name;
+    }
+
+    // upload both pictures at the same time
+    const [avatarId, bannerId] = await Promise.all([
+      c.avatar.isDirty && Array.isArray(c.avatar.value)
+        ? client().uploadFile("avatars", c.avatar.value[0], CONFIGURATION.DEFAULT_MEDIA_URL)
+        : undefined,
+      c.banner.isDirty && Array.isArray(c.banner.value)
+        ? client().uploadFile("backgrounds", c.banner.value[0], CONFIGURATION.DEFAULT_MEDIA_URL)
+        : undefined,
+    ]);
 
     if (c.avatar.isDirty) {
-      if (!c.avatar.value) changes.remove!.push("Avatar");
-      else if (Array.isArray(c.avatar.value))
-        changes.avatar = await client().uploadFile(
-          "avatars",
-          c.avatar.value[0],
-          CONFIGURATION.DEFAULT_MEDIA_URL,
-        );
+      if (!c.avatar.value) {
+        changes.remove!.push("Avatar");
+        next.avatar = null;
+      } else if (avatarId) {
+        changes.avatar = avatarId;
+        next.avatar = `${CONFIGURATION.DEFAULT_MEDIA_URL}/avatars/${avatarId}`;
+      }
     }
 
     if (c.bio.isDirty) {
       if (!c.bio.value) changes.remove!.push("ProfileContent");
       else (changes.profile ??= {}).content = c.bio.value;
+      next.bio = c.bio.value || "";
     }
 
-    let bannerUrl: string | null = null;
     if (c.banner.isDirty) {
-      if (!c.banner.value) changes.remove!.push("ProfileBackground");
-      else if (Array.isArray(c.banner.value)) {
-        const id = await client().uploadFile(
-          "backgrounds",
-          c.banner.value[0],
-          CONFIGURATION.DEFAULT_MEDIA_URL,
-        );
-        (changes.profile ??= {}).background = id;
-        bannerUrl = `${CONFIGURATION.DEFAULT_MEDIA_URL}/backgrounds/${id}`;
-      } else bannerUrl = c.banner.value;
+      if (!c.banner.value) {
+        changes.remove!.push("ProfileBackground");
+        next.banner = null;
+      } else if (bannerId) {
+        (changes.profile ??= {}).background = bannerId;
+        next.banner = `${CONFIGURATION.DEFAULT_MEDIA_URL}/backgrounds/${bannerId}`;
+      }
     }
 
+    if (!changes.remove!.length) delete changes.remove;
     await props.user.edit(changes);
 
-    if (c.avatar.isDirty) {
-      setAvatarBase(
-        changes.avatar
-          ? `${CONFIGURATION.DEFAULT_MEDIA_URL}/avatars/${changes.avatar}`
-          : null,
-      );
-    }
-
-    if (c.banner.isDirty && profile.data) {
+    setSaved(next);
+    // keep the cached profile in step, so nothing reloads the old bio or banner
+    if (profile.data) {
       queryClient.setQueryData(["profile", props.user.id], {
         ...profile.data,
-        animatedBannerURL: bannerUrl,
-        bannerURL: bannerUrl,
+        content: next.bio,
+        animatedBannerURL: next.banner as string | null,
+        bannerURL: next.banner as string | null,
       });
     }
   }
 
-  const submit = Form2.useSubmitHandler(form, save, reset);
+  const submitForm = Form2.useSubmitHandler(form, save, () => {
+    // saved: show the saved values, but keep the picked pictures on screen
+    // (same image, no flash while the new URL loads)
+    form.controls.displayName.setValue(saved.displayName ?? "");
+    setFailed(false);
+  });
+
+  async function submit(e: Event) {
+    setFailed(false);
+    await submitForm(e);
+    if (form.errors?.error) setFailed(true);
+  }
 
   const avatarSrc = usePreview(() => form.controls.avatar.value);
   const bannerSrc = usePreview(() => form.controls.banner.value);
@@ -237,18 +281,24 @@ export function UserProfileEditor(props: { user: User }) {
         </Body>
       </Card>
 
-      <Show when={form.isDirty || form.isPending}>
+      <Show when={form.isDirty || form.isPending || failed()}>
         <SaveBar>
           <span>
-            <Trans>You have unsaved changes</Trans>
+            <Show when={failed()} fallback={<Trans>Careful, you have unsaved changes!</Trans>}>
+              <span class="err">
+                <Trans>Couldn't save your changes. Try again.</Trans>
+              </span>
+            </Show>
           </span>
-          <Show when={form.isPending}>
-            <CircularProgress />
-          </Show>
-          <Form2.Reset group={form} onReset={reset} />
-          <Form2.Submit group={form} requireDirty>
-            <Trans>Save</Trans>
-          </Form2.Submit>
+          <button type="button" class="reset" disabled={form.isPending} onClick={discard}>
+            <Trans>Reset</Trans>
+          </button>
+          <button type="button" class="save" disabled={form.isPending || !form.isDirty} onClick={submit}>
+            <Show when={form.isPending}>
+              <CircularProgress />
+            </Show>
+            <Trans>Save changes</Trans>
+          </button>
         </SaveBar>
       </Show>
     </form>
@@ -429,25 +479,5 @@ const Label = styled("div", {
     textTransform: "uppercase",
     letterSpacing: "0.06em",
     color: "var(--md-sys-color-on-surface-variant)",
-  },
-});
-
-const SaveBar = styled("div", {
-  base: {
-    position: "sticky",
-    bottom: "16px",
-    zIndex: 2,
-    display: "flex",
-    alignItems: "center",
-    gap: "8px",
-    marginTop: "16px",
-    padding: "10px 12px 10px 20px",
-    borderRadius: "16px",
-    fontSize: "14px",
-    fontWeight: 600,
-    color: "var(--md-sys-color-on-surface)",
-    background: "var(--md-sys-color-surface-container-highest)",
-    boxShadow: "0 8px 24px rgba(0,0,0,0.25)",
-    "& > span": { flex: 1 },
   },
 });

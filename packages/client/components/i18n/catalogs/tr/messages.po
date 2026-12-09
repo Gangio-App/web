@@ -6290,3 +6290,7 @@ msgstr "Hemen teslimatı kabul ediyorum"
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Read the terms"
 msgstr "Şartları oku"
+
+#: components/app/interface/settings/user/profile/UserProfileEditor.tsx
+msgid "Couldn't save your changes. Try again."
+msgstr "Değişikliklerin kaydedilemedi. Tekrar dene."
