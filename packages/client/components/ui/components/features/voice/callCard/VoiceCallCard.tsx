@@ -10,6 +10,7 @@ import {
   on,
   onCleanup,
   onMount,
+  untrack,
   useContext,
 } from "solid-js";
 import { Portal } from "solid-js/web";
@@ -163,7 +164,8 @@ export function VoiceCallCardContext(props: { children: JSX.Element }) {
    * plain size updates (window resize, sidebar toggles) apply at once.
    */
   function update(next?: NewState) {
-    const switching = (state().type === "fixed") !== !!next;
+    // untracked: callers run inside effects and must not re-run on our own state
+    const switching = untrack(() => state().type === "fixed") !== !!next;
     if (!switching || !document.startViewTransition) {
       updateState(next);
       return;
@@ -258,21 +260,27 @@ export function VoiceChannelCallCardMount(props: {
     const r = rect();
     if (!r || !r.width || !r.height) return;
 
-    if (ongoingCallElsewhere()) {
-      updateSize();
-    } else {
-      updateSize({
-        x: r.left,
-        y: r.top,
-        width: r.width,
-        height: r.height,
-        channel: props.channel,
-        chat: props.chat,
-      });
-    }
+    const elsewhere = ongoingCallElsewhere();
+    const channel = props.channel;
+    const chat = props.chat;
+
+    untrack(() => {
+      if (elsewhere) {
+        updateSize();
+      } else {
+        updateSize({
+          x: r.left,
+          y: r.top,
+          width: r.width,
+          height: r.height,
+          channel,
+          chat,
+        });
+      }
+    });
   });
 
-  onCleanup(() => updateSize());
+  onCleanup(() => untrack(() => updateSize()));
 
   return (
     <div ref={ref} class={css({ position: "absolute", inset: 0 })}>
