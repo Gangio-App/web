@@ -5291,3 +5291,51 @@ msgstr ""
 #: src/interface/DownloadBar.tsx
 msgid "Download for Mac"
 msgstr ""
+
+#: components/modal/modals/ShopGift.tsx
+msgid "Send as a gift"
+msgstr ""
+
+#: components/modal/modals/ShopGift.tsx
+msgid "Send to {name}"
+msgstr ""
+
+#: components/modal/modals/ShopGift.tsx
+msgid "Pick a friend"
+msgstr ""
+
+#: components/modal/modals/ShopGift.tsx
+msgid "You need {n} more coins"
+msgstr ""
+
+#: components/modal/modals/ShopGift.tsx
+msgid "{name} will see it in your DMs. If it isn't claimed in 14 days, you get your coins back."
+msgstr ""
+
+#: components/modal/modals/ShopGift.tsx
+msgid "Search friends"
+msgstr ""
+
+#: components/modal/modals/ShopGift.tsx
+msgid "Sending…"
+msgstr ""
+
+#: components/modal/modals/ShopGift.tsx
+msgid "Gift sent!"
+msgstr ""
+
+#: components/modal/modals/ShopGift.tsx
+msgid "Open DM"
+msgstr ""
+
+#: components/modal/modals/ShopGift.tsx
+msgid "Add some friends to send them gifts."
+msgstr ""
+
+#: components/modal/modals/ShopGift.tsx
+msgid "No friends match that."
+msgstr ""
+
+#: components/modal/modals/ShopGift.tsx
+msgid "Owns it"
+msgstr ""

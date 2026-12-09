@@ -1,3 +1,4 @@
+import type { ShopItem } from "@revolt/common/lib/gangio";
 import type { ChangelogPost } from "./modals/Changelog";
 import {
   API,
@@ -185,6 +186,12 @@ export type Modals =
   | {
       type: "forward_message";
       message: Message;
+    }
+  | {
+      type: "shop_gift";
+      item: ShopItem;
+      balance: number;
+      onSent?: () => void;
     }
   | {
       type: "send_gift";

@@ -41,6 +41,7 @@ import { InboxModal } from "./modals/Inbox";
 import { JoinServerModal } from "./modals/JoinServer";
 import { KickMemberModal } from "./modals/KickMember";
 import { SendGiftModal } from "./modals/SendGift";
+import { ShopGiftModal } from "./modals/ShopGift";
 import { CreatePollModal } from "./modals/CreatePoll";
 import { ForwardMessageModal } from "./modals/ForwardMessage";
 import { ServerBoostModal } from "./modals/ServerBoost";
@@ -158,6 +159,8 @@ export function RenderModal(props: ActiveModal & { onClose: () => void }) {
       return <CreatePollModal {...modalProps} />;
     case "forward_message":
       return <ForwardMessageModal {...modalProps} />;
+    case "shop_gift":
+      return <ShopGiftModal {...modalProps} />;
     case "send_gift":
       return <SendGiftModal {...modalProps} />;
     case "server_boost":

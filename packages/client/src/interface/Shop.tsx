@@ -84,7 +84,7 @@ export function Shop() {
   const [busy, setBusy] = createSignal<string>();
   const [flash, setFlash] = createSignal<string>();
   const [toast, setToast] = createSignal<{ text: string; error?: boolean; key: number }>();
-  const [profile, { mutate }] = createResource(() => fetchShop(token()));
+  const [profile, { mutate, refetch }] = createResource(() => fetchShop(token()));
 
   let toastTimer: ReturnType<typeof setTimeout> | undefined;
   function say(text: string, error = false) {
@@ -193,6 +193,7 @@ export function Shop() {
             </span>
           </Show>
           <div class="action">
+            <div class="main">
             <Show
               when={owned()}
               fallback={
@@ -220,6 +221,21 @@ export function Shop() {
                 </Action>
               </Show>
             </Show>
+            </div>
+            <Gift
+              aria-label={t`Send as a gift`}
+              title={t`Send as a gift`}
+              onClick={() =>
+                openModal({
+                  type: "shop_gift",
+                  item: props.item,
+                  balance: props.p.balance,
+                  onSent: () => refetch(),
+                })
+              }
+            >
+              <Symbol size={17} fill>redeem</Symbol>
+            </Gift>
           </div>
         </div>
         <div class="meta">
@@ -711,8 +727,11 @@ const Card = styled("div", {
       bottom: "8px",
       opacity: 0,
       transform: "translateY(8px)",
+      display: "flex",
+      gap: "6px",
       transition: "opacity 0.18s, transform 0.22s cubic-bezier(.22,1,.36,1)",
     },
+    "& .action > .main": { flex: 3, minWidth: 0, display: "flex" },
     "& .meta": { display: "flex", flexDirection: "column", gap: "3px", padding: "10px 12px 12px" },
     "& .name": { fontSize: "13px", fontWeight: 700, color: "var(--md-sys-color-on-surface)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" },
     "& .row": { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "6px" },
@@ -762,6 +781,28 @@ const Action = styled("button", {
     },
     "&[data-kind=locked]": { cursor: "not-allowed", color: "rgba(255, 255, 255, 0.75)", background: "rgba(0, 0, 0, 0.4)" },
     _disabled: { opacity: 0.85 },
+  },
+});
+
+/** Gift: the last quarter of the action row */
+const Gift = styled("button", {
+  base: {
+    flex: 1,
+    display: "grid",
+    placeItems: "center",
+    height: "32px",
+    border: "none",
+    borderRadius: "10px",
+    cursor: "pointer",
+    color: "#fff",
+    background: "rgba(0, 0, 0, 0.4)",
+    backdropFilter: "blur(8px)",
+    boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.12)",
+    transition: "background 0.15s, transform 0.12s, color 0.15s",
+    _hover: { color: "#34d399", background: "rgba(16, 185, 129, 0.22)" },
+    _active: { transform: "scale(0.94)" },
+    "& span": { transition: "transform 0.25s cubic-bezier(.34,1.56,.64,1)" },
+    "&:hover span": { transform: "rotate(-12deg) scale(1.12)" },
   },
 });
 
