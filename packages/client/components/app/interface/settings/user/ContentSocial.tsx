@@ -8,7 +8,7 @@ import { Column } from "@revolt/ui";
 import { Choice, SettingsCard, SettingsRow, Toggle } from "../_layout/Rows";
 import { SettingsSection } from "../_layout/Section";
 
-import { usePrivacyPrefs, useProfileField } from "./DataPrivacy";
+import { usePrivacyPrefs } from "./DataPrivacy";
 
 type DMVisibility = "Everyone" | "Friends";
 
@@ -21,7 +21,6 @@ export function ContentSocial() {
   const navigate = useNavigate();
   const { pop } = useModals();
   const { prefs, set, saving } = usePrivacyPrefs();
-  const dms = useProfileField<DMVisibility>("direct_message_visibility", "Everyone");
 
   const blocked = () => client().users.toList().filter((u) => u.relationship === "Blocked").length;
 
@@ -39,9 +38,9 @@ export function ContentSocial() {
             title={<Trans>Who can message me</Trans>}
             below={
               <Choice<DMVisibility>
-                value={dms.value()}
-                disabled={dms.busy()}
-                onChange={dms.update}
+                value={prefs()?.dms_friends_only ? "Friends" : "Everyone"}
+                disabled={!prefs() || saving()}
+                onChange={(v) => set({ dms_friends_only: v === "Friends" })}
                 options={[
                   { value: "Everyone", label: t`Everyone`, icon: "public", hint: t`People you share a server with` },
                   { value: "Friends", label: t`Friends only`, icon: "group", hint: t`Nobody else can start a DM` },

@@ -30,6 +30,7 @@ export function ProfileActions(props: {
   const { t } = useLingui();
   const navigate = useNavigate();
   const { openModal } = useModals();
+  const dmError = () => t`Couldn't open a DM. They may only accept messages from friends.`;
   const state = useState();
 
   /**
@@ -39,8 +40,8 @@ export function ProfileActions(props: {
     props.user.openDM().then((channel) => {
       navigate(channel.path ?? `/channel/${channel.id}`);
       dismissFloatingElements();
-    }).catch(err => {
-      console.error('Failed to open DM:', err);
+    }).catch(() => {
+      openModal({ type: "error2", error: new Error(dmError()) });
     });
   }
 

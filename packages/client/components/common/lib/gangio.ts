@@ -998,6 +998,8 @@ export const pingStreaming = (token: string | undefined) =>
 export interface PrivacyPrefs {
   share_activity: boolean;
   message_requests: boolean;
+  /** Only friends can open a DM with you */
+  dms_friends_only: boolean;
 }
 
 export const fetchPrefs = (token: string | undefined) => socialCall<PrivacyPrefs>("prefs/get", token, {});

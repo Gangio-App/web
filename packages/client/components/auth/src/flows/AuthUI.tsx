@@ -71,8 +71,17 @@ export function DateOfBirth() {
 /**
  * Our own dropdown: a button and a floating list (native selects use the OS look)
  */
-function Pick(props: { name: string; placeholder: string; options: { value: string; label: string }[] }) {
-  const [value, setValue] = createSignal("");
+function Pick(props: {
+  name?: string;
+  placeholder: string;
+  options: { value: string; label: string }[];
+  /** controlled use: current value and change handler */
+  value?: string;
+  onChange?: (value: string) => void;
+}) {
+  const [inner, setInner] = createSignal("");
+  const value = () => props.value ?? inner();
+  const setValue = (v: string) => (props.onChange ? props.onChange(v) : setInner(v));
   const [open, setOpen] = createSignal(false);
   const [active, setActive] = createSignal(0);
   const [pos, setPos] = createSignal({ left: 0, top: 0, width: 0, up: false });
@@ -138,7 +147,9 @@ function Pick(props: { name: string; placeholder: string; options: { value: stri
 
   return (
     <>
-      <input type="hidden" name={props.name} value={value()} />
+      <Show when={props.name}>
+        <input type="hidden" name={props.name} value={value()} />
+      </Show>
       <button
         ref={button}
         type="button"
@@ -192,13 +203,7 @@ function Pick(props: { name: string; placeholder: string; options: { value: stri
   );
 }
 
-const DobBox = styled("div", {
-  base: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "6px",
-    "& .label": { fontSize: "12px", fontWeight: 800, letterSpacing: "0.04em", textTransform: "uppercase", color: "var(--md-sys-color-on-surface-variant)" },
-    "& .row": { display: "grid", gridTemplateColumns: "1.4fr 1fr 1.1fr", gap: "8px" },
+const PICK_STYLES = {
     "& .pick": {
       display: "flex",
       alignItems: "center",
@@ -225,7 +230,47 @@ const DobBox = styled("div", {
     "& .pick[data-empty]": { color: "var(--md-sys-color-outline)" },
     "& .pick svg": { flexShrink: 0, color: "var(--md-sys-color-outline)", transition: "transform 0.2s" },
     "& .pick[data-open] svg": { transform: "rotate(180deg)" },
+} as const;
+
+const DobBox = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "6px",
+    "& .label": { fontSize: "12px", fontWeight: 800, letterSpacing: "0.04em", textTransform: "uppercase", color: "var(--md-sys-color-on-surface-variant)" },
+    "& .row": { display: "grid", gridTemplateColumns: "1.4fr 1fr 1.1fr", gap: "8px" },
+    ...PICK_STYLES,
     "& .hint": { fontSize: "12px", color: "var(--md-sys-color-outline)" },
+  },
+});
+
+/**
+ * Our dropdown for anywhere in the app (same look as the date of birth pickers)
+ */
+export function Dropdown(props: {
+  value: string;
+  onChange: (value: string) => void;
+  options: { value: string; label: string }[];
+  placeholder?: string;
+  width?: string;
+}) {
+  return (
+    <DropBox style={{ width: props.width ?? "200px" }}>
+      <Pick
+        placeholder={props.placeholder ?? ""}
+        options={props.options}
+        value={props.value}
+        onChange={props.onChange}
+      />
+    </DropBox>
+  );
+}
+
+const DropBox = styled("div", {
+  base: {
+    display: "grid",
+    ...PICK_STYLES,
+    "& .pick": { ...PICK_STYLES["& .pick"], height: "38px", borderRadius: "10px", fontWeight: 700 },
   },
 });
 

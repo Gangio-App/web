@@ -24,6 +24,7 @@ export function UserCard(
 ) {
   const { t } = useLingui();
   const { openModal } = useModals();
+  const dmError = () => t`Couldn't open a DM. They may only accept messages from friends.`;
   const [message, setMessage] = createSignal("");
   const [busy, setBusy] = createSignal(false);
 
@@ -43,10 +44,11 @@ export function UserCard(
     e?.preventDefault();
     const content = message().trim();
     if (!content) return;
-    props.user.openDM().then((channel) => {
-      channel.sendMessage({ content });
-      setMessage("");
-    });
+    props.user
+      .openDM()
+      .then((channel) => channel.sendMessage({ content }))
+      .then(() => setMessage(""))
+      .catch(() => openModal({ type: "error2", error: new Error(dmError()) }));
   }
 
   function openEdit() {

@@ -21,6 +21,8 @@ import {
   MonospaceFonts,
 } from "@revolt/ui/themes/fonts";
 
+import { Dropdown } from "@revolt/auth/src/flows/AuthUI";
+
 import { Choice, SettingsCard, SettingsRow, Toggle } from "../../_layout/Rows";
 import { SettingsSection } from "../../_layout/Section";
 
@@ -219,24 +221,24 @@ export function AppearanceMenu() {
             icon="text_fields"
             title={<Trans>Interface font</Trans>}
             control={
-              <Select
+              <Dropdown
                 value={state.theme.interfaceFont}
                 onChange={(v) => state.theme.setInterfaceFont(v as Fonts)}
-              >
-                <For each={FONT_KEYS}>{(key) => <option value={key}>{key}</option>}</For>
-              </Select>
+                options={FONT_KEYS.map((key) => ({ value: key, label: key }))}
+                width="220px"
+              />
             }
           />
           <SettingsRow
             icon="code"
             title={<Trans>Code font</Trans>}
             control={
-              <Select
+              <Dropdown
                 value={state.theme.monospaceFont}
                 onChange={(v) => state.theme.setMonospaceFont(v as MonospaceFonts)}
-              >
-                <For each={MONOSPACE_FONT_KEYS}>{(key) => <option value={key}>{key}</option>}</For>
-              </Select>
+                options={MONOSPACE_FONT_KEYS.map((key) => ({ value: key, label: key }))}
+                width="220px"
+              />
             }
           />
         </SettingsCard>
@@ -313,13 +315,6 @@ function Range(props: { min: number; max: number; value: number; reset: number; 
   );
 }
 
-function Select(props: { value: string; onChange: (v: string) => void; children: JSX.Element }) {
-  return (
-    <SelectBase value={props.value} onChange={(e) => props.onChange(e.currentTarget.value)}>
-      {props.children}
-    </SelectBase>
-  );
-}
 
 const Preview = styled("div", {
   base: {
@@ -450,24 +445,6 @@ const RangeBase = styled("div", {
   },
 });
 
-const SelectBase = styled("select", {
-  base: {
-    height: "36px",
-    minWidth: "160px",
-    padding: "0 10px",
-    border: "none",
-    borderRadius: "10px",
-    cursor: "pointer",
-    font: "inherit",
-    fontSize: "13px",
-    fontWeight: 700,
-    color: "var(--md-sys-color-on-surface)",
-    background: "var(--md-sys-color-surface-container-high)",
-    outline: "none",
-    "&:focus": { boxShadow: "inset 0 0 0 2px var(--md-sys-color-primary)" },
-    "& option": { color: "var(--md-sys-color-on-surface)", background: "var(--md-sys-color-surface-container-high)" },
-  },
-});
 
 const Packs = styled("div", {
   base: {

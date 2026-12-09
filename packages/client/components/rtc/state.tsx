@@ -13,7 +13,8 @@ import {
 import { useModals } from "@revolt/modal";
 import { RoomContext } from "solid-livekit-components";
 
-import { Room, Track, ScreenSharePresets } from "livekit-client";
+import { AudioPresets, Room, RoomEvent, Track, ScreenSharePresets, VideoPresets } from "livekit-client";
+import E2EEWorker from "livekit-client/e2ee-worker?worker";
 import { DenoiseTrackProcessor } from "livekit-rnnoise-processor";
 import { Channel } from "stoat.js";
 
@@ -24,6 +25,8 @@ import { VoiceCallCardContext } from "@revolt/ui/components/features/voice/callC
 import { CONFIGURATION } from "@revolt/common";
 import { InRoom } from "./components/InRoom";
 import { RoomAudioManager } from "./components/RoomAudioManager";
+import { CallEncryption, callEncryptionSupported } from "./e2ee";
+import { pickVoiceNode } from "./nodes";
 import { playSound } from "../common/lib/sounds";
 import { activityFromTitle, pingStreaming, setMyActivity, setStreamThumb, snapshotTrack } from "../common/lib/gangio";
 
@@ -72,6 +75,15 @@ const SCREEN_SHARE_DIMENSIONS: Record<
   "4k":   { width: 3840, height: 2160 },
 };
 
+/** Bitrate ceilings at 30 fps, tuned so text stays sharp */
+const SCREEN_SHARE_BITRATES: Record<ScreenShareResolution, number> = {
+  low: 600_000,
+  medium: 2_200_000,
+  high: 4_500_000,
+  ultra: 7_500_000,
+  "4k": 12_000_000,
+};
+
 /** Clamp any stored framerate to a valid option; fall back to 30. */
 export function resolveFrameRate(fps: number): ScreenShareFrameRate {
   if (fps === 15 || fps === 24 || fps === 60) return fps;
@@ -90,27 +102,40 @@ export function buildScreenShareOptions(
   const preset = SCREEN_SHARE_PRESETS[resolution];
   const dimensions = SCREEN_SHARE_DIMENSIONS[resolution];
 
+  // high frame rates are usually games/video, low ones code and documents
+  const motion = frameRate >= 60;
+
   const captureOptions = {
-    audio: includeAudio,
+    audio: includeAudio
+      ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 2 }
+      : false,
     selfBrowserSurface: "include" as const,
     systemAudio: "include" as const,
+    contentHint: motion ? ("motion" as const) : ("detail" as const),
     resolution: {
       ...dimensions,
       frameRate,
     },
   };
 
+  const bitrate = Math.round(
+    SCREEN_SHARE_BITRATES[resolution] * (frameRate >= 60 ? 1.6 : frameRate <= 15 ? 0.6 : 1),
+  );
+
   const publishOptions = {
     screenShareEncoding: {
       ...preset.encoding,
-      // For 60 fps tiers bump the bitrate ceiling to avoid quality drops
-      maxBitrate:
-        frameRate === 60
-          ? Math.max(preset.encoding.maxBitrate ?? 0, 8_000_000)
-          : preset.encoding.maxBitrate,
+      maxBitrate: Math.max(preset.encoding.maxBitrate ?? 0, bitrate),
       maxFramerate: frameRate,
     },
     videoCodec: "vp9" as const,
+    // anyone whose device can't decode VP9 gets VP8 instead of a black screen
+    backupCodec: { codec: "vp8" as const },
+    degradationPreference: motion ? ("maintain-framerate" as const) : ("maintain-resolution" as const),
+    // shared tab/system audio: full-band stereo, no silence cutting
+    audioPreset: AudioPresets.musicHighQualityStereo,
+    dtx: false,
+    red: true,
   };
 
   return { captureOptions, publishOptions };
@@ -122,6 +147,11 @@ export function buildScreenShareOptions(
 
 class Voice {
   #settings: VoiceSettings;
+
+  /** End-to-end encryption for the current call (undefined if unsupported) */
+  encryption: Accessor<CallEncryption | undefined>;
+  #setEncryption: Setter<CallEncryption | undefined>;
+  #encryption?: CallEncryption;
   #readyForParticipantSounds = false;
 
   channel: Accessor<Channel | undefined>;
@@ -166,6 +196,10 @@ class Voice {
 
   constructor(voiceSettings: VoiceSettings) {
     this.#settings = voiceSettings;
+
+    const [encryption, setEncryption] = createSignal<CallEncryption>();
+    this.encryption = encryption;
+    this.#setEncryption = setEncryption;
 
     const [channel, setChannel] = createSignal<Channel>();
     this.channel = channel;
@@ -222,11 +256,19 @@ class Voice {
   async connect(channel: Channel, auth?: { url: string; token: string }) {
     this.disconnect();
 
+    const encryption = callEncryptionSupported() ? new CallEncryption() : undefined;
+    this.#encryption?.destroy();
+    this.#encryption = encryption;
+    this.#setEncryption(encryption);
+
     const room = new Room({
       audioCaptureDefaults: {
         deviceId: this.#settings.preferredAudioInputDevice,
         echoCancellation: this.#settings.echoCancellation,
         noiseSuppression: this.#settings.noiseSupression === "browser",
+        autoGainControl: true,
+        channelCount: 1,
+        sampleRate: 48000,
       },
       audioOutput: {
         deviceId: this.#settings.preferredAudioOutputDevice,
@@ -236,18 +278,35 @@ class Voice {
         resolution: { width: 1920, height: 1080, frameRate: 30 },
       },
       videoCaptureDefaults: {
-        resolution: { width: 1280, height: 720, frameRate: 30 },
+        resolution: VideoPresets.h720.resolution,
       },
       publishDefaults: {
+        // voice: 64 kbps Opus (well above the 32 kbps default), with redundant
+        // packets so a lost packet doesn't become a gap, and silence skipped
+        audioPreset: { maxBitrate: 64_000, priority: "high" },
+        red: true,
+        dtx: true,
+        // camera: VP9 with layers so slow connections get a lower layer
+        // instead of freezing, VP8 for devices without VP9
+        videoCodec: "vp9",
+        backupCodec: { codec: "vp8" },
+        videoEncoding: { maxBitrate: 2_500_000, maxFramerate: 30, priority: "high" },
+        videoSimulcastLayers: [VideoPresets.h180, VideoPresets.h360],
         screenShareEncoding: {
-          maxBitrate: 3_000_000,
+          maxBitrate: 4_500_000,
           maxFramerate: 30,
         },
-        videoCodec: "vp9",
+        degradationPreference: "balanced",
       },
       dynacast: true,
       adaptiveStream: true,
+      e2ee: encryption ? { keyProvider: encryption.keyProvider, worker: new E2EEWorker() } : undefined,
     });
+
+    if (encryption) {
+      await encryption.attach(room);
+      room.on(RoomEvent.EncryptionError, (e) => console.warn("[e2ee]", e));
+    }
 
     batch(() => {
       this.#setRoom(room);
@@ -263,6 +322,13 @@ class Voice {
 
     room.addListener("connected", () => {
       this.#setState("CONNECTED");
+
+      if (encryption) {
+        void room
+          .setE2EEEnabled(true)
+          .then(() => encryption.start())
+          .catch((e) => console.error("[e2ee] could not start", e));
+      }
 
       this.#readyForParticipantSounds = false;
       setTimeout(() => {
@@ -298,7 +364,7 @@ class Voice {
     });
 
     if (!auth) {
-      auth = await channel.joinCall("worldwide");
+      auth = await channel.joinCall(await pickVoiceNode());
     }
 
     await room.connect(auth.url, auth.token, {
@@ -312,6 +378,9 @@ class Voice {
 
     room.removeAllListeners();
     room.disconnect();
+    this.#encryption?.destroy();
+    this.#encryption = undefined;
+    this.#setEncryption(undefined);
 
     batch(() => {
       this.#setState("READY");
