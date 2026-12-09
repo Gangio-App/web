@@ -75,6 +75,14 @@ const Config: SettingsConfiguration<Server> = {
       return <ServerRoleEditor context={server} roleId={id.substring(6)} />;
     }
 
+    // pages only managers may open, even if reached directly
+    if (
+      ["overview", "tag", "perks", "engagement", "invites"].includes(id ?? "") &&
+      !server.havePermission("ManageServer")
+    ) {
+      return null;
+    }
+
     switch (id) {
       case "overview":
         return <Overview server={server} />;
@@ -116,6 +124,7 @@ const Config: SettingsConfiguration<Server> = {
           title: <TextWithEmoji content={server.name} />,
           entries: [
             {
+              hidden: !server.havePermission("ManageServer"),
               id: "overview",
               icon: <BiSolidInfoCircle size={20} />,
               title: <Trans>Overview</Trans>,
