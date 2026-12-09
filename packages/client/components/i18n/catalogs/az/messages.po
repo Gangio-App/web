@@ -5527,7 +5527,7 @@ msgid "You need to be {MIN_AGE} or older to use Gangio, so this account has been
 msgstr ""
 
 #: components/auth/src/flows/AuthUI.tsx
-msgid "I have read and agree to Gangio's {0} and {1}."
+msgid "I have read and agree to Gangio's {TERMS} and {PRIVACY}."
 msgstr ""
 
 #: components/auth/src/flows/AuthUI.tsx
@@ -5536,4 +5536,128 @@ msgstr ""
 
 #: components/auth/src/flows/AuthUI.tsx
 msgid "Need an account?"
+msgstr ""
+
+#: src/interface/navigation/UserPanel.tsx
+msgid "Buy your first shop item"
+msgstr ""
+
+#: src/interface/navigation/UserPanel.tsx
+msgid "Challenge complete! +{bonus} Gang Coins for your first purchase."
+msgstr ""
+
+#: src/interface/navigation/UserPanel.tsx
+msgid "Active challenge"
+msgstr ""
+
+#: src/interface/navigation/UserPanel.tsx
+msgid "Buy a Shop item"
+msgstr ""
+
+#: src/interface/navigation/UserPanel.tsx
+msgid "Earn"
+msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Avatar frame"
+msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Name effect"
+msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Name font"
+msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Give your avatar a new look."
+msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Make your name stand out."
+msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Look at my new frame!"
+msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "How does my name look?"
+msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Challenge complete: +{bonus} Gang Coins for your first purchase!"
+msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "By clicking \"Buy with Gang Coins\", you agree to the Gang Coins & Shop Terms. You're getting a limited licence to use this item on Gangio, and Gang Coin purchases are non-refundable."
+msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Buying…"
+msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Buy with Gang Coins"
+msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Using Gang Coins"
+msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "You own this"
+msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Today"
+msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Checkout"
+msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Purchase complete"
+msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "It's yours!"
+msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "It's on your name now."
+msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "It's on your avatar now."
+msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Payment method"
+msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Gang Coins balance"
+msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Not enough Gang Coins"
+msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Balance after purchase"
+msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "I agree to the immediate delivery of my digital item and understand that, once it's delivered, this purchase can't be cancelled or refunded."
+msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "I agree to the immediate delivery"
+msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Read the terms"
 msgstr ""

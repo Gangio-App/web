@@ -23,7 +23,6 @@ import {
   refreshNames,
   setLocalFrame,
   setLocalNameStyle,
-  shopBuy,
   shopCheckin,
   shopEquip,
   shopNameColor,
@@ -120,13 +119,36 @@ export function Shop() {
       refreshNames();
       setFlash(key);
       setTimeout(() => setFlash(undefined), 700);
-      if (ok) say(ok(next));
+      if (next.challenge_bonus) {
+        const bonus = next.challenge_bonus.toLocaleString();
+        say(t`Challenge complete! +${bonus} Gang Coins for your first purchase.`);
+      } else if (ok) say(ok(next));
     } catch (e) {
       say((e as Error).message, true);
     } finally {
       setBusy(undefined);
     }
   }
+
+  /** Buying always goes through the checkout, so nobody buys by accident */
+  const checkout = (item: ShopItem) =>
+    openModal({
+      type: "shop_checkout",
+      item,
+      balance: profile()?.balance ?? 0,
+      onDone: (next) => run(item.id, async () => next),
+    });
+  const details = (item: ShopItem) => {
+    const p = profile();
+    if (!p) return;
+    openModal({
+      type: "shop_item",
+      item,
+      profile: p,
+      onBought: (next) => run(item.id, async () => next),
+      onGifted: () => refetch(),
+    });
+  };
 
   const myName = () => client().user?.displayName ?? client().user?.username ?? "gangio";
   const ofType = (p: ShopProfile, type: ShopItem["type"]) => p.items.filter((i) => i.type === type);
@@ -162,6 +184,7 @@ export function Shop() {
         first_server: t`Create your first server`,
         official: t`Join the Gangio Official Server`,
         first1k: t`First 1K users welcome bonus`,
+        first_purchase: t`Buy your first shop item`,
       } as Record<string, string>
     )[key] ?? key;
 
@@ -185,7 +208,13 @@ export function Shop() {
         data-flash={flash() === props.item.id ? "" : undefined}
         style={{ "animation-delay": `${Math.min(props.index, 12) * 35}ms` }}
       >
-        <div class="stage">
+        <div
+          class="stage"
+          onClick={(e) => {
+            if ((e.target as HTMLElement).closest("button")) return;
+            details(props.item);
+          }}
+        >
           {props.preview}
           <Show when={props.equipped}>
             <span class="tick">
@@ -354,7 +383,7 @@ export function Shop() {
                               frame={item.image ?? undefined}
                             />
                           }
-                          onBuy={() => run(item.id, () => shopBuy(token(), item.id), () => boughtText(item.name))}
+                          onBuy={() => checkout(item)}
                           onEquip={() => run(item.id, () => shopEquip(token(), item.id), () => equippedText(item.name))}
                           onRemove={() => run(item.id, () => shopEquip(token(), null), () => t`Frame removed`)}
                         />
@@ -382,7 +411,7 @@ export function Shop() {
                           index={i()}
                           equipped={p().name_style.effect === item.id}
                           preview={<span class="nameprev"><StyledName style={nameStyleOf(p(), { effect: item.style as never })}>{myName()}</StyledName></span>}
-                          onBuy={() => run(item.id, () => shopBuy(token(), item.id), () => boughtNameText(item.name))}
+                          onBuy={() => checkout(item)}
                           onEquip={() => run(item.id, () => shopEquip(token(), item.id), () => equippedText(item.name))}
                           onRemove={() => run(item.id, () => shopEquip(token(), null, "name_effect"), () => t`Name style removed`)}
                         />
@@ -400,7 +429,7 @@ export function Shop() {
                           index={i()}
                           equipped={p().name_style.font === item.id}
                           preview={<span class="nameprev"><StyledName style={nameStyleOf(p(), { font: item.style as never })}>{myName()}</StyledName></span>}
-                          onBuy={() => run(item.id, () => shopBuy(token(), item.id), () => boughtNameText(item.name))}
+                          onBuy={() => checkout(item)}
                           onEquip={() => run(item.id, () => shopEquip(token(), item.id), () => equippedText(item.name))}
                           onRemove={() => run(item.id, () => shopEquip(token(), null, "name_font"), () => t`Name style removed`)}
                         />
@@ -424,7 +453,7 @@ export function Shop() {
                               <Action
                                 data-kind={p().balance >= item().price ? "buy" : "locked"}
                                 disabled={p().balance < item().price || busy() === item().id}
-                                onClick={() => run(item().id, () => shopBuy(token(), item().id), () => boughtNameText(item().name))}
+                                onClick={() => checkout(item())}
                               >
                                 <Coin size={14} /> {item().price.toLocaleString()}
                               </Action>
@@ -703,6 +732,7 @@ const Card = styled("div", {
       borderRadius: "16px 16px 12px 12px",
       background: "radial-gradient(70% 80% at 50% 60%, rgba(var(--rc), 0.22), transparent 70%), var(--md-sys-color-surface-container)",
       transition: "background 0.3s",
+      cursor: "pointer",
     },
     "& .stage > :first-child": { transition: "transform 0.35s cubic-bezier(.34,1.56,.64,1)" },
     "& .nameprev": { fontSize: "18px", lineHeight: 1.5, padding: "0 10px", maxWidth: "100%", textAlign: "center" },

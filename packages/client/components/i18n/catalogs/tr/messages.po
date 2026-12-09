@@ -6156,8 +6156,8 @@ msgid "You need to be {MIN_AGE} or older to use Gangio, so this account has been
 msgstr "Gangio'yu kullanmak için {MIN_AGE} yaşında veya daha büyük olmalısın, bu yüzden bu hesap devre dışı bırakıldı. Doğum gününü yanlışlıkla girdiysen destek ekibimizle iletişime geç."
 
 #: components/auth/src/flows/AuthUI.tsx
-msgid "I have read and agree to Gangio's {0} and {1}."
-msgstr "Gangio'nun {0} ve {1} metinlerini okudum, kabul ediyorum."
+msgid "I have read and agree to Gangio's {TERMS} and {PRIVACY}."
+msgstr "Gangio'nun {TERMS} ve {PRIVACY} metinlerini okudum, kabul ediyorum."
 
 #: components/auth/src/flows/AuthUI.tsx
 msgid "Already have an account?"
@@ -6166,3 +6166,127 @@ msgstr "Zaten hesabın var mı?"
 #: components/auth/src/flows/AuthUI.tsx
 msgid "Need an account?"
 msgstr "Hesabın yok mu?"
+
+#: src/interface/navigation/UserPanel.tsx
+msgid "Buy your first shop item"
+msgstr "İlk mağaza ürününü satın al"
+
+#: src/interface/navigation/UserPanel.tsx
+msgid "Challenge complete! +{bonus} Gang Coins for your first purchase."
+msgstr "Görev tamamlandı! İlk satın alımın için +{bonus} Gang Coin."
+
+#: src/interface/navigation/UserPanel.tsx
+msgid "Active challenge"
+msgstr "Aktif görev"
+
+#: src/interface/navigation/UserPanel.tsx
+msgid "Buy a Shop item"
+msgstr "Mağazadan bir ürün al"
+
+#: src/interface/navigation/UserPanel.tsx
+msgid "Earn"
+msgstr "Kazan"
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Avatar frame"
+msgstr "Avatar çerçevesi"
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Name effect"
+msgstr "İsim efekti"
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Name font"
+msgstr "İsim yazı tipi"
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Give your avatar a new look."
+msgstr "Avatarına yeni bir görünüm kazandır."
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Make your name stand out."
+msgstr "İsmini öne çıkar."
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Look at my new frame!"
+msgstr "Yeni çerçeveme bak!"
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "How does my name look?"
+msgstr "İsmim nasıl görünüyor?"
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Challenge complete: +{bonus} Gang Coins for your first purchase!"
+msgstr "Görev tamamlandı: ilk satın alımın için +{bonus} Gang Coin!"
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "By clicking \"Buy with Gang Coins\", you agree to the Gang Coins & Shop Terms. You're getting a limited licence to use this item on Gangio, and Gang Coin purchases are non-refundable."
+msgstr "\"Gang Coin ile satın al\" düğmesine tıklayarak Gang Coin ve Mağaza Şartları'nı kabul etmiş olursun. Bu ürünü Gangio'da kullanmak için sınırlı bir lisans alırsın; Gang Coin ile yapılan satın alımlar iade edilmez."
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Buying…"
+msgstr "Satın alınıyor…"
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Buy with Gang Coins"
+msgstr "Gang Coin ile satın al"
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Using Gang Coins"
+msgstr "Gang Coin ile"
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "You own this"
+msgstr "Bu senin"
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Today"
+msgstr "Bugün"
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Checkout"
+msgstr "Ödeme"
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Purchase complete"
+msgstr "Satın alma tamamlandı"
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "It's yours!"
+msgstr "Artık senin!"
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "It's on your name now."
+msgstr "Artık isminde."
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "It's on your avatar now."
+msgstr "Artık avatarında."
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Payment method"
+msgstr "Ödeme yöntemi"
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Gang Coins balance"
+msgstr "Gang Coin bakiyesi"
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Not enough Gang Coins"
+msgstr "Yeterli Gang Coin yok"
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Balance after purchase"
+msgstr "Satın alma sonrası bakiye"
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "I agree to the immediate delivery of my digital item and understand that, once it's delivered, this purchase can't be cancelled or refunded."
+msgstr "Dijital ürünümün hemen teslim edilmesini kabul ediyorum ve teslim edildikten sonra bu satın alımın iptal veya iade edilemeyeceğini anlıyorum."
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "I agree to the immediate delivery"
+msgstr "Hemen teslimatı kabul ediyorum"
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Read the terms"
+msgstr "Şartları oku"

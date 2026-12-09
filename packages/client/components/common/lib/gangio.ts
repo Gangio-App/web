@@ -127,6 +127,8 @@ export interface ShopProfile {
   next_checkin: number;
   today: { chat: number; voice: number };
   milestones: { key: string; coins: number; done: boolean }[];
+  /** Set after a purchase that completed the "buy your first item" challenge */
+  challenge_bonus?: number;
   rules: {
     chat_daily_cap: number;
     voice_daily_cap: number;

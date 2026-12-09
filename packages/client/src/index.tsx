@@ -50,6 +50,7 @@ import { Safety } from "./interface/Safety";
 import { Shop } from "./interface/Shop";
 import { GangCoins } from "./interface/GangCoins";
 import { ServerHome } from "./interface/ServerHome";
+import { PaidServices } from "./interface/PaidServices";
 import { Terms } from "./interface/Terms";
 import { ChannelPage } from "./interface/channels/ChannelPage";
 import "./serviceWorkerInterface";
@@ -164,6 +165,8 @@ render(
         </Route>
         <Route path="/privacy" component={Privacy as never} />
         <Route path="/terms" component={Terms as never} />
+        <Route path="/paid-services" component={PaidServices as never} />
+        <Route path="/terms/paid-services" component={PaidServices as never} />
         <Route path="/cookies" component={Cookies as never} />
         <Route path="/acceptable-use" component={AcceptableUse as never} />
         <Route path="/guidelines" component={CommunityGuidelines as never} />

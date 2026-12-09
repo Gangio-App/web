@@ -1,4 +1,4 @@
-import type { ShopItem } from "@revolt/common/lib/gangio";
+import type { ShopItem, ShopProfile } from "@revolt/common/lib/gangio";
 import type { ChangelogPost } from "./modals/Changelog";
 import {
   API,
@@ -186,6 +186,19 @@ export type Modals =
   | {
       type: "forward_message";
       message: Message;
+    }
+  | {
+      type: "shop_item";
+      item: ShopItem;
+      profile: ShopProfile;
+      onBought?: (next: ShopProfile, item: ShopItem) => void;
+      onGifted?: () => void;
+    }
+  | {
+      type: "shop_checkout";
+      item: ShopItem;
+      balance: number;
+      onDone?: (next: ShopProfile, item: ShopItem) => void;
     }
   | {
       type: "shop_gift";

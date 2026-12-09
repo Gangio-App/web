@@ -34,6 +34,7 @@ const URLS = {
 export const LEGAL_PAGES: { href: string; label: string; desc: string }[] = [
   { href: "/terms", label: "Terms of Service", desc: "Your agreement with Gangio." },
   { href: "/privacy", label: "Privacy Policy", desc: "What we collect and why." },
+  { href: "/paid-services", label: "Gang Coins & Shop Terms", desc: "Coins, shop items, gifts and boosts." },
   { href: "/cookies", label: "Cookie Policy", desc: "How we use cookies and storage." },
   { href: "/acceptable-use", label: "Acceptable Use", desc: "What you can and can't do here." },
   { href: "/guidelines", label: "Community Guidelines", desc: "How we keep communities healthy." },
