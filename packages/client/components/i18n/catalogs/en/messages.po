@@ -6579,3 +6579,11 @@ msgstr "Open server"
 #: components/modal/modals/JoinServer.tsx
 msgid "Join server"
 msgstr "Join server"
+
+#: components/ui/components/features/messaging/elements/Reactions.tsx
+msgid "Super react (50 Gang Coins)"
+msgstr "Super react (50 Gang Coins)"
+
+#: components/ui/components/features/messaging/elements/Reactions.tsx
+msgid "Couldn't super react"
+msgstr "Couldn't super react"

@@ -48,6 +48,11 @@ interface Props {
   addReaction(reaction: string): void;
 
   /**
+   * Super react (costs Gang Coins); hidden when not allowed
+   */
+  superReaction?(reaction: string): Promise<void>;
+
+  /**
    * Send a GIF reaction
    * @param text Message
    */
@@ -64,6 +69,7 @@ interface Props {
  * Message reactions
  */
 export function Reactions(props: Props) {
+  const { t } = useLingui();
   /**
    * Determine two lists of 'required' and 'optional' reactions
    */
@@ -96,6 +102,30 @@ export function Reactions(props: Props) {
    * @param both Whether to check if both are present
    * @returns Number of either required or optional if present
    */
+  const [superBusy, setSuperBusy] = createSignal(false);
+  const [superError, setSuperError] = createSignal<string>();
+  const superHint = () => t`Super react (50 Gang Coins)`;
+
+  /** Normalise the picker's emoji, then react or super react */
+  async function pick(raw: string, isSuper: boolean) {
+    const emoji = raw.startsWith(":")
+      ? raw.slice(1, raw.length - 1)
+      : startsWithPackPUA(raw)
+        ? raw.slice(1)
+        : raw;
+    if (!isSuper || !props.superReaction) return props.addReaction(emoji);
+    setSuperBusy(true);
+    setSuperError(undefined);
+    try {
+      await props.superReaction(emoji);
+    } catch (e) {
+      setSuperError(typeof e === "string" ? e : ((e as Error)?.message ?? t`Couldn't super react`));
+      setTimeout(() => setSuperError(undefined), 4000);
+    } finally {
+      setSuperBusy(false);
+    }
+  }
+
   const hasReactions = (both?: boolean) => {
     const { required, optional } = lists();
     return both
@@ -137,15 +167,7 @@ export function Reactions(props: Props) {
         </For>
         <CompositionMediaPicker
           onMessage={props.sendGIF}
-          onTextReplacement={(emoji) =>
-            props.addReaction(
-              emoji.startsWith(":")
-                ? emoji.slice(1, emoji.length - 1)
-                : startsWithPackPUA(emoji)
-                  ? emoji.slice(1)
-                  : emoji,
-            )
-          }
+          onTextReplacement={(emoji) => pick(emoji, false)}
         >
           {(triggerProps) => (
             <div ref={triggerProps.ref} onClick={triggerProps.onClickEmoji}>
@@ -156,6 +178,26 @@ export function Reactions(props: Props) {
             </div>
           )}
         </CompositionMediaPicker>
+        <Show when={props.superReaction}>
+          <CompositionMediaPicker
+            onMessage={props.sendGIF}
+            onTextReplacement={(emoji) => pick(emoji, true)}
+          >
+            {(triggerProps) => (
+              <div ref={triggerProps.ref} onClick={triggerProps.onClickEmoji}>
+                <Tooltip placement="top" content={superHint()}>
+                  <AddReaction class="add super" data-busy={superBusy() ? "" : undefined}>
+                    <Ripple />
+                    <span class="spark">✦</span>
+                  </AddReaction>
+                </Tooltip>
+              </div>
+            )}
+          </CompositionMediaPicker>
+        </Show>
+        <Show when={superError()}>
+          <SuperError>{superError()}</SuperError>
+        </Show>
       </List>
     </Show>
   );
@@ -309,15 +351,28 @@ const ReactionWrap = styled("div", {
   base: {
     position: "relative",
     display: "flex",
-    borderRadius: "calc(var(--borderRadius-md) + 2px)",
-    // super reacted: animated gradient ring around the chip
+    borderRadius: "var(--borderRadius-md)",
+    // super reacted: a thin animated gradient border drawn on the chip's own edge
     "&[data-super]": {
-      margin: "-2px",
-      padding: "2px",
+      boxShadow: "0 0 10px -4px rgba(255, 110, 150, 0.7)",
+    },
+    "&[data-super]::after": {
+      content: '""',
+      position: "absolute",
+      inset: 0,
+      zIndex: 1,
+      pointerEvents: "none",
+      borderRadius: "inherit",
+      padding: "1.5px",
       backgroundImage: "linear-gradient(90deg, #ffb400, #ff5ca8, #8b5cf6, #ffb400)",
       backgroundSize: "200% 100%",
       animation: "gangioSuperSheen 3s linear infinite",
-      boxShadow: "0 0 12px -3px rgba(255, 110, 150, 0.6)",
+      WebkitMask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
+      WebkitMaskComposite: "xor",
+      mask: "linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)",
+    },
+    "&[data-super] > div:first-child": {
+      backgroundImage: "linear-gradient(135deg, rgba(255, 180, 0, 0.10), rgba(255, 92, 168, 0.10))",
     },
   },
 });
@@ -408,6 +463,14 @@ const ReactionBase = styled("div", {
 /**
  * Add reaction button styling
  */
+const SuperError = styled("span", {
+  base: {
+    fontSize: "12px",
+    fontWeight: 600,
+    color: "#ef4444",
+  },
+});
+
 const AddReaction = styled(ReactionBase, {
   base: {
     // for <Ripple />
@@ -420,6 +483,14 @@ const AddReaction = styled(ReactionBase, {
     height: "33px",
     aspectRatio: "1/1",
     padding: "var(--gap-sm)",
+    "&.super .spark": {
+      fontSize: "16px",
+      fontWeight: 900,
+      backgroundImage: "linear-gradient(135deg, #ffb400, #ff5ca8, #8b5cf6)",
+      backgroundClip: "text",
+      color: "transparent",
+    },
+    "&[data-busy]": { opacity: "0.5 !important", pointerEvents: "none" },
   },
 });
 

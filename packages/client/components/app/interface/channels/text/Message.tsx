@@ -7,7 +7,7 @@ import { styled } from "styled-system/jsx";
 import { decodeTime } from "ulid";
 
 import { useClient } from "@revolt/client";
-import { FORWARD_MESSAGE, GIFT_MESSAGE, OFFICIAL_ACCOUNT_ID, POLL_MESSAGE, frameFor, superBurst, supersFor } from "@revolt/common/lib/gangio";
+import { FORWARD_MESSAGE, GIFT_MESSAGE, OFFICIAL_ACCOUNT_ID, POLL_MESSAGE, frameFor, superBurst, superReact, supersFor } from "@revolt/common/lib/gangio";
 import { OfficialTag } from "@revolt/app/interface/OfficialTag";
 import { ServerTag } from "@revolt/app/interface/ServerTag";
 import { useTime } from "@revolt/i18n";
@@ -89,6 +89,13 @@ export function Message(props: Props) {
    * @param emoji Emoji
    */
   const react = (emoji: string) => props.message.react(emoji);
+
+  /** Super react with any emoji from the picker: costs coins, plays a burst */
+  const superReactWith = async (emoji: string) => {
+    const message = props.message;
+    await superReact(state.auth.getSession()?.token, message.channelId, message.id, emoji);
+    if (!message.reactions.get(emoji)?.has(client().user!.id)) await message.react(emoji).catch(() => {});
+  };
 
   /**
    * Remove emoji reaction
@@ -320,6 +327,7 @@ export function Message(props: Props) {
         supers={supersFor(props.message.channelId, props.message.id)}
         burst={superBurst()?.message === props.message.id ? superBurst() : undefined}
         addReaction={react}
+        superReaction={props.message.channel?.havePermission("React") ? superReactWith : undefined}
         removeReaction={unreact}
         sendGIF={(content) =>
           props.message?.channel?.sendMessage({
