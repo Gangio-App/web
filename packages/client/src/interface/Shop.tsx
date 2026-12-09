@@ -37,11 +37,12 @@ import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { GangCoin as Coin } from "@revolt/app/interface/GangCoin";
 import { CoinsBanner, ShopHero } from "@revolt/app/interface/ShopArt";
-import { useNavigate } from "@revolt/routing";
+import { useNavigate, useSearchParams } from "@revolt/routing";
 
 import { HeaderIcon } from "./common/CommonHeader";
 
-type Tab = "frames" | "names" | "quests" | "earn";
+type Tab = "frames" | "names" | "quests" | "challenges" | "earn";
+const TABS: Tab[] = ["frames", "names", "quests", "challenges", "earn"];
 
 /**
  * Smoothly count to a number
@@ -82,7 +83,12 @@ export function Shop() {
   const navigate = useNavigate();
   const token = () => state.auth.getSession()?.token;
 
-  const [tab, setTab] = createSignal<Tab>("frames");
+  const [params] = useSearchParams();
+  const [tab, setTab] = createSignal<Tab>(
+    TABS.includes(params.tab as Tab) ? (params.tab as Tab) : "frames",
+  );
+  // the user menu links here with ?tab=, also while the shop is already open
+  createEffect(on(() => params.tab, (next) => TABS.includes(next as Tab) && setTab(next as Tab), { defer: true }));
   const [busy, setBusy] = createSignal<string>();
   const [flash, setFlash] = createSignal<string>();
   const [toast, setToast] = createSignal<{ text: string; error?: boolean; key: number }>();
@@ -236,6 +242,36 @@ export function Shop() {
         first_purchase: t`Buy your first shop item`,
       } as Record<string, string>
     )[key] ?? key;
+
+  const milestoneIcon = (key: string) =>
+    (
+      {
+        avatar: "add_a_photo",
+        bio: "edit_note",
+        spotify: "music_note",
+        steam: "sports_esports",
+        first_server: "add_circle",
+        official: "verified",
+        first1k: "celebration",
+        first_purchase: "shopping_bag",
+      } as Record<string, string>
+    )[key] ?? "flag";
+
+  /** Where to go to finish a challenge (none for ones you can't act on) */
+  const milestoneAction = (key: string): (() => void) | undefined => {
+    const settings = (page: string) => () => openModal({ type: "settings", config: "user", context: { page } });
+    return (
+      {
+        avatar: settings("profile"),
+        bio: settings("profile"),
+        spotify: settings("integrations"),
+        steam: settings("integrations"),
+        first_server: () => openModal({ type: "create_server", client: client() }),
+        official: () => navigate("/invite/Testers"),
+        first_purchase: () => setTab("frames"),
+      } as Record<string, () => void>
+    )[key];
+  };
 
   /** Shared card: preview, name, price/state and an action that slides up on hover */
   function ItemCard(props: {
@@ -421,6 +457,13 @@ export function Shop() {
                     <Show when={quests()?.some((q) => q.done && !q.claimed)}>
                       <i class="dot" />
                     </Show>
+                  </button>
+                  <button
+                    ref={(el) => (tabRefs.challenges = el)}
+                    data-active={tab() === "challenges" ? "" : undefined}
+                    onClick={() => setTab("challenges")}
+                  >
+                    <Trans>Challenges</Trans>
                   </button>
                   <button ref={(el) => (tabRefs.earn = el)} data-active={tab() === "earn" ? "" : undefined} onClick={() => setTab("earn")}>
                     <Trans>Earn coins</Trans>
@@ -615,6 +658,74 @@ export function Shop() {
                   <Footnote><Trans>Progress from chatting, voice and streaming is added every few minutes.</Trans></Footnote>
                 </Show>
 
+                {/* Challenges */}
+                <Show when={tab() === "challenges"}>
+                  {(() => {
+                    const done = () => p().milestones.filter((m) => m.done).length;
+                    const total = () => p().milestones.length;
+                    const left = () =>
+                      p()
+                        .milestones.filter((m) => !m.done)
+                        .reduce((n, m) => n + m.coins, 0)
+                        .toLocaleString();
+                    const sorted = () => [...p().milestones].sort((a, b) => Number(a.done) - Number(b.done));
+                    return (
+                      <>
+                        <QuestHead>
+                          <SubTitle>
+                            {(() => {
+                              const d = done();
+                              const n = total();
+                              return t`${d} of ${n} done`;
+                            })()}
+                          </SubTitle>
+                          <span>
+                            <Coin size={13} />
+                            {(() => {
+                              const coins = left();
+                              return t`${coins} left to earn`;
+                            })()}
+                          </span>
+                        </QuestHead>
+                        <Meter style={{ "margin-bottom": "12px" }}>
+                          <i style={{ width: `${total() ? (done() / total()) * 100 : 0}%` }} />
+                        </Meter>
+                        <EarnList>
+                          <For each={sorted()}>
+                            {(m, i) => {
+                              const action = milestoneAction(m.key);
+                              return (
+                                <EarnRow
+                                  data-done={m.done ? "" : undefined}
+                                  data-clickable={!m.done && action ? "" : undefined}
+                                  style={{ "animation-delay": `${i() * 30}ms` }}
+                                  onClick={() => !m.done && action?.()}
+                                >
+                                  <span class="ico">
+                                    <Symbol size={20} fill={m.done}>{m.done ? "check_circle" : milestoneIcon(m.key)}</Symbol>
+                                  </span>
+                                  <div class="txt">
+                                    <strong>{milestoneLabel(m.key)}</strong>
+                                  </div>
+                                  <span class="val">
+                                    <Show when={!m.done} fallback={<Trans>Done</Trans>}>
+                                      <Coin size={13} /> {m.coins}
+                                      <Show when={action}>
+                                        <Symbol size={18}>chevron_right</Symbol>
+                                      </Show>
+                                    </Show>
+                                  </span>
+                                </EarnRow>
+                              );
+                            }}
+                          </For>
+                        </EarnList>
+                        <Footnote><Trans>Challenges complete on their own a few seconds after you finish them.</Trans></Footnote>
+                      </>
+                    );
+                  })()}
+                </Show>
+
                 {/* Earn */}
                 <Show when={tab() === "earn"}>
                   <EarnList>
@@ -656,18 +767,14 @@ export function Shop() {
                     </EarnRow>
                   </EarnList>
 
-                  <SubTitle><Trans>One-time rewards</Trans></SubTitle>
-                  <EarnList>
-                    <For each={p().milestones}>
-                      {(m, i) => (
-                        <EarnRow data-done={m.done ? "" : undefined} style={{ "animation-delay": `${i() * 30}ms` }}>
-                          <span class="ico"><Symbol size={20} fill={m.done}>{m.done ? "check_circle" : "radio_button_unchecked"}</Symbol></span>
-                          <div class="txt"><strong>{milestoneLabel(m.key)}</strong></div>
-                          <span class="val"><Coin size={13} /> {m.coins}</span>
-                        </EarnRow>
-                      )}
-                    </For>
-                  </EarnList>
+                  <EarnRow data-clickable="" style={{ "animation-delay": "160ms" }} onClick={() => setTab("challenges")}>
+                    <span class="ico"><Symbol size={20}>flag</Symbol></span>
+                    <div class="txt">
+                      <strong><Trans>Challenges</Trans></strong>
+                      <span><Trans>One-time rewards for setting things up</Trans></span>
+                    </div>
+                    <span class="val"><Symbol size={18}>chevron_right</Symbol></span>
+                  </EarnRow>
                   <Footnote><Trans>Coins from chatting and voice are added every few minutes.</Trans></Footnote>
                 </Show>
 

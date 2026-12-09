@@ -7422,3 +7422,27 @@ msgstr "Yok say"
 #: src/interface/Friends.tsx
 msgid "{who} wants to message you. Accept to move this chat to your DMs."
 msgstr "{who} sana mesaj atmak istiyor. Bu sohbeti DM'lerine taşımak için kabul et."
+
+#: src/interface/Shop.tsx
+msgid "{d} of {n} done"
+msgstr "{n} görevden {d} tamamlandı"
+
+#: src/interface/Shop.tsx
+msgid "{coins} left to earn"
+msgstr "kazanılacak {coins} kaldı"
+
+#: src/interface/Shop.tsx
+msgid "Challenges"
+msgstr "Görevler"
+
+#: src/interface/Shop.tsx
+msgid "Challenges complete on their own a few seconds after you finish them."
+msgstr "Görevler, bitirdikten birkaç saniye sonra kendiliğinden tamamlanır."
+
+#: src/interface/Shop.tsx
+msgid "One-time rewards for setting things up"
+msgstr "Hesabını kurarken alacağın tek seferlik ödüller"
+
+#: src/interface/Shop.tsx
+msgid "{count} left · up to {coins} coins"
+msgstr "{count} kaldı · {coins} coine kadar"

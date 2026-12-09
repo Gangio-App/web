@@ -285,28 +285,27 @@ function SelfPopout(props: { anchor: HTMLDivElement; banner?: string; bio?: stri
               </div>
 
               <div class="group">
-                <Show when={shop()?.milestones.find((m) => m.key === "first_purchase" && !m.done)}>
-                  {(c) => (
-                    <>
-                      <button class="challenge" onClick={go(() => navigate("/shop"))}>
-                        <span class="icon">
-                          <Symbol size={20} fill>shopping_bag</Symbol>
-                        </span>
+                <Show when={shop()?.milestones.filter((m) => !m.done)}>
+                  {(open) => (
+                    <Show when={open().length}>
+                      <button class="row" onClick={go(() => navigate("/shop?tab=challenges"))}>
+                        <Symbol size={20}>flag</Symbol>
                         <span class="label">
+                          <Trans>Challenges</Trans>
                           <small>
-                            <Trans>Active challenge</Trans>
+                            {(() => {
+                              const count = open().length;
+                              const coins = open().reduce((n, m) => n + m.coins, 0).toLocaleString();
+                              return t`${count} left · up to ${coins} coins`;
+                            })()}
                           </small>
-                          <strong>
-                            <Trans>Buy a Shop item</Trans>
-                          </strong>
-                          <span class="earn">
-                            <Trans>Earn</Trans> <GangCoin size={12} /> {c().coins.toLocaleString()}
-                          </span>
                         </span>
-                        <Symbol size={20}>chevron_right</Symbol>
+                        <span class="chev">
+                          <Symbol size={20}>chevron_right</Symbol>
+                        </span>
                       </button>
                       <div class="sep" />
-                    </>
+                    </Show>
                   )}
                 </Show>
                 <button class="row" onClick={go(() => navigate("/shop"))}>
@@ -542,37 +541,6 @@ const Popout = styled("div", {
     "& .row.small": { padding: "7px 10px", fontSize: "13px" },
     "& .row.small[data-active]": { background: "color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)" },
     "& .row[data-open]": { background: "color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)" },
-    "& .challenge": {
-      display: "flex",
-      alignItems: "center",
-      gap: "12px",
-      width: "100%",
-      padding: "10px",
-      border: "none",
-      borderRadius: "10px",
-      cursor: "pointer",
-      font: "inherit",
-      textAlign: "left",
-      color: "var(--md-sys-color-on-surface)",
-      background: "linear-gradient(90deg, rgba(16, 185, 129, 0.16), transparent)",
-      transition: "background 0.15s",
-      _hover: { background: "linear-gradient(90deg, rgba(16, 185, 129, 0.26), rgba(16, 185, 129, 0.05))" },
-    },
-    "& .challenge .icon": {
-      display: "grid",
-      placeItems: "center",
-      width: "38px",
-      height: "38px",
-      flexShrink: 0,
-      borderRadius: "11px",
-      color: "#fff",
-      background: "linear-gradient(135deg, #10b981, #047857)",
-      boxShadow: "0 0 14px rgba(16, 185, 129, 0.45)",
-    },
-    "& .challenge small": { fontSize: "10px", fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "#34d399" },
-    "& .challenge strong": { fontSize: "14px" },
-    "& .challenge .earn": { display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
-    "& .challenge > span:last-child": { color: "var(--md-sys-color-outline)" },
     "& .chev": { display: "grid", placeItems: "center", color: "var(--md-sys-color-outline)", transition: "transform 0.2s" },
     "& .coins": { fontSize: "13px", fontWeight: 800, color: "#34d399", fontVariantNumeric: "tabular-nums" },
   },

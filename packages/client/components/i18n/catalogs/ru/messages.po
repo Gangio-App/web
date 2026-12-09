@@ -6809,3 +6809,27 @@ msgstr ""
 #: src/interface/Friends.tsx
 msgid "{who} wants to message you. Accept to move this chat to your DMs."
 msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "{d} of {n} done"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "{coins} left to earn"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Challenges"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Challenges complete on their own a few seconds after you finish them."
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "One-time rewards for setting things up"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "{count} left · up to {coins} coins"
+msgstr ""

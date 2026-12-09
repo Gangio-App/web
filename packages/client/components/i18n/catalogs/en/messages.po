@@ -7311,3 +7311,27 @@ msgstr "Ignore"
 #: src/interface/Friends.tsx
 msgid "{who} wants to message you. Accept to move this chat to your DMs."
 msgstr "{who} wants to message you. Accept to move this chat to your DMs."
+
+#: src/interface/Shop.tsx
+msgid "{d} of {n} done"
+msgstr "{d} of {n} done"
+
+#: src/interface/Shop.tsx
+msgid "{coins} left to earn"
+msgstr "{coins} left to earn"
+
+#: src/interface/Shop.tsx
+msgid "Challenges"
+msgstr "Challenges"
+
+#: src/interface/Shop.tsx
+msgid "Challenges complete on their own a few seconds after you finish them."
+msgstr "Challenges complete on their own a few seconds after you finish them."
+
+#: src/interface/Shop.tsx
+msgid "One-time rewards for setting things up"
+msgstr "One-time rewards for setting things up"
+
+#: src/interface/Shop.tsx
+msgid "{count} left · up to {coins} coins"
+msgstr "{count} left · up to {coins} coins"
