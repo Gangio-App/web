@@ -40,21 +40,11 @@ import { styled } from "styled-system/jsx";
 import Wordmark from "../../public/assets/web/wordmark.svg?component-solid";
 import iosShot from "../../assets/web/landing/ios.webp";
 
+import { DOWNLOAD_URLS } from "./downloadUrls";
+
 /* ---------------- constants ---------------- */
 
-const URLS = {
-  windows:
-    "https://github.com/Gangio-App/for-desktop/releases/download/v1.3.16/gangio-desktop-setup.exe",
-  macos:
-    "https://github.com/gangio/for-desktop/releases/latest/download/Gangio.dmg",
-  ios: "https://testflight.apple.com/join/4EqcbpG8",
-  signup: "/login/create",
-  login: "/login",
-  donate: "https://buymeacoffee.com/korybantes",
-  bluesky: "https://bsky.app/profile/gangio.pro",
-  github: "https://github.com/Gangio-App",
-  releases: "https://github.com/Gangio-App/for-desktop/releases",
-};
+// links live in downloadUrls.ts so the in-app download bar can share them
 
 const APP_VERSION = "1.3.16";
 
@@ -81,7 +71,7 @@ const PLATFORMS: PlatformDef[] = [
     tag: `Windows 10 / 11 · x64`,
     desc: "Native installer with desktop integration, autostart, and global push-to-talk.",
     icon: IoLogoMicrosoft,
-    href: URLS.windows,
+    href: DOWNLOAD_URLS.windows,
     external: true,
     size: "~92 MB",
     arch: "x64 · NSIS",
@@ -94,7 +84,7 @@ const PLATFORMS: PlatformDef[] = [
     tag: "macOS 11 Big Sur or newer",
     desc: "Universal DMG built for both Apple Silicon and Intel Macs.",
     icon: IoLogoApple,
-    href: URLS.macos,
+    href: DOWNLOAD_URLS.macos,
     external: true,
     size: "~104 MB",
     arch: "Universal (arm64 + x64)",
@@ -107,7 +97,7 @@ const PLATFORMS: PlatformDef[] = [
     tag: "iPhone & iPad · Public TestFlight",
     desc: "Join the public beta on TestFlight to install Gangio on your iPhone or iPad.",
     icon: IoLogoApple,
-    href: URLS.ios,
+    href: DOWNLOAD_URLS.ios,
     external: true,
     primaryCta: "Join TestFlight",
     secondaryNote: "Beta — expect rapid updates and the occasional rough edge.",
@@ -118,7 +108,7 @@ const PLATFORMS: PlatformDef[] = [
     tag: "AppImage · deb · rpm",
     desc: "Builds for major distributions are available on our GitHub releases page.",
     icon: FiHardDrive,
-    href: URLS.releases,
+    href: DOWNLOAD_URLS.releases,
     external: true,
     primaryCta: "View releases",
     secondaryNote: "Snap, Flatpak, and Pacman packages coming soon.",
@@ -344,7 +334,7 @@ export function DownloadPage() {
           </NavLinks>
 
           <NavCtas>
-            <a class={navOpenAppBtn()} href={URLS.login}>
+            <a class={navOpenAppBtn()} href={DOWNLOAD_URLS.login}>
               Open app
               <FiArrowRight size={14} />
             </a>
@@ -406,7 +396,7 @@ export function DownloadPage() {
             </For>
           </DrawerLinks>
           <DrawerCta>
-            <a class={navOpenAppBtn()} href={URLS.login}>
+            <a class={navOpenAppBtn()} href={DOWNLOAD_URLS.login}>
               Open app
               <FiArrowRight size={16} />
             </a>
@@ -543,7 +533,7 @@ export function DownloadPage() {
             </p>
             <a
               class={primaryBtnLg()}
-              href={URLS.ios}
+              href={DOWNLOAD_URLS.ios}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackDownload("ios")}
@@ -642,7 +632,7 @@ export function DownloadPage() {
               Same experience as the desktop app — voice, video, screen
               share, themes — all in your browser.
             </PlatformDesc>
-            <a class={primaryBtn()} href={URLS.login}>
+            <a class={primaryBtn()} href={DOWNLOAD_URLS.login}>
               Open web app
               <FiArrowRight size={14} />
             </a>
@@ -789,7 +779,7 @@ export function DownloadPage() {
                 );
               }}
             </Show>
-            <a class={ghostBtnLg()} href={URLS.login}>
+            <a class={ghostBtnLg()} href={DOWNLOAD_URLS.login}>
               Or use the web app
             </a>
           </CtaRow>
@@ -841,13 +831,13 @@ export function DownloadPage() {
             </FooterCol>
             <FooterCol>
               <FooterColTitle>Connect</FooterColTitle>
-              <a href={URLS.bluesky} target="_blank" rel="noopener noreferrer">
+              <a href={DOWNLOAD_URLS.bluesky} target="_blank" rel="noopener noreferrer">
                 Bluesky
               </a>
-              <a href={URLS.github} target="_blank" rel="noopener noreferrer">
+              <a href={DOWNLOAD_URLS.github} target="_blank" rel="noopener noreferrer">
                 GitHub
               </a>
-              <a href={URLS.donate} target="_blank" rel="noopener noreferrer">
+              <a href={DOWNLOAD_URLS.donate} target="_blank" rel="noopener noreferrer">
                 Buy me a coffee
               </a>
             </FooterCol>
@@ -858,7 +848,7 @@ export function DownloadPage() {
           <span>© {new Date().getFullYear()} Gangio</span>
           <FooterSocials>
             <FooterSocial
-              href={URLS.bluesky}
+              href={DOWNLOAD_URLS.bluesky}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Bluesky"
@@ -866,7 +856,7 @@ export function DownloadPage() {
               <BlueskyIcon size={16} />
             </FooterSocial>
             <FooterSocial
-              href={URLS.github}
+              href={DOWNLOAD_URLS.github}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub"
@@ -874,7 +864,7 @@ export function DownloadPage() {
               <FiGithub size={16} />
             </FooterSocial>
             <FooterSocial
-              href={URLS.donate}
+              href={DOWNLOAD_URLS.donate}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Buy me a coffee"

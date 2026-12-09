@@ -71,7 +71,7 @@ export function Dialog(props: Props) {
                   "min-width": props.minWidth
                     ? `${props.minWidth}px`
                     : undefined,
-                  padding: props.padding ? `${props.padding}px` : undefined,
+                  padding: props.padding !== undefined ? `${props.padding}px` : undefined,
                 }}
                 onClick={(e) => e.stopPropagation()}
               >

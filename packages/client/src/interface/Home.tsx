@@ -183,6 +183,22 @@ export function HomePage() {
             >
               <Trans>What are Gang Coins?</Trans>
             </CategoryButton>
+            <CategoryButton
+              variant="tertiary"
+              onClick={() =>
+                window.open(
+                  "https://buymeacoffee.com/korybantes",
+                )
+              }
+              description={
+                <Trans>Support the project by donating - thank you!</Trans>
+              }
+              icon={<MdPayments />}
+            >
+              <Trans>Donate to Gangio</Trans>
+            </CategoryButton>
+          </SeparatedColumn>
+          <SeparatedColumn>
             <Switch fallback={null}>
               <Match when={showLoungeButton && isInLounge()}>
                 <CategoryButton
@@ -220,22 +236,6 @@ export function HomePage() {
                 </CategoryButton>
               </Match>
             </Switch>
-            <CategoryButton
-              variant="tertiary"
-              onClick={() =>
-                window.open(
-                  "https://buymeacoffee.com/korybantes",
-                )
-              }
-              description={
-                <Trans>Support the project by donating - thank you!</Trans>
-              }
-              icon={<MdPayments />}
-            >
-              <Trans>Donate to Gangio</Trans>
-            </CategoryButton>
-          </SeparatedColumn>
-          <SeparatedColumn>
             <Show when={!window.native}>
               <CategoryButton
                 onClick={() => navigate("/download")}

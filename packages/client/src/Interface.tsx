@@ -1,4 +1,4 @@
-import { JSX, Match, Switch, createEffect, createMemo } from "solid-js";
+import { JSX, Match, Show, Switch, createEffect, createMemo } from "solid-js";
 
 import { Server } from "stoat.js";
 import { styled } from "styled-system/jsx";
@@ -21,6 +21,7 @@ import { LAYOUT_SECTIONS } from "@revolt/state/stores/Layout";
 import { CircularProgress } from "@revolt/ui";
 
 import { useLingui } from "@lingui-solid/solid/macro";
+import { DownloadBar } from "./interface/DownloadBar";
 import { Landing } from "./interface/Landing";
 import { Sidebar } from "./interface/Sidebar";
 import { MobileNavbar } from "./interface/navigation/MobileNavbar";
@@ -259,6 +260,9 @@ const Interface = (props: { children: JSX.Element }) => {
         }}
       >
         <Titlebar />
+        <Show when={isLoggedIn()}>
+          <DownloadBar />
+        </Show>
         <Switch fallback={<CircularProgress />}>
           <Match when={!isLoggedIn() && location.pathname === "/"}>
             <Landing />

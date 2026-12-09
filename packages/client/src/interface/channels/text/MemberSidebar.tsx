@@ -21,9 +21,9 @@ import { TextWithEmoji } from "@revolt/markdown";
 import { userInformation } from "@revolt/markdown/users";
 import {
   Avatar,
-  Button,
   Deferred,
   MenuButton,
+  FitText,
   OverflowingText,
   Profile,
   Row,
@@ -32,10 +32,11 @@ import {
   Username,
   typography,
 } from "@revolt/ui";
-import { useQuery } from "@tanstack/solid-query";
 import { ServerTag } from "@revolt/app/interface/ServerTag";
 import { BoosterIcon } from "@revolt/app/interface/BoosterIcon";
 import { frameFor } from "@revolt/common/lib/gangio";
+
+import { DMProfilePanel } from "./DMProfilePanel";
 
 interface Props {
   /**
@@ -81,53 +82,10 @@ export function MemberSidebar(props: Props) {
  * Direct Message Sidebar
  */
 export function DirectMessageSidebar(props: Props) {
-  const query = useQuery(() => ({
-    queryKey: ["profile", props.channel.recipient?.id],
-    queryFn: () => props.channel.recipient!.fetchProfile(),
-    enabled: !!props.channel.recipient,
-  }));
-
-  const user = () => props.channel.recipient!;
-
   return (
     <DMSidebarContainer>
       <Show when={props.channel.recipient}>
-        <DMSidebarProfile>
-          <Profile.Banner
-            width={1 as any}
-            user={user()}
-            bannerUrl={query.data?.animatedBannerURL}
-          />
-          <DMSidebarContent>
-            {/* Custom Action buttons minus Message */}
-            <Show when={user().relationship === "None" && !user().bot}>
-              <Button style={{ "margin-top": "-10px" }} onPress={() => user().addFriend()}>
-                <Trans>Add Friend</Trans>
-              </Button>
-            </Show>
-            <Show when={user().relationship === "Incoming"}>
-              <div style={{ display: "flex", gap: "8px", "margin-top": "-10px" }}>
-                <Button style={{ flex: 1 }} onPress={() => user().addFriend()}>
-                  <Trans>Accept friend request</Trans>
-                </Button>
-                <Button variant="secondary" onPress={() => user().removeFriend()}>
-                  <Trans>Decline</Trans>
-                </Button>
-              </div>
-            </Show>
-            <Show when={user().relationship === "Outgoing"}>
-              <Button variant="secondary" style={{ "margin-top": "-10px" }} onPress={() => user().removeFriend()}>
-                <Trans>Cancel friend request</Trans>
-              </Button>
-            </Show>
-
-            <Profile.Status user={user()} />
-            <Profile.Badges user={user()} />
-            <Profile.Joined user={user()} />
-            <Profile.Mutuals user={user()} />
-            <Profile.Bio content={query.data?.content} full />
-          </DMSidebarContent>
-        </DMSidebarProfile>
+        {(user) => <DMProfilePanel user={user()} />}
       </Show>
     </DMSidebarContainer>
   );
@@ -138,26 +96,6 @@ const DMSidebarContainer = styled("div", {
     padding: "var(--gap-md)",
     paddingLeft: 0,
     width: "100%",
-  },
-});
-
-const DMSidebarProfile = styled("div", {
-  base: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "var(--gap-md)",
-    background: "var(--md-sys-color-surface-container-low)",
-    borderRadius: "var(--borderRadius-xl)",
-    overflow: "hidden",
-  },
-});
-
-const DMSidebarContent = styled("div", {
-  base: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "var(--gap-md)",
-    padding: "0 var(--gap-md) var(--gap-xl) var(--gap-md)",
   },
 });
 
@@ -743,14 +681,14 @@ function Member(props: { user?: User; member?: ServerMember }) {
       >
         <NameStatusStack>
           <div style={{ display: "flex", "align-items": "center", gap: "5px", "min-width": 0 }}>
-            {/* 1px smaller so styled name fonts still fit next to the tag and gem */}
-            <OverflowingText style={{ "font-size": "calc(1em - 1px)", "line-height": "1.25" }}>
+            {/* styled name fonts are wide: shrink the name to fit next to the tag and gem */}
+            <FitText style={{ "font-size": "13px", "line-height": "1.25" }}>
               <Username
                 username={user().username}
                 colour={user().colour!}
                 userId={(props.user ?? props.member?.user)?.id}
               />
-            </OverflowingText>
+            </FitText>
             <ServerTag userId={(props.user ?? props.member?.user)?.id} />
             <BoosterIcon userId={(props.user ?? props.member?.user)?.id} size={14} />
           </div>

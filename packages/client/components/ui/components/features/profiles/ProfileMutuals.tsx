@@ -1,5 +1,6 @@
 import { For, Show } from "solid-js";
 
+import { useLingui } from "@lingui-solid/solid/macro";
 import { useQuery } from "@tanstack/solid-query";
 import { User } from "stoat.js";
 import { styled } from "styled-system/jsx";
@@ -7,12 +8,13 @@ import { styled } from "styled-system/jsx";
 import { useClient } from "@revolt/client";
 import { useModals } from "@revolt/modal";
 
-import { Avatar, Ripple, Text } from "../../design";
+import { Avatar } from "../../design";
 import { dismissFloatingElements } from "../../floating";
 
-import { ProfileCard } from "./ProfileCard";
+import { Symbol } from "../../utils/Symbol";
 
 export function ProfileMutuals(props: { user: User }) {
+  const { t } = useLingui();
   const client = useClient();
   const { openModal } = useModals();
 
@@ -75,53 +77,55 @@ export function ProfileMutuals(props: { user: User }) {
   return (
     <>
       <Show when={query.data?.users.length}>
-        <ProfileCard isLink onClick={openFriends}>
-          <Ripple />
-
-          <Text class="title" size="large">
-            Mutuals
-          </Text>
-          <Grid>
-            <For each={query.data?.users}>
-              {(user) => (
-                <Avatar
-                  src={user?.animatedAvatarURL}
-                  fallback={user?.displayName}
-                  size={20}
-                />
-              )}
+        <MutualRow onClick={openFriends}>
+          <span class="stack">
+            <For each={query.data?.users.slice(0, 4)}>
+              {(user) => <Avatar src={user?.animatedAvatarURL} fallback={user?.displayName} size={24} />}
             </For>
-          </Grid>
-        </ProfileCard>
+          </span>
+          <span class="label">
+            {t`Mutual friends`} · {query.data?.users.length}
+          </span>
+          <Symbol size={18}>chevron_right</Symbol>
+        </MutualRow>
       </Show>
-      <Show when={query.data?.users.length}>
-        <ProfileCard isLink onClick={openGroups}>
-          <Ripple />
-
-          <Text class="title" size="large">
-            Groups
-          </Text>
-          <Grid>
-            <For each={query.data?.groups}>
-              {(group) => (
-                <Avatar
-                  src={group.animatedIconURL}
-                  fallback={group.name}
-                  size={20}
-                />
-              )}
+      <Show when={query.data?.groups.length}>
+        <MutualRow onClick={openGroups}>
+          <span class="stack">
+            <For each={query.data?.groups.slice(0, 4)}>
+              {(group) => <Avatar src={group.animatedIconURL} fallback={group.name} size={24} shape="rounded-square" />}
             </For>
-          </Grid>
-        </ProfileCard>
+          </span>
+          <span class="label">
+            {t`Mutual servers`} · {query.data?.groups.length}
+          </span>
+          <Symbol size={18}>chevron_right</Symbol>
+        </MutualRow>
       </Show>
     </>
   );
 }
 
-const Grid = styled("div", {
+const MutualRow = styled("button", {
   base: {
-    gap: "var(--gap-md)",
     display: "flex",
-    flexWrap: "wrap",
+    alignItems: "center",
+    gap: "10px",
+    width: "100%",
+    padding: "10px 12px",
+    border: "none",
+    borderRadius: "14px",
+    cursor: "pointer",
+    font: "inherit",
+    textAlign: "start",
+    color: "var(--md-sys-color-on-surface)",
+    background: "var(--md-sys-color-surface-container)",
+    transition: "background 0.15s",
+    _hover: { background: "var(--md-sys-color-surface-container-high)" },
+    "& .stack": { display: "flex", flexShrink: 0 },
+    "& .stack > *": { borderRadius: "50%", boxShadow: "0 0 0 2px var(--md-sys-color-surface-container)" },
+    "& .stack > * + *": { marginLeft: "-8px" },
+    "& .label": { flex: 1, minWidth: 0, fontSize: "13px", fontWeight: 600 },
   },
 });
+

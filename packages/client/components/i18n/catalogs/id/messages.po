@@ -5305,3 +5305,35 @@ msgstr ""
 #: components/ui/components/floating/UserCard.tsx
 msgid "Send"
 msgstr ""
+
+#: src/interface/DownloadBar.tsx
+msgid "Member since"
+msgstr ""
+
+#: src/interface/DownloadBar.tsx
+msgid "Mutual friends"
+msgstr ""
+
+#: src/interface/DownloadBar.tsx
+msgid "Mutual servers"
+msgstr ""
+
+#: src/interface/DownloadBar.tsx
+msgid "Get the desktop app"
+msgstr ""
+
+#: src/interface/DownloadBar.tsx
+msgid "Gangio is better on desktop."
+msgstr ""
+
+#: src/interface/DownloadBar.tsx
+msgid "Quicker to open and always one click away."
+msgstr ""
+
+#: src/interface/DownloadBar.tsx
+msgid "Download the app"
+msgstr ""
+
+#: src/interface/DownloadBar.tsx
+msgid "Decline"
+msgstr ""

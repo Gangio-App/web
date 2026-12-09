@@ -1,6 +1,7 @@
 export { ColouredText } from "./ColouredText";
 export { Deferred } from "./Deferred";
 export { Draggable } from "./Draggable";
+export { FitText } from "./FitText";
 export { Form2 } from "./Form2";
 export { iconSize, symbolSize } from "./iconSize";
 export { Initials } from "./Initials";

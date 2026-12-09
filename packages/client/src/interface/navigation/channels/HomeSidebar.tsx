@@ -20,6 +20,7 @@ import { useLocation, useNavigate } from "@revolt/routing";
 import {
   Avatar,
   Deferred,
+  FitText,
   MenuButton,
   NameGlow,
   OverflowingText,
@@ -459,12 +460,12 @@ function Entry(
             </Match>
             <Match when={local.channel.type === "DirectMessage"}>
               <div class={css({ display: "flex", alignItems: "center", gap: "5px", minWidth: 0 })}>
-                {/* 1px smaller so styled name fonts fit next to the tag and gem */}
-                <OverflowingText style={{ "font-size": "calc(1em - 1px)", "line-height": "1.25" }}>
+                {/* styled name fonts are wide: shrink the name to fit next to the tag and gem */}
+                <FitText style={{ "font-size": "13px", "line-height": "1.25" }}>
                   <NameGlow userId={local.channel?.recipient?.id}>
                     {local.channel?.recipient?.displayName}
                   </NameGlow>
-                </OverflowingText>
+                </FitText>
                 <Show
                   when={local.channel?.recipient?.id === OFFICIAL_ACCOUNT_ID}
                   fallback={
