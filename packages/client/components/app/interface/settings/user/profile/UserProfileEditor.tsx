@@ -35,12 +35,18 @@ export function UserProfileEditor(props: { user: User }) {
     refetchOnWindowFocus: false,
   }));
 
+  // the profile is often cached already (the user panel loads it), so start
+  // with it: the bio editor only reads its first value when it's created
+  const cached = profile.data;
+  const cachedBio = cached?.content || "";
+  const cachedBanner = cached?.animatedBannerURL || null;
+
   /* eslint-disable solid/reactivity */
   const form = createFormGroup({
     displayName: createFormControl(props.user.displayName),
     avatar: createFormControl<ImageValue>(props.user.animatedAvatarURL),
-    banner: createFormControl<ImageValue>(null),
-    bio: createFormControl(""),
+    banner: createFormControl<ImageValue>(cachedBanner),
+    bio: createFormControl(cachedBio),
   });
   /* eslint-enable solid/reactivity */
 
@@ -49,10 +55,12 @@ export function UserProfileEditor(props: { user: User }) {
   const [saved, setSaved] = createStore({
     displayName: props.user.displayName as string | undefined,
     avatar: props.user.animatedAvatarURL as ImageValue,
-    banner: null as ImageValue,
-    bio: "",
+    banner: cachedBanner as ImageValue,
+    bio: cachedBio,
   });
-  const [initialBio, setInitialBio] = createSignal<readonly [string]>();
+  const [initialBio, setInitialBio] = createSignal<readonly [string] | undefined>(
+    cached ? [cachedBio] : undefined,
+  );
   const [failed, setFailed] = createSignal(false);
 
   /** Put the saved bio into the editor (only when it really changed) */
@@ -60,6 +68,10 @@ export function UserProfileEditor(props: { user: User }) {
     if (form.controls.bio.value !== bio || !initialBio()) {
       form.controls.bio.setValue(bio);
       setInitialBio([bio]);
+      // filling the editor counts as typing in it; that's not a change
+      setTimeout(() => {
+        if (form.controls.bio.value === bio) form.controls.bio.markDirty(false);
+      });
     }
   }
 
