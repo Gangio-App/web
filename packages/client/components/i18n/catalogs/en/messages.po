@@ -6539,3 +6539,43 @@ msgstr "Watching"
 #: src/interface/Shop.tsx
 msgid "In voice"
 msgstr "In voice"
+
+#: components/modal/modals/JoinServer.tsx
+msgid "You can't join this server."
+msgstr "You can't join this server."
+
+#: components/modal/modals/JoinServer.tsx
+msgid "Couldn't join this server. Try again in a moment."
+msgstr "Couldn't join this server. Try again in a moment."
+
+#: components/modal/modals/JoinServer.tsx
+msgid "{count} member"
+msgstr "{count} member"
+
+#: components/modal/modals/JoinServer.tsx
+msgid "{count} members"
+msgstr "{count} members"
+
+#: components/modal/modals/JoinServer.tsx
+msgid "Invites look like {example} or just the code."
+msgstr "Invites look like {example} or just the code."
+
+#: components/modal/modals/JoinServer.tsx
+msgid "{name} invited you to #{channel}"
+msgstr "{name} invited you to #{channel}"
+
+#: components/modal/modals/JoinServer.tsx
+msgid "Paste an invite link from a friend to see the server before you join."
+msgstr "Paste an invite link from a friend to see the server before you join."
+
+#: components/modal/modals/JoinServer.tsx
+msgid "That invite doesn't exist or has expired."
+msgstr "That invite doesn't exist or has expired."
+
+#: components/modal/modals/JoinServer.tsx
+msgid "Open server"
+msgstr "Open server"
+
+#: components/modal/modals/JoinServer.tsx
+msgid "Join server"
+msgstr "Join server"

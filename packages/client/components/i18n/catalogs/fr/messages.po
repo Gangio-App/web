@@ -6033,3 +6033,43 @@ msgstr ""
 #: src/interface/Shop.tsx
 msgid "In voice"
 msgstr ""
+
+#: components/modal/modals/JoinServer.tsx
+msgid "You can't join this server."
+msgstr ""
+
+#: components/modal/modals/JoinServer.tsx
+msgid "Couldn't join this server. Try again in a moment."
+msgstr ""
+
+#: components/modal/modals/JoinServer.tsx
+msgid "{count} member"
+msgstr ""
+
+#: components/modal/modals/JoinServer.tsx
+msgid "{count} members"
+msgstr ""
+
+#: components/modal/modals/JoinServer.tsx
+msgid "Invites look like {example} or just the code."
+msgstr ""
+
+#: components/modal/modals/JoinServer.tsx
+msgid "{name} invited you to #{channel}"
+msgstr ""
+
+#: components/modal/modals/JoinServer.tsx
+msgid "Paste an invite link from a friend to see the server before you join."
+msgstr ""
+
+#: components/modal/modals/JoinServer.tsx
+msgid "That invite doesn't exist or has expired."
+msgstr ""
+
+#: components/modal/modals/JoinServer.tsx
+msgid "Open server"
+msgstr ""
+
+#: components/modal/modals/JoinServer.tsx
+msgid "Join server"
+msgstr ""

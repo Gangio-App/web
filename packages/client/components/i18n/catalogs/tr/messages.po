@@ -6650,3 +6650,43 @@ msgstr "İzliyor"
 #: src/interface/Shop.tsx
 msgid "In voice"
 msgstr "Seste"
+
+#: components/modal/modals/JoinServer.tsx
+msgid "You can't join this server."
+msgstr "Bu sunucuya katılamazsın."
+
+#: components/modal/modals/JoinServer.tsx
+msgid "Couldn't join this server. Try again in a moment."
+msgstr "Sunucuya katılınamadı. Birazdan tekrar dene."
+
+#: components/modal/modals/JoinServer.tsx
+msgid "{count} member"
+msgstr "{count} üye"
+
+#: components/modal/modals/JoinServer.tsx
+msgid "{count} members"
+msgstr "{count} üye"
+
+#: components/modal/modals/JoinServer.tsx
+msgid "Invites look like {example} or just the code."
+msgstr "Davetler {example} gibi görünür ya da sadece kod olabilir."
+
+#: components/modal/modals/JoinServer.tsx
+msgid "{name} invited you to #{channel}"
+msgstr "{name} seni #{channel} kanalına davet etti"
+
+#: components/modal/modals/JoinServer.tsx
+msgid "Paste an invite link from a friend to see the server before you join."
+msgstr "Katılmadan önce sunucuyu görmek için arkadaşından gelen davet bağlantısını yapıştır."
+
+#: components/modal/modals/JoinServer.tsx
+msgid "That invite doesn't exist or has expired."
+msgstr "Bu davet yok ya da süresi dolmuş."
+
+#: components/modal/modals/JoinServer.tsx
+msgid "Open server"
+msgstr "Sunucuyu aç"
+
+#: components/modal/modals/JoinServer.tsx
+msgid "Join server"
+msgstr "Sunucuya katıl"
