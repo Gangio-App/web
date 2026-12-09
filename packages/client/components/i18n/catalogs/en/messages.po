@@ -7487,3 +7487,23 @@ msgstr "Show everyone"
 #: components/ui/components/features/voice/callCard/VoiceCallCardPiP.tsx
 msgid "Go to channel"
 msgstr "Go to channel"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Hide chat"
+msgstr "Hide chat"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Show chat"
+msgstr "Show chat"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
+msgid "No one is here yet. Start the hangout."
+msgstr "No one is here yet. Start the hangout."
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
+msgid "Join Voice"
+msgstr "Join Voice"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
+msgid "Switch to this channel"
+msgstr "Switch to this channel"

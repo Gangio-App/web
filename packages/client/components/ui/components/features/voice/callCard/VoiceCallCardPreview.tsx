@@ -1,78 +1,283 @@
 import { For, Show } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
-import { Channel } from "stoat.js";
+import { Channel, VoiceParticipant } from "stoat.js";
 import { styled } from "styled-system/jsx";
 
-import { useUsers } from "@revolt/markdown/users";
+import { useUser } from "@revolt/markdown/users";
 import { useVoice } from "@revolt/rtc";
-import { Avatar, Ripple, Text } from "@revolt/ui/components/design";
-import { Row } from "@revolt/ui/components/layout";
+import { Avatar } from "@revolt/ui/components/design";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
+import type { StageChat } from "./VoiceCallCard";
+
 /**
- * Call card (preview)
+ * Join screen: a live preview of who is in the channel and what they're doing
  */
-export function VoiceCallCardPreview(props: { channel: Channel }) {
+export function VoiceCallCardPreview(props: { channel: Channel; chat?: StageChat }) {
   const voice = useVoice();
   const { t } = useLingui();
 
-  const ids = () => [...props.channel.voiceParticipants.keys()];
-  const users = useUsers(ids);
-
-  function subtext() {
-    const names = users()
-      .map((user) => user?.username)
-      .filter((x) => x);
-
-    return names.length ? t`With ${names.join(", ")}` : t`Start the call`;
-  }
+  const people = () => [...props.channel.voiceParticipants.values()];
+  const busyElsewhere = () => voice.state() !== "READY";
 
   return (
-    <Preview onClick={() => voice.connect(props.channel)}>
-      <Ripple />
-      <Row css={{ "--align": "center", "margin-bottom": "var(--gap-sm)" }}>
-        <For each={users()} fallback={<div style={{ "background": "var(--md-sys-color-primary)", color: "var(--md-sys-color-on-primary)", padding: "16px", "border-radius": "100%" }}><Symbol size={48}>voice_chat</Symbol></div>}>
-          {(user) => (
-            <Avatar size={48} src={user?.avatar} fallback={user?.username} />
-          )}
-        </For>
-      </Row>
-      <TitleText>
+    <Screen>
+      <Show when={props.chat}>
+        {(chat) => (
+          <ChatButton
+            type="button"
+            data-open={chat().open() ? "" : undefined}
+            title={chat().open() ? t`Hide chat` : t`Show chat`}
+            onClick={() => chat().toggle()}
+          >
+            <Symbol size={20}>chat</Symbol>
+            <Show when={chat().unread?.()}>
+              <span class="dot" />
+            </Show>
+          </ChatButton>
+        )}
+      </Show>
+
+      <div class="center">
         <Show
-          when={voice.state() === "READY"}
-          fallback={<Trans>Switch to this voice channel</Trans>}
+          when={people().length}
+          fallback={
+            <div class="empty">
+              <span class="icon">
+                <Symbol size={40}>headphones</Symbol>
+              </span>
+            </div>
+          }
         >
-          <Trans>Join the voice channel</Trans>
+          <Tiles data-count={Math.min(people().length, 6)}>
+            <For each={people().slice(0, 6)}>
+              {(participant) => <PreviewTile participant={participant} />}
+            </For>
+          </Tiles>
+          <Show when={people().length > 6}>
+            <div class="more">
+              <Trans>and {people().length - 6} more</Trans>
+            </div>
+          </Show>
         </Show>
-      </TitleText>
-      <Text class="body">{subtext()}</Text>
-    </Preview>
+
+        <h2>{props.channel.name}</h2>
+        <p>
+          <Show
+            when={people().length}
+            fallback={<Trans>No one is here yet. Start the hangout.</Trans>}
+          >
+            {(() => {
+              const count = people().length;
+              return <Trans>{count} in voice</Trans>;
+            })()}
+          </Show>
+        </p>
+
+        <button
+          type="button"
+          class="join"
+          onClick={() => voice.connect(props.channel)}
+        >
+          <Symbol size={20}>call</Symbol>
+          <Show when={busyElsewhere()} fallback={<Trans>Join Voice</Trans>}>
+            <Trans>Switch to this channel</Trans>
+          </Show>
+        </button>
+      </div>
+    </Screen>
   );
 }
 
-const Preview = styled("div", {
+function PreviewTile(props: { participant: VoiceParticipant }) {
+  const user = useUser(props.participant.userId);
+
+  return (
+    <Tile>
+      <Avatar
+        size={56}
+        src={user().avatar}
+        fallback={user().username}
+        interactive={false}
+      />
+      <Show when={props.participant.isScreensharing()}>
+        <span class="live">
+          <Trans>LIVE</Trans>
+        </span>
+      </Show>
+      <div class="name">
+        <Show when={!props.participant.isPublishing()}>
+          <Symbol size={14}>mic_off</Symbol>
+        </Show>
+        <Show when={props.participant.isCamera()}>
+          <Symbol size={14}>videocam</Symbol>
+        </Show>
+        <span>{user().username}</span>
+      </div>
+    </Tile>
+  );
+}
+
+const Screen = styled("div", {
   base: {
-    position: "relative", // <Ripple />
-    borderRadius: "var(--borderRadius-xl)",
+    position: "absolute",
+    inset: 0,
+    display: "grid",
+    placeItems: "center",
+    padding: "var(--gap-xl)",
+    overflow: "auto",
 
-    height: "100%",
-    justifyContent: "center",
-    alignItems: "center", // CENTER it!
+    "& .center": {
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      gap: "var(--gap-md)",
+      maxWidth: "640px",
+      width: "100%",
+      textAlign: "center",
+    },
 
-    display: "flex",
-    flexDirection: "column",
-    gap: "var(--gap-sm)",
-    padding: "36px var(--gap-xl)",
+    "& .empty .icon": {
+      display: "grid",
+      placeItems: "center",
+      width: "88px",
+      height: "88px",
+      borderRadius: "50%",
+      color: "var(--md-sys-color-primary)",
+      background: "var(--md-sys-color-surface-container-high)",
+    },
 
-    color: "var(--md-sys-color-on-primary-container)", // Use contrasting text for primary container!
+    "& .more": {
+      fontSize: "13px",
+      color: "var(--md-sys-color-on-surface-variant)",
+    },
+
+    "& h2": {
+      margin: "var(--gap-md) 0 0",
+      fontSize: "24px",
+      fontWeight: 800,
+    },
+
+    "& p": {
+      margin: 0,
+      fontSize: "14px",
+      color: "var(--md-sys-color-on-surface-variant)",
+    },
+
+    "& .join": {
+      marginTop: "var(--gap-md)",
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "8px",
+      height: "44px",
+      padding: "0 24px",
+      border: "none",
+      borderRadius: "var(--borderRadius-full)",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "15px",
+      fontWeight: 700,
+      color: "#fff",
+      background: "#10b981",
+      transition: "filter 0.15s ease, transform 0.15s ease",
+      _hover: { filter: "brightness(1.08)" },
+      _active: { transform: "scale(0.97)" },
+    },
   },
 });
 
-const TitleText = styled("div", {
+const Tiles = styled("div", {
   base: {
-    fontSize: "1.4rem",
-    fontWeight: 700,
-    textAlign: "center",
-  }
+    display: "grid",
+    gap: "var(--gap-md)",
+    width: "100%",
+    gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+
+    '&[data-count="1"]': { gridTemplateColumns: "minmax(0, 300px)", justifyContent: "center" },
+    '&[data-count="2"]': { gridTemplateColumns: "repeat(2, minmax(0, 1fr))" },
+    '&[data-count="4"]': { gridTemplateColumns: "repeat(2, minmax(0, 1fr))" },
+  },
+});
+
+const Tile = styled("div", {
+  base: {
+    position: "relative",
+    aspectRatio: "16/9",
+    display: "grid",
+    placeItems: "center",
+    borderRadius: "var(--borderRadius-lg)",
+    background: "var(--md-sys-color-surface-container-high)",
+
+    "& .live": {
+      position: "absolute",
+      top: "8px",
+      right: "8px",
+      padding: "1px 6px",
+      borderRadius: "4px",
+      fontSize: "10px",
+      fontWeight: 700,
+      color: "var(--md-sys-color-on-error)",
+      background: "var(--md-sys-color-error)",
+    },
+
+    "& .name": {
+      position: "absolute",
+      left: "8px",
+      bottom: "8px",
+      maxWidth: "calc(100% - 16px)",
+      display: "flex",
+      alignItems: "center",
+      gap: "4px",
+      padding: "2px 8px",
+      borderRadius: "var(--borderRadius-md)",
+      fontSize: "12px",
+      fontWeight: 600,
+      color: "#fff",
+      background: "rgba(0,0,0,0.5)",
+
+      "& span": {
+        overflow: "hidden",
+        textOverflow: "ellipsis",
+        whiteSpace: "nowrap",
+      },
+    },
+  },
+});
+
+export const ChatButton = styled("button", {
+  base: {
+    position: "absolute",
+    top: "var(--gap-md)",
+    right: "var(--gap-md)",
+    zIndex: 30,
+    display: "grid",
+    placeItems: "center",
+    width: "40px",
+    height: "40px",
+    border: "none",
+    borderRadius: "50%",
+    cursor: "pointer",
+    color: "var(--md-sys-color-on-surface)",
+    background: "var(--md-sys-color-surface-container-high)",
+    transition: "background 0.15s ease, color 0.15s ease",
+
+    _hover: { background: "var(--md-sys-color-surface-container-highest)" },
+
+    "&[data-open]": {
+      color: "var(--md-sys-color-on-primary)",
+      background: "var(--md-sys-color-primary)",
+    },
+
+    "& .dot": {
+      position: "absolute",
+      top: "6px",
+      right: "6px",
+      width: "9px",
+      height: "9px",
+      borderRadius: "50%",
+      background: "var(--md-sys-color-error)",
+      boxShadow: "0 0 0 2px var(--md-sys-color-surface-container-high)",
+    },
+  },
 });

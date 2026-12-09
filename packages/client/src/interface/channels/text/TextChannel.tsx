@@ -8,7 +8,7 @@ import {
   onCleanup,
 } from "solid-js";
 
-import { cva } from "styled-system/css";
+import { css, cva } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 import { decodeTime, ulid } from "ulid";
 
@@ -79,6 +79,21 @@ export function TextChannel(props: ChannelPageProps) {
 
   const canConnect = () =>
     props.channel.isVoice && props.channel.havePermission("Connect");
+
+  // Voice channels in servers open as a call stage; chat is a side panel
+  const voiceRoom = () =>
+    canConnect() &&
+    props.channel.type !== "DirectMessage" &&
+    props.channel.type !== "Group";
+
+  const [chatOpen, setChatOpen] = createSignal(false);
+  createEffect(on(() => props.channel.id, () => setChatOpen(false)));
+
+  const stageChat = {
+    open: chatOpen,
+    toggle: () => setChatOpen((open) => !open),
+    unread: () => !!props.channel.unread,
+  };
 
   // Get a reference to the message box's load latest function
   let jumpToBottomRef: ((nearby?: string) => void) | undefined;
@@ -181,9 +196,29 @@ export function TextChannel(props: ChannelPageProps) {
         />
       </Header>
       <Content>
-        <main class={main()}>
+        <main
+          class={main()}
+          style={
+            voiceRoom()
+              ? { "flex-direction": "row", gap: "var(--gap-md)", padding: 0, background: "transparent" }
+              : undefined
+          }
+        >
+          <Show when={voiceRoom()}>
+            <div class={stageArea}>
+              <VoiceChannelCallCardMount channel={props.channel} chat={stageChat} />
+            </div>
+          </Show>
+          <div
+            class={voiceRoom() ? chatPanel : undefined}
+            style={
+              voiceRoom()
+                ? { display: chatOpen() ? "flex" : "none" }
+                : { display: "contents" }
+            }
+          >
           <Show
-            when={canConnect() && (props.channel.type !== "DirectMessage" || inCall())}
+            when={!voiceRoom() && canConnect() && inCall()}
             fallback={
               <BelowFloatingHeader>
                 <div>
@@ -196,7 +231,9 @@ export function TextChannel(props: ChannelPageProps) {
               </BelowFloatingHeader>
             }
           >
-            <VoiceChannelCallCardMount channel={props.channel} />
+            <div style={{ position: "relative", height: "40vh", "flex-shrink": 0 }}>
+              <VoiceChannelCallCardMount channel={props.channel} />
+            </div>
           </Show>
 
           <Messages
@@ -228,6 +265,7 @@ export function TextChannel(props: ChannelPageProps) {
             channel={props.channel}
             onMessageSend={() => jumpToBottomRef?.()}
           />
+          </div>
         </main>
         <Show
           when={
@@ -346,4 +384,27 @@ const SidebarTitle = styled("div", {
     padding: "var(--gap-md)",
     color: "var(--md-sys-color-on-surface)",
   },
+});
+
+/**
+ * Voice channel: the call stage
+ */
+const stageArea = css({
+  position: "relative",
+  flex: 1,
+  minWidth: 0,
+  minHeight: 0,
+});
+
+/**
+ * Voice channel: chat side panel
+ */
+const chatPanel = css({
+  width: "380px",
+  flexShrink: 0,
+  minHeight: 0,
+  flexDirection: "column",
+  overflow: "hidden",
+  borderRadius: "var(--borderRadius-xl)",
+  background: "var(--md-sys-color-surface-container-lowest)",
 });

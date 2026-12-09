@@ -9,36 +9,48 @@ import {
   createSignal,
   on,
   onCleanup,
+  onMount,
   useContext,
 } from "solid-js";
 import { Portal } from "solid-js/web";
 
-import { AutoSizer } from "@dschz/solid-auto-sizer";
 import { Channel } from "stoat.js";
 import { css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
-import { useModals } from "@revolt/modal";
 import { InRoom, useVoice } from "@revolt/rtc";
 
-import { VoiceCallCardActiveRoom, stageActive } from "./VoiceCallCardActiveRoom";
+import { VoiceCallCardActiveRoom } from "./VoiceCallCardActiveRoom";
 import { VoiceCallCardPiP } from "./VoiceCallCardPiP";
 import { VoiceCallCardPreview } from "./VoiceCallCardPreview";
+
+/**
+ * Chat toggle handed from the channel view to the call stage
+ */
+export type StageChat = {
+  open: () => boolean;
+  toggle: () => void;
+  unread?: () => boolean;
+};
+
+type Fixed = {
+  type: "fixed";
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  channel: Channel;
+  chat?: StageChat;
+};
 
 type State =
   | {
       type: "floating";
       corner: "top-left" | "top-right" | "bottom-left" | "bottom-right";
     }
-  | {
-      type: "fixed";
-      x: number;
-      y: number;
-      width: number;
-      channel: Channel;
-    };
+  | Fixed;
 
-type NewState = { channel: Channel; x: number; y: number; width: number };
+type NewState = Omit<Fixed, "type">;
 
 const callCardContext = createContext<(state?: NewState) => void>(null!);
 
@@ -63,10 +75,8 @@ export function VoiceCallCardContext(props: { children: JSX.Element }) {
       case "fixed":
         return {
           transform: `translate(${position.x}px, ${position.y}px)`,
-          // top: position.y + "px",
-          // left: position.x + "px",
           width: position.width + "px",
-          height: stageActive() ? "68vh" : "40vh",
+          height: position.height + "px",
         };
       case "floating":
         return {
@@ -137,15 +147,9 @@ export function VoiceCallCardContext(props: { children: JSX.Element }) {
     }),
   );
 
-  function updateState(state?: NewState) {
-    if (state) {
-      setState({
-        type: "fixed",
-        width: state.width,
-        x: state.x,
-        y: state.y,
-        channel: state.channel,
-      });
+  function updateState(next?: NewState) {
+    if (next) {
+      setState({ type: "fixed", ...next });
     } else {
       setState({
         type: "floating",
@@ -154,19 +158,22 @@ export function VoiceCallCardContext(props: { children: JSX.Element }) {
     }
   }
 
-  function updateStateWithTransition(state?: NewState) {
-    // no clue if this works
-
-    if (!document.startViewTransition) {
-      updateState(state);
+  /**
+   * Animate only when switching between the stage and the floating card;
+   * plain size updates (window resize, sidebar toggles) apply at once.
+   */
+  function update(next?: NewState) {
+    const switching = (state().type === "fixed") !== !!next;
+    if (!switching || !document.startViewTransition) {
+      updateState(next);
       return;
     }
 
-    document.startViewTransition(() => updateState(state));
+    document.startViewTransition(() => updateState(next));
   }
 
   return (
-    <callCardContext.Provider value={updateStateWithTransition}>
+    <callCardContext.Provider value={update}>
       {props.children}
 
       <Portal ref={document.getElementById("floating")! as HTMLDivElement}>
@@ -174,14 +181,18 @@ export function VoiceCallCardContext(props: { children: JSX.Element }) {
           style={{
             position: "fixed",
             "z-index": 10,
-            "transition-duration": moving() ? ".2s" : voice.room() && ".3s",
-            "transition-property": "all",
+            "transition-duration": moving()
+              ? ".2s"
+              : state().type === "floating" && voice.room()
+                ? ".3s"
+                : "0s",
+            "transition-property": "transform",
             "transition-timing-function": moving()
               ? "cubic-bezier(0, 1.67, 0.85, 0.8)"
               : "cubic-bezier(1, 0, 0, 1)",
             ...position(),
             "pointer-events": "none",
-            cursor: moving() ? "grabbing" : "grab",
+            cursor: state().type === "floating" ? (moving() ? "grabbing" : "grab") : undefined,
             "--offset-x": `${moving() ? offset().x : 0}px`,
             "--offset-y": `${moving() ? offset().y : 0}px`,
           }}
@@ -194,13 +205,12 @@ export function VoiceCallCardContext(props: { children: JSX.Element }) {
               });
             }
           }}
-          // dragging logic for touch input
-          // todo
         >
           <Switch>
             <Match when={state().type === "fixed"}>
               <VoiceCallCard
-                channel={(state() as { channel: Channel }).channel}
+                channel={(state() as Fixed).channel}
+                chat={(state() as Fixed).chat}
               />
             </Match>
             <Match when={state().type === "floating"}>
@@ -216,148 +226,91 @@ export function VoiceCallCardContext(props: { children: JSX.Element }) {
 }
 
 /**
- * 'Marker' to send position information for mounting the floating call card
+ * Marks where the call stage goes: it fills its parent and the stage is
+ * drawn over it (kept in a portal so calls survive navigation).
  */
-export function VoiceChannelCallCardMount(props: { channel: Channel }) {
+export function VoiceChannelCallCardMount(props: {
+  channel: Channel;
+  chat?: StageChat;
+}) {
   const voice = useVoice();
-  const [width, setWidth] = createSignal(0);
-
-  const [ref, setRef] = createSignal<HTMLDivElement>();
   const updateSize = useContext(callCardContext)!;
+  let ref: HTMLDivElement | undefined;
 
   const ongoingCallElsewhere = () =>
     voice.channel() && voice.channel()?.id !== props.channel.id;
 
+  const [rect, setRect] = createSignal<DOMRect>();
+
+  onMount(() => {
+    const measure = () => ref && setRect(ref.getBoundingClientRect());
+    const observer = new ResizeObserver(measure);
+    observer.observe(ref!);
+    window.addEventListener("resize", measure);
+    measure();
+    onCleanup(() => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    });
+  });
+
   createEffect(() => {
-    const rect = ref()?.getBoundingClientRect();
-    const w = width();
+    const r = rect();
+    if (!r || !r.width || !r.height) return;
 
-    const activeChannel = voice.channel();
-    const canUpdate = !activeChannel || activeChannel.id === props.channel.id;
-
-    if (rect?.left && w) {
-      if (canUpdate) {
-        updateSize({
-          x: rect.left,
-          y: rect.top,
-          width: w,
-          channel: props.channel,
-        });
-      } else {
-        updateSize();
-      }
+    if (ongoingCallElsewhere()) {
+      updateSize();
+    } else {
+      updateSize({
+        x: r.left,
+        y: r.top,
+        width: r.width,
+        height: r.height,
+        channel: props.channel,
+        chat: props.chat,
+      });
     }
   });
 
   onCleanup(() => updateSize());
 
   return (
-    <div
-      ref={setRef}
-      class={css({ position: "relative", pointerEvents: "none" })}
-    >
-      <div class={css({ position: "absolute", width: "100%" })}>
-        <AutoSizer>
-          {({ width }) => {
-            setWidth(width);
-            return null;
-          }}
-        </AutoSizer>
-      </div>
-
+    <div ref={ref} class={css({ position: "absolute", inset: 0 })}>
       <Show when={ongoingCallElsewhere()}>
-        <VoiceCallCard channel={props.channel} />
+        <VoiceCallCard channel={props.channel} chat={props.chat} />
       </Show>
     </div>
   );
 }
 
 /**
- * Call card
+ * The stage: the live call when we're in it, otherwise the join screen
  */
-function VoiceCallCard(props: { channel: Channel }) {
+function VoiceCallCard(props: { channel: Channel; chat?: StageChat }) {
   const voice = useVoice();
-  const { openModal } = useModals();
   const inCall = () => voice.channel()?.id === props.channel.id;
 
   return (
-    <Base>
-      <Card
-        active={inCall()}
-        style={inCall() ? { height: stageActive() ? "68vh" : "40vh" } : undefined}
-        onClick={() => {
-          if (inCall()) {
-            openModal({
-              type: "voice_room",
-              channel: props.channel,
-            });
-          }
-        }}
+    <Stage>
+      <Show
+        when={inCall()}
+        fallback={<VoiceCallCardPreview channel={props.channel} chat={props.chat} />}
       >
-        <Show
-          when={inCall()}
-          fallback={<VoiceCallCardPreview channel={props.channel} />}
-        >
-          <VoiceCallCardActiveRoom />
-        </Show>
-      </Card>
-    </Base>
+        <VoiceCallCardActiveRoom channel={props.channel} chat={props.chat} />
+      </Show>
+    </Stage>
   );
 }
 
-const Base = styled("div", {
-  base: {
-    // todo: temp for Mount
-    top: "var(--gap-md)",
-    padding: "var(--gap-md)",
-
-    width: "100%",
-    position: "absolute",
-
-    zIndex: 2,
-    userSelect: "none",
-
-    display: "flex",
-    alignItems: "center",
-    flexDirection: "column",
-  },
-});
-
-const Card = styled("div", {
+const Stage = styled("div", {
   base: {
     pointerEvents: "all",
-    maxWidth: "100%",
-    transition: "all 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
+    userSelect: "none",
+    position: "absolute",
+    inset: 0,
+    overflow: "hidden",
     borderRadius: "var(--borderRadius-xl)",
-  },
-  variants: {
-    active: {
-      true: {
-        width: "100%",
-        background: "var(--md-sys-color-surface-container)",
-      },
-      false: {
-        width: "100%",
-        maxWidth: "600px",
-        minHeight: "180px",
-        cursor: "pointer",
-        background: "var(--md-sys-color-primary-container)",
-        color: "var(--md-sys-color-on-primary-container)",
-        boxShadow: "0 8px 24px rgba(0,0,0,0.15)",
-        
-        _hover: {
-          transform: "scale(1.02) translateY(-2px)",
-          boxShadow: "0 16px 32px rgba(0,0,0,0.25)",
-          filter: "brightness(1.05)",
-        },
-        
-        _active: {
-          transform: "scale(0.98)",
-        }
-      },
-    },
-  },
-  defaultVariants: {
-    active: false,
+    color: "var(--md-sys-color-on-surface)",
+    background: "var(--md-sys-color-surface-container-lowest)",
   },
 });

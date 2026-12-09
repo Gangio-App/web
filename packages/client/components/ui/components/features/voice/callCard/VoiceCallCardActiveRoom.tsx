@@ -35,49 +35,133 @@ import { WatchTogether } from "../WatchTogether";
 
 import { VoiceCallCardActions } from "./VoiceCallCardActions";
 import { VoiceCallCardStatus } from "./VoiceCallCardStatus";
+import { ChatButton } from "./VoiceCallCardPreview";
+import type { StageChat } from "./VoiceCallCard";
 
 import { Channel, Message as MessageInterface } from "stoat.js";
 
 /**
- * Call card (active)
+ * Call stage (active): top bar, fitted tiles or a focused stage, controls
  */
-export function VoiceCallCardActiveRoom(props: { channel?: Channel }) {
+export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: StageChat }) {
+  const voice = useVoice();
+  const { t } = useLingui();
+  const channel = () => props.channel ?? voice.channel();
+  const count = () => channel()?.voiceParticipants.size ?? 0;
+
   return (
-    <View>
-      <Show when={props.channel}>
-        {(channel) => <WatchTogether channelId={channel().id} />}
+    <Room>
+      <TopBar>
+        <div class="title">
+          <Symbol size={20}>volume_up</Symbol>
+          <span class="name">{channel()?.name}</span>
+          <Show when={count()}>
+            <span class="count">
+              <Symbol size={16}>group</Symbol>
+              {count()}
+            </span>
+          </Show>
+        </div>
+        <Show when={props.chat}>
+          {(chat) => (
+            <ChatButton
+              type="button"
+              style={{ position: "relative", top: "auto", right: "auto" }}
+              data-open={chat().open() ? "" : undefined}
+              title={chat().open() ? t`Hide chat` : t`Show chat`}
+              onClick={() => chat().toggle()}
+            >
+              <Symbol size={20}>chat</Symbol>
+              <Show when={chat().unread?.()}>
+                <span class="dot" />
+              </Show>
+            </ChatButton>
+          )}
+        </Show>
+      </TopBar>
+
+      <Show when={channel()}>
+        {(c) => <WatchTogether channelId={c().id} />}
       </Show>
-      <Call>
+
+      <Area>
         <InRoom>
           <Participants />
         </InRoom>
-      </Call>
+      </Area>
 
-      <VoiceCallCardStatus channel={props.channel} />
-      <VoiceCallCardActions size="sm" />
-    </View>
+      <Controls>
+        <VoiceCallCardStatus channel={props.channel} />
+        <VoiceCallCardActions size="sm" />
+      </Controls>
+    </Room>
   );
 }
 
-const View = styled("div", {
+const Room = styled("div", {
   base: {
-    minHeight: 0,
-    height: "100%",
-    width: "100%",
-
-    gap: "var(--gap-md)",
-    padding: "var(--gap-md)",
-
+    position: "absolute",
+    inset: 0,
     display: "flex",
     flexDirection: "column",
+    gap: "var(--gap-sm)",
+    padding: "var(--gap-md)",
   },
 });
 
-const Call = styled("div", {
+const TopBar = styled("div", {
   base: {
-    flexGrow: 1,
+    flexShrink: 0,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "var(--gap-md)",
+    minHeight: "40px",
+
+    "& .title": {
+      minWidth: 0,
+      display: "flex",
+      alignItems: "center",
+      gap: "8px",
+      fontWeight: 700,
+      fontSize: "15px",
+      color: "var(--md-sys-color-on-surface-variant)",
+    },
+
+    "& .name": {
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap",
+      color: "var(--md-sys-color-on-surface)",
+    },
+
+    "& .count": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "4px",
+      padding: "2px 8px",
+      borderRadius: "var(--borderRadius-full)",
+      fontSize: "12px",
+      background: "var(--md-sys-color-surface-container-high)",
+    },
+  },
+});
+
+const Area = styled("div", {
+  base: {
+    position: "relative",
+    flex: 1,
     minHeight: 0,
-    overflowY: "auto",
+  },
+});
+
+const Controls = styled("div", {
+  base: {
+    flexShrink: 0,
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: "var(--gap-sm)",
   },
 });
 
@@ -89,7 +173,7 @@ const [focusChoice, setFocusChoice] = createSignal<string | null | undefined>();
 const [stageOn, setStageOn] = createSignal(false);
 
 /**
- * Whether a tile is currently shown on the stage (the call card grows taller)
+ * Whether a tile is currently shown on the stage
  */
 export const stageActive = stageOn;
 
@@ -97,17 +181,54 @@ function trackKey(ref: { participant: { identity: string }; source: Track.Source
   return `${ref.participant.identity}:${ref.source}`;
 }
 
+let stageKeyNow: string | undefined;
+
 /**
  * Toggle a tile on the stage
  */
 function toggleFocus(key: string) {
-  setFocusChoice((current) => (current === key || (current === undefined && stageKeyNow === key) ? null : key));
+  setFocusChoice((current) =>
+    current === key || (current === undefined && stageKeyNow === key) ? null : key,
+  );
 }
 
-let stageKeyNow: string | undefined;
+const GAP = 12;
 
 /**
- * Participants: a grid, or a stage with a strip of the others when something is focused
+ * Largest 16:9 tile size that fits `count` tiles into the element
+ */
+function useFit(count: () => number) {
+  const [box, setBox] = createSignal({ w: 0, h: 0 });
+  let observer: ResizeObserver | undefined;
+
+  const ref = (el: HTMLElement) => {
+    observer?.disconnect();
+    observer = new ResizeObserver(() =>
+      setBox({ w: el.clientWidth, h: el.clientHeight }),
+    );
+    observer.observe(el);
+  };
+  onCleanup(() => observer?.disconnect());
+
+  const size = () => {
+    const { w, h } = box();
+    const n = Math.max(1, count());
+    let best = 0;
+    for (let cols = 1; cols <= n; cols++) {
+      const rows = Math.ceil(n / cols);
+      const maxW = (w - GAP * (cols - 1)) / cols;
+      const maxH = (h - GAP * (rows - 1)) / rows;
+      best = Math.max(best, Math.min(maxW, (maxH * 16) / 9));
+    }
+    best = Math.max(0, Math.floor(best));
+    return { width: best, height: Math.floor((best * 9) / 16) };
+  };
+
+  return { ref, size };
+}
+
+/**
+ * Participants: fitted grid, or a stage with a strip of the others when something is focused
  */
 function Participants() {
   const { t } = useLingui();
@@ -125,14 +246,17 @@ function Participants() {
     if (choice === null) return undefined;
     if (choice && all.some((ref: TrackReferenceOrPlaceholder) => trackKey(ref) === choice)) return choice;
     const share = all.find(
-      (ref: TrackReferenceOrPlaceholder) => ref.source === Track.Source.ScreenShare && !isLocal(ref.participant),
+      (ref: TrackReferenceOrPlaceholder) =>
+        ref.source === Track.Source.ScreenShare && !isLocal(ref.participant),
     );
     return share ? trackKey(share) : undefined;
   };
 
   const staged = () => {
     const key = stageKey();
-    return key ? tracks().find((ref: TrackReferenceOrPlaceholder) => trackKey(ref) === key) : undefined;
+    return key
+      ? tracks().find((ref: TrackReferenceOrPlaceholder) => trackKey(ref) === key)
+      : undefined;
   };
 
   const others = () => {
@@ -151,87 +275,104 @@ function Participants() {
     setFocusChoice(undefined);
   });
 
-  const columns = () => {
-    const n = tracks().length;
-    return n <= 1 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : 4;
-  };
+  const grid = useFit(() => tracks().length);
+  const main = useFit(() => 1);
 
   return (
     <Show
       when={staged()}
       keyed
       fallback={
-        <Grid style={{ "grid-template-columns": `repeat(${columns()}, minmax(0, 1fr))` }}>
+        <Fitted
+          ref={grid.ref}
+          style={{
+            "--tile-w": `${grid.size().width}px`,
+            "--tile-h": `${grid.size().height}px`,
+          }}
+        >
           <TrackLoop tracks={tracks}>
             {() => (
-              <Cell>
+              <div class="slot">
                 <ParticipantTile />
-              </Cell>
+              </div>
             )}
           </TrackLoop>
-        </Grid>
+        </Fitted>
       }
     >
       {(ref) => (
-        <Stage>
-          <div class="main">
-            <TrackRefContext.Provider value={ref}>
-              <ParticipantTile />
-            </TrackRefContext.Provider>
-            <button
-              type="button"
-              class="back"
-              title={t`Show everyone`}
-              onClick={(e) => {
-                e.stopPropagation();
-                setFocusChoice(null);
-              }}
-            >
-              <Symbol size={18}>grid_view</Symbol>
-            </button>
+        <Focus>
+          <div
+            class="main"
+            ref={main.ref}
+            style={{
+              "--tile-w": `${main.size().width}px`,
+              "--tile-h": `${main.size().height}px`,
+            }}
+          >
+            <div class="slot">
+              <TrackRefContext.Provider value={ref}>
+                <ParticipantTile />
+              </TrackRefContext.Provider>
+              <button
+                type="button"
+                class="back"
+                title={t`Show everyone`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setFocusChoice(null);
+                }}
+              >
+                <Symbol size={18}>grid_view</Symbol>
+              </button>
+            </div>
           </div>
           <Show when={others().length}>
             <div class="strip">
-              <TrackLoop tracks={others}>{() => <ParticipantTile />}</TrackLoop>
+              <TrackLoop tracks={others}>
+                {() => (
+                  <div class="mini">
+                    <ParticipantTile />
+                  </div>
+                )}
+              </TrackLoop>
             </div>
           </Show>
-        </Stage>
+        </Focus>
       )}
     </Show>
   );
 }
 
-const Grid = styled("div", {
+const Fitted = styled("div", {
   base: {
-    display: "grid",
-    gap: "var(--gap-md)",
-    padding: "var(--gap-sm)",
-    height: "100%",
-    gridAutoRows: "minmax(0, 1fr)",
-  },
-});
+    position: "absolute",
+    inset: 0,
+    display: "flex",
+    flexWrap: "wrap",
+    alignContent: "center",
+    justifyContent: "center",
+    gap: `${GAP}px`,
 
-const Cell = styled("div", {
-  base: {
-    minWidth: 0,
-    minHeight: 0,
-    display: "grid",
-    placeItems: "center",
-    containerType: "size",
+    "& .slot": {
+      width: "var(--tile-w)",
+      height: "var(--tile-h)",
+    },
 
-    "& > *": {
-      width: "min(100cqw, calc(100cqh * 16 / 9))",
+    "& .slot > *": {
+      width: "100%",
+      height: "100%",
     },
   },
 });
 
-const Stage = styled("div", {
+const Focus = styled("div", {
   base: {
-    height: "100%",
+    position: "absolute",
+    inset: 0,
     display: "flex",
     flexDirection: "column",
-    gap: "var(--gap-md)",
-    padding: "var(--gap-sm)",
+    gap: `${GAP}px`,
 
     "& .main": {
       position: "relative",
@@ -239,11 +380,17 @@ const Stage = styled("div", {
       minHeight: 0,
       display: "grid",
       placeItems: "center",
-      containerType: "size",
+    },
 
-      "& > :first-child": {
-        width: "min(100cqw, calc(100cqh * 16 / 9))",
-      },
+    "& .main .slot": {
+      position: "relative",
+      width: "var(--tile-w)",
+      height: "var(--tile-h)",
+    },
+
+    "& .main .slot > :first-child": {
+      width: "100%",
+      height: "100%",
     },
 
     "& .back": {
@@ -268,16 +415,22 @@ const Stage = styled("div", {
 
     "& .strip": {
       flexShrink: 0,
-      height: "96px",
+      height: "108px",
       display: "flex",
       justifyContent: "center",
       gap: "var(--gap-sm)",
       overflowX: "auto",
+    },
 
-      "& > *": {
-        height: "100%",
-        flexShrink: 0,
-      },
+    "& .strip .mini": {
+      height: "100%",
+      width: "192px",
+      flexShrink: 0,
+    },
+
+    "& .strip .mini > *": {
+      width: "100%",
+      height: "100%",
     },
   },
 });
@@ -607,9 +760,6 @@ function UserTile() {
         <Switch
           fallback={
             <AvatarOnly data-speaking={isSpeaking() ? "" : undefined}>
-              <Show when={user().avatar}>
-                <div class="backdrop" style={{ "background-image": `url("${user().avatar}")` }} />
-              </Show>
               <div class="ring">
                 <Avatar
                   src={user().avatar}
@@ -980,12 +1130,11 @@ function ScreenshareTile() {
 const tile = cva({
   base: {
     display: "grid",
-    aspectRatio: "16/9",
     borderRadius: "var(--borderRadius-lg)",
     position: "relative",
 
     color: "#fff",
-    background: "#0002",
+    background: "var(--md-sys-color-surface-container-high)",
 
     overflow: "hidden",
     outlineWidth: "3px",
@@ -1018,10 +1167,8 @@ const Overlay = styled("div", {
     gridArea: "1/1",
     position: "absolute",
     bottom: 0, left: 0, right: 0,
-    height: "50%",
-    background: "linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0) 100%)",
 
-    padding: "var(--gap-md) var(--gap-lg)",
+    padding: "var(--gap-sm)",
 
     opacity: 1,
     display: "flex",
@@ -1036,11 +1183,7 @@ const Overlay = styled("div", {
   variants: {
     showOnHover: {
       true: {
-        opacity: 0,
-
-        _groupHover: {
-          opacity: 1,
-        },
+        opacity: 1,
       },
       false: {
         opacity: 1,
@@ -1055,7 +1198,13 @@ const Overlay = styled("div", {
 const OverlayInner = styled("div", {
   base: {
     minWidth: 0,
-    width: "100%",
+    maxWidth: "100%",
+    width: "fit-content",
+    gap: "6px",
+    padding: "3px 10px",
+    borderRadius: "var(--borderRadius-md)",
+    fontSize: "13px",
+    background: "rgba(0,0,0,0.5)",
 
     display: "flex",
     alignItems: "center",
@@ -1063,7 +1212,6 @@ const OverlayInner = styled("div", {
     justifyContent: "space-between",
     pointerEvents: "auto",
     
-    textShadow: "0px 1px 3px rgba(0,0,0,1)", 
     fontWeight: 600,
 
     _first: {
