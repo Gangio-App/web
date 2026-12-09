@@ -19,6 +19,7 @@ import { useClient } from ".";
 import { playSound } from "../common/lib/sounds";
 import { specialMessageKind } from "../common/lib/gangio";
 import { rememberMassMention, restoreMassMentions } from "../common/lib/massMentions";
+import { setMentionSelf } from "../common/lib/mentionFix";
 
 function readBool(key: string, fallback: boolean) {
   if (typeof localStorage === "undefined") return fallback;
@@ -49,6 +50,7 @@ export function NotificationsWorker() {
    */
   function onMessage(message: Message) {
     const us = client().user!;
+    setMentionSelf(us.id);
 
     // Lightweight message sounds (separate toggles for sent vs received).
     void playSound(message.author?.self ? "message_sent" : "message_received");
@@ -226,7 +228,10 @@ export function NotificationsWorker() {
   // bring back unread @everyone badges after a reload
   createEffect(() => {
     const c = client();
-    const restore = () => restoreMassMentions(c);
+    const restore = () => {
+      setMentionSelf(c.user?.id);
+      restoreMassMentions(c);
+    };
     if (c.ready()) restore();
     c.addListener("ready", restore);
     onCleanup(() => c.removeListener("ready", restore));
