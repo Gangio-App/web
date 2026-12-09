@@ -94,6 +94,7 @@ type OrderingEvent =
  */
 export const ServerSidebar = (props: Props) => {
   const navigate = useNavigate();
+  const { openModal } = useModals();
 
   // Users can manage certain parts of the server individually, regardless of their ManageServer Permission
   const canManageServer = () =>
@@ -227,7 +228,7 @@ export const ServerSidebar = (props: Props) => {
         </Match>
       </Switch>
       <Show when={perksFor(props.server.id)?.progress_bar ? perksFor(props.server.id) : undefined}>
-        {(perks) => <BoostGoal perks={perks()} onClick={() => props.openServerSettings("boost")} />}
+        {(perks) => <BoostGoal perks={perks()} onClick={() => openModal({ type: "server_boost", server: props.server })} />}
       </Show>
       <div
         use:invisibleScrollable
