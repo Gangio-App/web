@@ -45,10 +45,32 @@ export function toChangelogPost(post: RemoteChangelogPost): ChangelogPost {
     date: new Date(post.date),
     link: post.link || "",
     title: post.title,
-    content: post.image
-      ? [{ type: "image", src: post.image }, post.body]
-      : [post.body],
+    content: [
+      ...(post.image ? [{ type: "image" as const, src: post.image }] : []),
+      ...splitImages(post.body),
+    ],
   };
+}
+
+/**
+ * Pull markdown images (![alt](https://...)) out of the text so they
+ * render as real images (GIFs too) wherever they are placed
+ * @param body Post text
+ * @returns Text and image elements in order
+ */
+function splitImages(body: string): Element[] {
+  const out: Element[] = [];
+  const re = /!\[[^\]]*\]\((https?:\/\/[^\s)]+)\)/g;
+  let last = 0;
+  for (const m of body.matchAll(re)) {
+    const text = body.slice(last, m.index).trim();
+    if (text) out.push(text);
+    out.push({ type: "image", src: m[1] });
+    last = m.index! + m[0].length;
+  }
+  const rest = body.slice(last).trim();
+  if (rest) out.push(rest);
+  return out;
 }
 
 export const CHANGELOG_MODAL_CONST = {
