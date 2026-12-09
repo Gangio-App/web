@@ -476,6 +476,25 @@ export const setVanityInvite = (token: string | undefined, server: string, code:
 
 // ---------- Social: polls, forwards, super reactions, server tags, booster tenure ----------
 
+// ---------- Birthday (Gangio is 13+) ----------
+export interface BirthdayStatus {
+  set: boolean;
+  dob: string | null;
+  underage: boolean;
+}
+export const birthdayStatus = (token: string | undefined) =>
+  socialCall<BirthdayStatus>("birthday/get", token, {});
+/** Throws with `underage` set when the person is under 13 */
+export async function saveBirthday(token: string | undefined, dob: string) {
+  const res = await fetch("/api/social/public/birthday/set", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token, dob }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(data.error ?? "Request failed"), { underage: !!data.underage });
+}
+
 async function socialCall<T>(path: string, token: string | undefined, body: Record<string, unknown>) {
   const res = await fetch(`/api/social/public/${path}`, {
     method: "POST",

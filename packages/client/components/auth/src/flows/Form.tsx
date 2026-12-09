@@ -4,7 +4,7 @@ import { For, JSX, Show, createSignal } from "solid-js";
 import { useLingui } from "@lingui-solid/solid/macro";
 
 import { useError } from "@revolt/i18n";
-import { Checkbox2, Column, Text, TextField } from "@revolt/ui";
+import { Checkbox2, Column, TextField } from "@revolt/ui";
 
 /**
  * Available field types
@@ -168,9 +168,19 @@ export function Form(props: Props) {
       <Column gap="lg">
         {props.children}
         <Show when={error()}>
-          <Text class="label" size="small">
+          <div
+            role="alert"
+            style={{
+              padding: "10px 12px",
+              "border-radius": "12px",
+              "font-size": "13px",
+              "font-weight": 600,
+              color: "var(--md-sys-color-error)",
+              background: "color-mix(in srgb, var(--md-sys-color-error) 12%, transparent)",
+            }}
+          >
             {err(error())}
-          </Text>
+          </div>
         </Show>
       </Column>
       <Show when={props.captcha}>

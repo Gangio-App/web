@@ -5401,3 +5401,139 @@ msgstr ""
 #: components/modal/modals/ShopGift.tsx
 msgid "Owns it"
 msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "Free for everyone"
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "Hang out with your gang."
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "Voice, video and chat for your friends and communities, all in one place."
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "Crystal clear voice and screen sharing"
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "Servers, boosts and Server Tags"
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "Earn Gang Coins and style your profile"
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "Safety"
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "Please enter a valid date of birth."
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "Sorry, you need to be 13 or older to use Gangio."
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "Please agree to the Terms of Service and Privacy Policy."
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "Join your friends on Gangio. It's free."
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "Create account"
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "We're so excited to see you again!"
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "Welcome back!"
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "Steam Login Failed"
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "An internal error occurred. Please try linking your account again in user settings if the problem persists."
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "Forgot your password?"
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "Log in"
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "When's your birthday?"
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "Log out"
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "You can't use Gangio yet"
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "Date of birth"
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "You need to be at least 13. This isn't shown on your profile."
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "or"
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "Continue with Steam"
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "Your profile and status"
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "You will appear offline"
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "What's on your mind?"
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "Edit Profile"
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "I have read and agree to Gangio's <0>Terms of Service</0> and <1>Privacy Policy</1>."
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "Already have an account? <0>Log in</0>"
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "Need an account? <0>Register</0>"
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "Gangio is for people aged {MIN_AGE} and up. We only ask once, and it's never shown on your profile."
+msgstr ""
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "You need to be {MIN_AGE} or older to use Gangio, so this account has been disabled. If you entered your birthday by mistake, contact our support team."
+msgstr ""

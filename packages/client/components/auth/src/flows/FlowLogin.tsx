@@ -1,8 +1,7 @@
-import { Match, Switch, createSignal, onCleanup, Show } from "solid-js";
+import { Match, Switch, onCleanup, Show } from "solid-js";
 import { useSearchParams } from "@solidjs/router";
 
 import { Trans } from "@lingui-solid/solid/macro";
-import { css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
 import { useClientLifecycle } from "@revolt/client";
@@ -16,7 +15,6 @@ import {
   Row,
   Text,
   iconSize,
-  Checkbox,
 } from "@revolt/ui";
 
 import MdArrowBack from "@material-design-icons/svg/filled/arrow_back.svg?component-solid";
@@ -24,6 +22,7 @@ import MdArrowBack from "@material-design-icons/svg/filled/arrow_back.svg?compon
 import { useState } from "@revolt/state";
 import { FlowTitle } from "./Flow";
 import { Fields, Form } from "./Form";
+import { AltLink, Primary, SteamLogin, openSteamLogin } from "./AuthUI";
 
 /**
  * Flow for logging into an account
@@ -32,7 +31,6 @@ export default function FlowLogin() {
   const state = useState();
   const modals = useModals();
   const { lifecycle, isLoggedIn, login, selectUsername } = useClientLifecycle();
-  const [rememberMe, setRememberMe] = createSignal(true);
   const [searchParams] = useSearchParams();
 
   const steamError = () => searchParams.error === "steam_internal_error";
@@ -79,22 +77,6 @@ export default function FlowLogin() {
   }
 
   /**
-   * Start Steam Login
-   */
-  const loginWithSteam = () => {
-    const width = 600;
-    const height = 800;
-    const left = window.screen.width / 2 - width / 2;
-    const top = window.screen.height / 2 - height / 2;
-
-    window.open(
-      `${window.location.origin}/api/steam/login`,
-      "Steam Login",
-      `width=${width},height=${height},top=${top},left=${left},scrollbars=yes`,
-    );
-  };
-
-  /**
    * Select a new username
    * @param data Form Data
    */
@@ -108,8 +90,8 @@ export default function FlowLogin() {
       <Switch
         fallback={
           <>
-            <FlowTitle subtitle={<Trans>Sign into Gangio</Trans>} emoji="wave">
-              <Trans>Welcome!</Trans>
+            <FlowTitle subtitle={<Trans>We're so excited to see you again!</Trans>} emoji="wave">
+              <Trans>Welcome back!</Trans>
             </FlowTitle>
             <Show when={steamError()}>
               <Column
@@ -135,57 +117,29 @@ export default function FlowLogin() {
               </Column>
             </Show>
             <Form onSubmit={performLogin}>
-              <Column gap="xs">
+              <Column gap="sm">
                 <Fields fields={["email", "password"]} />
-                
-                <Row align justify style={{ margin: "4px 0" }}>
-                  <Checkbox
-                    checked={rememberMe()}
-                    onChange={(e) => setRememberMe(e.currentTarget.checked)}
-                  >
-                    <Trans>Remember me for 30 days</Trans>
-                  </Checkbox>
+                <Row justify>
+                  <a href="/login/reset" style={{ "font-size": "13px", "font-weight": 700, color: "var(--md-sys-color-primary)" }}>
+                    <Trans>Forgot your password?</Trans>
+                  </a>
+                  <a href="/login/resend" style={{ "font-size": "13px", color: "var(--md-sys-color-outline)" }}>
+                    <Trans>Resend verification</Trans>
+                  </a>
                 </Row>
               </Column>
-
-              <Column gap="none" align>
-                <a href="/login/reset">
-                  <Button variant="text" size="small">
-                    <Trans>Reset password</Trans>
-                  </Button>
-                </a>
-                <a href="/login/resend">
-                  <Button variant="text" size="small">
-                    <Trans>Resend verification</Trans>
-                  </Button>
-                </a>
-              </Column>
-              <Row align justify>
-                <a href="..">
-                  <Button variant="text">
-                    <MdArrowBack {...iconSize("1.2em")} /> <Trans>Back</Trans>
-                  </Button>
-                </a>
-                <LoginButton type="submit">
-                  <Trans>Login</Trans>
-                </LoginButton>
-              </Row>
+              <Primary type="submit">
+                <Trans>Log in</Trans>
+              </Primary>
             </Form>
 
-            <DividerContainer>
-              <Divider />
-              <Text size="small" style={{ opacity: 0.5 }}>
-                <Trans>OR CONTINUE WITH</Trans>
-              </Text>
-              <Divider />
-            </DividerContainer>
+            <AltLink>
+              <Trans>
+                Need an account? <a href="/login/create">Register</a>
+              </Trans>
+            </AltLink>
 
-            <Row gap="lg" justify>
-              <SocialButton onClick={loginWithSteam}>
-                <SocialIcon src="/assets/socials/steam.svg" />
-                <span><Trans>Login with Steam</Trans></span>
-              </SocialButton>
-            </Row>
+            <SteamLogin onClick={openSteamLogin} />
           </>
         }
       >
@@ -232,81 +186,6 @@ export default function FlowLogin() {
     </>
   );
 }
-
-const DividerContainer = styled("div", {
-  base: {
-    display: "flex",
-    alignItems: "center",
-    gap: "16px",
-    margin: "24px 0",
-    width: "100%",
-  },
-});
-
-const Divider = styled("div", {
-  base: {
-    flex: 1,
-    height: "1px",
-    background: "var(--md-sys-color-outline-variant)",
-    opacity: 0.5,
-  },
-});
-
-const SocialButton = styled("button", {
-  base: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "10px",
-    flex: 1,
-    padding: "12px 16px",
-    borderRadius: "12px",
-    border: "1px solid var(--md-sys-color-outline-variant)",
-    background: "var(--md-sys-color-surface-container-low)",
-    color: "var(--md-sys-color-on-surface)",
-    fontSize: "15px",
-    fontWeight: 600,
-    cursor: "pointer",
-    transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
-
-    _hover: {
-      background: "var(--md-sys-color-surface-container-high)",
-      transform: "translateY(-1px)",
-      boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-      borderColor: "var(--md-sys-color-primary)",
-    },
-
-    _active: {
-      transform: "translateY(0)",
-      background: "var(--md-sys-color-surface-container-highest)",
-    },
-  },
-});
-
-const SocialIcon = styled("img", {
-  base: {
-    width: "22px",
-    height: "22px",
-    objectFit: "contain",
-  },
-});
-
-const LoginButton = styled(Button, {
-  base: {
-    padding: "10px 24px",
-    borderRadius: "12px",
-    transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
-
-    _hover: {
-      transform: "scale(1.02)",
-      boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
-    },
-
-    _active: {
-      transform: "scale(0.98)",
-    },
-  },
-});
 
 const CenteredProgress = styled("div", {
   base: {

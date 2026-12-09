@@ -133,6 +133,10 @@ class Voice {
   microphone: Accessor<boolean>;
   #setMicrophone: Setter<boolean>;
 
+  /** Muted before joining: the mic stays off when the next call starts */
+  selfMuted: Accessor<boolean>;
+  #setSelfMuted: Setter<boolean>;
+
   video: Accessor<boolean>;
   #setVideo: Setter<boolean>;
 
@@ -176,6 +180,10 @@ class Voice {
     const [microphone, setMicrophone] = createSignal(false);
     this.microphone = microphone;
     this.#setMicrophone = setMicrophone;
+
+    const [selfMuted, setSelfMuted] = createSignal(false);
+    this.selfMuted = selfMuted;
+    this.#setSelfMuted = setSelfMuted;
 
     const [video, setVideo] = createSignal(false);
     this.video = video;
@@ -257,7 +265,7 @@ class Voice {
 
       void playSound("user_join_voice");
 
-      if (this.speakingPermission)
+      if (this.speakingPermission && !this.selfMuted())
         room.localParticipant.setMicrophoneEnabled(true).then((track) => {
           this.#setMicrophone(typeof track !== "undefined");
           if (this.#settings.noiseSupression === "enhanced") {
@@ -317,12 +325,18 @@ class Voice {
 
   async toggleMute() {
     const room = this.room();
-    if (!room) throw "invalid state";
+    if (!room) {
+      // not in a call: remember it for the next one
+      this.#setSelfMuted(!this.selfMuted());
+      void playSound("user_mute_unmute");
+      return;
+    }
     await room.localParticipant.setMicrophoneEnabled(
       !room.localParticipant.isMicrophoneEnabled,
     );
 
     this.#setMicrophone(room.localParticipant.isMicrophoneEnabled);
+    this.#setSelfMuted(!room.localParticipant.isMicrophoneEnabled);
     void playSound("user_mute_unmute");
   }
 

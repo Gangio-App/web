@@ -16,6 +16,7 @@ import { LAYOUT_SECTIONS } from "@revolt/state/stores/Layout";
 import { WelcomeGate } from "@revolt/app/interface/WelcomeScreen";
 
 import { HomeSidebar, ServerList, ServerSidebar } from "./navigation";
+import { UserPanel } from "./navigation/UserPanel";
 
 /**
  * Left-most channel navigation sidebar
@@ -35,7 +36,8 @@ export const Sidebar = (props: {
   const location = useLocation();
 
   return (
-    <div style={{ display: "flex", "flex-shrink": 0 }}>
+    <div style={{ display: "flex", "flex-direction": "column", "flex-shrink": 0, "min-height": 0 }}>
+    <div style={{ display: "flex", flex: 1, "min-height": 0 }}>
       <ServerList
         orderedServers={state.ordering.orderedServers(client())}
         setServerOrder={state.ordering.setServerOrder}
@@ -66,6 +68,15 @@ export const Sidebar = (props: {
             <Server />
           </Match>
         </Switch>
+      </Show>
+    </div>
+      <Show
+        when={
+          state.layout.getSectionState(LAYOUT_SECTIONS.PRIMARY_SIDEBAR, true) &&
+          !location.pathname.startsWith("/discover")
+        }
+      >
+        <UserPanel />
       </Show>
     </div>
   );

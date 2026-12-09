@@ -1,17 +1,26 @@
-import { Trans } from "@lingui-solid/solid/macro";
+import { Trans, useLingui } from "@lingui-solid/solid/macro";
 
 import { useApi, useClient, useClientLifecycle } from "@revolt/client";
 import { CONFIGURATION } from "@revolt/common";
 import { useNavigate, useParams, useSearchParams } from "@revolt/routing";
-import { Button, Column, Row, Text, iconSize } from "@revolt/ui";
-
-import MdArrowBack from "@material-design-icons/svg/filled/arrow_back.svg?component-solid";
+import { Column } from "@revolt/ui";
 
 import { onCleanup, onMount, Show } from "solid-js";
 import { FlowTitle } from "./Flow";
 import { setFlowCheckEmail } from "./FlowCheck";
 import { Fields, Form } from "./Form";
-import { styled } from "styled-system/jsx";
+import {
+  AltLink,
+  DateOfBirth,
+  MIN_AGE,
+  PENDING_DOB_KEY,
+  Primary,
+  SteamLogin,
+  TermsCheck,
+  ageOf,
+  dobFrom,
+  openSteamLogin,
+} from "./AuthUI";
 import { useState } from "@revolt/state";
 import { TransitionType } from "@revolt/client/Controller";
 
@@ -19,6 +28,7 @@ import { TransitionType } from "@revolt/client/Controller";
  * Flow for creating a new account
  */
 export default function FlowCreate() {
+  const { t } = useLingui();
   const api = useApi();
   const getClient = useClient();
   const navigate = useNavigate();
@@ -84,9 +94,14 @@ export default function FlowCreate() {
    */
   async function create(data: FormData) {
     const email = data.get("email") as string;
-    const password = data.get("password") as string;
+    const password = data.get("new-password") as string;
     const captcha = data.get("captcha") as string;
     const invite = data.get("invite") as string;
+
+    const dob = dobFrom(data);
+    if (!dob) throw new Error(t`Please enter a valid date of birth.`);
+    if (ageOf(dob) < MIN_AGE) throw new Error(t`Sorry, you need to be 13 or older to use Gangio.`);
+    if (!data.get("terms")) throw new Error(t`Please agree to the Terms of Service and Privacy Policy.`);
 
     await api.post("/auth/account/create", {
       email,
@@ -94,6 +109,12 @@ export default function FlowCreate() {
       captcha,
       ...(invite ? { invite } : {}),
     });
+
+    try {
+      localStorage.setItem(PENDING_DOB_KEY, dob);
+    } catch {
+      /* ignore storage errors */
+    }
 
     setFlowCheckEmail(email);
     navigate("/login/check", { replace: true });
@@ -107,64 +128,32 @@ export default function FlowCreate() {
     return false;
   };
 
-  /**
-   * Start Steam Login
-   */
-  const loginWithSteam = () => {
-    const width = 600;
-    const height = 800;
-    const left = window.screen.width / 2 - width / 2;
-    const top = window.screen.height / 2 - height / 2;
-
-    window.open(
-      `${window.location.origin}/api/steam/login`,
-      "Steam Login",
-      `width=${width},height=${height},top=${top},left=${left},scrollbars=yes`,
-    );
-  };
-
   return (
     <>
-      <FlowTitle subtitle={<Trans>Create an account</Trans>} emoji="wave">
-        <Trans>Hello!</Trans>
+      <FlowTitle subtitle={<Trans>Join your friends on Gangio. It's free.</Trans>}>
+        <Trans>Create an account</Trans>
       </FlowTitle>
       <Form onSubmit={create} captcha={CONFIGURATION.HCAPTCHA_SITEKEY}>
-        <Column gap="xs">
-          <Fields fields={["email", "password"]} />
+        <Column gap="md">
+          <Fields fields={["email", "new-password"]} />
           <Show when={isInviteOnly()}>
-            <Fields
-              fields={[
-                { field: "invite", value: code, disabled: code?.length > 0 },
-              ]}
-            />
+            <Fields fields={[{ field: "invite", value: code, disabled: code?.length > 0 }]} />
           </Show>
+          <DateOfBirth />
+          <TermsCheck />
         </Column>
-        <Row justify>
-          <a href="..">
-            <Button variant="text">
-              <MdArrowBack {...iconSize("1.2em")} /> <Trans>Back</Trans>
-            </Button>
-          </a>
-          <RegisterButton type="submit">
-            <Trans>Register</Trans>
-          </RegisterButton>
-        </Row>
+        <Primary type="submit">
+          <Trans>Create account</Trans>
+        </Primary>
       </Form>
 
-      <DividerContainer>
-        <Divider />
-        <Text size="small" style={{ opacity: 0.5 }}>
-          <Trans>OR CONTINUE WITH</Trans>
-        </Text>
-        <Divider />
-      </DividerContainer>
+      <AltLink>
+        <Trans>
+          Already have an account? <a href="/login/auth">Log in</a>
+        </Trans>
+      </AltLink>
 
-      <Row gap="lg" justify>
-        <SocialButton onClick={loginWithSteam}>
-          <SocialIcon src="/assets/socials/steam.svg" />
-          <span><Trans>Login with Steam</Trans></span>
-        </SocialButton>
-      </Row>
+      <SteamLogin onClick={openSteamLogin} />
 
       {import.meta.env.DEV && (
         <div
@@ -187,78 +176,3 @@ export default function FlowCreate() {
     </>
   );
 }
-
-const DividerContainer = styled("div", {
-  base: {
-    display: "flex",
-    alignItems: "center",
-    gap: "16px",
-    margin: "24px 0",
-    width: "100%",
-  },
-});
-
-const Divider = styled("div", {
-  base: {
-    flex: 1,
-    height: "1px",
-    background: "var(--md-sys-color-outline-variant)",
-    opacity: 0.5,
-  },
-});
-
-const SocialButton = styled("button", {
-  base: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "10px",
-    flex: 1,
-    padding: "12px 16px",
-    borderRadius: "12px",
-    border: "1px solid var(--md-sys-color-outline-variant)",
-    background: "var(--md-sys-color-surface-container-low)",
-    color: "var(--md-sys-color-on-surface)",
-    fontSize: "15px",
-    fontWeight: 600,
-    cursor: "pointer",
-    transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
-
-    _hover: {
-      background: "var(--md-sys-color-surface-container-high)",
-      transform: "translateY(-1px)",
-      boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-      borderColor: "var(--md-sys-color-primary)",
-    },
-
-    _active: {
-      transform: "translateY(0)",
-      background: "var(--md-sys-color-surface-container-highest)",
-    },
-  },
-});
-
-const SocialIcon = styled("img", {
-  base: {
-    width: "22px",
-    height: "22px",
-    objectFit: "contain",
-  },
-});
-
-const RegisterButton = styled(Button, {
-  base: {
-    padding: "10px 24px",
-    borderRadius: "12px",
-    transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
-
-    _hover: {
-      transform: "scale(1.02)",
-      boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
-    },
-
-    _active: {
-      transform: "scale(0.98)",
-    },
-  },
-});

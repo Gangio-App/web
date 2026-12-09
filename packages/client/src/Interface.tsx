@@ -21,6 +21,7 @@ import { LAYOUT_SECTIONS } from "@revolt/state/stores/Layout";
 import { CircularProgress } from "@revolt/ui";
 
 import { useLingui } from "@lingui-solid/solid/macro";
+import { BirthdayGate } from "@revolt/app/interface/BirthdayGate";
 import { DownloadBar } from "./interface/DownloadBar";
 import { Landing } from "./interface/Landing";
 import { Sidebar } from "./interface/Sidebar";
@@ -262,6 +263,7 @@ const Interface = (props: { children: JSX.Element }) => {
         <Titlebar />
         <Show when={isLoggedIn()}>
           <DownloadBar />
+          <BirthdayGate />
         </Show>
         <Switch fallback={<CircularProgress />}>
           <Match when={!isLoggedIn() && location.pathname === "/"}>

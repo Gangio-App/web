@@ -3,7 +3,7 @@ import { JSX, Show } from "solid-js";
 import { defineKeyframes } from "@pandacss/dev";
 import { styled } from "styled-system/jsx";
 
-import { Column, Row, Text } from "@revolt/ui";
+import { Column, Row } from "@revolt/ui";
 
 import envelope from "./envelope.svg";
 import wave from "./wave.svg";
@@ -13,21 +13,17 @@ import wave from "./wave.svg";
  */
 export const FlowBase = styled("div", {
   base: {
+    flex: "1 1 48%",
     display: "flex",
     flexDirection: "column",
-    gap: "var(--gap-lg)",
-    flexGrow: 0,
-    background: "var(--md-sys-color-surface-container)",
+    justifyContent: "center",
+    gap: "18px",
+    minWidth: 0,
+    padding: "44px 44px",
     color: "var(--md-sys-color-on-surface)",
-    width: "360px",
-    maxWidth: "360px",
-    maxHeight: "600px",
-    padding: "45px 40px",
-    borderRadius: "32px",
-    marginTop: "20px",
-    marginBottom: "20px",
-    justifySelf: "center",
-    marginInline: "auto",
+    background: "var(--md-sys-color-surface-container)",
+    "& a": { textDecoration: "none" },
+    mdDown: { padding: "32px 24px" },
   },
 });
 
@@ -100,7 +96,7 @@ export function FlowTitle(props: {
   emoji?: "wave" | "mail";
 }) {
   return (
-    <Column>
+    <Column gap="xs">
       <Row align gap="sm">
         <Show when={props.emoji === "wave"}>
           <Wave src={wave} />
@@ -108,12 +104,12 @@ export function FlowTitle(props: {
         <Show when={props.emoji === "mail"}>
           <Mail src={envelope} />
         </Show>
-        <Text class="title" size="large">
+        <span style={{ "font-size": "26px", "font-weight": 900, "letter-spacing": "-0.02em", "line-height": 1.15 }}>
           {props.children}
-        </Text>
+        </span>
       </Row>
       <Show when={props.subtitle}>
-        <Text class="title">{props.subtitle}</Text>
+        <span style={{ "font-size": "14px", color: "var(--md-sys-color-on-surface-variant)" }}>{props.subtitle}</span>
       </Show>
     </Column>
   );
