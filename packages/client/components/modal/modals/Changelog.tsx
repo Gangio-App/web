@@ -46,7 +46,7 @@ export function toChangelogPost(post: RemoteChangelogPost): ChangelogPost {
     link: post.link || "",
     title: post.title,
     content: post.image
-      ? [post.body, { type: "image", src: post.image }]
+      ? [{ type: "image", src: post.image }, post.body]
       : [post.body],
   };
 }
@@ -111,7 +111,7 @@ export function ChangelogModal(
       }
       actions={actions()}
     >
-      <div class={scrollArea} use:scrollable={{ direction: "y", showOnHover: true }}>
+      <div class={scrollArea}>
       <Switch
         fallback={
           <Column>
@@ -174,6 +174,8 @@ function RenderLog(props: { post: ChangelogPost }) {
  */
 const Image = styled("img", {
   base: {
+    display: "block",
+    width: "100%",
     borderRadius: "var(--borderRadius-md)",
   },
 });
@@ -186,6 +188,9 @@ const scrollArea = css({
   overflowY: "auto",
   overscrollBehavior: "contain",
   paddingInlineEnd: "8px",
+  // thin accent scrollbar like the rest of the app, no grey track or arrows
+  scrollbarWidth: "thin",
+  scrollbarColor: "color-mix(in srgb, var(--md-sys-color-primary) 70%, transparent) transparent",
   wordBreak: "break-word",
   "& pre": { whiteSpace: "pre-wrap" },
   "& img": { maxWidth: "100%" },
