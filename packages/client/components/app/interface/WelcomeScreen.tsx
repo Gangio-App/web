@@ -38,9 +38,10 @@ export function WelcomeCard(props: {
       </div>
       <div class="body">
         <h2>
-          <Trans>
-            Welcome to <span>{props.server.name}</span>
-          </Trans>
+          <small>
+            <Trans>Welcome to</Trans>
+          </small>
+          <span>{props.server.name}</span>
         </h2>
         <Show when={props.welcome.description}>
           <p class="desc">{props.welcome.description}</p>

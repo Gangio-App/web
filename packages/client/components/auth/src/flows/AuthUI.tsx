@@ -114,21 +114,24 @@ const DobBox = styled("div", {
  * Required agreement to the terms
  */
 export function TermsCheck() {
+  const { t } = useLingui();
+  // links are placed into the translated sentence by marker, so any word order works
+  const parts = () => t`I have read and agree to Gangio's ${"\u0001"} and ${"\u0002"}.`.split(/([\u0001\u0002])/);
   return (
     <Terms>
       <input type="checkbox" name="terms" required />
       <span>
-        <Trans>
-          I have read and agree to Gangio's{" "}
-          <a href="/terms" target="_blank">
-            Terms of Service
-          </a>{" "}
-          and{" "}
-          <a href="/privacy" target="_blank">
-            Privacy Policy
-          </a>
-          .
-        </Trans>
+        <For each={parts()}>
+          {(part) =>
+            part === "\u0001" ? (
+              <a href="/terms" target="_blank">{t`Terms of Service`}</a>
+            ) : part === "\u0002" ? (
+              <a href="/privacy" target="_blank">{t`Privacy Policy`}</a>
+            ) : (
+              part
+            )
+          }
+        </For>
       </span>
     </Terms>
   );

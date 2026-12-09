@@ -5484,3 +5484,15 @@ msgstr "Gangio is for people aged {MIN_AGE} and up. We only ask once, and it's n
 #: components/auth/src/flows/AuthUI.tsx
 msgid "You need to be {MIN_AGE} or older to use Gangio, so this account has been disabled. If you entered your birthday by mistake, contact our support team."
 msgstr "You need to be {MIN_AGE} or older to use Gangio, so this account has been disabled. If you entered your birthday by mistake, contact our support team."
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "I have read and agree to Gangio's {0} and {1}."
+msgstr "I have read and agree to Gangio's {0} and {1}."
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "Already have an account?"
+msgstr "Already have an account?"
+
+#: components/auth/src/flows/AuthUI.tsx
+msgid "Need an account?"
+msgstr "Need an account?"

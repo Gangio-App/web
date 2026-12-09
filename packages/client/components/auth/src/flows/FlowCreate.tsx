@@ -148,9 +148,10 @@ export default function FlowCreate() {
       </Form>
 
       <AltLink>
-        <Trans>
-          Already have an account? <a href="/login/auth">Log in</a>
-        </Trans>
+        <Trans>Already have an account?</Trans>{" "}
+        <a href="/login/auth">
+          <Trans>Log in</Trans>
+        </a>
       </AltLink>
 
       <SteamLogin onClick={openSteamLogin} />

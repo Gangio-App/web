@@ -134,9 +134,10 @@ export default function FlowLogin() {
             </Form>
 
             <AltLink>
-              <Trans>
-                Need an account? <a href="/login/create">Register</a>
-              </Trans>
+              <Trans>Need an account?</Trans>{" "}
+              <a href="/login/create">
+                <Trans>Register</Trans>
+              </a>
             </AltLink>
 
             <SteamLogin onClick={openSteamLogin} />

@@ -156,7 +156,7 @@ const Shell = styled("div", {
   base: {
     position: "relative",
     zIndex: 1,
-    flex: 1,
+    flexShrink: 0,
     display: "flex",
     alignItems: "stretch",
     width: "100%",
@@ -167,7 +167,6 @@ const Shell = styled("div", {
     background: "var(--md-sys-color-surface-container)",
     boxShadow: "0 30px 80px -30px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.05)",
     animation: "gangioFadeUp 0.45s cubic-bezier(.22,1,.36,1) both",
-    flexGrow: 0,
     mdDown: { maxWidth: "440px" },
   },
 });
