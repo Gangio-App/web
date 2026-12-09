@@ -5892,3 +5892,91 @@ msgstr "Join stream"
 #: components/modal/modals/CreateServer.tsx
 msgid "Finishing up…"
 msgstr "Finishing up…"
+
+#: src/interface/Shop.tsx
+msgid "Active now"
+msgstr "Active now"
+
+#: src/interface/Shop.tsx
+msgid "Send {goal} messages"
+msgstr "Send {goal} messages"
+
+#: src/interface/Shop.tsx
+msgid "Chat in {goal} different channels"
+msgstr "Chat in {goal} different channels"
+
+#: src/interface/Shop.tsx
+msgid "Spend {goal} minutes in voice"
+msgstr "Spend {goal} minutes in voice"
+
+#: src/interface/Shop.tsx
+msgid "Stream your screen for {goal} minutes"
+msgstr "Stream your screen for {goal} minutes"
+
+#: src/interface/Shop.tsx
+msgid "Hang out in voice with {goal} different friends"
+msgstr "Hang out in voice with {goal} different friends"
+
+#: src/interface/Shop.tsx
+msgid "Check in on {goal} days this week"
+msgstr "Check in on {goal} days this week"
+
+#: src/interface/Shop.tsx
+msgid "Resets in {days}d {hours}h"
+msgstr "Resets in {days}d {hours}h"
+
+#: src/interface/Shop.tsx
+msgid "Resets in {hours}h {minutes}m"
+msgstr "Resets in {hours}h {minutes}m"
+
+#: src/interface/Shop.tsx
+msgid "Resets in {minutes}m"
+msgstr "Resets in {minutes}m"
+
+#: src/interface/Shop.tsx
+msgid "Quest complete! +{coins} Gang Coins"
+msgstr "Quest complete! +{coins} Gang Coins"
+
+#: src/interface/Shop.tsx
+msgid "Quests"
+msgstr "Quests"
+
+#: src/interface/Shop.tsx
+msgid "Daily quests"
+msgstr "Daily quests"
+
+#: src/interface/Shop.tsx
+msgid "Weekly quests"
+msgstr "Weekly quests"
+
+#: src/interface/Shop.tsx
+msgid "Quests are taking a break. Check back soon!"
+msgstr "Quests are taking a break. Check back soon!"
+
+#: src/interface/Shop.tsx
+msgid "Progress from chatting, voice and streaming is added every few minutes."
+msgstr "Progress from chatting, voice and streaming is added every few minutes."
+
+#: src/interface/Shop.tsx
+msgid "It's quiet for now…"
+msgstr "It's quiet for now…"
+
+#: src/interface/Shop.tsx
+msgid "When friends play a game, listen to music, stream or hang out in voice, you'll see it here."
+msgstr "When friends play a game, listen to music, stream or hang out in voice, you'll see it here."
+
+#: src/interface/Shop.tsx
+msgid "Hanging out in voice"
+msgstr "Hanging out in voice"
+
+#: src/interface/Shop.tsx
+msgid "Playing"
+msgstr "Playing"
+
+#: src/interface/Shop.tsx
+msgid "Watching"
+msgstr "Watching"
+
+#: src/interface/Shop.tsx
+msgid "In voice"
+msgstr "In voice"

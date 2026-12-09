@@ -16,8 +16,11 @@ import { styled } from "styled-system/jsx";
 import { useClient } from "@revolt/client";
 import {
   NameStyle,
+  Quest,
   ShopItem,
   ShopProfile,
+  claimQuest,
+  fetchQuests,
   fetchShop,
   refreshFrames,
   refreshNames,
@@ -38,7 +41,7 @@ import { useNavigate } from "@revolt/routing";
 
 import { HeaderIcon } from "./common/CommonHeader";
 
-type Tab = "frames" | "names" | "earn";
+type Tab = "frames" | "names" | "quests" | "earn";
 
 /**
  * Smoothly count to a number
@@ -84,6 +87,52 @@ export function Shop() {
   const [flash, setFlash] = createSignal<string>();
   const [toast, setToast] = createSignal<{ text: string; error?: boolean; key: number }>();
   const [profile, { mutate, refetch }] = createResource(() => fetchShop(token()));
+  const [quests, { mutate: setQuests, refetch: refetchQuests }] = createResource(() =>
+    fetchQuests(token()).catch(() => [] as Quest[]),
+  );
+  const [now, setNow] = createSignal(Date.now());
+  const clock = setInterval(() => setNow(Date.now()), 30_000);
+  onCleanup(() => clearInterval(clock));
+
+  const questText = (q: Quest) => {
+    const goal = q.goal;
+    return (
+      {
+        msgs20: t`Send ${goal} messages`,
+        channels3: t`Chat in ${goal} different channels`,
+        voice30: t`Spend ${goal} minutes in voice`,
+        stream15: t`Stream your screen for ${goal} minutes`,
+        friends3: t`Hang out in voice with ${goal} different friends`,
+        checkin5: t`Check in on ${goal} days this week`,
+      } as Record<string, string>
+    )[q.id] ?? q.id;
+  };
+  const questIcon = (id: string) =>
+    ({ msgs20: "chat", channels3: "forum", voice30: "headset_mic", stream15: "screen_share", friends3: "group", checkin5: "event_available" })[id] ?? "flag";
+  const resetsIn = (endsAt: number) => {
+    const mins = Math.max(0, Math.round((endsAt - now()) / 60000));
+    const days = Math.floor(mins / 1440);
+    const hours = Math.floor((mins % 1440) / 60);
+    const minutes = mins % 60;
+    if (days) return t`Resets in ${days}d ${hours}h`;
+    if (hours) return t`Resets in ${hours}h ${minutes}m`;
+    return t`Resets in ${minutes}m`;
+  };
+
+  async function claim(q: Quest) {
+    setBusy("q:" + q.id);
+    try {
+      const next = await claimQuest(token(), q.id);
+      mutate(next);
+      setQuests(next.quests);
+      const coins = next.coins;
+      say(t`Quest complete! +${coins} Gang Coins`);
+    } catch (e) {
+      say((e as Error).message, true);
+    } finally {
+      setBusy(undefined);
+    }
+  }
 
   let toastTimer: ReturnType<typeof setTimeout> | undefined;
   function say(text: string, error = false) {
@@ -360,6 +409,19 @@ export function Shop() {
                   <button ref={(el) => (tabRefs.names = el)} data-active={tab() === "names" ? "" : undefined} onClick={() => setTab("names")}>
                     <Trans>Name styles</Trans>
                   </button>
+                  <button
+                    ref={(el) => (tabRefs.quests = el)}
+                    data-active={tab() === "quests" ? "" : undefined}
+                    onClick={() => {
+                      setTab("quests");
+                      refetchQuests();
+                    }}
+                  >
+                    <Trans>Quests</Trans>
+                    <Show when={quests()?.some((q) => q.done && !q.claimed)}>
+                      <i class="dot" />
+                    </Show>
+                  </button>
                   <button ref={(el) => (tabRefs.earn = el)} data-active={tab() === "earn" ? "" : undefined} onClick={() => setTab("earn")}>
                     <Trans>Earn coins</Trans>
                   </button>
@@ -488,6 +550,69 @@ export function Shop() {
                       </>
                     )}
                   </Show>
+                </Show>
+
+                {/* Quests */}
+                <Show when={tab() === "quests"}>
+                  <For each={["daily", "weekly"] as const}>
+                    {(period) => (
+                      <Show when={quests()?.filter((q) => q.period === period)}>
+                        {(list) => (
+                          <Show when={list().length}>
+                            <QuestHead>
+                              <SubTitle>{period === "daily" ? <Trans>Daily quests</Trans> : <Trans>Weekly quests</Trans>}</SubTitle>
+                              <span>
+                                <Symbol size={14}>schedule</Symbol>
+                                {resetsIn(list()[0].ends_at)}
+                              </span>
+                            </QuestHead>
+                            <EarnList>
+                              <For each={list()}>
+                                {(q, i) => (
+                                  <EarnRow
+                                    data-done={q.claimed ? "" : undefined}
+                                    data-ready={q.done && !q.claimed ? "" : undefined}
+                                    style={{ "animation-delay": `${i() * 40}ms` }}
+                                  >
+                                    <span class="ico">
+                                      <Symbol size={20} fill={q.claimed}>{q.claimed ? "check_circle" : questIcon(q.id)}</Symbol>
+                                    </span>
+                                    <div class="txt">
+                                      <strong>{questText(q)}</strong>
+                                      <Meter>
+                                        <i style={{ width: `${Math.min(100, (q.progress / q.goal) * 100)}%` }} />
+                                      </Meter>
+                                    </div>
+                                    <Show
+                                      when={q.done && !q.claimed}
+                                      fallback={
+                                        <span class="val">
+                                          <Show when={!q.claimed} fallback={<Trans>Claimed</Trans>}>
+                                            {q.progress}/{q.goal}
+                                            <span class="reward">
+                                              <Coin size={13} /> {q.coins}
+                                            </span>
+                                          </Show>
+                                        </span>
+                                      }
+                                    >
+                                      <ClaimButton disabled={busy() === "q:" + q.id} onClick={() => claim(q)}>
+                                        <Coin size={14} /> +{q.coins}
+                                      </ClaimButton>
+                                    </Show>
+                                  </EarnRow>
+                                )}
+                              </For>
+                            </EarnList>
+                          </Show>
+                        )}
+                      </Show>
+                    )}
+                  </For>
+                  <Show when={quests() && !quests()!.length}>
+                    <Footnote><Trans>Quests are taking a break. Check back soon!</Trans></Footnote>
+                  </Show>
+                  <Footnote><Trans>Progress from chatting, voice and streaming is added every few minutes.</Trans></Footnote>
                 </Show>
 
                 {/* Earn */}
@@ -660,6 +785,15 @@ const Tabs = styled("div", {
     padding: "4px",
     borderRadius: "12px",
     background: "var(--md-sys-color-surface-container)",
+    "& .dot": {
+      display: "inline-block",
+      width: "7px",
+      height: "7px",
+      marginLeft: "6px",
+      verticalAlign: "middle",
+      borderRadius: "50%",
+      background: "#ef4444",
+    },
     "& .ind": {
       position: "absolute",
       top: "4px",
@@ -910,7 +1044,49 @@ const EarnRow = styled("div", {
     "& .val": { display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "13px", fontWeight: 800, fontVariantNumeric: "tabular-nums", color: "var(--md-sys-color-on-surface-variant)" },
     "&[data-clickable]": { cursor: "pointer", _hover: { background: "var(--md-sys-color-surface-container)", transform: "translateX(2px)" } },
     "&[data-done]": { opacity: 0.55 },
+    "&[data-ready]": { boxShadow: "inset 0 0 0 1px rgba(16, 185, 129, 0.45)", background: "rgba(16, 185, 129, 0.06)" },
+    "& .reward": { display: "inline-flex", alignItems: "center", gap: "3px", marginLeft: "8px", color: "#34d399" },
     "&[data-done] .ico": { color: "#34d399", background: "rgba(52, 211, 153, 0.12)" },
+  },
+});
+
+const QuestHead = styled("div", {
+  base: {
+    display: "flex",
+    alignItems: "baseline",
+    justifyContent: "space-between",
+    gap: "12px",
+    marginTop: "4px",
+    "& > span": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "4px",
+      fontSize: "12px",
+      fontWeight: 700,
+      color: "var(--md-sys-color-on-surface-variant)",
+    },
+  },
+});
+
+const ClaimButton = styled("button", {
+  base: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "5px",
+    height: "32px",
+    padding: "0 14px",
+    border: "none",
+    borderRadius: "10px",
+    cursor: "pointer",
+    font: "inherit",
+    fontSize: "13px",
+    fontWeight: 800,
+    color: "#fff",
+    background: "linear-gradient(135deg, #10b981, #059669)",
+    boxShadow: "0 6px 16px -8px rgba(16, 185, 129, 0.9)",
+    animation: "gangioPop 1.6s ease-in-out infinite",
+    _hover: { filter: "brightness(1.08)" },
+    _disabled: { opacity: 0.6, cursor: "default", animation: "none" },
   },
 });
 

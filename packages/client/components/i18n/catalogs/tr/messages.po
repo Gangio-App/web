@@ -6562,3 +6562,91 @@ msgstr "Yayına katıl"
 #: components/modal/modals/CreateServer.tsx
 msgid "Finishing up…"
 msgstr "Son dokunuşlar…"
+
+#: src/interface/Shop.tsx
+msgid "Active now"
+msgstr "Şu an aktif"
+
+#: src/interface/Shop.tsx
+msgid "Send {goal} messages"
+msgstr "{goal} mesaj gönder"
+
+#: src/interface/Shop.tsx
+msgid "Chat in {goal} different channels"
+msgstr "{goal} farklı kanalda sohbet et"
+
+#: src/interface/Shop.tsx
+msgid "Spend {goal} minutes in voice"
+msgstr "Seste {goal} dakika geçir"
+
+#: src/interface/Shop.tsx
+msgid "Stream your screen for {goal} minutes"
+msgstr "{goal} dakika ekranını yayınla"
+
+#: src/interface/Shop.tsx
+msgid "Hang out in voice with {goal} different friends"
+msgstr "{goal} farklı arkadaşınla seste takıl"
+
+#: src/interface/Shop.tsx
+msgid "Check in on {goal} days this week"
+msgstr "Bu hafta {goal} gün giriş yap"
+
+#: src/interface/Shop.tsx
+msgid "Resets in {days}d {hours}h"
+msgstr "{days}g {hours}s sonra sıfırlanır"
+
+#: src/interface/Shop.tsx
+msgid "Resets in {hours}h {minutes}m"
+msgstr "{hours}s {minutes}dk sonra sıfırlanır"
+
+#: src/interface/Shop.tsx
+msgid "Resets in {minutes}m"
+msgstr "{minutes}dk sonra sıfırlanır"
+
+#: src/interface/Shop.tsx
+msgid "Quest complete! +{coins} Gang Coins"
+msgstr "Görev tamamlandı! +{coins} Gang Coin"
+
+#: src/interface/Shop.tsx
+msgid "Quests"
+msgstr "Görevler"
+
+#: src/interface/Shop.tsx
+msgid "Daily quests"
+msgstr "Günlük görevler"
+
+#: src/interface/Shop.tsx
+msgid "Weekly quests"
+msgstr "Haftalık görevler"
+
+#: src/interface/Shop.tsx
+msgid "Quests are taking a break. Check back soon!"
+msgstr "Görevler mola verdi. Yakında tekrar bak!"
+
+#: src/interface/Shop.tsx
+msgid "Progress from chatting, voice and streaming is added every few minutes."
+msgstr "Sohbet, ses ve yayın ilerlemesi birkaç dakikada bir eklenir."
+
+#: src/interface/Shop.tsx
+msgid "It's quiet for now…"
+msgstr "Şimdilik sessiz…"
+
+#: src/interface/Shop.tsx
+msgid "When friends play a game, listen to music, stream or hang out in voice, you'll see it here."
+msgstr "Arkadaşların oyun oynadığında, müzik dinlediğinde, yayın yaptığında ya da seste takıldığında burada göreceksin."
+
+#: src/interface/Shop.tsx
+msgid "Hanging out in voice"
+msgstr "Seste takılanlar"
+
+#: src/interface/Shop.tsx
+msgid "Playing"
+msgstr "Oynuyor"
+
+#: src/interface/Shop.tsx
+msgid "Watching"
+msgstr "İzliyor"
+
+#: src/interface/Shop.tsx
+msgid "In voice"
+msgstr "Seste"

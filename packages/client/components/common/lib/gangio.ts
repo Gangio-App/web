@@ -957,3 +957,38 @@ export const setStreamThumb = (token: string | undefined, image: string | null) 
 
 export const fetchStreamThumb = (token: string | undefined, user: string) =>
   socialCall<{ image: string | null; at: number | null }>("activity/thumb/get", token, { user });
+
+/* ---------- quests: daily and weekly, claimed by hand ---------- */
+
+export interface Quest {
+  id: string;
+  period: "daily" | "weekly";
+  coins: number;
+  goal: number;
+  progress: number;
+  done: boolean;
+  claimed: boolean;
+  ends_at: number;
+}
+
+export async function fetchQuests(token: string | undefined): Promise<Quest[]> {
+  const res = await fetch("/api/shop/public/quests", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error ?? "Request failed");
+  return data.quests ?? [];
+}
+
+export const claimQuest = (token: string | undefined, quest: string) =>
+  shopCall("quests/claim", token, { quest }) as Promise<ShopProfile & { quests: Quest[]; coins: number }>;
+
+/** Counts towards the weekly "stream for 15 minutes" quest */
+export const pingStreaming = (token: string | undefined) =>
+  fetch("/api/shop/public/quests/streaming", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token }),
+  }).catch(() => {});

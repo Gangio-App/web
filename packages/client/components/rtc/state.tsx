@@ -25,7 +25,7 @@ import { CONFIGURATION } from "@revolt/common";
 import { InRoom } from "./components/InRoom";
 import { RoomAudioManager } from "./components/RoomAudioManager";
 import { playSound } from "../common/lib/sounds";
-import { activityFromTitle, setMyActivity, setStreamThumb, snapshotTrack } from "../common/lib/gangio";
+import { activityFromTitle, pingStreaming, setMyActivity, setStreamThumb, snapshotTrack } from "../common/lib/gangio";
 
 /** Title of the window picked in the desktop share picker */
 let lastShareTitle: string | undefined;
@@ -494,13 +494,18 @@ export function VoiceContext(props: { children: JSX.Element }) {
 
   // While sharing, upload a small preview frame for the voice list hover card
   let thumbTimer: ReturnType<typeof setInterval> | undefined;
+  let questTimer: ReturnType<typeof setInterval> | undefined;
   let sentThumb = false;
   createEffect(
     on(voice.screenshare, (sharing) => {
       const token = state.auth.getSession()?.token;
       clearInterval(thumbTimer);
+      clearInterval(questTimer);
       thumbTimer = undefined;
+      questTimer = undefined;
       if (sharing) {
+        // weekly "stream for 15 minutes" quest
+        questTimer = setInterval(() => pingStreaming(state.auth.getSession()?.token), 60_000);
         const upload = async () => {
           const track = voice
             .room()
@@ -521,7 +526,10 @@ export function VoiceContext(props: { children: JSX.Element }) {
       }
     }),
   );
-  onCleanup(() => clearInterval(thumbTimer));
+  onCleanup(() => {
+    clearInterval(thumbTimer);
+    clearInterval(questTimer);
+  });
 
   // While sharing, tell others what's on screen ("Watching YouTube")
   let publishedActivity = false;

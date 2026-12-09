@@ -5883,3 +5883,91 @@ msgstr ""
 #: components/modal/modals/CreateServer.tsx
 msgid "Finishing up…"
 msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Active now"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Send {goal} messages"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Chat in {goal} different channels"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Spend {goal} minutes in voice"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Stream your screen for {goal} minutes"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Hang out in voice with {goal} different friends"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Check in on {goal} days this week"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Resets in {days}d {hours}h"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Resets in {hours}h {minutes}m"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Resets in {minutes}m"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Quest complete! +{coins} Gang Coins"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Quests"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Daily quests"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Weekly quests"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Quests are taking a break. Check back soon!"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Progress from chatting, voice and streaming is added every few minutes."
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "It's quiet for now…"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "When friends play a game, listen to music, stream or hang out in voice, you'll see it here."
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Hanging out in voice"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Playing"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Watching"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "In voice"
+msgstr ""

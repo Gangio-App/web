@@ -40,6 +40,7 @@ import {
 import { Column } from "@revolt/ui/components/layout/Column";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
+import { ActivityFeed } from "./ActivityFeed";
 import { HeaderIcon } from "./common/CommonHeader";
 import { frameFor } from "@revolt/common/lib/gangio";
 
@@ -107,7 +108,7 @@ export function Friends() {
     return incoming.length > 99 ? "99+" : incoming.length;
   };
 
-  const [page, setPage] = createSignal("online");
+  const [page, setPage] = createSignal("active");
 
   return (
     <Base>
@@ -147,6 +148,9 @@ export function Friends() {
               </IconButton>
             </div>
 
+            <NavigationRailItem icon={<Symbol>bolt</Symbol>} value="active">
+              <Trans>Active now</Trans>
+            </NavigationRailItem>
             <NavigationRailItem
               icon={<Symbol>waving_hand</Symbol>}
               value="online"
@@ -183,6 +187,9 @@ export function Friends() {
                   />
                 }
               >
+                <Match when={page() === "active"}>
+                  <ActivityFeed />
+                </Match>
                 <Match when={page() === "all"}>
                   <People
                     title="All"
