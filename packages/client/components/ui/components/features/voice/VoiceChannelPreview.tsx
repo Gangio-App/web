@@ -199,7 +199,17 @@ function CommonUser(props: {
 
   return (
     <div
-      ref={row}
+      ref={(el: HTMLDivElement) => {
+        row = el;
+        // the channel list reorders channels on mousedown (native listener on the
+        // channel item): keep presses on a person to ourselves so dragging them
+        // moves the person, not the whole channel
+        const keep = (event: Event) => {
+          if (canDrag()) event.stopPropagation();
+        };
+        el.addEventListener("mousedown", keep);
+        el.addEventListener("touchstart", keep, { passive: true });
+      }}
       draggable={canDrag()}
       onDragStart={(event) => {
         event.stopPropagation();
