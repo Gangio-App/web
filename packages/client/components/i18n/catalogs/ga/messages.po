@@ -5665,3 +5665,7 @@ msgstr ""
 #: components/app/interface/settings/user/profile/UserProfileEditor.tsx
 msgid "Couldn't save your changes. Try again."
 msgstr ""
+
+#: components/app/interface/settings/server/roles/ServerRoleOverview.tsx
+msgid "Default permissions for every member. Members with Mention Everyone can ping them all with @everyone."
+msgstr ""

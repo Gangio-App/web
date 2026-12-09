@@ -83,6 +83,32 @@ export function codeMirrorAutoCompleteSource(
     }),
   );
 
+  // @everyone / @online, only offered inside servers
+  const massMentions = createMemo(() =>
+    searchSpace()?.members || searchSpace()?.roles
+      ? ([
+          {
+            type: "role",
+            label: "@everyone",
+            displayLabel: "@everyone",
+            detail: "Notify everyone in this channel",
+            apply: "@everyone ",
+            colour: "#f59e0b",
+            boost: 99,
+          },
+          {
+            type: "role",
+            label: "@online",
+            displayLabel: "@online",
+            detail: "Notify everyone online right now",
+            apply: "@online ",
+            colour: "#10b981",
+            boost: 98,
+          },
+        ] as unknown as Completion[])
+      : [],
+  );
+
   const roles = createMemo(() => {
     return (
       searchSpace()?.roles?.map(
@@ -126,7 +152,7 @@ export function codeMirrorAutoCompleteSource(
       case "@":
         return {
           from: token.from,
-          options: users(),
+          options: [...massMentions(), ...users()],
           validFor: RE_mentionValidFor,
         } as CompletionResult;
       case "%":

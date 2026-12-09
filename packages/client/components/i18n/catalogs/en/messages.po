@@ -6183,3 +6183,7 @@ msgstr "Read the terms"
 #: components/app/interface/settings/user/profile/UserProfileEditor.tsx
 msgid "Couldn't save your changes. Try again."
 msgstr "Couldn't save your changes. Try again."
+
+#: components/app/interface/settings/server/roles/ServerRoleOverview.tsx
+msgid "Default permissions for every member. Members with Mention Everyone can ping them all with @everyone."
+msgstr "Default permissions for every member. Members with Mention Everyone can ping them all with @everyone."

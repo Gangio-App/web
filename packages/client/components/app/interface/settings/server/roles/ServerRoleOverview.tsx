@@ -43,10 +43,10 @@ export function ServerRoleOverview(props: { context: Server }) {
         <CategoryButton
           icon={<BiRegularListUl size={20} />}
           action="chevron"
-          description={<Trans>Affects all roles and users</Trans>}
+          description={<Trans>Default permissions for every member. Members with Mention Everyone can ping them all with @everyone.</Trans>}
           onClick={() => navigate("roles/default")}
         >
-          <Trans>Default Permissions</Trans>
+          @everyone
         </CategoryButton>
         <CategoryButton
           icon={<MdGroupAdd {...iconSize(20)} />}

@@ -6294,3 +6294,7 @@ msgstr "Şartları oku"
 #: components/app/interface/settings/user/profile/UserProfileEditor.tsx
 msgid "Couldn't save your changes. Try again."
 msgstr "Değişikliklerin kaydedilemedi. Tekrar dene."
+
+#: components/app/interface/settings/server/roles/ServerRoleOverview.tsx
+msgid "Default permissions for every member. Members with Mention Everyone can ping them all with @everyone."
+msgstr "Her üyenin varsayılan izinleri. Herkesten Bahset iznine sahip üyeler @everyone ile hepsine bildirim gönderebilir."

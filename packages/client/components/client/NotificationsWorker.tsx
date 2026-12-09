@@ -52,6 +52,18 @@ export function NotificationsWorker() {
     // Lightweight message sounds (separate toggles for sent vs received).
     void playSound(message.author?.self ? "message_sent" : "message_received");
 
+    // @everyone / @online: the client library only counts direct mentions,
+    // so put these in the inbox's mentions ourselves
+    if (
+      message.mentioned &&
+      !message.author?.self &&
+      !message.mentionIds?.includes(us.id) &&
+      message.channel &&
+      !(params().channelId === message.channelId && document.hasFocus())
+    ) {
+      client().channelUnreads.for(message.channel).messageMentionIds.add(message.id);
+    }
+
     // Ignore if we are currently looking at the channel
     if (params().channelId === message.channelId && document.hasFocus()) return;
 
