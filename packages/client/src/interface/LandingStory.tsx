@@ -74,53 +74,66 @@ export function LandingStory(props: { scroller: () => HTMLElement | undefined })
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) return;
 
+    // The stack is driven by where each panel really is on screen
+    // (scroll triggers mis-measure sticky elements).
     const panels = [...stack.querySelectorAll<HTMLElement>("[data-panel]")];
-    panels.forEach((panel, i) => {
-      const media = panel.querySelector<HTMLElement>("[data-media]");
-      const copy = panel.querySelector<HTMLElement>("[data-copy]");
-      const orb = panel.querySelector<HTMLElement>("[data-orb]");
+    const parts = panels.map((slot) => ({
+      slot,
+      card: slot.firstElementChild as HTMLElement,
+      media: slot.querySelector<HTMLElement>("[data-media]"),
+      copy: slot.querySelector<HTMLElement>("[data-copy]"),
+      orb: slot.querySelector<HTMLElement>("[data-orb]"),
+    }));
+    const clamp = (v: number) => Math.max(0, Math.min(1, v));
+    const ease = (v: number) => 1 - Math.pow(1 - v, 3);
 
-      // arriving: the panel grows in, the media opens up, the text rises
-      const enter = gsap.timeline();
-      enter.fromTo(panel, { scale: 0.9, y: 60 }, { scale: 1, y: 0, ease: "none" }, 0);
-      if (media)
-        enter.fromTo(
-          media,
-          { clipPath: "inset(14% 14% 14% 14% round 40px)", scale: 1.18 },
-          { clipPath: "inset(0% 0% 0% 0% round 22px)", scale: 1, ease: "none" },
-          0,
-        );
-      if (copy) enter.fromTo(copy, { y: 50, opacity: 0.2 }, { y: 0, opacity: 1, ease: "none" }, 0.1);
-      if (orb) enter.fromTo(orb, { yPercent: 40 }, { yPercent: -30, ease: "none" }, 0);
-      triggers.push(
-        ScrollTrigger.create({
-          scroller,
-          trigger: panel,
-          start: "top bottom",
-          end: "top 20%",
-          scrub: 0.5,
-          animation: enter,
-        }),
-      );
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const vh = (scroller ?? document.documentElement).clientHeight || window.innerHeight;
+      parts.forEach((p, i) => {
+        const top = p.slot.getBoundingClientRect().top;
+        const stickAt = parseFloat(getComputedStyle(p.slot).top) || 96;
 
-      // covered: shrink and dim as the next panel slides over
-      const next = panels[i + 1];
-      if (next) {
-        triggers.push(
-          ScrollTrigger.create({
-            scroller,
-            trigger: next,
-            start: "top bottom",
-            end: "top 15%",
-            scrub: 0.5,
-            animation: gsap.to(panel.firstElementChild, {
-              scale: 0.9,
-              filter: "brightness(0.45) saturate(0.8)",
-              ease: "none",
-            }),
-          }),
-        );
-      }
+        // arriving: 0 when it enters at the bottom, 1 when it sticks
+        const enter = ease(clamp((vh - top) / Math.max(1, vh - stickAt)));
+        p.slot.style.transform = `translateY(${(1 - enter) * 60}px) scale(${0.9 + enter * 0.1})`;
+        if (p.media) {
+          const inset = (1 - enter) * 14;
+          p.media.style.clipPath = `inset(${inset}% ${inset}% ${inset}% ${inset}% round ${22 + (1 - enter) * 18}px)`;
+          p.media.style.transform = `scale(${1 + (1 - enter) * 0.18})`;
+        }
+        if (p.copy) {
+          const c = clamp((enter - 0.15) / 0.85);
+          p.copy.style.transform = `translateY(${(1 - c) * 50}px)`;
+          p.copy.style.opacity = String(0.2 + c * 0.8);
+        }
+        if (p.orb) p.orb.style.transform = `translateY(${(1 - enter) * 40 - enter * 30}%)`;
+
+        // covered: the next panel climbing over this one shrinks and dims it
+        const next = parts[i + 1];
+        let cover = 0;
+        if (next) {
+          const nTop = next.slot.getBoundingClientRect().top;
+          const nStick = parseFloat(getComputedStyle(next.slot).top) || 96;
+          // start once the next panel is past the middle of the screen
+          cover = clamp((vh * 0.6 - nTop) / Math.max(1, vh * 0.6 - nStick));
+        }
+        p.card.style.transform = `scale(${1 - cover * 0.08})`;
+        p.card.style.filter = cover > 0 ? `brightness(${1 - cover * 0.45}) saturate(${1 - cover * 0.2})` : "";
+      });
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const target: HTMLElement | Window = scroller ?? window;
+    target.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    update();
+    onCleanup(() => {
+      target.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(frame);
     });
 
     // reveal: pinned while the picture grows from a card to the full screen
