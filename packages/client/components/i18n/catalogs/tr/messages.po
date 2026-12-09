@@ -7666,3 +7666,11 @@ msgstr "{name} buraya taşınamadı"
 #: src/interface/navigation/channels/ServerSidebar.tsx
 msgid "Locked: you can only join if someone moves you"
 msgstr "Kilitli: yalnızca biri seni taşırsa katılabilirsin"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
+msgid "{count} in voice"
+msgstr "Seste {count} kişi"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
+msgid "and {0} more"
+msgstr "ve {0} kişi daha"

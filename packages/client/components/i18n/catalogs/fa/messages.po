@@ -7041,3 +7041,11 @@ msgstr ""
 #: src/interface/navigation/channels/ServerSidebar.tsx
 msgid "Locked: you can only join if someone moves you"
 msgstr ""
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
+msgid "{count} in voice"
+msgstr ""
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
+msgid "and {0} more"
+msgstr ""

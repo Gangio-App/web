@@ -7000,3 +7000,11 @@ msgstr "Couldn't move {name} here"
 #: src/interface/navigation/channels/ServerSidebar.tsx
 msgid "Locked: you can only join if someone moves you"
 msgstr "Locked: you can only join if someone moves you"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
+msgid "{count} in voice"
+msgstr "{count} in voice"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
+msgid "and {0} more"
+msgstr "and {0} more"
