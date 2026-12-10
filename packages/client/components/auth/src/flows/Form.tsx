@@ -6,6 +6,7 @@ import { styled } from "styled-system/jsx";
 
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
+import { CONFIGURATION } from "@revolt/common";
 import { useError } from "@revolt/i18n";
 import { Checkbox2, Column, TextField } from "@revolt/ui";
 
@@ -126,9 +127,9 @@ interface Props {
   children: JSX.Element;
 
   /**
-   * Whether to include captcha token
+   * Whether to include captcha token: a site key, or true to use the API's live config
    */
-  captcha?: string;
+  captcha?: string | boolean;
 
   /**
    * Submission handler
@@ -146,6 +147,7 @@ export function Form(props: Props) {
 
   /** Open "are you human?" check; resolves with the token, or undefined if closed */
   const [challenge, setChallenge] = createSignal<(token: string | undefined) => void>();
+  const [sitekey, setSitekey] = createSignal<string>();
   const askCaptcha = () =>
     new Promise<string | undefined>((resolve) =>
       setChallenge(() => (token: string | undefined) => {
@@ -164,6 +166,11 @@ export function Form(props: Props) {
     const formData = new FormData(event.currentTarget as HTMLFormElement);
 
     if (props.captcha) {
+      const key = typeof props.captcha === "string" ? props.captcha : await captchaKeyFromApi();
+      setSitekey(key);
+    }
+
+    if (sitekey()) {
       const token = await askCaptcha();
       if (!token) return;
       formData.set("captcha", token);
@@ -196,7 +203,7 @@ export function Form(props: Props) {
           </div>
         </Show>
       </Column>
-      <Show when={props.captcha && challenge()}>
+      <Show when={sitekey() && challenge()}>
         <Portal mount={document.getElementById("floating") ?? document.body}>
           <CaptchaScrim onClick={(e) => e.target === e.currentTarget && challenge()?.(undefined)}>
             <CaptchaCard role="dialog" aria-modal="true">
@@ -220,7 +227,7 @@ export function Form(props: Props) {
                 <Trans>Please confirm you're not a robot.</Trans>
               </p>
               <div class="widget">
-                <Turnstile sitekey={props.captcha!} onVerify={(token) => challenge()?.(token)} />
+                <Turnstile sitekey={sitekey()!} onVerify={(token) => challenge()?.(token)} />
               </div>
             </CaptchaCard>
           </CaptchaScrim>
@@ -228,6 +235,20 @@ export function Form(props: Props) {
       </Show>
     </form>
   );
+}
+
+let apiCaptcha: Promise<string | undefined> | undefined;
+
+/** The captcha site key the API currently asks for (undefined when captcha is off) */
+function captchaKeyFromApi() {
+  apiCaptcha ??= fetch(`${CONFIGURATION.DEFAULT_API_URL}/`)
+    .then((r) => r.json())
+    .then((root) => (root?.features?.captcha?.enabled ? (root.features.captcha.key as string) : undefined))
+    .catch(() => {
+      apiCaptcha = undefined;
+      return undefined;
+    });
+  return apiCaptcha;
 }
 
 type TurnstileApi = {

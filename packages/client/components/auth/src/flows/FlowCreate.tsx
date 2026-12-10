@@ -133,7 +133,7 @@ export default function FlowCreate() {
       <FlowTitle subtitle={<Trans>Join your friends on Gangio. It's free.</Trans>}>
         <Trans>Create an account</Trans>
       </FlowTitle>
-      <Form onSubmit={create} captcha={CONFIGURATION.HCAPTCHA_SITEKEY}>
+      <Form onSubmit={create} captcha={CONFIGURATION.HCAPTCHA_SITEKEY || true}>
         <Column gap="md">
           <Fields fields={["email", "new-password"]} />
           <Show when={isInviteOnly()}>

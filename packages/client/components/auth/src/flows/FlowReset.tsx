@@ -38,7 +38,7 @@ export default function FlowReset() {
       <FlowTitle>
         <Trans>Reset password</Trans>
       </FlowTitle>
-      <Form onSubmit={reset} captcha={CONFIGURATION.HCAPTCHA_SITEKEY}>
+      <Form onSubmit={reset} captcha={CONFIGURATION.HCAPTCHA_SITEKEY || true}>
         <Fields fields={["email"]} />
         <Button type="submit">
           <Trans>Reset</Trans>
