@@ -10,6 +10,12 @@ export interface MessageRequest {
   at: number;
   mutual_servers: number;
   ignored: boolean;
+  /** Looks like spam (or you reported it) */
+  spam?: boolean;
+  /** You reported it as spam */
+  reported?: boolean;
+  /** Why it looks like spam: flagged, new_account, links, mass_dm, reported */
+  reasons?: string[];
 }
 
 const [data, setData] = createSignal<{ enabled: boolean; requests: MessageRequest[]; accepted: Set<string> }>({
@@ -55,27 +61,31 @@ export function startMessageRequests(sessionToken: string | undefined) {
 }
 
 /** Requests waiting for an answer */
-export const messageRequests = () => (data().enabled ? data().requests.filter((r) => !r.ignored) : []);
+export const messageRequests = () => (data().enabled ? data().requests.filter((r) => !r.ignored && !r.spam) : []);
 /** Requests you ignored */
-export const ignoredRequests = () => (data().enabled ? data().requests.filter((r) => r.ignored) : []);
+export const ignoredRequests = () => (data().enabled ? data().requests.filter((r) => r.ignored && !r.spam) : []);
+/** Requests that look like spam, or that you reported */
+export const spamRequests = () => data().requests.filter((r) => r.spam);
 
 /** Channels to keep out of the main DM list */
 export const isRequestChannel = (channelId: string) =>
-  data().enabled && data().requests.some((r) => r.channel === channelId);
+  data().requests.some((r) => r.channel === channelId && (data().enabled || r.spam));
 
 /** A DM we already know is a normal conversation */
 export const isAcceptedChannel = (channelId: string) => data().accepted.has(channelId);
 
 export const messageRequestsEnabled = () => data().enabled;
 
-async function setState(channel: string, state: "accepted" | "ignored") {
+async function setState(channel: string, state: "accepted" | "ignored" | "spam") {
   // update locally first so the UI moves right away
   setData((d) => ({
     ...d,
     requests:
       state === "accepted"
         ? d.requests.filter((r) => r.channel !== channel)
-        : d.requests.map((r) => (r.channel === channel ? { ...r, ignored: true } : r)),
+        : d.requests.map((r) =>
+            r.channel === channel ? { ...r, ignored: true, ...(state === "spam" ? { spam: true, reported: true } : {}) } : r,
+          ),
     accepted: state === "accepted" ? new Set([...d.accepted, channel]) : d.accepted,
   }));
   try {
@@ -87,3 +97,5 @@ async function setState(channel: string, state: "accepted" | "ignored") {
 
 export const acceptRequest = (channel: string) => setState(channel, "accepted");
 export const ignoreRequest = (channel: string) => setState(channel, "ignored");
+/** Report as spam: moves it to the spam folder and sends a report to the Gangio team */
+export const reportSpam = (channel: string) => setState(channel, "spam");

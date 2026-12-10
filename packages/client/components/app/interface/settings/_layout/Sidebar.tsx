@@ -193,10 +193,14 @@ export function SettingsSidebar(props: {
 const Base = styled("div", {
   base: {
     display: "flex",
-    flex: "1 0 218px",
+    flex: "0 0 auto",
     minHeight: 0,
-    paddingLeft: "8px",
+    height: "100%",
+    overflowY: "auto",
+    scrollbarWidth: "thin",
+    paddingLeft: "12px",
     justifyContent: "flex-end",
+    background: "var(--md-sys-color-surface-container-highest)",
     "@media (max-width: 768px)": {
       flex: "1 1 auto",
       paddingLeft: 0,
@@ -210,7 +214,7 @@ const Base = styled("div", {
 const Content = styled("div", {
   base: {
     width: "260px",
-    padding: "64px 12px 24px 0",
+    padding: "20px 12px 24px 0",
     display: "flex",
     flexDirection: "column",
     gap: "14px",

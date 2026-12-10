@@ -13,6 +13,8 @@ import {
   messageRequests,
   messageRequestsEnabled,
   refreshMessageRequests,
+  reportSpam,
+  spamRequests,
 } from "@revolt/common/lib/messageRequests";
 import { useModals } from "@revolt/modal";
 import { useNavigate } from "@revolt/routing";
@@ -27,11 +29,12 @@ import { HeaderIcon } from "./common/CommonHeader";
 export function MessageRequests() {
   const { t } = useLingui();
   const { openModal } = useModals();
-  const [tab, setTab] = createSignal<"requests" | "ignored">("requests");
+  const [tab, setTab] = createSignal<"requests" | "ignored" | "spam">("requests");
 
   onMount(() => refreshMessageRequests());
 
-  const list = () => (tab() === "requests" ? messageRequests() : ignoredRequests());
+  const list = () =>
+    tab() === "requests" ? messageRequests() : tab() === "spam" ? spamRequests() : ignoredRequests();
 
   return (
     <Base>
@@ -54,13 +57,31 @@ export function MessageRequests() {
               return count ? t`Ignored (${count})` : t`Ignored`;
             })()}
           </button>
+          <button type="button" data-on={tab() === "spam" ? "" : undefined} onClick={() => setTab("spam")}>
+            <Symbol size={16}>report</Symbol>
+            {(() => {
+              const count = spamRequests().length;
+              return count ? t`Spam (${count})` : t`Spam`;
+            })()}
+          </button>
         </Tabs>
       </Header>
 
       <main class={main()}>
         <Scroll use:scrollable>
+          <Show when={tab() === "spam"}>
+            <Info>
+              <Symbol size={22}>report</Symbol>
+              <span>
+                <Trans>
+                  Messages that look like spam land here: brand new accounts, suspicious links, or people messaging lots
+                  of strangers at once. You won't get notified about them.
+                </Trans>
+              </span>
+            </Info>
+          </Show>
           <Show
-            when={messageRequestsEnabled()}
+            when={tab() !== "spam" && messageRequestsEnabled()}
             fallback={
               <Info>
                 <Symbol size={22}>info</Symbol>
@@ -84,7 +105,7 @@ export function MessageRequests() {
           </Show>
 
           <h4>
-            {tab() === "requests" ? t`Pending requests` : t`Ignored`} — {list().length}
+            {tab() === "requests" ? t`Pending requests` : tab() === "spam" ? t`Spam` : t`Ignored`} — {list().length}
           </h4>
 
           <Show
@@ -93,7 +114,13 @@ export function MessageRequests() {
               <Empty>
                 <Symbol size={40}>mark_email_read</Symbol>
                 <strong>
-                  {tab() === "requests" ? <Trans>You're all caught up.</Trans> : <Trans>Nothing ignored.</Trans>}
+                  {tab() === "requests" ? (
+                    <Trans>You're all caught up.</Trans>
+                  ) : tab() === "spam" ? (
+                    <Trans>No spam. Nice.</Trans>
+                  ) : (
+                    <Trans>Nothing ignored.</Trans>
+                  )}
                 </strong>
                 <span>
                   <Trans>New message requests will show up here.</Trans>
@@ -133,6 +160,23 @@ function RequestRow(props: { request: MessageRequest }) {
     return count === 0 ? t`No mutual servers` : count === 1 ? t`1 mutual server` : t`${count} mutual servers`;
   };
 
+  const reasons = () =>
+    (props.request.reasons ?? [])
+      .map((r) =>
+        r === "new_account"
+          ? t`New account`
+          : r === "links"
+            ? t`Suspicious links`
+            : r === "mass_dm"
+              ? t`Messaging lots of people`
+              : r === "reported"
+                ? t`Reported by others`
+                : r === "flagged"
+                  ? t`Flagged account`
+                  : "",
+      )
+      .filter(Boolean);
+
   async function act(fn: () => Promise<void>, open = false) {
     setBusy(true);
     try {
@@ -162,9 +206,26 @@ function RequestRow(props: { request: MessageRequest }) {
         <small>
           <Symbol size={14}>dns</Symbol>
           {mutual()}
+          <Show when={props.request.reported}>
+            <span class="flag">
+              <Trans>You reported this</Trans>
+            </span>
+          </Show>
+          <For each={props.request.reported ? [] : reasons()}>{(r) => <span class="flag">{r}</span>}</For>
         </small>
       </div>
       <div class="actions" onClick={(e) => e.stopPropagation()}>
+        <Show when={!props.request.reported}>
+          <button
+            type="button"
+            class="danger"
+            disabled={busy()}
+            title={t`Report as spam`}
+            onClick={() => act(() => reportSpam(props.request.channel))}
+          >
+            <Symbol size={18}>report</Symbol>
+          </button>
+        </Show>
         <Show when={!props.request.ignored}>
           <button type="button" class="ghost" disabled={busy()} onClick={() => act(() => ignoreRequest(props.request.channel))}>
             <Trans>Ignore</Trans>
@@ -194,6 +255,18 @@ export function RequestBar(props: { channelId: string; name: string }) {
           return <Trans>{who} wants to message you. Accept to move this chat to your DMs.</Trans>;
         })()}
       </div>
+      <button
+        type="button"
+        class="danger"
+        disabled={busy()}
+        onClick={async () => {
+          setBusy(true);
+          await reportSpam(props.channelId).finally(() => setBusy(false));
+          navigate("/message-requests");
+        }}
+      >
+        <Trans>Report spam</Trans>
+      </button>
       <button
         type="button"
         class="ghost"
@@ -323,7 +396,22 @@ const Row = styled("div", {
     },
     "& .who strong span": { fontSize: "13px", fontWeight: 500, color: "var(--md-sys-color-on-surface-variant)" },
     "& .who strong em": { fontStyle: "normal", fontSize: "11.5px", fontWeight: 500, color: "var(--md-sys-color-outline)" },
-    "& .who small": { display: "flex", alignItems: "center", gap: "4px", fontSize: "12.5px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& .who small": { display: "flex", alignItems: "center", gap: "4px", flexWrap: "wrap", fontSize: "12.5px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& .who .flag": {
+      marginLeft: "4px",
+      padding: "1px 8px",
+      borderRadius: "999px",
+      fontSize: "11px",
+      fontWeight: 700,
+      color: "var(--md-sys-color-error)",
+      background: "color-mix(in srgb, var(--md-sys-color-error) 12%, transparent)",
+    },
+    "& .danger": {
+      display: "grid",
+      placeItems: "center",
+      color: "var(--md-sys-color-error)",
+      background: "color-mix(in srgb, var(--md-sys-color-error) 12%, transparent)",
+    },
     "& .actions": { display: "flex", gap: "8px", flexShrink: 0 },
     "& button": {
       height: "34px",
@@ -381,6 +469,10 @@ const Bar = styled("div", {
       _disabled: { opacity: 0.5, cursor: "default" },
     },
     "& .ghost": { color: "var(--md-sys-color-on-surface)", background: "var(--md-sys-color-surface-container-highest)" },
+    "& .danger": {
+      color: "var(--md-sys-color-error)",
+      background: "color-mix(in srgb, var(--md-sys-color-error) 12%, transparent)",
+    },
     "& .accept": { color: "#fff", background: "#10b981" },
   },
 });

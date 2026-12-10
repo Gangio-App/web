@@ -77,8 +77,8 @@ const base = cva({
     height: "100%",
     minHeight: 0,
     background: "var(--md-sys-color-surface-container-low)",
-    borderStartStartRadius: "30px",
-    borderEndStartRadius: "30px",
+    borderStartStartRadius: "16px",
+    borderEndStartRadius: "16px",
 
     "@media (max-width: 768px)": {
       borderStartStartRadius: 0,
@@ -100,8 +100,8 @@ const InnerContent = styled("div", {
     minWidth: 0,
     width: "100%",
     display: "flex",
-    maxWidth: "740px",
-    padding: "80px 32px",
+    maxWidth: "760px",
+    padding: "40px 36px",
     justifyContent: "stretch",
     zIndex: 1,
 
@@ -141,7 +141,7 @@ const CloseAction = styled("div", {
   base: {
     flexGrow: 1,
     flexShrink: 0,
-    padding: "80px 8px",
+    padding: "28px 16px",
     visibility: "visible",
     position: "sticky",
     top: 0,

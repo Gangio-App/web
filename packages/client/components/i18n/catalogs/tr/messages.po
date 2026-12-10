@@ -7754,3 +7754,263 @@ msgstr "{name} kanalından çıkarıldın"
 #: src/interface/channels/text/TextChannel.tsx
 msgid "This is the official Gangio account. You can't reply here. Need help? Ask in #help on the Official Server."
 msgstr "Bu resmi Gangio hesabıdır. Buradan yanıt veremezsin. Yardım mı lazım? Resmi Sunucudaki #help kanalına yaz."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "messages dm direct message requests blocked friends spam filter friend requests"
+msgstr "mesajlar dm direkt mesaj istekleri engellenen arkadaşlar spam filtresi arkadaşlık istekleri"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "sounds desktop alerts friend requests calls reactions online"
+msgstr "sesler masaüstü uyarılar arkadaşlık istekleri aramalar tepkiler çevrimiçi"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Messaging Permissions"
+msgstr "Mesajlaşma İzinleri"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Spam filters"
+msgstr "Spam filtreleri"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Friend requests"
+msgstr "Arkadaşlık istekleri"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Ignore & block"
+msgstr "Yoksay ve engelle"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Filter messages from non-friends"
+msgstr "Arkadaş olmayanlardan gelen mesajları filtrele"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Recommended"
+msgstr "Önerilen"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Don't filter spam"
+msgstr "Spam filtreleme"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Friends of friends"
+msgstr "Arkadaşlarımın arkadaşları"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Server members"
+msgstr "Sunucu üyeleri"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Catch scam links and spam bots before they reach you."
+msgstr "Dolandırıcı bağlantıları ve spam botlarını sana ulaşmadan yakala."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Filter suspected spam"
+msgstr "Şüpheli spamı filtrele"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Messages from brand new accounts, with suspicious links, or from people messaging lots of strangers go to the Spam folder in Message requests. You won't be notified about them."
+msgstr "Yepyeni hesaplardan, şüpheli bağlantı içeren ya da çok sayıda yabancıya yazan kişilerden gelen mesajlar Mesaj isteklerindeki Spam klasörüne gider. Bunlar için bildirim almazsın."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Spam folder"
+msgstr "Spam klasörü"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Review what got filtered, or report it so our team can act on it."
+msgstr "Filtrelenenleri incele ya da ekibimizin ilgilenmesi için bildir."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Control who can send you friend requests."
+msgstr "Sana kimlerin arkadaşlık isteği gönderebileceğini seç."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Anyone who knows your username."
+msgstr "Kullanıcı adını bilen herkes."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "People who share at least one friend with you."
+msgstr "Seninle en az bir ortak arkadaşı olanlar."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "People you share a server with."
+msgstr "Aynı sunucuda olduğun kişiler."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Message received"
+msgstr "Mesaj alındı"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Message sent"
+msgstr "Mesaj gönderildi"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Someone joins your call"
+msgstr "Biri aramana katıldığında"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Someone leaves your call"
+msgstr "Biri aramandan ayrıldığında"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Mute / unmute"
+msgstr "Sustur / sesi aç"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Deafen / undeafen"
+msgstr "Sağırlaştır / kaldır"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Desktop notifications"
+msgstr "Masaüstü bildirimleri"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Show message previews"
+msgstr "Mesaj önizlemelerini göster"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Flash the tab title"
+msgstr "Sekme başlığını yanıp söndür"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "I get a direct message"
+msgstr "Direkt mesaj aldığımda"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Someone sends me a friend request"
+msgstr "Biri bana arkadaşlık isteği gönderdiğinde"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Someone calls me"
+msgstr "Biri beni aradığında"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Friends come online"
+msgstr "Arkadaşlarım çevrimiçi olduğunda"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Mute all sounds"
+msgstr "Tüm sesleri kapat"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "How Gangio gets your attention."
+msgstr "Gangio dikkatini nasıl çeksin."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "On. To change per server or channel, right-click it and pick Notification settings."
+msgstr "Açık. Sunucu ya da kanal bazında değiştirmek için ona sağ tıkla ve Bildirim ayarlarını seç."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Blocked by your browser. Allow notifications for this site in the browser settings."
+msgstr "Tarayıcın engelliyor. Tarayıcı ayarlarından bu site için bildirimlere izin ver."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "This browser doesn't support notifications."
+msgstr "Bu tarayıcı bildirimleri desteklemiyor."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Get notified while Gangio is in the background."
+msgstr "Gangio arka plandayken bildirim al."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Turn on"
+msgstr "Aç"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Show what the message says. Turn off if people can see your screen."
+msgstr "Mesajın içeriğini göster. Başkaları ekranını görebiliyorsa kapat."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Blink the page title when something new arrives while you're away."
+msgstr "Sen yokken yeni bir şey gelince sayfa başlığını yanıp söndür."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Message requests and spam never notify you. Busy mode mutes everything; Focus mode only lets mentions through."
+msgstr "Mesaj istekleri ve spam asla bildirim göndermez. Meşgul modu her şeyi susturur; Odak modu yalnızca bahsetmeleri geçirir."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Includes voice sound effects."
+msgstr "Ses efektleri dahil."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Wait! Are you human?"
+msgstr "Dur! İnsan mısın?"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Please confirm you're not a robot."
+msgstr "Lütfen robot olmadığını doğrula."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "New message"
+msgstr "Yeni mesaj"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "{0} sent you a friend request"
+msgstr "{0} sana arkadaşlık isteği gönderdi"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "{0} is online"
+msgstr "{0} çevrimiçi"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Spam ({count})"
+msgstr "Spam ({count})"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Spam"
+msgstr "Spam"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "New account"
+msgstr "Yeni hesap"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Suspicious links"
+msgstr "Şüpheli bağlantılar"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Messaging lots of people"
+msgstr "Çok kişiye mesaj atıyor"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Reported by others"
+msgstr "Başkaları bildirdi"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Flagged account"
+msgstr "İşaretli hesap"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Report as spam"
+msgstr "Spam olarak bildir"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Messages that look like spam land here: brand new accounts, suspicious links, or people messaging lots of strangers at once. You won't get notified about them."
+msgstr "Spam gibi görünen mesajlar buraya düşer: yepyeni hesaplar, şüpheli bağlantılar ya da aynı anda çok sayıda yabancıya yazan kişiler. Bunlar için bildirim almazsın."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "No spam. Nice."
+msgstr "Spam yok. Harika."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "You reported this"
+msgstr "Bunu bildirdin"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Report spam"
+msgstr "Spam bildir"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Pause"
+msgstr "Duraklat"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Exit full screen"
+msgstr "Tam ekrandan çık"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Full screen"
+msgstr "Tam ekran"
+
+#: components/auth/src/flows/Form.tsx
+msgid "Couldn't load the check. Disable blockers for this site and try again."
+msgstr "Doğrulama yüklenemedi. Bu site için engelleyicileri kapatıp tekrar dene."

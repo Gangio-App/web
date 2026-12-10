@@ -1,4 +1,4 @@
-import { Match, Switch } from "solid-js";
+import { Match, Show, Switch } from "solid-js";
 
 import {
   ImageEmbed,
@@ -12,6 +12,7 @@ import { css } from "styled-system/css";
 import { useModals } from "@revolt/modal";
 import { SizedContent } from "@revolt/ui/components/utils";
 
+import { VideoPlayer } from "./MediaPlayer";
 import { TextEmbed } from "./TextEmbed";
 
 /**
@@ -66,6 +67,10 @@ export function Embed(props: { embed: MessageEmbed }) {
       </Match>
       <Match when={video()}>
         <SizedContent width={video()!.width} height={video()!.height}>
+          <Show
+            when={isGIF()}
+            fallback={<VideoPlayer src={video()!.proxiedURL} />}
+          >
           <video
             loop={isGIF()}
             muted={isGIF()}
@@ -83,6 +88,7 @@ export function Embed(props: { embed: MessageEmbed }) {
               })
             }
           />
+          </Show>
         </SizedContent>
       </Match>
       <Match

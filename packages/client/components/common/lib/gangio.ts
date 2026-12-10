@@ -1000,6 +1000,12 @@ export interface PrivacyPrefs {
   message_requests: boolean;
   /** Only friends can open a DM with you */
   dms_friends_only: boolean;
+  /** Which DMs get checked for spam */
+  spam_filter: "all" | "non_friends" | "off";
+  /** Who can send you friend requests */
+  fr_everyone: boolean;
+  fr_friends_of_friends: boolean;
+  fr_server_members: boolean;
 }
 
 export const fetchPrefs = (token: string | undefined) => socialCall<PrivacyPrefs>("prefs/get", token, {});

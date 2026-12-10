@@ -1,461 +1,303 @@
-import { Trans } from "@lingui-solid/solid/macro";
+import { For, createSignal, onMount } from "solid-js";
 
-import { createEffect, createSignal, onMount } from "solid-js";
-
-import {
-  CategoryButton,
-  CategoryButtonGroup,
-  CategoryCollapse,
-  Checkbox,
-  iconSize,
-  Column,
-  Text,
-} from "@revolt/ui";
-
-import MdNotifications from "@material-design-icons/svg/outlined/notifications.svg?component-solid";
-import MdSpeaker from "@material-design-icons/svg/outlined/speaker.svg?component-solid";
-import MdHearing from "@material-design-icons/svg/outlined/hearing.svg?component-solid";
-import MdMessage from "@material-design-icons/svg/outlined/message.svg?component-solid";
-import MdSend from "@material-design-icons/svg/outlined/send.svg?component-solid";
-import MdPersonAdd from "@material-design-icons/svg/outlined/person_add.svg?component-solid";
-import MdPersonRemove from "@material-design-icons/svg/outlined/person_remove.svg?component-solid";
-import MdMic from "@material-design-icons/svg/outlined/mic.svg?component-solid";
-import MdHeadset from "@material-design-icons/svg/outlined/headset.svg?component-solid";
-import MdAddReaction from "@material-design-icons/svg/outlined/add_reaction.svg?component-solid";
-import MdGroup from "@material-design-icons/svg/outlined/group.svg?component-solid";
-import MdCall from "@material-design-icons/svg/outlined/call.svg?component-solid";
-import MdVolumeUp from "@material-design-icons/svg/outlined/volume_up.svg?component-solid";
-
-import { css } from "styled-system/css";
+import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
-import {
-  getMessageSoundVolume,
-  getSoundVolume,
-  getDisableAllSounds,
-  getSoundEnabled,
-  setMessageSoundVolume,
-  setSoundVolume,
-  setDisableAllSounds,
-  setSoundEnabled,
-  playSound,
-} from "../../../../common/lib/sounds";
+import { Column } from "@revolt/ui";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
+import {
+  getDisableAllSounds,
+  getMessageSoundVolume,
+  getSoundEnabled,
+  getSoundVolume,
+  playSound,
+  setDisableAllSounds,
+  setMessageSoundVolume,
+  setSoundEnabled,
+  setSoundVolume,
+} from "../../../../common/lib/sounds";
+import { Callout, RowButton, SettingsCard, SettingsRow, Toggle } from "../_layout/Rows";
+import { SettingsSection } from "../_layout/Section";
+
+/** Notification switches live in localStorage as "1" / "0"; NotificationsWorker reads the same keys */
 function readBool(key: string, fallback: boolean) {
   if (typeof localStorage === "undefined") return fallback;
   const raw = localStorage.getItem(key);
-  if (raw === null) return fallback;
-  if (raw === "1") return true;
-  if (raw === "0") return false;
-  return fallback;
+  return raw === null ? fallback : raw === "1";
 }
 
-function writeBool(key: string, value: boolean) {
-  if (typeof localStorage === "undefined") return;
-  localStorage.setItem(key, value ? "1" : "0");
+function useBool(key: string, fallback: boolean) {
+  const [value, setValue] = createSignal(readBool(key, fallback));
+  return [
+    value,
+    (next: boolean) => {
+      localStorage.setItem(key, next ? "1" : "0");
+      setValue(next);
+    },
+  ] as const;
 }
 
 /**
- * Notifications Page
+ * Notifications: desktop alerts, what to be told about, sounds
  */
 export default function Notifications() {
-  const [permission, setPermission] = createSignal<NotificationPermission>(
-    "default",
-  );
-  const [disableAllSounds, setDisableAllSoundsSignal] = createSignal(
-    getDisableAllSounds(),
-  );
-  const [soundVolume, setSoundVolumeSignal] = createSignal(getSoundVolume());
-  const [messageVolume, setMessageVolumeSignal] = createSignal(
-    getMessageSoundVolume(),
-  );
+  const { t } = useLingui();
+  const [permission, setPermission] = createSignal<NotificationPermission | "unsupported">("default");
 
-  const [soundMessageReceived, setSoundMessageReceived] = createSignal(
-    getSoundEnabled("message_received"),
-  );
-  const [soundMessageSent, setSoundMessageSent] = createSignal(
-    getSoundEnabled("message_sent"),
-  );
-  const [soundUserJoinedCall, setSoundUserJoinedCall] = createSignal(
-    getSoundEnabled("user_join_voice"),
-  );
-  const [soundUserLeftCall, setSoundUserLeftCall] = createSignal(
-    getSoundEnabled("user_leave_voice"),
-  );
-  const [soundMuteUnmute, setSoundMuteUnmute] = createSignal(
-    getSoundEnabled("user_mute_unmute"),
-  );
-  const [soundDeafenUndeafen, setSoundDeafenUndeafen] = createSignal(
-    getSoundEnabled("user_deafen"),
-  );
-
-  const [notifyReactions, setNotifyReactions] = createSignal(
-    readBool("notify_reactions_to_my_messages", false),
-  );
-  const [notifyCalls, setNotifyCalls] = createSignal(
-    readBool("notify_incoming_calls", true),
-  );
-  const [notifyFriendProfileUpdates, setNotifyFriendProfileUpdates] =
-    createSignal(readBool("notify_friends_profile_updates", false));
-
-  onMount(() => {
-    if (typeof Notification === "undefined") return;
-    setPermission(Notification.permission);
-  });
-
-  createEffect(() => {
-    setSoundVolume(soundVolume());
-  });
-
-  createEffect(() => {
-    setMessageSoundVolume(messageVolume());
-  });
-
-  createEffect(() => {
-    setDisableAllSounds(disableAllSounds());
-  });
-
-  createEffect(() => {
-    setSoundEnabled("message_received", soundMessageReceived());
-  });
-
-  createEffect(() => {
-    setSoundEnabled("message_sent", soundMessageSent());
-  });
-
-  createEffect(() => {
-    setSoundEnabled("user_join_voice", soundUserJoinedCall());
-  });
-
-  createEffect(() => {
-    setSoundEnabled("user_leave_voice", soundUserLeftCall());
-  });
-
-  createEffect(() => {
-    setSoundEnabled("user_mute_unmute", soundMuteUnmute());
-  });
-
-  createEffect(() => {
-    setSoundEnabled("user_deafen", soundDeafenUndeafen());
-    setSoundEnabled("user_undeafen", soundDeafenUndeafen());
-  });
-
-  createEffect(() => {
-    writeBool("notify_reactions_to_my_messages", notifyReactions());
-  });
-
-  createEffect(() => {
-    writeBool("notify_incoming_calls", notifyCalls());
-  });
-
-  createEffect(() => {
-    writeBool("notify_friends_profile_updates", notifyFriendProfileUpdates());
-  });
+  onMount(() => setPermission(typeof Notification === "undefined" ? "unsupported" : Notification.permission));
 
   async function requestPermission() {
     if (typeof Notification === "undefined") return;
-    const next = await Notification.requestPermission();
-    setPermission(next);
+    setPermission(await Notification.requestPermission());
   }
 
-  const permissionDescription = () => {
-    if (typeof Notification === "undefined") return <Trans>Unsupported</Trans>;
-    if (permission() === "granted") return <Trans>Enabled</Trans>;
-    if (permission() === "denied") return <Trans>Denied</Trans>;
-    return <Trans>Not requested</Trans>;
-  };
+  const [preview, setPreview] = useBool("notify_preview", true);
+  const [flash, setFlash] = useBool("notify_flash", true);
+  const [dms, setDms] = useBool("notify_dms", true);
+  const [friendRequests, setFriendRequests] = useBool("notify_friend_requests", true);
+  const [friendOnline, setFriendOnline] = useBool("notify_friend_online", false);
+  const [reactions, setReactions] = useBool("notify_reactions_to_my_messages", false);
+  const [profiles, setProfiles] = useBool("notify_friends_profile_updates", false);
+  const [calls, setCalls] = useBool("notify_incoming_calls", true);
+
+  const [muteAll, setMuteAll] = createSignal(getDisableAllSounds());
+  const [volume, setVolume] = createSignal(getSoundVolume());
+  const [messageVolume, setMessageVolumeSignal] = createSignal(getMessageSoundVolume());
+
+  const sounds = [
+    { id: "message_received", icon: "chat", title: () => t`Message received` },
+    { id: "message_sent", icon: "send", title: () => t`Message sent` },
+    { id: "user_join_voice", icon: "person_add", title: () => t`Someone joins your call` },
+    { id: "user_leave_voice", icon: "person_remove", title: () => t`Someone leaves your call` },
+    { id: "user_mute_unmute", icon: "mic", title: () => t`Mute / unmute` },
+    { id: "user_deafen", icon: "headphones", title: () => t`Deafen / undeafen`, also: "user_undeafen" },
+  ] as const;
 
   return (
-    <ScrollableContainer>
-    <Column gap="md">
-      <CategoryButtonGroup>
-        <CategoryButton
-          action={<Checkbox checked={permission() === "granted"} />}
-          onClick={requestPermission}
-          icon={<MdNotifications {...iconSize(22)} />}
-          description={
-            <Trans>
-              Receive notifications while the app is open and in the background.
-            </Trans>
-          }
-        >
-          <Trans>Enable Desktop Notifications</Trans>
-        </CategoryButton>
-
-        <div class={css({ padding: "8px 16px" })}>
-          <Text size="small" class={"label"}>
-            {permissionDescription()}
-          </Text>
-        </div>
-      </CategoryButtonGroup>
-
-      <CategoryCollapse
-        title={<Trans>Sounds</Trans>}
-        icon={<MdSpeaker {...iconSize(22)} />}
-        defaultOpen
+    <Column gap="lg">
+      <SettingsSection
+        id="overview"
+        title={<Trans>Overview</Trans>}
+        description={<Trans>How Gangio gets your attention.</Trans>}
       >
-        <CategoryButton
-          icon={<MdSpeaker {...iconSize(22)} />}
-          action={<Checkbox checked={disableAllSounds()} />}
-          onClick={() => setDisableAllSoundsSignal(!disableAllSounds())}
-          description={
-            <Trans>
-              Disables all notification sounds, including voice sound effects.
-            </Trans>
-          }
-        >
-          <Trans>Disable All Notification Sounds</Trans>
-        </CategoryButton>
+        <SettingsCard>
+          <SettingsRow
+            icon="notifications_active"
+            tone="blue"
+            title={<Trans>Desktop notifications</Trans>}
+            description={
+              permission() === "granted" ? (
+                <Trans>On. To change per server or channel, right-click it and pick Notification settings.</Trans>
+              ) : permission() === "denied" ? (
+                <Trans>Blocked by your browser. Allow notifications for this site in the browser settings.</Trans>
+              ) : permission() === "unsupported" ? (
+                <Trans>This browser doesn't support notifications.</Trans>
+              ) : (
+                <Trans>Get notified while Gangio is in the background.</Trans>
+              )
+            }
+            control={
+              permission() === "default" ? (
+                <RowButton type="button" onClick={requestPermission}>
+                  <Trans>Turn on</Trans>
+                </RowButton>
+              ) : (
+                <Toggle label={t`Desktop notifications`} checked={permission() === "granted"} disabled onChange={() => void 0} />
+              )
+            }
+          />
+          <SettingsRow
+            icon="visibility"
+            title={<Trans>Show message previews</Trans>}
+            description={<Trans>Show what the message says. Turn off if people can see your screen.</Trans>}
+            control={<Toggle label={t`Show message previews`} checked={preview()} onChange={setPreview} />}
+          />
+          <SettingsRow
+            icon="tab"
+            title={<Trans>Flash the tab title</Trans>}
+            description={<Trans>Blink the page title when something new arrives while you're away.</Trans>}
+            control={<Toggle label={t`Flash the tab title`} checked={flash()} onChange={setFlash} />}
+          />
+        </SettingsCard>
+      </SettingsSection>
 
-        <CategoryButton icon={<MdVolumeUp {...iconSize(22)} />} onClick={() => void 0}>
-          <Column fullWidth gap="none">
-            <div class={css({ display: "flex", justifyContent: "space-between", width: "100%" })}>
-              <Trans>Sound volume</Trans>
-              <Text size="small" class={"label"}>{Math.round(soundVolume() * 100)}%</Text>
-            </div>
-            <SliderContainer>
-              <ModernSlider
+      <SettingsSection id="notify" title={<Trans>Notify me when…</Trans>}>
+        <SettingsCard>
+          <SettingsRow
+            icon="forum"
+            tone="blue"
+            title={<Trans>I get a direct message</Trans>}
+            control={<Toggle label={t`I get a direct message`} checked={dms()} onChange={setDms} />}
+          />
+          <SettingsRow
+            icon="person_add"
+            tone="purple"
+            title={<Trans>Someone sends me a friend request</Trans>}
+            control={<Toggle label={t`Someone sends me a friend request`} checked={friendRequests()} onChange={setFriendRequests} />}
+          />
+          <SettingsRow
+            icon="call"
+            tone="green"
+            title={<Trans>Someone calls me</Trans>}
+            control={<Toggle label={t`Someone calls me`} checked={calls()} onChange={setCalls} />}
+          />
+          <SettingsRow
+            icon="circle"
+            tone="green"
+            title={<Trans>Friends come online</Trans>}
+            control={<Toggle label={t`Friends come online`} checked={friendOnline()} onChange={setFriendOnline} />}
+          />
+          <SettingsRow
+            icon="add_reaction"
+            tone="amber"
+            title={<Trans>Someone reacts to my messages</Trans>}
+            control={<Toggle label={t`Someone reacts to my messages`} checked={reactions()} onChange={setReactions} />}
+          />
+          <SettingsRow
+            icon="badge"
+            title={<Trans>Friends update their profile</Trans>}
+            control={<Toggle label={t`Friends update their profile`} checked={profiles()} onChange={setProfiles} />}
+          />
+        </SettingsCard>
+        <Callout>
+          <Trans>Message requests and spam never notify you. Busy mode mutes everything; Focus mode only lets mentions through.</Trans>
+        </Callout>
+      </SettingsSection>
+
+      <SettingsSection id="sounds" title={<Trans>Sounds</Trans>}>
+        <SettingsCard>
+          <SettingsRow
+            icon="volume_off"
+            tone="red"
+            title={<Trans>Mute all sounds</Trans>}
+            description={<Trans>Includes voice sound effects.</Trans>}
+            control={
+              <Toggle
+                label={t`Mute all sounds`}
+                checked={muteAll()}
+                onChange={(v) => {
+                  setDisableAllSounds(v);
+                  setMuteAll(v);
+                }}
+              />
+            }
+          />
+          <SettingsRow
+            icon="volume_up"
+            title={<Trans>Sound volume</Trans>}
+            control={<b>{Math.round(volume() * 100)}%</b>}
+            below={
+              <Slider
                 type="range"
                 min="0"
                 max="1"
                 step="0.01"
-                value={soundVolume()}
-                onInput={(e) => setSoundVolumeSignal(Number(e.currentTarget.value))}
+                value={volume()}
+                style={{ "--fill": `${volume() * 100}%` }}
+                onInput={(e) => {
+                  const v = Number(e.currentTarget.value);
+                  setSoundVolume(v);
+                  setVolume(v);
+                }}
               />
-            </SliderContainer>
-          </Column>
-        </CategoryButton>
-
-        <CategoryButton icon={<MdVolumeUp {...iconSize(22)} />} onClick={() => void 0}>
-          <Column fullWidth gap="none">
-            <div class={css({ display: "flex", justifyContent: "space-between", width: "100%" })}>
-              <Trans>Message volume</Trans>
-              <Text size="small" class={"label"}>{Math.round(messageVolume() * 100)}%</Text>
-            </div>
-            <SliderContainer>
-              <ModernSlider
+            }
+          />
+          <SettingsRow
+            icon="chat"
+            title={<Trans>Message volume</Trans>}
+            control={<b>{Math.round(messageVolume() * 100)}%</b>}
+            below={
+              <Slider
                 type="range"
                 min="0"
                 max="1"
                 step="0.01"
                 value={messageVolume()}
-                onInput={(e) =>
-                  setMessageVolumeSignal(Number(e.currentTarget.value))
-                }
+                style={{ "--fill": `${messageVolume() * 100}%` }}
+                onInput={(e) => {
+                  const v = Number(e.currentTarget.value);
+                  setMessageSoundVolume(v);
+                  setMessageVolumeSignal(v);
+                }}
               />
-            </SliderContainer>
-          </Column>
-        </CategoryButton>
-
-        <CategoryButton
-          icon={<MdMessage {...iconSize(22)} />}
-          action={<Checkbox checked={soundMessageReceived()} />}
-          onClick={() => setSoundMessageReceived(!soundMessageReceived())}
-          description={
-            <a
-              href="#"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                void playSound("message_received");
-              }}
-            >
-              <Trans>Preview Sound</Trans>
-            </a>
-          }
-        >
-          <Trans>Message Received</Trans>
-        </CategoryButton>
-
-        <CategoryButton
-          icon={<MdSend {...iconSize(22)} />}
-          action={<Checkbox checked={soundMessageSent()} />}
-          onClick={() => setSoundMessageSent(!soundMessageSent())}
-          description={
-            <a
-              href="#"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                void playSound("message_sent");
-              }}
-            >
-              <Trans>Preview Sound</Trans>
-            </a>
-          }
-        >
-          <Trans>Message Sent</Trans>
-        </CategoryButton>
-
-        <CategoryButton
-          icon={<MdPersonAdd {...iconSize(22)} />}
-          action={<Checkbox checked={soundUserJoinedCall()} />}
-          onClick={() => setSoundUserJoinedCall(!soundUserJoinedCall())}
-          description={
-            <a
-              href="#"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                void playSound("user_join_voice");
-              }}
-            >
-              <Trans>Preview Sound</Trans>
-            </a>
-          }
-        >
-          <Trans>User Joined Call</Trans>
-        </CategoryButton>
-
-        <CategoryButton
-          icon={<MdPersonRemove {...iconSize(22)} />}
-          action={<Checkbox checked={soundUserLeftCall()} />}
-          onClick={() => setSoundUserLeftCall(!soundUserLeftCall())}
-          description={
-            <a
-              href="#"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                void playSound("user_leave_voice");
-              }}
-            >
-              <Trans>Preview Sound</Trans>
-            </a>
-          }
-        >
-          <Trans>User Left Call</Trans>
-        </CategoryButton>
-
-        <CategoryButton
-          icon={<MdMic {...iconSize(22)} />}
-          action={<Checkbox checked={soundMuteUnmute()} />}
-          onClick={() => setSoundMuteUnmute(!soundMuteUnmute())}
-          description={
-            <a
-              href="#"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                void playSound("user_mute_unmute");
-              }}
-            >
-              <Trans>Preview Sound</Trans>
-            </a>
-          }
-        >
-          <Trans>Mute/Unmute</Trans>
-        </CategoryButton>
-
-        <CategoryButton
-          icon={<MdHeadset {...iconSize(22)} />}
-          action={<Checkbox checked={soundDeafenUndeafen()} />}
-          onClick={() =>
-            setSoundDeafenUndeafen(!soundDeafenUndeafen())
-          }
-          description={
-            <a
-              href="#"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                void playSound("user_deafen");
-              }}
-            >
-              <Trans>Preview Sound</Trans>
-            </a>
-          }
-        >
-          <Trans>Deafen/Undeafen</Trans>
-        </CategoryButton>
-      </CategoryCollapse>
-
-      <CategoryCollapse title={<Trans>Notify me when…</Trans>} icon={<MdHearing {...iconSize(22)} />}>
-        <CategoryButton
-          icon={<MdAddReaction {...iconSize(22)} />}
-          action={<Checkbox checked={notifyReactions()} />}
-          onClick={() => setNotifyReactions(!notifyReactions())}
-        >
-          <Trans>Someone reacts to my messages</Trans>
-        </CategoryButton>
-
-        <CategoryButton
-          icon={<MdGroup {...iconSize(22)} />}
-          action={<Checkbox checked={notifyFriendProfileUpdates()} />}
-          onClick={() =>
-            setNotifyFriendProfileUpdates(!notifyFriendProfileUpdates())
-          }
-        >
-          <Trans>Friends update their profile</Trans>
-        </CategoryButton>
-
-        <CategoryButton
-          icon={<MdCall {...iconSize(22)} />}
-          action={<Checkbox checked={notifyCalls()} />}
-          onClick={() => setNotifyCalls(!notifyCalls())}
-        >
-          <Trans>Someone calls me</Trans>
-        </CategoryButton>
-      </CategoryCollapse>
+            }
+          />
+          <For each={sounds}>
+            {(sound) => {
+              const [on, setOn] = createSignal(getSoundEnabled(sound.id));
+              return (
+                <SettingsRow
+                  icon={sound.icon}
+                  title={sound.title()}
+                  control={
+                    <>
+                      <PreviewButton
+                        type="button"
+                        title={t`Preview`}
+                        disabled={muteAll()}
+                        onClick={() => void playSound(sound.id)}
+                      >
+                        <Symbol size={20}>play_arrow</Symbol>
+                      </PreviewButton>
+                      <Toggle
+                        label={sound.title()}
+                        checked={on()}
+                        disabled={muteAll()}
+                        onChange={(v) => {
+                          setSoundEnabled(sound.id, v);
+                          if ("also" in sound) setSoundEnabled(sound.also, v);
+                          setOn(v);
+                        }}
+                      />
+                    </>
+                  }
+                />
+              );
+            }}
+          </For>
+        </SettingsCard>
+      </SettingsSection>
     </Column>
-    </ScrollableContainer>
   );
 }
 
-const ScrollableContainer = styled("div", {
-  base: {
-    maxHeight: "calc(100vh - 120px)",
-    overflowY: "auto",
-    paddingRight: "4px",
-    
-    "&::-webkit-scrollbar": {
-      width: "6px",
-    },
-    "&::-webkit-scrollbar-thumb": {
-      background: "var(--md-sys-color-surface-container-highest)",
-      borderRadius: "var(--borderRadius-full)",
-    },
-  },
-});
-
-const SliderContainer = styled("div", {
-  base: {
-    height: "24px",
-    display: "flex",
-    alignItems: "center",
-    width: "100%",
-    marginTop: "var(--gap-sm)",
-  },
-});
-
-const ModernSlider = styled("input", {
+const Slider = styled("input", {
   base: {
     appearance: "none",
     width: "100%",
-    height: "4px",
-    borderRadius: "var(--borderRadius-full)",
-    background: "var(--md-sys-color-surface-container-highest)",
+    height: "6px",
+    borderRadius: "999px",
     outline: "none",
     cursor: "pointer",
-
+    background:
+      "linear-gradient(to right, var(--md-sys-color-primary) var(--fill), var(--md-sys-color-surface-container-highest) var(--fill))",
     "&::-webkit-slider-thumb": {
       appearance: "none",
       width: "16px",
       height: "16px",
       borderRadius: "50%",
-      background: "var(--md-sys-color-primary)",
-      transition: "transform 0.1s ease",
-      boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+      background: "#fff",
+      boxShadow: "0 1px 4px rgba(0,0,0,0.35)",
+      transition: "transform 0.12s",
     },
+    "&::-webkit-slider-thumb:hover": { transform: "scale(1.15)" },
+    "&::-moz-range-thumb": { width: "16px", height: "16px", border: "none", borderRadius: "50%", background: "#fff" },
+  },
+});
 
-    "&::-webkit-slider-thumb:hover": {
-      transform: "scale(1.2)",
-    },
-
-    "&::-webkit-slider-runnable-track": {
-        width: "100%",
-        height: "4px",
-        cursor: "pointer",
-    }
+const PreviewButton = styled("button", {
+  base: {
+    display: "grid",
+    placeItems: "center",
+    width: "32px",
+    height: "32px",
+    border: "none",
+    borderRadius: "10px",
+    cursor: "pointer",
+    color: "var(--md-sys-color-on-surface-variant)",
+    background: "var(--md-sys-color-surface-container-high)",
+    _hover: { color: "var(--md-sys-color-on-surface)" },
+    _disabled: { opacity: 0.4, cursor: "default" },
   },
 });

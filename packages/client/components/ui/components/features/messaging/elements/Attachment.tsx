@@ -10,6 +10,7 @@ import { Column } from "@revolt/ui/components/layout";
 import { SizedContent, Spoiler } from "@revolt/ui/components/utils";
 
 import { FileInfo } from "./FileInfo";
+import { AudioPlayer, VideoPlayer } from "./MediaPlayer";
 import { TextFile } from "./TextFile";
 
 /**
@@ -66,11 +67,9 @@ export function Attachment(props: { file: File; message?: Message }) {
           <Show when={props.file.isSpoiler}>
             <Spoiler contentType="Video" />
           </Show>
-          <video
-            controls
-            preload="metadata"
+          <VideoPlayer
             src={props.file.originalUrl}
-            use:floating={{
+            floating={{
               contextMenu: () => (
                 <MessageContextMenu message={props.message} file={props.file} />
               ),
@@ -82,10 +81,9 @@ export function Attachment(props: { file: File; message?: Message }) {
         <AttachmentContainer>
           <FileInfo file={props.file} />
           <SizedContent width={360} height={48}>
-            <audio
-              controls
+            <AudioPlayer
               src={props.file.originalUrl}
-              use:floating={{
+              floating={{
                 contextMenu: () => (
                   <MessageContextMenu
                     message={props.message}

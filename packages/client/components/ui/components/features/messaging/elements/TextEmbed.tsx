@@ -12,6 +12,7 @@ import { Column } from "@revolt/ui/components/layout";
 import { OverflowingText, SizedContent } from "@revolt/ui/components/utils";
 
 import { Attachment } from "./Attachment";
+import { VideoPlayer } from "./MediaPlayer";
 import { SpecialEmbed } from "./SpecialEmbed";
 
 const Base = styled("div", {
@@ -160,11 +161,7 @@ export function TextEmbed(props: { embed: TextEmbedClass | WebsiteEmbed }) {
                 width={(props.embed as WebsiteEmbed).video!.width}
                 height={(props.embed as WebsiteEmbed).video!.height}
               >
-                <video
-                  controls
-                  preload="metadata"
-                  src={(props.embed as WebsiteEmbed).video!.proxiedURL}
-                />
+                <VideoPlayer src={(props.embed as WebsiteEmbed).video!.proxiedURL} />
               </SizedContent>
             </Match>
             <Match

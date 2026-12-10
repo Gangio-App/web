@@ -7639,3 +7639,263 @@ msgstr "You were disconnected from {name}"
 #: src/interface/channels/text/TextChannel.tsx
 msgid "This is the official Gangio account. You can't reply here. Need help? Ask in #help on the Official Server."
 msgstr "This is the official Gangio account. You can't reply here. Need help? Ask in #help on the Official Server."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "messages dm direct message requests blocked friends spam filter friend requests"
+msgstr "messages dm direct message requests blocked friends spam filter friend requests"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "sounds desktop alerts friend requests calls reactions online"
+msgstr "sounds desktop alerts friend requests calls reactions online"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Messaging Permissions"
+msgstr "Messaging Permissions"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Spam filters"
+msgstr "Spam filters"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Friend requests"
+msgstr "Friend requests"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Ignore & block"
+msgstr "Ignore & block"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Filter messages from non-friends"
+msgstr "Filter messages from non-friends"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Recommended"
+msgstr "Recommended"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Don't filter spam"
+msgstr "Don't filter spam"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Friends of friends"
+msgstr "Friends of friends"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Server members"
+msgstr "Server members"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Catch scam links and spam bots before they reach you."
+msgstr "Catch scam links and spam bots before they reach you."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Filter suspected spam"
+msgstr "Filter suspected spam"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Messages from brand new accounts, with suspicious links, or from people messaging lots of strangers go to the Spam folder in Message requests. You won't be notified about them."
+msgstr "Messages from brand new accounts, with suspicious links, or from people messaging lots of strangers go to the Spam folder in Message requests. You won't be notified about them."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Spam folder"
+msgstr "Spam folder"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Review what got filtered, or report it so our team can act on it."
+msgstr "Review what got filtered, or report it so our team can act on it."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Control who can send you friend requests."
+msgstr "Control who can send you friend requests."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Anyone who knows your username."
+msgstr "Anyone who knows your username."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "People who share at least one friend with you."
+msgstr "People who share at least one friend with you."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "People you share a server with."
+msgstr "People you share a server with."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Message received"
+msgstr "Message received"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Message sent"
+msgstr "Message sent"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Someone joins your call"
+msgstr "Someone joins your call"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Someone leaves your call"
+msgstr "Someone leaves your call"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Mute / unmute"
+msgstr "Mute / unmute"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Deafen / undeafen"
+msgstr "Deafen / undeafen"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Desktop notifications"
+msgstr "Desktop notifications"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Show message previews"
+msgstr "Show message previews"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Flash the tab title"
+msgstr "Flash the tab title"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "I get a direct message"
+msgstr "I get a direct message"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Someone sends me a friend request"
+msgstr "Someone sends me a friend request"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Someone calls me"
+msgstr "Someone calls me"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Friends come online"
+msgstr "Friends come online"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Mute all sounds"
+msgstr "Mute all sounds"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "How Gangio gets your attention."
+msgstr "How Gangio gets your attention."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "On. To change per server or channel, right-click it and pick Notification settings."
+msgstr "On. To change per server or channel, right-click it and pick Notification settings."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Blocked by your browser. Allow notifications for this site in the browser settings."
+msgstr "Blocked by your browser. Allow notifications for this site in the browser settings."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "This browser doesn't support notifications."
+msgstr "This browser doesn't support notifications."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Get notified while Gangio is in the background."
+msgstr "Get notified while Gangio is in the background."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Turn on"
+msgstr "Turn on"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Show what the message says. Turn off if people can see your screen."
+msgstr "Show what the message says. Turn off if people can see your screen."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Blink the page title when something new arrives while you're away."
+msgstr "Blink the page title when something new arrives while you're away."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Message requests and spam never notify you. Busy mode mutes everything; Focus mode only lets mentions through."
+msgstr "Message requests and spam never notify you. Busy mode mutes everything; Focus mode only lets mentions through."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Includes voice sound effects."
+msgstr "Includes voice sound effects."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Wait! Are you human?"
+msgstr "Wait! Are you human?"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Please confirm you're not a robot."
+msgstr "Please confirm you're not a robot."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "New message"
+msgstr "New message"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "{0} sent you a friend request"
+msgstr "{0} sent you a friend request"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "{0} is online"
+msgstr "{0} is online"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Spam ({count})"
+msgstr "Spam ({count})"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Spam"
+msgstr "Spam"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "New account"
+msgstr "New account"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Suspicious links"
+msgstr "Suspicious links"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Messaging lots of people"
+msgstr "Messaging lots of people"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Reported by others"
+msgstr "Reported by others"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Flagged account"
+msgstr "Flagged account"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Report as spam"
+msgstr "Report as spam"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Messages that look like spam land here: brand new accounts, suspicious links, or people messaging lots of strangers at once. You won't get notified about them."
+msgstr "Messages that look like spam land here: brand new accounts, suspicious links, or people messaging lots of strangers at once. You won't get notified about them."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "No spam. Nice."
+msgstr "No spam. Nice."
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "You reported this"
+msgstr "You reported this"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Report spam"
+msgstr "Report spam"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Pause"
+msgstr "Pause"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Exit full screen"
+msgstr "Exit full screen"
+
+#: components/app/interface/settings/user/Notifications.tsx
+msgid "Full screen"
+msgstr "Full screen"
+
+#: components/auth/src/flows/Form.tsx
+msgid "Couldn't load the check. Disable blockers for this site and try again."
+msgstr "Couldn't load the check. Disable blockers for this site and try again."

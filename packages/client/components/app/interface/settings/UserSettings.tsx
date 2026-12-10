@@ -207,12 +207,14 @@ const Config: SettingsConfiguration<{ server: Server }> = {
             {
               id: "social",
               icon: <Symbol size={20}>forum</Symbol>,
-              title: <Trans>Content & Social</Trans>,
+              title: <Trans>Messaging Permissions</Trans>,
               badge: isNew,
-              keywords: t`messages dm direct message requests blocked friends`,
+              keywords: t`messages dm direct message requests blocked friends spam filter friend requests`,
               sections: [
                 { id: "dms", title: <Trans>Direct messages</Trans> },
-                { id: "people", title: <Trans>People</Trans> },
+                { id: "spam", title: <Trans>Spam filters</Trans> },
+                { id: "friends", title: <Trans>Friend requests</Trans> },
+                { id: "people", title: <Trans>Ignore & block</Trans> },
               ],
             },
             {
@@ -313,6 +315,12 @@ const Config: SettingsConfiguration<{ server: Server }> = {
               id: "notifications",
               icon: <MdNotifications {...iconSize(20)} />,
               title: <Trans>Notifications</Trans>,
+              keywords: t`sounds desktop alerts friend requests calls reactions online`,
+              sections: [
+                { id: "overview", title: <Trans>Overview</Trans> },
+                { id: "notify", title: <Trans>Notify me when…</Trans> },
+                { id: "sounds", title: <Trans>Sounds</Trans> },
+              ],
             },
             // {
             //   id: "keybinds",

@@ -14,6 +14,8 @@ import { Motion, Presence } from "solid-motionone";
 
 import { autoUpdate, flip, offset, shift, size } from "@floating-ui/dom";
 
+import { css } from "styled-system/css";
+
 import { Keybind, KeybindAction } from "@revolt/keybinds";
 
 import { FloatingElement, floatingElements } from "../../directives";
@@ -186,6 +188,19 @@ function Floating(props: FloatingElement & { mouseX: number; mouseY: number }) {
     onCleanup(() => document.removeEventListener("click", onClick));
   }
 
+  /** Grow out of the side that faces the trigger */
+  const origin = () => {
+    if (isMenu()) return "top left";
+    const side = (position.placement ?? "top").split("-")[0];
+    return side === "top"
+      ? "bottom center"
+      : side === "bottom"
+        ? "top center"
+        : side === "left"
+          ? "center right"
+          : "center left";
+  };
+
   return (
     <Motion
       initial={{ opacity: 0 }}
@@ -201,6 +216,7 @@ function Floating(props: FloatingElement & { mouseX: number; mouseY: number }) {
           "z-index": (999 - (props.show()?.userCard ? 1 : 0)).toString(),
         }}
       >
+        <div class={pop} style={{ "transform-origin": origin() }}>
         <Switch>
           <Match when={props.show()?.tooltip}>
             <TooltipBase>
@@ -223,7 +239,13 @@ function Floating(props: FloatingElement & { mouseX: number; mouseY: number }) {
             <AutoComplete {...props.show()!.autoComplete!} />
           </Match>
         </Switch>
+        </div>
       </div>
     </Motion>
   );
 }
+
+const pop = css({
+  animation: "gangioPopIn 0.2s cubic-bezier(0.34, 1.4, 0.64, 1) both",
+  "@media (prefers-reduced-motion: reduce)": { animation: "none" },
+});

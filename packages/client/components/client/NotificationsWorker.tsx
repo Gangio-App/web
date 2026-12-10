@@ -22,6 +22,7 @@ import { rememberMassMention, restoreMassMentions } from "../common/lib/massMent
 import { setMentionSelf } from "../common/lib/mentionFix";
 import {
   isAcceptedChannel,
+  isRequestChannel,
   messageRequestsEnabled,
   refreshMessageRequests,
   startMessageRequests,
@@ -38,6 +39,28 @@ function readBool(key: string, fallback: boolean) {
 
 function notifyEnabled(key: string) {
   return readBool(key, false);
+}
+
+/** Blink the tab title while the page is in the background */
+let flashTimer: ReturnType<typeof setInterval> | undefined;
+function flashTitle(text: string) {
+  if (typeof document === "undefined" || document.hasFocus() || flashTimer) return;
+  if (!readBool("notify_flash", true)) return;
+  const original = document.title;
+  let on = false;
+  flashTimer = setInterval(() => {
+    on = !on;
+    document.title = on ? `● ${text}` : original;
+  }, 1000);
+  window.addEventListener(
+    "focus",
+    () => {
+      clearInterval(flashTimer);
+      flashTimer = undefined;
+      document.title = original;
+    },
+    { once: true },
+  );
 }
 
 /**
@@ -94,7 +117,7 @@ export function NotificationsWorker() {
       !isAcceptedChannel(message.channelId)
     ) {
       refreshMessageRequests();
-      if (messageRequestsEnabled()) return;
+      if (messageRequestsEnabled() || isRequestChannel(message.channelId)) return;
     }
 
     // Check channel notification settings
@@ -104,6 +127,13 @@ export function NotificationsWorker() {
       case "mention":
         if (!message.mentioned) return; // ignore if not mentioned
     }
+
+    // DMs and groups can be switched off as a whole
+    if (
+      (message.channel?.type === "DirectMessage" || message.channel?.type === "Group") &&
+      !readBool("notify_dms", true)
+    )
+      return;
 
     // Ignore if we're busy or focused
     if (
@@ -216,16 +246,17 @@ export function NotificationsWorker() {
       body = t`Sent ${message.attachments!.length} attachments`;
     }
 
+    flashTitle(t`New message`);
+
     // Don't continue if we don't have notification permissions
     if (Notification.permission !== "granted") return;
 
-    console.info(`[notification] ${title} ${icon} ${body}`);
-
+    const preview = readBool("notify_preview", true);
     const notification = new Notification(title!, {
       icon,
       // @ts-expect-error this does exist on some platforms
-      image,
-      body,
+      image: preview ? image : undefined,
+      body: preview ? body : t`New message`,
       timestamp: message.createdAt,
       tag: message.channelId,
       badge: "/assets/web/android-chrome-512x512.png",
@@ -292,11 +323,45 @@ export function NotificationsWorker() {
     });
   }
 
+  /** Small notification for people events (friend requests, friends online) */
+  function personNotice(key: string, title: string, user: any, path: string) {
+    flashTitle(title);
+    if (Notification.permission !== "granted") return;
+    const notification = new Notification(title, {
+      icon: user.avatarURL,
+      tag: `user:${user.id}:${key}`,
+      badge: "/assets/web/android-chrome-512x512.png",
+      silent: true,
+    });
+    notification.addEventListener("click", () => {
+      if (window.native) window.native.maximise();
+      else window.focus();
+      navigate(path);
+    });
+  }
+
   function onUserUpdate(user: any, previousUser: any) {
+    if (!user || !previousUser) return;
+
+    if (
+      user.relationship === "Incoming" &&
+      previousUser.relationship !== "Incoming" &&
+      readBool("notify_friend_requests", true)
+    ) {
+      personNotice("friend_request", t`${user.displayName ?? user.username} sent you a friend request`, user, "/friends");
+    }
+
+    if (
+      user.relationship === "Friend" &&
+      user.online &&
+      previousUser.online === false &&
+      notifyEnabled("notify_friend_online")
+    ) {
+      personNotice("online", t`${user.displayName ?? user.username} is online`, user, "/friends");
+    }
+
     if (!notifyEnabled("notify_friends_profile_updates")) return;
     if (Notification.permission !== "granted") return;
-
-    if (!user || !previousUser) return;
     if (user.relationship !== "Friend") return;
 
     const changed =

@@ -75,6 +75,12 @@ export default defineConfig({
           "0%": { opacity: 0, transform: "translateX(-8px) scale(0.98)" },
           "100%": { opacity: 1, transform: "translateX(0) scale(1)" },
         },
+        // small springy "pop" for menus, tooltips and dialogs
+        gangioPopIn: {
+          "0%": { opacity: 0, transform: "scale(0.86)" },
+          "60%": { opacity: 1, transform: "scale(1.03)" },
+          "100%": { opacity: 1, transform: "scale(1)" },
+        },
         gangioPop: {
           "0%": { transform: "scale(1)" },
           "40%": { transform: "scale(1.06)" },
