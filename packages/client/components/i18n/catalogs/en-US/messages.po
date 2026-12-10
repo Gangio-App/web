@@ -7084,3 +7084,7 @@ msgstr "You were moved to {name}"
 #: components/rtc/state.tsx
 msgid "You were disconnected from {name}"
 msgstr "You were disconnected from {name}"
+
+#: src/interface/channels/text/TextChannel.tsx
+msgid "This is the official Gangio account. You can't reply here. Need help? Ask in #help on the Official Server."
+msgstr "This is the official Gangio account. You can't reply here. Need help? Ask in #help on the Official Server."

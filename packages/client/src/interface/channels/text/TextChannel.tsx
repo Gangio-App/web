@@ -12,9 +12,11 @@ import { css, cva } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 import { decodeTime, ulid } from "ulid";
 
+import { Trans } from "@lingui-solid/solid/macro";
 import { DraftMessages, Messages } from "@revolt/app";
 import { useClient } from "@revolt/client";
-import { watchChannelSocial } from "@revolt/common/lib/gangio";
+import { OFFICIAL_ACCOUNT_ID, watchChannelSocial } from "@revolt/common/lib/gangio";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import { Keybind, KeybindAction, createKeybind } from "@revolt/keybinds";
 import { useNavigate, useSmartParams } from "@revolt/routing";
 import { useState } from "@revolt/state";
@@ -82,6 +84,12 @@ export function TextChannel(props: ChannelPageProps) {
 
   // Voice channels in servers open as a call stage; chat is a side panel
   // (locked voice channels still open as a room: the join screen explains the lock)
+  /** DM with the official Gangio account: read-only */
+  const isOfficialDM = () =>
+    props.channel.type === "DirectMessage" &&
+    props.channel.recipientIds.has(OFFICIAL_ACCOUNT_ID) &&
+    client().user?.id !== OFFICIAL_ACCOUNT_ID;
+
   const voiceRoom = () =>
     props.channel.isVoice &&
     props.channel.type !== "DirectMessage" &&
@@ -262,10 +270,24 @@ export function TextChannel(props: ChannelPageProps) {
           <Show when={props.channel.type === "DirectMessage" && isRequestChannel(props.channel.id)}>
             <RequestBar channelId={props.channel.id} name={props.channel.recipient?.displayName ?? ""} />
           </Show>
-          <MessageComposition
-            channel={props.channel}
-            onMessageSend={() => jumpToBottomRef?.()}
-          />
+          <Show
+            when={!isOfficialDM()}
+            fallback={
+              <OfficialNotice>
+                <Symbol size={20}>verified</Symbol>
+                <span>
+                  <Trans>
+                    This is the official Gangio account. You can't reply here. Need help? Ask in #help on the Official Server.
+                  </Trans>
+                </span>
+              </OfficialNotice>
+            }
+          >
+            <MessageComposition
+              channel={props.channel}
+              onMessageSend={() => jumpToBottomRef?.()}
+            />
+          </Show>
           </div>
         </main>
         <Show
@@ -343,6 +365,25 @@ export function TextChannel(props: ChannelPageProps) {
 /**
  * Main content row layout
  */
+/**
+ * Shown instead of the message box in the official account's DM
+ */
+const OfficialNotice = styled("div", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
+    margin: "0 var(--gap-md) var(--gap-md)",
+    padding: "14px 18px",
+    borderRadius: "16px",
+    fontSize: "14px",
+    fontWeight: 500,
+    color: "var(--md-sys-color-on-surface-variant)",
+    background: "var(--md-sys-color-surface-container-high)",
+    "& > span:first-child": { color: "var(--md-sys-color-primary)", flexShrink: 0 },
+  },
+});
+
 const Content = styled("div", {
   base: {
     display: "flex",

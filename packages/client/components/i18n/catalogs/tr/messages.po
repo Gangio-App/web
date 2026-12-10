@@ -7750,3 +7750,7 @@ msgstr "{name} kanalına taşındın"
 #: components/rtc/state.tsx
 msgid "You were disconnected from {name}"
 msgstr "{name} kanalından çıkarıldın"
+
+#: src/interface/channels/text/TextChannel.tsx
+msgid "This is the official Gangio account. You can't reply here. Need help? Ask in #help on the Official Server."
+msgstr "Bu resmi Gangio hesabıdır. Buradan yanıt veremezsin. Yardım mı lazım? Resmi Sunucudaki #help kanalına yaz."

@@ -1,5 +1,6 @@
 import { Accessor, Match, Setter, Show, Switch, createMemo } from "solid-js";
 
+import { OFFICIAL_ACCOUNT_ID } from "@revolt/common/lib/gangio";
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { Channel } from "stoat.js";
 import { css } from "styled-system/css";
@@ -186,7 +187,12 @@ export function ChannelHeader(props: Props) {
         </Button>
       </Show>
 
-      <Show when={props.channel.type === "DirectMessage"}>
+      <Show
+        when={
+          props.channel.type === "DirectMessage" &&
+          !props.channel.recipientIds.has(OFFICIAL_ACCOUNT_ID)
+        }
+      >
         <div
           class={css({
             position: "relative",
