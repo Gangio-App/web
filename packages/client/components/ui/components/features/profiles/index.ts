@@ -5,6 +5,7 @@ import { ProfileBio } from "./ProfileBio";
 import { ProfileCard } from "./ProfileCard";
 import { ProfileJoined } from "./ProfileJoined";
 import { ProfileMutuals } from "./ProfileMutuals";
+import { ProfileNote } from "./ProfileNote";
 import { ProfileRoles } from "./ProfileRoles";
 import { ProfileStatus } from "./ProfileStatus";
 import { ProfileActivity } from "./ProfileActivity";
@@ -19,6 +20,7 @@ export const Profile = {
   Card: ProfileCard,
   Joined: ProfileJoined,
   Mutuals: ProfileMutuals,
+  Note: ProfileNote,
   Roles: ProfileRoles,
   Status: ProfileStatus,
   Spotify: SpotifyNowPlaying,

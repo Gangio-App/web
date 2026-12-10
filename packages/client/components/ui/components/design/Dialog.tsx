@@ -30,6 +30,8 @@ type Props = DialogProps & {
 
   minWidth?: number;
   padding?: number;
+  /** Content sizes itself: no width cap, no box styling, no scrim padding */
+  wide?: boolean;
 };
 
 /**
@@ -42,6 +44,8 @@ export function Dialog(props: Props) {
     <Portal mount={document.getElementById("floating")!}>
       <Dialog.Scrim
         show={props.show}
+        padding={!props.wide}
+        overflow={!props.wide}
         onClick={props.onClose}
         style={{
           "--background": props.scrimBackground
@@ -69,6 +73,9 @@ export function Dialog(props: Props) {
                     ? `${props.minWidth}px`
                     : undefined,
                   padding: props.padding !== undefined ? `${props.padding}px` : undefined,
+                  ...(props.wide
+                    ? { "max-width": "none", background: "transparent", "border-radius": "0" }
+                    : {}),
                 }}
                 onClick={(e) => e.stopPropagation()}
               >

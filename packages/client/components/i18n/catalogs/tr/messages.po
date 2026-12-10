@@ -8106,3 +8106,11 @@ msgstr "{count} Ortak Sunucu"
 #: components/modal/modals/UserProfile.tsx
 msgid "No Mutual Servers"
 msgstr "Ortak Sunucu Yok"
+
+#: components/ui/components/features/profiles/ProfileNote.tsx
+msgid "Note (only visible to you)"
+msgstr "Not (sadece sen görebilirsin)"
+
+#: components/ui/components/features/profiles/ProfileNote.tsx
+msgid "Click to add a note"
+msgstr "Not eklemek için tıkla"

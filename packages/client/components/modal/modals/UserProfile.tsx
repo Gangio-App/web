@@ -302,6 +302,7 @@ export function UserProfileModal(
       show={props.show}
       onClose={props.onClose}
       padding={0}
+      wide
     >
       <ModalContainer>
         <Show when={privateProfileFor(props.user)}>
@@ -504,6 +505,10 @@ export function UserProfileModal(
                 })}
               </BioText>
             </InfoBlock>
+
+            <Show when={!props.user.self}>
+              <Profile.Note userId={props.user.id} />
+            </Show>
           </LeftContent>
         </LeftPanel>
 
@@ -722,21 +727,55 @@ export function UserProfileModal(
                     </EmptyState>
                   }
                 >
-                  <SectionLabel style={{ "margin-bottom": "12px" }}>Mutual Servers</SectionLabel>
                   <MutualList>
                     <For each={mutualQuery.data?.groups}>
-                      {(group: Server) => (
-                        <MutualItem>
-                          <Avatar
-                            src={group.animatedIconURL}
-                            fallback={group.name}
-                            size={40}
-                          />
-                          <MutualName>
-                            <OverflowingText style={{ "font-weight": "700" }}>{group.name}</OverflowingText>
-                          </MutualName>
-                        </MutualItem>
-                      )}
+                      {(group: Server) => {
+                        // Server flags: 1 = official, 2 = verified (group DMs have none)
+                        const flag = () => (group as Server).flags as number | undefined;
+                        const badge = () =>
+                          flag() === 1 ? t`Official Server` : flag() === 2 ? t`Verified` : undefined;
+                        return (
+                          <MutualItem
+                            onClick={() => {
+                              props.onClose();
+                              navigate(group instanceof Server ? `/server/${group.id}` : `/channel/${group.id}`);
+                            }}
+                          >
+                            <ServerIconWrap>
+                              <Avatar
+                                src={group.animatedIconURL}
+                                fallback={group.name}
+                                size={40}
+                              />
+                              <Show when={badge()}>
+                                <span
+                                  class="seal"
+                                  data-official={flag() === 1 ? "" : undefined}
+                                  use:floating={{ tooltip: { placement: "top", content: badge()! } }}
+                                >
+                                  <Symbol size={14} fill>
+                                    verified
+                                  </Symbol>
+                                </span>
+                              </Show>
+                            </ServerIconWrap>
+                            <MutualName style={{ "flex-direction": "row", "align-items": "center", gap: "6px" }}>
+                              <OverflowingText style={{ "font-weight": "700" }}>{group.name}</OverflowingText>
+                              <Show when={badge()}>
+                                <span
+                                  class="tag"
+                                  data-official={flag() === 1 ? "" : undefined}
+                                  use:floating={{ tooltip: { placement: "top", content: badge()! } }}
+                                >
+                                  <Symbol size={16} fill>
+                                    verified
+                                  </Symbol>
+                                </span>
+                              </Show>
+                            </MutualName>
+                          </MutualItem>
+                        );
+                      }}
                     </For>
                   </MutualList>
                 </Show>
@@ -757,8 +796,9 @@ const ModalContainer = styled("div", {
     position: "relative",
     display: "flex",
     flexDirection: "column",
-    width: "min(940px, calc(100vw - 48px))",
-    height: "min(680px, 85vh)",
+    width: "min(940px, calc(100vw - 32px))",
+    height: "min(680px, calc(100vh - 64px))",
+    boxShadow: "0 16px 48px rgba(0, 0, 0, 0.45)",
     overflow: "hidden",
     borderRadius: "16px",
     background: "var(--md-sys-color-surface-container)",
@@ -1263,12 +1303,15 @@ const MutualItem = styled("div", {
     transition: "background 0.15s, transform 0.1s",
 
     _hover: {
-      background: "var(--md-sys-color-surface-container)",
+      background: "var(--md-sys-color-surface-container-high)",
     },
 
     _active: {
       transform: "scale(0.99)",
     },
+
+    "& .tag": { display: "inline-flex", flexShrink: 0, color: "#10b981" },
+    "& .tag[data-official]": { color: "var(--md-sys-color-primary)" },
   },
 });
 
@@ -1303,5 +1346,25 @@ const PrivateStrip = styled("div", {
     color: "var(--md-sys-color-on-surface)",
     background: "var(--md-sys-color-surface-container-high)",
     borderBottom: "1px solid color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
+  },
+});
+
+const ServerIconWrap = styled("div", {
+  base: {
+    position: "relative",
+    flexShrink: 0,
+    "& .seal": {
+      position: "absolute",
+      right: "-4px",
+      bottom: "-4px",
+      display: "grid",
+      placeItems: "center",
+      width: "20px",
+      height: "20px",
+      borderRadius: "50%",
+      color: "#10b981",
+      background: "var(--md-sys-color-surface-container)",
+    },
+    "& .seal[data-official]": { color: "var(--md-sys-color-primary)" },
   },
 });

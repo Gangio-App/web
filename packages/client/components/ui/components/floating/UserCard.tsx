@@ -229,6 +229,10 @@ export function UserCard(
           <Profile.Roles member={props.member} />
         </Show>
 
+        <Show when={!props.user.self}>
+          <Profile.Note userId={props.user.id} />
+        </Show>
+
         <button class={css(fullLink)} onClick={openFull}>
           {t`View full profile`}
           <Symbol size={16}>arrow_forward</Symbol>

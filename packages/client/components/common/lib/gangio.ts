@@ -1077,3 +1077,11 @@ export const setStatusExpiry = (token: string | undefined, at: number | null, te
 
 export const fetchStatusExpiry = (token: string | undefined) =>
   socialCall<{ at: number | null }>("status/expire/get", token, {});
+
+/* ---------- private profile notes ---------- */
+
+export const fetchNote = (token: string | undefined, target: string) =>
+  socialCall<{ text: string }>("note/get", token, { target });
+
+export const saveNote = (token: string | undefined, target: string, text: string) =>
+  socialCall<{ ok: boolean }>("note/set", token, { target, text });

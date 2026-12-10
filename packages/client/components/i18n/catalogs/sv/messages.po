@@ -7481,3 +7481,11 @@ msgstr ""
 #: components/modal/modals/UserProfile.tsx
 msgid "No Mutual Servers"
 msgstr ""
+
+#: components/ui/components/features/profiles/ProfileNote.tsx
+msgid "Note (only visible to you)"
+msgstr ""
+
+#: components/ui/components/features/profiles/ProfileNote.tsx
+msgid "Click to add a note"
+msgstr ""
