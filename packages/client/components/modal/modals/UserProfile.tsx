@@ -1,4 +1,5 @@
 import { createSignal, onMount, onCleanup, For, Show, Switch, Match } from "solid-js";
+import { useLingui } from "@lingui-solid/solid/macro";
 import { useQuery } from "@tanstack/solid-query";
 import { styled } from "styled-system/jsx";
 import { css } from "styled-system/css";
@@ -11,7 +12,8 @@ import { useClient } from "@revolt/client";
 
 import { useModals } from "..";
 import { Modals } from "../types";
-import { frameFor } from "@revolt/common/lib/gangio";
+import { frameFor, privateProfileFor } from "@revolt/common/lib/gangio";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 // --- Activity types ---
 type SteamActivity = {
@@ -79,6 +81,7 @@ export function UserProfileModal(
   props: DialogProps & Modals & { type: "user_profile" },
 ) {
   const { openModal } = useModals();
+  const { t } = useLingui();
   const client = useClient();
   const [activeTab, setActiveTab] = createSignal<TabType>("activity");
   const activityQuery = useQuery(() => ({
@@ -274,6 +277,14 @@ export function UserProfileModal(
 
         {/* LEFT PANEL */}
         <LeftPanel>
+          <Show when={privateProfileFor(props.user)}>
+            <PrivateStrip>
+              <Symbol size={16} fill>
+                lock
+              </Symbol>
+              {t`Private Profile`}
+            </PrivateStrip>
+          </Show>
           <CustomBanner
             style={{
               "background-image": profileQuery.data?.animatedBannerURL ? `url('${profileQuery.data.animatedBannerURL}')` : "none",
@@ -339,6 +350,19 @@ export function UserProfileModal(
             <ActionsWrapper>
               <Profile.Actions user={props.user} width={3} />
             </ActionsWrapper>
+
+            <Show when={privateProfileFor(props.user)}>
+              <LeftSectionCard>
+                <BioText>
+                  {(() => {
+                    const name = props.user.displayName || props.user.username;
+                    return privateProfileFor(props.user) === "friends"
+                      ? t`${name}'s profile is private, so some info is hidden. Add them as a friend to see more.`
+                      : t`${name}'s profile is private, so some info is hidden.`;
+                  })()}
+                </BioText>
+              </LeftSectionCard>
+            </Show>
 
             <Show when={profileQuery.data?.content}>
               <LeftSectionCard>
@@ -1144,3 +1168,17 @@ const MutualUsername = styled("span", {
   },
 });
 
+
+const PrivateStrip = styled("div", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "6px",
+    height: "36px",
+    fontSize: "13px",
+    fontWeight: 700,
+    color: "var(--md-sys-color-on-surface)",
+    background: "var(--md-sys-color-surface-container-high)",
+  },
+});

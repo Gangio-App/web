@@ -13,7 +13,7 @@ import { Motion, Presence } from "solid-motionone";
 import { autoUpdate, offset, shift } from "@floating-ui/dom";
 import { styled } from "styled-system/jsx";
 
-import { Text, iconSize, symbolSize } from "@revolt/ui";
+import { iconSize, symbolSize } from "@revolt/ui";
 
 import MdChevronRight from "@material-design-icons/svg/outlined/chevron_right.svg?component-solid";
 
@@ -21,13 +21,18 @@ const Base = styled("div", {
   base: {
     display: "flex",
     flexDirection: "column",
-    padding: "var(--gap-md) 0",
+    gap: "1px",
+    minWidth: "200px",
+    padding: "6px",
     overflow: "hidden",
-    borderRadius: "var(--borderRadius-xs)",
-    background: "var(--md-sys-color-surface-container)",
+    borderRadius: "8px",
+    background: "var(--md-sys-color-surface-container-lowest, var(--md-sys-color-surface-container))",
     color: "var(--md-sys-color-on-surface)",
     fill: "var(--md-sys-color-on-surface)",
-    boxShadow: "0 0 3px var(--md-sys-color-shadow)",
+    boxShadow:
+      "0 8px 24px rgba(0, 0, 0, 0.35), 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
+    fontSize: "14px",
+    fontWeight: 500,
 
     userSelect: "none",
   },
@@ -46,22 +51,34 @@ export function ContextMenu(props: ComponentProps<typeof Base>) {
 export const ContextMenuDivider = styled("div", {
   base: {
     height: "1px",
-    margin: "var(--gap-sm) 0",
-    background: "var(--md-sys-color-outline-variant)",
+    margin: "4px 6px",
+    background: "color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent)",
   },
 });
 
 export const ContextMenuItem = styled("a", {
   base: {
     display: "flex",
-    gap: "var(--gap-md)",
+    gap: "10px",
     alignItems: "center",
-    padding: "var(--gap-md) var(--gap-lg)",
+    minHeight: "32px",
+    padding: "6px 8px",
+    borderRadius: "4px",
+    fontSize: "14px",
+    fontWeight: 500,
+    lineHeight: "18px",
+    color: "var(--md-sys-color-on-surface-variant)",
+    fill: "var(--md-sys-color-on-surface-variant)",
+    transition: "background 0.08s, color 0.08s",
 
     "&:hover": {
+      color: "var(--md-sys-color-on-surface)",
+      fill: "var(--md-sys-color-on-surface)",
       background:
         "color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
     },
+
+    "& svg": { flexShrink: 0, opacity: 0.9 },
 
     "& span": {
       flexGrow: 1,
@@ -99,6 +116,11 @@ export const ContextMenuItem = styled("a", {
       true: {
         fill: "var(--md-sys-color-error)",
         color: "var(--md-sys-color-error)",
+        "&:hover": {
+          fill: "var(--md-sys-color-error)",
+          color: "var(--md-sys-color-error)",
+          background: "color-mix(in srgb, var(--md-sys-color-error) 12%, transparent)",
+        },
       },
     },
   },
@@ -110,9 +132,7 @@ export const ContextMenuItem = styled("a", {
     {
       _titleCase: true,
       button: true,
-      css: {
-        textTransform: "capitalize",
-      },
+      css: {},
     },
   ],
 });
@@ -137,10 +157,10 @@ export function ContextMenuButton(props: ButtonProps) {
   return (
     <ContextMenuItem button {...remote}>
       {typeof local.icon === "function"
-        ? local.icon?.(iconSize(16))
+        ? local.icon?.(iconSize(18))
         : local.icon}
-      {local.symbol?.(symbolSize(16))}
-      <Text>{local.children}</Text>
+      {local.symbol?.(symbolSize(18))}
+      <span>{local.children}</span>
       {typeof local.actionIcon === "function"
         ? local.actionIcon?.(iconSize(20))
         : local.actionIcon}

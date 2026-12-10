@@ -7,7 +7,7 @@ import { styled } from "styled-system/jsx";
 
 import { UserContextMenu } from "@revolt/app";
 import { ServerTag as GangServerTag } from "@revolt/app/interface/ServerTag";
-import { frameFor } from "@revolt/common/lib/gangio";
+import { frameFor, privateProfileFor } from "@revolt/common/lib/gangio";
 import { userInformation } from "@revolt/markdown/users";
 import { useModals } from "@revolt/modal";
 
@@ -85,6 +85,15 @@ export function UserCard(
         e.stopImmediatePropagation();
       }}
     >
+      <Show when={privateProfileFor(props.user)}>
+        <PrivateStrip>
+          <Symbol size={16} fill>
+            lock
+          </Symbol>
+          {t`Private Profile`}
+        </PrivateStrip>
+      </Show>
+
       {/* Banner and actions */}
       <BannerWrap>
         <Banner
@@ -197,6 +206,16 @@ export function UserCard(
 
       {/* Bio, activity and roles */}
       <Body>
+        <Show when={privateProfileFor(props.user)}>
+          <PrivateNote>
+            {(() => {
+              const name = info().username;
+              return privateProfileFor(props.user) === "friends"
+                ? t`${name}'s profile is private, so some info is hidden. Add them as a friend to see more.`
+                : t`${name}'s profile is private, so some info is hidden.`;
+            })()}
+          </PrivateNote>
+        </Show>
         <Show when={query.data?.content}>
           <section>
             <h4>{t`About me`}</h4>
@@ -486,5 +505,30 @@ const Composer = styled("form", {
       _hover: { transform: "scale(1.05)" },
       _disabled: { opacity: 0.35, cursor: "default", transform: "none" },
     },
+  },
+});
+
+const PrivateStrip = styled("div", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "6px",
+    height: "34px",
+    fontSize: "13px",
+    fontWeight: 700,
+    color: "var(--md-sys-color-on-surface)",
+    background: "var(--md-sys-color-surface-container-high)",
+  },
+});
+
+const PrivateNote = styled("div", {
+  base: {
+    padding: "12px 14px",
+    borderRadius: "12px",
+    fontSize: "13px",
+    lineHeight: 1.45,
+    color: "var(--md-sys-color-on-surface)",
+    background: "var(--md-sys-color-surface-container-high)",
   },
 });

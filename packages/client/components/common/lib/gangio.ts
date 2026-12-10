@@ -1006,6 +1006,27 @@ export interface PrivacyPrefs {
   fr_everyone: boolean;
   fr_friends_of_friends: boolean;
   fr_server_members: boolean;
+  /** Who can see your bio and banner */
+  profile_visibility: "Everyone" | "Friends" | "Nobody";
+}
+
+/** users.flags bits the API reads for private profiles */
+const PROFILE_FRIENDS_ONLY = 1 << 16;
+const PROFILE_ONLY_ME = 1 << 17;
+
+/**
+ * Whether we only see the limited, private version of this person's profile.
+ * "friends": becoming friends would reveal it; "nobody": it's hidden from everyone.
+ */
+export function privateProfileFor(user: {
+  self?: boolean;
+  flags?: number;
+  relationship?: string;
+}): "friends" | "nobody" | undefined {
+  if (user.self) return;
+  const flags = user.flags ?? 0;
+  if (flags & PROFILE_ONLY_ME) return "nobody";
+  if (flags & PROFILE_FRIENDS_ONLY && user.relationship !== "Friend") return "friends";
 }
 
 export const fetchPrefs = (token: string | undefined) => socialCall<PrivacyPrefs>("prefs/get", token, {});
@@ -1047,3 +1068,12 @@ export const familyDisconnect = (token: string | undefined, user: string) =>
   socialCall<{ ok: boolean }>("family/disconnect", token, { user });
 export const familyActivity = (token: string | undefined, teen?: string) =>
   socialCall<FamilyActivity>("family/activity", token, teen ? { teen } : {});
+
+/* ---------- custom status expiry ---------- */
+
+/** When the custom status clears itself (ms), or null for never */
+export const setStatusExpiry = (token: string | undefined, at: number | null, text: string) =>
+  socialCall<{ ok: boolean }>("status/expire", token, { at, text });
+
+export const fetchStatusExpiry = (token: string | undefined) =>
+  socialCall<{ at: number | null }>("status/expire/get", token, {});

@@ -141,6 +141,8 @@ function Floating(props: FloatingElement & { mouseX: number; mouseY: number }) {
               apply({ availableHeight, elements }) {
                 elements.floating.style.maxHeight = `${Math.max(160, availableHeight)}px`;
                 elements.floating.style.overflowY = "auto";
+                // still scrolls when needed, but the open animation never flashes a scrollbar
+                elements.floating.classList.add(noScrollbar);
               },
             }),
           ]
@@ -244,6 +246,11 @@ function Floating(props: FloatingElement & { mouseX: number; mouseY: number }) {
     </Motion>
   );
 }
+
+const noScrollbar = css({
+  scrollbarWidth: "none",
+  "&::-webkit-scrollbar": { display: "none" },
+});
 
 const pop = css({
   animation: "gangioPopIn 0.2s cubic-bezier(0.34, 1.4, 0.64, 1) both",

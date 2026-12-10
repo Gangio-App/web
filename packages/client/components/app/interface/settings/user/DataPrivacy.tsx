@@ -77,7 +77,6 @@ export default function DataPrivacy() {
   const state = useState();
   const { navigate } = useSettingsNavigation();
   const { prefs, set, saving } = usePrivacyPrefs();
-  const bio = useProfileField<BioVisibility>("content_visibility", "Everyone");
 
   const streamerMode = () => !!state.settings.getValue("privacy:streamer_mode");
 
@@ -144,18 +143,22 @@ export default function DataPrivacy() {
       <SettingsSection
         id="profile"
         title={<Trans>Profile privacy</Trans>}
-        description={<Trans>Choose who can see the About me part of your profile.</Trans>}
+        description={
+          <Trans>
+            A private profile hides your bio and banner. Others see a Private Profile label instead.
+          </Trans>
+        }
       >
         <SettingsCard>
           <SettingsRow
             icon="badge"
             tone="purple"
-            title={<Trans>Who can see my bio</Trans>}
+            title={<Trans>Who can see my full profile</Trans>}
             below={
               <Choice<BioVisibility>
-                value={bio.value()}
-                disabled={bio.busy()}
-                onChange={bio.update}
+                value={prefs()?.profile_visibility ?? "Everyone"}
+                disabled={!prefs() || saving()}
+                onChange={(v) => set({ profile_visibility: v })}
                 options={[
                   { value: "Everyone", label: t`Everyone`, icon: "public" },
                   { value: "Friends", label: t`Friends`, icon: "group" },

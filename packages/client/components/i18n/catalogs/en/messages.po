@@ -7899,3 +7899,67 @@ msgstr "Full screen"
 #: components/auth/src/flows/Form.tsx
 msgid "Couldn't load the check. Disable blockers for this site and try again."
 msgstr "Couldn't load the check. Disable blockers for this site and try again."
+
+#: components/modal/modals/CustomStatus.tsx
+msgid "4 hours"
+msgstr "4 hours"
+
+#: components/modal/modals/CustomStatus.tsx
+msgid "30 minutes"
+msgstr "30 minutes"
+
+#: components/modal/modals/CustomStatus.tsx
+msgid "Don't clear"
+msgstr "Don't clear"
+
+#: components/modal/modals/CustomStatus.tsx
+msgid "Clears at {time}"
+msgstr "Clears at {time}"
+
+#: components/modal/modals/CustomStatus.tsx
+msgid "Clear at {time}"
+msgstr "Clear at {time}"
+
+#: components/modal/modals/CustomStatus.tsx
+msgid "What are you up to?"
+msgstr "What are you up to?"
+
+#: components/modal/modals/CustomStatus.tsx
+msgid "Pick an emoji"
+msgstr "Pick an emoji"
+
+#: components/modal/modals/CustomStatus.tsx
+msgid "No emoji"
+msgstr "No emoji"
+
+#: components/modal/modals/CustomStatus.tsx
+msgid "Clear after"
+msgstr "Clear after"
+
+#: components/modal/modals/CustomStatus.tsx
+msgid "Private Profile"
+msgstr "Private Profile"
+
+#: components/modal/modals/CustomStatus.tsx
+msgid "{name}'s profile is private, so some info is hidden. Add them as a friend to see more."
+msgstr "{name}'s profile is private, so some info is hidden. Add them as a friend to see more."
+
+#: components/modal/modals/CustomStatus.tsx
+msgid "{name}'s profile is private, so some info is hidden."
+msgstr "{name}'s profile is private, so some info is hidden."
+
+#: components/modal/modals/CustomStatus.tsx
+msgid "You'll appear offline"
+msgstr "You'll appear offline"
+
+#: components/modal/modals/CustomStatus.tsx
+msgid "Set a custom status"
+msgstr "Set a custom status"
+
+#: components/modal/modals/CustomStatus.tsx
+msgid "A private profile hides your bio and banner. Others see a Private Profile label instead."
+msgstr "A private profile hides your bio and banner. Others see a Private Profile label instead."
+
+#: components/modal/modals/CustomStatus.tsx
+msgid "Who can see my full profile"
+msgstr "Who can see my full profile"
