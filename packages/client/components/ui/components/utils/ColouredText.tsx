@@ -24,6 +24,10 @@ export function ColouredText(props: {
             backgroundClip: "text !important",
             WebkitTextFillColor: "transparent",
             textDecoration: "none",
+            // Level 3 role style: the gradient slowly slides across the name
+            backgroundSize: "200% 100% !important",
+            animation: "gangioRoleShimmer 4s linear infinite",
+            "@media (prefers-reduced-motion: reduce)": { animation: "none" },
           })}
           children={props.children}
         />

@@ -7580,3 +7580,287 @@ msgstr "Jump"
 #: components/modal/modals/Inbox.tsx
 msgid "New messages"
 msgstr "New messages"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Member joined"
+msgstr "Member joined"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Member left"
+msgstr "Member left"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Member kicked"
+msgstr "Member kicked"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Member banned"
+msgstr "Member banned"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Description"
+msgstr "Description"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Don't post"
+msgstr "Don't post"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Server profile"
+msgstr "Server profile"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "How your server looks in the server list, invites and Discover."
+msgstr "How your server looks in the server list, invites and Discover."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Icon"
+msgstr "Icon"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Animated banners unlock at Level 3"
+msgstr "Animated banners unlock at Level 3"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Let people find and join your server from Discover."
+msgstr "Let people find and join your server from Discover."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Show in Discover"
+msgstr "Show in Discover"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Anyone can find this server and join it."
+msgstr "Anyone can find this server and join it."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Only the server owner can change this."
+msgstr "Only the server owner can change this."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "System messages"
+msgstr "System messages"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Pick where Gangio posts a note when members come and go."
+msgstr "Pick where Gangio posts a note when members come and go."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Search by name, reason or ID"
+msgstr "Search by name, reason or ID"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "No reason given"
+msgstr "No reason given"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "People banned from this server can't rejoin until you lift the ban."
+msgstr "People banned from this server can't rejoin until you lift the ban."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "No bans match"
+msgstr "No bans match"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "No bans"
+msgstr "No bans"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Nobody has been banned from this server."
+msgstr "Nobody has been banned from this server."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Revoke ban"
+msgstr "Revoke ban"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "No emoji slots left"
+msgstr "No emoji slots left"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "{left} slots left"
+msgstr "{left} slots left"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Emoji name"
+msgstr "Emoji name"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Search emojis"
+msgstr "Search emojis"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Upload emoji"
+msgstr "Upload emoji"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Add custom emoji anyone in the server can use. Names can only use letters, numbers and underscores."
+msgstr "Add custom emoji anyone in the server can use. Names can only use letters, numbers and underscores."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Emoji slots"
+msgstr "Emoji slots"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "All slots used. Boost the server for more."
+msgstr "All slots used. Boost the server for more."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "No emojis match"
+msgstr "No emojis match"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "No emojis yet"
+msgstr "No emojis yet"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Upload your first one above."
+msgstr "Upload your first one above."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Search by code, person or channel"
+msgstr "Search by code, person or channel"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Unknown user"
+msgstr "Unknown user"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Revoke invite"
+msgstr "Revoke invite"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Every active invite link to this server. Revoke one and it stops working right away."
+msgstr "Every active invite link to this server. Revoke one and it stops working right away."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "No invites match"
+msgstr "No invites match"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "No invites yet"
+msgstr "No invites yet"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Create an invite to bring people into your server."
+msgstr "Create an invite to bring people into your server."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Role name"
+msgstr "Role name"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Unlocks at boost Level 3"
+msgstr "Unlocks at boost Level 3"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "New role"
+msgstr "New role"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "wow this looks so cool"
+msgstr "wow this looks so cool"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Start colour"
+msgstr "Start colour"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "End colour"
+msgstr "End colour"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Delete role"
+msgstr "Delete role"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Display"
+msgstr "Display"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Name and colour shown on members with this role."
+msgstr "Name and colour shown on members with this role."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Role colour"
+msgstr "Role colour"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Solid"
+msgstr "Solid"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Gradient"
+msgstr "Gradient"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Enhanced role styles"
+msgstr "Enhanced role styles"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Animated gradient role colours unlock when this server reaches boost Level 3."
+msgstr "Animated gradient role colours unlock when this server reaches boost Level 3."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "See boosts"
+msgstr "See boosts"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Display separately"
+msgstr "Display separately"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Show members with this role in their own group in the member list."
+msgstr "Show members with this role in their own group in the member list."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "What members with this role can do."
+msgstr "What members with this role can do."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Members lose this role and its permissions. This can't be undone."
+msgstr "Members lose this role and its permissions. This can't be undone."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Search roles"
+msgstr "Search roles"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Shown separately in the member list"
+msgstr "Shown separately in the member list"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Default permissions"
+msgstr "Default permissions"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "What everyone in the server can do before any role is added."
+msgstr "What everyone in the server can do before any role is added."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Applies to all members. Mention Everyone lets someone ping them all."
+msgstr "Applies to all members. Mention Everyone lets someone ping them all."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Use roles to group members and give them permissions. Drag to change the order: higher roles win."
+msgstr "Use roles to group members and give them permissions. Drag to change the order: higher roles win."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Create role"
+msgstr "Create role"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Saving the new order…"
+msgstr "Saving the new order…"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "No roles match your search."
+msgstr "No roles match your search."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "No roles yet. Create one to get started."
+msgstr "No roles yet. Create one to get started."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Copied!"
+msgstr "Copied!"

@@ -10,6 +10,7 @@ import { useClient } from "@revolt/client";
 import { FORWARD_MESSAGE, GIFT_MESSAGE, OFFICIAL_ACCOUNT_ID, POLL_MESSAGE, frameFor, superBurst, superReact, supersFor } from "@revolt/common/lib/gangio";
 import { OfficialTag } from "@revolt/app/interface/OfficialTag";
 import { ServerTag } from "@revolt/app/interface/ServerTag";
+import { BoosterIcon } from "@revolt/app/interface/BoosterIcon";
 import { useTime } from "@revolt/i18n";
 import { Markdown } from "@revolt/markdown";
 import { useState } from "@revolt/state";
@@ -127,6 +128,7 @@ export function Message(props: Props) {
           />
           <Show when={!props.message.masquerade}>
             <ServerTag userId={props.message.authorId} />
+            <BoosterIcon userId={props.message.authorId} size={14} />
           </Show>
         </div>
       }

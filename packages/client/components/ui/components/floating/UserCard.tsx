@@ -13,6 +13,7 @@ import { useModals } from "@revolt/modal";
 
 import { Avatar, UserStatus } from "../design";
 import { NameGlow, Profile } from "../features";
+import { ColouredText } from "../utils/ColouredText";
 import { Symbol } from "../utils/Symbol";
 
 /**
@@ -187,9 +188,18 @@ export function UserCard(
 
       {/* Name */}
       <Identity>
-        <div class="name" style={{ color: info().colour ?? "var(--md-sys-color-on-surface)" }} onClick={openFull}>
-          <NameGlow userId={props.user.id}>{info().username}</NameGlow>
-        </div>
+        <Show
+          when={info().colour?.includes("gradient")}
+          fallback={
+            <div class="name" style={{ color: info().colour ?? "var(--md-sys-color-on-surface)" }} onClick={openFull}>
+              <NameGlow userId={props.user.id}>{info().username}</NameGlow>
+            </div>
+          }
+        >
+          <div class="name" onClick={openFull}>
+            <ColouredText colour={info().colour!}>{info().username}</ColouredText>
+          </div>
+        </Show>
         <div class="handle">
           <span class="user" onClick={openFull}>
             @{username()}

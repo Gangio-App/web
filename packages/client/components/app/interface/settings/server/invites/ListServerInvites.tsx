@@ -1,136 +1,152 @@
-import { For, Match, Switch } from "solid-js";
+import { For, Match, Switch, createSignal } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { useQuery, useQueryClient } from "@tanstack/solid-query";
 import { Server, ServerInvite } from "stoat.js";
+import { styled } from "styled-system/jsx";
 
 import { useModals } from "@revolt/modal";
-import {
-  Avatar,
-  Button,
-  CircularProgress,
-  Column,
-  DataTable,
-  Row,
-  Text,
-} from "@revolt/ui";
+import { Avatar, CircularProgress } from "@revolt/ui";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
-import MdDelete from "@material-design-icons/svg/outlined/delete.svg?component-solid";
+import { EmptyNote, IconAction, ListItem, PrimaryButton, SearchBox, Toolbar } from "../../_layout/Fields";
+import { SettingsCard } from "../../_layout/Rows";
+import { SettingsSection } from "../../_layout/Section";
 
 /**
- * List and invalidate server invites
+ * List and revoke server invites
  */
 export function ListServerInvites(props: { server: Server }) {
   const { t } = useLingui();
   const client = useQueryClient();
   const { showError, openModal } = useModals();
+  const [search, setSearch] = createSignal("");
+  const [copied, setCopied] = createSignal<string>();
+
   const query = useQuery(() => ({
     queryKey: ["invites", props.server.id],
     queryFn: () => props.server.fetchInvites() as Promise<ServerInvite[]>,
   }));
 
-  const serverDoesntHaveChannels = () =>
-    !props.server.defaultChannel || props.server.channels.length == 0;
+  const noChannels = () => !props.server.defaultChannel || props.server.channels.length == 0;
 
   async function deleteInvite(invite: ServerInvite) {
     try {
       await invite.delete();
       client.setQueryData(
         ["invites", props.server.id],
-        query.data!.filter((entry) => entry.id !== entry.id),
+        (query.data ?? []).filter((entry) => entry.id !== invite.id),
       );
     } catch (error) {
       showError(error);
     }
   }
 
-  async function createInvite() {
-    const defaultChannel =
-      props.server.defaultChannel || props.server.channels[0] || null;
-    if (defaultChannel) {
-      openModal({
-        type: "create_invite",
-        channel: defaultChannel,
-      });
-    }
+  function createInvite() {
+    const channel = props.server.defaultChannel || props.server.channels[0];
+    if (channel) openModal({ type: "create_invite", channel });
   }
 
+  function copy(code: string) {
+    navigator.clipboard.writeText(`${location.origin}/invite/${code}`);
+    setCopied(code);
+    setTimeout(() => copied() === code && setCopied(), 1500);
+  }
+
+  const invites = () => {
+    const q = search().trim().toLowerCase();
+    const list = query.data ?? [];
+    return q
+      ? list.filter(
+          (i) =>
+            i.id.toLowerCase().includes(q) ||
+            (i.creator?.displayName ?? "").toLowerCase().includes(q) ||
+            (i.channel?.name ?? "").toLowerCase().includes(q),
+        )
+      : list;
+  };
+
   return (
-    <Column>
-      <Button
-        group="standard"
-        onPress={createInvite}
-        isDisabled={serverDoesntHaveChannels()}
-        use:floating={{
-          tooltip: serverDoesntHaveChannels()
-            ? {
-                content: t`Create a channel before inviting others!`,
-                placement: "bottom",
-              }
-            : undefined,
-        }}
+    <Page>
+      <SettingsSection
+        id="invites"
+        title={<Trans>Invites</Trans>}
+        description={<Trans>Every active invite link to this server. Revoke one and it stops working right away.</Trans>}
       >
-        <Trans>Create invite</Trans>
-      </Button>
-      <DataTable
-        columns={[<Trans>Inviter</Trans>, <Trans>Invite Code</Trans>, <></>]}
-        itemCount={query.data?.length}
-      >
-        {(page, itemsPerPage) => (
+        <Toolbar>
+          <SearchBox placeholder={t`Search by code, person or channel`} value={search()} onInput={(e) => setSearch(e.currentTarget.value)} />
+          <PrimaryButton
+            onClick={createInvite}
+            disabled={noChannels()}
+            use:floating={{
+              tooltip: noChannels() ? { content: t`Create a channel before inviting others!`, placement: "bottom" } : undefined,
+            }}
+          >
+            <Symbol size={18}>add_link</Symbol>
+            <Trans>Create invite</Trans>
+          </PrimaryButton>
+        </Toolbar>
+
+        <SettingsCard>
           <Switch>
             <Match when={query.isLoading}>
-              <DataTable.Row>
-                <DataTable.Cell colspan={3}>
-                  <CircularProgress />
-                </DataTable.Cell>
-              </DataTable.Row>
+              <div class="loading">
+                <CircularProgress />
+              </div>
             </Match>
-            <Match when={query.data}>
-              <For
-                each={query.data!.slice(
-                  page * itemsPerPage,
-                  page * itemsPerPage + itemsPerPage,
-                )}
-              >
+            <Match when={!invites().length}>
+              <EmptyNote
+                icon="link_off"
+                title={search() ? <Trans>No invites match</Trans> : <Trans>No invites yet</Trans>}
+                text={search() ? undefined : <Trans>Create an invite to bring people into your server.</Trans>}
+              />
+            </Match>
+            <Match when={invites().length}>
+              <For each={invites()}>
                 {(item) => (
-                  <DataTable.Row>
-                    <DataTable.Cell>
-                      <Row align>
-                        <Avatar
-                          src={item.creator?.animatedAvatarURL}
-                          size={32}
-                        />
-                        <Column gap="none">
-                          <span>
-                            {item.creator?.displayName ?? "Unknown User"}
-                          </span>
-                          <Text class="label">#{item.channel?.name}</Text>
-                        </Column>
-                      </Row>
-                    </DataTable.Cell>
-                    <DataTable.Cell>{item.id}</DataTable.Cell>
-                    <DataTable.Cell width="40px">
-                      <Button
-                        size="icon"
-                        variant="filled"
-                        use:floating={{
-                          tooltip: {
-                            placement: "bottom",
-                            content: t`Delete Invite`,
-                          },
-                        }}
-                        onPress={() => deleteInvite(item)}
-                      >
-                        <MdDelete />
-                      </Button>
-                    </DataTable.Cell>
-                  </DataTable.Row>
+                  <ListItem
+                    media={<Avatar src={item.creator?.animatedAvatarURL} fallback={item.creator?.displayName} size={36} />}
+                    title={<span class="code">{item.id}</span>}
+                    subtitle={
+                      <>
+                        {item.creator?.displayName ?? t`Unknown user`}
+                        <span class="sep">·</span>#{item.channel?.name ?? "?"}
+                      </>
+                    }
+                    actions={
+                      <>
+                        <IconAction
+                          use:floating={{ tooltip: { placement: "top", content: copied() === item.id ? t`Copied!` : t`Copy link` } }}
+                          onClick={() => copy(item.id)}
+                        >
+                          <Symbol size={18}>{copied() === item.id ? "check" : "content_copy"}</Symbol>
+                        </IconAction>
+                        <IconAction
+                          data-danger
+                          use:floating={{ tooltip: { placement: "top", content: t`Revoke invite` } }}
+                          onClick={() => deleteInvite(item)}
+                        >
+                          <Symbol size={18}>delete</Symbol>
+                        </IconAction>
+                      </>
+                    }
+                  />
                 )}
               </For>
             </Match>
           </Switch>
-        )}
-      </DataTable>
-    </Column>
+        </SettingsCard>
+      </SettingsSection>
+    </Page>
   );
 }
+
+const Page = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    "& .loading": { display: "grid", placeItems: "center", padding: "32px" },
+    "& .code": { fontFamily: "var(--fonts-monospace, monospace)", letterSpacing: "0.02em" },
+    "& .sep": { margin: "0 6px", opacity: 0.6 },
+  },
+});

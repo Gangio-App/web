@@ -8246,3 +8246,283 @@ msgstr "Git"
 #: components/modal/modals/Inbox.tsx
 msgid "New messages"
 msgstr "Yeni mesajlar"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Member joined"
+msgstr "Üye katıldı"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Member left"
+msgstr "Üye ayrıldı"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Member kicked"
+msgstr "Üye atıldı"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Member banned"
+msgstr "Üye yasaklandı"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Description"
+msgstr "Açıklama"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Don't post"
+msgstr "Paylaşma"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Server profile"
+msgstr "Sunucu profili"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "How your server looks in the server list, invites and Discover."
+msgstr "Sunucunun sunucu listesinde, davetlerde ve Keşfet'te nasıl göründüğü."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Icon"
+msgstr "Simge"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Animated banners unlock at Level 3"
+msgstr "Hareketli afişler Seviye 3'te açılır"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Let people find and join your server from Discover."
+msgstr "İnsanların sunucunu Keşfet'ten bulup katılmasına izin ver."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Show in Discover"
+msgstr "Keşfet'te göster"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Anyone can find this server and join it."
+msgstr "Herkes bu sunucuyu bulup katılabilir."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Only the server owner can change this."
+msgstr "Bunu yalnızca sunucu sahibi değiştirebilir."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "System messages"
+msgstr "Sistem mesajları"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Pick where Gangio posts a note when members come and go."
+msgstr "Üyeler gelip gittiğinde Gangio'nun nereye not düşeceğini seç."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Search by name, reason or ID"
+msgstr "Ad, sebep veya kimliğe göre ara"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "No reason given"
+msgstr "Sebep belirtilmedi"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "People banned from this server can't rejoin until you lift the ban."
+msgstr "Bu sunucudan yasaklananlar, yasağı kaldırana kadar tekrar katılamaz."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "No bans match"
+msgstr "Eşleşen yasak yok"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "No bans"
+msgstr "Yasak yok"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Nobody has been banned from this server."
+msgstr "Bu sunucudan kimse yasaklanmadı."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Revoke ban"
+msgstr "Yasağı kaldır"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "No emoji slots left"
+msgstr "Emoji yuvası kalmadı"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "{left} slots left"
+msgstr "{left} yuva kaldı"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Emoji name"
+msgstr "Emoji adı"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Search emojis"
+msgstr "Emoji ara"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Upload emoji"
+msgstr "Emoji yükle"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Add custom emoji anyone in the server can use. Names can only use letters, numbers and underscores."
+msgstr "Sunucudaki herkesin kullanabileceği özel emojiler ekle. Adlarda yalnızca harf, rakam ve alt çizgi kullanılabilir."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Emoji slots"
+msgstr "Emoji yuvaları"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "All slots used. Boost the server for more."
+msgstr "Tüm yuvalar dolu. Daha fazlası için sunucuya takviye yap."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "No emojis match"
+msgstr "Eşleşen emoji yok"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "No emojis yet"
+msgstr "Henüz emoji yok"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Upload your first one above."
+msgstr "İlkini yukarıdan yükle."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Search by code, person or channel"
+msgstr "Kod, kişi veya kanala göre ara"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Unknown user"
+msgstr "Bilinmeyen kullanıcı"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Revoke invite"
+msgstr "Daveti iptal et"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Every active invite link to this server. Revoke one and it stops working right away."
+msgstr "Bu sunucuya ait tüm aktif davet bağlantıları. İptal ettiğin bağlantı hemen çalışmayı bırakır."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "No invites match"
+msgstr "Eşleşen davet yok"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "No invites yet"
+msgstr "Henüz davet yok"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Create an invite to bring people into your server."
+msgstr "İnsanları sunucuna getirmek için bir davet oluştur."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Role name"
+msgstr "Rol adı"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Unlocks at boost Level 3"
+msgstr "Takviye Seviye 3'te açılır"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "New role"
+msgstr "Yeni rol"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "wow this looks so cool"
+msgstr "vay be bu çok havalı görünüyor"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Start colour"
+msgstr "Başlangıç rengi"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "End colour"
+msgstr "Bitiş rengi"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Delete role"
+msgstr "Rolü sil"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Display"
+msgstr "Görünüm"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Name and colour shown on members with this role."
+msgstr "Bu role sahip üyelerde görünen ad ve renk."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Role colour"
+msgstr "Rol rengi"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Solid"
+msgstr "Düz"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Gradient"
+msgstr "Gradyan"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Enhanced role styles"
+msgstr "Gelişmiş rol stilleri"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Animated gradient role colours unlock when this server reaches boost Level 3."
+msgstr "Hareketli gradyan rol renkleri, sunucu takviye Seviye 3'e ulaştığında açılır."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "See boosts"
+msgstr "Takviyeleri gör"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Display separately"
+msgstr "Ayrı göster"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Show members with this role in their own group in the member list."
+msgstr "Bu role sahip üyeleri üye listesinde ayrı bir grupta göster."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "What members with this role can do."
+msgstr "Bu role sahip üyelerin neler yapabileceği."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Members lose this role and its permissions. This can't be undone."
+msgstr "Üyeler bu rolü ve izinlerini kaybeder. Bu geri alınamaz."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Search roles"
+msgstr "Rol ara"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Shown separately in the member list"
+msgstr "Üye listesinde ayrı gösterilir"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Default permissions"
+msgstr "Varsayılan izinler"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "What everyone in the server can do before any role is added."
+msgstr "Herhangi bir rol eklenmeden önce sunucudaki herkesin neler yapabileceği."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Applies to all members. Mention Everyone lets someone ping them all."
+msgstr "Tüm üyelere uygulanır. Herkesi Etiketle izni, herkesi etiketlemeyi sağlar."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Use roles to group members and give them permissions. Drag to change the order: higher roles win."
+msgstr "Üyeleri gruplamak ve izin vermek için roller kullan. Sırayı değiştirmek için sürükle: üstteki roller önceliklidir."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Create role"
+msgstr "Rol oluştur"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Saving the new order…"
+msgstr "Yeni sıra kaydediliyor…"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "No roles match your search."
+msgstr "Aramanla eşleşen rol yok."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "No roles yet. Create one to get started."
+msgstr "Henüz rol yok. Başlamak için bir tane oluştur."

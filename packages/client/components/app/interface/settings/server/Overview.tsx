@@ -8,14 +8,13 @@ import { useClient } from "@revolt/client";
 import { CONFIGURATION } from "@revolt/common";
 import { boostFor, serverBoostLevel } from "@revolt/common/lib/gangio";
 import { useModals } from "@revolt/modal";
-import {
-  CircularProgress,
-  Column,
-  Form2,
-  MenuItem,
-  Row,
-  Text,
-} from "@revolt/ui";
+import { CircularProgress, Form2 } from "@revolt/ui";
+import { styled } from "styled-system/jsx";
+
+import { SaveBar } from "../SaveBar";
+import { SelectBox, TextArea, TextInput } from "../_layout/Fields";
+import { SettingsCard, SettingsRow, Toggle } from "../_layout/Rows";
+import { SettingsSection } from "../_layout/Section";
 
 import { ServerSettingsProps } from "../ServerSettings";
 
@@ -59,11 +58,6 @@ export default function ServerOverview(props: ServerSettingsProps) {
     ),
   });
 
-  const channels = () =>
-    props.server.channels.map((channel) => ({
-      item: channel,
-      value: channel.id,
-    }));
   /* eslint-enable solid/reactivity */
 
   // update fields (if they are not dirty) ourselves:
@@ -168,6 +162,7 @@ export default function ServerOverview(props: ServerSettingsProps) {
     editGroup.controls.sys_user_banned.setValue(
       props.server.systemMessages?.user_banned ?? "none",
     );
+    for (const control of Object.values(editGroup.controls)) control.markDirty(false);
   }
 
   async function onSubmit() {
@@ -291,132 +286,170 @@ export default function ServerOverview(props: ServerSettingsProps) {
 
   const submit = Form2.useSubmitHandler(editGroup, onSubmit, onReset);
 
+  const sysRows = () => [
+    { control: editGroup.controls.sys_user_joined, icon: "login", title: t`Member joined` },
+    { control: editGroup.controls.sys_user_left, icon: "logout", title: t`Member left` },
+    { control: editGroup.controls.sys_user_kicked, icon: "person_remove", title: t`Member kicked` },
+    { control: editGroup.controls.sys_user_banned, icon: "block", title: t`Member banned` },
+  ];
+
+  const textChannels = () => props.server.channels.filter((c) => c.type === "TextChannel");
+
   return (
-    <Column gap="xl">
-      <form onSubmit={submit}>
-        <Column>
-          <Form2.FileInput
-            control={editGroup.controls.icon}
-            accept="image/*"
-            label={t`Server Icon`}
-            imageJustify={false}
-          />
-          <Form2.FileInput
-            control={editGroup.controls.banner}
-            accept="image/*"
-            label={t`Server Banner`}
-            imageAspect="232/100"
-            imageRounded={false}
-            imageJustify={false}
-          />
-          <Form2.TextField
-            name="name"
-            control={editGroup.controls.name}
-            label={t`Server Name`}
-          />
-          <Form2.TextField
-            autosize
-            min-rows={2}
-            name="description"
-            control={editGroup.controls.description}
-            label={t`Server Description`}
-            placeholder={t`This server is about...`}
-          />
+    <Page>
+      <SettingsSection
+        id="profile"
+        title={<Trans>Server profile</Trans>}
+        description={<Trans>How your server looks in the server list, invites and Discover.</Trans>}
+      >
+        <SettingsCard>
+          <div class="media">
+            <div class="icon">
+              <span class="cap">
+                <Trans>Icon</Trans>
+              </span>
+              <Form2.FileInput control={editGroup.controls.icon} accept="image/*" imageJustify={false} />
+            </div>
+            <div class="banner">
+              <span class="cap">
+                <Trans>Banner</Trans>
+                <Show when={serverBoostLevel(props.server.id) < 3}>
+                  <small>
+                    <Trans>Animated banners unlock at Level 3</Trans>
+                  </small>
+                </Show>
+              </span>
+              <Form2.FileInput
+                control={editGroup.controls.banner}
+                accept="image/*"
+                imageAspect="232/100"
+                imageRounded={false}
+                imageJustify={false}
+              />
+            </div>
+          </div>
+          <div class="fields">
+            <TextInput
+              label={t`Server name`}
+              maxLength={32}
+              count={editGroup.controls.name.value.length}
+              value={editGroup.controls.name.value}
+              disabled={!canManageServer()}
+              onInput={(e) => {
+                editGroup.controls.name.setValue(e.currentTarget.value);
+                editGroup.controls.name.markDirty(true);
+              }}
+            />
+            <TextArea
+              label={t`Description`}
+              maxLength={1024}
+              count={editGroup.controls.description.value.length}
+              placeholder={t`This server is about...`}
+              value={editGroup.controls.description.value}
+              disabled={!canManageServer()}
+              onInput={(e) => {
+                editGroup.controls.description.setValue(e.currentTarget.value);
+                editGroup.controls.description.markDirty(true);
+              }}
+            />
+          </div>
+        </SettingsCard>
+      </SettingsSection>
 
-          <Text class="title" size="small">
-            <Trans>Discover</Trans>
-          </Text>
-          <Column>
-            <Form2.Checkbox control={editGroup.controls.discoverable}>
-              <Trans>Allow this server to appear in Discover</Trans>
-            </Form2.Checkbox>
-            <Show when={!canEditDiscoverable()}>
-              <Text class="label">
-                <Trans>Only server owners with privileged access can change this setting.</Trans>
-              </Text>
+      <SettingsSection
+        id="discover"
+        title={<Trans>Discover</Trans>}
+        description={<Trans>Let people find and join your server from Discover.</Trans>}
+      >
+        <SettingsCard>
+          <SettingsRow
+            icon="explore"
+            title={<Trans>Show in Discover</Trans>}
+            description={
+              canEditDiscoverable() ? (
+                <Trans>Anyone can find this server and join it.</Trans>
+              ) : (
+                <Trans>Only the server owner can change this.</Trans>
+              )
+            }
+            control={
+              <Toggle
+                checked={editGroup.controls.discoverable.value}
+                disabled={!canEditDiscoverable()}
+                onChange={(v) => {
+                  editGroup.controls.discoverable.setValue(v);
+                  editGroup.controls.discoverable.markDirty(true);
+                }}
+              />
+            }
+          />
+        </SettingsCard>
+      </SettingsSection>
+
+      <SettingsSection
+        id="system"
+        title={<Trans>System messages</Trans>}
+        description={<Trans>Pick where Gangio posts a note when members come and go.</Trans>}
+      >
+        <SettingsCard>
+          <For each={sysRows()}>
+            {(row) => (
+              <SettingsRow
+                icon={row.icon}
+                title={row.title}
+                control={
+                  <SelectBox
+                    value={row.control.value}
+                    disabled={!canManageServer()}
+                    onChange={(e) => {
+                      row.control.setValue(e.currentTarget.value);
+                      row.control.markDirty(true);
+                    }}
+                  >
+                    <option value="none">{t`Don't post`}</option>
+                    <For each={textChannels()}>{(c) => <option value={c.id}>#{c.name}</option>}</For>
+                  </SelectBox>
+                }
+              />
+            )}
+          </For>
+        </SettingsCard>
+      </SettingsSection>
+
+      <Show when={editGroup.isDirty}>
+        <SaveBar>
+          <span>
+            <Show when={editGroup.errors?.error} fallback={<Trans>Careful, you have unsaved changes!</Trans>}>
+              <span class="err">
+                <Trans>Couldn't save your changes. Try again.</Trans>
+              </span>
             </Show>
-          </Column>
-
-          <Text class="title" size="small">
-            <Trans>System message channels</Trans>
-          </Text>
-          <Column>
-            <Text class="label">
-              <Trans>User Joined</Trans>
-            </Text>
-            <Form2.TextField.Select
-              control={editGroup.controls.sys_user_joined}
-            >
-              <MenuItem value="none">
-                <Trans>Disabled</Trans>
-              </MenuItem>
-              <For each={channels()}>
-                {(element) => (
-                  <MenuItem value={element.value}>{element.item.name}</MenuItem>
-                )}
-              </For>
-            </Form2.TextField.Select>
-          </Column>
-          <Column>
-            <Text class="label">
-              <Trans>User Left</Trans>
-            </Text>
-            <Form2.TextField.Select control={editGroup.controls.sys_user_left}>
-              <MenuItem value="none">
-                <Trans>Disabled</Trans>
-              </MenuItem>
-              <For each={channels()}>
-                {(element) => (
-                  <MenuItem value={element.value}>{element.item.name}</MenuItem>
-                )}
-              </For>
-            </Form2.TextField.Select>
-          </Column>
-          <Column>
-            <Text class="label">
-              <Trans>User Kicked</Trans>
-            </Text>
-            <Form2.TextField.Select
-              control={editGroup.controls.sys_user_kicked}
-            >
-              <MenuItem value="none">
-                <Trans>Disabled</Trans>
-              </MenuItem>
-              <For each={channels()}>
-                {(element) => (
-                  <MenuItem value={element.value}>{element.item.name}</MenuItem>
-                )}
-              </For>
-            </Form2.TextField.Select>
-          </Column>
-          <Column>
-            <Text class="label">
-              <Trans>User Banned</Trans>
-            </Text>
-            <Form2.TextField.Select
-              control={editGroup.controls.sys_user_banned}
-            >
-              <MenuItem value="none">
-                <Trans>Disabled</Trans>
-              </MenuItem>
-              <For each={channels()}>
-                {(element) => (
-                  <MenuItem value={element.value}>{element.item.name}</MenuItem>
-                )}
-              </For>
-            </Form2.TextField.Select>
-          </Column>
-          <Row>
-            <Form2.Reset group={editGroup} onReset={onReset} />
-            <Form2.Submit group={editGroup} requireDirty>
-              <Trans>Save</Trans>
-            </Form2.Submit>
+          </span>
+          <button type="button" class="reset" disabled={editGroup.isPending} onClick={onReset}>
+            <Trans>Reset</Trans>
+          </button>
+          <button type="button" class="save" disabled={editGroup.isPending} onClick={(e) => submit(e as never)}>
             <Show when={editGroup.isPending}>
               <CircularProgress />
             </Show>
-          </Row>
-        </Column>
-      </form>
-    </Column>
+            <Trans>Save changes</Trans>
+          </button>
+        </SaveBar>
+      </Show>
+    </Page>
   );
 }
+
+const Page = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    paddingBottom: "80px",
+    "& .media": { display: "flex", gap: "20px", padding: "16px", flexWrap: "wrap" },
+    "& .media .icon": { flexShrink: 0 },
+    "& .media .banner": { flex: 1, minWidth: "240px" },
+    "& .cap": { display: "flex", flexDirection: "column", gap: "2px", marginBottom: "8px", fontSize: "12px", fontWeight: 800, color: "var(--md-sys-color-on-surface-variant)" },
+    "& .cap small": { fontSize: "11.5px", fontWeight: 500, color: "var(--md-sys-color-outline)" },
+    "& .fields": { display: "flex", flexDirection: "column", gap: "14px", padding: "16px" },
+  },
+});
