@@ -81,6 +81,8 @@ function Floating(props: FloatingElement & { mouseX: number; mouseY: number }) {
   /**
    * Figure out placement of the floating element
    */
+  const fromButton = () => props.config().contextMenuHandler === "click";
+
   const placement = () => {
     const current = props.show();
     if (!current) return;
@@ -90,7 +92,8 @@ function Floating(props: FloatingElement & { mouseX: number; mouseY: number }) {
     } else if (current.userCard) {
       return "right-start";
     } else if (current.contextMenu) {
-      return "right-start";
+      // a button's menu drops down from the button, a right-click menu sits at the cursor
+      return fromButton() ? "bottom-start" : "right-start";
     } else if (current.autoComplete) {
       return "top-start";
     }
@@ -102,7 +105,7 @@ function Floating(props: FloatingElement & { mouseX: number; mouseY: number }) {
   const element = () => {
     const current = props.show();
 
-    if (current?.contextMenu) {
+    if (current?.contextMenu && !fromButton()) {
       return {
         /**
          * Determine client rectangle for virtual element
@@ -142,7 +145,8 @@ function Floating(props: FloatingElement & { mouseX: number; mouseY: number }) {
                 elements.floating.style.maxHeight = `${Math.max(160, availableHeight)}px`;
                 elements.floating.style.overflowY = "auto";
                 // still scrolls when needed, but the open animation never flashes a scrollbar
-                elements.floating.classList.add(noScrollbar);
+                // (css() gives several class names, so add them one by one)
+                elements.floating.classList.add(...noScrollbar.split(" ").filter(Boolean));
               },
             }),
           ]
