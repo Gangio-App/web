@@ -210,16 +210,7 @@ export function Form(props: Props) {
               <button type="button" class="close" aria-label={t`Close`} onClick={() => challenge()?.(undefined)}>
                 <Symbol size={22}>close</Symbol>
               </button>
-              <div class="art">
-                <Symbol size={44} fill>
-                  smart_toy
-                </Symbol>
-                <span class="nope">
-                  <Symbol size={20} fill>
-                    help
-                  </Symbol>
-                </span>
-              </div>
+              <img class="art" src="/assets/web/areyourobot.webp" alt="" width={240} height={160} />
               <h2>
                 <Trans>Wait! Are you human?</Trans>
               </h2>
@@ -359,31 +350,7 @@ const CaptchaCard = styled("div", {
       background: "transparent",
       _hover: { color: "var(--md-sys-color-on-surface)", background: "var(--md-sys-color-surface-container-high)" },
     },
-    "& .art": {
-      position: "relative",
-      display: "grid",
-      placeItems: "center",
-      width: "84px",
-      height: "84px",
-      marginBottom: "10px",
-      borderRadius: "24px",
-      color: "var(--md-sys-color-primary)",
-      background: "color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent)",
-      animation: "gangioBob 2.4s ease-in-out infinite",
-    },
-    "& .nope": {
-      position: "absolute",
-      right: "-8px",
-      top: "-8px",
-      display: "grid",
-      placeItems: "center",
-      width: "30px",
-      height: "30px",
-      borderRadius: "50%",
-      color: "var(--md-sys-color-on-primary)",
-      background: "var(--md-sys-color-primary)",
-      boxShadow: "0 0 0 4px var(--md-sys-color-surface-container)",
-    },
+    "& .art": { display: "block", width: "240px", height: "160px", objectFit: "contain", margin: "-8px 0 6px", userSelect: "none", pointerEvents: "none" },
     "& h2": { margin: 0, fontSize: "22px", fontWeight: 800 },
     "& p": { margin: "0 0 14px", fontSize: "14px", color: "var(--md-sys-color-on-surface-variant)" },
     "& .widget": { minHeight: "70px", display: "grid", placeItems: "center", gap: "8px" },
