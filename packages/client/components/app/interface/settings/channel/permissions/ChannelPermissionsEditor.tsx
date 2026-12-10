@@ -1,16 +1,20 @@
-import { For, Match, Show, Switch, createSignal } from "solid-js";
+import { For, Show, createSignal } from "solid-js";
 
-import { useLingui } from "@lingui-solid/solid/macro";
+import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import {
   API,
   Channel,
   DEFAULT_PERMISSION_DIRECT_MESSAGE,
   Server,
 } from "stoat.js";
-import { css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
-import { Button, Checkbox2, OverrideSwitch, Row, Text } from "@revolt/ui";
+import { CircularProgress } from "@revolt/ui";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
+
+import { SaveBar } from "../../SaveBar";
+import { SearchBox } from "../../_layout/Fields";
+import { RowButton, SettingsCard, SettingsRow, Toggle } from "../../_layout/Rows";
 
 type Props =
   | { type: "server_default"; context: Server }
@@ -90,31 +94,47 @@ export function ChannelPermissionsEditor(props: Props) {
    * Commit changes
    * @todo mutator
    */
-  function save() {
+  const [saving, setSaving] = createSignal(false);
+  const [failed, setFailed] = createSignal(false);
+
+  async function save() {
+    setSaving(true);
+    setFailed(false);
+    try {
+      await write();
+    } catch (err) {
+      console.error(err);
+      setFailed(true);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function write() {
     switch (props.type) {
       case "server_default":
-        props.context.setPermissions(undefined, Number(value()[0]));
+        await props.context.setPermissions(undefined, Number(value()[0]));
         break;
       case "server_role":
-        props.context.setPermissions(props.roleId, {
+        await props.context.setPermissions(props.roleId, {
           allow: Number(value()[0]),
           deny: Number(value()[1]),
         });
         break;
       case "channel_default":
-        props.context.setPermissions(undefined, {
+        await props.context.setPermissions(undefined, {
           allow: Number(value()[0]),
           deny: Number(value()[1]),
         });
         break;
       case "channel_role":
-        props.context.setPermissions(props.roleId, {
+        await props.context.setPermissions(props.roleId, {
           allow: Number(value()[0]),
           deny: Number(value()[1]),
         });
         break;
       case "group":
-        props.context.setPermissions(undefined, Number(value()[0]));
+        await props.context.setPermissions(undefined, Number(value()[0]));
         break;
     }
   }
@@ -428,161 +448,228 @@ export function ChannelPermissionsEditor(props: Props) {
     return desc[context] ?? desc.Any;
   }
 
+  const [search, setSearch] = createSignal("");
+
+  /** Permissions grouped under their headings, filtered by the search box */
+  const groups = () => {
+    const q = search().trim().toLowerCase();
+    const out: { heading: string; entries: (typeof Permissions)[number][] }[] = [];
+    for (const entry of Permissions) {
+      if (entry.heading) out.push({ heading: entry.heading, entries: [] });
+      const desc = description(entry);
+      if (!desc) continue;
+      if (q && !entry.title.toLowerCase().includes(q) && !desc.toLowerCase().includes(q)) continue;
+      out[out.length - 1].entries.push(entry);
+    }
+    return out.filter((g) => g.entries.length);
+  };
+
+  const isOverride = () => props.type.startsWith("channel_");
+  const can = (entry: (typeof Permissions)[number]) =>
+    (props.context.permission & entry.value) === entry.value;
+
+  function clearAll() {
+    setValue([0n, 0n]);
+  }
+
   return (
-    <div class={css({ display: "flex", flexDirection: "column" })}>
-      <For each={Permissions}>
-        {(entry) => (
-          <Show when={description(entry)}>
-            <Show when={entry.heading}>
-              <span class={css({ marginTop: "var(--gap-md)" })}>
-                <Text class="label">{entry.heading}</Text>
-              </span>
-            </Show>
+    <Page>
+      <div class="tools">
+        <SearchBox placeholder={t`Search permissions`} value={search()} onInput={(e) => setSearch(e.currentTarget.value)} />
+        <Show when={isOverride()}>
+          <RowButton type="button" onClick={clearAll} disabled={value()[0] === 0n && value()[1] === 0n}>
+            <Trans>Clear overrides</Trans>
+          </RowButton>
+        </Show>
+      </div>
 
-            <Switch
-              fallback={
-                <ChannelPermissionToggle
-                  key={entry.key}
-                  title={entry.title}
-                  description={description(entry) as string}
-                  value={(value()[0] & entry.value) == entry.value}
-                  onChange={() =>
-                    setValue((v) => [v[0] ^ BigInt(entry.value), v[1]])
-                  }
-                  havePermission={
-                    (props.context.permission & entry.value) === entry.value
-                  }
-                />
-              }
-            >
-              <Match when={props.type.startsWith("channel_")}>
-                <ChannelPermissionOverride
-                  key={entry.key}
-                  title={entry.title}
-                  description={description(entry) as string}
-                  value={
-                    (value()[0] & entry.value) == entry.value
-                      ? "allow"
-                      : (value()[1] & entry.value) == entry.value
-                        ? "deny"
-                        : "neutral"
-                  }
-                  onChange={(target) => {
-                    let allow = value()[0] & ~entry.value;
-                    let deny = value()[1] & ~entry.value;
+      <Show when={isOverride()}>
+        <div class="legend">
+          <span>
+            <i data-k="deny">
+              <Symbol size={14}>close</Symbol>
+            </i>
+            <Trans>Deny</Trans>
+          </span>
+          <span>
+            <i data-k="neutral">
+              <Symbol size={14}>remove</Symbol>
+            </i>
+            <Trans>Inherit from role</Trans>
+          </span>
+          <span>
+            <i data-k="allow">
+              <Symbol size={14}>check</Symbol>
+            </i>
+            <Trans>Allow</Trans>
+          </span>
+        </div>
+      </Show>
 
-                    if (target === "allow") allow |= entry.value;
-                    if (target === "deny") deny |= entry.value;
-
-                    setValue([allow, deny]);
-                  }}
-                  havePermission={
-                    (props.context.permission & entry.value) === entry.value
-                  }
-                />
-              </Match>
-            </Switch>
-          </Show>
+      <For each={groups()} fallback={<div class="none">{t`No permissions match your search.`}</div>}>
+        {(group) => (
+          <div class="group">
+            <h3>{group.heading}</h3>
+            <SettingsCard>
+              <For each={group.entries}>
+                {(entry) => (
+                  <SettingsRow
+                    title={entry.title}
+                    description={description(entry) as string}
+                    control={
+                      isOverride() ? (
+                        <TriState
+                          disabled={!can(entry)}
+                          value={
+                            (value()[0] & entry.value) == entry.value
+                              ? "allow"
+                              : (value()[1] & entry.value) == entry.value
+                                ? "deny"
+                                : "neutral"
+                          }
+                          onChange={(target) => {
+                            let allow = value()[0] & ~entry.value;
+                            let deny = value()[1] & ~entry.value;
+                            if (target === "allow") allow |= entry.value;
+                            if (target === "deny") deny |= entry.value;
+                            setValue([allow, deny]);
+                          }}
+                        />
+                      ) : (
+                        <Toggle
+                          label={entry.title}
+                          disabled={!can(entry)}
+                          checked={(value()[0] & entry.value) == entry.value}
+                          onChange={() => setValue((v) => [v[0] ^ BigInt(entry.value), v[1]])}
+                        />
+                      )
+                    }
+                  />
+                )}
+              </For>
+            </SettingsCard>
+          </div>
         )}
       </For>
 
-      <StickyPanel>
-        <Row>
-          <Button
-            isDisabled={!unsavedChanges()}
-            variant="text"
-            size={unsavedChanges() ? "md" : "sm"}
-            onPress={reset}
-          >
-            Reset
-          </Button>
-          <Button
-            isDisabled={!unsavedChanges()}
-            size={unsavedChanges() ? "md" : "sm"}
-            onPress={save}
-          >
-            Save permissions
-          </Button>
-        </Row>
-      </StickyPanel>
-    </div>
+      <Show when={unsavedChanges()}>
+        <SaveBar>
+          <span>
+            <Show when={failed()} fallback={<Trans>Careful, you have unsaved changes!</Trans>}>
+              <span class="err">
+                <Trans>Couldn't save your changes. Try again.</Trans>
+              </span>
+            </Show>
+          </span>
+          <button type="button" class="reset" disabled={saving()} onClick={reset}>
+            <Trans>Reset</Trans>
+          </button>
+          <button type="button" class="save" disabled={saving()} onClick={save}>
+            <Show when={saving()}>
+              <CircularProgress />
+            </Show>
+            <Trans>Save changes</Trans>
+          </button>
+        </SaveBar>
+      </Show>
+    </Page>
   );
 }
 
-const StickyPanel = styled("div", {
+/**
+ * Deny / inherit / allow switch for channel overrides
+ */
+function TriState(props: {
+  value: "allow" | "deny" | "neutral";
+  onChange: (value: "allow" | "deny" | "neutral") => void;
+  disabled?: boolean;
+}) {
+  const { t } = useLingui();
+  const opts = () =>
+    [
+      ["deny", "close", t`Deny`],
+      ["neutral", "remove", t`Inherit from role`],
+      ["allow", "check", t`Allow`],
+    ] as const;
+
+  return (
+    <TriBase role="radiogroup" data-disabled={props.disabled ? "" : undefined}>
+      <For each={opts()}>
+        {([key, icon, label]) => (
+          <button
+            type="button"
+            role="radio"
+            aria-label={label}
+            aria-checked={props.value === key}
+            disabled={props.disabled}
+            data-k={key}
+            data-on={props.value === key ? "" : undefined}
+            onClick={() => props.onChange(key)}
+          >
+            <Symbol size={16}>{icon}</Symbol>
+          </button>
+        )}
+      </For>
+    </TriBase>
+  );
+}
+
+const TriBase = styled("div", {
   base: {
-    position: "sticky",
-    width: "fit-content",
-    padding: "var(--gap-md)",
-    bottom: "var(--gap-lg)",
-    borderRadius: "var(--borderRadius-xl)",
-    background: "var(--md-sys-color-surface)",
+    display: "flex",
+    gap: "2px",
+    padding: "3px",
+    borderRadius: "10px",
+    background: "var(--md-sys-color-surface-container-high)",
+    "&[data-disabled]": { opacity: 0.5 },
+    "& button": {
+      display: "grid",
+      placeItems: "center",
+      width: "32px",
+      height: "28px",
+      border: "none",
+      borderRadius: "7px",
+      cursor: "pointer",
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "transparent",
+      transition: "background 0.12s, color 0.12s",
+      _hover: { background: "var(--md-sys-color-surface-container-highest)" },
+      _disabled: { cursor: "default" },
+    },
+    "& button[data-on][data-k=deny]": { color: "#fff", background: "var(--md-sys-color-error)" },
+    "& button[data-on][data-k=neutral]": { color: "var(--md-sys-color-on-surface)", background: "var(--md-sys-color-surface-container-highest)" },
+    "& button[data-on][data-k=allow]": { color: "#fff", background: "#10b981" },
   },
 });
 
-function ChannelPermissionToggle(props: {
-  key: string;
-  title: string;
-  description: string;
-
-  value: boolean;
-  onChange: (value: boolean) => void;
-
-  havePermission: boolean;
-}) {
-  return (
-    <Checkbox2
-      name={props.key}
-      checked={props.value}
-      onChange={(event) => props.onChange(event.currentTarget.checked)}
-      disabled={!props.havePermission}
-    >
-      <div
-        class={css({
-          marginStart: "var(--gap-md)",
-          display: "flex",
-          flexDirection: "column",
-        })}
-      >
-        <Text size="large">{props.title}</Text>
-        <Text>{props.description}</Text>
-      </div>
-    </Checkbox2>
-  );
-}
-
-function ChannelPermissionOverride(props: {
-  key: string;
-  title: string;
-  description: string;
-
-  value: "allow" | "deny" | "neutral";
-  onChange: (value: "allow" | "deny" | "neutral") => void;
-
-  havePermission: boolean;
-}) {
-  return (
-    <div
-      class={css({
-        gap: "var(--gap-md)",
-        display: "flex",
-      })}
-    >
-      <div
-        class={css({
-          flexGrow: 1,
-          display: "flex",
-          flexDirection: "column",
-        })}
-      >
-        <Text size="large">{props.title}</Text>
-        <Text>{props.description}</Text>
-      </div>
-      <OverrideSwitch
-        disabled={!props.havePermission}
-        value={props.value}
-        onChange={props.onChange}
-      />
-    </div>
-  );
-}
+const Page = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "16px",
+    paddingBottom: "80px",
+    "& .tools": { display: "flex", alignItems: "center", gap: "10px", "& > :first-child": { flex: 1 } },
+    "& .legend": {
+      display: "flex",
+      flexWrap: "wrap",
+      gap: "16px",
+      fontSize: "12.5px",
+      color: "var(--md-sys-color-on-surface-variant)",
+    },
+    "& .legend span": { display: "inline-flex", alignItems: "center", gap: "6px" },
+    "& .legend i": { display: "grid", placeItems: "center", width: "20px", height: "20px", borderRadius: "6px", fontStyle: "normal" },
+    "& .legend i[data-k=deny]": { color: "#fff", background: "var(--md-sys-color-error)" },
+    "& .legend i[data-k=neutral]": { background: "var(--md-sys-color-surface-container-highest)" },
+    "& .legend i[data-k=allow]": { color: "#fff", background: "#10b981" },
+    "& .group": { display: "flex", flexDirection: "column", gap: "8px" },
+    "& .group h3": {
+      margin: "4px 0 0",
+      fontSize: "12px",
+      fontWeight: 800,
+      letterSpacing: "0.06em",
+      textTransform: "uppercase",
+      color: "var(--md-sys-color-on-surface-variant)",
+    },
+    "& .none": { padding: "24px", textAlign: "center", fontSize: "13.5px", color: "var(--md-sys-color-on-surface-variant)" },
+  },
+});

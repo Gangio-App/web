@@ -57,18 +57,6 @@ export function TextArea(
 }
 
 /**
- * Native select dressed up to match
- */
-export function SelectBox(props: JSX.SelectHTMLAttributes<HTMLSelectElement>) {
-  return (
-    <SelectBase>
-      <select {...props} />
-      <Symbol size={20}>expand_more</Symbol>
-    </SelectBase>
-  );
-}
-
-/**
  * Search field with an icon
  */
 export function SearchBox(props: JSX.InputHTMLAttributes<HTMLInputElement>) {
@@ -105,22 +93,6 @@ const FieldBase = styled("div", {
     "& input, & textarea": field,
     "& textarea": { minHeight: "88px", resize: "vertical", lineHeight: 1.45 },
     "& .foot": { display: "flex", justifyContent: "space-between", fontSize: "11.5px", color: "var(--md-sys-color-outline)" },
-  },
-});
-
-const SelectBase = styled("div", {
-  base: {
-    position: "relative",
-    minWidth: "200px",
-    "& select": { ...field, appearance: "none", paddingRight: "36px", cursor: "pointer" },
-    "& > span": {
-      position: "absolute",
-      right: "10px",
-      top: "50%",
-      transform: "translateY(-50%)",
-      pointerEvents: "none",
-      color: "var(--md-sys-color-on-surface-variant)",
-    },
   },
 });
 

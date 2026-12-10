@@ -7864,3 +7864,259 @@ msgstr "No roles yet. Create one to get started."
 #: components/app/interface/settings/server/Overview.tsx
 msgid "Copied!"
 msgstr "Copied!"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Channel topic"
+msgstr "Channel topic"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Channel info"
+msgstr "Channel info"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Name, topic and icon shown in the channel list and header."
+msgstr "Name, topic and icon shown in the channel list and header."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Control how fast people can talk and who can see this channel."
+msgstr "Control how fast people can talk and who can see this channel."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Members can only send one message per this many seconds."
+msgstr "Members can only send one message per this many seconds."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Age-restricted channel"
+msgstr "Age-restricted channel"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Members have to confirm they're over 18 before they can open this channel."
+msgstr "Members have to confirm they're over 18 before they can open this channel."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Search permissions"
+msgstr "Search permissions"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "No permissions match your search."
+msgstr "No permissions match your search."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Deny"
+msgstr "Deny"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Inherit from role"
+msgstr "Inherit from role"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Allow"
+msgstr "Allow"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Clear overrides"
+msgstr "Clear overrides"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "{allow} allowed · {deny} denied"
+msgstr "{allow} allowed · {deny} denied"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Same as the server"
+msgstr "Same as the server"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Channel permissions"
+msgstr "Channel permissions"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Override server permissions just for this channel. Anything you don't set is inherited."
+msgstr "Override server permissions just for this channel. Anything you don't set is inherited."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "With overrides"
+msgstr "With overrides"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "No overrides yet"
+msgstr "No overrides yet"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Webhook name"
+msgstr "Webhook name"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Copy URL"
+msgstr "Copy URL"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Delete webhook"
+msgstr "Delete webhook"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "The name and picture shown on messages it posts."
+msgstr "The name and picture shown on messages it posts."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Manage"
+msgstr "Manage"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Webhook URL"
+msgstr "Webhook URL"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Keep this secret: anyone with it can post here."
+msgstr "Keep this secret: anyone with it can post here."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Anything using this URL stops working."
+msgstr "Anything using this URL stops working."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Let other apps and bots post messages into this channel through a secret URL."
+msgstr "Let other apps and bots post messages into this channel through a secret URL."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Create webhook"
+msgstr "Create webhook"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "No webhooks yet"
+msgstr "No webhooks yet"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Create one to connect things like GitHub or a bot to this channel."
+msgstr "Create one to connect things like GitHub or a bot to this channel."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Collapse category"
+msgstr "Collapse category"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Collapse all categories"
+msgstr "Collapse all categories"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Unmute category"
+msgstr "Unmute category"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Mute category"
+msgstr "Mute category"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Edit category"
+msgstr "Edit category"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Move a channel into this category…"
+msgstr "Move a channel into this category…"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Now in {category}"
+msgstr "Now in {category}"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Remove from category"
+msgstr "Remove from category"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Updating channels… {done}/{total}"
+msgstr "Updating channels… {done}/{total}"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "{count} channels have different permissions."
+msgstr "{count} channels have different permissions."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Every channel already matches."
+msgstr "Every channel already matches."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Copy from"
+msgstr "Copy from"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "In sync"
+msgstr "In sync"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Different permissions"
+msgstr "Different permissions"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Edit channel permissions"
+msgstr "Edit channel permissions"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Categories group channels in the sidebar."
+msgstr "Categories group channels in the sidebar."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Collapsed in my sidebar"
+msgstr "Collapsed in my sidebar"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Only changes it for you. Unread channels still show."
+msgstr "Only changes it for you. Unread channels still show."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Channels in this category. Drag them in the sidebar to change the order."
+msgstr "Channels in this category. Drag them in the sidebar to change the order."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "No channels here yet"
+msgstr "No channels here yet"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Add one above."
+msgstr "Add one above."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Category permissions"
+msgstr "Category permissions"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Gangio stores permissions on each channel. These tools change every channel in this category at once."
+msgstr "Gangio stores permissions on each channel. These tools change every channel in this category at once."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Private category"
+msgstr "Private category"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Make private"
+msgstr "Make private"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Hide every channel in here from @everyone. Give roles View Channel to let them in."
+msgstr "Hide every channel in here from @everyone. Give roles View Channel to let them in."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Sync permissions"
+msgstr "Sync permissions"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Copy one channel's permissions (@everyone and every role) to all the others in this category."
+msgstr "Copy one channel's permissions (@everyone and every role) to all the others in this category."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Needs at least two channels"
+msgstr "Needs at least two channels"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Sync all channels"
+msgstr "Sync all channels"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "This category was deleted"
+msgstr "This category was deleted"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Delete Category"
+msgstr "Delete Category"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Select…"
+msgstr "Select…"

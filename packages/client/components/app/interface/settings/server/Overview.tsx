@@ -12,7 +12,8 @@ import { CircularProgress, Form2 } from "@revolt/ui";
 import { styled } from "styled-system/jsx";
 
 import { SaveBar } from "../SaveBar";
-import { SelectBox, TextArea, TextInput } from "../_layout/Fields";
+import { Dropdown } from "../_layout/Dropdown";
+import { TextArea, TextInput } from "../_layout/Fields";
 import { SettingsCard, SettingsRow, Toggle } from "../_layout/Rows";
 import { SettingsSection } from "../_layout/Section";
 
@@ -398,17 +399,20 @@ export default function ServerOverview(props: ServerSettingsProps) {
                 icon={row.icon}
                 title={row.title}
                 control={
-                  <SelectBox
+                  <Dropdown
+                    width="220px"
+                    label={row.title}
                     value={row.control.value}
                     disabled={!canManageServer()}
-                    onChange={(e) => {
-                      row.control.setValue(e.currentTarget.value);
+                    options={[
+                      { value: "none", label: t`Don't post`, icon: "block" },
+                      ...textChannels().map((c) => ({ value: c.id, label: c.name, icon: "tag" })),
+                    ]}
+                    onChange={(v) => {
+                      row.control.setValue(v);
                       row.control.markDirty(true);
                     }}
-                  >
-                    <option value="none">{t`Don't post`}</option>
-                    <For each={textChannels()}>{(c) => <option value={c.id}>#{c.name}</option>}</For>
-                  </SelectBox>
+                  />
                 }
               />
             )}

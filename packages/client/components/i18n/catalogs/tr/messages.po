@@ -8526,3 +8526,259 @@ msgstr "Aramanla eşleşen rol yok."
 #: components/app/interface/settings/server/Overview.tsx
 msgid "No roles yet. Create one to get started."
 msgstr "Henüz rol yok. Başlamak için bir tane oluştur."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Channel topic"
+msgstr "Kanal konusu"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Channel info"
+msgstr "Kanal bilgisi"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Name, topic and icon shown in the channel list and header."
+msgstr "Kanal listesinde ve başlıkta görünen ad, konu ve simge."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Control how fast people can talk and who can see this channel."
+msgstr "İnsanların ne kadar hızlı yazabileceğini ve bu kanalı kimin görebileceğini kontrol et."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Members can only send one message per this many seconds."
+msgstr "Üyeler bu kadar saniyede yalnızca bir mesaj gönderebilir."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Age-restricted channel"
+msgstr "Yaş sınırlı kanal"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Members have to confirm they're over 18 before they can open this channel."
+msgstr "Üyeler bu kanalı açmadan önce 18 yaşından büyük olduklarını onaylamalı."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Search permissions"
+msgstr "İzin ara"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "No permissions match your search."
+msgstr "Aramanla eşleşen izin yok."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Deny"
+msgstr "Reddet"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Inherit from role"
+msgstr "Rolden devral"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Allow"
+msgstr "İzin ver"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Clear overrides"
+msgstr "Geçersiz kılmaları temizle"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "{allow} allowed · {deny} denied"
+msgstr "{allow} izinli · {deny} reddedildi"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Same as the server"
+msgstr "Sunucuyla aynı"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Channel permissions"
+msgstr "Kanal izinleri"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Override server permissions just for this channel. Anything you don't set is inherited."
+msgstr "Sunucu izinlerini yalnızca bu kanal için geçersiz kıl. Ayarlamadığın her şey devralınır."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "With overrides"
+msgstr "Geçersiz kılmalı"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "No overrides yet"
+msgstr "Henüz geçersiz kılma yok"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Webhook name"
+msgstr "Webhook adı"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Copy URL"
+msgstr "URL'yi kopyala"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Delete webhook"
+msgstr "Webhook'u sil"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "The name and picture shown on messages it posts."
+msgstr "Gönderdiği mesajlarda görünen ad ve resim."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Manage"
+msgstr "Yönet"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Webhook URL"
+msgstr "Webhook URL'si"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Keep this secret: anyone with it can post here."
+msgstr "Bunu gizli tut: sahip olan herkes buraya mesaj gönderebilir."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Anything using this URL stops working."
+msgstr "Bu URL'yi kullanan her şey çalışmayı bırakır."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Let other apps and bots post messages into this channel through a secret URL."
+msgstr "Diğer uygulama ve botların gizli bir URL üzerinden bu kanala mesaj göndermesine izin ver."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Create webhook"
+msgstr "Webhook oluştur"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "No webhooks yet"
+msgstr "Henüz webhook yok"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Create one to connect things like GitHub or a bot to this channel."
+msgstr "GitHub veya bir bot gibi şeyleri bu kanala bağlamak için bir tane oluştur."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Collapse category"
+msgstr "Kategoriyi daralt"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Collapse all categories"
+msgstr "Tüm kategorileri daralt"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Unmute category"
+msgstr "Kategorinin sesini aç"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Mute category"
+msgstr "Kategoriyi sessize al"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Edit category"
+msgstr "Kategoriyi düzenle"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Move a channel into this category…"
+msgstr "Bu kategoriye bir kanal taşı…"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Now in {category}"
+msgstr "Şu an {category} içinde"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Remove from category"
+msgstr "Kategoriden çıkar"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Updating channels… {done}/{total}"
+msgstr "Kanallar güncelleniyor… {done}/{total}"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "{count} channels have different permissions."
+msgstr "{count} kanalın izinleri farklı."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Every channel already matches."
+msgstr "Tüm kanallar zaten eşleşiyor."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Copy from"
+msgstr "Şuradan kopyala"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "In sync"
+msgstr "Senkronize"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Different permissions"
+msgstr "Farklı izinler"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Edit channel permissions"
+msgstr "Kanal izinlerini düzenle"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Categories group channels in the sidebar."
+msgstr "Kategoriler kanalları kenar çubuğunda gruplar."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Collapsed in my sidebar"
+msgstr "Kenar çubuğumda daraltılmış"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Only changes it for you. Unread channels still show."
+msgstr "Yalnızca senin için değişir. Okunmamış kanallar yine görünür."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Channels in this category. Drag them in the sidebar to change the order."
+msgstr "Bu kategorideki kanallar. Sırayı değiştirmek için kenar çubuğunda sürükle."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "No channels here yet"
+msgstr "Burada henüz kanal yok"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Add one above."
+msgstr "Yukarıdan bir tane ekle."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Category permissions"
+msgstr "Kategori izinleri"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Gangio stores permissions on each channel. These tools change every channel in this category at once."
+msgstr "Gangio izinleri her kanalda ayrı tutar. Bu araçlar bu kategorideki tüm kanalları tek seferde değiştirir."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Private category"
+msgstr "Özel kategori"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Make private"
+msgstr "Özel yap"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Hide every channel in here from @everyone. Give roles View Channel to let them in."
+msgstr "Buradaki tüm kanalları @everyone'dan gizle. İçeri almak için rollere Kanalı Görüntüle izni ver."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Sync permissions"
+msgstr "İzinleri senkronize et"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Copy one channel's permissions (@everyone and every role) to all the others in this category."
+msgstr "Bir kanalın izinlerini (@everyone ve tüm roller) bu kategorideki diğer tüm kanallara kopyala."
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Needs at least two channels"
+msgstr "En az iki kanal gerekli"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Sync all channels"
+msgstr "Tüm kanalları senkronize et"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "This category was deleted"
+msgstr "Bu kategori silindi"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Delete Category"
+msgstr "Kategoriyi Sil"
+
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Select…"
+msgstr "Seç…"

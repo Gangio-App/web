@@ -9,6 +9,7 @@ import { useState } from "@revolt/state";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { ServerSettingsProps } from "../ServerSettings";
+import { Dropdown } from "../_layout/Dropdown";
 import { Card, Editor, Layout, Muted, PreviewCol, SaveBar, Section, Switch } from "./ServerTagSettings";
 
 const MAX_CHANNELS = 5;
@@ -137,22 +138,18 @@ export function Engagement(props: ServerSettingsProps) {
                       onInput={(e) => editChannel(i, { emoji: e.currentTarget.value })}
                     />
                     <div class="fields">
-                      <select
+                      <Dropdown
+                        width="100%"
+                        label={t`Channel`}
                         value={item().channel}
-                        aria-label={t`Channel`}
-                        onChange={(e) => editChannel(i, { channel: e.currentTarget.value })}
-                      >
-                        <For each={textChannels()}>
-                          {(c) => (
-                            <option
-                              value={c.id}
-                              disabled={c.id !== item().channel && current().channels.some((w) => w.channel === c.id)}
-                            >
-                              # {c.name}
-                            </option>
-                          )}
-                        </For>
-                      </select>
+                        options={textChannels().map((c) => ({
+                          value: c.id,
+                          label: c.name,
+                          icon: "tag",
+                          disabled: c.id !== item().channel && current().channels.some((w) => w.channel === c.id),
+                        }))}
+                        onChange={(v) => editChannel(i, { channel: v })}
+                      />
                       <input
                         value={item().text}
                         maxLength={MAX_TEXT}
