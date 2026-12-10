@@ -537,7 +537,6 @@ function Category(
             <Show when={unreadInside()}>
               <span class="dot" />
             </Show>
-            <span class="line" />
             <Show when={canManage()}>
               <button
                 class="add"
@@ -595,19 +594,9 @@ const CategorySection = styled("div", {
     gap: "4px",
     paddingBlock: "6px 2px",
 
-    // channels hang off a rail coming down from the category header
+    // channels sit straight under the category header, no rail
     "& > .rail": {
       position: "relative",
-      marginLeft: "17px",
-      paddingLeft: "2px",
-      borderLeft: "2px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 70%, transparent)",
-      "& .chrow": { marginLeft: "6px" },
-      "& .chrow::before": { left: "-10px !important", width: "2px !important", borderRadius: "2px !important" },
-    },
-    "&[data-default] > .rail": {
-      marginLeft: 0,
-      paddingLeft: 0,
-      borderLeft: "none",
       "& .chrow": { marginLeft: "8px" },
     },
   },
@@ -995,18 +984,6 @@ const channelRow = css({
     color: "var(--md-sys-color-on-primary-container)",
     background: "var(--md-sys-color-primary-container)",
     "& .icon": { opacity: 1 },
-    // the current channel lights up its stretch of the rail
-    "&::before": {
-      content: '""',
-      position: "absolute",
-      left: "-8px",
-      top: "4px",
-      bottom: "4px",
-      width: "4px",
-      borderRadius: "0 4px 4px 0",
-      background: "var(--md-sys-color-primary)",
-      animation: "gangioRailIn 0.22s ease-out",
-    },
   },
   "&[data-call] .icon": {
     color: "var(--md-sys-color-primary)",

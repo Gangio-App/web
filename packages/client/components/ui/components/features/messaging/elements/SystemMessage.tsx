@@ -1,6 +1,7 @@
 import { JSX, Match, Show, Switch } from "solid-js";
 
-import { Trans } from "@lingui-solid/solid/macro";
+import { Trans, useLingui } from "@lingui-solid/solid/macro";
+import { BOOST_MESSAGE } from "@revolt/common/lib/gangio";
 import {
   CallStartedSystemMessage,
   ChannelEditSystemMessage,
@@ -272,6 +273,14 @@ export function SystemMessage(props: Props) {
             </span>
           </Show>
         </Match>
+        <Match
+          when={
+            props.systemMessage.type === "text" &&
+            (props.systemMessage as TextSystemMessage).content.match(BOOST_MESSAGE)
+          }
+        >
+          {(m) => <BoostLine userId={m()[1]} level={Number(m()[2])} />}
+        </Match>
         <Match when={props.systemMessage.type === "text"}>
           {(props.systemMessage as TextSystemMessage).content}
         </Match>
@@ -284,5 +293,34 @@ const Base = styled("div", {
   base: {
     minHeight: "20px",
     alignItems: "center",
+  },
+});
+
+/**
+ * "X just boosted the server!" (and the new level when it went up)
+ */
+function BoostLine(props: { userId: string; level: number }) {
+  const { t } = useLingui();
+  const levelText = () => {
+    const level = props.level;
+    return t`The server reached Level ${level}!`;
+  };
+  return (
+    <BoostBase>
+      <Trans>
+        <UserMention userId={props.userId} /> just boosted the server!
+      </Trans>
+      <Show when={props.level > 0}>
+        <span class="level">{levelText()}</span>
+      </Show>
+    </BoostBase>
+  );
+}
+
+const BoostBase = styled("span", {
+  base: {
+    fontWeight: 500,
+    color: "var(--md-sys-color-on-surface)",
+    "& .level": { marginLeft: "6px", fontWeight: 800, color: "#f47fff" },
   },
 });

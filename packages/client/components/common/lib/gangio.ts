@@ -445,6 +445,8 @@ export interface BoostStatus {
   /** boosts created by the last donation */
   boosted?: number;
   vanity: string | null;
+  /** channel where "X boosted the server" is posted */
+  announce_channel?: string | null;
   can_manage?: boolean;
   price?: number;
   days?: number;
@@ -475,6 +477,11 @@ export async function donateBoost(token: string | undefined, server: string, amo
 }
 export const setVanityInvite = (token: string | undefined, server: string, code: string) =>
   boostCall("vanity", token, { server, code });
+/** Pick (or clear with null) the boost announcement channel */
+export const setBoostAnnounce = (token: string | undefined, server: string, channel: string | null) =>
+  boostCall("announce", token, { server, channel });
+/** System message marker for boost announcements: gangio:boost/<user>/<new level or 0> */
+export const BOOST_MESSAGE = /^gangio:boost\/([0-9A-Z]{26})\/(\d)$/;
 
 // ---------- Social: polls, forwards, super reactions, server tags, booster tenure ----------
 
@@ -717,6 +724,11 @@ export const BOOSTER_STEPS = [0, 1, 2, 3, 6, 9, 12, 18, 24];
 const [boosters, setBoosters] = createSignal<Record<string, { since: string; months: number }>>({});
 /** Booster tenure of a user, if they're boosting */
 export const boosterFor = (userId?: string) => (userId ? boosters()[userId] : undefined);
+/** Show the badge right away after boosting (the public list is cached for a few minutes) */
+export function markBooster(userId: string) {
+  if (boosters()[userId]) return;
+  setBoosters({ ...boosters(), [userId]: { since: new Date().toISOString(), months: 0 } });
+}
 
 const BOOSTER_HUES = [0, 25, 50, 80, 115, 150, 185, 215, -100];
 /** Step on the booster ladder (0 = under a month) */

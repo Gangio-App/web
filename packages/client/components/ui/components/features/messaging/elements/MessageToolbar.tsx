@@ -1,4 +1,4 @@
-import { Show } from "solid-js";
+import { Show, createSignal, onCleanup } from "solid-js";
 
 import { Message } from "stoat.js";
 import { cva } from "styled-system/css";
@@ -25,6 +25,34 @@ export function MessageToolbar(props: { message?: Message }) {
   const state = useState();
   const { openModal } = useModals();
 
+  // keep the toolbar showing while its menu is open, so the menu stays put
+  const [menuOpen, setMenuOpen] = createSignal(false);
+  let closer: ((e: Event) => void) | undefined;
+  const unlisten = () => {
+    if (!closer) return;
+    document.removeEventListener("mousedown", closer, true);
+    document.removeEventListener("keydown", closer, true);
+    closer = undefined;
+  };
+  onCleanup(unlisten);
+
+  function keepOpen() {
+    unlisten();
+    setMenuOpen(true);
+    const close = (e: Event) => {
+      if (e instanceof KeyboardEvent && e.key !== "Escape") return;
+      unlisten();
+      // the menu handles the click first, then the toolbar can hide again
+      setTimeout(() => setMenuOpen(false), 150);
+    };
+    // attach after this click so it doesn't close itself straight away
+    setTimeout(() => {
+      closer = close;
+      document.addEventListener("mousedown", close, true);
+      document.addEventListener("keydown", close, true);
+    });
+  }
+
   // todo: a11y for buttons; tabindex
 
   /**
@@ -42,7 +70,7 @@ export function MessageToolbar(props: { message?: Message }) {
   }
 
   return (
-    <Base class="Toolbar">
+    <Base class="Toolbar" data-open={menuOpen() ? "" : undefined}>
       <Show when={props.message?.channel?.havePermission("SendMessage")}>
         <div
           class={tool()}
@@ -104,6 +132,7 @@ export function MessageToolbar(props: { message?: Message }) {
       </Show>
       <div
         class={tool()}
+        onClick={keepOpen}
         use:floating={{
           contextMenu: () => <MessageContextMenu message={props.message!} />,
           contextMenuHandler: "click",
@@ -125,6 +154,7 @@ const Base = styled("div", {
     alignItems: "center",
 
     display: "none",
+    "&[data-open]": { display: "flex" },
     overflow: "hidden",
     borderRadius: "var(--borderRadius-xs)",
     boxShadow: "0 0 3px var(--md-sys-color-shadow)",

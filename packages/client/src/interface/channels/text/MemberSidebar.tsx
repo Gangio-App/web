@@ -22,11 +22,9 @@ import { userInformation } from "@revolt/markdown/users";
 import {
   Avatar,
   Deferred,
-  MenuButton,
   FitText,
   OverflowingText,
   Profile,
-  Row,
   Tooltip,
   UserStatus,
   Username,
@@ -34,6 +32,8 @@ import {
 } from "@revolt/ui";
 import { ServerTag } from "@revolt/app/interface/ServerTag";
 import { BoosterIcon } from "@revolt/app/interface/BoosterIcon";
+import { BotTag } from "@revolt/app/interface/BotTag";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import { activityFor, frameFor, watchActivity } from "@revolt/common/lib/gangio";
 import {
   canMoveMembers,
@@ -125,6 +125,7 @@ const LARGE_SERVERS = [
  */
 export function ServerMemberSidebar(props: Props) {
   const client = useClient();
+  const { t } = useLingui();
 
   // todo: useQuery
   createEffect(
@@ -204,14 +205,14 @@ export function ServerMemberSidebar(props: Props) {
       {
         role: {
           id: "default",
-          name: "Online",
+          name: t`Online`,
         },
         members: byRole["default"],
       },
       {
         role: {
           id: "offline",
-          name: "Offline",
+          name: t`Offline`,
         },
         members: byRole["offline"],
       },
@@ -294,14 +295,17 @@ export function ServerMemberSidebar(props: Props) {
     ).length;
   });
 
+  const onlineText = () => {
+    const count = onlineMembers();
+    return t`${count} online`;
+  };
+
   return (
     <Container>
       <Show when={!LARGE_SERVERS.includes(props.channel.serverId)}>
-        <MemberTitle bottomMargin="yes">
-          <Row align>
-            <UserStatus size="0.7em" status="Online" />
-            <Trans>{onlineMembers()} members online</Trans>
-          </Row>
+        <MemberTitle>
+          <span class="dot" />
+          {onlineText()}
         </MemberTitle>
       </Show>
 
@@ -309,7 +313,7 @@ export function ServerMemberSidebar(props: Props) {
         <VirtualContainer
           items={elements()}
           scrollTarget={props.scrollTargetElement}
-          itemSize={{ height: 42 }}
+          itemSize={{ height: 44 }}
         >
           {(item) => (
             <div
@@ -321,8 +325,8 @@ export function ServerMemberSidebar(props: Props) {
               <Switch
                 fallback={
                   <CategoryTitle>
-                    {(item.item as { name: string }).name} {"–"}{" "}
-                    {(item.item as { count: number }).count}
+                    <span class="name">{(item.item as { name: string }).name}</span>
+                    <span class="count">{(item.item as { count: number }).count}</span>
                   </CategoryTitle>
                 }
               >
@@ -344,10 +348,17 @@ export function ServerMemberSidebar(props: Props) {
  * Group Member Sidebar
  */
 export function GroupMemberSidebar(props: Props) {
+  const { t } = useLingui();
+  const membersText = () => {
+    const count = props.channel.recipientIds.size;
+    return t`${count} members`;
+  };
+
   return (
     <Container>
       <MemberTitle>
-        <Row align>{props.channel.recipientIds.size} members</Row>
+        <Symbol size={16}>group</Symbol>
+        {membersText()}
       </MemberTitle>
 
       <Deferred>
@@ -356,7 +367,7 @@ export function GroupMemberSidebar(props: Props) {
             a.displayName.localeCompare(b.displayName),
           )}
           scrollTarget={props.scrollTargetElement}
-          itemSize={{ height: 42 }}
+          itemSize={{ height: 44 }}
         >
           {(item) => (
             <div
@@ -380,6 +391,7 @@ export function GroupMemberSidebar(props: Props) {
 const Container = styled("div", {
   base: {
     paddingRight: "var(--gap-md)",
+    paddingBottom: "12px",
     width: "var(--layout-width-channel-sidebar)",
   },
 });
@@ -389,10 +401,19 @@ const Container = styled("div", {
  */
 const CategoryTitle = styled("div", {
   base: {
-    padding: "28px 14px 0",
-    color: "var(--md-sys-color-on-surface)",
-
-    ...typography.raw({ class: "label", size: "small" }),
+    display: "flex",
+    alignItems: "flex-end",
+    gap: "6px",
+    height: "100%",
+    padding: "0 14px 6px",
+    fontSize: "11.5px",
+    fontWeight: 800,
+    letterSpacing: "0.06em",
+    textTransform: "uppercase",
+    color: "var(--md-sys-color-on-surface-variant)",
+    "& .name": { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+    "& .count": { flexShrink: 0, opacity: 0.7 },
+    "& .count::before": { content: '"— "' },
   },
 });
 
@@ -401,18 +422,22 @@ const CategoryTitle = styled("div", {
  */
 const MemberTitle = styled("div", {
   base: {
-    marginTop: "12px",
-    marginLeft: "14px",
-    color: "var(--md-sys-color-on-surface)",
-
-    ...typography.raw({ class: "label", size: "small" }),
-  },
-  variants: {
-    bottomMargin: {
-      no: {},
-      yes: {
-        marginBottom: "-12px",
-      },
+    display: "flex",
+    alignItems: "center",
+    gap: "8px",
+    margin: "14px 8px 2px",
+    padding: "8px 10px",
+    borderRadius: "10px",
+    fontSize: "12.5px",
+    fontWeight: 700,
+    color: "var(--md-sys-color-on-surface-variant)",
+    background: "var(--md-sys-color-surface-container)",
+    "& .dot": {
+      width: "8px",
+      height: "8px",
+      borderRadius: "50%",
+      background: "#10b981",
+      boxShadow: "0 0 0 3px color-mix(in srgb, #10b981 22%, transparent)",
     },
   },
 });
@@ -422,10 +447,38 @@ const MemberTitle = styled("div", {
  */
 const NameStatusStack = styled("div", {
   base: {
+    flex: 1,
+    minWidth: 0,
     height: "100%",
     display: "flex",
     flexDirection: "column",
     justifyContent: "center",
+    gap: "1px",
+    "& .name-row": { display: "flex", alignItems: "center", gap: "5px", minWidth: 0 },
+  },
+});
+
+/**
+ * One member: avatar, name with tags, status underneath
+ */
+const MemberRow = styled("div", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
+    height: "42px",
+    margin: "1px 8px",
+    padding: "0 8px",
+    borderRadius: "8px",
+    cursor: "pointer",
+    userSelect: "none",
+    color: "var(--md-sys-color-on-surface)",
+    transition: "background 0.1s, opacity 0.15s",
+    _hover: { background: "color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent)" },
+    "& ._status": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
+    // offline people fade back, like they're not in the room
+    "&[data-offline]": { opacity: 0.45 },
+    "&[data-offline]:hover": { opacity: 1 },
   },
 });
 
@@ -736,48 +789,34 @@ function Member(props: { user?: User; member?: ServerMember }) {
         props.member,
       )}
     >
-      <MenuButton
-        size="normal"
-        attention={
-          (props.user ?? props.member?.user)?.online ? "active" : "muted"
-        }
-        icon={
-          <Avatar
-            src={user().avatar}
-            frame={frameFor((props.user ?? props.member?.user)?.id)}
-            size={32}
-            holepunch="bottom-right"
-            overlay={
-              <UserStatus.Graphic
-                status={(props.user ?? props.member?.user)?.presence}
-              />
-            }
-          />
-        }
-      >
+      <MemberRow data-offline={(props.user ?? props.member?.user)?.online ? undefined : ""}>
+        <Avatar
+          src={user().avatar}
+          frame={frameFor((props.user ?? props.member?.user)?.id)}
+          size={32}
+          holepunch="bottom-right"
+          overlay={<UserStatus.Graphic status={(props.user ?? props.member?.user)?.presence} />}
+        />
         <NameStatusStack>
-          <div style={{ display: "flex", "align-items": "center", gap: "5px", "min-width": 0 }}>
-            {/* styled name fonts are wide: shrink the name to fit next to the tag and gem */}
-            <FitText style={{ "font-size": "13px", "line-height": "1.25" }}>
+          <div class="name-row">
+            {/* styled name fonts are wide: shrink the name to fit next to the tags */}
+            <FitText style={{ "font-size": "14px", "line-height": "1.25", "font-weight": 600 }}>
               <Username
                 username={user().username}
                 colour={user().colour!}
                 userId={(props.user ?? props.member?.user)?.id}
               />
             </FitText>
+            <Show when={(props.user ?? props.member?.user)?.bot}>
+              <BotTag />
+            </Show>
             <ServerTag userId={(props.user ?? props.member?.user)?.id} />
             <BoosterIcon userId={(props.user ?? props.member?.user)?.id} size={14} />
           </div>
           <Show when={status()}>
             <Tooltip
               content={() => (
-                <span
-                  style={{
-                    display: "flex",
-                    "align-items": "center",
-                    gap: "6px",
-                  }}
-                >
+                <span style={{ display: "flex", "align-items": "center", gap: "6px" }}>
                   {activityIcon()}
                   <TextWithEmoji content={status()!} />
                 </span>
@@ -785,31 +824,23 @@ function Member(props: { user?: User; member?: ServerMember }) {
               placement="top-start"
               aria={status()!}
             >
-            <OverflowingText class={typography({ class: "_status" })}>
-              <div
-                ref={statusContainerRef}
-                class={`status-container ${isOverflowing() ? "marquee-enabled" : ""}`}
-                style={{
-                  display: "flex",
-                  "align-items": "center",
-                  gap: "6px",
-                  cursor: "default",
-                }}
-              >
-                <style>{statusMarqueeStyles}</style>
-                <div 
-                  ref={statusContentRef}
-                  class="status-content"
+              <OverflowingText class={typography({ class: "_status" })}>
+                <div
+                  ref={statusContainerRef}
+                  class={`status-container ${isOverflowing() ? "marquee-enabled" : ""}`}
+                  style={{ display: "flex", "align-items": "center", gap: "6px", cursor: "default" }}
                 >
-                  {activityIcon()}
-                  <TextWithEmoji content={status()!} />
+                  <style>{statusMarqueeStyles}</style>
+                  <div ref={statusContentRef} class="status-content">
+                    {activityIcon()}
+                    <TextWithEmoji content={status()!} />
+                  </div>
                 </div>
-              </div>
-            </OverflowingText>
+              </OverflowingText>
             </Tooltip>
           </Show>
         </NameStatusStack>
-      </MenuButton>
+      </MemberRow>
     </div>
   );
 }

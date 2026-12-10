@@ -8111,3 +8111,55 @@ msgstr ""
 #: components/app/interface/settings/CategorySettings.tsx
 msgid "Select…"
 msgstr ""
+
+#: components/app/interface/BoosterCelebration.tsx
+msgid "Server boosted"
+msgstr ""
+
+#: components/app/interface/BoosterCelebration.tsx
+msgid "Celebrate when someone boosts the server."
+msgstr ""
+
+#: components/app/interface/BoosterCelebration.tsx
+msgid "{name} just boosted the server!"
+msgstr ""
+
+#: components/app/interface/BoosterCelebration.tsx
+msgid "The server reached Level {level}!"
+msgstr ""
+
+#: components/app/interface/BoosterCelebration.tsx
+msgid "{count} online"
+msgstr ""
+
+#: components/app/interface/BoosterCelebration.tsx
+msgid "Thanks for boosting {server}!"
+msgstr ""
+
+#: components/app/interface/BoosterCelebration.tsx
+msgid "You pushed the server to Level {level}."
+msgstr ""
+
+#: components/app/interface/BoosterCelebration.tsx
+msgid "You're still a booster"
+msgstr ""
+
+#: components/app/interface/BoosterCelebration.tsx
+msgid "You earned the Booster badge!"
+msgstr ""
+
+#: components/app/interface/BoosterCelebration.tsx
+msgid "Your gem shows next to your name in chat and the member list."
+msgstr ""
+
+#: components/app/interface/BoosterCelebration.tsx
+msgid "Awesome"
+msgstr ""
+
+#: components/app/interface/BoosterCelebration.tsx
+msgid "This account is a bot"
+msgstr ""
+
+#: components/app/interface/BoosterCelebration.tsx
+msgid "<0/> just boosted the server!"
+msgstr ""

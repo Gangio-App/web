@@ -99,6 +99,9 @@ function Floating(props: FloatingElement & { mouseX: number; mouseY: number }) {
     }
   };
 
+  /** Last place the anchor button was seen */
+  let last: DOMRect | undefined;
+
   /**
    * Determine element to provide
    */
@@ -121,6 +124,21 @@ function Floating(props: FloatingElement & { mouseX: number; mouseY: number }) {
             top: props.mouseY,
             bottom: props.mouseY,
           };
+        },
+      };
+    } else if (current?.contextMenu) {
+      // the button can disappear while its menu is open (e.g. the message
+      // toolbar hides when the mouse leaves the message): keep the last spot
+      // instead of jumping to the top-left corner
+      const anchor = props.element;
+      return {
+        contextElement: anchor,
+        getBoundingClientRect() {
+          if (anchor.isConnected) {
+            const r = anchor.getBoundingClientRect();
+            if (r.width || r.height) last = r;
+          }
+          return last ?? anchor.getBoundingClientRect();
         },
       };
     } else {

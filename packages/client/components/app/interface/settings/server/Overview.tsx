@@ -1,12 +1,13 @@
 import { createFormControl, createFormGroup } from "solid-forms";
-import { For, Show, createEffect, on } from "solid-js";
+import { For, Show, createEffect, createSignal, on, onMount } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import type { API } from "stoat.js";
 
 import { useClient } from "@revolt/client";
 import { CONFIGURATION } from "@revolt/common";
-import { boostFor, serverBoostLevel } from "@revolt/common/lib/gangio";
+import { boostFor, boostStatus, serverBoostLevel, setBoostAnnounce } from "@revolt/common/lib/gangio";
+import { useState } from "@revolt/state";
 import { useModals } from "@revolt/modal";
 import { CircularProgress, Form2 } from "@revolt/ui";
 import { styled } from "styled-system/jsx";
@@ -26,6 +27,7 @@ export default function ServerOverview(props: ServerSettingsProps) {
   const { t } = useLingui();
   const client = useClient();
   const { showError } = useModals();
+  const state = useState();
 
   const canEditDiscoverable = () =>
     client().user?.id === props.server.ownerId;
@@ -287,6 +289,38 @@ export default function ServerOverview(props: ServerSettingsProps) {
 
   const submit = Form2.useSubmitHandler(editGroup, onSubmit, onReset);
 
+  // boost announcements live in the boost service, not in system_messages
+  const [boostChannel, setBoostChannel] = createSignal<string | null | undefined>();
+  const [boostSaved, setBoostSaved] = createSignal<string | null | undefined>();
+  const [boostSaving, setBoostSaving] = createSignal(false);
+  const boostDirty = () => boostChannel() !== undefined && boostChannel() !== boostSaved();
+  onMount(() => {
+    boostStatus(state.auth.getSession()?.token, props.server.id)
+      .then((s) => {
+        setBoostSaved(s.announce_channel ?? null);
+        setBoostChannel(s.announce_channel ?? null);
+      })
+      .catch(() => {
+        setBoostSaved(null);
+        setBoostChannel(null);
+      });
+  });
+
+  async function saveAll(e: Event) {
+    if (boostDirty()) {
+      setBoostSaving(true);
+      try {
+        await setBoostAnnounce(state.auth.getSession()?.token, props.server.id, boostChannel() ?? null);
+        setBoostSaved(boostChannel());
+      } catch (err) {
+        showError(err);
+      } finally {
+        setBoostSaving(false);
+      }
+    }
+    if (editGroup.isDirty) await submit(e as never);
+  }
+
   const sysRows = () => [
     { control: editGroup.controls.sys_user_joined, icon: "login", title: t`Member joined` },
     { control: editGroup.controls.sys_user_left, icon: "logout", title: t`Member left` },
@@ -417,10 +451,28 @@ export default function ServerOverview(props: ServerSettingsProps) {
               />
             )}
           </For>
+          <SettingsRow
+            icon="diamond"
+            title={<Trans>Server boosted</Trans>}
+            description={<Trans>Celebrate when someone boosts the server.</Trans>}
+            control={
+              <Dropdown
+                width="220px"
+                label={t`Server boosted`}
+                value={boostChannel() ?? "none"}
+                disabled={!canManageServer() || boostChannel() === undefined}
+                options={[
+                  { value: "none", label: t`Don't post`, icon: "block" },
+                  ...textChannels().map((c) => ({ value: c.id, label: c.name, icon: "tag" })),
+                ]}
+                onChange={(v) => setBoostChannel(v === "none" ? null : v)}
+              />
+            }
+          />
         </SettingsCard>
       </SettingsSection>
 
-      <Show when={editGroup.isDirty}>
+      <Show when={editGroup.isDirty || boostDirty()}>
         <SaveBar>
           <span>
             <Show when={editGroup.errors?.error} fallback={<Trans>Careful, you have unsaved changes!</Trans>}>
@@ -429,10 +481,18 @@ export default function ServerOverview(props: ServerSettingsProps) {
               </span>
             </Show>
           </span>
-          <button type="button" class="reset" disabled={editGroup.isPending} onClick={onReset}>
+          <button
+            type="button"
+            class="reset"
+            disabled={editGroup.isPending}
+            onClick={() => {
+              onReset();
+              setBoostChannel(boostSaved());
+            }}
+          >
             <Trans>Reset</Trans>
           </button>
-          <button type="button" class="save" disabled={editGroup.isPending} onClick={(e) => submit(e as never)}>
+          <button type="button" class="save" disabled={editGroup.isPending || boostSaving()} onClick={(e) => saveAll(e)}>
             <Show when={editGroup.isPending}>
               <CircularProgress />
             </Show>

@@ -9,7 +9,9 @@ import {
   BOOST_TIERS,
   BoostStatus,
   boostLevel,
+  boosterFor,
   donateBoost,
+  markBooster,
   fetchShop,
   boostStatus,
   setVanityInvite,
@@ -18,6 +20,8 @@ import {
 import { useState } from "@revolt/state";
 import { Avatar, NameGlow } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
+
+import { BoosterCelebration } from "@revolt/app/interface/BoosterCelebration";
 
 import { ServerSettingsProps } from "../ServerSettings";
 
@@ -42,6 +46,7 @@ export function ServerBoost(props: ServerSettingsProps) {
   const [saved, setSaved] = createSignal(false);
 
   const [celebrate, setCelebrate] = createSignal(false);
+  const [popup, setPopup] = createSignal<{ firstTime: boolean; levelUp?: number }>();
 
   async function act(fn: () => Promise<BoostStatus>) {
     setBusy(true);
@@ -79,8 +84,14 @@ export function ServerBoost(props: ServerSettingsProps) {
     }
     if (!confirm()) return setConfirm(true);
     let made = 0;
+    const me = client().user?.id;
+    const firstTime = !boosterFor(me);
+    const tierBefore = status()?.tier ?? 0;
     if (await act(async () => {
       const next = await donateBoost(token(), props.server.id, amount());
+      const tierAfter = next.tier ?? 0;
+      if (me) markBooster(me);
+      setPopup({ firstTime, levelUp: tierAfter > tierBefore ? tierAfter : undefined });
       made = next.boosted ?? 0;
       if (typeof next.balance === "number") setWallet(next.balance);
       return next;
@@ -428,6 +439,17 @@ export function ServerBoost(props: ServerSettingsProps) {
           <Muted>
             <Trans>Anyone in the server can donate Gang Coins (1,000 minimum). Every 20,000 coins in the pool boosts the server for 30 days, and boosts stack.</Trans>
           </Muted>
+
+          <Show when={popup()}>
+            {(p) => (
+              <BoosterCelebration
+                serverName={props.server.name}
+                firstTime={p().firstTime}
+                levelUp={p().levelUp}
+                onClose={() => setPopup()}
+              />
+            )}
+          </Show>
         </Page>
       )}
     </Show>

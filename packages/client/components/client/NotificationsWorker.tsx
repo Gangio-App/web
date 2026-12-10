@@ -1,3 +1,4 @@
+import { BOOST_MESSAGE } from "@revolt/common/lib/gangio";
 import { createEffect, onCleanup, onMount } from "solid-js";
 
 import { useLingui } from "@lingui-solid/solid/macro";
@@ -182,9 +183,17 @@ export function NotificationsWorker() {
       icon = message.avatarURL;
     } else if (message.systemMessage) {
       switch (message.systemMessage.type) {
-        case "text":
-          body = (message.systemMessage as TextSystemMessage).content;
+        case "text": {
+          const content = (message.systemMessage as TextSystemMessage).content;
+          const boost = content.match(BOOST_MESSAGE);
+          if (boost) {
+            const name = client().users.get(boost[1])?.displayName ?? t`Someone`;
+            body = t`${name} just boosted the server!`;
+          } else {
+            body = content;
+          }
           break;
+        }
         case "user_added":
           body = t`${(message.systemMessage as UserModeratedSystemMessage).user?.username} was added by ${(message.systemMessage as UserModeratedSystemMessage).by?.username}`;
           icon = (message.systemMessage as UserModeratedSystemMessage).user

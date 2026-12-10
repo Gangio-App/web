@@ -1,3 +1,4 @@
+import { BOOST_MESSAGE } from "@revolt/common/lib/gangio";
 import {
   BiRegularAlignLeft,
   BiRegularLeftArrowAlt,
@@ -97,6 +98,14 @@ export function SystemMessageIcon(props: {
           </Match>
           <Match when={props.systemMessage.type === "call_started"}>
             <BiRegularPhone size={16} />
+          </Match>
+          <Match
+            when={
+              props.systemMessage.type === "text" &&
+              BOOST_MESSAGE.test((props.systemMessage as { content?: string }).content ?? "")
+            }
+          >
+            <img src="/assets/web/boosted.webp" alt="" width={18} height={18} draggable={false} />
           </Match>
         </Switch>
       </Tooltip>
