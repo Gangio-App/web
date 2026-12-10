@@ -176,6 +176,8 @@ export type Modals =
     }
   | {
       type: "inbox";
+      /** Drop down from a button (title bar) instead of sitting in the middle */
+      anchor?: { top: number; right: number };
     }
   | {
       type: "join_server";

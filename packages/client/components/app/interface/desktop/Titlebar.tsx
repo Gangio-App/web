@@ -239,7 +239,16 @@ export function Titlebar() {
             <ActionsArea>
               <ActionAreaButton
                 style={{ "-webkit-app-region": "no-drag" }}
-                onClick={() => openModal({ type: "inbox" })}
+                onClick={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  openModal({
+                    type: "inbox",
+                    anchor: {
+                      top: rect.bottom + 6,
+                      right: Math.max(8, window.innerWidth - rect.right - 8),
+                    },
+                  });
+                }}
               >
                 <Ripple />
                 <MdInbox {...symbolSize(20)} />

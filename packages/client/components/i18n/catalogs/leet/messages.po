@@ -7577,3 +7577,47 @@ msgstr ""
 #: src/interface/Shortcuts.tsx
 msgid "to move"
 msgstr ""
+
+#: components/modal/modals/Inbox.tsx
+msgid "View friend requests"
+msgstr ""
+
+#: components/modal/modals/Inbox.tsx
+msgid "Unread messages from your unmuted channels will show up here."
+msgstr ""
+
+#: components/modal/modals/Inbox.tsx
+msgid "From Gangio"
+msgstr ""
+
+#: components/modal/modals/Inbox.tsx
+msgid "When someone @mentions you, it'll show up here."
+msgstr ""
+
+#: components/modal/modals/Inbox.tsx
+msgid "Server invites friends send you in DMs will show up here."
+msgstr ""
+
+#: components/modal/modals/Inbox.tsx
+msgid "Sent you an invite"
+msgstr ""
+
+#: components/modal/modals/Inbox.tsx
+msgid "Dismiss"
+msgstr ""
+
+#: components/modal/modals/Inbox.tsx
+msgid "You're one of our first 1000 users and got the Early Adopter badge."
+msgstr ""
+
+#: components/modal/modals/Inbox.tsx
+msgid "Collect badge"
+msgstr ""
+
+#: components/modal/modals/Inbox.tsx
+msgid "Jump"
+msgstr ""
+
+#: components/modal/modals/Inbox.tsx
+msgid "New messages"
+msgstr ""

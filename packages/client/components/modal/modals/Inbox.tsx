@@ -1,49 +1,37 @@
-import { For, Match, Show, Switch, createMemo, createSignal, onMount } from "solid-js";
+import { For, JSX, Match, Show, Switch, createMemo, createSignal, onMount } from "solid-js";
+import { Portal } from "solid-js/web";
+import { Motion, Presence } from "solid-motionone";
 
-import { Trans, useLingui } from "@lingui-solid/solid/macro";
-import { BiSolidCheckCircle } from "solid-icons/bi";
+import { useLingui } from "@lingui-solid/solid/macro";
+import type { Channel } from "stoat.js";
+import { styled } from "styled-system/jsx";
 
 import {
   type OfficialMessage,
-  stripMarkdown,
   markOfficialMessagesRead,
   refreshOfficialMessages,
+  stripMarkdown,
   unreadOfficialMessages,
 } from "@revolt/common/lib/gangio";
-import { Markdown } from "@revolt/markdown";
-import { css } from "styled-system/css";
-import { styled } from "styled-system/jsx";
-
 import { useClient } from "@revolt/client";
+import { Markdown } from "@revolt/markdown";
 import { useNavigate } from "@revolt/routing";
 import { useState } from "@revolt/state";
-import {
-  Avatar,
-  CategoryButton,
-  Column,
-  Dialog,
-  DialogProps,
-  IconButton,
-  Text,
-  Tooltip,
-  Unreads as UnreadsUI,
-  symbolSize,
-} from "@revolt/ui";
+import { Avatar, DialogProps } from "@revolt/ui";
 import { Invite } from "@revolt/ui/components/features/messaging/elements/Invite";
-
-import MdAlternateEmail from "@material-symbols/svg-400/outlined/alternate_email.svg?component-solid";
-import MdMarkChatRead from "@material-symbols/svg-400/outlined/mark_chat_read.svg?component-solid";
-import MdNotifications from "@material-symbols/svg-400/outlined/notifications.svg?component-solid";
-import MdSend from "@material-symbols/svg-400/outlined/send.svg?component-solid";
-import { FaSolidCircleXmark } from "solid-icons/fa";
-import { IoCheckmarkCircle } from "solid-icons/io";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import EarlyAdopterSVG from "../../../public/assets/badges/early_adopter.svg?component-solid";
 
 import { Modals } from "../types";
 
+type Tab = "unreads" | "mentions" | "invites" | "rewards";
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 /**
- * Inbox modal to display unreads and mentions
+ * Inbox: unreads, mentions, invitations. Drops down from the title bar button
+ * when opened there (anchor), otherwise sits in the middle of the screen.
  */
 export function InboxModal(props: DialogProps & Modals & { type: "inbox" }) {
   const client = useClient();
@@ -52,575 +40,686 @@ export function InboxModal(props: DialogProps & Modals & { type: "inbox" }) {
   const { t } = useLingui();
 
   const token = () => state.auth.getSession()?.token;
-  const [openOfficial, setOpenOfficial] = createSignal<OfficialMessage>();
   onMount(() => refreshOfficialMessages(token()));
 
-  /**
-   * Open an official message and mark it as read
-   */
-  const showOfficial = (message: OfficialMessage) => {
-    setOpenOfficial(message);
-    markOfficialMessagesRead(token(), [message.id]);
-  };
+  const [tab, setTab] = createSignal<Tab>("unreads");
+  const [openOfficial, setOpenOfficial] = createSignal<OfficialMessage>();
+  const [rewardSeen, setRewardSeen] = createSignal(!!localStorage.getItem("reward_early_adopter_seen"));
 
-  const [tab, setTab] = createSignal<"unreads" | "mentions" | "invites" | "rewards">("unreads");
-
-  /**
-   * Switch tab and close any open official message
-   */
-  const selectTab = (name: "unreads" | "mentions" | "invites" | "rewards") => {
+  const select = (name: Tab) => {
     setOpenOfficial(undefined);
     setTab(name);
   };
-  const [rewardSeen, setRewardSeen] = createSignal(!!localStorage.getItem("reward_early_adopter_seen"));
 
-  /**
-   * Get all unread channels that the user cares about
-   */
-  const unreads = createMemo(() => {
-    return client()
+  const byLatest = (a: any, b: any) => (b.lastMessageId || "").localeCompare(a.lastMessageId || "");
+
+  const unreads = createMemo(() =>
+    client()
       .channels.toList()
       .filter((channel: any) => {
         if (state.notifications.isMuted(channel)) return false;
         if (!channel.unread) return false;
-
         const config = state.notifications.computeForChannel(channel);
         if (config === "none") return false;
         if (config === "mention") return (channel.mentions?.size ?? 0) > 0;
-
         return true;
       })
-      .sort((a: any, b: any) => (b.lastMessageId || "").localeCompare(a.lastMessageId || ""));
-  });
+      .sort(byLatest),
+  );
 
-  /**
-   * Get all mentions (even if muted, usually mentions are important)
-   */
-  const mentions = createMemo(() => {
-    return client()
+  const mentions = createMemo(() =>
+    client()
       .channels.toList()
       .filter((channel: any) => (channel.mentions?.size ?? 0) > 0)
-      .sort((a: any, b: any) => (b.lastMessageId || "").localeCompare(a.lastMessageId || ""));
-  });
+      .sort(byLatest),
+  );
 
-  /**
-   * Get all unread DMs that contain an invite link
-   */
-  const invitations = createMemo(() => {
-    return client()
+  const invitations = createMemo(() =>
+    client()
       .channels.toList()
       .filter((channel: any) => {
-        if (channel.type !== "DirectMessage") return false;
-        if (!channel.unread) return false;
-        const lastMessage = client().messages.get(channel.lastMessageId);
-        return lastMessage && lastMessage.contentPlain?.includes("/invite/");
+        if (channel.type !== "DirectMessage" || !channel.unread) return false;
+        const last = client().messages.get(channel.lastMessageId);
+        return !!last?.contentPlain?.includes("/invite/");
       })
-      .sort((a: any, b: any) => (b.lastMessageId || "").localeCompare(a.lastMessageId || ""));
-  });
+      .sort(byLatest),
+  );
 
-  /**
-   * Handle jumping to a channel
-   */
-  const jumpTo = (channelId: string) => {
-    navigate(`/channel/${channelId}`);
+  const requests = createMemo(
+    () => client().users.toList().filter((u: any) => u.relationship === "Incoming").length,
+  );
+
+  const hasReward = () => !!client().user && ((client().user!.badges ?? 0) & 256) !== 0 && !rewardSeen();
+
+  function jumpTo(channel: any) {
+    navigate(channel.path ?? `/channel/${channel.id}`);
     props.onClose();
-  };
+  }
 
-  /**
-   * Mark all as read
-   */
-  const markAllRead = () => {
+  function markAllRead() {
     markOfficialMessagesRead(token());
-    for (const channel of unreads()) {
-      (channel as any).ack();
-    }
-  };
+    for (const channel of tab() === "mentions" ? mentions() : unreads()) (channel as any).ack();
+  }
 
-  /**
-   * Mark a specific channel as read (Decline)
-   */
-  const markRead = async (channel: any) => {
-    await new Promise(r => setTimeout(r, 500));
-    channel.ack();
-  };
-
-  /**
-   * Accept an invitation (Join)
-   */
-  const acceptInvite = async (code: string, channel: any) => {
+  async function acceptInvite(code: string, channel: any) {
     try {
       await client().api.post(`/invites/${code as ""}`);
-      await new Promise(r => setTimeout(r, 500));
       channel.ack();
-      // Optionally navigate to the server
       const invite = await client().api.get(`/invites/${code as ""}`);
-      if (invite.type === "Server") {
-        navigate(`/server/${invite.server_id}`);
-      }
+      if (invite.type === "Server") navigate(`/server/${invite.server_id}`);
       props.onClose();
-    } catch (e) {
-      // Ignore if already joined
+    } catch {
+      // already joined
     }
-  };
+  }
 
-  return (
-    <Dialog
-      show={props.show}
-      onClose={props.onClose}
-      title={
-        <div
-          style={{
-            display: "flex",
-            "align-items": "center",
-            gap: "var(--gap-sm)",
-          }}
-        >
-          <TabButton active={tab() === "unreads"} onClick={() => selectTab("unreads")}>
-            <Trans>Unreads</Trans>
-          </TabButton>
-          <TabButton
-            active={tab() === "mentions"}
-            onClick={() => selectTab("mentions")}
-          >
-            <Trans>Mentions</Trans>
-          </TabButton>
-          <TabButton
-            active={tab() === "invites"}
-            onClick={() => selectTab("invites")}
-          >
-            <Trans>Invitations</Trans>
-          </TabButton>
-          <Show when={client().user && (client().user!.badges ?? 0) & 256 && !rewardSeen()}>
-            <TabButton
-              active={tab() === "rewards"}
-              onClick={() => selectTab("rewards")}
-              style={{ color: "var(--md-sys-color-primary)" }}
+  const tabs = (): { id: Tab; label: string; count: number }[] => [
+    { id: "unreads", label: t`Unreads`, count: unreads().length + unreadOfficialMessages().length },
+    { id: "mentions", label: t`Mentions`, count: mentions().length },
+    { id: "invites", label: t`Invitations`, count: invitations().length },
+    ...(hasReward() ? [{ id: "rewards" as Tab, label: t`Rewards`, count: 1 }] : []),
+  ];
+
+  const panel = (
+    <Panel role="dialog" aria-label={t`Inbox`} onClick={(e) => e.stopPropagation()}>
+      <header>
+        <h2>
+          <Symbol size={22} fill>
+            inbox
+          </Symbol>
+          {t`Inbox`}
+        </h2>
+        <div class="tools">
+          <Show when={tab() === "unreads" || tab() === "mentions"}>
+            <button
+              class="tool"
+              aria-label={t`Mark all as read`}
+              use:floating={{ tooltip: { placement: "bottom", content: t`Mark all as read` } }}
+              onClick={markAllRead}
             >
-              <Trans id="inbox.tabs.rewards">Rewards</Trans>
-            </TabButton>
+              <Symbol size={20}>done_all</Symbol>
+            </button>
           </Show>
+          <button
+            class="tool"
+            data-wide=""
+            aria-label={t`View friend requests`}
+            use:floating={{ tooltip: { placement: "bottom", content: t`View friend requests` } }}
+            onClick={() => (props.onClose(), navigate("/friends"))}
+          >
+            <Symbol size={20}>person_add</Symbol>
+            <Show when={requests()}>
+              <span class="count">{requests()}</span>
+            </Show>
+          </button>
         </div>
-      }
-      actions={[
-        {
-          text: <Trans>Mark all as read</Trans>,
-          onClick: markAllRead,
-        },
-        { text: <Trans>Close</Trans> },
-      ]}
-    >
-      <div class={scrollArea} use:scrollable={{ direction: "y", showOnHover: true }}>
-      <Column gap="sm">
-        <Show when={openOfficial()}>
+      </header>
+
+      <nav>
+        <For each={tabs()}>
+          {(item) => (
+            <button data-on={tab() === item.id ? "" : undefined} onClick={() => select(item.id)}>
+              {item.label}
+              <Show when={item.count && item.id !== "rewards"}>
+                <span class="n">{item.count}</span>
+              </Show>
+            </button>
+          )}
+        </For>
+      </nav>
+
+      <div class="body">
+        <Show
+          when={openOfficial()}
+          fallback={
+            <Switch>
+              <Match when={tab() === "unreads"}>
+                <Show
+                  when={unreads().length || unreadOfficialMessages().length}
+                  fallback={
+                    <Empty
+                      icon="mark_chat_read"
+                      title={t`You're all caught up!`}
+                      text={t`Unread messages from your unmuted channels will show up here.`}
+                    />
+                  }
+                >
+                  <For each={unreadOfficialMessages()}>
+                    {(message) => (
+                      <Card>
+                        <button
+                          class="head"
+                          onClick={() => {
+                            setOpenOfficial(message);
+                            markOfficialMessagesRead(token(), [message.id]);
+                          }}
+                        >
+                          <Avatar src="/assets/web/android-chrome-192x192.png" fallback="Gangio" size={32} shape="rounded-square" />
+                          <span class="where">
+                            <strong>
+                              {message.title}
+                              <Symbol size={15} fill class="official">
+                                verified
+                              </Symbol>
+                            </strong>
+                            <small>{t`From Gangio`}</small>
+                          </span>
+                        </button>
+                        <p class="preview">{stripMarkdown(message.body)}</p>
+                      </Card>
+                    )}
+                  </For>
+                  <For each={unreads()}>
+                    {(channel: any) => <ChannelCard channel={channel} onJump={() => jumpTo(channel)} />}
+                  </For>
+                </Show>
+              </Match>
+
+              <Match when={tab() === "mentions"}>
+                <Show
+                  when={mentions().length}
+                  fallback={
+                    <Empty
+                      icon="alternate_email"
+                      title={t`No new mentions`}
+                      text={t`When someone @mentions you, it'll show up here.`}
+                    />
+                  }
+                >
+                  <For each={mentions()}>
+                    {(channel: any) => <ChannelCard channel={channel} mention onJump={() => jumpTo(channel)} />}
+                  </For>
+                </Show>
+              </Match>
+
+              <Match when={tab() === "invites"}>
+                <Show
+                  when={invitations().length}
+                  fallback={
+                    <Empty
+                      icon="mail"
+                      title={t`No pending invitations`}
+                      text={t`Server invites friends send you in DMs will show up here.`}
+                    />
+                  }
+                >
+                  <For each={invitations()}>
+                    {(channel: any) => {
+                      const msg = () => client().messages.get(channel.lastMessageId);
+                      const code = () => msg()?.contentPlain?.split("/invite/")[1]?.split(/\s/)[0];
+                      return (
+                        <Card>
+                          <div class="head">
+                            <Avatar
+                              src={channel.recipient?.animatedAvatarURL ?? channel.iconURL}
+                              fallback={channel.recipient?.username}
+                              size={32}
+                            />
+                            <span class="where">
+                              <strong>{channel.recipient?.displayName ?? channel.recipient?.username}</strong>
+                              <small>{t`Sent you an invite`}</small>
+                            </span>
+                            <span class="acts">
+                              <button
+                                class="act"
+                                data-good=""
+                                aria-label={t`Join`}
+                                use:floating={{ tooltip: { placement: "top", content: t`Join` } }}
+                                onClick={() => code() && acceptInvite(code()!, channel)}
+                              >
+                                <Symbol size={20}>check</Symbol>
+                              </button>
+                              <button
+                                class="act"
+                                aria-label={t`Dismiss`}
+                                use:floating={{ tooltip: { placement: "top", content: t`Dismiss` } }}
+                                onClick={() => channel.ack()}
+                              >
+                                <Symbol size={20}>close</Symbol>
+                              </button>
+                            </span>
+                          </div>
+                          <div class="invite">
+                            <Show when={code()} fallback={<p class="preview">{msg()?.contentPlain}</p>}>
+                              <Invite code={code()!} hideButton />
+                            </Show>
+                          </div>
+                        </Card>
+                      );
+                    }}
+                  </For>
+                </Show>
+              </Match>
+
+              <Match when={tab() === "rewards"}>
+                <Reward>
+                  <EarlyAdopterSVG />
+                  <strong>{t`Congratulations!`}</strong>
+                  <p>{t`You're one of our first 1000 users and got the Early Adopter badge.`}</p>
+                  <button
+                    onClick={() => {
+                      localStorage.setItem("reward_early_adopter_seen", "true");
+                      setRewardSeen(true);
+                      setTab("unreads");
+                    }}
+                  >
+                    {t`Collect badge`}
+                  </button>
+                </Reward>
+              </Match>
+            </Switch>
+          }
+        >
           {(message) => (
-            <Column gap="md">
-              <div style={{ display: "flex", "align-items": "center", gap: "var(--gap-sm)" }}>
-                <IconButton onPress={() => setOpenOfficial(undefined)}>
-                  <span style={{ "font-size": "18px" }}>&larr;</span>
-                </IconButton>
-                <strong>{message().title}</strong>
-                <OfficialBadge label={t`Official`} />
-              </div>
-              <div style={{ opacity: 0.6, "font-size": "0.8rem" }}>
-                {new Date(message().created_at).toLocaleString()}
-              </div>
+            <Official>
+              <button class="back" onClick={() => setOpenOfficial(undefined)}>
+                <Symbol size={18}>arrow_back</Symbol>
+                {t`Back`}
+              </button>
+              <h3>{message().title}</h3>
+              <small>{new Date(message().created_at).toLocaleString()}</small>
               <Markdown content={message().body} />
-            </Column>
+            </Official>
           )}
         </Show>
-        <Switch>
-          <Match when={!openOfficial() && tab() === "unreads"}>
-            <Show
-              when={unreads().length > 0 || unreadOfficialMessages().length > 0}
-              fallback={
-                <EmptyState>
-                  <MdNotifications {...symbolSize(48)} style={{ opacity: 0.2 }} />
-                  <Text class="body" size="medium">
-                    <Trans>You're all caught up!</Trans>
-                  </Text>
-                </EmptyState>
-              }
-            >
-              <For each={unreadOfficialMessages()}>
-                {(message) => (
-                  <CategoryButton
-                    onClick={() => showOfficial(message)}
-                    icon={
-                      <Avatar
-                        src="/assets/web/android-chrome-192x192.png"
-                        fallback="Gangio"
-                        size={32}
-                        shape="rounded-square"
-                      />
-                    }
-                    description={
-                      <div style={{ opacity: 0.6, "font-size": "0.85rem", overflow: "hidden", display: "-webkit-box", "-webkit-line-clamp": 2, "-webkit-box-orient": "vertical", "word-break": "break-word" }}>
-                        {stripMarkdown(message.body)}
-                      </div>
-                    }
-                  >
-                    <div style={{ display: "flex", "align-items": "center", gap: "var(--gap-sm)" }}>
-                      {message.title}
-                      <OfficialBadge label={t`Official`} />
-                    </div>
-                  </CategoryButton>
-                )}
-              </For>
-              <For each={unreads()}>
-                {(channel: any) => (
-                  <CategoryButton
-                    onClick={() => jumpTo(channel.id)}
-                    icon={
-                      <Avatar
-                        src={channel.iconURL}
-                        fallback={channel.name || channel.recipient?.username}
-                        size={32}
-                        shape="rounded-square"
-                      />
-                    }
-                    description={
-                      <div style={{ display: "flex", "flex-direction": "column", gap: "2px" }}>
-                        <div style={{ opacity: 0.8, "font-size": "0.8rem" }}>
-                          {channel.server?.name || (
-                            <Show when={channel.type === "DirectMessage"}>
-                               <Trans>Direct Message</Trans>
-                            </Show>
-                          )}
-                        </div>
-                        <Show when={client().messages.get(channel.lastMessageId)}>
-                          {(msg: any) => (
-                            <div style={{ opacity: 0.6, "font-size": "0.85rem", overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap" }}>
-                               {stripMarkdown(msg.contentPlain)}
-                            </div>
-                          )}
-                        </Show>
-                      </div>
-                    }
-                  >
-                    <div style={{ display: "flex", "align-items": "center", gap: "var(--gap-sm)" }}>
-                       <Show when={channel.type === "TextChannel"}>#</Show>
-                       {channel.name || channel.recipient?.username}
-                    </div>
-                  </CategoryButton>
-                )}
-              </For>
-            </Show>
-          </Match>
-          <Match when={!openOfficial() && tab() === "mentions"}>
-             <Show
-              when={mentions().length > 0}
-              fallback={
-                <EmptyState>
-                  <MdAlternateEmail {...symbolSize(48)} style={{ opacity: 0.2 }} />
-                  <Text class="body" size="medium">
-                    <Trans>No new mentions</Trans>
-                  </Text>
-                </EmptyState>
-              }
-            >
-              <For each={mentions()}>
-                {(channel: any) => (
-                  <CategoryButton
-                    onClick={() => jumpTo(channel.id)}
-                    icon={
-                      <Avatar
-                        src={channel.iconURL}
-                        fallback={channel.name || channel.recipient?.username}
-                        size={32}
-                        shape="rounded-square"
-                      />
-                    }
-                    action={
-                      <UnreadsUI.Graphic
-                        count={channel.mentions?.size ?? 0}
-                        unread
-                      />
-                    }
-                    description={
-                      <div style={{ display: "flex", "flex-direction": "column", gap: "2px" }}>
-                        <div style={{ color: "var(--md-sys-color-error)", "font-size": "0.8rem", "font-weight": 600 }}>
-                           <Trans>You were mentioned</Trans>
-                        </div>
-                        <Show when={client().messages.get(channel.lastMessageId)}>
-                          {(msg: any) => (
-                            <div style={{ opacity: 0.6, "font-size": "0.85rem", overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap" }}>
-                               {stripMarkdown(msg.contentPlain)}
-                            </div>
-                          )}
-                        </Show>
-                      </div>
-                    }
-                  >
-                    <div style={{ display: "flex", "align-items": "center", gap: "var(--gap-sm)" }}>
-                       <Show when={channel.type === "TextChannel"}>#</Show>
-                       {channel.name || channel.recipient?.username}
-                    </div>
-                  </CategoryButton>
-                )}
-              </For>
-            </Show>
-          </Match>
-          <Match when={!openOfficial() && tab() === "invites"}>
-             <Show
-              when={invitations().length > 0}
-              fallback={
-                <EmptyState>
-                  <MdSend {...symbolSize(48)} style={{ opacity: 0.2 }} />
-                  <Text class="body" size="medium">
-                    <Trans>No pending invitations</Trans>
-                  </Text>
-                </EmptyState>
-              }
-            >
-              <For each={invitations()}>
-                {(channel: any) => {
-                  const msg = client().messages.get(channel.lastMessageId);
-                  const code = msg?.contentPlain?.split("/invite/")[1]?.split(" ")[0];
-                  const [status, setStatus] = createSignal<"none" | "accepted" | "declined">("none");
-                  return (
-                    <CategoryButton
-                      onClick={() => jumpTo(channel.id)}
-                      icon={
-                        <Avatar
-                          src={channel.iconURL}
-                          fallback={channel.recipient?.username}
-                          size={32}
-                          shape="rounded-square"
-                        />
-                      }
-                      action={
-                        <div style={{ display: "flex", gap: "var(--gap-sm)" }}>
-                          <AcceptButton
-                            variant="standard"
-                            data-state={status() === "accepted" ? "accepted" : undefined}
-                            onClick={(e: any) => {
-                               e.stopPropagation();
-                               if (status() !== "none") return;
-                               setStatus("accepted");
-                               if (code) acceptInvite(code, channel);
-                            }}
-                          >
-                             <IoCheckmarkCircle size={24} />
-                          </AcceptButton>
-                          <DeclineButton
-                            variant="standard"
-                            data-state={status() === "declined" ? "declined" : undefined}
-                            onClick={(e: any) => {
-                               e.stopPropagation();
-                               if (status() !== "none") return;
-                               setStatus("declined");
-                               markRead(channel);
-                            }}
-                          >
-                             <FaSolidCircleXmark size={24} />
-                          </DeclineButton>
-                        </div>
-                      }
-                      description={
-                        <div style={{ display: "flex", "flex-direction": "column", gap: "var(--gap-sm)", "margin-top": "var(--gap-sm)" }}>
-                           <Show when={code} fallback={<Text size="small">{msg?.contentPlain}</Text>}>
-                              <Invite code={code!} hideButton />
-                           </Show>
-                        </div>
-                      }
-                    >
-                      <div style={{ display: "flex", "align-items": "center", gap: "var(--gap-sm)" }}>
-                         {channel.recipient?.username}
-                      </div>
-                    </CategoryButton>
-                  );
-                }}
-              </For>
-            </Show>
-          </Match>
-          <Match when={!openOfficial() && tab() === "rewards"}>
-             <Column gap="md">
-                <Text size="large" align="center" style={{ "font-weight": 700, opacity: 0.9 }}>
-                    <Trans id="inbox.rewards.congrats">Congratulations!</Trans>
-                </Text>
-                <div style={{
-                  display: "flex",
-                  "flex-direction": "column",
-                  "align-items": "center",
-                  gap: "16px",
-                  padding: "24px",
-                  background: "var(--md-sys-color-primary-container)",
-                  "border-radius": "16px",
-                  position: "relative",
-                  overflow: "hidden",
-                  "box-shadow": "0 0 20px rgba(var(--md-sys-color-primary-rgb), 0.3)",
-                  border: "1px solid rgba(var(--md-sys-color-primary-rgb), 0.2)"
-                }}>
-                    <RewardIconContainer>
-                       <EarlyAdopterSVG />
-                    </RewardIconContainer>
-                    <Text align="center" size="medium" style={{ "max-width": "240px", "line-height": "1.4" }}>
-                        <Trans id="inbox.rewards.badge_received">You're one of our first 1000 users! You've officially received the **Early Adopter** badge.</Trans>
-                    </Text>
-                    <CategoryButton 
-                        onClick={() => {
-                            localStorage.setItem("reward_early_adopter_seen", "true");
-                            setRewardSeen(true);
-                            setTab("unreads");
-                        }}
-                        icon={<IoCheckmarkCircle size={24} />}
-                        style={{ "margin-top": "8px" }}
-                    >
-                        <Trans id="inbox.rewards.collect">Collect Badge & Dismiss</Trans>
-                    </CategoryButton>
-                </div>
-             </Column>
-          </Match>
-        </Switch>
-      </Column>
       </div>
-    </Dialog>
+    </Panel>
+  );
+
+  return (
+    <Portal mount={document.getElementById("floating")!}>
+      <Scrim data-anchored={props.anchor ? "" : undefined} onClick={props.onClose}>
+        <Presence>
+          <Show when={props.show}>
+            <Motion.div
+              style={
+                props.anchor
+                  ? { position: "fixed", top: `${props.anchor.top}px`, right: `${props.anchor.right}px` }
+                  : undefined
+              }
+              initial={{ opacity: 0, scale: props.anchor ? 0.94 : 0.9, y: props.anchor ? -8 : 0 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.12 } }}
+              transition={{ duration: 0.24, easing: [0.34, 1.4, 0.64, 1] }}
+              class={props.anchor ? "anchored" : undefined}
+            >
+              {panel}
+            </Motion.div>
+          </Show>
+        </Presence>
+      </Scrim>
+    </Portal>
   );
 }
 
-const TabButton = styled("button", {
+/** One channel with something new, Discord style: where, actions, latest message */
+function ChannelCard(props: { channel: any; mention?: boolean; onJump: () => void }) {
+  const { t } = useLingui();
+  const client = useClient();
+  const channel = () => props.channel as Channel & any;
+  const last = () => client().messages.get(channel().lastMessageId);
+  const isDM = () => channel().type === "DirectMessage" || channel().type === "Group";
+  const title = () => channel().name ?? channel().recipient?.displayName ?? channel().recipient?.username;
+
+  return (
+    <Card>
+      <div class="head">
+        <button class="where-btn" onClick={props.onJump}>
+          <Avatar
+            src={isDM() ? (channel().recipient?.animatedAvatarURL ?? channel().iconURL) : channel().server?.animatedIconURL}
+            fallback={isDM() ? title() : channel().server?.name}
+            size={32}
+            shape={isDM() ? undefined : "rounded-square"}
+          />
+          <span class="where">
+            <strong>
+              <Show when={!isDM()}>
+                <span class="hash">#</span>
+              </Show>
+              {title()}
+            </strong>
+            <small>{isDM() ? t`Direct Message` : channel().server?.name}</small>
+          </span>
+        </button>
+        <span class="acts">
+          <Show when={props.mention}>
+            <span class="badge">@{channel().mentions?.size}</span>
+          </Show>
+          <button
+            class="act"
+            aria-label={t`Jump`}
+            use:floating={{ tooltip: { placement: "top", content: t`Jump` } }}
+            onClick={props.onJump}
+          >
+            <Symbol size={20}>arrow_outward</Symbol>
+          </button>
+          <button
+            class="act"
+            aria-label={t`Mark as read`}
+            use:floating={{ tooltip: { placement: "top", content: t`Mark as read` } }}
+            onClick={() => channel().ack()}
+          >
+            <Symbol size={20}>check</Symbol>
+          </button>
+        </span>
+      </div>
+      <Show
+        when={last()}
+        fallback={
+          <button class="msg" onClick={props.onJump}>
+            <span class="none">{t`New messages`}</span>
+          </button>
+        }
+      >
+        {(msg) => (
+          <button class="msg" onClick={props.onJump}>
+            <Avatar src={msg().author?.animatedAvatarURL} fallback={msg().author?.username} size={36} />
+            <span class="text">
+              <span class="who">
+                <strong>{msg().author?.displayName ?? msg().author?.username ?? t`Someone`}</strong>
+                <time>
+                  {msg().createdAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
+                </time>
+              </span>
+              <span class="content">{stripMarkdown(msg().contentPlain ?? "") || t`Sent an attachment`}</span>
+            </span>
+          </button>
+        )}
+      </Show>
+    </Card>
+  );
+}
+
+function Empty(props: { icon: string; title: string; text: string }): JSX.Element {
+  return (
+    <EmptyBase>
+      <span class="circle">
+        <Symbol size={34}>{props.icon}</Symbol>
+      </span>
+      <strong>{props.title}</strong>
+      <p>{props.text}</p>
+    </EmptyBase>
+  );
+}
+
+const Scrim = styled("div", {
   base: {
-    paddingInline: "var(--gap-md)",
-    paddingBlock: "var(--gap-sm)",
-    cursor: "pointer",
-    borderRadius: "var(--borderRadius-md)",
-    transition: "var(--transitions-fast) all",
+    position: "fixed",
+    inset: 0,
+    zIndex: 100,
+    display: "grid",
+    placeItems: "center",
+    background: "rgba(0, 0, 0, 0.6)",
+    animation: "scrimFadeIn 0.1s forwards",
+    "&[data-anchored]": { display: "block", background: "transparent" },
+  },
+});
 
-    lineHeight: "1.5rem",
-    fontSize: "1rem",
-    letterSpacing: "0.009375rem",
-    fontWeight: 550,
+const Panel = styled("div", {
+  base: {
+    width: "min(520px, calc(100vw - 24px))",
+    height: "min(640px, calc(100vh - 96px))",
+    display: "flex",
+    flexDirection: "column",
+    overflow: "hidden",
+    borderRadius: "12px",
+    color: "var(--md-sys-color-on-surface)",
+    background: "var(--md-sys-color-surface-container)",
+    boxShadow: "0 12px 40px rgba(0, 0, 0, 0.5), 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
 
-    opacity: 0.6,
-    _hover: {
-      opacity: 1,
+    "& header": { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 16px 8px 20px" },
+    "& h2": { display: "flex", alignItems: "center", gap: "10px", margin: 0, fontSize: "20px", fontWeight: 800 },
+    "& .tools": { display: "flex", gap: "8px" },
+    "& .tool": {
+      display: "inline-flex",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: "6px",
+      minWidth: "36px",
+      height: "36px",
+      padding: "0 8px",
+      border: "none",
+      borderRadius: "8px",
+      cursor: "pointer",
+      color: "var(--md-sys-color-on-surface-variant)",
       background: "var(--md-sys-color-surface-container-high)",
+      transition: "background 0.12s, color 0.12s",
+      _hover: { color: "var(--md-sys-color-on-surface)", background: "var(--md-sys-color-surface-container-highest)" },
     },
-  },
-  variants: {
-    active: {
-      true: {
-        opacity: 1,
-        color: "var(--md-sys-color-primary)",
-        background: "var(--md-sys-color-primary-container)",
-      },
+    "& .tool[data-wide]": { padding: "0 10px" },
+    "& .count": {
+      minWidth: "20px",
+      padding: "1px 6px",
+      borderRadius: "10px",
+      fontSize: "12px",
+      fontWeight: 800,
+      color: "var(--md-sys-color-on-surface)",
+      background: "var(--md-sys-color-surface-container-highest)",
+    },
+
+    "& nav": {
+      display: "flex",
+      gap: "20px",
+      padding: "0 20px",
+      borderBottom: "1px solid color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent)",
+    },
+    "& nav button": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "6px",
+      padding: "12px 0",
+      marginBottom: "-1px",
+      border: "none",
+      borderBottom: "2px solid transparent",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "14.5px",
+      fontWeight: 600,
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "transparent",
+      transition: "color 0.12s, border-color 0.12s",
+      _hover: { color: "var(--md-sys-color-on-surface)" },
+    },
+    "& nav button[data-on]": { color: "var(--md-sys-color-primary)", borderBottomColor: "var(--md-sys-color-primary)" },
+    "& nav .n": {
+      minWidth: "18px",
+      padding: "0 5px",
+      borderRadius: "9px",
+      fontSize: "11px",
+      fontWeight: 800,
+      lineHeight: "18px",
+      textAlign: "center",
+      color: "var(--md-sys-color-on-primary)",
+      background: "var(--md-sys-color-primary)",
+    },
+
+    "& .body": {
+      flex: 1,
+      minHeight: 0,
+      overflowY: "auto",
+      overscrollBehavior: "contain",
+      display: "flex",
+      flexDirection: "column",
+      gap: "10px",
+      padding: "12px",
+      scrollbarWidth: "thin",
     },
   },
 });
 
-const AcceptButton = styled(IconButton, {
+const Card = styled("div", {
   base: {
-    color: "var(--md-sys-color-on-surface-variant)",
-    opacity: 0.7,
-    transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
-    _hover: {
-      opacity: 1,
-      color: "#23a559",
-      transform: "scale(1.2) rotate(10deg)",
-      background: "rgba(35, 165, 89, 0.2)",
+    flexShrink: 0,
+    overflow: "hidden",
+    borderRadius: "10px",
+    background: "var(--md-sys-color-surface-container-high)",
+    boxShadow: "0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 5%, transparent)",
+
+    "& button": { border: "none", font: "inherit", color: "inherit", background: "transparent" },
+    "& .head": {
+      display: "flex",
+      alignItems: "center",
+      gap: "10px",
+      width: "100%",
+      padding: "10px 10px 10px 12px",
+      textAlign: "start",
+      cursor: "default",
+      borderBottom: "1px solid color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent)",
     },
-    _active: {
-      transform: "scale(0.95)",
+    "& button.head": { cursor: "pointer" },
+    "& .where-btn": { display: "flex", alignItems: "center", gap: "10px", flex: 1, minWidth: 0, padding: 0, cursor: "pointer", textAlign: "start" },
+    "& .where": { display: "flex", flexDirection: "column", flex: 1, minWidth: 0 },
+    "& .where strong": {
+      display: "flex",
+      alignItems: "center",
+      gap: "4px",
+      fontSize: "15px",
+      fontWeight: 700,
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap",
     },
-    "&[data-state='accepted']": {
-      opacity: 1,
-      color: "#23a559 !important",
-      background: "rgba(35, 165, 89, 0.2) !important",
-      transform: "scale(1.1)",
+    "& .hash": { color: "var(--md-sys-color-outline)", fontWeight: 500 },
+    "& .official": { color: "var(--md-sys-color-primary)" },
+    "& .where small": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+    "& .acts": { display: "flex", alignItems: "center", gap: "6px", flexShrink: 0 },
+    "& .badge": {
+      padding: "2px 7px",
+      borderRadius: "10px",
+      fontSize: "12px",
+      fontWeight: 800,
+      color: "#fff",
+      background: "var(--md-sys-color-error)",
     },
+    "& .act": {
+      display: "grid",
+      placeItems: "center",
+      width: "32px",
+      height: "32px",
+      borderRadius: "8px",
+      cursor: "pointer",
+      color: "var(--md-sys-color-on-surface-variant) !important",
+      background: "var(--md-sys-color-surface-container-highest) !important",
+      transition: "filter 0.12s, color 0.12s",
+      _hover: { color: "var(--md-sys-color-on-surface) !important", filter: "brightness(1.15)" },
+    },
+    "& .act[data-good]": { color: "#10b981 !important" },
+    "& .msg": {
+      display: "flex",
+      alignItems: "flex-start",
+      gap: "12px",
+      width: "100%",
+      padding: "12px 14px",
+      textAlign: "start",
+      cursor: "pointer",
+      transition: "background 0.12s",
+      _hover: { background: "color-mix(in srgb, var(--md-sys-color-on-surface) 4%, transparent) !important" },
+    },
+    "& .text": { display: "flex", flexDirection: "column", gap: "2px", minWidth: 0 },
+    "& .who": { display: "flex", alignItems: "baseline", gap: "8px" },
+    "& .who strong": { fontSize: "14.5px", fontWeight: 700 },
+    "& time": { fontSize: "11.5px", color: "var(--md-sys-color-outline)" },
+    "& .content": {
+      fontSize: "14px",
+      lineHeight: 1.4,
+      color: "var(--md-sys-color-on-surface)",
+      overflowWrap: "anywhere",
+      lineClamp: 3,
+    },
+    "& .none": { fontSize: "13.5px", fontStyle: "italic", color: "var(--md-sys-color-outline)" },
+    "& .preview": {
+      margin: 0,
+      padding: "10px 14px 12px",
+      fontSize: "13.5px",
+      lineHeight: 1.45,
+      color: "var(--md-sys-color-on-surface-variant)",
+      lineClamp: 3,
+    },
+    "& .invite": { padding: "10px 12px 12px" },
   },
 });
 
-const DeclineButton = styled(IconButton, {
+const EmptyBase = styled("div", {
   base: {
-    color: "var(--md-sys-color-on-surface-variant)",
-    opacity: 0.7,
-    transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
-    _hover: {
-      opacity: 1,
-      color: "#da373c",
-      transform: "scale(1.2) rotate(-10deg)",
-      background: "rgba(218, 55, 60, 0.2)",
-    },
-    _active: {
-      transform: "scale(0.95)",
-    },
-    "&[data-state='declined']": {
-      opacity: 1,
-      color: "#da373c !important",
-      background: "rgba(218, 55, 60, 0.2) !important",
-      transform: "scale(1.1)",
-    },
-  },
-});
-
-const EmptyState = styled("div", {
-  base: {
+    margin: "auto",
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
-    justifyContent: "center",
-    padding: "var(--gap-xl)",
-    gap: "var(--gap-md)",
-    opacity: 0.5,
+    gap: "8px",
+    maxWidth: "320px",
+    padding: "32px 16px",
+    textAlign: "center",
+    "& .circle": {
+      display: "grid",
+      placeItems: "center",
+      width: "72px",
+      height: "72px",
+      marginBottom: "6px",
+      borderRadius: "50%",
+      color: "var(--md-sys-color-primary)",
+      background: "color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent)",
+    },
+    "& strong": { fontSize: "17px", fontWeight: 800 },
+    "& p": { margin: 0, fontSize: "14px", lineHeight: 1.45, color: "var(--md-sys-color-on-surface-variant)" },
   },
 });
 
-const RewardIconContainer = styled("div", {
+const Official = styled("div", {
   base: {
-    width: "64px",
-    height: "64px",
-    display: "grid",
-    placeItems: "center",
-    position: "relative",
-    filter: "drop-shadow(0 0 10px var(--md-sys-color-primary))",
-    animation: "reward-glow 2s infinite alternate ease-in-out",
-
-    "& svg": {
-      width: "48px",
-      height: "48px",
+    display: "flex",
+    flexDirection: "column",
+    gap: "6px",
+    padding: "4px 6px",
+    "& .back": {
+      alignSelf: "flex-start",
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "4px",
+      height: "30px",
+      padding: "0 10px 0 6px",
+      marginBottom: "6px",
+      border: "none",
+      borderRadius: "8px",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "13px",
+      fontWeight: 700,
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "var(--md-sys-color-surface-container-high)",
     },
-
-    "@keyframes reward-glow": {
-      from: {
-        transform: "scale(1)",
-        filter: "drop-shadow(0 0 8px var(--md-sys-color-primary))",
-      },
-      to: {
-        transform: "scale(1.1)",
-        filter: "drop-shadow(0 0 20px var(--md-sys-color-primary))",
-      },
-    },
+    "& h3": { margin: 0, fontSize: "18px", fontWeight: 800 },
+    "& small": { fontSize: "12px", color: "var(--md-sys-color-outline)", marginBottom: "8px" },
+    "& img": { maxWidth: "100%" },
+    "& pre": { whiteSpace: "pre-wrap" },
   },
 });
 
-/**
- * Verified-style badge marking an official Gangio message
- */
-function OfficialBadge(props: { label: string }) {
-  return (
-    <Tooltip content={props.label} placement="top">
-      <span
-        style={{
-          display: "inline-flex",
-          color: "var(--md-sys-color-primary)",
-        }}
-      >
-        <BiSolidCheckCircle size={14} />
-      </span>
-    </Tooltip>
-  );
-}
-
-/**
- * Scrollable body that stays inside the dialog (never scrolls the page)
- */
-const scrollArea = css({
-  maxHeight: "min(60vh, 520px)",
-  overflowY: "auto",
-  overscrollBehavior: "contain",
-  paddingInlineEnd: "8px",
-  wordBreak: "break-word",
-  "& pre": { whiteSpace: "pre-wrap" },
-  "& img": { maxWidth: "100%" },
+const Reward = styled("div", {
+  base: {
+    margin: "auto",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: "10px",
+    maxWidth: "320px",
+    padding: "28px 20px",
+    textAlign: "center",
+    borderRadius: "14px",
+    background: "var(--md-sys-color-surface-container-high)",
+    "& svg": { width: "64px", height: "64px" },
+    "& strong": { fontSize: "18px", fontWeight: 800 },
+    "& p": { margin: 0, fontSize: "14px", lineHeight: 1.45, color: "var(--md-sys-color-on-surface-variant)" },
+    "& button": {
+      marginTop: "6px",
+      height: "38px",
+      padding: "0 20px",
+      border: "none",
+      borderRadius: "10px",
+      cursor: "pointer",
+      font: "inherit",
+      fontWeight: 800,
+      color: "#fff",
+      background: "#10b981",
+    },
+  },
 });
