@@ -7999,3 +7999,91 @@ msgstr "Note (only visible to you)"
 #: components/ui/components/features/profiles/ProfileNote.tsx
 msgid "Click to add a note"
 msgstr "Click to add a note"
+
+#: src/interface/Shortcuts.tsx
+msgid "Deafened"
+msgstr "Deafened"
+
+#: src/interface/Shortcuts.tsx
+msgid "Navigation"
+msgstr "Navigation"
+
+#: src/interface/Shortcuts.tsx
+msgid "Previous / next channel"
+msgstr "Previous / next channel"
+
+#: src/interface/Shortcuts.tsx
+msgid "Previous / next unread channel"
+msgstr "Previous / next unread channel"
+
+#: src/interface/Shortcuts.tsx
+msgid "Previous / next server"
+msgstr "Previous / next server"
+
+#: src/interface/Shortcuts.tsx
+msgid "Open inbox"
+msgstr "Open inbox"
+
+#: src/interface/Shortcuts.tsx
+msgid "Keyboard shortcuts"
+msgstr "Keyboard shortcuts"
+
+#: src/interface/Shortcuts.tsx
+msgid "Close popup or window"
+msgstr "Close popup or window"
+
+#: src/interface/Shortcuts.tsx
+msgid "Mark channel read and jump to bottom"
+msgstr "Mark channel read and jump to bottom"
+
+#: src/interface/Shortcuts.tsx
+msgid "Mark server read"
+msgstr "Mark server read"
+
+#: src/interface/Shortcuts.tsx
+msgid "Start typing anywhere"
+msgstr "Start typing anywhere"
+
+#: src/interface/Shortcuts.tsx
+msgid "Edit your last message"
+msgstr "Edit your last message"
+
+#: src/interface/Shortcuts.tsx
+msgid "New line"
+msgstr "New line"
+
+#: src/interface/Shortcuts.tsx
+msgid "Upload a file"
+msgstr "Upload a file"
+
+#: src/interface/Shortcuts.tsx
+msgid "Move around Gangio without touching the mouse."
+msgstr "Move around Gangio without touching the mouse."
+
+#: src/interface/Shortcuts.tsx
+msgid "Gang Coin Rush"
+msgstr "Gang Coin Rush"
+
+#: src/interface/Shortcuts.tsx
+msgid "You found the secret. Catch the coins, dodge the red ones."
+msgstr "You found the secret. Catch the coins, dodge the red ones."
+
+#: src/interface/Shortcuts.tsx
+msgid "Time's up!"
+msgstr "Time's up!"
+
+#: src/interface/Shortcuts.tsx
+msgid "You caught {count} coins"
+msgstr "You caught {count} coins"
+
+#: src/interface/Shortcuts.tsx
+msgid "Play again"
+msgstr "Play again"
+
+#: src/interface/Shortcuts.tsx
+msgid "or press Space"
+msgstr "or press Space"
+
+#: src/interface/Shortcuts.tsx
+msgid "to move"
+msgstr "to move"

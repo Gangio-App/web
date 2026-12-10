@@ -407,10 +407,17 @@ class Voice {
     this.#readyForParticipantSounds = false;
   }
 
+  /** Set by the provider: tells the server so others see the deafened icon */
+  onDeafen?: (channel: Channel, deafened: boolean) => void;
+
   async toggleDeafen() {
     const next = !this.deafen();
     this.#setDeafen(next);
     void playSound(next ? "user_deafen" : "user_undeafen");
+
+    // let everyone else in the call see the deafened icon
+    const channel = this.channel();
+    if (channel && this.state() === "CONNECTED") this.onDeafen?.(channel, next);
   }
 
   async toggleMute() {
@@ -579,6 +586,12 @@ export function VoiceContext(props: { children: JSX.Element }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useLingui();
+
+  voice.onDeafen = (channel, deafened) => {
+    void client()
+      ?.api.put(`/channels/${channel.id}/voice/deafen` as never, { deafened } as never)
+      .catch(() => void 0);
+  };
 
   voice.onRemoved = (channel) => {
     const name = channel.name ?? "";

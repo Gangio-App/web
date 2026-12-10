@@ -147,6 +147,23 @@ export const ServerSidebar = (props: Props) => {
     }
   };
 
+  // Alt+↑/↓ (and Alt+Shift for unread only) from the shortcuts module
+  const onChannelNav = (e: Event) => {
+    const { offset, unread } = (e as CustomEvent<{ offset: number; unread: boolean }>).detail;
+    const channels = visibleChannels();
+    const at = channels.findIndex((channel) => channel.id === props.channelId);
+    for (let step = 1; step <= channels.length; step++) {
+      const next = channels.at((at + offset * step) % channels.length);
+      if (!next || next.id === props.channelId) break;
+      if (!unread || next.unread) {
+        navigate(`/server/${props.server.id}/channel/${next.id}`);
+        break;
+      }
+    }
+  };
+  window.addEventListener("gangio:channel-nav", onChannelNav);
+  onCleanup(() => window.removeEventListener("gangio:channel-nav", onChannelNav));
+
   // todo: I think these cause the infinite hang bug:
 
   // createKeybind(KeybindAction.NAVIGATION_CHANNEL_UP, () => navigateChannel(-1));

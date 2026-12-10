@@ -8114,3 +8114,91 @@ msgstr "Not (sadece sen görebilirsin)"
 #: components/ui/components/features/profiles/ProfileNote.tsx
 msgid "Click to add a note"
 msgstr "Not eklemek için tıkla"
+
+#: src/interface/Shortcuts.tsx
+msgid "Deafened"
+msgstr "Sağırlaştırılmış"
+
+#: src/interface/Shortcuts.tsx
+msgid "Navigation"
+msgstr "Gezinme"
+
+#: src/interface/Shortcuts.tsx
+msgid "Previous / next channel"
+msgstr "Önceki / sonraki kanal"
+
+#: src/interface/Shortcuts.tsx
+msgid "Previous / next unread channel"
+msgstr "Önceki / sonraki okunmamış kanal"
+
+#: src/interface/Shortcuts.tsx
+msgid "Previous / next server"
+msgstr "Önceki / sonraki sunucu"
+
+#: src/interface/Shortcuts.tsx
+msgid "Open inbox"
+msgstr "Gelen kutusunu aç"
+
+#: src/interface/Shortcuts.tsx
+msgid "Keyboard shortcuts"
+msgstr "Klavye kısayolları"
+
+#: src/interface/Shortcuts.tsx
+msgid "Close popup or window"
+msgstr "Açılır pencereyi kapat"
+
+#: src/interface/Shortcuts.tsx
+msgid "Mark channel read and jump to bottom"
+msgstr "Kanalı okundu say ve en alta in"
+
+#: src/interface/Shortcuts.tsx
+msgid "Mark server read"
+msgstr "Sunucuyu okundu say"
+
+#: src/interface/Shortcuts.tsx
+msgid "Start typing anywhere"
+msgstr "Her yerden yazmaya başla"
+
+#: src/interface/Shortcuts.tsx
+msgid "Edit your last message"
+msgstr "Son mesajını düzenle"
+
+#: src/interface/Shortcuts.tsx
+msgid "New line"
+msgstr "Yeni satır"
+
+#: src/interface/Shortcuts.tsx
+msgid "Upload a file"
+msgstr "Dosya yükle"
+
+#: src/interface/Shortcuts.tsx
+msgid "Move around Gangio without touching the mouse."
+msgstr "Gangio’da fareye dokunmadan gezin."
+
+#: src/interface/Shortcuts.tsx
+msgid "Gang Coin Rush"
+msgstr "Gang Coin Avı"
+
+#: src/interface/Shortcuts.tsx
+msgid "You found the secret. Catch the coins, dodge the red ones."
+msgstr "Sırrı buldun. Coinleri yakala, kırmızılardan kaç."
+
+#: src/interface/Shortcuts.tsx
+msgid "Time's up!"
+msgstr "Süre doldu!"
+
+#: src/interface/Shortcuts.tsx
+msgid "You caught {count} coins"
+msgstr "{count} coin yakaladın"
+
+#: src/interface/Shortcuts.tsx
+msgid "Play again"
+msgstr "Tekrar oyna"
+
+#: src/interface/Shortcuts.tsx
+msgid "or press Space"
+msgstr "ya da Boşluk tuşuna bas"
+
+#: src/interface/Shortcuts.tsx
+msgid "to move"
+msgstr "ile hareket et"

@@ -26,6 +26,7 @@ import { DownloadBar } from "./interface/DownloadBar";
 import { Landing } from "./interface/Landing";
 import { Sidebar } from "./interface/Sidebar";
 import { MobileNavbar } from "./interface/navigation/MobileNavbar";
+import { Shortcuts } from "./interface/Shortcuts";
 
 /**
  * Application layout
@@ -311,6 +312,7 @@ const Interface = (props: { children: JSX.Element }) => {
         </Switch>
 
         <NotificationsWorker />
+        <Shortcuts />
       </div>
     </MessageCache>
   );

@@ -7501,3 +7501,91 @@ msgstr ""
 #: components/ui/components/features/profiles/ProfileNote.tsx
 msgid "Click to add a note"
 msgstr ""
+
+#: src/interface/Shortcuts.tsx
+msgid "Deafened"
+msgstr ""
+
+#: src/interface/Shortcuts.tsx
+msgid "Navigation"
+msgstr ""
+
+#: src/interface/Shortcuts.tsx
+msgid "Previous / next channel"
+msgstr ""
+
+#: src/interface/Shortcuts.tsx
+msgid "Previous / next unread channel"
+msgstr ""
+
+#: src/interface/Shortcuts.tsx
+msgid "Previous / next server"
+msgstr ""
+
+#: src/interface/Shortcuts.tsx
+msgid "Open inbox"
+msgstr ""
+
+#: src/interface/Shortcuts.tsx
+msgid "Keyboard shortcuts"
+msgstr ""
+
+#: src/interface/Shortcuts.tsx
+msgid "Close popup or window"
+msgstr ""
+
+#: src/interface/Shortcuts.tsx
+msgid "Mark channel read and jump to bottom"
+msgstr ""
+
+#: src/interface/Shortcuts.tsx
+msgid "Mark server read"
+msgstr ""
+
+#: src/interface/Shortcuts.tsx
+msgid "Start typing anywhere"
+msgstr ""
+
+#: src/interface/Shortcuts.tsx
+msgid "Edit your last message"
+msgstr ""
+
+#: src/interface/Shortcuts.tsx
+msgid "New line"
+msgstr ""
+
+#: src/interface/Shortcuts.tsx
+msgid "Upload a file"
+msgstr ""
+
+#: src/interface/Shortcuts.tsx
+msgid "Move around Gangio without touching the mouse."
+msgstr ""
+
+#: src/interface/Shortcuts.tsx
+msgid "Gang Coin Rush"
+msgstr ""
+
+#: src/interface/Shortcuts.tsx
+msgid "You found the secret. Catch the coins, dodge the red ones."
+msgstr ""
+
+#: src/interface/Shortcuts.tsx
+msgid "Time's up!"
+msgstr ""
+
+#: src/interface/Shortcuts.tsx
+msgid "You caught {count} coins"
+msgstr ""
+
+#: src/interface/Shortcuts.tsx
+msgid "Play again"
+msgstr ""
+
+#: src/interface/Shortcuts.tsx
+msgid "or press Space"
+msgstr ""
+
+#: src/interface/Shortcuts.tsx
+msgid "to move"
+msgstr ""

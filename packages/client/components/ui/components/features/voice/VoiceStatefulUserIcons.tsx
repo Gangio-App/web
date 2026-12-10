@@ -2,6 +2,8 @@ import { Show } from "solid-js";
 
 import { useLingui } from "@lingui-solid/solid/macro";
 
+import { useClient } from "@revolt/client";
+import { useVoice } from "@revolt/rtc";
 import { useState } from "@revolt/state";
 
 import { Symbol } from "../../utils/Symbol";
@@ -18,6 +20,15 @@ export function VoiceStatefulUserIcons(props: {
 }) {
   const { t } = useLingui();
   const state = useState();
+  const voice = useVoice();
+  const client = useClient();
+
+  /** Your own deafen is known right away; everyone else's comes from the server */
+  const isDeafened = () => {
+    if (props.deafened) return true;
+    if (props.userId === client().user?.id) return voice.deafen();
+    return voice.channel()?.voiceParticipants.get(props.userId)?.isReceiving() === false;
+  };
 
   const isMuted = () =>
     state.voice.getUserMuted(props.userId) ? "by-user" : props.muted || false;
@@ -43,8 +54,10 @@ export function VoiceStatefulUserIcons(props: {
           mic_off
         </Symbol>
       </Show>
-      <Show when={props.deafened}>
-        <Symbol size={16}>headset_off</Symbol>
+      <Show when={isDeafened()}>
+        <Symbol size={16} use:floating={{ tooltip: { placement: "top", content: t`Deafened` } }}>
+          headset_off
+        </Symbol>
       </Show>
       <Show when={props.camera}>
         <Symbol size={16}>camera_video</Symbol>

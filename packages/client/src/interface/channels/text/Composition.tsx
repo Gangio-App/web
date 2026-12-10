@@ -324,6 +324,11 @@ export function MessageComposition(props: Props) {
     }
   }
 
+  // Ctrl+Shift+U from the shortcuts module
+  const onUploadShortcut = () => addFile();
+  window.addEventListener("gangio:upload", onUploadShortcut);
+  onCleanup(() => window.removeEventListener("gangio:upload", onUploadShortcut));
+
   /**
    * Add a file to the message
    */

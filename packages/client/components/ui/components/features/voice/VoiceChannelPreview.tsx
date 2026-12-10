@@ -107,7 +107,9 @@ function ParticipantLive(props: { channel: Channel }) {
       userId={participant.identity}
       speaking={isSpeaking()}
       muted={isMuted()}
-      deafened={false}
+      deafened={
+        props.channel.voiceParticipants.get(participant.identity)?.isReceiving() === false
+      }
       camera={!cameraOff()}
       screenshare={!screenOff()}
       channel={props.channel}
