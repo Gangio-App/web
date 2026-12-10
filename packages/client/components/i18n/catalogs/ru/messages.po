@@ -7465,3 +7465,31 @@ msgstr ""
 #: components/modal/modals/CustomStatus.tsx
 msgid "Who can see my full profile"
 msgstr ""
+
+#: components/modal/modals/UserProfile.tsx
+msgid "About Me"
+msgstr ""
+
+#: components/modal/modals/UserProfile.tsx
+msgid "Member Since"
+msgstr ""
+
+#: components/modal/modals/UserProfile.tsx
+msgid "Activity"
+msgstr ""
+
+#: components/modal/modals/UserProfile.tsx
+msgid "{count} Mutual Friends"
+msgstr ""
+
+#: components/modal/modals/UserProfile.tsx
+msgid "No Mutual Friends"
+msgstr ""
+
+#: components/modal/modals/UserProfile.tsx
+msgid "{count} Mutual Servers"
+msgstr ""
+
+#: components/modal/modals/UserProfile.tsx
+msgid "No Mutual Servers"
+msgstr ""

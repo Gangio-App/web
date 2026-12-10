@@ -3,7 +3,10 @@ import { useLingui } from "@lingui-solid/solid/macro";
 import { useQuery } from "@tanstack/solid-query";
 import { styled } from "styled-system/jsx";
 import { css } from "styled-system/css";
-import { ServerMember, User, Server } from "stoat.js";
+import { ServerMember, User, Server, UserPermission } from "stoat.js";
+
+import { UserContextMenu } from "@revolt/app";
+import { useNavigate } from "@revolt/routing";
 
 import { Markdown } from "@revolt/markdown";
 import { Dialog, DialogProps, Profile, Avatar, OverflowingText, NameGlow, UserStatus } from "@revolt/ui";
@@ -253,6 +256,44 @@ export function UserProfileModal(
     },
   }));
 
+  const navigate = useNavigate();
+  const [busy, setBusy] = createSignal(false);
+  const canMessage = () =>
+    !props.user.bot && !props.user.self && (props.user.permission & UserPermission.SendMessage) !== 0;
+
+  async function act(fn: () => Promise<unknown>) {
+    setBusy(true);
+    try {
+      await fn();
+    } catch (error) {
+      openModal({ type: "error2", error });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function openDm() {
+    props.user
+      .openDM()
+      .then((channel) => {
+        props.onClose();
+        navigate(channel.path ?? `/channel/${channel.id}`);
+      })
+      .catch(() =>
+        openModal({
+          type: "error2",
+          error: new Error(t`Couldn't open a DM. They may only accept messages from friends.`),
+        }),
+      );
+  }
+
+  function openGift() {
+    props.user
+      .openDM()
+      .then((channel) => openModal({ type: "send_gift", user: props.user, channel }))
+      .catch(() => void 0);
+  }
+
   const friendCount = () => mutualQuery.data?.users.length ?? 0;
   const serverCount = () => mutualQuery.data?.groups.length ?? 0;
 
@@ -260,32 +301,31 @@ export function UserProfileModal(
     <Dialog
       show={props.show}
       onClose={props.onClose}
-      minWidth={800}
       padding={0}
     >
       <ModalContainer>
-        {/* CLOSE BUTTON */}
-        <CloseWrapper>
-          <CloseButton onClick={props.onClose}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-          </CloseButton>
-          <EscHint>ESC</EscHint>
-        </CloseWrapper>
+        <Show when={privateProfileFor(props.user)}>
+          <PrivateStrip>
+            <Symbol size={16} fill>
+              lock
+            </Symbol>
+            {t`Private Profile`}
+          </PrivateStrip>
+        </Show>
 
+        <CloseButton
+          aria-label={t`Close`}
+          style={{ top: privateProfileFor(props.user) ? "4px" : "14px" }}
+          onClick={props.onClose}
+        >
+          <Symbol size={22}>close</Symbol>
+        </CloseButton>
+
+        <Columns>
         {/* LEFT PANEL */}
         <LeftPanel>
-          <Show when={privateProfileFor(props.user)}>
-            <PrivateStrip>
-              <Symbol size={16} fill>
-                lock
-              </Symbol>
-              {t`Private Profile`}
-            </PrivateStrip>
-          </Show>
           <CustomBanner
+            data-empty={profileQuery.data?.animatedBannerURL ? undefined : ""}
             style={{
               "background-image": profileQuery.data?.animatedBannerURL ? `url('${profileQuery.data.animatedBannerURL}')` : "none",
             }}
@@ -294,8 +334,7 @@ export function UserProfileModal(
                 ? () => openModal({ type: "image_viewer", file: profileQuery.data!.banner! })
                 : undefined
             }
-          >
-          </CustomBanner>
+          />
 
           <LeftContent>
             {/* avatar overlaps the banner; the status bubble sits beside it */}
@@ -304,7 +343,7 @@ export function UserProfileModal(
                 <Avatar
                   src={props.user.animatedAvatarURL}
                   frame={frameFor(props.user.id) ?? undefined}
-                  size={92}
+                  size={96}
                   holepunch="bottom-right"
                   overlay={<UserStatus.Graphic status={props.user.presence} />}
                   onClick={(e: Event) => {
@@ -333,45 +372,138 @@ export function UserProfileModal(
                   {props.user.displayName || props.user.username}
                 </NameGlow>
               </DisplayName>
-              <UsernameRow>
-                <UsernameText>
-                  {props.user.username}
-                  <Show when={props.user.discriminator !== "0000"}>
-                    <span>#{props.user.discriminator}</span>
-                  </Show>
-                  <ServerTag userId={props.user.id} />
-                </UsernameText>
-                <BadgeList>
-                  <Profile.Badges user={props.user} compact />
-                </BadgeList>
-              </UsernameRow>
+              <UsernameText>
+                {props.user.username}
+                <Show when={props.user.discriminator !== "0000"}>
+                  <span>#{props.user.discriminator}</span>
+                </Show>
+                <ServerTag userId={props.user.id} />
+              </UsernameText>
+              <BadgeList>
+                <Profile.Badges user={props.user} compact />
+              </BadgeList>
             </IdentitySection>
 
-            <ActionsWrapper>
-              <Profile.Actions user={props.user} width={3} />
-            </ActionsWrapper>
+            {/* one row: main action, then small square buttons */}
+            <ActionRow>
+              <Switch>
+                <Match when={props.user.self}>
+                  <button class="main" onClick={() => (props.onClose(), openModal({ type: "settings", config: "user" }))}>
+                    <Symbol size={18}>edit</Symbol>
+                    {t`Edit Profile`}
+                  </button>
+                </Match>
+                <Match when={props.user.bot}>
+                  <Show when={canMessage()}>
+                    <button class="main" onClick={openDm}>
+                      <Symbol size={18}>chat_bubble</Symbol>
+                      {t`Message`}
+                    </button>
+                  </Show>
+                </Match>
+                <Match when={props.user.relationship === "None"}>
+                  <button class="main" disabled={busy()} onClick={() => act(() => props.user.addFriend())}>
+                    <Symbol size={18}>person_add</Symbol>
+                    {t`Add Friend`}
+                  </button>
+                </Match>
+                <Match when={props.user.relationship === "Incoming"}>
+                  <button class="main" disabled={busy()} onClick={() => act(() => props.user.addFriend())}>
+                    <Symbol size={18}>how_to_reg</Symbol>
+                    {t`Accept`}
+                  </button>
+                  <button
+                    class="sq"
+                    aria-label={t`Ignore`}
+                    disabled={busy()}
+                    use:floating={{ tooltip: { placement: "top", content: t`Ignore` } }}
+                    onClick={() => act(() => props.user.removeFriend())}
+                  >
+                    <Symbol size={20}>close</Symbol>
+                  </button>
+                </Match>
+                <Match when={props.user.relationship === "Outgoing"}>
+                  <button
+                    class="main"
+                    data-quiet=""
+                    disabled={busy()}
+                    use:floating={{ tooltip: { placement: "top", content: t`Cancel friend request` } }}
+                    onClick={() => act(() => props.user.removeFriend())}
+                  >
+                    <Symbol size={18}>schedule_send</Symbol>
+                    {t`Pending`}
+                  </button>
+                </Match>
+                <Match when={props.user.relationship === "Friend" && canMessage()}>
+                  <button class="main" onClick={openDm}>
+                    <Symbol size={18}>chat_bubble</Symbol>
+                    {t`Message`}
+                  </button>
+                </Match>
+              </Switch>
+
+              <Show when={canMessage() && props.user.relationship !== "Friend"}>
+                <button
+                  class="sq"
+                  aria-label={t`Message`}
+                  use:floating={{ tooltip: { placement: "top", content: t`Message` } }}
+                  onClick={openDm}
+                >
+                  <Symbol size={20}>chat_bubble</Symbol>
+                </button>
+              </Show>
+              <Show when={canMessage()}>
+                <button
+                  class="sq"
+                  aria-label={t`Send a gift`}
+                  use:floating={{ tooltip: { placement: "top", content: t`Send a gift` } }}
+                  onClick={openGift}
+                >
+                  <Symbol size={20}>redeem</Symbol>
+                </button>
+              </Show>
+              <button
+                class="sq"
+                aria-label={t`More`}
+                use:floating={{
+                  contextMenu: () => <UserContextMenu user={props.user} />,
+                  contextMenuHandler: "click",
+                }}
+              >
+                <Symbol size={20}>more_horiz</Symbol>
+              </button>
+            </ActionRow>
 
             <Show when={privateProfileFor(props.user)}>
-              <LeftSectionCard>
-                <BioText>
-                  {(() => {
-                    const name = props.user.displayName || props.user.username;
-                    return privateProfileFor(props.user) === "friends"
-                      ? t`${name}'s profile is private, so some info is hidden. Add them as a friend to see more.`
-                      : t`${name}'s profile is private, so some info is hidden.`;
-                  })()}
-                </BioText>
-              </LeftSectionCard>
+              <PrivateNote>
+                {(() => {
+                  const name = props.user.displayName || props.user.username;
+                  return privateProfileFor(props.user) === "friends"
+                    ? t`${name}'s profile is private, so some info is hidden. Add them as a friend to see more.`
+                    : t`${name}'s profile is private, so some info is hidden.`;
+                })()}
+              </PrivateNote>
             </Show>
 
             <Show when={profileQuery.data?.content}>
-              <LeftSectionCard>
-                <SectionLabel>About Me</SectionLabel>
+              <InfoBlock>
+                <SectionLabel>{t`About Me`}</SectionLabel>
                 <BioText>
                   <Markdown content={profileQuery.data?.content ?? ""} />
                 </BioText>
-              </LeftSectionCard>
+              </InfoBlock>
             </Show>
+
+            <InfoBlock>
+              <SectionLabel>{t`Member Since`}</SectionLabel>
+              <BioText>
+                {props.user.createdAt.toLocaleDateString(undefined, {
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
+                })}
+              </BioText>
+            </InfoBlock>
           </LeftContent>
         </LeftPanel>
 
@@ -385,20 +517,20 @@ export function UserProfileModal(
                 activityQuery.refetch();
               }}
             >
-              Activity
+              {t`Activity`}
             </Tab>
             <Show when={!props.user.self && !props.user.bot}>
               <Tab
                 active={activeTab() === "friends"}
                 onClick={() => setActiveTab("friends")}
               >
-                Friends ({friendCount()})
+                {(() => { const count = friendCount(); return count ? t`${count} Mutual Friends` : t`No Mutual Friends`; })()}
               </Tab>
               <Tab
                 active={activeTab() === "servers"}
                 onClick={() => setActiveTab("servers")}
               >
-                Servers ({serverCount()})
+                {(() => { const count = serverCount(); return count ? t`${count} Mutual Servers` : t`No Mutual Servers`; })()}
               </Tab>
             </Show>
           </TabBar>
@@ -612,6 +744,7 @@ export function UserProfileModal(
             </Switch>
           </TabContent>
         </RightPanel>
+        </Columns>
       </ModalContainer>
     </Dialog>
   );
@@ -621,81 +754,115 @@ export function UserProfileModal(
 
 const ModalContainer = styled("div", {
   base: {
-    display: "flex",
-    minHeight: "500px",
-    maxHeight: "85vh",
-    overflow: "hidden",
-    borderRadius: "var(--borderRadius-xl)",
     position: "relative",
+    display: "flex",
+    flexDirection: "column",
+    width: "min(940px, calc(100vw - 48px))",
+    height: "min(680px, 85vh)",
+    overflow: "hidden",
+    borderRadius: "16px",
+    background: "var(--md-sys-color-surface-container)",
   },
 });
 
-const CloseWrapper = styled("div", {
+const Columns = styled("div", {
   base: {
-    position: "absolute",
-    top: "20px",
-    right: "20px",
-    zIndex: 10,
+    flex: 1,
+    minHeight: 0,
     display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    gap: "4px",
+    "@media (max-width: 760px)": { flexDirection: "column", overflowY: "auto" },
   },
 });
+
+const ActionRow = styled("div", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "8px",
+    "& button": {
+      display: "inline-flex",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: "6px",
+      height: "36px",
+      border: "none",
+      borderRadius: "8px",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "14px",
+      fontWeight: 600,
+      whiteSpace: "nowrap",
+      transition: "background 0.12s, filter 0.12s",
+      _disabled: { opacity: 0.6, cursor: "default" },
+    },
+    "& .main": {
+      padding: "0 16px",
+      color: "var(--md-sys-color-on-primary)",
+      background: "var(--md-sys-color-primary)",
+      _hover: { filter: "brightness(1.08)" },
+    },
+    "& .main[data-quiet]": {
+      color: "var(--md-sys-color-on-surface)",
+      background: "var(--md-sys-color-surface-container-highest)",
+    },
+    "& .sq": {
+      width: "36px",
+      padding: 0,
+      color: "var(--md-sys-color-on-surface)",
+      background: "var(--md-sys-color-surface-container-highest)",
+      _hover: { background: "color-mix(in srgb, var(--md-sys-color-on-surface) 16%, var(--md-sys-color-surface-container-highest))" },
+    },
+  },
+});
+
+const InfoBlock = styled("div", {
+  base: { display: "flex", flexDirection: "column", gap: "6px" },
+});
+
+const PrivateNote = styled("div", {
+  base: {
+    padding: "12px 14px",
+    borderRadius: "10px",
+    fontSize: "14px",
+    lineHeight: 1.45,
+    color: "var(--md-sys-color-on-surface)",
+    background: "var(--md-sys-color-surface-container-high)",
+  },
+});
+
 
 const CloseButton = styled("button", {
   base: {
-    background: "rgba(0,0,0,0.15)",
-    color: "rgba(255,255,255,0.8)",
-    border: "none",
-    borderRadius: "12px",
+    position: "absolute",
+    top: "12px",
+    right: "12px",
+    zIndex: 10,
+    display: "grid",
+    placeItems: "center",
     width: "36px",
     height: "36px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
+    border: "none",
+    borderRadius: "50%",
     cursor: "pointer",
-    transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
-    backdropFilter: "blur(8px)",
-
-    _hover: {
-      background: "rgba(0,0,0,0.4)",
-      color: "white",
-      transform: "scale(1.05)",
-    },
-
-    _active: {
-      transform: "scale(0.95)",
-    },
+    color: "var(--md-sys-color-on-surface-variant)",
+    background: "var(--md-sys-color-surface-container-high)",
+    transition: "background 0.12s, color 0.12s",
+    _hover: { color: "var(--md-sys-color-on-surface)", background: "var(--md-sys-color-surface-container-highest)" },
   },
 });
 
-const EscHint = styled("span", {
-  base: {
-    fontSize: "9px",
-    fontWeight: "800",
-    color: "white",
-    opacity: 0.4,
-    letterSpacing: "0.05em",
-    textShadow: "0 1px 2px rgba(0,0,0,0.5)",
-  },
-});
 
 const LeftPanel = styled("div", {
   base: {
-    width: "340px",
+    width: "360px",
     flexShrink: 0,
     display: "flex",
     flexDirection: "column",
-    background: "var(--md-sys-color-surface-container)",
-    borderRight: "1px solid var(--md-sys-color-outline-variant)",
+    background: "var(--md-sys-color-surface-container-low)",
     overflowY: "auto",
     scrollbarWidth: "none",
     "&::-webkit-scrollbar": { display: "none" },
-
-    "& > div:first-child": {
-      gridColumn: "unset",
-    },
+    "@media (max-width: 760px)": { width: "100%", overflowY: "visible" },
   },
 });
 
@@ -704,35 +871,20 @@ const LeftContent = styled("div", {
     display: "flex",
     flexDirection: "column",
     gap: "16px",
-    padding: "0 24px 24px",
+    padding: "0 20px 24px",
     position: "relative",
     zIndex: 1,
-
-    "& > *": {
-      gridColumn: "unset !important",
-    },
   },
 });
 
-const ActionsWrapper = styled("div", {
-  base: {
-    display: "flex",
-    "& > div": {
-      width: "100%",
-      justifyContent: "flex-start",
-      flexWrap: "wrap",
-      gap: "8px",
-    },
-  },
-});
 
 const HeaderRow = styled("div", {
   base: {
     display: "flex",
     alignItems: "flex-start",
     gap: "12px",
-    marginTop: "-52px",
-    marginBottom: "-4px",
+    marginTop: "-56px",
+    marginBottom: "-6px",
   },
 });
 
@@ -748,14 +900,13 @@ const BubbleWrap = styled("div", {
 
 const CustomBanner = styled("div", {
   base: {
-    height: "160px",
+    flexShrink: 0,
+    height: "140px",
     width: "100%",
     backgroundSize: "cover",
     backgroundPosition: "center",
-    backgroundColor: "var(--md-sys-color-surface-variant)",
-    position: "relative",
-    borderTopLeftRadius: "var(--borderRadius-xl)",
-    cursor: "pointer",
+    backgroundColor: "color-mix(in srgb, var(--md-sys-color-primary) 30%, var(--md-sys-color-surface-container-highest))",
+    "&:not([data-empty])": { cursor: "pointer" },
   },
 });
 
@@ -763,8 +914,8 @@ const CustomAvatarWrapper = styled("div", {
   base: {
     flexShrink: 0,
     borderRadius: "50%",
-    border: "6px solid var(--md-sys-color-surface-container)", // Matches LeftPanel background
-    background: "var(--md-sys-color-surface-container)",
+    border: "6px solid var(--md-sys-color-surface-container-low)",
+    background: "var(--md-sys-color-surface-container-low)",
     zIndex: 10,
   },
 });
@@ -774,7 +925,6 @@ const IdentitySection = styled("div", {
     display: "flex",
     flexDirection: "column",
     gap: "4px",
-    marginBottom: "4px",
   },
 });
 
@@ -788,27 +938,17 @@ const DisplayName = styled("h1", {
   },
 });
 
-const UsernameRow = styled("div", {
-  base: {
-    display: "flex",
-    alignItems: "center",
-    gap: "12px",
-    flexWrap: "wrap",
-  },
-});
 
 const UsernameText = styled("div", {
   base: {
-    fontSize: "14px",
-    fontWeight: "600",
-    color: "var(--md-sys-color-on-surface-variant)",
     display: "flex",
     alignItems: "center",
-
-    "& span": {
-      opacity: 0.5,
-      fontWeight: "400",
-    },
+    flexWrap: "wrap",
+    gap: "6px",
+    fontSize: "14px",
+    fontWeight: 500,
+    color: "var(--md-sys-color-on-surface)",
+    "& > span": { marginLeft: "-6px", color: "var(--md-sys-color-on-surface-variant)" },
   },
 });
 
@@ -817,32 +957,17 @@ const BadgeList = styled("div", {
     display: "flex",
     alignItems: "center",
     gap: "4px",
-    
-    // Override some internal badge styling if possible
-    "& > div": {
-      display: "flex",
-      gap: "4px",
-      padding: "0",
-      background: "none",
-    }
+    marginTop: "4px",
+    "&:empty": { display: "none" },
+    "& > div": { display: "flex", gap: "4px", padding: 0, background: "none" },
   },
 });
 
-const LeftSectionCard = styled("div", {
-  base: {
-    background: "var(--md-sys-color-surface-container-high)",
-    borderRadius: "18px",
-    padding: "14px 16px",
-    display: "flex",
-    flexDirection: "column",
-    gap: "2px",
-  },
-});
 
 const ThinkingCircle = styled("div", {
   base: {
     position: "absolute",
-    background: "var(--md-sys-color-surface-container)",
+    background: "var(--md-sys-color-surface-container-high)",
     borderRadius: "100%",
   },
 });
@@ -850,7 +975,7 @@ const ThinkingCircle = styled("div", {
 const StatusBubble = styled("div", {
   base: {
     padding: "6px 12px",
-    background: "var(--md-sys-color-surface-container)",
+    background: "var(--md-sys-color-surface-container-high)",
     borderRadius: "16px",
     fontSize: "12px",
     fontWeight: 600,
@@ -882,18 +1007,18 @@ const RightPanel = styled("div", {
     display: "flex",
     flexDirection: "column",
     minWidth: 0,
-    background: "var(--md-sys-color-surface-container-low)",
+    background: "var(--md-sys-color-surface-container)",
   },
 });
 
 const TabBar = styled("div", {
   base: {
     display: "flex",
-    gap: "0",
-    borderBottom: "1px solid var(--md-sys-color-outline-variant)",
-    padding: "0 60px 0 20px",
+    gap: "24px",
+    margin: "0 24px",
+    padding: "20px 48px 0 0",
+    borderBottom: "1px solid color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent)",
     flexShrink: 0,
-    background: "var(--md-sys-color-surface-container)",
   },
 });
 
@@ -901,25 +1026,21 @@ const Tab = styled("button", {
   base: {
     all: "unset",
     cursor: "pointer",
-    padding: "12px 14px",
-    fontSize: "11px",
-    fontWeight: "700",
-    textTransform: "uppercase",
-    letterSpacing: "0.04em",
+    padding: "0 0 12px",
+    marginBottom: "-1px",
+    fontSize: "15px",
+    fontWeight: 600,
     color: "var(--md-sys-color-on-surface-variant)",
     borderBottom: "2px solid transparent",
-    transition: "all 0.2s",
+    transition: "color 0.12s, border-color 0.12s",
     whiteSpace: "nowrap",
-
-    _hover: {
-      color: "var(--md-sys-color-on-surface)",
-    },
+    _hover: { color: "var(--md-sys-color-on-surface)" },
   },
   variants: {
     active: {
       true: {
         color: "var(--md-sys-color-on-surface)",
-        borderBottomColor: "var(--md-sys-color-primary)",
+        borderBottomColor: "var(--md-sys-color-on-surface)",
       },
     },
   },
@@ -1171,14 +1292,16 @@ const MutualUsername = styled("span", {
 
 const PrivateStrip = styled("div", {
   base: {
+    flexShrink: 0,
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
     gap: "6px",
-    height: "36px",
-    fontSize: "13px",
-    fontWeight: 700,
+    height: "44px",
+    fontSize: "15px",
+    fontWeight: 600,
     color: "var(--md-sys-color-on-surface)",
     background: "var(--md-sys-color-surface-container-high)",
+    borderBottom: "1px solid color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
   },
 });

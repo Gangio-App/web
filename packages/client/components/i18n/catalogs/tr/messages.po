@@ -8078,3 +8078,31 @@ msgstr "Gizli profil, biyografini ve afişini gizler. Diğerleri bunun yerine Gi
 #: components/modal/modals/CustomStatus.tsx
 msgid "Who can see my full profile"
 msgstr "Tam profilimi kimler görebilir"
+
+#: components/modal/modals/UserProfile.tsx
+msgid "About Me"
+msgstr "Hakkımda"
+
+#: components/modal/modals/UserProfile.tsx
+msgid "Member Since"
+msgstr "Üyelik Tarihi"
+
+#: components/modal/modals/UserProfile.tsx
+msgid "Activity"
+msgstr "Etkinlik"
+
+#: components/modal/modals/UserProfile.tsx
+msgid "{count} Mutual Friends"
+msgstr "{count} Ortak Arkadaş"
+
+#: components/modal/modals/UserProfile.tsx
+msgid "No Mutual Friends"
+msgstr "Ortak Arkadaş Yok"
+
+#: components/modal/modals/UserProfile.tsx
+msgid "{count} Mutual Servers"
+msgstr "{count} Ortak Sunucu"
+
+#: components/modal/modals/UserProfile.tsx
+msgid "No Mutual Servers"
+msgstr "Ortak Sunucu Yok"

@@ -7412,3 +7412,31 @@ msgstr "A private profile hides your bio and banner. Others see a Private Profil
 #: components/modal/modals/CustomStatus.tsx
 msgid "Who can see my full profile"
 msgstr "Who can see my full profile"
+
+#: components/modal/modals/UserProfile.tsx
+msgid "About Me"
+msgstr "About Me"
+
+#: components/modal/modals/UserProfile.tsx
+msgid "Member Since"
+msgstr "Member Since"
+
+#: components/modal/modals/UserProfile.tsx
+msgid "Activity"
+msgstr "Activity"
+
+#: components/modal/modals/UserProfile.tsx
+msgid "{count} Mutual Friends"
+msgstr "{count} Mutual Friends"
+
+#: components/modal/modals/UserProfile.tsx
+msgid "No Mutual Friends"
+msgstr "No Mutual Friends"
+
+#: components/modal/modals/UserProfile.tsx
+msgid "{count} Mutual Servers"
+msgstr "{count} Mutual Servers"
+
+#: components/modal/modals/UserProfile.tsx
+msgid "No Mutual Servers"
+msgstr "No Mutual Servers"
