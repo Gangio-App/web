@@ -107,7 +107,7 @@ export function MFAFlowModal(
   }
 
   function onBack() {
-    if (methods()!.length === 1) {
+    if ((methods()?.length ?? 0) <= 1) {
       onCancel();
     } else {
       setSelected(undefined);
@@ -242,7 +242,7 @@ export function MFAFlowModal(
               </>
             }
           >
-            <Show when={selectedMethod()}>
+            <Match when={selectedMethod()}>
               {(method) => (
                 <Card>
                   <div class="head">
@@ -278,7 +278,7 @@ export function MFAFlowModal(
                       />
                     </Match>
                   </Switch>
-                  <Show when={methods()!.length > 1}>
+                  <Show when={(methods()?.length ?? 0) > 1}>
                     <button type="button" class="back" onClick={onBack}>
                       <Symbol size={18}>arrow_back</Symbol>
                       <Trans>Use another method</Trans>
@@ -286,7 +286,7 @@ export function MFAFlowModal(
                   </Show>
                 </Card>
               )}
-            </Show>
+            </Match>
           </Switch>
         </Flow>
       </form>
