@@ -3,6 +3,7 @@ import { BiRegularArchive, BiSolidKey, BiSolidKeyboard } from "solid-icons/bi";
 import {
   For,
   Match,
+  Show,
   Switch,
   createEffect,
   createSignal,
@@ -11,16 +12,15 @@ import {
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import type { API } from "stoat.js";
+import { styled } from "styled-system/jsx";
 
 import {
-  CategoryButton,
   CircularProgress,
-  Column,
   Dialog,
   DialogProps,
   Form2,
-  Text,
 } from "@revolt/ui";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { useModals } from "..";
 import { Modals } from "../types";
@@ -132,15 +132,9 @@ export function MFAFlowModal(
     if (selectedMethod()) {
       return [
         {
-          text: (
-            <Switch fallback={<Trans>Back</Trans>}>
-              <Match when={methods()!.length === 1}>
-                <Trans>Cancel</Trans>
-              </Match>
-            </Switch>
-          ),
+          text: <Trans>Cancel</Trans>,
           onClick: () => {
-            onBack();
+            onCancel();
             return false;
           },
         },
@@ -168,6 +162,39 @@ export function MFAFlowModal(
 
   const submit = Form2.useSubmitHandler(group, onSubmit);
 
+  const methodName = (method: API.MFAMethod) => {
+    switch (method) {
+      case "Password":
+        return <Trans>Password</Trans>;
+      case "Totp":
+        return <Trans>Authenticator app</Trans>;
+      case "Recovery":
+        return <Trans>Recovery code</Trans>;
+    }
+  };
+
+  const methodHint = (method: API.MFAMethod) => {
+    switch (method) {
+      case "Password":
+        return <Trans>Type the password you use to log in.</Trans>;
+      case "Totp":
+        return <Trans>Use the 6-digit code from your authenticator app.</Trans>;
+      case "Recovery":
+        return <Trans>Use one of the codes you saved when you set up 2FA.</Trans>;
+    }
+  };
+
+  const methodIcon = (method: API.MFAMethod) => {
+    switch (method) {
+      case "Password":
+        return <BiSolidKeyboard size={20} />;
+      case "Totp":
+        return <BiSolidKey size={20} />;
+      case "Recovery":
+        return <BiRegularArchive size={20} />;
+    }
+  };
+
   return (
     <Dialog
       show={props.show}
@@ -176,101 +203,191 @@ export function MFAFlowModal(
           ? undefined
           : props.onClose()
       }
-      title={<Trans>Confirm action</Trans>}
+      title={<Trans>Confirm it's you</Trans>}
       actions={getActions()}
       isDisabled={group.isPending}
     >
       <form onSubmit={submit}>
-        <Column>
-          <Text>
-            <Switch
-              fallback={
-                <Trans>
-                  Please select a method to authenticate your request.
-                </Trans>
-              }
-            >
-              <Match when={selectedMethod()}>
-                <Trans>
-                  Please confirm this action using the selected method.
-                </Trans>
-              </Match>
-            </Switch>
-          </Text>
-
-          <Switch fallback={<CircularProgress />}>
-            <Match when={selectedMethod()}>
-              <Switch>
-                <Match when={selectedMethod() === "Password"}>
-                  <Form2.TextField
-                    name="password"
-                    control={group.controls.password}
-                    type="password"
-                    label={t`Password`}
-                  />
-                </Match>
-                <Match when={selectedMethod() === "Totp"}>
-                  <Form2.TextField
-                    name="totp_code"
-                    control={group.controls.totp_code}
-                    type="text"
-                    label={t`Authenticator App`}
-                  />
-                </Match>
-                <Match when={selectedMethod() === "Recovery"}>
-                  <Form2.TextField
-                    name="recovery_code"
-                    control={group.controls.recovery_code}
-                    type="text"
-                    label={t`Recovery Code`}
-                  />
-                </Match>
-              </Switch>
-            </Match>
-            <Match when={methods()}>
-              <For each={methods()}>
-                {(method) => (
-                  <CategoryButton
-                    action="chevron"
-                    icon={
-                      <Switch>
-                        <Match when={method === "Password"}>
-                          <BiSolidKeyboard size={24} />
-                        </Match>
-                        <Match when={method === "Totp"}>
-                          <BiSolidKey size={24} />
-                        </Match>
-                        <Match when={method === "Recovery"}>
-                          <BiRegularArchive size={24} />
-                        </Match>
-                      </Switch>
-                    }
-                    onClick={() => {
-                      setSelected(method);
-                      // Clear form values when switching methods
-                      group.controls.password.setValue("");
-                      group.controls.totp_code.setValue("");
-                      group.controls.recovery_code.setValue("");
-                    }}
-                  >
-                    <Switch>
-                      <Match when={method === "Password"}>
-                        <Trans>Password</Trans>
-                      </Match>
-                      <Match when={method === "Totp"}>
-                        <Trans>Authenticator App</Trans>
-                      </Match>
-                      <Match when={method === "Recovery"}>
-                        <Trans>Recovery Code</Trans>
-                      </Match>
-                    </Switch>
-                  </CategoryButton>
-                )}
-              </For>
-            </Match>
+        <Flow>
+          <Switch
+            fallback={
+              <>
+                <p class="lead">
+                  <Trans>Choose how you want to confirm this action.</Trans>
+                </p>
+                <Card>
+                  <Show when={methods()} fallback={<Loading />}>
+                    <For each={methods()}>
+                      {(method) => (
+                        <Method
+                          type="button"
+                          onClick={() => {
+                            setSelected(method);
+                            group.controls.password.setValue("");
+                            group.controls.totp_code.setValue("");
+                            group.controls.recovery_code.setValue("");
+                          }}
+                        >
+                          <span class="icon">{methodIcon(method)}</span>
+                          <span class="text">
+                            <strong>{methodName(method)}</strong>
+                            <span>{methodHint(method)}</span>
+                          </span>
+                          <Symbol size={20}>chevron_right</Symbol>
+                        </Method>
+                      )}
+                    </For>
+                  </Show>
+                </Card>
+              </>
+            }
+          >
+            <Show when={selectedMethod()}>
+              {(method) => (
+                <Card>
+                  <div class="head">
+                    <span class="icon">{methodIcon(method())}</span>
+                    <div class="text">
+                      <strong>{methodName(method())}</strong>
+                      <span>{methodHint(method())}</span>
+                    </div>
+                  </div>
+                  <Switch>
+                    <Match when={method() === "Password"}>
+                      <Form2.TextField
+                        name="password"
+                        control={group.controls.password}
+                        type="password"
+                        label={t`Password`}
+                      />
+                    </Match>
+                    <Match when={method() === "Totp"}>
+                      <Form2.TextField
+                        name="totp_code"
+                        control={group.controls.totp_code}
+                        type="text"
+                        label={t`6-digit code`}
+                      />
+                    </Match>
+                    <Match when={method() === "Recovery"}>
+                      <Form2.TextField
+                        name="recovery_code"
+                        control={group.controls.recovery_code}
+                        type="text"
+                        label={t`Recovery code`}
+                      />
+                    </Match>
+                  </Switch>
+                  <Show when={methods()!.length > 1}>
+                    <button type="button" class="back" onClick={onBack}>
+                      <Symbol size={18}>arrow_back</Symbol>
+                      <Trans>Use another method</Trans>
+                    </button>
+                  </Show>
+                </Card>
+              )}
+            </Show>
           </Switch>
-        </Column>
+        </Flow>
       </form>
     </Dialog>
   );
 }
+
+function Loading() {
+  return (
+    <div class="loading">
+      <CircularProgress />
+    </div>
+  );
+}
+
+const Flow = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "12px",
+    "& .lead": {
+      margin: 0,
+      fontSize: "13.5px",
+      lineHeight: 1.5,
+      color: "var(--md-sys-color-on-surface-variant)",
+    },
+    "& .loading": { display: "grid", placeItems: "center", padding: "24px" },
+  },
+});
+
+const Card = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    overflow: "hidden",
+    borderRadius: "18px",
+    background: "var(--md-sys-color-surface-container)",
+    boxShadow:
+      "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent)",
+    "& .head": {
+      display: "flex",
+      alignItems: "center",
+      gap: "12px",
+      padding: "14px 16px",
+      borderBottom:
+        "1px solid color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent)",
+    },
+    "& .icon": {
+      flexShrink: 0,
+      display: "grid",
+      placeItems: "center",
+      width: "38px",
+      height: "38px",
+      borderRadius: "12px",
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "var(--md-sys-color-surface-container-high)",
+    },
+    "& .text": { display: "flex", flexDirection: "column", gap: "2px", minWidth: 0 },
+    "& .text strong": { fontSize: "14px", fontWeight: 700 },
+    "& .text span": {
+      fontSize: "12.5px",
+      lineHeight: 1.45,
+      color: "var(--md-sys-color-on-surface-variant)",
+    },
+    "& .head + *": { margin: "14px 16px" },
+    "& .back": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "6px",
+      alignSelf: "flex-start",
+      margin: "0 16px 14px",
+      padding: 0,
+      border: "none",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "12.5px",
+      fontWeight: 700,
+      color: "var(--md-sys-color-primary)",
+      background: "transparent",
+    },
+  },
+});
+
+const Method = styled("button", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "12px",
+    width: "100%",
+    padding: "14px 16px",
+    border: "none",
+    cursor: "pointer",
+    textAlign: "left",
+    font: "inherit",
+    color: "var(--md-sys-color-on-surface)",
+    background: "transparent",
+    transition: "background 0.12s",
+    _hover: { background: "color-mix(in srgb, var(--md-sys-color-on-surface) 5%, transparent)" },
+    "& + &": {
+      borderTop: "1px solid color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent)",
+    },
+    "& > :last-child": { color: "var(--md-sys-color-on-surface-variant)" },
+  },
+});

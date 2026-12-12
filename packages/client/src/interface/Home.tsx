@@ -6,6 +6,7 @@ import { css, cva } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
 import { IS_DEV, useClient } from "@revolt/client";
+import { createMfaResource } from "@revolt/client/resources";
 import { CONFIGURATION } from "@revolt/common";
 import { useModals } from "@revolt/modal";
 import { useNavigate } from "@revolt/routing";
@@ -132,6 +133,9 @@ export function HomePage() {
   const { openModal } = useModals();
   const navigate = useNavigate();
   const client = useClient();
+  const mfa = createMfaResource();
+  const twoFactorOff = () =>
+    !mfa.isLoading && !!mfa.data && !mfa.data.authenticatorEnabled;
 
   // Gangio Official Server: go to it if the user is a member, otherwise
   // offer to join through its permanent invite.
@@ -224,6 +228,40 @@ export function HomePage() {
               />
             </SettingsCard>
           </Group>
+
+          <Show when={twoFactorOff()}>
+            <Group>
+              <GroupHead>
+                <GroupLabel>
+                  <Trans>Keep your account safe</Trans>
+                </GroupLabel>
+                <GroupHint>
+                  <Trans>One extra step at login. One minute to set up.</Trans>
+                </GroupHint>
+              </GroupHead>
+              <SettingsCard>
+                <SettingsRow
+                  icon="shield_person"
+                  tone="amber"
+                  title={<Trans>Turn on two-factor authentication</Trans>}
+                  description={
+                    <Trans>
+                      Even if someone learns your password, they can't get into
+                      your account without the code from your phone.
+                    </Trans>
+                  }
+                  chevron
+                  onClick={() =>
+                    openModal({
+                      type: "settings",
+                      config: "user",
+                      context: { page: "account" },
+                    })
+                  }
+                />
+              </SettingsCard>
+            </Group>
+          </Show>
 
           <Group>
             <GroupHead>

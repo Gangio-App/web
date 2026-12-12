@@ -1,6 +1,7 @@
 import { Match, Show, Switch, createMemo, createSignal } from "solid-js";
 
-import { Trans } from "@lingui-solid/solid/macro";
+import { Trans, useLingui } from "@lingui-solid/solid/macro";
+import { styled } from "styled-system/jsx";
 
 import { useClient, useClientLifecycle } from "@revolt/client";
 import {
@@ -8,18 +9,11 @@ import {
   createOwnProfileResource,
 } from "@revolt/client/resources";
 import { useModals } from "@revolt/modal";
-import { CategoryButton, Column, Row, iconSize } from "@revolt/ui";
-
-import MdAlternateEmail from "@material-design-icons/svg/outlined/alternate_email.svg?component-solid";
-import MdBlock from "@material-design-icons/svg/outlined/block.svg?component-solid";
-import MdDelete from "@material-design-icons/svg/outlined/delete.svg?component-solid";
-import MdLock from "@material-design-icons/svg/outlined/lock.svg?component-solid";
-import MdMail from "@material-design-icons/svg/outlined/mail.svg?component-solid";
-import MdMusicNote from "@material-design-icons/svg/outlined/music_note.svg?component-solid";
-import MdPassword from "@material-design-icons/svg/outlined/password.svg?component-solid";
-import MdVerifiedUser from "@material-design-icons/svg/outlined/verified_user.svg?component-solid";
+import { Column, Row } from "@revolt/ui";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { useSettingsNavigation } from "../Settings";
+import { Callout, RowButton, SettingsCard, SettingsRow } from "../_layout/Rows";
 import { SettingsSection } from "../_layout/Section";
 
 import { UserSummary } from "./account/index";
@@ -66,6 +60,7 @@ export function MyAccount() {
  */
 function SpotifyAccount() {
   const client = useClient();
+  const { t } = useLingui();
 
   const linkSpotify = () => {
     const userId = client().user?.id;
@@ -81,16 +76,16 @@ function SpotifyAccount() {
   };
 
   return (
-    <CategoryButton.Group>
-      <CategoryButton
-        action="chevron"
+    <SettingsCard>
+      <SettingsRow
+        icon="music_note"
+        tone="green"
+        title={t`Spotify`}
+        description={t`Show what you're listening to on your profile.`}
+        chevron
         onClick={linkSpotify}
-        icon={<MdMusicNote {...iconSize(22)} />}
-        description="Connect your Spotify account to show what you're listening to on your profile"
-      >
-        Spotify Integration
-      </CategoryButton>
-    </CategoryButton.Group>
+      />
+    </SettingsCard>
   );
 }
 
@@ -98,34 +93,29 @@ function SpotifyAccount() {
  * Edit account details
  */
 function EditAccount() {
+  const { t } = useLingui();
   const client = useClient();
   const { openModal } = useModals();
   const [email, setEmail] = createSignal("•••••••••••@•••••••••••");
 
   return (
-    <CategoryButton.Group>
-      <CategoryButton
-        action="chevron"
+    <SettingsCard>
+      <SettingsRow
+        icon="alternate_email"
+        tone="blue"
+        title={<Trans>Username</Trans>}
+        description={client().user?.username}
+        chevron
         onClick={() =>
           openModal({
             type: "edit_username",
             client: client(),
           })
         }
-        icon={<MdAlternateEmail {...iconSize(22)} />}
-        description={client().user?.username}
-      >
-        <Trans>Username</Trans>
-      </CategoryButton>
-      <CategoryButton
-        action="chevron"
-        onClick={() =>
-          openModal({
-            type: "edit_email",
-            client: client(),
-          })
-        }
-        icon={<MdMail {...iconSize(22)} />}
+      />
+      <SettingsRow
+        icon="mail"
+        title={<Trans>Email</Trans>}
         description={
           <Row>
             {email()}{" "}
@@ -136,28 +126,33 @@ function EditAccount() {
                   client().account.fetchEmail().then(setEmail);
                 }}
               >
-                Reveal
+                {t`Reveal`}
               </a>
             </Show>
           </Row>
         }
-      >
-        <Trans>Email</Trans>
-      </CategoryButton>
-      <CategoryButton
-        action="chevron"
+        chevron
+        onClick={() =>
+          openModal({
+            type: "edit_email",
+            client: client(),
+          })
+        }
+      />
+      <SettingsRow
+        icon="password"
+        tone="amber"
+        title={<Trans>Password</Trans>}
+        description={"•••••••••"}
+        chevron
         onClick={() =>
           openModal({
             type: "edit_password",
             client: client(),
           })
         }
-        icon={<MdPassword {...iconSize(22)} />}
-        description={"•••••••••"}
-      >
-        <Trans>Password</Trans>
-      </CategoryButton>
-    </CategoryButton.Group>
+      />
+    </SettingsCard>
   );
 }
 
@@ -165,9 +160,15 @@ function EditAccount() {
  * Multi-factor authentication
  */
 function MultiFactorAuth() {
+  const { t } = useLingui();
   const client = useClient();
   const mfa = createMfaResource();
   const { openModal, mfaFlow, mfaEnableTOTP, showError } = useModals();
+
+  const loading = () => mfa.isLoading;
+  const authenticatorOn = () => !!mfa.data?.authenticatorEnabled;
+  const recoveryOn = () => !!mfa.data?.recoveryEnabled;
+  const suggestSetup = () => !loading() && !authenticatorOn();
 
   /**
    * Show recovery codes
@@ -229,78 +230,108 @@ function MultiFactorAuth() {
   }
 
   return (
-    <CategoryButton.Group>
-      <CategoryButton.Collapse
-        icon={<MdVerifiedUser {...iconSize(22)} />}
-        title={<Trans>Recovery Codes</Trans>}
-        description={
-          <Trans>
-            Configure a way to get back into your account in case your 2FA is
-            lost
-          </Trans>
-        }
-      >
-        <Switch
-          fallback={
-            <CategoryButton
-              icon="blank"
-              disabled={mfa.isLoading}
-              onClick={generateRecoveryCodes}
-              description={<Trans>Setup recovery codes</Trans>}
-            >
-              <Trans>Generate Recovery Codes</Trans>
-            </CategoryButton>
+    <Stack>
+      <Show when={suggestSetup()}>
+        <Callout>
+          <Symbol size={24}>shield_person</Symbol>
+          <div>
+            <strong>
+              <Trans>Turn on two-factor authentication</Trans>
+            </strong>
+            <Trans>
+              One extra step at login keeps your account safe, even if someone
+              learns your password. It takes about a minute.
+            </Trans>
+            <div class="cta">
+              <RowButton data-kind="primary" onClick={setupAuthenticatorApp}>
+                <Symbol size={16}>lock</Symbol>
+                {t`Turn on 2FA`}
+              </RowButton>
+            </div>
+          </div>
+        </Callout>
+      </Show>
+
+      <SettingsCard>
+        <SettingsRow
+          icon="verified_user"
+          tone={authenticatorOn() ? "green" : "amber"}
+          title={<Trans>Authenticator app</Trans>}
+          description={
+            <Switch>
+              <Match when={loading()}>
+                <Trans>Checking your settings…</Trans>
+              </Match>
+              <Match when={authenticatorOn()}>
+                <Trans>On. You get a 6-digit code at login.</Trans>
+              </Match>
+              <Match when={!authenticatorOn()}>
+                <Trans>
+                  Off. Turn it on to be the only one who can log in to your
+                  account.
+                </Trans>
+              </Match>
+            </Switch>
           }
-        >
-          <Match when={!mfa.isLoading && mfa.data?.recoveryEnabled}>
-            <CategoryButton
-              icon="blank"
-              description={<Trans>Get active recovery codes</Trans>}
-              onClick={showRecoveryCodes}
-            >
-              <Trans>View Recovery Codes</Trans>
-            </CategoryButton>
-            <CategoryButton
-              icon="blank"
-              description={<Trans>Get a new set of recovery codes</Trans>}
-              onClick={generateRecoveryCodes}
-            >
-              <Trans>Reset Recovery Codes</Trans>
-            </CategoryButton>
-          </Match>
-        </Switch>
-      </CategoryButton.Collapse>
-      <CategoryButton.Collapse
-        icon={<MdLock {...iconSize(22)} />}
-        title={<Trans>Authenticator App</Trans>}
-        description={<Trans>Configure one-time password authentication</Trans>}
-      >
-        <Switch
-          fallback={
-            <CategoryButton
-              icon="blank"
-              disabled={mfa.isLoading}
-              onClick={setupAuthenticatorApp}
-              description={<Trans>Setup one-time password authenticator</Trans>}
-            >
-              <Trans>Enable Authenticator</Trans>
-            </CategoryButton>
-          }
-        >
-          <Match when={!mfa.isLoading && mfa.data?.authenticatorEnabled}>
-            <CategoryButton
-              icon="blank"
-              description={
-                <Trans>Disable one-time password authenticator</Trans>
+          control={
+            <Show
+              when={authenticatorOn()}
+              fallback={
+                <RowButton
+                  data-kind="primary"
+                  disabled={loading()}
+                  onClick={setupAuthenticatorApp}
+                >
+                  {t`Turn on`}
+                </RowButton>
               }
-              onClick={disableAuthenticatorApp}
             >
-              <Trans>Remove Authenticator</Trans>
-            </CategoryButton>
-          </Match>
-        </Switch>
-      </CategoryButton.Collapse>
-    </CategoryButton.Group>
+              <RowButton disabled={loading()} onClick={disableAuthenticatorApp}>
+                {t`Turn off`}
+              </RowButton>
+            </Show>
+          }
+        />
+        <SettingsRow
+          icon="key"
+          tone="purple"
+          title={<Trans>Recovery codes</Trans>}
+          description={
+            <Switch>
+              <Match when={loading()}>
+                <Trans>Checking your settings…</Trans>
+              </Match>
+              <Match when={recoveryOn()}>
+                <Trans>
+                  Saved. Use one if you lose your authenticator app.
+                </Trans>
+              </Match>
+              <Match when={!recoveryOn()}>
+                <Trans>
+                  Not set up. Codes get you back in if your app is gone.
+                </Trans>
+              </Match>
+            </Switch>
+          }
+          control={
+            <Show
+              when={recoveryOn()}
+              fallback={
+                <RowButton
+                  data-kind={authenticatorOn() || recoveryOn() ? undefined : "primary"}
+                  disabled={loading()}
+                  onClick={generateRecoveryCodes}
+                >
+                  {t`Create codes`}
+                </RowButton>
+              }
+            >
+              <RowButton onClick={showRecoveryCodes}>{t`View codes`}</RowButton>
+            </Show>
+          }
+        />
+      </SettingsCard>
+    </Stack>
   );
 }
 
@@ -308,6 +339,7 @@ function MultiFactorAuth() {
  * Manage account
  */
 function ManageAccount() {
+  const { t } = useLingui();
   const client = useClient();
   const mfa = createMfaResource();
   const { mfaFlow } = useModals();
@@ -338,42 +370,71 @@ function ManageAccount() {
   }
 
   return (
-    <CategoryButton.Group>
-      <CategoryButton
-        action="chevron"
-        disabled={mfa.isLoading}
-        onClick={disableAccount}
-        icon={<MdBlock {...iconSize(22)} fill="var(--md-sys-color-error)" />}
+    <SettingsCard>
+      <SettingsRow
+        icon="block"
+        tone="red"
+        title={<Trans>Disable account</Trans>}
         description={
           <Trans>
             You won't be able to access your account unless you contact support
             - however, your data will not be deleted.
           </Trans>
         }
-      >
-        <Trans>Disable Account</Trans>
-      </CategoryButton>
-      <CategoryButton
-        action={stillOwnServers() ? undefined : "chevron"}
-        disabled={mfa.isLoading || stillOwnServers()}
-        onClick={deleteAccount}
-        icon={<MdDelete {...iconSize(22)} fill="var(--md-sys-color-error)" />}
-        description={
-          <Trans>
-            Your account and all of your data (including your messages and
-            friends list) will be queued for deletion. A confirmation email will
-            be sent - you can cancel this within 7 days by contacting support.
-          </Trans>
+        control={
+          <RowButton data-kind="danger" disabled={mfa.isLoading} onClick={disableAccount}>
+            {t`Disable`}
+          </RowButton>
         }
-      >
-        <Switch fallback={<Trans>Delete Account</Trans>}>
-          <Match when={stillOwnServers()}>
-            <Trans>
-              Cannot delete account until servers are deleted or transferred
-            </Trans>
-          </Match>
-        </Switch>
-      </CategoryButton>
-    </CategoryButton.Group>
+      />
+      <SettingsRow
+        icon="delete"
+        tone="red"
+        title={
+          <Switch fallback={<Trans>Delete account</Trans>}>
+            <Match when={stillOwnServers()}>
+              <Trans>Delete account (not available)</Trans>
+            </Match>
+          </Switch>
+        }
+        description={
+          <Switch
+            fallback={
+              <Trans>
+                Your account and all of your data (including your messages and
+                friends list) will be queued for deletion. A confirmation email
+                will be sent - you can cancel this within 7 days by contacting
+                support.
+              </Trans>
+            }
+          >
+            <Match when={stillOwnServers()}>
+              <Trans>
+                You cannot delete your account until your servers are deleted
+                or transferred.
+              </Trans>
+            </Match>
+          </Switch>
+        }
+        control={
+          <RowButton
+            data-kind="danger"
+            disabled={mfa.isLoading || stillOwnServers()}
+            onClick={deleteAccount}
+          >
+            {t`Delete`}
+          </RowButton>
+        }
+      />
+    </SettingsCard>
   );
 }
+
+const Stack = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "12px",
+    "& .cta": { marginTop: "10px" },
+  },
+});
