@@ -46,6 +46,7 @@ import { styled } from "styled-system/jsx";
 import Wordmark from "../../public/assets/web/wordmark.svg?component-solid";
 import desktopShot from "../../assets/web/landing/desktop-screenshot.png";
 import iosShot from "../../assets/web/landing/ios.webp";
+import { DOWNLOAD_URLS } from "./downloadUrls";
 import { LandingStory } from "./LandingStory";
 import streamVideo from "../../assets/web/landing/video-stream_gangioHD_Homepage.mp4?url";
 import serverIcon1 from "../../assets/web/landing/theme-component/gg_landing_server1_icon.png";
@@ -54,10 +55,8 @@ import serverIcon2 from "../../assets/web/landing/theme-component/gg_landing_ser
 /* ---------------- constants ---------------- */
 
 const URLS = {
-  windows:
-    "https://github.com/Gangio-App/for-desktop/releases/download/v1.3.16/gangio-desktop-setup.exe",
-  macos:
-    "https://github.com/gangio/for-desktop/releases/latest/download/Gangio.dmg",
+  windows: DOWNLOAD_URLS.windows,
+  macos: DOWNLOAD_URLS.macos,
   ios: "https://testflight.apple.com/join/4EqcbpG8",
   signup: "/login/create",
   login: "/login",

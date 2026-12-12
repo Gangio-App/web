@@ -40,13 +40,11 @@ import { styled } from "styled-system/jsx";
 import Wordmark from "../../public/assets/web/wordmark.svg?component-solid";
 import iosShot from "../../assets/web/landing/ios.webp";
 
-import { DOWNLOAD_URLS } from "./downloadUrls";
+import { APP_VERSION, DOWNLOAD_URLS } from "./downloadUrls";
 
 /* ---------------- constants ---------------- */
 
 // links live in downloadUrls.ts so the in-app download bar can share them
-
-const APP_VERSION = "1.3.16";
 
 type OS = "windows" | "macos" | "ios" | "android" | "linux" | "unknown";
 
@@ -73,7 +71,7 @@ const PLATFORMS: PlatformDef[] = [
     icon: IoLogoMicrosoft,
     href: DOWNLOAD_URLS.windows,
     external: true,
-    size: "~92 MB",
+    size: "~122 MB",
     arch: "x64 · NSIS",
     primaryCta: "Download .exe",
     secondaryNote: "After download, run the installer and follow the prompts.",
@@ -82,14 +80,15 @@ const PLATFORMS: PlatformDef[] = [
     id: "macos",
     name: "macOS",
     tag: "macOS 11 Big Sur or newer",
-    desc: "Universal DMG built for both Apple Silicon and Intel Macs.",
+    desc: "Builds for Apple Silicon and Intel Macs are on our GitHub releases.",
     icon: IoLogoApple,
     href: DOWNLOAD_URLS.macos,
     external: true,
-    size: "~104 MB",
-    arch: "Universal (arm64 + x64)",
-    primaryCta: "Download .dmg",
-    secondaryNote: "Drag Gangio into Applications and you're done.",
+    size: "~111 MB",
+    arch: "arm64 · x64",
+    primaryCta: "Get the macOS build",
+    secondaryNote:
+      "Unzip the download, then drag Gangio into Applications.",
   },
   {
     id: "ios",
@@ -126,7 +125,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Where is the Linux build?",
-    a: "Linux builds (AppImage, .deb, .rpm) are published to our GitHub releases. Native Snap and Flatpak packages are on the roadmap.",
+    a: "Linux builds (.deb and .zip) are published to our GitHub releases. Flatpak is on the roadmap.",
   },
   {
     q: "Can I use Gangio without installing anything?",

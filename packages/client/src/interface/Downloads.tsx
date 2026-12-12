@@ -5,6 +5,8 @@ import { Trans } from "@lingui-solid/solid/macro";
 
 import Wordmark from "../../public/assets/web/wordmark.svg?component-solid";
 import { IoLogoMicrosoft, IoLogoApple } from "solid-icons/io";
+
+import { DOWNLOAD_URLS } from "./downloadUrls";
 export function Downloads() {
   // Don't show download section if running in Electron
   if (window.native) {
@@ -53,7 +55,7 @@ export function Downloads() {
 
       <Column gap="lg">
         <a
-          href="https://github.com/Gangio-App/for-desktop/releases/download/v1.3.16/gangio-desktop-setup.exe"
+          href={DOWNLOAD_URLS.windows}
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -65,7 +67,7 @@ export function Downloads() {
           </Button>
         </a>
         <a
-          href="https://github.com/gangio/for-desktop/releases/latest/download/Gangio.dmg"
+          href={DOWNLOAD_URLS.macos}
           target="_blank"
           rel="noopener noreferrer"
         >
