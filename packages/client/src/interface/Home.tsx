@@ -6,20 +6,31 @@ import { css, cva } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
 import { IS_DEV, useClient } from "@revolt/client";
-import { createMfaResource } from "@revolt/client/resources";
 import { CONFIGURATION } from "@revolt/common";
 import { useModals } from "@revolt/modal";
 import { useNavigate } from "@revolt/routing";
-import { Button, Header, iconSize, main } from "@revolt/ui";
+import {
+  Button,
+  CategoryButton,
+  Column,
+  Header,
+  iconSize,
+  main,
+} from "@revolt/ui";
 
+import MdAddCircle from "@material-design-icons/svg/filled/add_circle.svg?component-solid";
+import MdDownload from "@material-design-icons/svg/filled/download.svg?component-solid";
+import MdExplore from "@material-design-icons/svg/filled/explore.svg?component-solid";
+import MdGroups3 from "@material-design-icons/svg/filled/groups_3.svg?component-solid";
 import MdHome from "@material-design-icons/svg/filled/home.svg?component-solid";
+import MdPayments from "@material-design-icons/svg/filled/payments.svg?component-solid";
+import MdPersonAdd from "@material-design-icons/svg/filled/person_add.svg?component-solid";
+import MdRateReview from "@material-design-icons/svg/filled/rate_review.svg?component-solid";
+import MdSettings from "@material-design-icons/svg/filled/settings.svg?component-solid";
 
 import Wordmark from "../../public/assets/web/wordmark.svg?component-solid";
 
-import {
-  SettingsCard,
-  SettingsRow,
-} from "@revolt/app/interface/settings/_layout/Rows";
+import { GangCoin } from "@revolt/app/interface/GangCoin";
 
 import { HeaderIcon } from "./common/CommonHeader";
 
@@ -43,86 +54,49 @@ const content = cva({
   base: {
     ...main.raw(),
 
-    padding: "40px 20px 56px",
+    padding: "48px 0",
 
+    gap: "32px",
     alignItems: "center",
-    justifyContent: "flex-start",
+    justifyContent: "center",
   },
 });
 
 /**
- * Centred column that holds the wordmark and the setting cards
+ * Layout of the buttons
  */
-const Page = styled("div", {
+const Buttons = styled("div", {
   base: {
-    width: "100%",
-    maxWidth: "760px",
-    display: "flex",
-    flexDirection: "column",
-    gap: "28px",
-    animation: "gangioFadeUp 0.32s cubic-bezier(.22,1,.36,1)",
-    "@media (prefers-reduced-motion: reduce)": { animation: "none" },
-  },
-});
-
-/**
- * Wordmark + one line of help
- */
-const Intro = styled("div", {
-  base: {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    textAlign: "center",
     gap: "8px",
-    paddingBottom: "4px",
-  },
-});
+    padding: "8px",
+    display: "flex",
+    borderRadius: "var(--borderRadius-lg)",
 
-const IntroText = styled("p", {
-  base: {
-    margin: 0,
-    maxWidth: "420px",
-    fontSize: "13.5px",
-    lineHeight: 1.5,
     color: "var(--md-sys-color-on-surface-variant)",
+    background: "var(--md-sys-color-surface-variant)",
+    "@media (max-width: 768px)": {
+      flexDirection: "column",
+      padding: "16px",
+      width: "100%",
+    },
   },
 });
 
 /**
- * One titled group of rows
+ * Make sure the columns are separated
  */
-const Group = styled("section", {
+const SeparatedColumn = styled(Column, {
   base: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "10px",
-  },
-});
-
-const GroupHead = styled("div", {
-  base: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "2px",
-  },
-});
-
-const GroupLabel = styled("h2", {
-  base: {
-    margin: 0,
-    fontSize: "20px",
-    fontWeight: 800,
-    letterSpacing: "-0.01em",
-  },
-});
-
-const GroupHint = styled("p", {
-  base: {
-    margin: 0,
-    fontSize: "13.5px",
-    lineHeight: 1.45,
-    color: "var(--md-sys-color-on-surface-variant)",
+    justifyContent: "stretch",
+    marginInline: "0.25em",
+    width: "260px",
+    "& > *": {
+      flexGrow: 1,
+    },
+    "@media (max-width: 768px)": {
+      width: "100%",
+      marginInline: 0,
+    },
   },
 });
 
@@ -133,9 +107,6 @@ export function HomePage() {
   const { openModal } = useModals();
   const navigate = useNavigate();
   const client = useClient();
-  const mfa = createMfaResource();
-  const twoFactorOff = () =>
-    !mfa.isLoading && !!mfa.data && !mfa.data.authenticatorEnabled;
 
   // Gangio Official Server: go to it if the user is a member, otherwise
   // offer to join through its permanent invite.
@@ -154,267 +125,178 @@ export function HomePage() {
         <Trans>Home</Trans>
       </Header>
       <div use:scrollable={{ class: content() }}>
-        <Page>
-          <Intro>
-            <Wordmark
-              class={css({
-                width: "148px",
-                fill: "var(--md-sys-color-on-surface)",
-              })}
-            />
-            <IntroText>
-              <Trans>
-                Everything you need to start, in one place.
-              </Trans>
-            </IntroText>
-          </Intro>
-
-          <Group>
-            <GroupHead>
-              <GroupLabel>
-                <Trans>Start here</Trans>
-              </GroupLabel>
-              <GroupHint>
-                <Trans>Make a space and bring your friends in.</Trans>
-              </GroupHint>
-            </GroupHead>
-            <SettingsCard>
-              <SettingsRow
-                icon="add_circle"
-                title={<Trans>Create a group or server</Trans>}
-                description={
-                  <Trans>
-                    Invite all of your friends, some cool bots, and throw a big
-                    party.
-                  </Trans>
-                }
-                chevron
-                onClick={() =>
-                  openModal({
-                    type: "create_group_or_server",
-                    client: client()!,
-                  })
-                }
-              />
-              <SettingsRow
-                icon="person_add"
-                title={<Trans>Invite friends, earn badges</Trans>}
-                description={
-                  <Trans>
-                    Share your invite link and unlock exclusive Genesis profile
-                    badges.
-                  </Trans>
-                }
-                chevron
-                onClick={() =>
-                  openModal({
-                    type: "settings",
-                    config: "user",
-                    context: { page: "referrals" },
-                  })
-                }
-              />
-              <SettingsRow
-                icon="paid"
-                title={<Trans>What are Gang Coins?</Trans>}
-                description={
-                  <Trans>
-                    Earn coins by hanging out and spend them on frames, name
-                    styles, gifts and boosts.
-                  </Trans>
-                }
-                chevron
-                onClick={() => navigate("/gang-coins")}
-              />
-            </SettingsCard>
-          </Group>
-
-          <Show when={twoFactorOff()}>
-            <Group>
-              <GroupHead>
-                <GroupLabel>
-                  <Trans>Keep your account safe</Trans>
-                </GroupLabel>
-                <GroupHint>
-                  <Trans>One extra step at login. One minute to set up.</Trans>
-                </GroupHint>
-              </GroupHead>
-              <SettingsCard>
-                <SettingsRow
-                  icon="shield_person"
-                  tone="amber"
-                  title={<Trans>Turn on two-factor authentication</Trans>}
+        <Column>
+          <Wordmark
+            class={css({
+              width: "160px",
+              fill: "var(--md-sys-color-on-surface)",
+            })}
+          />
+        </Column>
+        <Buttons>
+          <SeparatedColumn>
+            <CategoryButton
+              onClick={() =>
+                openModal({
+                  type: "create_group_or_server",
+                  client: client()!,
+                })
+              }
+              description={
+                <Trans>
+                  Invite all of your friends, some cool bots, and throw a big
+                  party.
+                </Trans>
+              }
+              icon={<MdAddCircle />}
+            >
+              <Trans>Create a group or server</Trans>
+            </CategoryButton>
+            <CategoryButton
+              variant="filled"
+              onClick={() =>
+                openModal({
+                  type: "settings",
+                  config: "user",
+                  context: { page: "referrals" },
+                })
+              }
+              description={
+                <Trans>
+                  Share your invite link and unlock exclusive Genesis profile
+                  badges.
+                </Trans>
+              }
+              icon={<MdPersonAdd />}
+            >
+              <Trans>Invite friends, earn badges</Trans>
+            </CategoryButton>
+            <CategoryButton
+              onClick={() => navigate("/gang-coins")}
+              description={
+                <Trans>
+                  Earn coins by hanging out and spend them on frames, name
+                  styles, gifts and boosts.
+                </Trans>
+              }
+              icon={<GangCoin size={24} />}
+            >
+              <Trans>What are Gang Coins?</Trans>
+            </CategoryButton>
+            <CategoryButton
+              variant="tertiary"
+              onClick={() =>
+                window.open(
+                  "https://buymeacoffee.com/korybantes",
+                )
+              }
+              description={
+                <Trans>Support the project by donating - thank you!</Trans>
+              }
+              icon={<MdPayments />}
+            >
+              <Trans>Donate to Gangio</Trans>
+            </CategoryButton>
+          </SeparatedColumn>
+          <SeparatedColumn>
+            <Switch fallback={null}>
+              <Match when={showLoungeButton && isInLounge()}>
+                <CategoryButton
+                  onClick={() => navigate(`/server/${OFFICIAL_SERVER_ID}`)}
                   description={
                     <Trans>
-                      Even if someone learns your password, they can't get into
-                      your account without the code from your phone.
+                      You can report issues and discuss improvements with us
+                      directly here.
                     </Trans>
                   }
-                  chevron
-                  onClick={() =>
-                    openModal({
-                      type: "settings",
-                      config: "user",
-                      context: { page: "account" },
-                    })
-                  }
-                />
-              </SettingsCard>
-            </Group>
-          </Show>
-
-          <Group>
-            <GroupHead>
-              <GroupLabel>
-                <Trans>Community</Trans>
-              </GroupLabel>
-              <GroupHint>
-                <Trans>Find people and tell us what to build next.</Trans>
-              </GroupHint>
-            </GroupHead>
-            <SettingsCard>
-              <Switch fallback={null}>
-                <Match when={showLoungeButton && isInLounge()}>
-                  <SettingsRow
-                    icon="groups"
-                    title={<Trans>Go to the Gangio Official Server</Trans>}
-                    description={
-                      <Trans>
-                        You can report issues and discuss improvements with us
-                        directly here.
-                      </Trans>
-                    }
-                    chevron
-                    onClick={() => navigate(`/server/${OFFICIAL_SERVER_ID}`)}
-                  />
-                </Match>
-                <Match when={showLoungeButton && !isInLounge()}>
-                  <SettingsRow
-                    icon="groups"
-                    title={<Trans>Join the Gangio Official Server</Trans>}
-                    description={
-                      <Trans>
-                        You can report issues and discuss improvements with us
-                        directly here.
-                      </Trans>
-                    }
-                    chevron
-                    onClick={() => {
-                      client()
-                        .api.get(`/invites/${OFFICIAL_INVITE}`)
-                        .then((invite) =>
-                          PublicChannelInvite.from(client(), invite),
-                        )
-                        .then((invite) =>
-                          openModal({ type: "invite", invite }),
-                        );
-                    }}
-                  />
-                </Match>
-              </Switch>
-              <Show when={CONFIGURATION.IS_STOAT}>
-                <SettingsRow
-                  icon="explore"
-                  title={<Trans>Discover Gangio</Trans>}
+                  icon={<MdGroups3 />}
+                >
+                  <Trans>Go to the Gangio Official Server</Trans>
+                </CategoryButton>
+              </Match>
+              <Match when={showLoungeButton && !isInLounge()}>
+                <CategoryButton
+                  onClick={() => {
+                    client()
+                      .api.get(`/invites/${OFFICIAL_INVITE}`)
+                      .then((invite) =>
+                        PublicChannelInvite.from(client(), invite),
+                      )
+                      .then((invite) => openModal({ type: "invite", invite }));
+                  }}
                   description={
                     <Trans>
-                      Find a community based on your hobbies or interests.
+                      You can report issues and discuss improvements with us
+                      directly here.
                     </Trans>
                   }
-                  chevron
-                  onClick={() => navigate("/discover")}
-                />
-              </Show>
-              <SettingsRow
-                icon="rate_review"
-                title={<Trans>Give feedback on Gangio</Trans>}
+                  icon={<MdGroups3 />}
+                >
+                  <Trans>Join the Gangio Official Server</Trans>
+                </CategoryButton>
+              </Match>
+            </Switch>
+            <Show when={!window.native}>
+              <CategoryButton
+                onClick={() => navigate("/download")}
                 description={
                   <Trans>
-                    Let us know how we can improve our app by giving us
-                    feedback.
+                    Get the native desktop app for Windows and macOS.
                   </Trans>
                 }
-                chevron
-                onClick={() =>
-                  openModal({
-                    type: "settings",
-                    config: "user",
-                    context: { page: "feedback" },
-                  })
-                }
-              />
-            </SettingsCard>
-          </Group>
-
-          <Group>
-            <GroupHead>
-              <GroupLabel>
-                <Trans>Take it with you</Trans>
-              </GroupLabel>
-              <GroupHint>
-                <Trans>The app runs on every screen you own.</Trans>
-              </GroupHint>
-            </GroupHead>
-            <SettingsCard>
-              <Show when={!window.native}>
-                <SettingsRow
-                  icon="download"
-                  title={<Trans>Download Gangio Desktop</Trans>}
-                  description={
-                    <Trans>
-                      Get the native desktop app for Windows and macOS.
-                    </Trans>
-                  }
-                  chevron
-                  onClick={() => navigate("/download")}
-                />
-              </Show>
-              <SettingsRow
-                icon="volunteer_activism"
-                title={<Trans>Donate to Gangio</Trans>}
-                description={
-                  <Trans>Support the project by donating - thank you!</Trans>
-                }
-                chevron
-                onClick={() =>
-                  window.open("https://buymeacoffee.com/korybantes")
-                }
-              />
-            </SettingsCard>
-          </Group>
-
-          <Group>
-            <GroupHead>
-              <GroupLabel>
-                <Trans>Your account</Trans>
-              </GroupLabel>
-              <GroupHint>
-                <Trans>Profile, privacy, themes and more.</Trans>
-              </GroupHint>
-            </GroupHead>
-            <SettingsCard>
-              <SettingsRow
-                icon="settings"
-                title={<Trans>Open settings</Trans>}
+                icon={<MdDownload />}
+              >
+                <Trans>Download Gangio Desktop</Trans>
+              </CategoryButton>
+            </Show>
+            <Show when={CONFIGURATION.IS_STOAT}>
+              <CategoryButton
+                onClick={() => navigate("/discover")}
                 description={
                   <Trans>
-                    You can also click the gear icon in the bottom left.
+                    Find a community based on your hobbies or interests.
                   </Trans>
                 }
-                chevron
-                onClick={() => openModal({ type: "settings", config: "user" })}
-              />
-            </SettingsCard>
-          </Group>
-
-          <Show when={IS_DEV}>
-            <div class={css({ display: "flex", justifyContent: "center" })}>
-              <Button onPress={() => navigate("/dev")}>
-                <Trans>Open Development Page</Trans>
-              </Button>
-            </div>
-          </Show>
-        </Page>
+                icon={<MdExplore />}
+              >
+                <Trans>Discover Gangio</Trans>
+              </CategoryButton>
+            </Show>
+            <CategoryButton
+              onClick={() =>
+                openModal({
+                  type: "settings",
+                  config: "user",
+                  context: { page: "feedback" },
+                })
+              }
+              description={
+                <Trans>
+                  Let us know how we can improve our app by giving us feedback.
+                </Trans>
+              }
+              icon={<MdRateReview {...iconSize(22)} />}
+            >
+              <Trans>Give feedback on Gangio</Trans>
+            </CategoryButton>
+            <CategoryButton
+              onClick={() => openModal({ type: "settings", config: "user" })}
+              description={
+                <Trans>
+                  You can also click the gear icon in the bottom left.
+                </Trans>
+              }
+              icon={<MdSettings />}
+            >
+              <Trans>Open settings</Trans>
+            </CategoryButton>
+          </SeparatedColumn>
+        </Buttons>
+        <Show when={IS_DEV}>
+          <Button onPress={() => navigate("/dev")}>
+            <Trans>Open Development Page</Trans>
+          </Button>
+        </Show>
       </div>
     </Base>
   );

@@ -26,6 +26,8 @@ export default defineConfig({
     extractors: [extractor],
   },
   format: "po",
+  // Untranslated messages fall back to English instead of showing their id
+  fallbackLocales: { default: "en" },
   formatOptions: {
     origins: true,
     lineNumbers: false,
