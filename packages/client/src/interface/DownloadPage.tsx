@@ -46,6 +46,9 @@ import { APP_VERSION, DOWNLOAD_URLS } from "./downloadUrls";
 
 // links live in downloadUrls.ts so the in-app download bar can share them
 
+// set after the user accepts the terms once, so they only see the note again
+const TERMS_KEY = "gangio.downloadTermsAccepted";
+
 type OS = "windows" | "macos" | "ios" | "android" | "linux" | "unknown";
 
 type PlatformDef = {
@@ -72,7 +75,7 @@ const PLATFORMS: PlatformDef[] = [
     href: DOWNLOAD_URLS.windows,
     external: true,
     size: "~122 MB",
-    arch: "x64 · NSIS",
+    arch: "x64 · installer",
     primaryCta: "Download .exe",
     secondaryNote: "After download, run the installer and follow the prompts.",
   },
@@ -199,16 +202,35 @@ export function DownloadPage() {
   const triggers: ScrollTrigger[] = [];
   const tweens: gsap.core.Tween[] = [];
 
+  const [pending, setPending] = createSignal<PlatformDef | null>(null);
+  const [acceptedTerms, setAcceptedTerms] = createSignal(false);
+  const [termsChecked, setTermsChecked] = createSignal(false);
+
   const detected = createMemo(() => os());
   const primaryPlatform = createMemo<PlatformDef | undefined>(() =>
     PLATFORMS.find((p) => p.id === detected()) ?? PLATFORMS[0],
   );
-  const otherPlatforms = createMemo(() =>
-    PLATFORMS.filter((p) => p.id !== primaryPlatform()?.id),
-  );
+  // the detected platform sits first in the grid, everything else after it
+  const orderedPlatforms = createMemo(() => {
+    const first = primaryPlatform();
+    if (!first) return PLATFORMS;
+    return [first, ...PLATFORMS.filter((p) => p.id !== first.id)];
+  });
 
   onMount(() => {
     setOs(detectOS());
+
+    try {
+      setAcceptedTerms(localStorage.getItem(TERMS_KEY) === "1");
+    } catch {
+      /* storage can be blocked in private mode */
+    }
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPending(null);
+    };
+    window.addEventListener("keydown", onKey);
+    onCleanup(() => window.removeEventListener("keydown", onKey));
 
     gsap.registerPlugin(ScrollTrigger);
     const scroller = rootRef;
@@ -310,6 +332,34 @@ export function DownloadPage() {
         /* no-op */
       }
     }
+  };
+
+  const openFile = (platform: PlatformDef) => {
+    window.open(platform.href, "_blank", "noopener,noreferrer");
+  };
+
+  // every download asks for the terms once, then remembers the answer
+  const startDownload = (platform: PlatformDef) => {
+    trackDownload(platform.id);
+    if (acceptedTerms()) {
+      openFile(platform);
+      return;
+    }
+    setTermsChecked(false);
+    setPending(platform);
+  };
+
+  const confirmDownload = () => {
+    const platform = pending();
+    if (!platform || !termsChecked()) return;
+    setAcceptedTerms(true);
+    try {
+      localStorage.setItem(TERMS_KEY, "1");
+    } catch {
+      /* no-op */
+    }
+    setPending(null);
+    openFile(platform);
   };
 
   return (
@@ -461,21 +511,17 @@ export function DownloadPage() {
                 {(plat) => {
                   const PrimaryIcon = plat().icon;
                   return (
-                    <a
+                    <button
+                      type="button"
                       class={primaryBtnLg()}
-                      href={plat().href}
-                      target={plat().external ? "_blank" : undefined}
-                      rel={
-                        plat().external ? "noopener noreferrer" : undefined
-                      }
-                      onClick={() => trackDownload(plat().id)}
+                      onClick={() => startDownload(plat())}
                     >
                       <PrimaryIcon size={18} />
                       {detected() === plat().id
                         ? `Download for ${plat().name}`
                         : plat().primaryCta}
                       <FiArrowRight size={16} />
-                    </a>
+                    </button>
                   );
                 }}
               </Show>
@@ -486,13 +532,13 @@ export function DownloadPage() {
             </HeroCtas>
 
             <TrustRow>
-              <TrustItem>
+              <TrustItem data-tip="Messages and calls use end-to-end TLS">
                 <BiRegularLock size={14} /> Encrypted by default
               </TrustItem>
-              <TrustItem>
+              <TrustItem data-tip="Read and build it at github.com/Gangio-App">
                 <BiRegularCode size={14} /> 100% open source
               </TrustItem>
-              <TrustItem>
+              <TrustItem data-tip="The desktop app updates itself in the background">
                 <FiZap size={14} /> Updates auto-applied
               </TrustItem>
             </TrustRow>
@@ -530,16 +576,14 @@ export function DownloadPage() {
               Tap below and we'll send you to TestFlight to install Gangio
               on your iPhone or iPad in seconds.
             </p>
-            <a
+            <button
+              type="button"
               class={primaryBtnLg()}
-              href={DOWNLOAD_URLS.ios}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackDownload("ios")}
+              onClick={() => startDownload(PLATFORMS.find((p) => p.id === "ios")!)}
             >
               Join TestFlight
               <FiArrowUpRight size={18} />
-            </a>
+            </button>
           </IosBanner>
         </IosBannerWrap>
       </Show>
@@ -560,7 +604,7 @@ export function DownloadPage() {
         </SectionHeader>
 
         <PlatformGrid>
-          <For each={PLATFORMS}>
+          <For each={orderedPlatforms()}>
             {(p) => (
               <PlatformCard
                 id={p.id}
@@ -573,7 +617,7 @@ export function DownloadPage() {
                     <p.icon size={26} />
                   </PlatformIcon>
                   <Show when={detected() === p.id}>
-                    <PlatformBadge>
+                    <PlatformBadge data-tip="This card matches the device you use now">
                       <FiCheck size={11} /> Recommended for you
                     </PlatformBadge>
                   </Show>
@@ -584,29 +628,25 @@ export function DownloadPage() {
 
                 <PlatformMeta>
                   <Show when={p.size}>
-                    <PlatformMetaItem>
+                    <PlatformMetaItem data-tip="Installer download size">
                       <FiHardDrive size={12} /> {p.size}
                     </PlatformMetaItem>
                   </Show>
                   <Show when={p.arch}>
-                    <PlatformMetaItem>
+                    <PlatformMetaItem data-tip="Supported architecture">
                       <FiCpu size={12} /> {p.arch}
                     </PlatformMetaItem>
                   </Show>
                 </PlatformMeta>
 
-                <a
-                  class={
-                    detected() === p.id ? primaryBtn() : outlineBtn()
-                  }
-                  href={p.href}
-                  target={p.external ? "_blank" : undefined}
-                  rel={p.external ? "noopener noreferrer" : undefined}
-                  onClick={() => trackDownload(p.id)}
+                <button
+                  type="button"
+                  class={detected() === p.id ? primaryBtn() : outlineBtn()}
+                  onClick={() => startDownload(p)}
                 >
                   {p.primaryCta}
                   <FiArrowRight size={14} />
-                </a>
+                </button>
 
                 <Show when={p.secondaryNote}>
                   <PlatformNote>{p.secondaryNote}</PlatformNote>
@@ -762,20 +802,17 @@ export function DownloadPage() {
             <Show when={primaryPlatform()}>
               {(plat) => {
                 const FinalIcon = plat().icon;
-                return (
-                  <a
-                    class={primaryBtnLg()}
-                    href={plat().href}
-                    target={plat().external ? "_blank" : undefined}
-                    rel={
-                      plat().external ? "noopener noreferrer" : undefined
-                    }
-                  >
-                    <FinalIcon size={18} />
-                    Download for {plat().name}
-                    <FiArrowRight size={16} />
-                  </a>
-                );
+                                  return (
+                    <button
+                      type="button"
+                      class={primaryBtnLg()}
+                      onClick={() => startDownload(plat())}
+                    >
+                      <FinalIcon size={18} />
+                      Download for {plat().name}
+                      <FiArrowRight size={16} />
+                    </button>
+                  );
               }}
             </Show>
             <a class={ghostBtnLg()} href={DOWNLOAD_URLS.login}>
@@ -784,6 +821,93 @@ export function DownloadPage() {
           </CtaRow>
         </FinalBannerInner>
       </FinalBanner>
+
+      {/* TERMS — shown once before the first download */}
+      <Show when={pending()}>
+        {(platform) => (
+          <>
+            <TermsScrim onClick={() => setPending(null)} />
+            <TermsDialog
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="terms-title"
+            >
+              <TermsHead>
+                <TermsIcon>
+                  <FiShield size={20} />
+                </TermsIcon>
+                <div>
+                  <TermsTitle id="terms-title">Before you download</TermsTitle>
+                  <TermsSub>
+                    {platform().name} · {platform().size ?? "installer"} · v
+                    {APP_VERSION}
+                  </TermsSub>
+                </div>
+                <TermsClose
+                  type="button"
+                  aria-label="Close"
+                  onClick={() => setPending(null)}
+                >
+                  <FiX size={18} />
+                </TermsClose>
+              </TermsHead>
+
+              <TermsBody>
+                Gangio is free and open source. By downloading it you agree to
+                our{" "}
+                <a href="/terms" target="_blank" rel="noopener noreferrer">
+                  Terms of Service
+                </a>
+                ,{" "}
+                <a href="/privacy" target="_blank" rel="noopener noreferrer">
+                  Privacy Policy
+                </a>{" "}
+                and{" "}
+                <a
+                  href="/acceptable-use"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Acceptable Use rules
+                </a>
+                .
+              </TermsBody>
+
+              <TermsCheck>
+                <input
+                  id="terms-accept"
+                  type="checkbox"
+                  checked={termsChecked()}
+                  onChange={(event) =>
+                    setTermsChecked(event.currentTarget.checked)
+                  }
+                />
+                <span>I read and accept the terms above.</span>
+              </TermsCheck>
+
+              <TermsActions>
+                <button
+                  type="button"
+                  class={ghostBtnLg()}
+                  onClick={() => setPending(null)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  class={primaryBtnLg()}
+                  disabled={!termsChecked()}
+                  onClick={confirmDownload}
+                >
+                  Accept and download
+                  <FiArrowRight size={16} />
+                </button>
+              </TermsActions>
+              <TermsNote>We remember your choice on this device.</TermsNote>
+            </TermsDialog>
+          </>
+        )}
+      </Show>
 
       {/* FOOTER */}
       <Footer>
@@ -899,11 +1023,45 @@ const Root = styled("div", {
     WebkitFontSmoothing: "antialiased",
     MozOsxFontSmoothing: "grayscale",
     fontSynthesis: "none",
+    "@media (prefers-reduced-motion: reduce)": {
+      "& *, & *::before, & *::after": {
+        animationDuration: "0.001ms !important",
+        transitionDuration: "0.001ms !important",
+      },
+    },
   },
 });
 
 const Accent = styled("span", { base: { color: "#7c5cff" } });
 const Muted = styled("span", { base: { color: "#9a9a9a" } });
+
+/**
+ * Small tooltip shown on hover or focus of a chip.
+ * Declared before the components that spread it.
+ */
+const tipBase = {
+  position: "relative" as const,
+  "&::after": {
+    content: "attr(data-tip)",
+    position: "absolute" as const,
+    bottom: "calc(100% + 8px)",
+    left: "50%",
+    transform: "translate(-50%, 4px)",
+    background: "#0a0a0a",
+    color: "#fff",
+    fontSize: "0.7rem",
+    fontWeight: 600,
+    whiteSpace: "nowrap" as const,
+    padding: "5px 9px",
+    borderRadius: "8px",
+    boxShadow: "0 10px 24px -12px rgba(0,0,0,0.5)",
+    opacity: 0,
+    pointerEvents: "none" as const,
+    transition: "opacity 0.15s, transform 0.15s",
+    zIndex: 70,
+  },
+  "&:hover::after": { opacity: 1, transform: "translate(-50%, 0)" },
+};
 
 /* nav */
 
@@ -1252,6 +1410,7 @@ const TrustItem = styled("div", {
     color: "#666",
     fontSize: "0.82rem",
     fontWeight: 600,
+    ...tipBase,
     "& svg": { color: "#7c5cff" },
   },
 });
@@ -1268,8 +1427,12 @@ const primaryBtn = () =>
     fontSize: "0.88rem",
     fontWeight: 700,
     textDecoration: "none",
-    transition: "transform 0.15s, background 0.15s",
+    border: "none",
+    cursor: "pointer",
+    fontFamily: "inherit",
+    transition: "transform 0.15s, background 0.15s, box-shadow 0.15s",
     "&:hover": { background: "#1a1a1a", transform: "translateY(-1px)" },
+    "&:active": { transform: "translateY(0) scale(0.97)" },
   });
 
 const primaryBtnLg = () =>
@@ -1285,12 +1448,18 @@ const primaryBtnLg = () =>
     fontWeight: 700,
     textDecoration: "none",
     boxShadow: "0 14px 36px -16px rgba(0,0,0,0.5)",
-    transition: "transform 0.18s, background 0.18s, box-shadow 0.18s",
+    border: "none",
+    cursor: "pointer",
+    fontFamily: "inherit",
+    transition:
+      "transform 0.18s, background 0.18s, box-shadow 0.18s, opacity 0.18s",
     "&:hover": {
       background: "#1a1a1a",
       transform: "translateY(-2px)",
       boxShadow: "0 18px 40px -14px rgba(0,0,0,0.55)",
     },
+    "&:active": { transform: "translateY(0) scale(0.98)" },
+    "&:disabled": { opacity: 0.45, cursor: "not-allowed", transform: "none" },
   });
 
 const ghostBtnLg = () =>
@@ -1306,11 +1475,14 @@ const ghostBtnLg = () =>
     fontWeight: 700,
     textDecoration: "none",
     border: "1px solid rgba(0,0,0,0.12)",
+    cursor: "pointer",
+    fontFamily: "inherit",
     transition: "background 0.15s, transform 0.15s",
     "&:hover": {
       background: "rgba(0,0,0,0.04)",
       transform: "translateY(-1px)",
     },
+    "&:active": { transform: "translateY(0) scale(0.98)" },
   });
 
 const outlineBtn = () =>
@@ -1326,12 +1498,151 @@ const outlineBtn = () =>
     fontWeight: 700,
     textDecoration: "none",
     border: "1px solid rgba(0,0,0,0.15)",
-    transition: "background 0.15s, transform 0.15s",
+    cursor: "pointer",
+    fontFamily: "inherit",
+    transition: "background 0.15s, transform 0.15s, border-color 0.15s",
     "&:hover": {
       background: "rgba(0,0,0,0.04)",
       transform: "translateY(-1px)",
+      borderColor: "rgba(124,92,255,0.4)",
     },
+    "&:active": { transform: "translateY(0) scale(0.97)" },
   });
+
+/* terms dialog */
+
+const TermsScrim = styled("div", {
+  base: {
+    position: "fixed",
+    inset: 0,
+    zIndex: 90,
+    background: "rgba(10,10,10,0.45)",
+    backdropFilter: "blur(3px)",
+  },
+});
+
+const TermsDialog = styled("div", {
+  base: {
+    position: "fixed",
+    zIndex: 91,
+    inset: 0,
+    margin: "auto",
+    height: "fit-content",
+    maxHeight: "90vh",
+    width: "min(92vw, 460px)",
+    padding: "24px",
+    borderRadius: "20px",
+    background: "#fff",
+    border: "1px solid rgba(0,0,0,0.08)",
+    boxShadow: "0 40px 90px -30px rgba(0,0,0,0.35)",
+    display: "flex",
+    flexDirection: "column",
+    gap: "16px",
+    animation: "gangioPopIn 0.28s cubic-bezier(.22,1,.36,1)",
+    "@media (prefers-reduced-motion: reduce)": { animation: "none" },
+  },
+});
+
+const TermsHead = styled("div", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "12px",
+  },
+});
+
+const TermsIcon = styled("div", {
+  base: {
+    width: "40px",
+    height: "40px",
+    flexShrink: 0,
+    borderRadius: "12px",
+    display: "grid",
+    placeItems: "center",
+    background: "rgba(124,92,255,0.12)",
+    color: "#7c5cff",
+  },
+});
+
+const TermsTitle = styled("h2", {
+  base: {
+    margin: 0,
+    fontSize: "1.1rem",
+    fontWeight: 800,
+    letterSpacing: "-0.01em",
+  },
+});
+
+const TermsSub = styled("div", {
+  base: { marginTop: "2px", fontSize: "0.8rem", color: "#777" },
+});
+
+const TermsClose = styled("button", {
+  base: {
+    marginLeft: "auto",
+    width: "32px",
+    height: "32px",
+    flexShrink: 0,
+    display: "grid",
+    placeItems: "center",
+    border: "none",
+    borderRadius: "999px",
+    background: "rgba(0,0,0,0.05)",
+    color: "#0a0a0a",
+    cursor: "pointer",
+    transition: "background 0.15s",
+    "&:hover": { background: "rgba(0,0,0,0.1)" },
+  },
+});
+
+const TermsBody = styled("p", {
+  base: {
+    margin: 0,
+    fontSize: "0.92rem",
+    lineHeight: 1.6,
+    color: "#555",
+    "& a": {
+      color: "#7c5cff",
+      fontWeight: 700,
+      textDecoration: "none",
+      "&:hover": { textDecoration: "underline" },
+    },
+  },
+});
+
+const TermsCheck = styled("label", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
+    padding: "12px 14px",
+    borderRadius: "12px",
+    background: "rgba(124,92,255,0.06)",
+    border: "1px solid rgba(124,92,255,0.16)",
+    fontSize: "0.86rem",
+    fontWeight: 600,
+    cursor: "pointer",
+    "& input": {
+      width: "18px",
+      height: "18px",
+      accentColor: "#7c5cff",
+      cursor: "pointer",
+    },
+  },
+});
+
+const TermsActions = styled("div", {
+  base: {
+    display: "flex",
+    flexWrap: "wrap",
+    justifyContent: "flex-end",
+    gap: "10px",
+  },
+});
+
+const TermsNote = styled("div", {
+  base: { fontSize: "0.74rem", color: "#999", textAlign: "right" },
+});
 
 /* phone mockup */
 
@@ -1582,8 +1893,16 @@ const PlatformIcon = styled("div", {
     alignItems: "center",
     justifyContent: "center",
     color: "#0a0a0a",
+    transition:
+      "transform 0.22s cubic-bezier(.22,1,.36,1), background 0.22s, color 0.22s",
+    "&:hover": {
+      transform: "scale(1.08) rotate(-4deg)",
+      background: "rgba(124,92,255,0.12)",
+      color: "#7c5cff",
+    },
   },
 });
+
 
 const PlatformBadge = styled("span", {
   base: {
@@ -1597,6 +1916,7 @@ const PlatformBadge = styled("span", {
     fontSize: "0.72rem",
     fontWeight: 700,
     letterSpacing: "0.04em",
+    ...tipBase,
     "&[data-tone='info']": {
       background: "rgba(34,211,238,0.14)",
       color: "#0891b2",
@@ -1651,6 +1971,7 @@ const PlatformMetaItem = styled("span", {
     color: "#444",
     fontSize: "0.72rem",
     fontWeight: 600,
+    ...tipBase,
   },
 });
 
