@@ -152,8 +152,9 @@ const Card = styled("div", {
     borderRadius: "18px",
     color: "var(--md-sys-color-on-surface)",
     background:
-      "radial-gradient(120% 140% at 0% 0%, rgba(124, 92, 255, 0.28), transparent 60%), var(--md-sys-color-surface-container-high)",
-    boxShadow: "0 6px 24px -8px rgba(124, 92, 255, 0.45)",
+      "color-mix(in srgb, var(--md-sys-color-primary) 8%, var(--md-sys-color-surface-container-high))",
+    boxShadow:
+      "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-primary) 22%, transparent)",
     "&[data-claimed]": {
       background: "var(--md-sys-color-surface-container)",
       boxShadow: "none",
@@ -214,9 +215,8 @@ const ClaimButton = styled("button", {
     cursor: "pointer",
     fontWeight: 800,
     fontSize: "14px",
-    color: "#fff",
-    background: "#7c5cff",
-    boxShadow: "0 4px 14px -4px rgba(124, 92, 255, 0.8)",
+    color: "var(--md-sys-color-on-primary)",
+    background: "var(--md-sys-color-primary)",
     transition: "transform 0.15s, filter 0.15s",
     _hover: { transform: "translateY(-1px)", filter: "brightness(1.08)" },
     _disabled: { opacity: 0.6, cursor: "default", transform: "none" },

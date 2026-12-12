@@ -22,12 +22,15 @@ const Base = styled("div", {
     display: "flex",
     maxWidth: "calc(min(100%, 420px))",
     flexDirection: "row",
-    gap: "var(--gap-md)",
-    padding: "var(--gap-md)",
-    borderRadius: "var(--borderRadius-md)",
-    color: "var(--md-sys-color-on-primary-container)",
-    background: "var(--md-sys-color-primary-container)",
-    borderInlineStart: "var(--gap-sm) solid var(--md-sys-color-primary)",
+    gap: "12px",
+    padding: "12px 14px",
+    borderRadius: "18px",
+    color: "var(--md-sys-color-on-surface)",
+    background: "var(--md-sys-color-surface-container-high)",
+    boxShadow:
+      "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent)",
+    borderInlineStart:
+      "3px solid var(--md-sys-color-primary)",
   },
 });
 
@@ -60,8 +63,10 @@ const Title = styled("span", {
     minWidth: 0,
     flexShrink: 1,
 
-    fontSize: "16px",
-    color: "var(--md-sys-color-primary) !important",
+    fontSize: "15px",
+    fontWeight: 800,
+    letterSpacing: "-0.01em",
+    color: "var(--md-sys-color-on-surface) !important",
   },
 });
 
@@ -73,11 +78,21 @@ const Content = styled(Column, {
 
 const Description = styled("div", {
   base: {
-    fontSize: "12px",
+    fontSize: "12.5px",
+    lineHeight: 1.45,
     overflow: "hidden",
     wordWrap: "break-word",
+    color: "var(--md-sys-color-on-surface-variant)",
   },
 });
+
+/** A preview that failed to load must not leave an empty box behind */
+const hideBroken = (event: Event) => {
+  const img = event.currentTarget as HTMLImageElement;
+  const box = img.parentElement;
+  img.remove();
+  if (box && box.children.length === 0) box.style.display = "none";
+};
 
 /**
  * Text Embed
@@ -177,6 +192,7 @@ export function TextEmbed(props: { embed: TextEmbedClass | WebsiteEmbed }) {
                 <img
                   src={(props.embed as WebsiteEmbed).image!.proxiedURL}
                   loading="lazy"
+                  onError={hideBroken}
                   class={css({ cursor: "pointer" })}
                   onClick={() =>
                     openModal({
@@ -202,6 +218,7 @@ export function TextEmbed(props: { embed: TextEmbedClass | WebsiteEmbed }) {
         <PreviewImage
           src={(props.embed as WebsiteEmbed).image!.proxiedURL}
           loading="lazy"
+          onError={hideBroken}
         />
       </Show>
     </Base>
