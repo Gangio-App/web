@@ -1551,7 +1551,6 @@ msgid "Blur behind menus and panels. Turn off if things feel slow."
 msgstr "Blur behind menus and panels. Turn off if things feel slow."
 
 #: src/interface/navigation/channels/ServerSidebar.tsx
-#: components/app/interface/BoostGoal.tsx
 msgid "Boost"
 msgstr "Boost"
 
@@ -1562,6 +1561,10 @@ msgstr "Boost"
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "Boost goal bar"
 msgstr "Boost goal bar"
+
+#: components/app/interface/BoostGoal.tsx
+msgid "Boost now"
+msgstr "Boost now"
 
 #: components/app/interface/settings/ServerSettings.tsx
 msgid "Boost Perks"
@@ -4179,7 +4182,6 @@ msgstr "Gang Coins balance"
 #: src/interface/Shop.tsx
 #: src/interface/Shop.tsx
 #: src/interface/navigation/UserPanel.tsx
-#: src/interface/navigation/servers/ServerList.tsx
 #: src/interface/navigation/channels/HomeSidebar.tsx
 msgid "Gang Shop"
 msgstr "Gang Shop"

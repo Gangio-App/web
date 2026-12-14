@@ -107,6 +107,9 @@ export default defineConfig({
           "0%": { opacity: 0, transform: "translateY(6px)" },
           "100%": { opacity: 1, transform: "translateY(0)" },
         },
+        gangioSegFill: {
+          from: { transform: "scaleX(0)" },
+        },
         gangioBlink: {
           "0%, 100%": { opacity: 1 },
           "50%": { opacity: 0.45 },

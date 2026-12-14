@@ -72,7 +72,7 @@ export function BoostGoal(props: {
           </Show>
         </span>
         <span class="cta">
-          <Trans>Boost</Trans>
+          <Trans>Boost now</Trans>
           <span class="arrow">›</span>
         </span>
       </div>
@@ -91,25 +91,25 @@ const Bar = styled("button", {
   base: {
     display: "flex",
     flexDirection: "column",
-    gap: "7px",
+    gap: "8px",
     width: "100%",
-    padding: "8px 14px 12px",
+    padding: "10px 12px 12px",
     border: "none",
     background: "transparent",
     cursor: "pointer",
     font: "inherit",
     textAlign: "start",
     color: "var(--md-sys-color-on-surface)",
-    borderBottom: "1px solid var(--gangio-divider)",
     transition: "background-color var(--transitions-fast)",
     _hover: {
       background: "color-mix(in srgb, var(--md-sys-color-on-surface) 4%, transparent)",
       "& .cta": { color: "var(--md-sys-color-on-surface)" },
+      "& .seg": { background: "color-mix(in srgb, var(--md-sys-color-on-surface) 16%, transparent)" },
       "& .arrow": { transform: "translateX(2px)" },
       "& img": { transform: "rotate(-8deg) scale(1.1)" },
     },
-    "& .top": { display: "flex", alignItems: "center", gap: "7px", fontSize: "13px", fontWeight: 700 },
-    "& img": { width: "16px", height: "16px", transition: "transform 0.3s cubic-bezier(.34, 1.56, .64, 1)" },
+    "& .top": { display: "flex", alignItems: "center", gap: "8px", fontSize: "13.5px", fontWeight: 700 },
+    "& img": { width: "20px", height: "20px", transition: "transform 0.3s cubic-bezier(.34, 1.56, .64, 1)" },
     "& .goal": { flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
     "& .dim": { fontWeight: 500, color: "var(--md-sys-color-on-surface-variant)" },
     "& .cta": {
@@ -122,9 +122,9 @@ const Bar = styled("button", {
       transition: "color var(--transitions-fast)",
     },
     "& .arrow": { fontSize: "16px", lineHeight: 1, transition: "transform var(--transitions-fast)" },
-    "& .segments": { display: "grid", gridAutoFlow: "column", gridAutoColumns: "1fr", gap: "4px" },
+    "& .segments": { display: "grid", gridAutoFlow: "column", gridAutoColumns: "1fr", gap: "5px" },
     "& .seg": {
-      height: "4px",
+      height: "5px",
       borderRadius: "999px",
       overflow: "hidden",
       background: "var(--md-sys-color-surface-container-highest)",
@@ -135,6 +135,12 @@ const Bar = styled("button", {
       background: "#10b981",
       transformOrigin: "left center",
       transition: "transform 0.7s cubic-bezier(.23, 1, .32, 1)",
+      // fills in from the left when the server opens
+      animation: "gangioSegFill 0.8s cubic-bezier(.23, 1, .32, 1) backwards",
     },
+    "& .seg:nth-child(2) .fill": { animationDelay: "0.1s" },
+    "& .seg:nth-child(3) .fill": { animationDelay: "0.2s" },
+    // a reached level reads as done: the whole bar is lit and the label is green
+    "&[data-max] .goal": { color: "var(--md-sys-color-on-surface)" },
   },
 });

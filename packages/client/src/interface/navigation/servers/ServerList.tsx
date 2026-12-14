@@ -348,16 +348,6 @@ export const ServerList = (props: Props) => {
             <Avatar shape="rounded-square" size={42} fallback={<MdAdd />} />
           </a>
         </Tooltip>
-        <Tooltip placement="right" content={t`Gang Shop`}>
-          <a href="/shop" class={entryContainer({ tool: true })}>
-            <Avatar
-              shape="rounded-square"
-              size={42}
-              fallback={<Symbol size={24}>storefront</Symbol>}
-              interactive
-            />
-          </a>
-        </Tooltip>
         <Show when={CONFIGURATION.IS_STOAT}>
           <Tooltip placement="right" content={t`Find new servers to join`}>
             <a

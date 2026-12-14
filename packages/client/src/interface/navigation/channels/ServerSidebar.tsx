@@ -234,18 +234,22 @@ export const ServerSidebar = (props: Props) => {
           openServerSettings={props.openServerSettings}
         />
       </Header>
-      <Show when={props.server.banner}>
-        <BannerCard
-          type="button"
-          aria-label={props.server.name}
-          onClick={props.openServerInfo}
-        >
-          <span class="img" style={{ "background-image": `url('${props.server.bannerURL}')` }} />
-        </BannerCard>
+      {/* banner and boost level share one card */}
+      <Show when={props.server.banner || perksFor(props.server.id)?.progress_bar}>
+        <HeroCard>
+          <Show when={props.server.banner}>
+            <BannerCard type="button" aria-label={props.server.name} onClick={props.openServerInfo}>
+              <span class="img" style={{ "background-image": `url('${props.server.bannerURL}')` }} />
+            </BannerCard>
+          </Show>
+          <Show when={perksFor(props.server.id)?.progress_bar ? perksFor(props.server.id) : undefined}>
+            {(perks) => (
+              <BoostGoal perks={perks()} onClick={() => openModal({ type: "server_boost", server: props.server })} />
+            )}
+          </Show>
+        </HeroCard>
       </Show>
-      <Show when={perksFor(props.server.id)?.progress_bar ? perksFor(props.server.id) : undefined}>
-        {(perks) => <BoostGoal perks={perks()} onClick={() => openModal({ type: "server_boost", server: props.server })} />}
-      </Show>
+
       <div
         use:invisibleScrollable
         style={{ "flex-grow": 1 }}
@@ -370,21 +374,32 @@ const ServerMenuButton = styled("button", {
   },
 });
 
+const HeroCard = styled("div", {
+  base: {
+    flexShrink: 0,
+    display: "flex",
+    flexDirection: "column",
+    margin: "2px 10px 8px",
+    borderRadius: "14px",
+    overflow: "hidden",
+    background: "var(--md-sys-color-surface-container)",
+    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent)",
+    animation: "gangioNoteIn 0.3s cubic-bezier(.23, 1, .32, 1) both",
+  },
+});
+
 const BannerCard = styled("button", {
   base: {
     position: "relative",
     flexShrink: 0,
     display: "block",
     height: "112px",
-    margin: "2px 10px 4px",
+    margin: 0,
     padding: 0,
     border: "none",
-    borderRadius: "12px",
     overflow: "hidden",
     cursor: "pointer",
     background: "var(--md-sys-color-surface-container-high)",
-    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent)",
-    animation: "gangioNoteIn 0.3s cubic-bezier(.23, 1, .32, 1) both",
     "& .img": {
       position: "absolute",
       inset: 0,
