@@ -115,7 +115,7 @@ export function UserMenu(props: Props) {
                   fallback={user()?.username}
                   src={user()?.animatedAvatarURL}
                   holepunch="bottom-right"
-                  overlay={<UserStatus.Graphic status={user()?.presence} />}
+                  overlay={<UserStatus.Graphic status={user()?.presence} userId={user()?.id} />}
                 />
                 <span class="who">
                   <strong>{user()?.displayName}</strong>

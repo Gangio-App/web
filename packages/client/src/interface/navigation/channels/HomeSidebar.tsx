@@ -434,6 +434,7 @@ function Entry(
                 overlay={
                   <UserStatus.Graphic
                     status={local.channel?.recipient?.presence}
+                    userId={local.channel?.recipient?.id}
                   />
                 }
               />

@@ -187,7 +187,7 @@ function PersonCard(props: { user: User; icon: string; tone: string; line: strin
           src={props.user.animatedAvatarURL}
           frame={frameFor(props.user.id) ?? undefined}
           holepunch="bottom-right"
-          overlay={<UserStatus.Graphic status={props.user.presence} />}
+          overlay={<UserStatus.Graphic status={props.user.presence} userId={props.user?.id} />}
         />
         <div class="txt">
           <strong>{props.user.displayName}</strong>

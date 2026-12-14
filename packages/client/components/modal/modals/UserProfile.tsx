@@ -346,7 +346,7 @@ export function UserProfileModal(
                   frame={frameFor(props.user.id) ?? undefined}
                   size={96}
                   holepunch="bottom-right"
-                  overlay={<UserStatus.Graphic status={props.user.presence} />}
+                  overlay={<UserStatus.Graphic status={props.user.presence} userId={props.user?.id} />}
                   onClick={(e: Event) => {
                     e.stopPropagation();
                     if (props.user.avatar) {

@@ -48,7 +48,7 @@ async function fetchBadges(): Promise<Badge[]> {
   return [];
 }
 
-export function ProfileBadges(props: { user: User; compact?: boolean }) {
+export function ProfileBadges(props: { user: User; compact?: boolean; onOpen?: () => void }) {
   const { t, i18n } = useLingui();
   const dayjs = useTime();
   const [dynamicBadges] = createResource<Badge[]>(fetchBadges);
@@ -89,7 +89,6 @@ export function ProfileBadges(props: { user: User; compact?: boolean }) {
         name: t`Server booster`,
         label: t`Boosting for ${length} · since ${since}`,
         about: t`Given to people who boost a community. It climbs while they keep boosting without a break.`,
-        rarity: "common",
         months: b.months,
         filter: boosterFilter(b.months),
       });
@@ -100,25 +99,24 @@ export function ProfileBadges(props: { user: User; compact?: boolean }) {
       name: t`Gangio member`,
       label: t`Joined Gangio ${dayjs(props.user.createdAt).format("MMM D, YYYY")}`,
       about: t`Everyone on Gangio has this one. It shows when they joined.`,
-      rarity: "common",
     });
-    const fixed: [number, string, string, string, BadgeInfo["rarity"]][] = [
-      [UserBadges.Founder, badgeFounder, t`Gangio Founder`, t`Started Gangio.`, "legendary"],
-      [UserBadges.Developer, badgeDeveloper, t`Gangio Developer`, t`Builds Gangio.`, "legendary"],
-      [UserBadges.Supporter, badgeSupporter, t`Donated to Gangio`, t`Supported Gangio with a donation.`, "epic"],
-      [UserBadges.Translator, badgeTranslator, t`Helped translate Gangio`, t`Translated Gangio into another language.`, "rare"],
-      [UserBadges.EarlyAdopter, badgeEarlyAdopter, t`Early adopter`, t`One of the first 1000 people on Gangio.`, "rare"],
-      [UserBadges.PlatformModeration, badgeModeration, t`Platform Moderator`, t`Keeps Gangio safe for everyone.`, "epic"],
-      [UserBadges.ResponsibleDisclosure, "", t`Responsible disclosure`, t`Responsibly disclosed security issues.`, "epic"],
-      [UserBadges.ReservedRelevantJokeBadge1, badgeJoke1, t`irrelevant joke badge 1`, t`irrelevant joke badge 1`, "rare"],
-      [UserBadges.ReservedRelevantJokeBadge2, badgeJoke2, t`irrelevant joke badge 2`, t`irrelevant joke badge 2`, "rare"],
-      [UserBadges.Paw, badgePaw, t`Paw`, "🦊", "rare"],
+    const fixed: [number, string, string, string][] = [
+      [UserBadges.Founder, badgeFounder, t`Gangio Founder`, t`Started Gangio.`],
+      [UserBadges.Developer, badgeDeveloper, t`Gangio Developer`, t`Builds Gangio.`],
+      [UserBadges.Supporter, badgeSupporter, t`Donated to Gangio`, t`Supported Gangio with a donation.`],
+      [UserBadges.Translator, badgeTranslator, t`Helped translate Gangio`, t`Translated Gangio into another language.`],
+      [UserBadges.EarlyAdopter, badgeEarlyAdopter, t`Early adopter`, t`One of the first 1000 people on Gangio.`],
+      [UserBadges.PlatformModeration, badgeModeration, t`Platform Moderator`, t`Keeps Gangio safe for everyone.`],
+      [UserBadges.ResponsibleDisclosure, "", t`Responsible disclosure`, t`Responsibly disclosed security issues.`],
+      [UserBadges.ReservedRelevantJokeBadge1, badgeJoke1, t`irrelevant joke badge 1`, t`irrelevant joke badge 1`],
+      [UserBadges.ReservedRelevantJokeBadge2, badgeJoke2, t`irrelevant joke badge 2`, t`irrelevant joke badge 2`],
+      [UserBadges.Paw, badgePaw, t`Paw`, "🦊"],
     ];
-    for (const [bit, src, name, about, rarity] of fixed) {
-      if (has(bit)) list.push({ key: `s${bit}`, src, shield: !src, name, label: name, about, rarity });
+    for (const [bit, src, name, about] of fixed) {
+      if (has(bit)) list.push({ key: `s${bit}`, src, shield: !src, name, label: name, about });
     }
     if (props.user.id === "01EX2NCWQ0CHS3QJF0FEQS1GR4") {
-      list.push({ key: "raccoon", src: badgeRaccoon, name: "🦝", label: "🦝", about: "🦝", rarity: "legendary" });
+      list.push({ key: "raccoon", src: badgeRaccoon, name: "🦝", label: "🦝", about: "🦝" });
     }
     for (const badge of dynamicBadges() ?? []) {
       if (!(bits & Number(badge.bit)) || !badge.icon_name) continue;
@@ -134,13 +132,13 @@ export function ProfileBadges(props: { user: User; compact?: boolean }) {
           : badge.referral_threshold
             ? t`Brought ${badge.referral_threshold} people to Gangio with their invite link.`
             : (known?.[3] ?? t`A special Gangio badge.`),
-        rarity: known?.[4] ?? (badge.referral_threshold ? "rare" : "common"),
       });
     }
     return list;
   });
 
   const open = (key: string) =>
+    props.onOpen?.();
     openModal({
       type: "badges",
       owner: props.user.displayName ?? props.user.username,

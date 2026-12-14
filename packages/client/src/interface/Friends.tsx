@@ -188,7 +188,7 @@ function Person(props: { user: User }) {
         holepunch={props.user.relationship === "Friend" ? "bottom-right" : "none"}
         overlay={
           <Show when={props.user.relationship === "Friend"}>
-            <UserStatus.Graphic status={props.user.presence} />
+            <UserStatus.Graphic status={props.user.presence} userId={props.user?.id} />
           </Show>
         }
       />

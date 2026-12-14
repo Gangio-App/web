@@ -37,7 +37,7 @@ export function ProfileBanner(props: {
           holepunch="bottom-right"
           onClick={props.onClickAvatar}
           interactive={props.user.avatar && !!props.onClickAvatar}
-          overlay={<UserStatus.Graphic status={props.user.presence} />}
+          overlay={<UserStatus.Graphic status={props.user.presence} userId={props.user?.id} />}
         />
         <UserShort>
           <Show

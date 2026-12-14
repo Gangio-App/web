@@ -172,7 +172,7 @@ export function UserCard(
             size={80}
             holepunch="bottom-right"
             interactive
-            overlay={<UserStatus.Graphic status={props.user.presence} />}
+            overlay={<UserStatus.Graphic status={props.user.presence} userId={props.user?.id} />}
           />
         </AvatarRing>
 
@@ -210,7 +210,7 @@ export function UserCard(
           </Show>
         </div>
         <Badges>
-          <Profile.Badges user={props.user} compact />
+          <Profile.Badges user={props.user} compact onOpen={props.onClose} />
         </Badges>
       </Identity>
 

@@ -95,7 +95,7 @@ export function DMProfilePanel(props: { user: User }) {
             holepunch="bottom-right"
             interactive
             onClick={openFull}
-            overlay={<UserStatus.Graphic status={props.user.presence} />}
+            overlay={<UserStatus.Graphic status={props.user.presence} userId={props.user?.id} />}
           />
         </div>
         <Show when={props.user.status?.text}>

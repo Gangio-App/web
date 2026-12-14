@@ -71,7 +71,7 @@ export function UserPanel() {
                 fallback={me().displayName}
                 frame={frameFor(me().id) ?? undefined}
                 holepunch="bottom-right"
-                overlay={<UserStatus.Graphic status={me().presence} />}
+                overlay={<UserStatus.Graphic status={me().presence} userId={me()?.id} />}
               />
               <span class="who">
                 <span class="name">
@@ -394,7 +394,7 @@ function SelfPopout(props: { anchor: HTMLDivElement; banner?: string; bio?: stri
                     fallback={me().displayName}
                     frame={frameFor(me().id) ?? undefined}
                     holepunch="bottom-right"
-                    overlay={<UserStatus.Graphic status={me().presence} />}
+                    overlay={<UserStatus.Graphic status={me().presence} userId={me()?.id} />}
                   />
                 </div>
                 <button class="bubble" onClick={go(() => openModal({ type: "custom_status", client: client() }))}>

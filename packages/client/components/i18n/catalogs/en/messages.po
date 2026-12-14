@@ -1255,6 +1255,10 @@ msgstr "Back"
 msgid "Back to login"
 msgstr "Back to login"
 
+#: components/modal/modals/Badges.tsx
+msgid "Badge"
+msgstr "Badge"
+
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Badges"
 msgstr "Badges"
@@ -1921,10 +1925,9 @@ msgstr "Click to show spoiler"
 #~ msgid "Client Settings"
 #~ msgstr "Client Settings"
 
-#. placeholder {0}: tierLabel(next()!)
 #: components/modal/modals/Badges.tsx
-msgid "Climbs while a community stays boosted without a break. Next tier at {0}."
-msgstr "Climbs while a community stays boosted without a break. Next tier at {0}."
+#~ msgid "Climbs while a community stays boosted without a break. Next tier at {0}."
+#~ msgstr "Climbs while a community stays boosted without a break. Next tier at {0}."
 
 #: components/modal/modals/CreateServer.tsx
 msgid "clips-and-highlights"
@@ -2064,7 +2067,6 @@ msgstr "Coming soon! 👀"
 
 #: src/interface/Shop.tsx
 #: components/modal/modals/ShopCheckout.tsx
-#: components/modal/modals/Badges.tsx
 msgid "Common"
 msgstr "Common"
 
@@ -3369,7 +3371,6 @@ msgstr "Enter your preferred username."
 
 #: src/interface/Shop.tsx
 #: components/modal/modals/ShopCheckout.tsx
-#: components/modal/modals/Badges.tsx
 msgid "Epic"
 msgstr "Epic"
 
@@ -4461,6 +4462,11 @@ msgstr "irrelevant joke badge 2"
 msgid "ISO Standard (YYYY-MM-DD)"
 msgstr "ISO Standard (YYYY-MM-DD)"
 
+#. placeholder {0}: tierLabel(next()!)
+#: components/modal/modals/Badges.tsx
+msgid "It climbs while a community stays boosted without a break. Next tier at {0}."
+msgstr "It climbs while a community stays boosted without a break. Next tier at {0}."
+
 #: src/interface/PublicInvite.tsx
 msgid "It may have expired, or the link was mistyped. Ask for a new one."
 msgstr "It may have expired, or the link was mistyped. Ask for a new one."
@@ -4700,7 +4706,6 @@ msgstr "Leave server"
 
 #: src/interface/Shop.tsx
 #: components/modal/modals/ShopCheckout.tsx
-#: components/modal/modals/Badges.tsx
 msgid "Legendary"
 msgstr "Legendary"
 
@@ -6455,7 +6460,6 @@ msgstr "Raid or spam attack"
 
 #: src/interface/Shop.tsx
 #: components/modal/modals/ShopCheckout.tsx
-#: components/modal/modals/Badges.tsx
 msgid "Rare"
 msgstr "Rare"
 

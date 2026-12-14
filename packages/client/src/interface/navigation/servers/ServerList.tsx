@@ -200,7 +200,7 @@ export const ServerList = (props: Props) => {
               src={props.user.avatarURL}
               frame={frameFor(props.user.id)}
               holepunch={"bottom-right"}
-              overlay={<UserStatus.Graphic status={props.user.presence} />}
+              overlay={<UserStatus.Graphic status={props.user.presence} userId={props.user?.id} />}
               interactive
             />
           </a>

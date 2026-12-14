@@ -148,7 +148,7 @@ export function CustomStatusModal(props: DialogProps & Modals & { type: "custom_
                 fallback={user().username}
                 frame={frameFor(user().id) ?? undefined}
                 holepunch="bottom-right"
-                overlay={<UserStatus.Graphic status={user().presence} />}
+                overlay={<UserStatus.Graphic status={user().presence} userId={user()?.id} />}
               />
             </div>
             <div class="bubble" data-empty={full() ? undefined : ""}>

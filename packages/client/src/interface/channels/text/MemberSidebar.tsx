@@ -795,7 +795,7 @@ function Member(props: { user?: User; member?: ServerMember }) {
           frame={frameFor((props.user ?? props.member?.user)?.id)}
           size={32}
           holepunch="bottom-right"
-          overlay={<UserStatus.Graphic status={(props.user ?? props.member?.user)?.presence} />}
+          overlay={<UserStatus.Graphic status={(props.user ?? props.member?.user)?.presence} userId={(props.user ?? props.member?.user)?.id} />}
         />
         <NameStatusStack>
           <div class="name-row">

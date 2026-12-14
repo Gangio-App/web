@@ -30,6 +30,11 @@ export function Masks() {
           <rect x="0" y="0" width="32" height="32" fill="white" />
           <circle cx="33" cy="16" r="18" fill="black" />
         </mask>
+        <mask id="status-mobile">
+          <rect x="24" y="21.6" width="6" height="10" fill="white" />
+          <rect x="25" y="23" width="4" height="5.6" rx="0.4" fill="black" />
+          <circle cx="27" cy="30.1" r="0.6" fill="black" />
+        </mask>
         <mask id="accessible-status-offline">
           <circle cx="27" cy="27" r="5" fill="white" />
           <circle cx="27" cy="27" r="3" fill="black" />

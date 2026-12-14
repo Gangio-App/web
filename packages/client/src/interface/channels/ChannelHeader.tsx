@@ -168,7 +168,7 @@ export function ChannelHeader(props: Props) {
           </HeaderIcon>
           <TextWithEmoji content={props.channel.recipient?.username ?? ""} />
           <Show when={props.channel.recipient?.presence}>
-            <UserStatus status={props.channel.recipient!.presence} size="8px" />
+            <UserStatus status={props.channel.recipient!.presence} userId={props.channel.recipient?.id} size="8px" />
           </Show>
         </Match>
         <Match when={props.channel.type === "SavedMessages"}>
