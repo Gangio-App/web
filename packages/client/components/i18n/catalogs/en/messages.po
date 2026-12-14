@@ -3043,8 +3043,6 @@ msgstr "Developer documentation"
 #~ msgstr "Developer Documentation"
 
 #: components/app/interface/settings/UserSettings.tsx
-#: components/app/interface/settings/UserSettings.tsx
-#: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Devices"
 msgstr "Devices"
 
@@ -4713,6 +4711,11 @@ msgstr "Incoming call from <0>{0}</0>"
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Inherit from role"
 msgstr "Inherit from role"
+
+#: components/app/interface/settings/UserSettings.tsx
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Input & output"
+msgstr "Input & output"
 
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Input volume"

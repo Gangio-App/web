@@ -73,7 +73,7 @@ export function Decorations(props: { tab?: Tab }) {
   const worn = (kind: Kind) => {
     const p = shop();
     if (!p) return null;
-    return kind === "frame" ? p.equipped : kind === "name_effect" ? p.name_style.effect : p.name_style.font;
+    return (kind === "frame" ? p.equipped : kind === "name_effect" ? p.name_style?.effect : p.name_style?.font) ?? null;
   };
 
   /** name style as worn, with an optional item tried on top */
@@ -580,7 +580,7 @@ export function Decorations(props: { tab?: Tab }) {
 const Layout = styled("div", {
   base: {
     display: "grid",
-    gridTemplateColumns: "minmax(0, 1fr) 280px",
+    gridTemplateColumns: "minmax(0, 1fr) 260px",
     gap: "28px",
     alignItems: "start",
     paddingBottom: "24px",
@@ -722,7 +722,7 @@ const Part = styled("section", {
 const Grid = styled("div", {
   base: {
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))",
+    gridTemplateColumns: "repeat(auto-fill, minmax(124px, 1fr))",
     gap: "10px",
   },
 });

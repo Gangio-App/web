@@ -38,7 +38,7 @@ export function VoiceSettings() {
 
   return (
     <Column gap="lg">
-      <SettingsSection id="devices" title={<Trans>Devices</Trans>}>
+      <SettingsSection id="io" title={<Trans>Input & output</Trans>}>
         <SettingsCard>
           <SettingsRow
             icon="mic"

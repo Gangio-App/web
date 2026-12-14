@@ -304,7 +304,7 @@ const Config: SettingsConfiguration<{ server: Server }> = {
               title: <Trans>Voice</Trans>,
               keywords: "microphone mic speaker headphones volume noise echo test",
               sections: [
-                { id: "devices", title: <Trans>Devices</Trans> },
+                { id: "io", title: <Trans>Input & output</Trans> },
                 { id: "volume", title: <Trans>Volume</Trans> },
                 { id: "processing", title: <Trans>Voice processing</Trans> },
               ],
