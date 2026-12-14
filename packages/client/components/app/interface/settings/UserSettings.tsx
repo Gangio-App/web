@@ -202,7 +202,7 @@ const Config: SettingsConfiguration<{ server: Server }> = {
               id: "decorations",
               icon: <Symbol size={20}>auto_awesome</Symbol>,
               title: <Trans>Decorations</Trans>,
-              keywords: t`frame name style font effect colour tag typing vibe`,
+              keywords: t`frame name style font effect colour server tag clan badge typing vibe`,
             },
 
             {

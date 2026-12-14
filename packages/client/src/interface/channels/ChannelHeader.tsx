@@ -6,6 +6,7 @@ import {
   Switch,
   createEffect,
   createMemo,
+  createSignal,
   onCleanup,
 } from "solid-js";
 
@@ -105,6 +106,22 @@ export function ChannelHeader(props: Props) {
       searchInput.value = value;
     }
   });
+
+  // filter hints under the box while it is focused
+  const [hintsAt, setHintsAt] = createSignal<{ left: number; top: number; width: number }>();
+  const showHints = () => {
+    if (!searchInput) return;
+    const r = searchInput.getBoundingClientRect();
+    setHintsAt({ left: r.left, top: r.bottom + 6, width: Math.max(r.width, 300) });
+  };
+  function addFilter(filter: string) {
+    if (!searchInput) return;
+    const current = searchInput.value.trim();
+    searchInput.value = current ? `${current} ${filter}` : filter;
+    searchInput.focus();
+    // filters that need a value wait for it; complete ones search right away
+    if (!filter.endsWith(":")) onSearchInput(searchInput.value);
+  }
 
   function clearSearch() {
     clearTimeout(searchTimer);
@@ -434,10 +451,48 @@ export function ChannelHeader(props: Props) {
             })}
             placeholder={t`Search messages`}
             onInput={(e) => onSearchInput(e.currentTarget.value)}
+            onFocus={showHints}
+            onBlur={() => setTimeout(() => setHintsAt(), 150)}
             onKeyDown={(e) => {
               if (e.key === "Escape") clearSearch();
             }}
           />
+          <Show when={hintsAt()}>
+            {(at) => (
+              <SearchHints
+                style={{ left: `${at().left}px`, top: `${at().top}px`, width: `${at().width}px` }}
+                onMouseDown={(e) => e.preventDefault()}
+              >
+                <div class="title">
+                  <Trans>Search filters</Trans>
+                </div>
+                <button type="button" onClick={() => addFilter("pinned:true")}>
+                  <code>pinned:</code>
+                  <span>
+                    <Trans>only pinned messages</Trans>
+                  </span>
+                </button>
+                <button type="button" onClick={() => addFilter("on:today")}>
+                  <code>on:</code>
+                  <span>
+                    <Trans>a day, like today or 2026-12-14</Trans>
+                  </span>
+                </button>
+                <button type="button" onClick={() => addFilter("before:")}>
+                  <code>before:</code>
+                  <span>
+                    <Trans>sent before a day</Trans>
+                  </span>
+                </button>
+                <button type="button" onClick={() => addFilter("after:")}>
+                  <code>after:</code>
+                  <span>
+                    <Trans>sent after a day</Trans>
+                  </span>
+                </button>
+              </SearchHints>
+            )}
+          </Show>
           <Show when={searchValue()}>
             <button
               type="button"
@@ -487,4 +542,51 @@ const Divider = styled("div", {
  */
 const descriptionLink = css({
   minWidth: 0,
+});
+
+const SearchHints = styled("div", {
+  base: {
+    position: "fixed",
+    zIndex: 60,
+    display: "flex",
+    flexDirection: "column",
+    gap: "1px",
+    padding: "6px",
+    borderRadius: "12px",
+    background: "var(--md-sys-color-surface-container)",
+    border: "1px solid var(--gangio-divider)",
+    boxShadow: "0 12px 28px -8px rgba(0, 0, 0, 0.5)",
+    animation: "gangioSettleIn 0.16s cubic-bezier(.23, 1, .32, 1)",
+    transformOrigin: "top center",
+    "& .title": {
+      padding: "4px 8px 6px",
+      fontSize: "11px",
+      fontWeight: 700,
+      letterSpacing: "0.04em",
+      textTransform: "uppercase",
+      color: "var(--md-sys-color-on-surface-variant)",
+    },
+    "& button": {
+      display: "flex",
+      alignItems: "baseline",
+      gap: "8px",
+      padding: "7px 8px",
+      border: "none",
+      borderRadius: "7px",
+      cursor: "pointer",
+      textAlign: "start",
+      fontSize: "13.5px",
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "transparent",
+      transition: "background var(--transitions-fast)",
+      "&:hover": {
+        background: "color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
+      },
+      "& code": {
+        fontFamily: "inherit",
+        fontWeight: 700,
+        color: "var(--md-sys-color-on-surface)",
+      },
+    },
+  },
 });

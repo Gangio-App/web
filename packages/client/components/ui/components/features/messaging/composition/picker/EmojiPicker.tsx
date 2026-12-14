@@ -1,4 +1,5 @@
 import {
+  For,
   Match,
   Show,
   Switch,
@@ -18,6 +19,7 @@ import { UNICODE_EMOJI_PACK_PUA } from "@revolt/markdown/emoji/UnicodeEmoji";
 import { useState } from "@revolt/state";
 import { Avatar, Ripple, TextField } from "@revolt/ui/components/design";
 import { Row } from "@revolt/ui/components/layout";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import emojiMapping from "../../../../../emojiMapping.json";
 
@@ -63,7 +65,29 @@ type Item =
       text: string;
     };
 
-const COLUMNS = 10;
+const COLUMNS = 9;
+const CELL = 40;
+const RECENT_KEY = "gangio:recent-emoji";
+
+type Recent = { id: string } | { name: string; text: string };
+
+function readRecent(): Recent[] {
+  try {
+    const list = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+    return Array.isArray(list) ? list.slice(0, COLUMNS * 2) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Remember an emoji someone picked, newest first */
+function rememberEmoji(entry: Recent) {
+  const key = (e: Recent) => ("id" in e ? e.id : e.text);
+  const next = [entry, ...readRecent().filter((e) => key(e) !== key(entry))].slice(0, COLUMNS * 2);
+  localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+}
+
+type Section = { key: string; row: number; server?: Server; label: string };
 
 export function EmojiPicker() {
   const client = useClient();
@@ -71,71 +95,78 @@ export function EmojiPicker() {
 
   const [filter, setFilter] = createSignal("");
 
-  let serverScrollTargetElement!: HTMLDivElement;
   let emojiScrollTargetElement!: HTMLDivElement;
 
-  const items = createMemo(() => {
+  const pad = (items: Item[]) => {
+    while (items.length % COLUMNS) items.push({ t: 1 });
+  };
+
+  const built = createMemo(() => {
     const filterText = filter().toLowerCase();
 
     if (filterText) {
-      return [
-        ...state.ordering
-          .orderedServers(client())
-          .flatMap((server) =>
-            server.emojis
-              .filter((emoji) => emoji.name.toLowerCase().includes(filterText))
-              .map((emoji) => ({ t: 2, emoji })),
-          ),
-        ...Object.entries(emojiMapping)
-          .filter(([name]) => name.toLowerCase().includes(filterText))
-          .map(([name, text]) => ({ t: 4, name, text })),
-      ] as Item[];
+      return {
+        sections: [] as Section[],
+        items: [
+          ...state.ordering
+            .orderedServers(client())
+            .flatMap((server) =>
+              server.emojis
+                .filter((emoji) => emoji.name.toLowerCase().includes(filterText))
+                .map((emoji) => ({ t: 2, emoji })),
+            ),
+          ...Object.entries(emojiMapping)
+            .filter(([name]) => name.toLowerCase().includes(filterText))
+            .map(([name, text]) => ({ t: 4, name, text })),
+        ] as Item[],
+      };
     }
 
     const items: Item[] = [];
+    const sections: Section[] = [];
+
+    // recently used, so the usual ones are one click away
+    const recent = readRecent()
+      .map((r): Item | undefined => {
+        if ("id" in r) {
+          const emoji = client().emojis.get(r.id);
+          return emoji ? { t: 2, emoji } : undefined;
+        }
+        return { t: 4, name: r.name, text: r.text };
+      })
+      .filter((x): x is Item => !!x);
+    if (recent.length) {
+      sections.push({ key: "recent", row: 0, label: "Recent" });
+      items.push({ t: 3, title: "Recent" });
+      pad(items);
+      items.push(...recent);
+      pad(items);
+    }
 
     for (const server of state.ordering.orderedServers(client())) {
       const emojis = server.emojis;
-
       if (emojis.length === 0) continue;
 
-      items.push({
-        t: 0,
-        server,
-      });
-
-      while (items.length % COLUMNS) {
-        items.push({ t: 1 });
-      }
-
-      for (const emoji of emojis) {
-        items.push({ t: 2, emoji });
-      }
-
-      while (items.length % COLUMNS) {
-        items.push({ t: 1 });
-      }
+      sections.push({ key: server.id, row: items.length / COLUMNS, server, label: server.name });
+      items.push({ t: 0, server });
+      pad(items);
+      for (const emoji of emojis) items.push({ t: 2, emoji });
+      pad(items);
     }
 
-    items.push({
-      t: 3,
-      title: "Default",
-    });
-
-    while (items.length % COLUMNS) {
-      items.push({ t: 1 });
-    }
+    sections.push({ key: "default", row: items.length / COLUMNS, label: "Emoji" });
+    items.push({ t: 3, title: "Emoji" });
+    pad(items);
 
     for (const emoji of Object.entries(emojiMapping)) {
-      items.push({
-        t: 4,
-        name: emoji[0],
-        text: emoji[1] as string,
-      });
+      items.push({ t: 4, name: emoji[0], text: emoji[1] as string });
     }
 
-    return items;
+    return { items, sections };
   });
+
+  const jump = (row: number) =>
+    emojiScrollTargetElement.scrollTo({ top: row * CELL, behavior: "smooth" });
 
   return (
     <Stack>
@@ -152,20 +183,32 @@ export function EmojiPicker() {
         onInput={(e) => setFilter(e.currentTarget.value)}
       />
       <Row class={compositionContent()}>
-        <div
-          ref={serverScrollTargetElement}
-          use:invisibleScrollable={{
-            class: scrollContainer({ component: "serverRail" }),
-          }}
-        >
-          <VirtualContainer
-            items={[1, 2, 3]}
-            scrollTarget={serverScrollTargetElement}
-            itemSize={{ height: 40 }}
-          >
-            {ServerItem}
-          </VirtualContainer>
-        </div>
+        <Show when={built().sections.length > 1}>
+          <Rail use:invisibleScrollable>
+            <For each={built().sections}>
+              {(section) => (
+                <button type="button" title={section.label} aria-label={section.label} onClick={() => jump(section.row)}>
+                  <Switch>
+                    <Match when={section.server}>
+                      <Avatar
+                        size={26}
+                        shape="rounded-square"
+                        src={section.server!.animatedIconURL}
+                        fallback={section.server!.name}
+                      />
+                    </Match>
+                    <Match when={section.key === "recent"}>
+                      <Symbol size={20}>schedule</Symbol>
+                    </Match>
+                    <Match when={section.key === "default"}>
+                      <Symbol size={20}>mood</Symbol>
+                    </Match>
+                  </Switch>
+                </button>
+              )}
+            </For>
+          </Rail>
+        </Show>
         <div
           ref={emojiScrollTargetElement}
           use:invisibleScrollable={{
@@ -173,14 +216,10 @@ export function EmojiPicker() {
           }}
         >
           <VirtualContainer
-            items={items()}
+            items={built().items}
             scrollTarget={emojiScrollTargetElement}
-            itemSize={{ height: 40, width: 40 }}
-            crossAxisCount={(measurements) =>
-              Math.floor(
-                measurements.container.cross / measurements.itemSize.cross,
-              )
-            }
+            itemSize={{ height: CELL, width: CELL }}
+            crossAxisCount={() => COLUMNS}
           >
             {EmojiItem}
           </VirtualContainer>
@@ -189,6 +228,35 @@ export function EmojiPicker() {
     </Stack>
   );
 }
+
+const Rail = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "4px",
+    flexShrink: 0,
+    width: "42px",
+    padding: "6px 4px",
+    borderInlineEnd: "1px solid var(--gangio-divider)",
+    "& button": {
+      display: "grid",
+      placeItems: "center",
+      flexShrink: 0,
+      width: "34px",
+      height: "34px",
+      border: "none",
+      borderRadius: "8px",
+      cursor: "pointer",
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "transparent",
+      transition: "background var(--transitions-fast), color var(--transitions-fast)",
+      "&:hover": {
+        color: "var(--md-sys-color-on-surface)",
+        background: "color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
+      },
+    },
+  },
+});
 
 const Stack = styled("div", {
   base: {
@@ -202,35 +270,10 @@ const scrollContainer = cva({
   base: {},
   variants: {
     component: {
-      serverRail: {
-        display: "none",
-        // flexShrink: 0,
-        // width: "40px",
-      },
       emoji: {
         flexGrow: 1,
       },
     },
-  },
-});
-
-const ServerItem = (props: {
-  style: unknown;
-  tabIndex: number;
-  item: number;
-}) => (
-  <ServerOption
-    style={props.style as never}
-    tabIndex={props.tabIndex}
-    role="listitem"
-  >
-    {props.item}
-  </ServerOption>
-);
-
-const ServerOption = styled("div", {
-  base: {
-    width: "100%",
   },
 });
 
@@ -246,10 +289,12 @@ const EmojiItem = (props: { style: unknown; tabIndex: number; item: Item }) => {
       role="listitem"
       onClick={() => {
         if (props.item.t === 2) {
+          rememberEmoji({ id: props.item.emoji.id });
           onTextReplacement(`:${props.item.emoji.id}:`);
         }
 
         if (props.item.t === 4) {
+          rememberEmoji({ name: props.item.name, text: props.item.text });
           onTextReplacement(
             `${UNICODE_EMOJI_PACK_PUA[state.settings.getValue("appearance:unicode_emoji")!] ?? ""}${props.item.text}`,
           );
@@ -300,8 +345,14 @@ const EmojiOption = styled("div", {
       css: {
         display: "flex",
         alignItems: "center",
+        gap: "8px",
         paddingInline: "var(--gap-md)",
-        width: `calc(40px * ${COLUMNS}) !important`,
+        width: `calc(${CELL}px * ${COLUMNS}) !important`,
+        fontSize: "11px",
+        fontWeight: 700,
+        letterSpacing: "0.04em",
+        textTransform: "uppercase",
+        color: "var(--md-sys-color-on-surface-variant)",
       },
     },
     {
@@ -310,8 +361,13 @@ const EmojiOption = styled("div", {
         width: "100%",
         cursor: "pointer",
         position: "relative",
-        padding: "var(--gap-sm)",
-        borderRadius: "var(--borderRadius-sm)",
+        padding: "5px",
+        borderRadius: "8px",
+        transition: "background var(--transitions-fast), transform var(--transitions-fast)",
+        "&:hover": {
+          background: "color-mix(in srgb, var(--md-sys-color-on-surface) 9%, transparent)",
+          transform: "scale(1.08)",
+        },
 
         "--emoji-size": "100%",
 

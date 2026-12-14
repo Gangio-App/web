@@ -27,6 +27,8 @@ import { UserMenu } from "./UserMenu";
 import { frameFor } from "@revolt/common/lib/gangio";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
+const MOD_KEY = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
+
 interface Props {
   /**
    * Ordered server list
@@ -262,6 +264,7 @@ export const ServerList = (props: Props) => {
                   <Text class="label" size="large">
                     {entry.item.name}
                   </Text>{" "}
+                  <ServerHoverInfo server={entry.item} />
                   <Show when={state.notifications.isMuted(entry.item)}>
                     <Text class="label" size="small">
                       <Show
@@ -362,7 +365,7 @@ export const ServerList = (props: Props) => {
       <Shadow>
         <div />
       </Shadow>
-      <Tooltip placement="right" content={t`Inbox`}>
+      <Tooltip placement="right" content={t`Inbox`} keys={[MOD_KEY, "I"]}>
         <a
           class={entryContainer({
             indicator: inboxState().unread ? "alert" : undefined,
@@ -383,7 +386,7 @@ export const ServerList = (props: Props) => {
           />
         </a>
       </Tooltip>
-      <Tooltip placement="right" content={t`Settings`}>
+      <Tooltip placement="right" content={t`Settings`} keys={[MOD_KEY, ","]}>
         <a
           class={entryContainer()}
           onClick={() => openModal({ type: "settings", config: "user" })}
@@ -456,8 +459,8 @@ const entryContainer = cva({
       true: {
         "& > svg": {
           borderRadius: "16px",
-          outline: "1.5px dashed var(--gangio-divider)",
-          outlineOffset: "-1.5px",
+          outline: "2px dashed color-mix(in srgb, var(--md-sys-color-on-surface) 28%, transparent)",
+          outlineOffset: "-2px",
           transition: "outline-color var(--transitions-fast)",
         },
         "&:hover > svg": {
@@ -509,5 +512,71 @@ const Shadow = styled("div", {
       background:
         "linear-gradient(to bottom, transparent, var(--md-sys-color-surface-container-highest))",
     },
+  },
+});
+
+/**
+ * Extra lines in a server's tooltip: who is online and who is in voice
+ */
+function ServerHoverInfo(props: { server: Server }) {
+  const client = useClient();
+
+  const online = createMemo(
+    () =>
+      client()
+        .serverMembers
+        .filter((m) => m.id.server === props.server.id && !!m.user?.online).length,
+  );
+
+  const inVoice = createMemo(() => {
+    const ids = new Set<string>();
+    for (const channel of props.server.channels) {
+      channel.voiceParticipants?.forEach((_, id) => ids.add(id));
+    }
+    return [...ids];
+  });
+
+  return (
+    <>
+      <Show when={online()}>
+        <HoverLine>
+          <i class="dot" />
+          <Trans>{online()} online</Trans>
+        </HoverLine>
+      </Show>
+      <Show when={inVoice().length}>
+        <HoverLine>
+          <Symbol size={16}>volume_up</Symbol>
+          <span class="faces">
+            <For each={inVoice().slice(0, 4)}>
+              {(id) => (
+                <Avatar size={20} src={client().users.get(id)?.animatedAvatarURL} fallback={client().users.get(id)?.displayName ?? "?"} />
+              )}
+            </For>
+          </span>
+          <Show when={inVoice().length > 4}>
+            <span>+{inVoice().length - 4}</span>
+          </Show>
+        </HoverLine>
+      </Show>
+    </>
+  );
+}
+
+const HoverLine = styled("div", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "6px",
+    fontSize: "12.5px",
+    fontWeight: 500,
+    color: "var(--md-sys-color-on-surface-variant)",
+    "& .dot": {
+      width: "8px",
+      height: "8px",
+      borderRadius: "50%",
+      background: "#10b981",
+    },
+    "& .faces": { display: "flex", "& > svg:not(:first-child)": { marginLeft: "-6px" } },
   },
 });

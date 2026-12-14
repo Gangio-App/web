@@ -99,6 +99,14 @@ export default defineConfig({
           "0%": { opacity: 0, transform: "translateY(6px)" },
           "100%": { opacity: 1, transform: "translateY(0)" },
         },
+        gangioPanelIn: {
+          "0%": { opacity: 0, transform: "translateX(16px)" },
+          "100%": { opacity: 1, transform: "translateX(0)" },
+        },
+        gangioSettleIn: {
+          "0%": { opacity: 0, transform: "scale(0.96)" },
+          "100%": { opacity: 1, transform: "scale(1)" },
+        },
         gangioPopIn: {
           "0%": { opacity: 0, transform: "scale(0.86)" },
           "60%": { opacity: 1, transform: "scale(1.03)" },

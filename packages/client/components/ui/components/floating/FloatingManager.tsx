@@ -22,7 +22,7 @@ import { FloatingElement, floatingElements } from "../../directives";
 
 import { dismissFloatingElements } from ".";
 import { AutoComplete } from "./AutoComplete";
-import { TooltipBase } from "./Tooltip";
+import { TooltipBase, TooltipKeys } from "./Tooltip";
 import { UserCard } from "./UserCard";
 
 /**
@@ -247,6 +247,11 @@ function Floating(props: FloatingElement & { mouseX: number; mouseY: number }) {
               {typeof props.show()!.tooltip!.content === "function"
                 ? (props.show()!.tooltip!.content as (arg1: object) => void)({})
                 : props.show()!.tooltip!.content}
+              <Show when={props.show()!.tooltip!.keys?.length}>
+                <TooltipKeys>
+                  <For each={props.show()!.tooltip!.keys}>{(k) => <kbd>{k}</kbd>}</For>
+                </TooltipKeys>
+              </Show>
             </TooltipBase>
           </Match>
           <Match when={props.show()?.userCard}>
@@ -274,7 +279,8 @@ const noScrollbar = css({
   "&::-webkit-scrollbar": { display: "none" },
 });
 
+// grow from 96% and settle, out of the side that faces the trigger
 const pop = css({
-  animation: "gangioPopIn 0.2s cubic-bezier(0.34, 1.4, 0.64, 1) both",
+  animation: "gangioSettleIn 0.16s cubic-bezier(.23, 1, .32, 1) both",
   "@media (prefers-reduced-motion: reduce)": { animation: "none" },
 });

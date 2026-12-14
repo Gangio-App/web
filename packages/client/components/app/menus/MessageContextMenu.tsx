@@ -32,6 +32,9 @@ import MdShield from "@material-design-icons/svg/outlined/shield.svg?component-s
 import MdSentimentContent from "@material-symbols/svg-400/outlined/sentiment_content.svg?component-solid";
 import MdAutoAwesome from "@material-design-icons/svg/outlined/auto_awesome.svg?component-solid";
 
+/** One-click reactions across the top of the menu */
+const QUICK_REACTIONS = ["👍", "❤️", "😂", "🔥"];
+
 /** Emojis offered for super reactions, after the ones already on the message */
 const SUPER_EMOJIS = ["🔥", "❤️", "😂", "🎉", "👑", "💯", "😮", "🙏"];
 
@@ -193,35 +196,31 @@ export function MessageContextMenu(props: { message?: Message; file?: File }) {
         <ContextMenuDivider />
       </Show>
       <Show when={props.message}>
+        <Show when={props.message!.channel?.havePermission("React")}>
+          <QuickReactions>
+            <For each={QUICK_REACTIONS}>
+              {(emoji) => (
+                <button
+                  type="button"
+                  aria-label={emoji}
+                  data-on={props.message!.reactions.get(emoji)?.has(user()!.id) ? "" : undefined}
+                  onClick={() =>
+                    props.message!.reactions.get(emoji)?.has(user()!.id)
+                      ? props.message!.unreact(emoji)
+                      : props.message!.react(emoji)
+                  }
+                >
+                  <UnicodeEmoji emoji={emoji} />
+                </button>
+              )}
+            </For>
+          </QuickReactions>
+        </Show>
         <Show when={props.message!.channel?.havePermission("SendMessage")}>
           <ContextMenuButton icon={MdReply} onClick={reply}>
             <Trans>Reply</Trans>
           </ContextMenuButton>
         </Show>
-        <Show when={props.message!.authorId && !props.message!.masquerade}>
-          <ContextMenuButton
-            icon={MdAutoAwesome}
-            onClick={() =>
-              setSpotlight({
-                channelId: props.message!.channelId,
-                userId: props.message!.authorId!,
-                name:
-                  props.message!.member?.nickname ??
-                  props.message!.author?.displayName ??
-                  props.message!.author?.username ??
-                  "",
-              })
-            }
-          >
-            <Trans>Spotlight this person</Trans>
-          </ContextMenuButton>
-        </Show>
-        <ContextMenuButton icon={MdMarkChatUnread} onClick={markAsUnread}>
-          <Trans>Mark as unread</Trans>
-        </ContextMenuButton>
-        <ContextMenuButton icon={MdContentCopy} onClick={copyText}>
-          <Trans>Copy text</Trans>
-        </ContextMenuButton>
         <ContextMenuButton icon={MdShortcut} onClick={forward}>
           <Trans>Forward</Trans>
         </ContextMenuButton>
@@ -249,6 +248,30 @@ export function MessageContextMenu(props: { message?: Message; file?: File }) {
               </div>
             </SuperGrid>
           </ContextMenuSubMenu>
+        </Show>
+        <ContextMenuButton icon={MdContentCopy} onClick={copyText}>
+          <Trans>Copy text</Trans>
+        </ContextMenuButton>
+        <ContextMenuButton icon={MdMarkChatUnread} onClick={markAsUnread}>
+          <Trans>Mark as unread</Trans>
+        </ContextMenuButton>
+        <Show when={props.message!.authorId && !props.message!.masquerade}>
+          <ContextMenuButton
+            icon={MdAutoAwesome}
+            onClick={() =>
+              setSpotlight({
+                channelId: props.message!.channelId,
+                userId: props.message!.authorId!,
+                name:
+                  props.message!.member?.nickname ??
+                  props.message!.author?.displayName ??
+                  props.message!.author?.username ??
+                  "",
+              })
+            }
+          >
+            <Trans>Spotlight this person</Trans>
+          </ContextMenuButton>
         </Show>
         <ContextMenuDivider />
         <Show
@@ -296,7 +319,6 @@ export function MessageContextMenu(props: { message?: Message; file?: File }) {
           <ContextMenuSubMenu
             icon={MdDeleteSweep}
             onClick={() => props.message!.clearReactions()}
-            destructive
             buttonContent={<Trans>Remove reaction</Trans>}
           >
             <For each={[...props.message!.reactions.keys()]}>
@@ -314,15 +336,20 @@ export function MessageContextMenu(props: { message?: Message; file?: File }) {
             </For>
           </ContextMenuSubMenu>
         </Show>
-        <Show when={props.message!.reactions.size}>
+        <Show
+          when={
+            props.message!.reactions.size &&
+            props.message!.channel?.havePermission("ManageMessages")
+          }
+        >
           <ContextMenuButton
             symbol={MdSentimentContent}
             onClick={() => props.message!.clearReactions()}
-            destructive
           >
             <Trans>Remove all reactions</Trans>
           </ContextMenuButton>
         </Show>
+        <ContextMenuDivider />
         <Show
           when={
             props.message!.author?.self ||
@@ -394,5 +421,35 @@ const SuperGrid = styled("div", {
       },
     },
     "& .emojis img": { width: "22px", height: "22px", objectFit: "contain" },
+  },
+});
+
+const QuickReactions = styled("div", {
+  base: {
+    display: "grid",
+    gridTemplateColumns: "repeat(4, 1fr)",
+    gap: "4px",
+    padding: "2px 2px 6px",
+    marginBottom: "2px",
+    borderBottom: "1px solid var(--gangio-divider)",
+    "& button": {
+      display: "grid",
+      placeItems: "center",
+      height: "38px",
+      border: "none",
+      borderRadius: "8px",
+      cursor: "pointer",
+      fontSize: "22px",
+      background: "var(--md-sys-color-surface-container-high)",
+      transition: "background var(--transitions-fast), transform var(--transitions-fast)",
+      "& img": { width: "24px", height: "24px" },
+      "&:hover": {
+        background: "var(--md-sys-color-surface-container-highest)",
+        transform: "translateY(-1px)",
+      },
+      "&[data-on]": {
+        background: "color-mix(in srgb, var(--md-sys-color-primary) 22%, transparent)",
+      },
+    },
   },
 });

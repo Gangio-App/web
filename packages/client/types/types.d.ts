@@ -62,6 +62,11 @@ declare module "solid-js" {
            * Where the tooltip should be placed
            */
           placement: Placement;
+
+          /**
+           * Keyboard shortcut shown as small keys, e.g. ["Ctrl", "I"]
+           */
+          keys?: string[];
         } & (
           | {
               /**

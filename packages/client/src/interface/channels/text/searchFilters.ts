@@ -1,0 +1,82 @@
+import type { API } from "stoat.js";
+
+const CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+
+/**
+ * Smallest message id (ULID) for a moment in time, used as a before/after bound
+ */
+export function ulidAt(ms: number) {
+  let time = "";
+  let value = Math.max(0, Math.floor(ms));
+  for (let i = 0; i < 10; i++) {
+    time = CROCKFORD[value % 32] + time;
+    value = Math.floor(value / 32);
+  }
+  return time + "0000000000000000";
+}
+
+/** "2026-12-14" or "today" / "yesterday" as the start of that day, local time */
+function day(input: string): number | undefined {
+  const now = new Date();
+  if (input === "today") return new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  if (input === "yesterday")
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1).getTime();
+  const match = input.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (!match) return undefined;
+  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  return Number.isNaN(date.getTime()) ? undefined : date.getTime();
+}
+
+export type SearchQuery = Omit<API.DataMessageSearch, "include_users">;
+
+/**
+ * Turn the search box text into a search request.
+ * Supports pinned:true, before:<date> and after:<date> next to plain words.
+ */
+export function parseSearch(text: string): SearchQuery {
+  const query: SearchQuery = {};
+  const words: string[] = [];
+
+  for (const part of text.trim().split(/\s+/)) {
+    const [key, ...rest] = part.split(":");
+    const value = rest.join(":").toLowerCase();
+    if (!rest.length || !value) {
+      words.push(part);
+      continue;
+    }
+
+    switch (key.toLowerCase()) {
+      case "pinned":
+        query.pinned = value !== "false" && value !== "no";
+        break;
+      case "before": {
+        const at = day(value);
+        if (at === undefined) words.push(part);
+        else query.before = ulidAt(at);
+        break;
+      }
+      case "after": {
+        const at = day(value);
+        // after a day means from the end of that day
+        if (at === undefined) words.push(part);
+        else query.after = ulidAt(at + 24 * 60 * 60 * 1000);
+        break;
+      }
+      case "on":
+      case "during": {
+        const at = day(value);
+        if (at === undefined) words.push(part);
+        else {
+          query.after = ulidAt(at - 1);
+          query.before = ulidAt(at + 24 * 60 * 60 * 1000);
+        }
+        break;
+      }
+      default:
+        words.push(part);
+    }
+  }
+
+  if (words.length) query.query = words.join(" ");
+  return query;
+}

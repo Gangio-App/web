@@ -235,11 +235,12 @@ const Callout = styled("div", {
       alignSelf: "start",
       display: "grid",
       placeItems: "center",
-      maxWidth: "88px",
+      maxWidth: "96px",
       padding: "6px 8px",
       borderRadius: "10px",
       background: "var(--md-sys-color-surface-container-highest)",
-      overflow: "hidden",
+      // big art (a tag chip, a row of emojis) is drawn smaller to fit
+      "& > *": { zoom: 0.8 },
     },
 
     "& .title": { gridArea: "title", fontSize: "14px", fontWeight: 700, lineHeight: 1.3 },

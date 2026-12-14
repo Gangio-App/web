@@ -326,6 +326,12 @@ export function UserContextMenu(props: {
         <ContextMenuDivider />
       </Show>
 
+      <ContextMenuButton
+        icon={<Symbol size={18}>account_circle</Symbol>}
+        onClick={() => openModal({ type: "user_profile", user: props.user })}
+      >
+        <Trans>View profile</Trans>
+      </ContextMenuButton>
       <Show when={props.channel?.type === "DirectMessage"}>
         <ContextMenuButton icon={MdClose} onClick={closeDm}>
           <Trans>Close chat</Trans>
@@ -357,6 +363,34 @@ export function UserContextMenu(props: {
         <ContextMenuButton icon={<Symbol size={16}>redeem</Symbol>} onClick={sendGift}>
           <Trans>Send a gift</Trans>
         </ContextMenuButton>
+      </Show>
+      <Show when={!props.user.self}>
+        {/* TODO: #286 show profile / message */}
+        <Show when={props.user.relationship === "None" && !props.user.bot}>
+          <ContextMenuButton icon={MdPersonAddAlt} onClick={addFriend}>
+            <Trans>Add friend</Trans>
+          </ContextMenuButton>
+        </Show>
+        <Show when={props.user.relationship === "Friend"}>
+          <ContextMenuButton icon={MdPersonRemove} onClick={removeFriend}>
+            <Trans>Remove friend</Trans>
+          </ContextMenuButton>
+        </Show>
+        <Show when={props.user.relationship === "Incoming"}>
+          <ContextMenuButton icon={MdPersonAddAlt} onClick={addFriend}>
+            <Trans>Accept friend request</Trans>
+          </ContextMenuButton>
+        </Show>
+        <Show when={props.user.relationship === "Incoming"}>
+          <ContextMenuButton icon={MdCancel} onClick={removeFriend}>
+            <Trans>Reject friend request</Trans>
+          </ContextMenuButton>
+        </Show>
+        <Show when={props.user.relationship === "Outgoing"}>
+          <ContextMenuButton icon={MdCancel} onClick={removeFriend}>
+            <Trans>Cancel friend request</Trans>
+          </ContextMenuButton>
+        </Show>
       </Show>
 
       <Show
@@ -457,38 +491,10 @@ export function UserContextMenu(props: {
         </ContextMenuButton>
       </Show>
 
+      <ContextMenuDivider />
       <Show when={!props.user.self}>
-        <ContextMenuButton icon={MdReport} onClick={reportUser} destructive>
-          <Trans>Report user</Trans>
-        </ContextMenuButton>
-        {/* TODO: #286 show profile / message */}
-        <Show when={props.user.relationship === "None" && !props.user.bot}>
-          <ContextMenuButton icon={MdPersonAddAlt} onClick={addFriend}>
-            <Trans>Add friend</Trans>
-          </ContextMenuButton>
-        </Show>
-        <Show when={props.user.relationship === "Friend"}>
-          <ContextMenuButton icon={MdPersonRemove} onClick={removeFriend}>
-            <Trans>Remove friend</Trans>
-          </ContextMenuButton>
-        </Show>
-        <Show when={props.user.relationship === "Incoming"}>
-          <ContextMenuButton icon={MdPersonAddAlt} onClick={addFriend}>
-            <Trans>Accept friend request</Trans>
-          </ContextMenuButton>
-        </Show>
-        <Show when={props.user.relationship === "Incoming"}>
-          <ContextMenuButton icon={MdCancel} onClick={removeFriend}>
-            <Trans>Reject friend request</Trans>
-          </ContextMenuButton>
-        </Show>
-        <Show when={props.user.relationship === "Outgoing"}>
-          <ContextMenuButton icon={MdCancel} onClick={removeFriend}>
-            <Trans>Cancel friend request</Trans>
-          </ContextMenuButton>
-        </Show>
         <Show when={props.user.relationship !== "Blocked"}>
-          <ContextMenuButton icon={MdBlock} onClick={blockUser}>
+          <ContextMenuButton icon={MdBlock} onClick={blockUser} destructive>
             <Trans>Block user</Trans>
           </ContextMenuButton>
         </Show>
@@ -497,8 +503,10 @@ export function UserContextMenu(props: {
             <Trans>Unblock user</Trans>
           </ContextMenuButton>
         </Show>
+        <ContextMenuButton icon={MdReport} onClick={reportUser} destructive>
+          <Trans>Report user</Trans>
+        </ContextMenuButton>
       </Show>
-
       <Show
         when={
           state.settings.getValue("advanced:admin_panel") ||

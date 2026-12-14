@@ -22,15 +22,15 @@ const Base = styled("div", {
     display: "flex",
     flexDirection: "column",
     gap: "1px",
-    minWidth: "200px",
+    minWidth: "220px",
     padding: "6px",
     overflow: "hidden",
-    borderRadius: "8px",
-    background: "var(--md-sys-color-surface-container-lowest, var(--md-sys-color-surface-container))",
+    borderRadius: "12px",
+    background: "var(--md-sys-color-surface-container)",
     color: "var(--md-sys-color-on-surface)",
     fill: "var(--md-sys-color-on-surface)",
-    boxShadow:
-      "0 8px 24px rgba(0, 0, 0, 0.35), 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
+    border: "1px solid var(--gangio-divider)",
+    boxShadow: "0 12px 28px -8px rgba(0, 0, 0, 0.5)",
     fontSize: "14px",
     fontWeight: 500,
 
@@ -52,7 +52,9 @@ export const ContextMenuDivider = styled("div", {
   base: {
     height: "1px",
     margin: "4px 6px",
-    background: "color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent)",
+    background: "var(--gangio-divider)",
+    // no line at the very top/bottom, or twice in a row when a group is empty
+    "&:first-child, &:last-child, & + &": { display: "none" },
   },
 });
 
@@ -61,15 +63,15 @@ export const ContextMenuItem = styled("a", {
     display: "flex",
     gap: "10px",
     alignItems: "center",
-    minHeight: "32px",
-    padding: "6px 8px",
-    borderRadius: "4px",
+    minHeight: "34px",
+    padding: "7px 10px",
+    borderRadius: "7px",
     fontSize: "14px",
     fontWeight: 500,
     lineHeight: "18px",
-    color: "var(--md-sys-color-on-surface-variant)",
+    color: "var(--md-sys-color-on-surface)",
     fill: "var(--md-sys-color-on-surface-variant)",
-    transition: "background 0.08s, color 0.08s",
+    transition: "background var(--transitions-fast), color var(--transitions-fast)",
 
     "&:hover": {
       color: "var(--md-sys-color-on-surface)",
@@ -78,10 +80,12 @@ export const ContextMenuItem = styled("a", {
         "color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
     },
 
-    "& svg": { flexShrink: 0, opacity: 0.9 },
+    // label first, icon on the right
+    "& svg": { flexShrink: 0, opacity: 0.8, order: 2 },
 
     "& span": {
       flexGrow: 1,
+      order: 1,
     },
   },
   variants: {
@@ -237,7 +241,7 @@ export function ContextMenuSubMenu(
                 left: `${position.x ?? 0}px`,
                 "z-index": 1000,
               }}
-              initial={{ opacity: 0, x: position.placement.startsWith("left") ? 24 : -24 }}
+              initial={{ opacity: 0, x: position.placement.startsWith("left") ? 8 : -8 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2, easing: [0.87, 0, 0.13, 1] }}

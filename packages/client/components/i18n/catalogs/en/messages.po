@@ -157,6 +157,11 @@ msgstr "{0} months"
 msgid "{0} more to unlock this badge"
 msgstr "{0} more to unlock this badge"
 
+#. placeholder {0}: online()
+#: src/interface/navigation/servers/ServerList.tsx
+msgid "{0} online"
+msgstr "{0} online"
+
 #. placeholder {0}: (message.systemMessage as MessagePinnedSystemMessage).by?.username
 #: components/client/NotificationsWorker.tsx
 msgid "{0} pinned a message"
@@ -817,6 +822,10 @@ msgstr "6-digit code"
 msgid "A cosy place for a small group"
 msgstr "A cosy place for a small group"
 
+#: src/interface/channels/ChannelHeader.tsx
+msgid "a day, like today or 2026-12-14"
+msgstr "a day, like today or 2026-12-14"
+
 #: components/app/interface/settings/user/profile/EditProfile.tsx
 #~ msgid "A frame around your avatar in chat, DMs, member lists and your profile."
 #~ msgstr "A frame around your avatar in chat, DMs, member lists and your profile."
@@ -840,6 +849,10 @@ msgstr "A private profile hides your bio and banner. Others see a Private Profil
 #: src/interface/FamilyCenterInfo.tsx
 msgid "A simple way for parents and guardians to know how their teen uses Gangio: who they talk to, which servers they join and who they add. Built on trust, so teens choose to connect and messages stay private."
 msgstr "A simple way for parents and guardians to know how their teen uses Gangio: who they talk to, which servers they join and who they add. Built on trust, so teens choose to connect and messages stay private."
+
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "A small tag from one of your servers, shown next to your name everywhere."
+msgstr "A small tag from one of your servers, shown next to your name everywhere."
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "A special Gangio badge."
@@ -980,6 +993,10 @@ msgstr "Add a new friend"
 msgid "Add a profile picture and bio, connect Spotify or Steam and create your first server for one-time bonuses."
 msgstr "Add a profile picture and bio, connect Spotify or Steam and create your first server for one-time bonuses."
 
+#: components/modal/modals/CreateOrJoinServer.tsx
+msgid "Add a server"
+msgstr "Add a server"
+
 #: src/interface/channels/text/Composition.tsx
 #~ msgid "Add a tone"
 #~ msgstr "Add a tone"
@@ -1101,6 +1118,10 @@ msgstr "All Messages"
 #: components/app/interface/settings/server/emojis/EmojiList.tsx
 msgid "All slots used. Boost the server for more."
 msgstr "All slots used. Boost the server for more."
+
+#: src/interface/navigation/UserPanel.tsx
+msgid "All tags"
+msgstr "All tags"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
@@ -2177,12 +2198,13 @@ msgstr "Collect badge"
 
 #: src/interface/Shop.tsx
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Colour"
 msgstr "Colour"
 
 #: components/app/interface/settings/user/profile/Decorations.tsx
-msgid "Colour & tag"
-msgstr "Colour & tag"
+#~ msgid "Colour & tag"
+#~ msgstr "Colour & tag"
 
 #: src/interface/Shop.tsx
 msgid "Colour reset"
@@ -2459,6 +2481,10 @@ msgstr "Copy URL"
 msgid "Copy user ID"
 msgstr "Copy user ID"
 
+#: src/interface/navigation/UserPanel.tsx
+msgid "Copy username"
+msgstr "Copy username"
+
 #: components/app/interface/settings/channel/webhooks/ViewWebhook.tsx
 #~ msgid "Copy webhook URL"
 #~ msgstr "Copy webhook URL"
@@ -2572,9 +2598,9 @@ msgstr "Create a new group"
 msgid "Create a poll"
 msgstr "Create a poll"
 
-#: src/interface/Home.tsx
-#~ msgid "Create a server"
-#~ msgstr "Create a server"
+#: components/modal/modals/CreateOrJoinServer.tsx
+msgid "Create a server"
+msgstr "Create a server"
 
 #: components/modal/modals/CreateWebhook.tsx
 msgid "Create a webhook"
@@ -2873,6 +2899,7 @@ msgstr "Decide who can slide into your DMs."
 msgid "Decline"
 msgstr "Decline"
 
+#: src/interface/navigation/UserPanel.tsx
 #: components/app/interface/settings/UserSettings.tsx
 #: components/app/interface/settings/UserSettings.tsx
 #: components/app/interface/settings/user/profile/EditProfile.tsx
@@ -3371,13 +3398,12 @@ msgstr "Edit Identity"
 msgid "Edit message"
 msgstr "Edit message"
 
+#: src/interface/navigation/UserPanel.tsx
 #: components/ui/components/floating/UserCard.tsx
 #: components/app/interface/settings/user/_AccountCard.tsx
 msgid "Edit profile"
 msgstr "Edit profile"
 
-#: src/interface/navigation/UserPanel.tsx
-#: src/interface/navigation/UserPanel.tsx
 #: components/modal/modals/UserProfile.tsx
 msgid "Edit Profile"
 msgstr "Edit Profile"
@@ -3435,6 +3461,8 @@ msgstr "Email or password does not match our records. Please check and try again
 msgid "email password username two-factor 2fa mfa delete disable"
 msgstr "email password username two-factor 2fa mfa delete disable"
 
+#: src/interface/channels/text/Composition.tsx
+#: src/interface/channels/text/Composition.tsx
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/server/Engagement.tsx
 msgid "Emoji"
@@ -3871,6 +3899,10 @@ msgstr "For a club or community"
 msgid "For me and my friends"
 msgstr "For me and my friends"
 
+#: components/modal/modals/CreateOrJoinServer.tsx
+msgid "For your friends, team or community."
+msgstr "For your friends, team or community."
+
 #~ msgid "Forgot password?"
 #~ msgstr "Forgot password?"
 
@@ -3895,8 +3927,12 @@ msgid "Forwarded message unavailable"
 msgstr "Forwarded message unavailable"
 
 #: components/app/interface/settings/UserSettings.tsx
-msgid "frame name style font effect colour tag typing vibe"
-msgstr "frame name style font effect colour tag typing vibe"
+msgid "frame name style font effect colour server tag clan badge typing vibe"
+msgstr "frame name style font effect colour server tag clan badge typing vibe"
+
+#: components/app/interface/settings/UserSettings.tsx
+#~ msgid "frame name style font effect colour tag typing vibe"
+#~ msgstr "frame name style font effect colour tag typing vibe"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 msgid "Frame Rate"
@@ -3921,8 +3957,12 @@ msgid "Frames that wrap your avatar everywhere: in chat, the member list and on 
 msgstr "Frames that wrap your avatar everywhere: in chat, the member list and on your profile."
 
 #: components/app/interface/settings/user/profile/EditProfile.tsx
-msgid "Frames, name styles and typing vibes from the Gang Shop."
-msgstr "Frames, name styles and typing vibes from the Gang Shop."
+#~ msgid "Frames, name styles and typing vibes from the Gang Shop."
+#~ msgstr "Frames, name styles and typing vibes from the Gang Shop."
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Frames, name styles, server tags and typing vibes."
+msgstr "Frames, name styles, server tags and typing vibes."
 
 #: components/auth/src/AuthPage.tsx
 msgid "Free for everyone"
@@ -4160,6 +4200,11 @@ msgstr "Get the native desktop app for Windows and macOS."
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "gg, one more?"
 msgstr "gg, one more?"
+
+#: src/interface/channels/text/Composition.tsx
+#: src/interface/channels/text/Composition.tsx
+msgid "GIFs"
+msgstr "GIFs"
 
 #: components/modal/modals/ShopGift.tsx
 msgid "Gift sent!"
@@ -4655,9 +4700,9 @@ msgstr "In sync"
 msgid "In the member list"
 msgstr "In the member list"
 
-#: src/interface/Shop.tsx
-#~ msgid "In voice"
-#~ msgstr "In voice"
+#: components/ui/components/floating/UserCard.tsx
+msgid "In voice"
+msgstr "In voice"
 
 #: src/interface/navigation/servers/ServerList.tsx
 #: components/modal/modals/Inbox.tsx
@@ -4903,6 +4948,7 @@ msgstr "It's yours!"
 
 #: src/interface/Discover.tsx
 #: src/interface/ActivityFeed.tsx
+#: components/ui/components/floating/UserCard.tsx
 #: components/ui/components/features/messaging/elements/Invite.tsx
 #: components/modal/modals/JoinServer.tsx
 #: components/modal/modals/Inbox.tsx
@@ -4913,6 +4959,7 @@ msgstr "Join"
 
 #: components/modal/modals/JoinServer.tsx
 #: components/modal/modals/CreateServer.tsx
+#: components/modal/modals/CreateOrJoinServer.tsx
 msgid "Join a server"
 msgstr "Join a server"
 
@@ -5719,6 +5766,7 @@ msgstr "Month first"
 #: src/interface/Friends.tsx
 #: src/interface/channels/text/DMProfilePanel.tsx
 #: src/interface/channels/text/Composition.tsx
+#: src/interface/channels/text/Composition.tsx
 #: components/ui/components/floating/UserCard.tsx
 #: components/modal/modals/UserProfile.tsx
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
@@ -6484,6 +6532,10 @@ msgstr "Only me"
 msgid "Only mentions will notify you"
 msgstr "Only mentions will notify you"
 
+#: src/interface/channels/ChannelHeader.tsx
+msgid "only pinned messages"
+msgstr "only pinned messages"
+
 #: components/app/interface/settings/server/Overview.tsx
 #~ msgid "Only server owners with privileged access can change this setting."
 #~ msgstr "Only server owners with privileged access can change this setting."
@@ -6675,6 +6727,7 @@ msgstr "Paste a YouTube link"
 #~ msgstr "Paste an invite link from a friend to see the server before you join."
 
 #: components/modal/modals/JoinServer.tsx
+#: components/modal/modals/CreateOrJoinServer.tsx
 msgid "Paste an invite link or code."
 msgstr "Paste an invite link or code."
 
@@ -7662,6 +7715,10 @@ msgstr "Search decorations"
 msgid "Search emojis"
 msgstr "Search emojis"
 
+#: src/interface/channels/ChannelHeader.tsx
+msgid "Search filters"
+msgstr "Search filters"
+
 #: components/modal/modals/CreateInvite.tsx
 msgid "Search for friends"
 msgstr "Search for friends"
@@ -7881,10 +7938,18 @@ msgstr "Sent"
 msgid "Sent {0} attachments"
 msgstr "Sent {0} attachments"
 
+#: src/interface/channels/ChannelHeader.tsx
+msgid "sent after a day"
+msgstr "sent after a day"
+
 #: components/ui/components/features/messaging/elements/MessageReply.tsx
 #: components/modal/modals/Inbox.tsx
 msgid "Sent an attachment"
 msgstr "Sent an attachment"
+
+#: src/interface/channels/ChannelHeader.tsx
+msgid "sent before a day"
+msgstr "sent before a day"
 
 #: components/ui/components/features/messaging/elements/MessageReply.tsx
 msgid "Sent multiple attachments"
@@ -8008,6 +8073,9 @@ msgstr "Server profiles"
 #~ msgstr "Server Roles"
 
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "Server tag"
@@ -8503,6 +8571,10 @@ msgstr "Start Voice Call"
 #: components/app/interface/settings/user/Native.tsx
 msgid "Start with your computer"
 msgstr "Start with your computer"
+
+#: components/modal/modals/CreateOrJoinServer.tsx
+msgid "Start your own place, or join one with an invite."
+msgstr "Start your own place, or join one with an invite."
 
 #~ msgid "Started a voice call."
 #~ msgstr "Started a voice call."
@@ -9662,6 +9734,10 @@ msgstr "View members"
 msgid "View pinned messages"
 msgstr "View pinned messages"
 
+#: components/app/menus/UserContextMenu.tsx
+msgid "View profile"
+msgstr "View profile"
+
 #: components/app/interface/settings/user/Account.tsx
 #~ msgid "View Recovery Codes"
 #~ msgstr "View Recovery Codes"
@@ -9838,6 +9914,10 @@ msgstr "Wear"
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Wear a tag from a server you're in next to your name."
 msgstr "Wear a tag from a server you're in next to your name."
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Wear a tag from one of your servers next to your name."
+msgstr "Wear a tag from one of your servers next to your name."
 
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Wear it and everyone sees it on your profile, in chat and in the member list."
@@ -10053,8 +10133,8 @@ msgid "Would you like to create a new group or server?"
 msgstr "Would you like to create a new group or server?"
 
 #: components/modal/modals/CreateOrJoinServer.tsx
-msgid "Would you like to create a new server or join an existing one?"
-msgstr "Would you like to create a new server or join an existing one?"
+#~ msgid "Would you like to create a new server or join an existing one?"
+#~ msgstr "Would you like to create a new server or join an existing one?"
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "wow this looks so cool"

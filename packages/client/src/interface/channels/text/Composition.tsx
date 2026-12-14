@@ -554,7 +554,7 @@ export function MessageComposition(props: Props) {
                           },
                         }}
                       >
-                        <IconButton onPress={() => setToneMenu((v) => !v)}>
+                        <IconButton aria-label={t`More`} onPress={() => setToneMenu((v) => !v)}>
                           <Show when={tone()} fallback={<Symbol>more_horiz</Symbol>}>
                             <span style={{ "font-size": "18px", "line-height": 1 }}>
                               {TONES.find((x) => x.key === tone())!.emoji}
@@ -636,14 +636,24 @@ export function MessageComposition(props: Props) {
                     </MessageBox.InlineIcon>
                   </Show>
                   <MessageBox.InlineIcon size="normal">
-                    <IconButton onPress={triggerProps.onClickGif}>
-                      <Symbol>gif</Symbol>
-                    </IconButton>
+                    <span
+                      style={{ display: "inline-flex" }}
+                      use:floating={{ tooltip: { placement: "top", content: t`GIFs` } }}
+                    >
+                      <IconButton aria-label={t`GIFs`} onPress={triggerProps.onClickGif}>
+                        <Symbol>gif_box</Symbol>
+                      </IconButton>
+                    </span>
                   </MessageBox.InlineIcon>
                   <MessageBox.InlineIcon size="normal">
-                    <IconButton onPress={triggerProps.onClickEmoji}>
-                      <Symbol>emoticon</Symbol>
-                    </IconButton>
+                    <span
+                      style={{ display: "inline-flex" }}
+                      use:floating={{ tooltip: { placement: "top", content: t`Emoji` } }}
+                    >
+                      <IconButton aria-label={t`Emoji`} onPress={triggerProps.onClickEmoji}>
+                        <Symbol>mood</Symbol>
+                      </IconButton>
+                    </span>
                   </MessageBox.InlineIcon>
 
                   <div ref={triggerProps.ref} />

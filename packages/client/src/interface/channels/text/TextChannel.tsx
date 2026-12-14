@@ -44,6 +44,7 @@ import { RequestBar } from "../../MessageRequests";
 import { MemberSidebar } from "./MemberSidebar";
 import { PinnedSidebar } from "./PinnedSidebar";
 import { TextSearchSidebar } from "./TextSearchSidebar";
+import { parseSearch } from "./searchFilters";
 import { RecapCard } from "./RecapCard";
 
 /**
@@ -404,7 +405,7 @@ export function TextChannel(props: ChannelPageProps) {
             use:scrollable={{
               direction: "y",
               showOnHover: true,
-              class: sidebar(),
+              class: sidebar({ panel: sidebarState().state !== "default" }),
             }}
             style={{
               width: sidebarState().state !== "default" ? "360px" : (props.channel.type === "DirectMessage" ? "330px" : ""),
@@ -421,9 +422,7 @@ export function TextChannel(props: ChannelPageProps) {
               <Match when={sidebarState().state === "search"}>
                 <TextSearchSidebar
                   channel={props.channel}
-                  query={{
-                    query: (sidebarState() as { query: string }).query,
-                  }}
+                  query={parseSearch((sidebarState() as { query: string }).query)}
                   onClose={() => setSidebarState({ state: "default" })}
                 />
               </Match>
@@ -477,6 +476,7 @@ const Content = styled("div", {
     flexGrow: 1,
     minWidth: 0,
     minHeight: 0,
+    position: "relative",
   },
 });
 
@@ -487,10 +487,27 @@ const sidebar = cva({
   base: {
     flexShrink: 0,
     width: "var(--layout-width-channel-sidebar)",
-    // margin: "var(--gap-md)",
-    borderRadius: "var(--borderRadius-lg)",
+    borderInlineStart: "1px solid var(--gangio-divider)",
     // color: "var(--colours-sidebar-channels-foreground)",
     // background: "var(--colours-sidebar-channels-background)",
+  },
+  variants: {
+    // pins and search: on narrow windows they lie over the chat instead of squeezing it
+    panel: {
+      true: {
+        "@media (max-width: 1100px)": {
+          position: "absolute",
+          top: 0,
+          right: 0,
+          bottom: 0,
+          zIndex: 20,
+          maxWidth: "calc(100% - 48px)",
+          background: "var(--md-sys-color-surface-container)",
+          boxShadow: "-12px 0 28px -12px rgba(0, 0, 0, 0.5)",
+          animation: "gangioPanelIn 0.2s cubic-bezier(.23, 1, .32, 1)",
+        },
+      },
+    },
   },
 });
 

@@ -12,6 +12,7 @@ import { SettingsCard, SettingsRow } from "../../_layout/Rows";
 import { SettingsSection } from "../../_layout/Section";
 import { useSettingsNavigation } from "../../Settings";
 
+import { openDecorationsOn } from "./Decorations";
 import { UserProfileEditor } from "./UserProfileEditor";
 
 /**
@@ -37,7 +38,7 @@ export function EditProfile() {
       <SettingsSection
         id="decorations"
         title={<Trans>Decorations</Trans>}
-        description={<Trans>Frames, name styles and typing vibes from the Gang Shop.</Trans>}
+        description={<Trans>Frames, name styles, server tags and typing vibes.</Trans>}
       >
         <SettingsCard>
           <SettingsRow
@@ -60,6 +61,16 @@ export function EditProfile() {
             description={<Trans>What others see while you type.</Trans>}
             chevron
             onClick={() => openModal({ type: "profile_customize", section: "vibe" })}
+          />
+          <SettingsRow
+            icon="sell"
+            title={<Trans>Server tag</Trans>}
+            description={<Trans>Wear a tag from one of your servers next to your name.</Trans>}
+            chevron
+            onClick={() => {
+              openDecorationsOn("tag");
+              navigate("decorations");
+            }}
           />
           <SettingsRow
             icon="auto_awesome"

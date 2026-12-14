@@ -8,6 +8,7 @@ import { styled } from "styled-system/jsx";
 import { UserContextMenu } from "@revolt/app";
 import { ServerTag as GangServerTag } from "@revolt/app/interface/ServerTag";
 import { frameFor, privateProfileFor } from "@revolt/common/lib/gangio";
+import { useClient } from "@revolt/client";
 import { userInformation } from "@revolt/markdown/users";
 import { useModals } from "@revolt/modal";
 
@@ -30,6 +31,12 @@ export function UserCard(
   const [busy, setBusy] = createSignal(false);
 
   const info = createMemo(() => userInformation(props.user, props.member));
+  const client = useClient();
+
+  // the voice channel they are in right now, if we can see it
+  const voiceChannel = createMemo(() =>
+    client().channels.find((c) => !!c.voiceParticipants?.has(props.user.id)),
+  );
 
   const query = useQuery(() => ({
     queryKey: ["profile", props.user.id],
@@ -231,6 +238,32 @@ export function UserCard(
             <h4>{t`About me`}</h4>
             <p class="bio">{query.data?.content}</p>
           </section>
+        </Show>
+
+        <Show when={voiceChannel()}>
+          {(channel) => (
+            <VoiceRow
+              href={
+                channel().serverId
+                  ? `/server/${channel().serverId}/channel/${channel().id}`
+                  : `/channel/${channel().id}`
+              }
+              onClick={() => props.onClose()}
+            >
+              <Symbol size={18} fill>volume_up</Symbol>
+              <span class="where">
+                <span class="label">{t`In voice`}</span>
+                <span class="name">
+                  {channel().name ?? channel().recipient?.displayName}
+                  <Show when={channel().server}>
+                    {" · "}
+                    {channel().server!.name}
+                  </Show>
+                </span>
+              </span>
+              <span class="join">{t`Join`}</span>
+            </VoiceRow>
+          )}
         </Show>
 
         <Profile.Activity userId={props.user.id} />
@@ -544,5 +577,39 @@ const PrivateNote = styled("div", {
     lineHeight: 1.45,
     color: "var(--md-sys-color-on-surface)",
     background: "var(--md-sys-color-surface-container-high)",
+  },
+});
+
+const VoiceRow = styled("a", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
+    padding: "10px 12px",
+    borderRadius: "12px",
+    textDecoration: "none",
+    color: "#10b981",
+    background: "color-mix(in srgb, #10b981 10%, var(--md-sys-color-surface-container))",
+    transition: "background var(--transitions-fast)",
+    "&:hover": { background: "color-mix(in srgb, #10b981 16%, var(--md-sys-color-surface-container))" },
+    "& .where": { display: "flex", flexDirection: "column", minWidth: 0, flex: 1 },
+    "& .label": { fontSize: "11px", fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase" },
+    "& .name": {
+      fontSize: "13px",
+      fontWeight: 600,
+      color: "var(--md-sys-color-on-surface)",
+      overflow: "hidden",
+      whiteSpace: "nowrap",
+      textOverflow: "ellipsis",
+    },
+    "& .join": {
+      flexShrink: 0,
+      padding: "5px 12px",
+      borderRadius: "999px",
+      fontSize: "12px",
+      fontWeight: 700,
+      color: "white",
+      background: "#10b981",
+    },
   },
 });

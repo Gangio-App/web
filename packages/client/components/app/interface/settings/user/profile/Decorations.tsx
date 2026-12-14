@@ -31,13 +31,20 @@ import { Dropdown } from "../../_layout/Dropdown";
 import { EmptyNote, SearchBox } from "../../_layout/Fields";
 import { RowButton, SettingsCard, SettingsRow } from "../../_layout/Rows";
 
-type Tab = "frames" | "names" | "vibe";
+type Tab = "frames" | "names" | "tag" | "vibe";
 type Filter = "all" | "owned" | "locked";
 type Kind = "frame" | "name_effect" | "name_font";
 
 /**
  * Decorations: frames, name styles and typing vibes, with a live preview
  */
+let nextTab: Tab | undefined;
+
+/** Open Decorations on a given tab (call right before navigating to it) */
+export function openDecorationsOn(tab: Tab) {
+  nextTab = tab;
+}
+
 export function Decorations(props: { tab?: Tab }) {
   const { t } = useLingui();
   const state = useState();
@@ -46,7 +53,8 @@ export function Decorations(props: { tab?: Tab }) {
   const modals = useModals();
   const token = () => state.auth.getSession()?.token;
 
-  const [tab, setTab] = createSignal<Tab>(props.tab ?? "frames");
+  const [tab, setTab] = createSignal<Tab>(props.tab ?? nextTab ?? "frames");
+  nextTab = undefined;
   const [query, setQuery] = createSignal("");
   const [filter, setFilter] = createSignal<Filter>("all");
   const [trying, setTrying] = createSignal<ShopItem>();
@@ -317,13 +325,17 @@ export function Decorations(props: { tab?: Tab }) {
             <Symbol size={18}>format_color_text</Symbol>
             <Trans>Name style</Trans>
           </button>
+          <button type="button" data-on={tab() === "tag" ? "" : undefined} onClick={() => setTab("tag")}>
+            <Symbol size={18}>sell</Symbol>
+            <Trans>Server tag</Trans>
+          </button>
           <button type="button" data-on={tab() === "vibe" ? "" : undefined} onClick={() => setTab("vibe")}>
             <Symbol size={18}>keyboard</Symbol>
             <Trans>Typing Vibe</Trans>
           </button>
         </Tabs>
 
-        <Show when={tab() !== "vibe"}>
+        <Show when={tab() === "frames" || tab() === "names"}>
           <Tools>
             <SearchBox value={query()} onInput={(e) => setQuery(e.currentTarget.value)} placeholder={t`Search decorations`} />
             <Dropdown value={filter()} options={filters()} onChange={setFilter} width="190px" />
@@ -368,7 +380,7 @@ export function Decorations(props: { tab?: Tab }) {
               </Part>
               <Part>
                 <h3>
-                  <Trans>Colour & tag</Trans>
+                  <Trans>Colour</Trans>
                 </h3>
                 <SettingsCard>
                   <SettingsRow
@@ -407,6 +419,18 @@ export function Decorations(props: { tab?: Tab }) {
                       </Show>
                     }
                   />
+                </SettingsCard>
+              </Part>
+            </Match>
+            <Match when={tab() === "tag"}>
+              <Part>
+                <h3>
+                  <Trans>Server tag</Trans>
+                </h3>
+                <p>
+                  <Trans>A small tag from one of your servers, shown next to your name everywhere.</Trans>
+                </p>
+                <SettingsCard>
                   <SettingsRow
                     icon="sell"
                     title={<Trans>Server tag</Trans>}
