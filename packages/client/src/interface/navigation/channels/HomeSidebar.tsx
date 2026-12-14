@@ -182,6 +182,16 @@ export const HomeSidebar = (props: Props) => {
             </MenuButton>
           </a>
 
+          <a href="/genesis">
+            <MenuButton
+              size="normal"
+              icon={<img src="/assets/badges/genesis.svg" alt="" width={22} height={22} />}
+              attention={location.pathname === "/genesis" ? "selected" : "normal"}
+            >
+              <ButtonTitle>Genesis</ButtonTitle>
+            </MenuButton>
+          </a>
+
           <Category>
             <Trans>Direct Messages</Trans>
             <a

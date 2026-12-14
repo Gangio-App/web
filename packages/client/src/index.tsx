@@ -52,6 +52,7 @@ import { Shop } from "./interface/Shop";
 import { FamilyCenterInfo } from "./interface/FamilyCenterInfo";
 import { MessageRequests } from "./interface/MessageRequests";
 import { GangCoins } from "./interface/GangCoins";
+import { Genesis } from "./interface/Genesis";
 import { ServerHome } from "./interface/ServerHome";
 import { PaidServices } from "./interface/PaidServices";
 import { Terms } from "./interface/Terms";
@@ -189,6 +190,7 @@ render(
           <Route path="/message-requests" component={MessageRequests} />
           <Route path="/shop" component={Shop} />
           <Route path="/gang-coins" component={GangCoins} />
+          <Route path="/genesis" component={Genesis} />
           <Route path="/family-center" component={FamilyCenterInfo} />
           <Route path="/server/:server/*">
             <Route path="/channel/:channel/*" component={ChannelPage} />
