@@ -13,6 +13,7 @@ import { Avatar, Dialog, DialogProps, StyledName } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { Modals } from "../types";
+import { VibeEmojis, VibeText } from "@revolt/app/interface/vibes/VibeEmojis";
 
 const RARITY: Record<string, string> = {
   common: "148, 163, 184",
@@ -26,6 +27,21 @@ function ItemArt(props: { item: ShopItem; size: number; nameSize?: number }) {
   const client = useClient();
   const me = () => client().user;
   return (
+    <Show
+      when={props.item.type !== "vibe"}
+      fallback={
+        <span style={{ display: "inline-flex", "flex-direction": "column", "align-items": "center", gap: "8px" }}>
+          <VibeEmojis
+            vibe={{ emojis: props.item.preset?.emojis ?? [], animation: props.item.style ?? "none", text: props.item.preset?.text ?? "" }}
+            size={Math.max(22, Math.round(props.size / 3))}
+            style={{ gap: "8px" }}
+          />
+          <span style={{ "font-size": "14px", "font-weight": 600, color: "var(--md-sys-color-on-surface-variant)" }}>
+            <VibeText vibe={{ emojis: [], animation: props.item.style ?? "none", text: props.item.preset?.text ?? "" }} />
+          </span>
+        </span>
+      }
+    >
     <Show
       when={props.item.type === "frame"}
       fallback={
@@ -51,6 +67,7 @@ function ItemArt(props: { item: ShopItem; size: number; nameSize?: number }) {
         frame={props.item.image ?? undefined}
       />
     </Show>
+    </Show>
   );
 }
 
@@ -63,9 +80,14 @@ function useLabels() {
         name_effect: t`Name effect`,
         name_font: t`Name font`,
         name_color: t`Name colour`,
+        vibe: t`Typing Vibe`,
       })[item.type],
     blurb: (item: ShopItem) =>
-      item.type === "frame" ? t`Give your avatar a new look.` : t`Make your name stand out.`,
+      item.type === "frame"
+        ? t`Give your avatar a new look.`
+        : item.type === "vibe"
+          ? t`Everyone sees it while you type, with its own animation.`
+          : t`Make your name stand out.`,
     rarity: (item: ShopItem) =>
       ({ common: t`Common`, rare: t`Rare`, epic: t`Epic`, legendary: t`Legendary` })[item.rarity],
   };
@@ -83,7 +105,11 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
   const owned = () => props.profile.owned.includes(props.item.id);
 
   const message = () =>
-    props.item.type === "frame" ? t`Look at my new frame!` : t`How does my name look?`;
+    props.item.type === "frame"
+      ? t`Look at my new frame!`
+      : props.item.type === "vibe"
+        ? t`Watch me type…`
+        : t`How does my name look?`;
 
   return (
     <Dialog show={props.show} onClose={props.onClose} padding={0} minWidth={760}>
@@ -161,7 +187,7 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
               </Show>
             </div>
             <div class="name">
-              <Show when={props.item.type !== "frame"} fallback={me()?.displayName}>
+              <Show when={props.item.type !== "frame" && props.item.type !== "vibe"} fallback={me()?.displayName}>
                 <ItemArt item={props.item} size={0} nameSize={20} />
               </Show>
             </div>
@@ -177,7 +203,7 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
               </Show>
               <div>
                 <div class="who">
-                  <Show when={props.item.type !== "frame"} fallback={<strong>{me()?.displayName}</strong>}>
+                  <Show when={props.item.type !== "frame" && props.item.type !== "vibe"} fallback={<strong>{me()?.displayName}</strong>}>
                     <ItemArt item={props.item} size={0} nameSize={15} />
                   </Show>
                   <time>
@@ -185,6 +211,13 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
                   </time>
                 </div>
                 <span>{message()}</span>
+                <Show when={props.item.type === "vibe"}>
+                  <div style={{ display: "flex", "align-items": "center", gap: "6px", "margin-top": "8px", "font-size": "12.5px", color: "var(--md-sys-color-on-surface-variant)" }}>
+                    <VibeEmojis vibe={{ emojis: props.item.preset?.emojis ?? [], animation: props.item.style ?? "none", text: "" }} size={15} />
+                    <strong>{me()?.displayName}</strong>
+                    <VibeText vibe={{ emojis: [], animation: props.item.style ?? "none", text: props.item.preset?.text ?? "" }} />
+                  </div>
+                </Show>
               </div>
             </div>
             <div class="composer">

@@ -67,6 +67,21 @@ export default defineConfig({
           "0%": { transform: "scale(1.02) translate(0, 0)" },
           "100%": { transform: "scale(1.06) translate(-1%, 1%)" },
         },
+        // Typing Vibes
+        vibeBounce: { "0%, 100%": { transform: "translateY(0)" }, "50%": { transform: "translateY(-4px)" } },
+        vibePulse: { "0%, 100%": { transform: "scale(1)", opacity: 1 }, "50%": { transform: "scale(1.22)", opacity: 0.8 } },
+        vibeFloat: { "0%, 100%": { transform: "translateY(0) rotate(-4deg)" }, "50%": { transform: "translateY(-3px) rotate(4deg)" } },
+        vibeSpin: { "0%": { transform: "rotate(0)" }, "100%": { transform: "rotate(360deg)" } },
+        vibeShake: { "0%, 100%": { transform: "translateX(0)" }, "20%, 60%": { transform: "translateX(-2px) rotate(-6deg)" }, "40%, 80%": { transform: "translateX(2px) rotate(6deg)" } },
+        vibeWave: { "0%, 100%": { transform: "translateY(0)" }, "25%": { transform: "translateY(-3px)" }, "75%": { transform: "translateY(2px)" } },
+        vibePop: { "0%, 70%, 100%": { transform: "scale(1)" }, "80%": { transform: "scale(1.35)" }, "90%": { transform: "scale(0.9)" } },
+        vibeRainbow: {
+          "0%, 100%": { color: "#f472b6" },
+          "20%": { color: "#fbbf24" },
+          "40%": { color: "#34d399" },
+          "60%": { color: "#38bdf8" },
+          "80%": { color: "#a78bfa" },
+        },
         gangioFadeUp: {
           "0%": { opacity: 0, transform: "translateY(8px)" },
           "100%": { opacity: 1, transform: "translateY(0)" },

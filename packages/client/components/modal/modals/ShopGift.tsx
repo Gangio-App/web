@@ -14,6 +14,7 @@ import { Avatar, Dialog, DialogProps, StyledName } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { Modals } from "../types";
+import { VibeEmojis } from "@revolt/app/interface/vibes/VibeEmojis";
 
 const RARITY: Record<string, string> = {
   common: "148, 163, 184",
@@ -102,6 +103,16 @@ export function ShopGiftModal(props: DialogProps & Modals & { type: "shop_gift" 
           </button>
           <div class="art" data-sent={sentChannel() ? "" : undefined}>
             <Show
+              when={props.item.type !== "vibe"}
+              fallback={
+                <VibeEmojis
+                  vibe={{ emojis: props.item.preset?.emojis ?? [], animation: props.item.style ?? "none", text: "" }}
+                  size={34}
+                  style={{ gap: "10px" }}
+                />
+              }
+            >
+            <Show
               when={props.item.type === "frame"}
               fallback={
                 <span class="nameprev">
@@ -125,6 +136,7 @@ export function ShopGiftModal(props: DialogProps & Modals & { type: "shop_gift" 
                 fallback={previewUser()?.displayName}
                 frame={props.item.image ?? undefined}
               />
+            </Show>
             </Show>
             <span class="ribbon">
               <Symbol size={16} fill>redeem</Symbol>

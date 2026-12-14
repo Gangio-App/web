@@ -40,9 +40,11 @@ import { CoinsBanner, ShopHero } from "@revolt/app/interface/ShopArt";
 import { useNavigate, useSearchParams } from "@revolt/routing";
 
 import { HeaderIcon } from "./common/CommonHeader";
+import { VibeEmojis, VibeText } from "@revolt/app/interface/vibes/VibeEmojis";
+import { fetchMyVibe, rememberVibe, saveVibe } from "@revolt/common/lib/vibes";
 
-type Tab = "frames" | "names" | "quests" | "challenges" | "earn";
-const TABS: Tab[] = ["frames", "names", "quests", "challenges", "earn"];
+type Tab = "frames" | "names" | "vibes" | "quests" | "challenges" | "earn";
+const TABS: Tab[] = ["frames", "names", "vibes", "quests", "challenges", "earn"];
 
 /**
  * Smoothly count to a number
@@ -82,6 +84,26 @@ export function Shop() {
   const { openModal } = useModals();
   const navigate = useNavigate();
   const token = () => state.auth.getSession()?.token;
+  const [myVibe, { refetch: refetchVibe }] = createResource(() => fetchMyVibe(token()).catch(() => null));
+  /** The pack your current vibe came from (same animation and text) */
+  const vibeFromPack = (item: ShopItem) =>
+    myVibe()?.vibe?.animation === item.style && myVibe()?.vibe?.text === item.preset?.text;
+  async function useVibePack(item: ShopItem | null) {
+    setBusy(item?.id ?? "vibe-reset");
+    try {
+      const vibe = item
+        ? { emojis: item.preset?.emojis ?? [], animation: item.style ?? "none", text: item.preset?.text ?? "is typing…" }
+        : null;
+      const saved = await saveVibe(token(), vibe);
+      rememberVibe(client().user!.id, saved);
+      await refetchVibe();
+      say(item ? t`Your typing vibe is now ${item.name}` : t`Typing vibe removed`);
+    } catch (e) {
+      say((e as Error).message, true);
+    } finally {
+      setBusy(undefined);
+    }
+  }
 
   const [params] = useSearchParams();
   const [tab, setTab] = createSignal<Tab>(
@@ -445,6 +467,12 @@ export function Shop() {
                   <button ref={(el) => (tabRefs.names = el)} data-active={tab() === "names" ? "" : undefined} onClick={() => setTab("names")}>
                     <Trans>Name styles</Trans>
                   </button>
+                  <button ref={(el) => (tabRefs.vibes = el)} data-active={tab() === "vibes" ? "" : undefined} onClick={() => setTab("vibes")}>
+                    <Trans>Typing Vibes</Trans>
+                    <span class="new">
+                      <Trans>NEW</Trans>
+                    </span>
+                  </button>
                   <button
                     ref={(el) => (tabRefs.quests = el)}
                     data-active={tab() === "quests" ? "" : undefined}
@@ -491,6 +519,43 @@ export function Shop() {
                           onBuy={() => checkout(item)}
                           onEquip={() => run(item.id, () => shopEquip(token(), item.id), () => equippedText(item.name))}
                           onRemove={() => run(item.id, () => shopEquip(token(), null), () => t`Frame removed`)}
+                        />
+                      )}
+                    </For>
+                  </Grid>
+                </Show>
+
+                {/* Typing Vibe packs */}
+                <Show when={tab() === "vibes"}>
+                  <Footnote>
+                    <Trans>
+                      Each pack sets three emojis, a text and an animation people see while you type. Fine-tune it any
+                      time in Settings, Typing Vibe.
+                    </Trans>
+                  </Footnote>
+                  <Grid>
+                    <For each={ofType(p(), "vibe")}>
+                      {(item, i) => (
+                        <ItemCard
+                          p={p()}
+                          item={item}
+                          index={i()}
+                          equipped={vibeFromPack(item)}
+                          preview={
+                            <span style={{ display: "flex", "flex-direction": "column", "align-items": "center", gap: "10px" }}>
+                              <VibeEmojis
+                                vibe={{ emojis: item.preset?.emojis ?? [], animation: item.style ?? "none", text: "" }}
+                                size={30}
+                                style={{ gap: "8px" }}
+                              />
+                              <span style={{ "font-size": "12.5px", "font-weight": 600, color: "var(--md-sys-color-on-surface-variant)" }}>
+                                <VibeText vibe={{ emojis: [], animation: item.style ?? "none", text: item.preset?.text ?? "" }} />
+                              </span>
+                            </span>
+                          }
+                          onBuy={() => checkout(item)}
+                          onEquip={() => void useVibePack(item)}
+                          onRemove={() => void useVibePack(null)}
                         />
                       )}
                     </For>
@@ -922,6 +987,17 @@ const Tabs = styled("div", {
       transition: "color 0.15s",
       _hover: { color: "var(--md-sys-color-on-surface)" },
       "&[data-active]": { color: "var(--md-sys-color-on-surface)" },
+    },
+    "& button .new": {
+      marginLeft: "6px",
+      padding: "1px 6px",
+      borderRadius: "999px",
+      fontSize: "9.5px",
+      fontWeight: 900,
+      letterSpacing: "0.04em",
+      verticalAlign: "1px",
+      color: "var(--md-sys-color-on-primary)",
+      background: "var(--md-sys-color-primary)",
     },
   },
 });

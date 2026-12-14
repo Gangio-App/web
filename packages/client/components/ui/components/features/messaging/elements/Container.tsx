@@ -78,6 +78,11 @@ type Props = CommonProps & {
   dimmed?: boolean;
 
   /**
+   * Tone colour: a thin edge on the left
+   */
+  tone?: string;
+
+  /**
    * Whether this message mentions the user
    */
   mentioned?: boolean;
@@ -339,6 +344,21 @@ export function MessageContainer(props: Props) {
         when={props.message && props.isLink !== true && props.isLink !== "hide"}
       >
         <MessageToolbar message={props.message} />
+      </Show>
+
+      <Show when={props.tone}>
+        <span
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            left: "0",
+            top: "4px",
+            bottom: "4px",
+            width: "3px",
+            "border-radius": "0 3px 3px 0",
+            background: props.tone,
+          }}
+        />
       </Show>
 
       <Show when={props.isLink}>

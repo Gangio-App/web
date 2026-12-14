@@ -42,6 +42,9 @@ import { ForwardCard } from "./ForwardCard";
 import { GiftCard } from "./GiftCard";
 import { PollCard } from "./PollCard";
 import { dimmedBySpotlight } from "@revolt/common/lib/spotlight";
+import { ToneKey, toneOf } from "@revolt/common/lib/tones";
+import { CAPSULE_MESSAGE } from "@revolt/common/lib/capsules";
+import { CapsuleCard } from "./CapsuleCard";
 
 /**
  * Regex for matching URLs
@@ -84,6 +87,15 @@ export function Message(props: Props) {
   const state = useState();
   const { t } = useLingui();
   const client = useClient();
+  const toneLabel = (key: ToneKey) =>
+    ({
+      joke: t`joke`,
+      serious: t`serious`,
+      question: t`question`,
+      hype: t`hype`,
+      venting: t`venting`,
+      sarcasm: t`sarcasm`,
+    })[key];
 
   const [isHovering, setIsHovering] = createSignal(false);
 
@@ -132,6 +144,13 @@ export function Message(props: Props) {
             <ServerTag userId={props.message.authorId} />
             <BoosterIcon userId={props.message.authorId} size={14} />
           </Show>
+          <Show when={toneOf(props.message.content)}>
+            {(tone) => (
+              <span class={toneChip} style={{ "--tone": tone().colour }}>
+                {tone().emoji} {toneLabel(tone().key)}
+              </span>
+            )}
+          </Show>
         </div>
       }
       avatar={
@@ -151,6 +170,7 @@ export function Message(props: Props) {
         </div>
       }
       contextMenu={() => <MessageContextMenu message={props.message} />}
+      tone={toneOf(props.message.content)?.colour}
       dimmed={dimmedBySpotlight(props.message, (id) => client().messages.get(id)?.authorId)}
       timestamp={props.message.createdAt}
       edited={props.message.content?.startsWith("[CALL_START_EVENT:") || props.message.content?.startsWith("[CALL_END_EVENT:") ? undefined : props.message.editedAt}
@@ -299,6 +319,9 @@ export function Message(props: Props) {
         </Match>
         <Match when={props.message.content?.match(POLL_MESSAGE)}>
           {(m) => <PollCard id={m()[1]} channel={props.message.channelId} />}
+        </Match>
+        <Match when={props.message.content?.match(CAPSULE_MESSAGE)}>
+          {(m) => <CapsuleCard id={m()[1]} authorId={props.message.authorId} />}
         </Match>
         <Match when={props.message.content?.match(FORWARD_MESSAGE)}>
           {(m) => <ForwardCard id={m()[1]} />}
@@ -525,3 +548,16 @@ function isInviteEmbed(embed: unknown): boolean {
   }
 }
 
+/** Tone chip next to the name: shows on hover, the coloured edge is always there */
+const toneChip = css({
+  fontSize: "11px",
+  fontWeight: 800,
+  padding: "1px 7px",
+  borderRadius: "999px",
+  whiteSpace: "nowrap",
+  color: "var(--tone)",
+  background: "color-mix(in srgb, var(--tone) 16%, transparent)",
+  opacity: 0,
+  transition: "opacity 0.15s",
+  ".group:hover &": { opacity: 1 },
+});

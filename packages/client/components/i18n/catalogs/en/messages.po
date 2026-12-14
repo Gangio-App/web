@@ -298,6 +298,10 @@ msgstr "{count} super reactions"
 msgid "{d} of {n} done"
 msgstr "{d} of {n} done"
 
+#: components/app/interface/channels/text/CapsuleCard.tsx
+msgid "{d}d {h}h {m}m"
+msgstr "{d}d {h}h {m}m"
+
 #: src/interface/MessageRequests.tsx
 msgid "{days}d ago"
 msgstr "{days}d ago"
@@ -305,6 +309,10 @@ msgstr "{days}d ago"
 #: components/app/interface/channels/text/PollCard.tsx
 msgid "{days}d left"
 msgstr "{days}d left"
+
+#: components/app/interface/channels/text/CapsuleCard.tsx
+msgid "{h}h {m}m {sec}s"
+msgstr "{h}h {m}m {sec}s"
 
 #: src/interface/MessageRequests.tsx
 msgid "{hours}h ago"
@@ -325,6 +333,10 @@ msgstr "{left} slots left"
 #: components/app/interface/settings/server/Boost.tsx
 #~ msgid "{level} boosts"
 #~ msgstr "{level} boosts"
+
+#: components/app/interface/channels/text/CapsuleCard.tsx
+msgid "{m}m {sec}s"
+msgstr "{m}m {sec}s"
 
 #: components/ui/components/features/messaging/elements/Invite.tsx
 msgid "{members} members"
@@ -564,6 +576,7 @@ msgstr "1 day"
 
 #: components/modal/modals/CustomStatus.tsx
 #: components/modal/modals/CreatePoll.tsx
+#: components/modal/modals/CreateCapsule.tsx
 msgid "1 hour"
 msgstr "1 hour"
 
@@ -572,6 +585,7 @@ msgid "1 member wears this tag"
 msgstr "1 member wears this tag"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
+#: components/modal/modals/CreateCapsule.tsx
 #: components/modal/modals/Badges.tsx
 msgid "1 month"
 msgstr "1 month"
@@ -601,9 +615,11 @@ msgid "1 vote"
 msgstr "1 vote"
 
 #: components/modal/modals/CreatePoll.tsx
+#: components/modal/modals/CreateCapsule.tsx
 msgid "1 week"
 msgstr "1 week"
 
+#: components/modal/modals/CreateCapsule.tsx
 #: components/modal/modals/Badges.tsx
 msgid "1 year"
 msgstr "1 year"
@@ -782,6 +798,10 @@ msgstr "A cosy place for a small group"
 #~ msgid "A place for everyone to hang out"
 #~ msgstr "A place for everyone to hang out"
 
+#: components/modal/modals/CreateCapsule.tsx
+msgid "A prediction, a promise, a surprise…"
+msgstr "A prediction, a promise, a surprise…"
+
 #: components/app/interface/settings/user/DataPrivacy.tsx
 msgid "A private profile hides your bio and banner. Others see a Private Profile label instead."
 msgstr "A private profile hides your bio and banner. Others see a Private Profile label instead."
@@ -926,6 +946,10 @@ msgstr "Add a new friend"
 #: src/interface/GangCoins.tsx
 msgid "Add a profile picture and bio, connect Spotify or Steam and create your first server for one-time bonuses."
 msgstr "Add a profile picture and bio, connect Spotify or Steam and create your first server for one-time bonuses."
+
+#: src/interface/channels/text/Composition.tsx
+msgid "Add a tone"
+msgstr "Add a tone"
 
 #: components/modal/modals/CreatePoll.tsx
 msgid "Add an answer"
@@ -1125,6 +1149,10 @@ msgstr "Animated server icon"
 msgid "Animated server icons need a server boost"
 msgstr "Animated server icons need a server boost"
 
+#: components/app/interface/vibes/TypingVibeSettings.tsx
+msgid "Animation"
+msgstr "Animation"
+
 #: components/modal/modals/CreateServer.tsx
 msgid "announcements"
 msgstr "announcements"
@@ -1254,6 +1282,10 @@ msgstr "Back"
 #: components/auth/src/flows/MfaStep.tsx
 msgid "Back to login"
 msgstr "Back to login"
+
+#: components/app/interface/vibes/TypingVibeSettings.tsx
+msgid "Back to the normal typing indicator."
+msgstr "Back to the normal typing indicator."
 
 #: components/modal/modals/Badges.tsx
 msgid "Badge"
@@ -1429,6 +1461,10 @@ msgstr "Boosting for {length} · since {since}"
 msgid "Bots"
 msgstr "Bots"
 
+#: components/app/interface/vibes/TypingVibeSettings.tsx
+msgid "Bounce"
+msgstr "Bounce"
+
 #. placeholder {0}: badge.referral_threshold
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Brought {0} people to Gangio with their invite link."
@@ -1566,6 +1602,7 @@ msgstr "Can we disconnect?"
 #: components/modal/modals/DeleteBot.tsx
 #: components/modal/modals/CreateSheet.tsx
 #: components/modal/modals/CreatePoll.tsx
+#: components/modal/modals/CreateCapsule.tsx
 #: components/modal/modals/BanNonMember.tsx
 #: components/modal/modals/BanMember.tsx
 #: components/modal/modals/AddBot.tsx
@@ -1967,6 +2004,7 @@ msgstr "clips-and-highlights"
 #: components/modal/modals/AddMembersToGroup.tsx
 #: components/modal/modals/AddFriend.tsx
 #: components/auth/src/flows/Form.tsx
+#: components/app/interface/FeatureCallout.tsx
 msgid "Close"
 msgstr "Close"
 
@@ -2914,6 +2952,7 @@ msgstr "Discover Gangio"
 msgid "Discover servers"
 msgstr "Discover servers"
 
+#: src/interface/channels/text/RecapCard.tsx
 #: components/modal/modals/Inbox.tsx
 #: components/modal/modals/Inbox.tsx
 msgid "Dismiss"
@@ -3052,6 +3091,10 @@ msgstr "e.g. 🎮 Gaming"
 #~ msgid "Each boost adds {days} days for everyone in the server."
 #~ msgstr "Each boost adds {days} days for everyone in the server."
 
+#: src/interface/Shop.tsx
+msgid "Each pack sets three emojis, a text and an animation people see while you type. Fine-tune it any time in Settings, Typing Vibe."
+msgstr "Each pack sets three emojis, a text and an animation people see while you type. Fine-tune it any time in Settings, Typing Vibe."
+
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Early adopter"
 msgstr "Early adopter"
@@ -3188,9 +3231,15 @@ msgstr "Email or password does not match our records. Please check and try again
 msgid "email password username two-factor 2fa mfa delete disable"
 msgstr "email password username two-factor 2fa mfa delete disable"
 
+#: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/server/Engagement.tsx
 msgid "Emoji"
 msgstr "Emoji"
+
+#. placeholder {0}: i + 1
+#: components/app/interface/vibes/TypingVibeSettings.tsx
+msgid "Emoji {0}"
+msgstr "Emoji {0}"
 
 #: components/app/interface/settings/server/emojis/EmojiList.tsx
 msgid "Emoji name"
@@ -3212,6 +3261,7 @@ msgstr "Emoji slots"
 msgid "Emoji style"
 msgstr "Emoji style"
 
+#: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/ServerSettings.tsx
 #: components/app/interface/settings/server/emojis/EmojiList.tsx
 msgid "Emojis"
@@ -3414,6 +3464,14 @@ msgstr "Everyone"
 msgid "Everyone on Gangio has this one. It shows when they joined."
 msgstr "Everyone on Gangio has this one. It shows when they joined."
 
+#: components/modal/modals/CreateCapsule.tsx
+msgid "Everyone sees a locked card with a countdown. The message opens at the time you pick."
+msgstr "Everyone sees a locked card with a countdown. The message opens at the time you pick."
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Everyone sees it while you type, with its own animation."
+msgstr "Everyone sees it while you type, with its own animation."
+
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Exclude from slowmode"
 msgstr "Exclude from slowmode"
@@ -3533,6 +3591,10 @@ msgstr "Flash the tab title"
 #: components/app/interface/settings/user/Language.tsx
 msgid "Flip the user interface right to left"
 msgstr "Flip the user interface right to left"
+
+#: components/app/interface/vibes/TypingVibeSettings.tsx
+msgid "Float"
+msgstr "Float"
 
 #: src/interface/navigation/UserPanel.tsx
 #: src/interface/navigation/UserPanel.tsx
@@ -4144,6 +4206,11 @@ msgstr "How your name looks"
 msgid "How your server looks in the server list, invites and Discover."
 msgstr "How your server looks in the server list, invites and Discover."
 
+#: src/interface/channels/text/Composition.tsx
+#: components/app/interface/channels/text/Message.tsx
+msgid "hype"
+msgstr "hype"
+
 #: components/modal/modals/ShopCheckout.tsx
 msgid "I agree to the immediate delivery"
 msgstr "I agree to the immediate delivery"
@@ -4461,6 +4528,10 @@ msgstr "irrelevant joke badge 1"
 msgid "irrelevant joke badge 2"
 msgstr "irrelevant joke badge 2"
 
+#: components/app/interface/vibes/TypingVibeSettings.tsx
+msgid "is typing…"
+msgstr "is typing…"
+
 #: components/app/interface/settings/user/Language.tsx
 #: components/app/interface/settings/user/Language.tsx
 msgid "ISO Standard (YYYY-MM-DD)"
@@ -4508,6 +4579,10 @@ msgstr "Join"
 #: components/modal/modals/CreateServer.tsx
 msgid "Join a server"
 msgstr "Join a server"
+
+#: components/app/interface/vibes/TypingVibeSettings.tsx
+msgid "Join a server with custom emojis to use them here."
+msgstr "Join a server with custom emojis to use them here."
 
 #: src/interface/channels/ChannelHeader.tsx
 #~ msgid "Join call"
@@ -4569,6 +4644,11 @@ msgstr "Joined servers"
 #: components/ui/components/features/messaging/elements/Invite.tsx
 msgid "Joining…"
 msgstr "Joining…"
+
+#: src/interface/channels/text/Composition.tsx
+#: components/app/interface/channels/text/Message.tsx
+msgid "joke"
+msgstr "joke"
 
 #~ msgid "July"
 #~ msgstr "July"
@@ -4806,6 +4886,7 @@ msgstr "Loading preview…"
 #: components/app/interface/settings/server/BoostPerks.tsx
 #: components/app/interface/settings/server/Boost.tsx
 #: components/app/interface/channels/text/ForwardCard.tsx
+#: components/app/interface/channels/text/CapsuleCard.tsx
 msgid "Loading…"
 msgstr "Loading…"
 
@@ -4816,6 +4897,10 @@ msgstr "Lobby"
 #: components/modal/modals/CreateServer.tsx
 msgid "Local community"
 msgstr "Local community"
+
+#: components/app/interface/vibes/TypingVibeSettings.tsx
+msgid "Locked animations come with vibe packs in the Gang Shop."
+msgstr "Locked animations come with vibe packs in the Gang Shop."
 
 #: src/interface/navigation/channels/ServerSidebar.tsx
 msgid "Locked: you can only join if someone moves you"
@@ -5084,6 +5169,10 @@ msgstr "Mention specific roles"
 msgid "Mentions"
 msgstr "Mentions"
 
+#: src/interface/channels/text/RecapCard.tsx
+msgid "mentions of you"
+msgstr "mentions of you"
+
 #: components/app/menus/ServerContextMenu.tsx
 #: components/app/menus/shared/NotificationContextMenu.tsx
 #: components/app/menus/shared/NotificationContextMenu.tsx
@@ -5111,6 +5200,10 @@ msgstr "Message {0}"
 #: components/ui/components/floating/UserCard.tsx
 msgid "Message @{0}"
 msgstr "Message @{0}"
+
+#: components/app/interface/vibes/TypingVibeSettings.tsx
+msgid "Message #general"
+msgstr "Message #general"
 
 #: components/app/interface/settings/user/appearance/AppearanceMenuClassic.tsx
 msgid "Message Group Spacing"
@@ -5452,7 +5545,9 @@ msgstr "Neutral"
 msgid "New"
 msgstr "New"
 
+#: src/interface/Shop.tsx
 #: components/ui/components/features/messaging/elements/MessageDivider.tsx
+#: components/app/interface/FeatureCallout.tsx
 msgid "NEW"
 msgstr "NEW"
 
@@ -5484,6 +5579,10 @@ msgstr "New message"
 #: src/interface/MessageRequests.tsx
 msgid "New message requests will show up here."
 msgstr "New message requests will show up here."
+
+#: src/interface/channels/text/RecapCard.tsx
+msgid "new messages"
+msgstr "new messages"
 
 #: components/modal/modals/Inbox.tsx
 msgid "New messages"
@@ -5724,6 +5823,7 @@ msgstr "Nobody matches that search."
 #: components/app/menus/ServerContextMenu.tsx
 #: components/app/menus/shared/NotificationContextMenu.tsx
 #: components/app/menus/shared/NotificationContextMenu.tsx
+#: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
 #: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
@@ -5942,6 +6042,10 @@ msgstr "Only mentions will notify you"
 msgid "Only the server owner can change this."
 msgstr "Only the server owner can change this."
 
+#: components/app/interface/channels/text/CapsuleCard.tsx
+msgid "Only you can see this until then:"
+msgstr "Only you can see this until then:"
+
 #: components/modal/modals/Invite.tsx
 msgid "Open"
 msgstr "Open"
@@ -5991,6 +6095,18 @@ msgstr "Open server settings"
 #: src/interface/Home.tsx
 msgid "Open settings"
 msgstr "Open settings"
+
+#: components/app/interface/channels/text/CapsuleCard.tsx
+msgid "Opening…"
+msgstr "Opening…"
+
+#: components/modal/modals/CreateCapsule.tsx
+msgid "Opens"
+msgstr "Opens"
+
+#: components/app/interface/channels/text/CapsuleCard.tsx
+msgid "Opens in"
+msgstr "Opens in"
 
 #: components/app/interface/settings/user/profile/EditProfile.tsx
 #~ msgid "Optional: use a different name or picture in a specific server."
@@ -6321,6 +6437,10 @@ msgstr "Poll"
 msgid "Poll closed"
 msgstr "Poll closed"
 
+#: components/app/interface/vibes/TypingVibeSettings.tsx
+msgid "Pop"
+msgstr "Pop"
+
 #: src/interface/Terms.tsx
 #~ msgid "Post or transmit any content that is unlawful, harmful, threatening, abusive, or discriminatory."
 #~ msgstr "Post or transmit any content that is unlawful, harmful, threatening, abusive, or discriminatory."
@@ -6372,6 +6492,10 @@ msgstr "Previous / next server"
 #: src/interface/Shortcuts.tsx
 msgid "Previous / next unread channel"
 msgstr "Previous / next unread channel"
+
+#: components/app/interface/vibes/TypingVibeSettings.tsx
+msgid "Prism"
+msgstr "Prism"
 
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Privacy for teens is part of the deal"
@@ -6430,6 +6554,10 @@ msgstr "Promotes harm"
 #~ msgid "Provided email or password is wrong."
 #~ msgstr "Provided email or password is wrong."
 
+#: components/app/interface/vibes/TypingVibeSettings.tsx
+msgid "Pulse"
+msgstr "Pulse"
+
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Purchase complete"
 msgstr "Purchase complete"
@@ -6437,6 +6565,11 @@ msgstr "Purchase complete"
 #: src/interface/Shop.tsx
 msgid "Quest complete! +{coins} Gang Coins"
 msgstr "Quest complete! +{coins} Gang Coins"
+
+#: src/interface/channels/text/Composition.tsx
+#: components/app/interface/channels/text/Message.tsx
+msgid "question"
+msgstr "question"
 
 #: components/modal/modals/CreatePoll.tsx
 msgid "Question"
@@ -6749,6 +6882,7 @@ msgstr "Resend verification"
 #: components/modal/modals/ResetBotToken.tsx
 #: components/auth/src/flows/FlowReset.tsx
 #: components/auth/src/flows/FlowConfirmReset.tsx
+#: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/CategorySettings.tsx
 #: components/app/interface/settings/user/profile/UserProfileEditor.tsx
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
@@ -6900,8 +7034,14 @@ msgstr "Safety"
 msgid "Same as the server"
 msgstr "Same as the server"
 
+#: src/interface/channels/text/Composition.tsx
+#: components/app/interface/channels/text/Message.tsx
+msgid "sarcasm"
+msgstr "sarcasm"
+
 #: components/modal/modals/ServerIdentity.tsx
 #: components/modal/modals/CustomStatus.tsx
+#: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Save"
 msgstr "Save"
@@ -6937,6 +7077,10 @@ msgstr "Saved Notes"
 #~ msgid "Saved. Members can now wear it."
 #~ msgstr "Saved. Members can now wear it."
 
+#: components/app/interface/vibes/TypingVibeSettings.tsx
+msgid "Saved. People see this while you type."
+msgstr "Saved. People see this while you type."
+
 #: components/app/interface/settings/user/Account.tsx
 msgid "Saved. Use one if you lose your authenticator app."
 msgstr "Saved. Use one if you lose your authenticator app."
@@ -6964,6 +7108,10 @@ msgstr "School club"
 #: components/modal/modals/CreateServer.tsx
 #~ msgid "School Club"
 #~ msgstr "School Club"
+
+#: components/modal/modals/CreateCapsule.tsx
+msgid "Seal capsule"
+msgstr "Seal capsule"
 
 #: src/interface/Friends.tsx
 #: src/interface/Discover.tsx
@@ -7225,6 +7373,11 @@ msgstr "Sent you an invite"
 #~ msgid "September"
 #~ msgstr "September"
 
+#: src/interface/channels/text/Composition.tsx
+#: components/app/interface/channels/text/Message.tsx
+msgid "serious"
+msgstr "serious"
+
 #: components/modal/modals/ServerIdentity.tsx
 msgid "Server Avatar"
 msgstr "Server Avatar"
@@ -7270,6 +7423,10 @@ msgstr "Server description"
 #: components/app/interface/settings/server/Overview.tsx
 #~ msgid "Server Description"
 #~ msgstr "Server Description"
+
+#: components/app/interface/vibes/TypingVibeSettings.tsx
+msgid "Server emojis"
+msgstr "Server emojis"
 
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 msgid "Server icon"
@@ -7401,6 +7558,10 @@ msgstr "Settings"
 #: components/ui/components/features/messaging/composition/TypingIndicator.tsx
 msgid "Several people are typing…"
 msgstr "Several people are typing…"
+
+#: components/app/interface/vibes/TypingVibeSettings.tsx
+msgid "Shake"
+msgstr "Shake"
 
 #: components/app/interface/settings/user/Referrals.tsx
 msgid "Share"
@@ -7698,6 +7859,10 @@ msgstr "Spend"
 msgid "Spend {goal} minutes in voice"
 msgstr "Spend {goal} minutes in voice"
 
+#: components/app/interface/vibes/TypingVibeSettings.tsx
+msgid "Spin"
+msgstr "Spin"
+
 #: components/app/interface/settings/user/Account.tsx
 msgid "Spotify"
 msgstr "Spotify"
@@ -7903,6 +8068,10 @@ msgstr "Supported Gangio with a donation."
 msgid "Surface"
 msgstr "Surface"
 
+#: components/app/interface/vibes/TypingVibeSettings.tsx
+msgid "Surprise me"
+msgstr "Surprise me"
+
 #: src/interface/MessageRequests.tsx
 msgid "Suspicious links"
 msgstr "Suspicious links"
@@ -8013,6 +8182,7 @@ msgid "Terms of Service"
 msgstr "Terms of Service"
 
 #: components/modal/modals/CreateChannel.tsx
+#: components/app/interface/vibes/TypingVibeSettings.tsx
 msgid "Text"
 msgstr "Text"
 
@@ -8134,6 +8304,10 @@ msgstr "This bot is private and can only be added by the creator."
 msgid "This browser doesn't support notifications."
 msgstr "This browser doesn't support notifications."
 
+#: components/app/interface/channels/text/CapsuleCard.tsx
+msgid "This capsule could not be found."
+msgstr "This capsule could not be found."
+
 #: components/app/interface/settings/CategorySettings.tsx
 msgid "This category was deleted"
 msgstr "This category was deleted"
@@ -8251,6 +8425,17 @@ msgstr "This week"
 msgid "This will invalidate the current token and stop any existing instances of the bot from running."
 msgstr "This will invalidate the current token and stop any existing instances of the bot from running."
 
+#: src/interface/channels/text/Composition.tsx
+#: components/modal/modals/CreateCapsule.tsx
+#: components/app/interface/channels/text/CapsuleCard.tsx
+#: components/app/interface/channels/text/CapsuleCard.tsx
+msgid "Time capsule"
+msgstr "Time capsule"
+
+#: components/app/interface/channels/text/CapsuleCard.tsx
+msgid "Time capsule opened"
+msgstr "Time capsule opened"
+
 #: src/interface/GangCoins.tsx
 msgid "Time in voice channels earns coins every day."
 msgstr "Time in voice channels earns coins every day."
@@ -8303,13 +8488,26 @@ msgstr "Today"
 msgid "Toggle main sidebar"
 msgstr "Toggle main sidebar"
 
+#: components/modal/modals/CreateCapsule.tsx
+msgid "Tomorrow"
+msgstr "Tomorrow"
+
 #: components/app/interface/settings/user/appearance/AppearanceMenuClassic.tsx
 msgid "Tonal Spot"
 msgstr "Tonal Spot"
 
+#. placeholder {0}: toneLabel(tone()!)
+#: src/interface/channels/text/Composition.tsx
+msgid "Tone: {0}"
+msgstr "Tone: {0}"
+
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Tools that keep everyone safer"
 msgstr "Tools that keep everyone safer"
+
+#: src/interface/channels/text/RecapCard.tsx
+msgid "Top reacted"
+msgstr "Top reacted"
 
 #: components/modal/modals/Badges.tsx
 msgid "Top tier reached. Thank you for boosting!"
@@ -8376,6 +8574,23 @@ msgstr "Type the password you use to log in."
 #: src/interface/Friends.tsx
 msgid "Type their username and #tag. Capitals matter."
 msgstr "Type their username and #tag. Capitals matter."
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "typing indicator emoji animation yapping"
+msgstr "typing indicator emoji animation yapping"
+
+#: components/modal/modals/ShopCheckout.tsx
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Typing Vibe"
+msgstr "Typing Vibe"
+
+#: src/interface/Shop.tsx
+msgid "Typing vibe removed"
+msgstr "Typing vibe removed"
+
+#: src/interface/Shop.tsx
+msgid "Typing Vibes"
+msgstr "Typing Vibes"
 
 #: src/interface/Friends.tsx
 msgid "Unblock"
@@ -8685,6 +8900,11 @@ msgstr "Using default speaker"
 msgid "Using Gang Coins"
 msgstr "Using Gang Coins"
 
+#: src/interface/channels/text/Composition.tsx
+#: components/app/interface/channels/text/Message.tsx
+msgid "venting"
+msgstr "venting"
+
 #: src/interface/navigation/channels/ServerSidebar.tsx
 #: components/modal/modals/UserProfile.tsx
 msgid "Verified"
@@ -8815,6 +9035,10 @@ msgstr "Wants to be your friend"
 msgid "wants to connect as your parent or guardian."
 msgstr "wants to connect as your parent or guardian."
 
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Watch me type…"
+msgstr "Watch me type…"
+
 #: components/ui/components/features/voice/VoiceChannelPreview.tsx
 msgid "Watch stream"
 msgstr "Watch stream"
@@ -8835,6 +9059,10 @@ msgstr "Watching {app}"
 #: components/ui/components/features/voice/WatchTogether.tsx
 msgid "Watching together"
 msgstr "Watching together"
+
+#: components/app/interface/vibes/TypingVibeSettings.tsx
+msgid "Wave"
+msgstr "Wave"
 
 #: src/interface/GangCoins.tsx
 msgid "Ways to earn"
@@ -9051,6 +9279,10 @@ msgstr "where do I get that?"
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Whether other users can edit these settings"
 msgstr "Whether other users can edit these settings"
+
+#: src/interface/channels/text/RecapCard.tsx
+msgid "While you were gone"
+msgstr "While you were gone"
 
 #: src/interface/FamilyCenterInfo.tsx
 #: components/app/interface/settings/user/ContentSocial.tsx
@@ -9579,6 +9811,11 @@ msgstr "Your tag:"
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Your teen"
 msgstr "Your teen"
+
+#. placeholder {0}: item.name
+#: src/interface/Shop.tsx
+msgid "Your typing vibe is now {0}"
+msgstr "Your typing vibe is now {0}"
 
 #: src/interface/Terms.tsx
 #~ msgid "Your use of the service is at your sole risk. The service is provided on an \"AS IS\" and \"AS AVAILABLE\" basis. Gangio disclaims all warranties of any kind, whether express, implied, or statutory, including but not limited to implied warranties of merchantability and fitness for a particular purpose."

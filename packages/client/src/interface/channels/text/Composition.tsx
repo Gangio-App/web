@@ -1,3 +1,4 @@
+import { styled } from "styled-system/jsx";
 import {
   For,
   Match,
@@ -32,6 +33,7 @@ import {
 } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import { useSearchSpace } from "@revolt/ui/components/utils/autoComplete";
+import { TONES, ToneKey, withTone } from "@revolt/common/lib/tones";
 
 interface Props {
   /**
@@ -115,6 +117,18 @@ export function MessageComposition(props: Props) {
   );
   
   const [slowModeCooldown, setSlowModeCooldown] = createSignal(0);
+  /** Tone for the next message (joke, serious, …) */
+  const [tone, setTone] = createSignal<ToneKey>();
+  const [toneMenu, setToneMenu] = createSignal(false);
+  const toneLabel = (key: ToneKey) =>
+    ({
+      joke: t`joke`,
+      serious: t`serious`,
+      question: t`question`,
+      hype: t`hype`,
+      venting: t`venting`,
+      sarcasm: t`sarcasm`,
+    })[key];
   let slowModeInterval: ReturnType<typeof setInterval> | undefined;
 
   /**
@@ -260,6 +274,12 @@ export function MessageComposition(props: Props) {
       return props.channel.sendMessage(useContent);
     }
 
+    // tag the message with the chosen tone, then reset it
+    const toned = draft();
+    if (tone() && toned?.content) {
+      state.draft.setDraft(props.channel.id, { ...toned, content: withTone(toned.content, tone()) });
+    }
+    setTone(undefined);
     state.draft.sendDraft(client(), props.channel);
   }
 
@@ -533,6 +553,44 @@ export function MessageComposition(props: Props) {
                   <Show when={props.channel.type !== "SavedMessages"}>
                     <MessageBox.InlineIcon size="normal">
                       <span
+                        style={{ display: "inline-flex", position: "relative" }}
+                        use:floating={{
+                          tooltip: { placement: "top", content: tone() ? t`Tone: ${toneLabel(tone()!)}` : t`Add a tone` },
+                        }}
+                      >
+                        <IconButton onPress={() => setToneMenu((v) => !v)}>
+                          <Show when={tone()} fallback={<Symbol>theater_comedy</Symbol>}>
+                            <span style={{ "font-size": "18px", "line-height": 1 }}>
+                              {TONES.find((x) => x.key === tone())!.emoji}
+                            </span>
+                          </Show>
+                        </IconButton>
+                        <Show when={toneMenu()}>
+                          <ToneMenu onMouseLeave={() => setToneMenu(false)}>
+                            <For each={TONES}>
+                              {(x) => (
+                                <button
+                                  type="button"
+                                  data-on={tone() === x.key ? "" : undefined}
+                                  style={{ "--tone": x.colour }}
+                                  onClick={() => {
+                                    setTone(tone() === x.key ? undefined : x.key);
+                                    setToneMenu(false);
+                                  }}
+                                >
+                                  <span>{x.emoji}</span>
+                                  {toneLabel(x.key)}
+                                </button>
+                              )}
+                            </For>
+                          </ToneMenu>
+                        </Show>
+                      </span>
+                    </MessageBox.InlineIcon>
+                  </Show>
+                  <Show when={props.channel.type !== "SavedMessages"}>
+                    <MessageBox.InlineIcon size="normal">
+                      <span
                         style={{ display: "inline-flex" }}
                         use:floating={{
                           tooltip: { placement: "top", content: t`Create a poll` },
@@ -544,6 +602,24 @@ export function MessageComposition(props: Props) {
                           }
                         >
                           <Symbol>ballot</Symbol>
+                        </IconButton>
+                      </span>
+                    </MessageBox.InlineIcon>
+                  </Show>
+                  <Show when={props.channel.type !== "SavedMessages"}>
+                    <MessageBox.InlineIcon size="normal">
+                      <span
+                        style={{ display: "inline-flex" }}
+                        use:floating={{
+                          tooltip: { placement: "top", content: t`Time capsule` },
+                        }}
+                      >
+                        <IconButton
+                          onPress={() =>
+                            openModal({ type: "create_capsule", channel: props.channel })
+                          }
+                        >
+                          <Symbol>hourglass_top</Symbol>
                         </IconButton>
                       </span>
                     </MessageBox.InlineIcon>
@@ -611,3 +687,36 @@ export function MessageComposition(props: Props) {
     </>
   );
 }
+
+const ToneMenu = styled("div", {
+  base: {
+    position: "absolute",
+    bottom: "calc(100% + 10px)",
+    right: "-8px",
+    zIndex: 20,
+    display: "flex",
+    flexDirection: "column",
+    gap: "2px",
+    padding: "6px",
+    minWidth: "150px",
+    borderRadius: "14px",
+    background: "var(--md-sys-color-surface-container-high)",
+    boxShadow: "0 12px 32px -8px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.05)",
+    animation: "gangioFadeUp 0.18s ease-out",
+    "& button": {
+      all: "unset",
+      cursor: "pointer",
+      display: "flex",
+      alignItems: "center",
+      gap: "10px",
+      padding: "7px 10px",
+      borderRadius: "10px",
+      fontSize: "13.5px",
+      fontWeight: 600,
+      color: "var(--md-sys-color-on-surface)",
+      borderLeft: "3px solid var(--tone)",
+      _hover: { background: "var(--md-sys-color-surface-container-highest)" },
+    },
+    "& button[data-on]": { background: "color-mix(in srgb, var(--tone) 18%, transparent)" },
+  },
+});

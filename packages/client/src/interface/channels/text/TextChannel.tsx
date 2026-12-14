@@ -44,6 +44,7 @@ import { RequestBar } from "../../MessageRequests";
 import { MemberSidebar } from "./MemberSidebar";
 import { PinnedSidebar } from "./PinnedSidebar";
 import { TextSearchSidebar } from "./TextSearchSidebar";
+import { RecapCard } from "./RecapCard";
 
 /**
  * State of the channel sidebar
@@ -119,6 +120,21 @@ export function TextChannel(props: ChannelPageProps) {
     on(
       () => props.channel.id,
       (id) => onCleanup(watchChannelSocial(id)),
+    ),
+  );
+
+  // Where you left off when you opened the channel; kept (unlike lastId) after
+  // the channel gets marked read, so the recap card can stay up
+  const [recapFrom, setRecapFrom] = createSignal<string>();
+  createEffect(
+    on(
+      () => props.channel.id,
+      (id) =>
+        setRecapFrom(
+          props.channel.unread
+            ? (client().channelUnreads.get(id)?.lastMessageId as string | undefined)
+            : undefined,
+        ),
     ),
   );
 
@@ -278,6 +294,22 @@ export function TextChannel(props: ChannelPageProps) {
                     dismiss={() => setLastId()}
                   />
                 </div>
+                <Show when={recapFrom()} keyed>
+                  {(from) => (
+                    <span
+                      style={{
+                        position: "absolute",
+                        left: 0,
+                        right: 0,
+                        top: lastId() ? "44px" : "0",
+                        display: "block",
+                        "pointer-events": "none",
+                      }}
+                    >
+                      <RecapCard channel={props.channel} lastId={from} jump={(id) => navigate(id)} />
+                    </span>
+                  )}
+                </Show>
               </BelowFloatingHeader>
             }
           >

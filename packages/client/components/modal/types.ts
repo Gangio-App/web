@@ -198,6 +198,10 @@ export type Modals =
       channel: Channel;
     }
   | {
+      type: "create_capsule";
+      channel: Channel;
+    }
+  | {
       type: "forward_message";
       message: Message;
     }

@@ -1,9 +1,11 @@
-import { For, Match, Switch } from "solid-js";
+import { For, Match, Show, Switch } from "solid-js";
 
 import { Trans } from "@lingui-solid/solid/macro";
 import { User } from "stoat.js";
 import { styled } from "styled-system/jsx";
 
+import { VibeEmojis, VibeText } from "@revolt/app/interface/vibes/VibeEmojis";
+import { vibeOf } from "@revolt/common/lib/vibes";
 import { useUsers } from "@revolt/markdown/users";
 import { Avatar, typography } from "@revolt/ui/components/design";
 import { OverflowingText } from "@revolt/ui/components/utils";
@@ -42,10 +44,21 @@ export function TypingIndicator(props: Props) {
 
   const users = useUsers(userIds, true);
 
+  /** One person typing with a Typing Vibe: show theirs instead of the default */
+  const vibe = () => {
+    const ids = userIds();
+    if (ids.length !== 1) return undefined;
+    const v = vibeOf(ids[0]);
+    return v && v.emojis.length ? v : undefined;
+  };
+
   return (
     <Switch fallback={<Bar />}>
       <Match when={users().length}>
         <Bar>
+          <Show
+            when={vibe()}
+            fallback={
           <Avatars>
             <For each={users()}>
               {(user, index) => (
@@ -59,8 +72,15 @@ export function TypingIndicator(props: Props) {
               )}
             </For>
           </Avatars>
+            }
+          >
+            {(v) => <VibeEmojis vibe={v()} size={16} />}
+          </Show>
           <OverflowingText class={typography({ class: "body", size: "small" })}>
             <Switch fallback={<Trans>Several people are typing…</Trans>}>
+              <Match when={vibe()}>
+                <strong>{users()[0]!.username}</strong> <VibeText vibe={vibe()!} />
+              </Match>
               <Match when={users().length === 1}>
                 <Trans>{users()[0]!.username} is typing…</Trans>
               </Match>

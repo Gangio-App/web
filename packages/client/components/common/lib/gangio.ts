@@ -113,9 +113,11 @@ export const OFFICIAL_ACCOUNT_ID = "01M9AS91MM8RV0Y6VD9SNDQC4B";
 export interface ShopItem {
   id: string;
   name: string;
-  type: "frame" | "name_effect" | "name_font" | "name_color";
+  type: "frame" | "name_effect" | "name_font" | "name_color" | "vibe";
   image: string | null;
   style: string | null;
+  /** Vibe packs: the emojis and text the pack sets */
+  preset?: { emojis: { u: string }[]; text: string } | null;
   price: number;
   rarity: "common" | "rare" | "epic" | "legendary";
 }

@@ -45,6 +45,7 @@ import { KickMemberModal } from "./modals/KickMember";
 import { SendGiftModal } from "./modals/SendGift";
 import { ShopCheckoutModal, ShopItemModal } from "./modals/ShopCheckout";
 import { ShopGiftModal } from "./modals/ShopGift";
+import { CreateCapsuleModal } from "./modals/CreateCapsule";
 import { CreatePollModal } from "./modals/CreatePoll";
 import { ForwardMessageModal } from "./modals/ForwardMessage";
 import { ServerBoostModal } from "./modals/ServerBoost";
@@ -164,6 +165,8 @@ export function RenderModal(props: ActiveModal & { onClose: () => void }) {
       return <KickMemberModal {...modalProps} />;
     case "create_poll":
       return <CreatePollModal {...modalProps} />;
+    case "create_capsule":
+      return <CreateCapsuleModal {...modalProps} />;
     case "forward_message":
       return <ForwardMessageModal {...modalProps} />;
     case "shop_item":
