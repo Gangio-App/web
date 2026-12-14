@@ -1,4 +1,4 @@
-import { For, Show, createEffect, createMemo, createSignal, on, onCleanup } from "solid-js";
+import { For, Show, createEffect, createMemo, createSignal, on, onCleanup, onMount, untrack } from "solid-js";
 
 import { useLingui } from "@lingui-solid/solid/macro";
 import { API } from "stoat.js";
@@ -102,6 +102,10 @@ export function Reactions(props: Props) {
    * @param both Whether to check if both are present
    * @returns Number of either required or optional if present
    */
+  // reactions already there when the message renders don't animate in
+  const [live, setLive] = createSignal(false);
+  onMount(() => requestAnimationFrame(() => setLive(true)));
+
   const [superBusy, setSuperBusy] = createSignal(false);
   const [superError, setSuperError] = createSignal<string>();
   const superHint = () => t`Super react (50 Gang Coins)`;
@@ -144,6 +148,7 @@ export function Reactions(props: Props) {
               users={props.reactions?.get(entry)}
               supers={props.supers?.[entry]}
               burst={props.burst?.emoji === entry ? props.burst.at : undefined}
+              fresh={untrack(live)}
               addReaction={props.addReaction}
               removeReaction={props.removeReaction}
             />
@@ -160,6 +165,7 @@ export function Reactions(props: Props) {
               users={props.reactions?.get(entry)}
               supers={props.supers?.[entry]}
               burst={props.burst?.emoji === entry ? props.burst.at : undefined}
+              fresh={untrack(live)}
               addReaction={props.addReaction}
               removeReaction={props.removeReaction}
             />
@@ -212,6 +218,7 @@ function Reaction(props: {
   users?: Set<string>;
   supers?: number;
   burst?: number;
+  fresh?: boolean;
   addReaction(id: string): void;
   removeReaction(id: string): void;
 }) {
@@ -236,6 +243,7 @@ function Reaction(props: {
     return count === 1 ? t`1 super reaction` : t`${count} super reactions`;
   };
   const users = useUsers(() => [...(props.users?.values() ?? [])]);
+  const [pop, setPop] = createSignal(0);
 
   /**
    * Handle toggling reaction
@@ -244,6 +252,8 @@ function Reaction(props: {
     if (props.active) {
       props.removeReaction(props.reaction);
     } else {
+      // the emoji pops when you add yourself
+      setPop((n) => n + 1);
       props.addReaction(props.reaction);
     }
   }
@@ -293,10 +303,22 @@ function Reaction(props: {
       )}
       aria={peopleList()}
     >
-      <ReactionWrap data-super={props.supers ? "" : undefined}>
-        <ReactionBase active={props.active} onClick={onClick}>
-          <Ripple />
-          <Emoji emoji={props.reaction} /> {props.users?.size || 0}
+      <ReactionWrap data-super={props.supers ? "" : undefined} data-fresh={props.fresh ? "" : undefined}>
+        <ReactionBase
+          active={props.active}
+          onClick={onClick}
+          role="button"
+          aria-pressed={props.active ? "true" : "false"}
+        >
+          {/* keyed by the pop counter so each add replays the pop */}
+          <For each={[pop()]}>
+            {(n) => (
+              <span class="emoji" data-pop={n ? "" : undefined}>
+                <Emoji emoji={props.reaction} />
+              </span>
+            )}
+          </For>
+          <RollingCount value={props.users?.size || 0} />
         </ReactionBase>
         {/* keyed by timestamp: each new burst mounts a fresh animation */}
         <For each={bursting() ? [bursting()!] : []}>
@@ -306,6 +328,63 @@ function Reaction(props: {
     </Tooltip>
   );
 }
+
+/**
+ * A number that rolls up when it grows and down when it shrinks
+ */
+function RollingCount(props: { value: number }) {
+  type Digit = { value: number; id: number; dir: "up" | "down"; leaving?: boolean };
+  let id = 0;
+  const [shown, setShown] = createSignal<Digit[]>([{ value: props.value, id: id++, dir: "up" }]);
+
+  createEffect(
+    on(
+      () => props.value,
+      (value, previous) => {
+        if (previous === undefined || value === previous) return;
+        const dir = value > previous ? "up" : "down";
+        setShown((list) => [
+          ...list.filter((d) => !d.leaving).map((d) => ({ ...d, dir, leaving: true })),
+          { value, id: id++, dir },
+        ]);
+        const timer = setTimeout(() => setShown((list) => list.filter((d) => !d.leaving)), 260);
+        onCleanup(() => clearTimeout(timer));
+      },
+      { defer: true },
+    ),
+  );
+
+  return (
+    <Count>
+      <For each={shown()}>
+        {(d) => (
+          <span class="digit" data-dir={d.dir} data-leaving={d.leaving ? "" : undefined}>
+            {d.value}
+          </span>
+        )}
+      </For>
+    </Count>
+  );
+}
+
+const Count = styled("span", {
+  base: {
+    position: "relative",
+    display: "inline-grid",
+    overflow: "hidden",
+    minWidth: "0.75em",
+    height: "1.25em",
+    lineHeight: "1.25em",
+    textAlign: "center",
+    "& .digit": {
+      gridArea: "1 / 1",
+      animation: "gangioCountIn 0.26s cubic-bezier(.23, 1, .32, 1) both",
+    },
+    "& .digit[data-dir=down]": { animationName: "gangioCountInDown" },
+    "& .digit[data-leaving]": { animationName: "gangioCountOut" },
+    "& .digit[data-leaving][data-dir=down]": { animationName: "gangioCountOutDown" },
+  },
+});
 
 /** Particle layout for a burst: evenly spread with a little jitter */
 const PARTICLES = Array.from({ length: 12 }, (_, i) => {
@@ -351,7 +430,9 @@ const ReactionWrap = styled("div", {
   base: {
     position: "relative",
     display: "flex",
-    borderRadius: "var(--borderRadius-md)",
+    borderRadius: "8px",
+    // a reaction added while you watch springs in
+    "&[data-fresh]": { animation: "gangioReactIn 0.32s cubic-bezier(.34, 1.56, .64, 1) both" },
     // super reacted: a thin animated gradient border drawn on the chip's own edge
     "&[data-super]": {
       boxShadow: "0 0 10px -4px rgba(255, 110, 150, 0.7)",
@@ -424,34 +505,60 @@ const ReactionBase = styled("div", {
     position: "relative",
 
     display: "flex",
-    overflow: "hidden",
+    alignItems: "center",
     flexDirection: "row",
-    gap: "var(--gap-md)",
+    gap: "6px",
     cursor: "pointer",
     userSelect: "none",
     verticalAlign: "middle",
-    padding: "var(--gap-md)",
-    borderRadius: "var(--borderRadius-md)",
+    height: "30px",
+    padding: "0 8px 0 6px",
+    borderRadius: "8px",
+    border: "1px solid transparent",
 
-    transition: "var(--transitions-fast) all",
+    fontSize: "14px",
     fontWeight: 600,
     fontFeatureSettings: "'tnum' 1",
+    transition:
+      "background-color var(--transitions-fast), border-color var(--transitions-fast), color var(--transitions-fast), transform 0.12s cubic-bezier(.23, 1, .32, 1)",
+    // a small squish while pressed
+    "&:active": { transform: "scale(0.94)" },
 
+    "& .emoji": {
+      display: "grid",
+      placeItems: "center",
+      width: "20px",
+      height: "20px",
+      "--emoji-size": "20px",
+    },
+    "& .emoji[data-pop]": {
+      animation: "gangioEmojiPop 0.42s cubic-bezier(.34, 1.56, .64, 1)",
+    },
     "& img": {
-      width: "1.2em",
-      height: "1.2em",
+      width: "20px",
+      height: "20px",
       objectFit: "contain",
     },
   },
   variants: {
     active: {
       true: {
-        color: "var(--md-sys-color-on-secondary-container)",
-        background: "var(--md-sys-color-secondary-container)",
+        color: "var(--md-sys-color-on-surface)",
+        background: "color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent)",
+        borderColor: "color-mix(in srgb, var(--md-sys-color-primary) 50%, transparent)",
+        "&:hover": {
+          background: "color-mix(in srgb, var(--md-sys-color-primary) 20%, transparent)",
+          borderColor: "var(--md-sys-color-primary)",
+        },
       },
       false: {
-        color: "var(--md-sys-color-on-surface)",
-        background: "var(--md-sys-color-surface-container-low)",
+        color: "var(--md-sys-color-on-surface-variant)",
+        background: "var(--md-sys-color-surface-container-high)",
+        "&:hover": {
+          color: "var(--md-sys-color-on-surface)",
+          background: "var(--md-sys-color-surface-container-highest)",
+          borderColor: "color-mix(in srgb, var(--md-sys-color-on-surface) 14%, transparent)",
+        },
       },
     },
   },
@@ -478,11 +585,19 @@ const AddReaction = styled(ReactionBase, {
 
     opacity: 0,
     justifyContent: "center",
-    fontSize: "var(--emoji-size)",
-    background: "var(--md-sys-color-surface-bright)",
-    height: "33px",
-    aspectRatio: "1/1",
-    padding: "var(--gap-sm)",
+    color: "var(--md-sys-color-on-surface-variant)",
+    background: "var(--md-sys-color-surface-container-high)",
+    height: "30px",
+    width: "34px",
+    padding: 0,
+    transform: "scale(0.9)",
+    transition:
+      "opacity var(--transitions-fast), transform var(--transitions-fast), background-color var(--transitions-fast), color var(--transitions-fast)",
+    "&:hover": {
+      color: "var(--md-sys-color-on-surface)",
+      background: "var(--md-sys-color-surface-container-highest)",
+    },
+    "& svg": { width: "18px", height: "18px", fill: "currentColor" },
     "&.super .spark": {
       fontSize: "16px",
       fontWeight: 900,
@@ -514,9 +629,11 @@ const List = styled("div", {
     display: "flex",
     flexWrap: "wrap",
     alignItems: "center",
-    gap: "var(--gap-sm)",
+    gap: "4px",
+    paddingTop: "4px",
     "&:hover .add": {
       opacity: 1,
+      transform: "scale(1)",
     },
   },
 });
