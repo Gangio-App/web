@@ -202,6 +202,10 @@ export type Modals =
       channel: Channel;
     }
   | {
+      type: "profile_customize";
+      section: "frame" | "name" | "vibe" | "servers";
+    }
+  | {
       type: "forward_message";
       message: Message;
     }

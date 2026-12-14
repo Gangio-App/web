@@ -821,6 +821,10 @@ msgstr "A cosy place for a small group"
 #~ msgid "A frame around your avatar in chat, DMs, member lists and your profile."
 #~ msgstr "A frame around your avatar in chat, DMs, member lists and your profile."
 
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "A frame around your avatar, everywhere you show up."
+msgstr "A frame around your avatar, everywhere you show up."
+
 #: components/modal/modals/CreateServer.tsx
 #~ msgid "A place for everyone to hang out"
 #~ msgstr "A place for everyone to hang out"
@@ -1198,6 +1202,10 @@ msgstr "Animated server icons need a server boost"
 msgid "Animation"
 msgstr "Animation"
 
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "Animation on your name in chat and the member list."
+msgstr "Animation on your name in chat and the member list."
+
 #: components/modal/modals/CreateServer.tsx
 msgid "announcements"
 msgstr "announcements"
@@ -1296,20 +1304,26 @@ msgid "Avatar"
 msgstr "Avatar"
 
 #: components/app/interface/settings/UserSettings.tsx
+msgid "avatar banner bio"
+msgstr "avatar banner bio"
+
+#: components/app/interface/settings/UserSettings.tsx
 #~ msgid "avatar banner bio frame name style"
 #~ msgstr "avatar banner bio frame name style"
 
 #: components/app/interface/settings/UserSettings.tsx
-msgid "avatar banner bio frame name style typing vibe"
-msgstr "avatar banner bio frame name style typing vibe"
+#~ msgid "avatar banner bio frame name style typing vibe"
+#~ msgstr "avatar banner bio frame name style typing vibe"
 
 #: components/modal/modals/ShopCheckout.tsx
+#: components/modal/modals/ProfileCustomize.tsx
+#: components/app/interface/settings/user/profile/EditProfile.tsx
 msgid "Avatar frame"
 msgstr "Avatar frame"
 
 #: components/app/interface/settings/user/profile/EditProfile.tsx
-msgid "Avatar Frame"
-msgstr "Avatar Frame"
+#~ msgid "Avatar Frame"
+#~ msgstr "Avatar Frame"
 
 #: src/interface/GangCoins.tsx
 msgid "Avatar frames"
@@ -1527,6 +1541,10 @@ msgstr "Bounce"
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Brought {0} people to Gangio with their invite link."
 msgstr "Brought {0} people to Gangio with their invite link."
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Browse all decorations"
+msgstr "Browse all decorations"
 
 #: components/app/interface/settings/user/voice/VoiceProcessingOptions.tsx
 #: components/app/interface/settings/user/voice/VoiceProcessingOptions.tsx
@@ -1824,8 +1842,8 @@ msgid "Change video"
 msgstr "Change video"
 
 #: components/app/interface/settings/user/profile/EditProfile.tsx
-msgid "Change your profile per-server"
-msgstr "Change your profile per-server"
+#~ msgid "Change your profile per-server"
+#~ msgstr "Change your profile per-server"
 
 #: components/modal/modals/Changelog.tsx
 #: components/app/interface/settings/UserSettings.tsx
@@ -2080,6 +2098,7 @@ msgstr "clips-and-highlights"
 #: components/modal/modals/AddFriend.tsx
 #: components/auth/src/flows/Form.tsx
 #: components/app/interface/FeatureCallout.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Close"
 msgstr "Close"
 
@@ -2160,6 +2179,10 @@ msgstr "Collect badge"
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
 msgid "Colour"
 msgstr "Colour"
+
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "Colour & tag"
+msgstr "Colour & tag"
 
 #: src/interface/Shop.tsx
 msgid "Colour reset"
@@ -2850,12 +2873,23 @@ msgstr "Decide who can slide into your DMs."
 msgid "Decline"
 msgstr "Decline"
 
+#: components/app/interface/settings/UserSettings.tsx
+#: components/app/interface/settings/UserSettings.tsx
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Decorations"
+msgstr "Decorations"
+
 #: components/app/menus/shared/NotificationContextMenu.tsx
 #: components/app/interface/settings/user/Language.tsx
 #: components/app/interface/settings/user/Language.tsx
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
+#: components/app/interface/settings/user/profile/EditProfile.tsx
 msgid "Default"
 msgstr "Default"
+
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "Default font"
+msgstr "Default font"
 
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Default microphone"
@@ -3381,6 +3415,7 @@ msgid "Effective <0/> (<1/>)"
 msgstr "Effective <0/> (<1/>)"
 
 #: src/interface/Shop.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Effects"
 msgstr "Effects"
 
@@ -3647,6 +3682,10 @@ msgstr "Everyone sees it while you type, with its own animation."
 #~ msgid "Everyone's offline"
 #~ msgstr "Everyone's offline"
 
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "Everything"
+msgstr "Everything"
+
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Exclude from slowmode"
 msgstr "Exclude from slowmode"
@@ -3792,6 +3831,7 @@ msgid "Font"
 msgstr "Font"
 
 #: src/interface/Shop.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Fonts"
 msgstr "Fonts"
 
@@ -3856,6 +3896,10 @@ msgstr "Forwarded"
 msgid "Forwarded message unavailable"
 msgstr "Forwarded message unavailable"
 
+#: components/app/interface/settings/UserSettings.tsx
+msgid "frame name style font effect colour tag typing vibe"
+msgstr "frame name style font effect colour tag typing vibe"
+
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 msgid "Frame Rate"
 msgstr "Frame Rate"
@@ -3865,6 +3909,8 @@ msgid "Frame removed"
 msgstr "Frame removed"
 
 #: src/interface/Shop.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Frames"
 msgstr "Frames"
 
@@ -3875,6 +3921,10 @@ msgstr "Frames"
 #: src/interface/GangCoins.tsx
 msgid "Frames that wrap your avatar everywhere: in chat, the member list and on your profile."
 msgstr "Frames that wrap your avatar everywhere: in chat, the member list and on your profile."
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Frames, name styles and typing vibes from the Gang Shop."
+msgstr "Frames, name styles and typing vibes from the Gang Shop."
 
 #: components/auth/src/AuthPage.tsx
 msgid "Free for everyone"
@@ -4108,6 +4158,10 @@ msgstr "Get the desktop app"
 #: src/interface/Home.tsx
 msgid "Get the native desktop app for Windows and macOS."
 msgstr "Get the native desktop app for Windows and macOS."
+
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "gg, one more?"
+msgstr "gg, one more?"
 
 #: components/modal/modals/ShopGift.tsx
 msgid "Gift sent!"
@@ -4579,6 +4633,10 @@ msgstr "In a call with you"
 msgid "In a voice chat with you"
 msgstr "In a voice chat with you"
 
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "In chat"
+msgstr "In chat"
+
 #: src/interface/Terms.tsx
 #~ msgid "In no event shall Gangio or its suppliers be liable for any damages (including, without limitation, damages for loss of data or profit, or due to business interruption) arising out of the use or inability to use the materials on Gangio's app."
 #~ msgstr "In no event shall Gangio or its suppliers be liable for any damages (including, without limitation, damages for loss of data or profit, or due to business interruption) arising out of the use or inability to use the materials on Gangio's app."
@@ -4594,6 +4652,10 @@ msgstr "In Settings → Family Center, your teen taps \"I'm a teen\" and gets a 
 #: components/app/interface/settings/CategorySettings.tsx
 msgid "In sync"
 msgstr "In sync"
+
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "In the member list"
+msgstr "In the member list"
 
 #: src/interface/Shop.tsx
 #~ msgid "In voice"
@@ -5168,6 +5230,10 @@ msgstr "Loading preview…"
 #~ msgid "Loading the shop…"
 #~ msgstr "Loading the shop…"
 
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "Loading your decorations…"
+msgstr "Loading your decorations…"
+
 #: src/interface/Discover.tsx
 #: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
 #: components/app/interface/settings/server/ServerTagSettings.tsx
@@ -5270,6 +5336,10 @@ msgstr "Make private"
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Make your name stand out."
 msgstr "Make your name stand out."
+
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "Make your profile yours. Hover anything to try it on."
+msgstr "Make your profile yours. Hover anything to try it on."
 
 #: components/modal/modals/ReportContent.tsx
 msgid "Malware or phishing"
@@ -5660,6 +5730,10 @@ msgstr "More Contrast"
 #~ msgid "More emoji slots"
 #~ msgstr "More emoji slots"
 
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "More in the Gang Shop"
+msgstr "More in the Gang Shop"
+
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "More perks"
 msgstr "More perks"
@@ -5793,6 +5867,8 @@ msgstr "Name and colour shown on members with this role."
 #: src/interface/Shop.tsx
 #: components/modal/modals/ShopCheckout.tsx
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Name colour"
 msgstr "Name colour"
 
@@ -5804,7 +5880,9 @@ msgstr "Name effect"
 msgid "Name font"
 msgstr "Name font"
 
+#: components/modal/modals/ProfileCustomize.tsx
 #: components/app/interface/settings/user/profile/EditProfile.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Name style"
 msgstr "Name style"
 
@@ -5992,6 +6070,10 @@ msgstr "No colour"
 #~ msgid "No conversations yet"
 #~ msgstr "No conversations yet"
 
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "No effect"
+msgstr "No effect"
+
 #: components/modal/modals/CustomStatus.tsx
 msgid "No emoji"
 msgstr "No emoji"
@@ -6163,6 +6245,9 @@ msgstr "Noise suppression"
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
 #: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
 msgid "None"
 msgstr "None"
@@ -6192,6 +6277,10 @@ msgstr "Not fully translated yet"
 msgid "Not of minimum age to use the platform"
 msgstr "Not of minimum age to use the platform"
 
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "Not owned yet"
+msgstr "Not owned yet"
+
 #: components/app/interface/settings/user/Notifications.tsx
 #~ msgid "Not requested"
 #~ msgstr "Not requested"
@@ -6208,6 +6297,10 @@ msgstr "Note (only visible to you)"
 msgid "notes"
 msgstr "notes"
 
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "Nothing"
+msgstr "Nothing"
+
 #: components/modal/modals/ForwardMessage.tsx
 #: components/app/interface/settings/_layout/Dropdown.tsx
 msgid "Nothing found"
@@ -6220,6 +6313,10 @@ msgstr "Nothing ignored."
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Nothing is shared until your teen says yes. Either of you can disconnect any time."
 msgstr "Nothing is shared until your teen says yes. Either of you can disconnect any time."
+
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "Nothing matches your search"
+msgstr "Nothing matches your search"
 
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Nothing new in the last 7 days."
@@ -6446,6 +6543,10 @@ msgstr "Open server settings"
 msgid "Open settings"
 msgstr "Open settings"
 
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "Open shop"
+msgstr "Open shop"
+
 #: components/app/interface/channels/text/CapsuleCard.tsx
 msgid "Opening…"
 msgstr "Opening…"
@@ -6519,6 +6620,7 @@ msgid "Overview"
 msgstr "Overview"
 
 #: src/interface/Shop.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Owned"
 msgstr "Owned"
 
@@ -6676,6 +6778,10 @@ msgstr "Pick an image file"
 msgid "Pick any colour for Crimson Glow and Neon Pulse, or use it on its own."
 msgstr "Pick any colour for Crimson Glow and Neon Pulse, or use it on its own."
 
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "Pick any colour for your name."
+msgstr "Pick any colour for your name."
+
 #: components/app/interface/channels/text/PollCard.tsx
 msgid "Pick as many as you like"
 msgstr "Pick as many as you like"
@@ -6813,6 +6919,7 @@ msgstr "Post poll"
 
 #: components/modal/modals/CreateCategory.tsx
 #: components/app/interface/settings/user/Notifications.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 #: components/app/interface/settings/server/Engagement.tsx
 msgid "Preview"
@@ -7263,6 +7370,7 @@ msgstr "Resend verification"
 #: components/app/interface/settings/_layout/Range.tsx
 #: components/app/interface/settings/user/profile/UserProfileEditor.tsx
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 #: components/app/interface/settings/server/Overview.tsx
 #: components/app/interface/settings/server/Engagement.tsx
@@ -7539,6 +7647,10 @@ msgstr "Search by name, reason or ID"
 msgid "Search conversations"
 msgstr "Search conversations"
 
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "Search decorations"
+msgstr "Search decorations"
+
 #: components/app/interface/settings/server/emojis/EmojiList.tsx
 msgid "Search emojis"
 msgstr "Search emojis"
@@ -7597,6 +7709,10 @@ msgstr "Searching…"
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "See boosts"
 msgstr "See boosts"
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "See everything with a live preview."
+msgstr "See everything with a live preview."
 
 #: components/app/interface/settings/user/Feedback.tsx
 msgid "See known bugs or report a new one."
@@ -7839,8 +7955,12 @@ msgstr "Server icon"
 #~ msgstr "Server Icon"
 
 #: components/app/interface/settings/user/profile/EditProfile.tsx
-msgid "Server Identities"
-msgstr "Server Identities"
+msgid "Server identities"
+msgstr "Server identities"
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+#~ msgid "Server Identities"
+#~ msgstr "Server Identities"
 
 #: components/ui/components/features/messaging/elements/Invite.tsx
 #: components/modal/modals/Invite.tsx
@@ -7870,6 +7990,8 @@ msgstr "Server name"
 msgid "Server profile"
 msgstr "Server profile"
 
+#: components/modal/modals/ProfileCustomize.tsx
+#: components/app/interface/settings/UserSettings.tsx
 #: components/app/interface/settings/user/profile/EditProfile.tsx
 msgid "Server profiles"
 msgstr "Server profiles"
@@ -7879,6 +8001,7 @@ msgstr "Server profiles"
 #~ msgstr "Server Roles"
 
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "Server tag"
 msgstr "Server tag"
@@ -7902,6 +8025,10 @@ msgstr "Servers"
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
 msgid "Servers boosted to Level 2 can set a tag. Join one to wear its tag next to your name."
 msgstr "Servers boosted to Level 2 can set a tag. Join one to wear its tag next to your name."
+
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "Servers boosted to Level 2 can set a tag. Join one to wear its tag."
+msgstr "Servers boosted to Level 2 can set a tag. Join one to wear its tag."
 
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "servers joined"
@@ -8598,6 +8725,10 @@ msgstr "Tag"
 msgid "Take a break or leave for good."
 msgstr "Take a break or leave for good."
 
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "Take off"
+msgstr "Take off"
+
 #: components/app/interface/TwoFactorReminder.tsx
 msgid "Takes about a minute"
 msgstr "Takes about a minute"
@@ -8752,6 +8883,10 @@ msgstr "The server reached Level {level}!"
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "The teen makes a code, the parent or guardian enters it, and the teen accepts."
 msgstr "The teen makes a code, the parent or guardian enters it, and the teen accepts."
+
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "The typeface of your name."
+msgstr "The typeface of your name."
 
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Their password or account controls"
@@ -9037,6 +9172,10 @@ msgstr "Try a different word, or check the spelling."
 msgid "Try again"
 msgstr "Try again"
 
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "Trying on"
+msgstr "Trying on"
+
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/user/Account.tsx
 msgid "Turn off"
@@ -9088,7 +9227,9 @@ msgstr "Type their username and #tag. Capitals matter."
 #~ msgstr "typing indicator emoji animation yapping"
 
 #: components/modal/modals/ShopCheckout.tsx
+#: components/modal/modals/ProfileCustomize.tsx
 #: components/app/interface/settings/user/profile/EditProfile.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Typing Vibe"
 msgstr "Typing Vibe"
 
@@ -9126,9 +9267,17 @@ msgstr "Unknown Server"
 msgid "Unknown user"
 msgstr "Unknown user"
 
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "Unlock"
+msgstr "Unlock"
+
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
 msgid "Unlock Custom Colour in the Gang Shop"
 msgstr "Unlock Custom Colour in the Gang Shop"
+
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "Unlock custom colour in the Gang Shop."
+msgstr "Unlock custom colour in the Gang Shop."
 
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 #: components/app/interface/settings/server/BoostPerks.tsx
@@ -9285,6 +9434,11 @@ msgstr "Uploading…"
 #~ msgid "Use a code or invite link"
 #~ msgstr "Use a code or invite link"
 
+#: components/modal/modals/ProfileCustomize.tsx
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Use a different name and avatar in each server."
+msgstr "Use a different name and avatar in each server."
+
 #: components/auth/src/flows/MfaStep.tsx
 msgid "Use a recovery code instead"
 msgstr "Use a recovery code instead"
@@ -9320,6 +9474,10 @@ msgstr "Use the classic settings sidebar (applies next time you open settings)"
 #: components/app/interface/settings/user/Native.tsx
 #~ msgid "Use the graphics card to improve performance."
 #~ msgstr "Use the graphics card to improve performance."
+
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "Use this"
+msgstr "Use this"
 
 #: components/auth/src/flows/MfaStep.tsx
 msgid "Use your authenticator app"
@@ -9662,6 +9820,18 @@ msgstr "We've sent you a verification email. Please allow up to 10 minutes for i
 msgid "Weak"
 msgstr "Weak"
 
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "Wear"
+msgstr "Wear"
+
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "Wear a tag from a server you're in next to your name."
+msgstr "Wear a tag from a server you're in next to your name."
+
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "Wear it and everyone sees it on your profile, in chat and in the member list."
+msgstr "Wear it and everyone sees it on your profile, in chat and in the member list."
+
 #: components/app/interface/settings/channel/webhooks/ViewWebhook.tsx
 #: components/app/interface/channels/text/Message.tsx
 msgid "Webhook"
@@ -9772,6 +9942,10 @@ msgstr "What it is for"
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "What members with this role can do."
 msgstr "What members with this role can do."
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "What others see while you type."
+msgstr "What others see while you type."
 
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "What your guardian sees"
@@ -10044,6 +10218,11 @@ msgstr "You got {name}! It's on your name now."
 msgid "You have"
 msgstr "You have"
 
+#. placeholder {0}: shop()!.balance.toLocaleString()
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "You have {0} Gang Coins to spend on frames, name styles and vibe packs."
+msgstr "You have {0} Gang Coins to spend on frames, name styles and vibe packs."
+
 #. placeholder {0}: homeNotifications()
 #: src/interface/navigation/servers/ServerList.tsx
 msgid "You have {0} pending friend requests."
@@ -10205,6 +10384,10 @@ msgstr "You're only logged in here."
 #: components/app/interface/BoosterCelebration.tsx
 msgid "You're still a booster"
 msgstr "You're still a booster"
+
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "You're wearing this right now."
+msgstr "You're wearing this right now."
 
 #: components/i18n/errors.ts
 msgid "You've already sent a request to this user."

@@ -131,12 +131,9 @@ export function FeatureNews(props: { anchor: HTMLElement; hidden: boolean }) {
     if (!action) return;
     const [kind, arg] = [action.split(":")[0], action.slice(action.indexOf(":") + 1)];
     if (kind === "settings") {
-      // "settings:typing_vibe" lives on the profile page
-      const page = arg === "typing_vibe" ? "profile" : arg;
-      openModal({ type: "settings", config: "user", context: { page } as never });
-      if (arg === "typing_vibe") {
-        setTimeout(() => document.getElementById("typing-vibe")?.scrollIntoView({ behavior: "smooth", block: "center" }), 600);
-      }
+      // "settings:typing_vibe" opens the Typing Vibe window straight away
+      if (arg === "typing_vibe") openModal({ type: "profile_customize", section: "vibe" });
+      else openModal({ type: "settings", config: "user", context: { page: arg } as never });
     } else if (kind === "shop") {
       closeAll();
       navigate(action.includes(":") ? `/shop?tab=${arg}` : "/shop");

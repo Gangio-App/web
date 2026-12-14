@@ -48,6 +48,7 @@ import { useClassicSettings } from "./_layout/Sidebar";
 import { MyBots, ViewBot } from "./user/bots";
 import { Integrations } from "./user/Integrations";
 import { EditProfile } from "./user/profile";
+import { Decorations } from "./user/profile/Decorations";
 import { EditSubscription } from "./user/subscriptions";
 import { VoiceSettings } from "./user/voice/VoiceSettings";
 
@@ -91,6 +92,8 @@ const Config: SettingsConfiguration<{ server: Server }> = {
         return <AdvancedSettings />;
       case "profile":
         return <EditProfile />;
+      case "decorations":
+        return <Decorations />;
       case "integrations":
         return <Integrations />;
       case "sessions":
@@ -189,7 +192,17 @@ const Config: SettingsConfiguration<{ server: Server }> = {
               id: "profile",
               icon: <MdAccountCircle {...iconSize(20)} />,
               title: <Trans>Profile</Trans>,
-              keywords: t`avatar banner bio frame name style typing vibe`,
+              keywords: t`avatar banner bio`,
+              sections: [
+                { id: "decorations", title: <Trans>Decorations</Trans> },
+                { id: "servers", title: <Trans>Server profiles</Trans> },
+              ],
+            },
+            {
+              id: "decorations",
+              icon: <Symbol size={20}>auto_awesome</Symbol>,
+              title: <Trans>Decorations</Trans>,
+              keywords: t`frame name style font effect colour tag typing vibe`,
             },
 
             {

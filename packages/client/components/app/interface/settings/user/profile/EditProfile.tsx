@@ -1,101 +1,87 @@
-import { For, JSX } from "solid-js";
+import { createResource } from "solid-js";
 
 import { Trans } from "@lingui-solid/solid/macro";
-import { styled } from "styled-system/jsx";
 
 import { useClient } from "@revolt/client";
+import { fetchShop } from "@revolt/common/lib/gangio";
 import { useModals } from "@revolt/modal";
-import { Avatar, CategoryButton, iconSize } from "@revolt/ui";
+import { useState } from "@revolt/state";
+import { Column } from "@revolt/ui";
 
-import MdGroups from "@material-design-icons/svg/outlined/groups.svg?component-solid";
+import { SettingsCard, SettingsRow } from "../../_layout/Rows";
+import { SettingsSection } from "../../_layout/Section";
+import { useSettingsNavigation } from "../../Settings";
 
-import { TypingVibeSettings } from "@revolt/app/interface/vibes/TypingVibeSettings";
-
-import { AvatarFrameSettings } from "./AvatarFrameSettings";
-import { NameStyleSettings } from "./NameStyleSettings";
 import { UserProfileEditor } from "./UserProfileEditor";
 
 /**
- * Edit profile: the editable profile card, then decoration and per-server options
+ * Edit profile: the editable profile card, then one row per customisation that opens in its own window
  */
 export function EditProfile() {
   const client = useClient();
+  const state = useState();
   const { openModal } = useModals();
+  const { navigate } = useSettingsNavigation();
+
+  const [shop] = createResource(() => fetchShop(state.auth.getSession()?.token).catch(() => null));
+  const itemName = (id?: string | null) => shop()?.items.find((i) => i.id === id)?.name;
+
+  const frame = () => itemName(shop()?.equipped);
+  const nameStyle = () =>
+    [itemName(shop()?.name_style.effect), itemName(shop()?.name_style.font)].filter(Boolean).join(" · ");
 
   return (
-    <Page>
+    <Column gap="lg">
       <UserProfileEditor user={client().user!} />
 
-      <Group title={<Trans>Avatar Frame</Trans>}>
-        <AvatarFrameSettings />
-      </Group>
+      <SettingsSection
+        id="decorations"
+        title={<Trans>Decorations</Trans>}
+        description={<Trans>Frames, name styles and typing vibes from the Gang Shop.</Trans>}
+      >
+        <SettingsCard>
+          <SettingsRow
+            icon="account_circle"
+            title={<Trans>Avatar frame</Trans>}
+            description={frame() ?? <Trans>None</Trans>}
+            chevron
+            onClick={() => openModal({ type: "profile_customize", section: "frame" })}
+          />
+          <SettingsRow
+            icon="format_color_text"
+            title={<Trans>Name style</Trans>}
+            description={nameStyle() || <Trans>Default</Trans>}
+            chevron
+            onClick={() => openModal({ type: "profile_customize", section: "name" })}
+          />
+          <SettingsRow
+            icon="keyboard"
+            title={<Trans>Typing Vibe</Trans>}
+            description={<Trans>What others see while you type.</Trans>}
+            chevron
+            onClick={() => openModal({ type: "profile_customize", section: "vibe" })}
+          />
+          <SettingsRow
+            icon="auto_awesome"
+            title={<Trans>Browse all decorations</Trans>}
+            description={<Trans>See everything with a live preview.</Trans>}
+            chevron
+            onClick={() => navigate("decorations")}
+          />
+        </SettingsCard>
+      </SettingsSection>
 
-      <Group title={<Trans>Name style</Trans>}>
-        <NameStyleSettings />
-      </Group>
-
-      <Group title={<Trans>Typing Vibe</Trans>}>
-        <div id="typing-vibe">
-          <TypingVibeSettings />
-        </div>
-      </Group>
-
-      <Group title={<Trans>Server profiles</Trans>}>
-        <CategoryButton.Group>
-          <CategoryButton.Collapse
-            icon={<MdGroups {...iconSize(22)} />}
-            title={<Trans>Server Identities</Trans>}
-            description={<Trans>Change your profile per-server</Trans>}
-            scrollable
-          >
-            <For each={client().servers.toList()}>
-              {(server) => (
-                <CategoryButton
-                  icon={
-                    <Avatar
-                      src={server.animatedIconURL}
-                      size={24}
-                      fallback={server.name}
-                    />
-                  }
-                  onClick={() =>
-                    openModal({
-                      type: "server_identity",
-                      member: server.member!,
-                    })
-                  }
-                >
-                  {server.name}
-                </CategoryButton>
-              )}
-            </For>
-          </CategoryButton.Collapse>
-        </CategoryButton.Group>
-      </Group>
-    </Page>
+      <SettingsSection id="servers" title={<Trans>Server profiles</Trans>}>
+        <SettingsCard>
+          <SettingsRow
+            icon="groups"
+            title={<Trans>Server identities</Trans>}
+            description={<Trans>Use a different name and avatar in each server.</Trans>}
+            chevron
+            onClick={() => openModal({ type: "profile_customize", section: "servers" })}
+          />
+        </SettingsCard>
+      </SettingsSection>
+    </Column>
   );
 }
-
-function Group(props: { title: JSX.Element; children: JSX.Element }) {
-  return (
-    <section>
-      <Heading>{props.title}</Heading>
-      {props.children}
-    </section>
-  );
-}
-
-const Page = styled("div", {
-  base: { display: "flex", flexDirection: "column", gap: "28px", paddingBottom: "24px" },
-});
-
-const Heading = styled("h3", {
-  base: {
-    margin: "0 0 10px",
-    fontSize: "12px",
-    fontWeight: 800,
-    textTransform: "uppercase",
-    letterSpacing: "0.06em",
-    color: "var(--md-sys-color-on-surface-variant)",
-  },
-});

@@ -1,0 +1,925 @@
+import { For, Match, Show, Switch, createMemo, createResource, createSignal } from "solid-js";
+
+import { Trans, useLingui } from "@lingui-solid/solid/macro";
+import { useNavigate } from "@solidjs/router";
+import { styled } from "styled-system/jsx";
+
+import { GangCoin } from "@revolt/app/interface/GangCoin";
+import { TagPill } from "@revolt/app/interface/ServerTag";
+import { TypingVibeSettings } from "@revolt/app/interface/vibes/TypingVibeSettings";
+import { useClient } from "@revolt/client";
+import {
+  NameStyle,
+  ShopItem,
+  ShopProfile,
+  fetchShop,
+  refreshFrames,
+  refreshNames,
+  setLocalFrame,
+  setLocalNameStyle,
+  shopEquip,
+  shopNameColor,
+  tagOptions,
+  wearTag,
+} from "@revolt/common/lib/gangio";
+import { useModals } from "@revolt/modal";
+import { useState } from "@revolt/state";
+import { Avatar, Dialog, StyledName } from "@revolt/ui";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
+
+import { Dropdown } from "../../_layout/Dropdown";
+import { EmptyNote, SearchBox } from "../../_layout/Fields";
+import { RowButton, SettingsCard, SettingsRow } from "../../_layout/Rows";
+
+type Tab = "frames" | "names" | "vibe";
+type Filter = "all" | "owned" | "locked";
+type Kind = "frame" | "name_effect" | "name_font";
+
+/**
+ * Decorations: frames, name styles and typing vibes, with a live preview
+ */
+export function Decorations(props: { tab?: Tab }) {
+  const { t } = useLingui();
+  const state = useState();
+  const client = useClient();
+  const navigate = useNavigate();
+  const modals = useModals();
+  const token = () => state.auth.getSession()?.token;
+
+  const [tab, setTab] = createSignal<Tab>(props.tab ?? "frames");
+  const [query, setQuery] = createSignal("");
+  const [filter, setFilter] = createSignal<Filter>("all");
+  const [trying, setTrying] = createSignal<ShopItem>();
+  const [detail, setDetail] = createSignal<ShopItem | "none-frame" | "none-effect" | "none-font">();
+  const [busy, setBusy] = createSignal(false);
+  const [error, setError] = createSignal<string>();
+  const [colour, setColour] = createSignal<string>();
+  let colourTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const [shop, { mutate }] = createResource(() => fetchShop(token()));
+  const [tags, { mutate: mutateTags }] = createResource(() => tagOptions(token()).catch(() => null));
+
+  const user = () => client().user!;
+  const owns = (item: ShopItem) => !!shop()?.owned.includes(item.id);
+  const itemsOf = (kind: Kind) => {
+    const q = query().trim().toLowerCase();
+    return (shop()?.items ?? [])
+      .filter((i) => i.type === kind)
+      .filter((i) => (filter() === "owned" ? owns(i) : filter() === "locked" ? !owns(i) : true))
+      .filter((i) => !q || i.name.toLowerCase().includes(q))
+      .sort((a, b) => Number(owns(b)) - Number(owns(a)) || a.price - b.price);
+  };
+
+  const worn = (kind: Kind) => {
+    const p = shop();
+    if (!p) return null;
+    return kind === "frame" ? p.equipped : kind === "name_effect" ? p.name_style.effect : p.name_style.font;
+  };
+
+  /** name style as worn, with an optional item tried on top */
+  const nameStyle = (p: ShopProfile, extra?: ShopItem): NameStyle => {
+    const s = (id: string | null) => (p.items.find((i) => i.id === id)?.style ?? null) as never;
+    const base: NameStyle = {
+      effect: s(p.name_style.effect),
+      font: s(p.name_style.font),
+      color: colour() ?? p.name_style.color,
+    };
+    if (extra?.type === "name_effect") base.effect = extra.style as never;
+    if (extra?.type === "name_font") base.font = extra.style as never;
+    return base;
+  };
+
+  const previewFrame = () => {
+    const tried = trying();
+    if (tried?.type === "frame") return tried.image ?? undefined;
+    return shop()?.items.find((i) => i.id === shop()?.equipped)?.image ?? undefined;
+  };
+  const previewName = () => (shop() ? nameStyle(shop()!, trying()) : {});
+
+  async function wear(kind: Kind, item: ShopItem | null) {
+    setBusy(true);
+    setError();
+    try {
+      const next =
+        item || kind === "frame"
+          ? await shopEquip(token(), item?.id ?? null)
+          : await shopEquip(token(), null, kind);
+      mutate(next);
+      if (kind === "frame") {
+        setLocalFrame(user().id, item?.image ?? undefined);
+        refreshFrames();
+      } else {
+        setLocalNameStyle(user().id, nameStyle(next));
+        refreshNames();
+      }
+      setDetail();
+      setTrying();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function open(item: ShopItem) {
+    setTrying(item);
+    if (owns(item)) return setDetail(item);
+    modals.openModal({
+      type: "shop_item",
+      item,
+      profile: shop()!,
+      onBought: (next) => {
+        mutate(next);
+        setDetail(item);
+      },
+    });
+  }
+
+  function openShop(tabName?: string) {
+    modals.closeAll();
+    navigate(tabName ? `/shop?tab=${tabName}` : "/shop");
+  }
+
+  function pickColour(value: string) {
+    setColour(value);
+    setLocalNameStyle(user().id, nameStyle(shop()!));
+    clearTimeout(colourTimer);
+    colourTimer = setTimeout(async () => {
+      try {
+        mutate(await shopNameColor(token(), value));
+        refreshNames();
+      } catch (e) {
+        setError((e as Error).message);
+      } finally {
+        setColour();
+      }
+    }, 600);
+  }
+
+  async function resetColour() {
+    try {
+      const next = await shopNameColor(token(), null);
+      mutate(next);
+      setLocalNameStyle(user().id, nameStyle(next));
+      refreshNames();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
+  async function pickTag(server: string | null) {
+    try {
+      await wearTag(token(), server);
+      mutateTags((v) => (v ? { ...v, current: server } : v));
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
+  const wornTag = () => tags()?.options.find((o) => o.server === tags()?.current);
+
+  const detailItem = () => {
+    const d = detail();
+    return typeof d === "object" ? d : undefined;
+  };
+  const detailKind = (): Kind | undefined => {
+    const d = detail();
+    if (!d) return;
+    if (typeof d === "object") return d.type as Kind;
+    return d === "none-frame" ? "frame" : d === "none-effect" ? "name_effect" : "name_font";
+  };
+  const detailWorn = () => {
+    const kind = detailKind();
+    return !!kind && worn(kind) === (detailItem()?.id ?? null);
+  };
+
+  const filters = createMemo(() => [
+    { value: "all" as const, label: t`Everything` },
+    { value: "owned" as const, label: t`Owned` },
+    { value: "locked" as const, label: t`Not owned yet` },
+  ]);
+
+  const Tiles = (p: { kind: Kind; noneLabel: string }) => (
+    <Show
+      when={itemsOf(p.kind).length || !query()}
+      fallback={<EmptyNote icon="search_off" title={<Trans>Nothing matches your search</Trans>} />}
+    >
+      <Grid>
+        <Show when={filter() !== "locked" && !query()}>
+          <Tile
+            type="button"
+            data-on={worn(p.kind) === null ? "" : undefined}
+            onClick={() => {
+              setTrying();
+              setDetail(p.kind === "frame" ? "none-frame" : p.kind === "name_effect" ? "none-effect" : "none-font");
+            }}
+          >
+            <span class="art">
+              <Symbol size={36}>block</Symbol>
+            </span>
+            <span class="name">{p.noneLabel}</span>
+            <Show when={worn(p.kind) === null}>
+              <span class="badge on">
+                <Symbol size={16}>check</Symbol>
+              </span>
+            </Show>
+          </Tile>
+        </Show>
+        <For each={itemsOf(p.kind)}>
+          {(item) => (
+            <Tile
+              type="button"
+              data-on={worn(p.kind) === item.id ? "" : undefined}
+              data-trying={trying()?.id === item.id ? "" : undefined}
+              onMouseEnter={() => setTrying(item)}
+              onMouseLeave={() => !detail() && setTrying()}
+              onClick={() => open(item)}
+            >
+              <span class="art">
+                <Show
+                  when={p.kind === "frame"}
+                  fallback={
+                    <span class="sample">
+                      <StyledName style={shop() ? nameStyle(shop()!, item) : {}}>{user().displayName}</StyledName>
+                    </span>
+                  }
+                >
+                  <Avatar size={64} src={user().animatedAvatarURL} fallback={user().displayName} frame={item.image ?? undefined} />
+                </Show>
+              </span>
+              <span class="name">{item.name}</span>
+              <Show
+                when={owns(item)}
+                fallback={
+                  <span class="price">
+                    <GangCoin size={13} /> {item.price.toLocaleString()}
+                  </span>
+                }
+              >
+                <span class="rarity" data-rarity={item.rarity}>
+                  {item.rarity}
+                </span>
+              </Show>
+              <Show when={worn(p.kind) === item.id}>
+                <span class="badge on">
+                  <Symbol size={16}>check</Symbol>
+                </span>
+              </Show>
+              <Show when={!owns(item)}>
+                <span class="badge lock">
+                  <Symbol size={14} fill>
+                    lock
+                  </Symbol>
+                </span>
+              </Show>
+            </Tile>
+          )}
+        </For>
+      </Grid>
+    </Show>
+  );
+
+  return (
+    <Layout>
+      <div class="main">
+        <p class="lead">
+          <Symbol size={20} fill>
+            auto_awesome
+          </Symbol>
+          <Trans>Make your profile yours. Hover anything to try it on.</Trans>
+        </p>
+
+        <Banner>
+          <span class="coin">
+            <GangCoin size={26} />
+          </span>
+          <div class="text">
+            <strong>
+              <Trans>More in the Gang Shop</Trans>
+            </strong>
+            <span>
+              <Show when={shop()} fallback="…">
+                <Trans>You have {shop()!.balance.toLocaleString()} Gang Coins to spend on frames, name styles and vibe packs.</Trans>
+              </Show>
+            </span>
+          </div>
+          <button type="button" onClick={() => openShop()}>
+            <Trans>Open shop</Trans>
+          </button>
+        </Banner>
+
+        <Tabs>
+          <button type="button" data-on={tab() === "frames" ? "" : undefined} onClick={() => setTab("frames")}>
+            <Symbol size={18}>account_circle</Symbol>
+            <Trans>Frames</Trans>
+          </button>
+          <button type="button" data-on={tab() === "names" ? "" : undefined} onClick={() => setTab("names")}>
+            <Symbol size={18}>format_color_text</Symbol>
+            <Trans>Name style</Trans>
+          </button>
+          <button type="button" data-on={tab() === "vibe" ? "" : undefined} onClick={() => setTab("vibe")}>
+            <Symbol size={18}>keyboard</Symbol>
+            <Trans>Typing Vibe</Trans>
+          </button>
+        </Tabs>
+
+        <Show when={tab() !== "vibe"}>
+          <Tools>
+            <SearchBox value={query()} onInput={(e) => setQuery(e.currentTarget.value)} placeholder={t`Search decorations`} />
+            <Dropdown value={filter()} options={filters()} onChange={setFilter} width="190px" />
+          </Tools>
+        </Show>
+
+        <Show when={error()}>
+          <ErrorText>{error()}</ErrorText>
+        </Show>
+
+        <Show when={shop()} fallback={<EmptyNote icon="hourglass_top" title={<Trans>Loading your decorations…</Trans>} />}>
+          <Switch>
+            <Match when={tab() === "frames"}>
+              <Part>
+                <h3>
+                  <Trans>Frames</Trans>
+                </h3>
+                <p>
+                  <Trans>A frame around your avatar, everywhere you show up.</Trans>
+                </p>
+                <Tiles kind="frame" noneLabel={t`None`} />
+              </Part>
+            </Match>
+            <Match when={tab() === "names"}>
+              <Part>
+                <h3>
+                  <Trans>Effects</Trans>
+                </h3>
+                <p>
+                  <Trans>Animation on your name in chat and the member list.</Trans>
+                </p>
+                <Tiles kind="name_effect" noneLabel={t`No effect`} />
+              </Part>
+              <Part>
+                <h3>
+                  <Trans>Fonts</Trans>
+                </h3>
+                <p>
+                  <Trans>The typeface of your name.</Trans>
+                </p>
+                <Tiles kind="name_font" noneLabel={t`Default font`} />
+              </Part>
+              <Part>
+                <h3>
+                  <Trans>Colour & tag</Trans>
+                </h3>
+                <SettingsCard>
+                  <SettingsRow
+                    icon="palette"
+                    title={<Trans>Name colour</Trans>}
+                    description={
+                      shop()!.owned.includes("name-color") ? (
+                        <Trans>Pick any colour for your name.</Trans>
+                      ) : (
+                        <Trans>Unlock custom colour in the Gang Shop.</Trans>
+                      )
+                    }
+                    control={
+                      <Show
+                        when={shop()!.owned.includes("name-color")}
+                        fallback={
+                          <RowButton type="button" onClick={() => openShop("names")}>
+                            <Symbol size={16}>lock</Symbol>
+                            <Trans>Unlock</Trans>
+                          </RowButton>
+                        }
+                      >
+                        <Swatch style={{ background: colour() ?? shop()!.name_style.color ?? "#ff2d55" }}>
+                          <input
+                            type="color"
+                            aria-label={t`Name colour`}
+                            value={colour() ?? shop()!.name_style.color ?? "#ff2d55"}
+                            onInput={(e) => pickColour(e.currentTarget.value)}
+                          />
+                        </Swatch>
+                        <Show when={shop()!.name_style.color}>
+                          <RowButton type="button" onClick={resetColour}>
+                            <Trans>Reset</Trans>
+                          </RowButton>
+                        </Show>
+                      </Show>
+                    }
+                  />
+                  <SettingsRow
+                    icon="sell"
+                    title={<Trans>Server tag</Trans>}
+                    description={
+                      tags()?.options.length ? (
+                        <Trans>Wear a tag from a server you're in next to your name.</Trans>
+                      ) : (
+                        <Trans>Servers boosted to Level 2 can set a tag. Join one to wear its tag.</Trans>
+                      )
+                    }
+                    below={
+                      <Show when={tags()?.options.length}>
+                        <Chips>
+                          <button type="button" data-on={!tags()?.current ? "" : undefined} onClick={() => pickTag(null)}>
+                            <Trans>None</Trans>
+                          </button>
+                          <For each={tags()!.options}>
+                            {(o) => (
+                              <button
+                                type="button"
+                                data-on={tags()?.current === o.server ? "" : undefined}
+                                onClick={() => pickTag(o.server)}
+                                title={o.name}
+                              >
+                                <TagPill server={o.server} tag={o} />
+                                <span>{o.name}</span>
+                              </button>
+                            )}
+                          </For>
+                        </Chips>
+                      </Show>
+                    }
+                  />
+                </SettingsCard>
+              </Part>
+            </Match>
+            <Match when={tab() === "vibe"}>
+              <TypingVibeSettings />
+            </Match>
+          </Switch>
+        </Show>
+      </div>
+
+      <aside class="side">
+        <h3>
+          <Symbol size={20}>visibility</Symbol>
+          <Trans>Preview</Trans>
+          <Show when={trying()}>
+            <span class="trying">
+              <Trans>Trying on</Trans>
+            </span>
+          </Show>
+        </h3>
+        <Card>
+          <div class="banner" />
+          <div class="avatar">
+            <Avatar size={80} src={user().animatedAvatarURL} fallback={user().displayName} frame={previewFrame()} />
+          </div>
+          <div class="who">
+            <strong>
+              <StyledName style={previewName()}>{user().displayName}</StyledName>
+              <Show when={wornTag()}>
+                {(w) => (
+                  <span class="tag">
+                    <TagPill server={w().server} tag={w()} />
+                  </span>
+                )}
+              </Show>
+            </strong>
+            <span>@{user().username}</span>
+          </div>
+        </Card>
+        <h4>
+          <Trans>In the member list</Trans>
+        </h4>
+        <Member>
+          <Avatar size={36} src={user().animatedAvatarURL} fallback={user().displayName} frame={previewFrame()} />
+          <StyledName style={previewName()}>{user().displayName}</StyledName>
+        </Member>
+        <h4>
+          <Trans>In chat</Trans>
+        </h4>
+        <Member>
+          <Avatar size={36} src={user().animatedAvatarURL} fallback={user().displayName} frame={previewFrame()} />
+          <span class="msg">
+            <StyledName style={previewName()}>{user().displayName}</StyledName>
+            <small>
+              <Trans>gg, one more?</Trans>
+            </small>
+          </span>
+        </Member>
+      </aside>
+
+      <Dialog
+        show={!!detail()}
+        onClose={() => {
+          setDetail();
+          setTrying();
+        }}
+        title={detailItem()?.name ?? t`Nothing`}
+        minWidth={380}
+      >
+        <Detail>
+          <div class="stage">
+            <Show
+              when={detailKind() === "frame"}
+              fallback={
+                <span class="big">
+                  <StyledName style={shop() ? nameStyle(shop()!, detailItem()) : {}}>{user().displayName}</StyledName>
+                </span>
+              }
+            >
+              <Avatar
+                size={112}
+                src={user().animatedAvatarURL}
+                fallback={user().displayName}
+                frame={detailItem()?.image ?? undefined}
+              />
+            </Show>
+          </div>
+          <Show when={detailItem()}>
+            {(item) => (
+              <span class="rarity" data-rarity={item().rarity}>
+                {item().rarity}
+              </span>
+            )}
+          </Show>
+          <p>
+            <Show
+              when={detailWorn()}
+              fallback={<Trans>Wear it and everyone sees it on your profile, in chat and in the member list.</Trans>}
+            >
+              <Trans>You're wearing this right now.</Trans>
+            </Show>
+          </p>
+          <div class="actions">
+            <button
+              type="button"
+              class="ghost"
+              onClick={() => {
+                setDetail();
+                setTrying();
+              }}
+            >
+              <Trans>Close</Trans>
+            </button>
+            <Show
+              when={!detailWorn()}
+              fallback={
+                <Show when={detailItem()}>
+                  <button type="button" class="ghost" disabled={busy()} onClick={() => wear(detailKind()!, null)}>
+                    <Trans>Take off</Trans>
+                  </button>
+                </Show>
+              }
+            >
+              <button type="button" class="wear" disabled={busy()} onClick={() => wear(detailKind()!, detailItem() ?? null)}>
+                <Symbol size={18}>check</Symbol>
+                <Show when={detailItem()} fallback={<Trans>Use this</Trans>}>
+                  <Trans>Wear</Trans>
+                </Show>
+              </button>
+            </Show>
+          </div>
+        </Detail>
+      </Dialog>
+    </Layout>
+  );
+}
+
+const Layout = styled("div", {
+  base: {
+    display: "grid",
+    gridTemplateColumns: "minmax(0, 1fr) 280px",
+    gap: "28px",
+    alignItems: "start",
+    paddingBottom: "24px",
+    "@media (max-width: 1000px)": { gridTemplateColumns: "1fr", "& .side": { order: -1 } },
+    "& .main": { display: "flex", flexDirection: "column", gap: "18px", minWidth: 0 },
+    "& .lead": {
+      display: "flex",
+      alignItems: "center",
+      gap: "8px",
+      margin: 0,
+      fontSize: "14px",
+      color: "var(--md-sys-color-on-surface-variant)",
+      "& svg, & span:first-child": { color: "var(--md-sys-color-primary)" },
+    },
+    "& .side": {
+      position: "sticky",
+      top: "0",
+      display: "flex",
+      flexDirection: "column",
+      gap: "10px",
+    },
+    "& .side h3": {
+      display: "flex",
+      alignItems: "center",
+      gap: "8px",
+      margin: 0,
+      fontSize: "16px",
+      fontWeight: 900,
+    },
+    "& .side .trying": {
+      marginLeft: "auto",
+      padding: "2px 8px",
+      borderRadius: "999px",
+      fontSize: "11px",
+      fontWeight: 800,
+      color: "var(--md-sys-color-primary)",
+      background: "color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent)",
+    },
+    "& .side h4": {
+      margin: "8px 0 0",
+      fontSize: "12px",
+      fontWeight: 800,
+      letterSpacing: "0.04em",
+      textTransform: "uppercase",
+      color: "var(--md-sys-color-on-surface-variant)",
+    },
+  },
+});
+
+const Banner = styled("div", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "14px",
+    padding: "16px 18px",
+    borderRadius: "18px",
+    background: "color-mix(in srgb, var(--md-sys-color-primary) 14%, var(--md-sys-color-surface-container))",
+    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-primary) 28%, transparent)",
+    "& .coin": {
+      flexShrink: 0,
+      display: "grid",
+      placeItems: "center",
+      width: "46px",
+      height: "46px",
+      borderRadius: "14px",
+      background: "var(--md-sys-color-surface-container-highest)",
+    },
+    "& .text": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "3px" },
+    "& strong": { fontSize: "15px", fontWeight: 900 },
+    "& .text span": { fontSize: "13px", lineHeight: 1.45, color: "var(--md-sys-color-on-surface-variant)" },
+    "& button": {
+      flexShrink: 0,
+      height: "38px",
+      padding: "0 16px",
+      border: "none",
+      borderRadius: "10px",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "13.5px",
+      fontWeight: 800,
+      color: "var(--md-sys-color-on-primary)",
+      background: "var(--md-sys-color-primary)",
+      _hover: { filter: "brightness(1.08)" },
+    },
+  },
+});
+
+const Tabs = styled("div", {
+  base: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "6px",
+    paddingBottom: "12px",
+    borderBottom: "1px solid var(--md-sys-color-outline-variant)",
+    "& button": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "8px",
+      height: "40px",
+      padding: "0 16px",
+      border: "none",
+      borderRadius: "12px",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "14px",
+      fontWeight: 700,
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "transparent",
+      _hover: { color: "var(--md-sys-color-on-surface)", background: "var(--md-sys-color-surface-container)" },
+    },
+    "& button[data-on]": {
+      color: "var(--md-sys-color-on-surface)",
+      background: "var(--md-sys-color-surface-container-high)",
+      boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 14%, transparent)",
+    },
+  },
+});
+
+const Tools = styled("div", {
+  base: {
+    display: "flex",
+    gap: "10px",
+    alignItems: "center",
+    "& > :first-child": { flex: 1, minWidth: 0 },
+  },
+});
+
+const Part = styled("section", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "4px",
+    "& + &": { marginTop: "14px" },
+    "& h3": { margin: 0, fontSize: "18px", fontWeight: 900 },
+    "& > p": { margin: "0 0 10px", fontSize: "13px", color: "var(--md-sys-color-on-surface-variant)" },
+  },
+});
+
+const Grid = styled("div", {
+  base: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))",
+    gap: "10px",
+  },
+});
+
+const Tile = styled("button", {
+  base: {
+    position: "relative",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: "6px",
+    padding: "16px 10px 12px",
+    border: "none",
+    borderRadius: "16px",
+    cursor: "pointer",
+    font: "inherit",
+    color: "var(--md-sys-color-on-surface)",
+    background: "var(--md-sys-color-surface-container)",
+    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent)",
+    transition: "transform 0.15s, box-shadow 0.15s, background 0.15s",
+    _hover: { transform: "translateY(-2px)", background: "var(--md-sys-color-surface-container-high)" },
+    "&[data-trying]": { boxShadow: "inset 0 0 0 2px color-mix(in srgb, var(--md-sys-color-primary) 55%, transparent)" },
+    "&[data-on]": { boxShadow: "inset 0 0 0 2px var(--md-sys-color-on-surface)" },
+    "& .art": {
+      display: "grid",
+      placeItems: "center",
+      width: "100%",
+      height: "84px",
+      color: "var(--md-sys-color-on-surface-variant)",
+    },
+    "& .sample": {
+      maxWidth: "100%",
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap",
+      fontSize: "17px",
+      fontWeight: 800,
+    },
+    "& .name": {
+      maxWidth: "100%",
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap",
+      fontSize: "13.5px",
+      fontWeight: 800,
+    },
+    "& .price": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "4px",
+      fontSize: "12px",
+      fontWeight: 800,
+      color: "var(--md-sys-color-on-surface-variant)",
+    },
+    "& .rarity": {
+      fontSize: "11px",
+      fontWeight: 800,
+      textTransform: "capitalize",
+      color: "var(--md-sys-color-on-surface-variant)",
+    },
+    "& .rarity[data-rarity=rare]": { color: "#38bdf8" },
+    "& .rarity[data-rarity=epic]": { color: "#a78bfa" },
+    "& .rarity[data-rarity=legendary]": { color: "#f59e0b" },
+    "& .badge": {
+      position: "absolute",
+      top: "8px",
+      right: "8px",
+      display: "grid",
+      placeItems: "center",
+      width: "24px",
+      height: "24px",
+      borderRadius: "50%",
+    },
+    "& .badge.on": { color: "var(--md-sys-color-surface)", background: "var(--md-sys-color-on-surface)" },
+    "& .badge.lock": { color: "#1f1300", background: "#f59e0b" },
+  },
+});
+
+const Card = styled("div", {
+  base: {
+    overflow: "hidden",
+    borderRadius: "18px",
+    background: "var(--md-sys-color-surface-container)",
+    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent)",
+    "& .banner": {
+      height: "70px",
+      background: "color-mix(in srgb, var(--md-sys-color-primary) 30%, var(--md-sys-color-surface-container-high))",
+    },
+    "& .avatar": { margin: "-40px 0 0 16px", width: "fit-content", borderRadius: "50%" },
+    "& .who": { display: "flex", flexDirection: "column", gap: "2px", padding: "8px 16px 16px" },
+    "& .who strong": { display: "flex", alignItems: "center", gap: "8px", fontSize: "18px", fontWeight: 900 },
+    "& .who span": { fontSize: "13px", color: "var(--md-sys-color-on-surface-variant)" },
+  },
+});
+
+const Member = styled("div", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
+    padding: "10px 12px",
+    borderRadius: "14px",
+    fontSize: "15px",
+    fontWeight: 700,
+    background: "var(--md-sys-color-surface-container)",
+    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent)",
+    "& .msg": { display: "flex", flexDirection: "column", gap: "1px", minWidth: 0 },
+    "& small": { fontSize: "13.5px", fontWeight: 400, color: "var(--md-sys-color-on-surface)" },
+  },
+});
+
+const Chips = styled("div", {
+  base: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "8px",
+    "& button": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "8px",
+      height: "36px",
+      padding: "0 12px",
+      border: "none",
+      borderRadius: "10px",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "13px",
+      fontWeight: 700,
+      color: "var(--md-sys-color-on-surface)",
+      background: "var(--md-sys-color-surface-container-high)",
+    },
+    "& button[data-on]": {
+      boxShadow: "inset 0 0 0 2px var(--md-sys-color-primary)",
+      background: "color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent)",
+    },
+  },
+});
+
+const Swatch = styled("label", {
+  base: {
+    position: "relative",
+    display: "block",
+    width: "34px",
+    height: "34px",
+    borderRadius: "50%",
+    cursor: "pointer",
+    boxShadow: "0 0 0 2px var(--md-sys-color-surface-container), 0 0 0 4px var(--md-sys-color-outline-variant)",
+    "& input": { position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0, cursor: "pointer" },
+  },
+});
+
+const Detail = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: "12px",
+    textAlign: "center",
+    "& .stage": {
+      display: "grid",
+      placeItems: "center",
+      width: "100%",
+      minHeight: "170px",
+      borderRadius: "18px",
+      background: "var(--md-sys-color-surface-container-high)",
+    },
+    "& .big": { fontSize: "30px", fontWeight: 900 },
+    "& .rarity": {
+      padding: "2px 10px",
+      borderRadius: "999px",
+      fontSize: "12px",
+      fontWeight: 800,
+      textTransform: "capitalize",
+      background: "var(--md-sys-color-surface-container-highest)",
+    },
+    "& .rarity[data-rarity=rare]": { color: "#38bdf8" },
+    "& .rarity[data-rarity=epic]": { color: "#a78bfa" },
+    "& .rarity[data-rarity=legendary]": { color: "#f59e0b" },
+    "& p": { margin: 0, maxWidth: "320px", fontSize: "13px", lineHeight: 1.5, color: "var(--md-sys-color-on-surface-variant)" },
+    "& .actions": { display: "flex", justifyContent: "flex-end", gap: "8px", width: "100%", marginTop: "4px" },
+    "& .actions button": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "6px",
+      height: "38px",
+      padding: "0 16px",
+      border: "none",
+      borderRadius: "10px",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "14px",
+      fontWeight: 800,
+      _disabled: { opacity: 0.5, cursor: "default" },
+    },
+    "& .ghost": { color: "var(--md-sys-color-on-surface)", background: "transparent", _hover: { textDecoration: "underline" } },
+    "& .wear": { color: "#fff", background: "#10b981", _hover: { filter: "brightness(1.08)" } },
+  },
+});
+
+const ErrorText = styled("div", { base: { color: "var(--md-sys-color-error)", fontSize: "13px" } });
