@@ -90,10 +90,9 @@ msgstr "{0, plural, one {Drop to upload} other {Drop # files}}"
 msgid "{0} and {1} are typing…"
 msgstr "{0} and {1} are typing…"
 
-#. placeholder {0}: missing()
 #: components/app/interface/BoostGoal.tsx
-msgid "{0} boosts to Level 1"
-msgstr "{0} boosts to Level 1"
+#~ msgid "{0} boosts to Level 1"
+#~ msgstr "{0} boosts to Level 1"
 
 #. placeholder {0}: (message.systemMessage as ChannelEditSystemMessage).by?.username
 #: components/client/NotificationsWorker.tsx
@@ -117,6 +116,11 @@ msgstr "{0} changed the channel icon"
 #: src/interface/channels/text/Composition.tsx
 msgid "{0} files exceed the maximum size limit of {maxSizeFormatted} and were not uploaded."
 msgstr "{0} files exceed the maximum size limit of {maxSizeFormatted} and were not uploaded."
+
+#. placeholder {0}: (plan().coins ?? 0).toLocaleString()
+#: src/interface/Genesis.tsx
+msgid "{0} Gang Coins"
+msgstr "{0} Gang Coins"
 
 #. placeholder {0}: user.displayName ?? user.username
 #: components/client/NotificationsWorker.tsx
@@ -342,6 +346,10 @@ msgstr "{days}d ago"
 msgid "{days}d left"
 msgstr "{days}d left"
 
+#: components/app/interface/BoostGoal.tsx
+msgid "{emoji} emoji slots"
+msgstr "{emoji} emoji slots"
+
 #: components/app/interface/channels/text/CapsuleCard.tsx
 msgid "{h}h {m}m {sec}s"
 msgstr "{h}h {m}m {sec}s"
@@ -394,6 +402,10 @@ msgstr "{missing} more boosts to reach Level {lvl}"
 msgid "{months} months"
 msgstr "{months} months"
 
+#: components/app/interface/BoostGoal.tsx
+msgid "{n} / {of} boosts"
+msgstr "{n} / {of} boosts"
+
 #: components/app/interface/settings/server/Boost.tsx
 #: components/app/interface/settings/server/Boost.tsx
 msgid "{n} boosts"
@@ -418,6 +430,10 @@ msgstr "{n} members"
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 msgid "{n} members wear this tag"
 msgstr "{n} members wear this tag"
+
+#: components/app/interface/BoostGoal.tsx
+msgid "{n} more boosts to Level {l}"
+msgstr "{n} more boosts to Level {l}"
 
 #: components/app/interface/channels/text/PollCard.tsx
 msgid "{n} votes"
@@ -602,6 +618,14 @@ msgstr "📊 Started a poll"
 msgid "$3.33 a month · save 17%"
 msgstr "$3.33 a month · save 17%"
 
+#: src/interface/Genesis.tsx
+msgid "$3.33/month, billed every 3 months"
+msgstr "$3.33/month, billed every 3 months"
+
+#: src/interface/Genesis.tsx
+msgid "$3.33/month, billed yearly"
+msgstr "$3.33/month, billed yearly"
+
 #: components/app/interface/settings/server/Boost.tsx
 #: components/app/interface/settings/server/Boost.tsx
 msgid "1 boost"
@@ -648,9 +672,17 @@ msgstr "1 month"
 msgid "1 month · {0}"
 msgstr "1 month · {0}"
 
+#: src/interface/Genesis.tsx
+msgid "1 month free"
+msgstr "1 month free"
+
 #: components/app/interface/settings/server/Boost.tsx
 msgid "1 more boost"
 msgstr "1 more boost"
+
+#: components/app/interface/BoostGoal.tsx
+msgid "1 more boost to Level {l}"
+msgstr "1 more boost to Level {l}"
 
 #: components/app/interface/settings/server/Boost.tsx
 msgid "1 more boost to reach Level {lvl}"
@@ -775,6 +807,7 @@ msgstr "24 hours"
 msgid "3 days"
 msgstr "3 days"
 
+#: src/interface/Genesis.tsx
 #: src/interface/Genesis.tsx
 msgid "3 months"
 msgstr "3 months"
@@ -1163,6 +1196,7 @@ msgstr "Advanced"
 msgid "Age-restricted channel"
 msgstr "Age-restricted channel"
 
+#: src/interface/Shop.tsx
 #: src/interface/Friends.tsx
 msgid "All"
 msgstr "All"
@@ -1265,6 +1299,7 @@ msgstr "Animated banners unlock at Level 3"
 msgid "Animated gradient role colours unlock when this server reaches boost Level 3."
 msgstr "Animated gradient role colours unlock when this server reaches boost Level 3."
 
+#: components/app/interface/BoostGoal.tsx
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Animated server banner"
 msgstr "Animated server banner"
@@ -1273,6 +1308,7 @@ msgstr "Animated server banner"
 msgid "Animated server banners unlock at boost Level 3"
 msgstr "Animated server banners unlock at boost Level 3"
 
+#: components/app/interface/BoostGoal.tsx
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Animated server icon"
 msgstr "Animated server icon"
@@ -1416,6 +1452,8 @@ msgstr "Avatar frames"
 msgid "Awesome"
 msgstr "Awesome"
 
+#: src/interface/Genesis.tsx
+#: src/interface/Genesis.tsx
 #: src/interface/channels/AgeGate.tsx
 #: src/interface/channels/AgeGate.tsx
 #: components/modal/modals/Inbox.tsx
@@ -1575,7 +1613,6 @@ msgid "Boost pool"
 msgstr "Boost pool"
 
 #: src/interface/navigation/channels/ServerSidebar.tsx
-#: components/app/interface/BoostGoal.tsx
 msgid "Boost this server"
 msgstr "Boost this server"
 
@@ -1583,6 +1620,10 @@ msgstr "Boost this server"
 #: src/interface/navigation/channels/ServerSidebar.tsx
 msgid "Boosted"
 msgstr "Boosted"
+
+#: components/app/interface/BoostGoal.tsx
+msgid "Boosted badge on the banner"
+msgstr "Boosted badge on the banner"
 
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Boosted badge on the server banner"
@@ -1676,7 +1717,6 @@ msgstr "Built into your browser"
 msgid "Busy"
 msgstr "Busy"
 
-#: src/interface/Shop.tsx
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Buy"
 msgstr "Buy"
@@ -1825,6 +1865,10 @@ msgstr "Cancel request"
 #: components/i18n/errors.ts
 msgid "Cannot edit this message."
 msgstr "Cannot edit this message."
+
+#: src/interface/Genesis.tsx
+msgid "Card details go straight to our payment partner, Polar. Gangio never sees them."
+msgstr "Card details go straight to our payment partner, Polar. Gangio never sees them."
 
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/CategorySettings.tsx
@@ -2046,6 +2090,7 @@ msgstr "Check your mail!"
 msgid "Checking your settings…"
 msgstr "Checking your settings…"
 
+#: src/interface/Genesis.tsx
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Checkout"
 msgstr "Checkout"
@@ -2172,6 +2217,7 @@ msgstr "clips-and-highlights"
 
 #: src/interface/Shortcuts.tsx
 #: src/interface/Shortcuts.tsx
+#: src/interface/Genesis.tsx
 #: src/interface/DownloadBar.tsx
 #: src/interface/channels/text/TextSearchSidebar.tsx
 #: src/interface/channels/text/PinnedSidebar.tsx
@@ -2261,6 +2307,10 @@ msgstr "Coins land in your wallet automatically."
 #: components/modal/modals/SendGift.tsx
 msgid "Coins leave your wallet now. If the gift isn't claimed in 14 days, you get them back."
 msgstr "Coins leave your wallet now. If the gift isn't claimed in 14 days, you get them back."
+
+#: src/interface/Genesis.tsx
+msgid "Coins on the way!"
+msgstr "Coins on the way!"
 
 #: components/app/menus/CategoryContextMenu.tsx
 msgid "Collapse all categories"
@@ -2453,6 +2503,10 @@ msgstr "Continue"
 #: components/auth/src/flows/FlowVerify.tsx
 msgid "Continue to app"
 msgstr "Continue to app"
+
+#: src/interface/Genesis.tsx
+msgid "Continue to payment"
+msgstr "Continue to payment"
 
 #: components/auth/src/flows/AuthUI.tsx
 msgid "Continue with Steam"
@@ -2874,6 +2928,7 @@ msgstr "Custom"
 msgid "Custom colour"
 msgstr "Custom colour"
 
+#: components/app/interface/BoostGoal.tsx
 #: components/app/interface/settings/server/BoostPerks.tsx
 #: components/app/interface/settings/server/Boost.tsx
 #: components/app/interface/settings/server/Boost.tsx
@@ -3359,6 +3414,7 @@ msgid "Donated to Gangio"
 msgstr "Donated to Gangio"
 
 #: src/interface/Shop.tsx
+#: src/interface/Genesis.tsx
 #: components/modal/modals/ShopGift.tsx
 #: components/modal/modals/ShopCheckout.tsx
 #: components/modal/modals/CreateInvite.tsx
@@ -3791,6 +3847,10 @@ msgstr "events"
 msgid "every 3 months"
 msgstr "every 3 months"
 
+#: src/interface/Genesis.tsx
+msgid "Every 3 months"
+msgstr "Every 3 months"
+
 #: components/app/interface/settings/server/invites/ListServerInvites.tsx
 msgid "Every active invite link to this server. Revoke one and it stops working right away."
 msgstr "Every active invite link to this server. Revoke one and it stops working right away."
@@ -3802,6 +3862,10 @@ msgstr "Every channel already matches."
 #: src/interface/Genesis.tsx
 msgid "Every frame, name style and decoration costs less."
 msgstr "Every frame, name style and decoration costs less."
+
+#: components/app/interface/BoostGoal.tsx
+msgid "Every perk is unlocked"
+msgstr "Every perk is unlocked"
 
 #: components/app/interface/settings/user/DataPrivacy.tsx
 #: components/app/interface/settings/user/ContentSocial.tsx
@@ -3888,6 +3952,11 @@ msgstr "Failed to verify!"
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Family Center"
 msgstr "Family Center"
+
+#: src/interface/Shop.tsx
+#: src/interface/Shop.tsx
+msgid "Featured"
+msgstr "Featured"
 
 #~ msgid "February"
 #~ msgstr "February"
@@ -4086,6 +4155,10 @@ msgstr "Frames, name styles, server tags and typing vibes."
 msgid "Free for everyone"
 msgstr "Free for everyone"
 
+#: src/interface/Genesis.tsx
+msgid "Free trial"
+msgstr "Free trial"
+
 #: src/interface/Friends.tsx
 msgid "Friend request sent to {username}!"
 msgstr "Friend request sent to {username}!"
@@ -4280,8 +4353,20 @@ msgid "Genesis badge"
 msgstr "Genesis badge"
 
 #: src/interface/Genesis.tsx
+msgid "Genesis gift · 1 month"
+msgstr "Genesis gift · 1 month"
+
+#: src/interface/Genesis.tsx
+msgid "Genesis gift · 1 year"
+msgstr "Genesis gift · 1 year"
+
+#: src/interface/Genesis.tsx
 msgid "Genesis name styles"
 msgstr "Genesis name styles"
+
+#: src/interface/Shop.tsx
+msgid "Genesis: 10% off everything"
+msgstr "Genesis: 10% off everything"
 
 #: src/interface/GangCoins.tsx
 msgid "Get {reward} coins for every friend who joins with your link and verifies their email."
@@ -4303,6 +4388,10 @@ msgstr "Get a copy of the personal data on your account."
 msgid "Get code"
 msgstr "Get code"
 
+#: src/interface/Shop.tsx
+msgid "Get coins"
+msgstr "Get coins"
+
 #: src/interface/GangCoins.tsx
 msgid "Get coins for every friend who joins with your link and verifies their email."
 msgstr "Get coins for every friend who joins with your link and verifies their email."
@@ -4314,6 +4403,11 @@ msgstr "Get Gangio on Desktop"
 #: src/interface/Genesis.tsx
 msgid "Get Genesis"
 msgstr "Get Genesis"
+
+#. placeholder {0}: periodLabel(key())
+#: src/interface/Genesis.tsx
+msgid "Get Genesis {0}"
+msgstr "Get Genesis {0}"
 
 #: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
 msgid "Get more frames"
@@ -4452,9 +4546,10 @@ msgstr "Go to the Gangio Official Server"
 #~ msgid "Go to the testers server"
 #~ msgstr "Go to the testers server"
 
+#. placeholder {0}: nextLevel()
 #: components/app/interface/BoostGoal.tsx
-#~ msgid "Goal: Level {0}"
-#~ msgstr "Goal: Level {0}"
+msgid "Goal: Level {0}"
+msgstr "Goal: Level {0}"
 
 #: components/app/interface/settings/user/DataPrivacy.tsx
 msgid "Going live? Hide things you don't want on stream."
@@ -4709,6 +4804,14 @@ msgstr "I agree to the immediate delivery"
 #: components/modal/modals/ShopCheckout.tsx
 msgid "I agree to the immediate delivery of my digital item and understand that, once it's delivered, this purchase can't be cancelled or refunded."
 msgstr "I agree to the immediate delivery of my digital item and understand that, once it's delivered, this purchase can't be cancelled or refunded."
+
+#: src/interface/Genesis.tsx
+msgid "I agree to the immediate delivery of my digital purchase and understand I lose my right to withdraw once it's delivered, except as the refund policy allows."
+msgstr "I agree to the immediate delivery of my digital purchase and understand I lose my right to withdraw once it's delivered, except as the refund policy allows."
+
+#: src/interface/Genesis.tsx
+msgid "I agree to these terms"
+msgstr "I agree to these terms"
 
 #: src/interface/PublicInvite.tsx
 msgid "I already have an account"
@@ -4967,6 +5070,7 @@ msgstr "Invite"
 msgid "Invite all of your friends, some cool bots, and throw a big party."
 msgstr "Invite all of your friends, some cool bots, and throw a big party."
 
+#: components/app/interface/BoostGoal.tsx
 #: components/app/interface/settings/server/BoostPerks.tsx
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Invite background"
@@ -5073,6 +5177,10 @@ msgstr "ISO"
 #: components/app/interface/settings/user/Language.tsx
 #~ msgid "ISO Standard (YYYY-MM-DD)"
 #~ msgstr "ISO Standard (YYYY-MM-DD)"
+
+#: src/interface/Genesis.tsx
+msgid "It can take a few seconds to show up. Thanks for supporting Gangio."
+msgstr "It can take a few seconds to show up. Thanks for supporting Gangio."
 
 #. placeholder {0}: tierLabel(next()!)
 #: components/modal/modals/Badges.tsx
@@ -5378,21 +5486,18 @@ msgstr "Let us know how we can improve our app by giving us feedback."
 msgid "Let's check"
 msgstr "Let's check"
 
-#. placeholder {0}: level()
-#. placeholder {1}: missing()
-#. placeholder {2}: nextLevel()
 #: components/app/interface/BoostGoal.tsx
-msgid "Level {0} <0>· {1} to Level {2}</0>"
-msgstr "Level {0} <0>· {1} to Level {2}</0>"
+#~ msgid "Level {0} <0>· {1} to Level {2}</0>"
+#~ msgstr "Level {0} <0>· {1} to Level {2}</0>"
+
+#: components/app/interface/BoostGoal.tsx
+#~ msgid "Level {0} <0>· Full power</0>"
+#~ msgstr "Level {0} <0>· Full power</0>"
 
 #. placeholder {0}: level()
 #: components/app/interface/BoostGoal.tsx
-msgid "Level {0} <0>· Full power</0>"
-msgstr "Level {0} <0>· Full power</0>"
-
-#: components/app/interface/BoostGoal.tsx
-#~ msgid "Level {0} reached"
-#~ msgstr "Level {0} reached"
+msgid "Level {0} reached"
+msgstr "Level {0} reached"
 
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Level {l}"
@@ -5938,6 +6043,10 @@ msgstr "Monochrome"
 msgid "Monospace Font"
 msgstr "Monospace Font"
 
+#: src/interface/Genesis.tsx
+msgid "month"
+msgstr "month"
+
 #: components/auth/src/flows/AuthUI.tsx
 msgid "Month"
 msgstr "Month"
@@ -5946,6 +6055,7 @@ msgstr "Month"
 msgid "Month first"
 msgstr "Month first"
 
+#: src/interface/Genesis.tsx
 #: src/interface/Genesis.tsx
 msgid "Monthly"
 msgstr "Monthly"
@@ -6527,6 +6637,10 @@ msgstr "Not in use"
 msgid "Not of minimum age to use the platform"
 msgstr "Not of minimum age to use the platform"
 
+#: src/interface/Shop.tsx
+msgid "Not owned"
+msgstr "Not owned"
+
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Not owned yet"
 msgstr "Not owned yet"
@@ -6807,8 +6921,8 @@ msgstr "Open shop"
 #~ msgstr "Open the room"
 
 #: src/interface/Genesis.tsx
-msgid "Opening checkout…"
-msgstr "Opening checkout…"
+#~ msgid "Opening checkout…"
+#~ msgstr "Opening checkout…"
 
 #: components/app/interface/channels/text/CapsuleCard.tsx
 msgid "Opening…"
@@ -6887,6 +7001,7 @@ msgid "Overview"
 msgstr "Overview"
 
 #: src/interface/Shop.tsx
+#: src/interface/Shop.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Owned"
 msgstr "Owned"
@@ -6959,6 +7074,11 @@ msgstr "Pause Preview"
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Paw"
 msgstr "Paw"
+
+#: src/interface/Genesis.tsx
+#: src/interface/Genesis.tsx
+msgid "Payment"
+msgstr "Payment"
 
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Payment method"
@@ -7193,6 +7313,7 @@ msgstr "Post poll"
 #~ msgid "Powered by RNNoise"
 #~ msgstr "Powered by RNNoise"
 
+#: src/interface/Shop.tsx
 #: components/modal/modals/CreateCategory.tsx
 #: components/app/interface/settings/user/Notifications.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
@@ -7233,6 +7354,14 @@ msgstr "Previous / next server"
 #: src/interface/Shortcuts.tsx
 msgid "Previous / next unread channel"
 msgstr "Previous / next unread channel"
+
+#: src/interface/Shop.tsx
+msgid "Price: high to low"
+msgstr "Price: high to low"
+
+#: src/interface/Shop.tsx
+msgid "Price: low to high"
+msgstr "Price: low to high"
 
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 msgid "Prism"
@@ -7361,6 +7490,10 @@ msgstr "Raid or spam attack"
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Rare"
 msgstr "Rare"
+
+#: src/interface/Shop.tsx
+msgid "Rarity"
+msgstr "Rarity"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "React"
@@ -7854,6 +7987,10 @@ msgstr "sarcasm"
 msgid "Save"
 msgstr "Save"
 
+#: src/interface/Genesis.tsx
+msgid "Save 17%"
+msgstr "Save 17%"
+
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/CategorySettings.tsx
 #: components/app/interface/settings/user/profile/UserProfileEditor.tsx
@@ -8115,6 +8252,8 @@ msgstr "Send another code"
 
 #: src/interface/Shop.tsx
 #: src/interface/Shop.tsx
+#: src/interface/Shop.tsx
+#: src/interface/Shop.tsx
 #: components/modal/modals/ShopGift.tsx
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Send as a gift"
@@ -8350,6 +8489,7 @@ msgstr "Server tag"
 msgid "Server Tag"
 msgstr "Server Tag"
 
+#: components/app/interface/BoostGoal.tsx
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Server tag next to members' names"
 msgstr "Server tag next to members' names"
@@ -8810,6 +8950,11 @@ msgstr "Start Camera"
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Start colour"
 msgstr "Start colour"
+
+#: src/interface/Genesis.tsx
+#: src/interface/Genesis.tsx
+msgid "Start free month"
+msgstr "Start free month"
 
 #: components/modal/modals/CreateServer.tsx
 #~ msgid "Start from a blank slate"
@@ -9485,6 +9630,10 @@ msgstr "Today"
 #~ msgid "Today: {chat} from chatting · {voice} from voice"
 #~ msgstr "Today: {chat} from chatting · {voice} from voice"
 
+#: src/interface/Genesis.tsx
+msgid "Today's total"
+msgstr "Today's total"
+
 #: src/interface/common/CommonHeader.tsx
 msgid "Toggle main sidebar"
 msgstr "Toggle main sidebar"
@@ -9674,9 +9823,19 @@ msgstr "Unlock with Boosting"
 msgid "Unlocked"
 msgstr "Unlocked"
 
+#. placeholder {0}: level()
+#: components/app/interface/BoostGoal.tsx
+msgid "Unlocked at Level {0}"
+msgstr "Unlocked at Level {0}"
+
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Unlocks at boost Level 3"
 msgstr "Unlocks at boost Level 3"
+
+#. placeholder {0}: shownLevel()
+#: components/app/interface/BoostGoal.tsx
+msgid "Unlocks at Level {0}"
+msgstr "Unlocks at Level {0}"
 
 #: components/modal/modals/ChannelToggleMature.tsx
 msgid "Unmark as mature"
@@ -9810,6 +9969,10 @@ msgstr "Uploading your icon…"
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "Uploading…"
 msgstr "Uploading…"
+
+#: components/app/interface/BoostGoal.tsx
+msgid "Uploads up to {mb} MB"
+msgstr "Uploads up to {mb} MB"
 
 #: src/interface/Privacy.tsx
 #~ msgid "Usage Data: We automatically collect information about your interactions with the service, including IP addresses, browser types, and device information."
@@ -10292,6 +10455,10 @@ msgstr "Welcome to"
 #~ msgid "Welcome to Gangio. This Privacy Policy outlines how we collect, use, and protect your personal information when you use our services."
 #~ msgstr "Welcome to Gangio. This Privacy Policy outlines how we collect, use, and protect your personal information when you use our services."
 
+#: src/interface/Genesis.tsx
+msgid "Welcome to Genesis!"
+msgstr "Welcome to Genesis!"
+
 #: components/auth/src/flows/FlowLogin.tsx
 #~ msgid "Welcome!"
 #~ msgstr "Welcome!"
@@ -10459,10 +10626,15 @@ msgstr "wow this looks so cool"
 msgid "Write a bio"
 msgstr "Write a bio"
 
+#: src/interface/Genesis.tsx
+msgid "year"
+msgstr "year"
+
 #: components/auth/src/flows/AuthUI.tsx
 msgid "Year"
 msgstr "Year"
 
+#: src/interface/Genesis.tsx
 #: src/interface/Genesis.tsx
 msgid "Yearly"
 msgstr "Yearly"
@@ -10795,6 +10967,19 @@ msgstr "You're one of our first 1000 users and got the Early Adopter badge."
 msgid "You're only logged in here."
 msgstr "You're only logged in here."
 
+#. placeholder {0}: plan().price
+#. placeholder {1}: per()
+#: src/interface/Genesis.tsx
+msgid "You're signing up for a recurring subscription: {0} plus any taxes every {1} until you cancel. Cancel any time from this page."
+msgstr "You're signing up for a recurring subscription: {0} plus any taxes every {1} until you cancel. Cancel any time from this page."
+
+#. placeholder {0}: firstCharge()
+#. placeholder {1}: plan().price
+#. placeholder {2}: per()
+#: src/interface/Genesis.tsx
+msgid "You're starting a free trial of a recurring subscription. Unless you cancel before {0}, you'll be charged {1} plus any taxes every {2} until you cancel. One free month per account."
+msgstr "You're starting a free trial of a recurring subscription. Unless you cancel before {0}, you'll be charged {1} plus any taxes every {2} until you cancel. One free month per account."
+
 #: components/app/interface/BoosterCelebration.tsx
 msgid "You're still a booster"
 msgstr "You're still a booster"
@@ -10873,6 +11058,13 @@ msgstr "Your data"
 msgid "Your discriminator change has been ratelimited, please try again later."
 msgstr "Your discriminator change has been ratelimited, please try again later."
 
+#. placeholder {0}: plan().price
+#. placeholder {1}: per()
+#. placeholder {2}: firstCharge()
+#: src/interface/Genesis.tsx
+msgid "Your first month is free. Then {0} every {1}, from {2}."
+msgstr "Your first month is free. Then {0} every {1}, from {2}."
+
 #: src/interface/Shop.tsx
 #~ msgid "Your Gang Coins"
 #~ msgstr "Your Gang Coins"
@@ -10880,6 +11072,10 @@ msgstr "Your discriminator change has been ratelimited, please try again later."
 #: components/app/interface/BoosterCelebration.tsx
 msgid "Your gem shows next to your name in chat and the member list."
 msgstr "Your gem shows next to your name in chat and the member list."
+
+#: src/interface/Genesis.tsx
+msgid "Your gift code is on its way"
+msgstr "Your gift code is on its way"
 
 #: components/i18n/errors.ts
 msgid "Your input is invalid, please check the information you entered and try again."

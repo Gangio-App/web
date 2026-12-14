@@ -107,6 +107,15 @@ export default defineConfig({
           "0%": { opacity: 0, transform: "translateY(6px)" },
           "100%": { opacity: 1, transform: "translateY(0)" },
         },
+        gangioFade: {
+          from: { opacity: 0 },
+        },
+        gangioSpin: {
+          to: { transform: "rotate(360deg)" },
+        },
+        gangioBarIn: {
+          from: { transform: "scaleY(0)" },
+        },
         gangioSegFill: {
           from: { transform: "scaleX(0)" },
         },

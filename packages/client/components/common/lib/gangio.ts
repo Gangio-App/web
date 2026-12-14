@@ -144,6 +144,8 @@ export interface ShopProfile {
   owned: string[];
   items: ShopItem[];
   coins?: number;
+  /** Genesis members' discount on purchases, e.g. 0.1 */
+  genesis_discount?: number;
 }
 
 async function shopCall(

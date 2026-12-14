@@ -1,4 +1,5 @@
-import { For, Show, createResource, createSignal } from "solid-js";
+import { For, Match, Show, Switch, createResource, createSignal, onCleanup, onMount } from "solid-js";
+import { Portal } from "solid-js/web";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
@@ -34,6 +35,8 @@ type Me = {
   until: string | null;
   plan: string | null;
   cancel_at_period_end: boolean;
+  trialing: boolean;
+  trial_eligible: boolean;
   since: string | null;
   boost_servers: (string | null)[];
   gifts: { code: string; days: number; redeemed: boolean; void: boolean; at: string }[];
@@ -71,6 +74,9 @@ export function Genesis() {
   const [code, setCode] = createSignal("");
   const [redeemed, setRedeemed] = createSignal<string>();
   const [copied, setCopied] = createSignal<string>();
+  /** The product whose purchase panel is open */
+  const [pick, setPick] = createSignal<string>();
+  const trial = () => !!me()?.trial_eligible;
 
   // back from checkout: the webhook may land a moment later, so look again shortly
   if (new URLSearchParams(location.search).has("checkout")) {
@@ -87,6 +93,7 @@ export function Genesis() {
     } catch (e) {
       setError((e as Error).message);
       setBusy(undefined);
+      setPick(undefined);
     }
   }
 
@@ -172,7 +179,8 @@ export function Genesis() {
         </HeaderIcon>
         <Trans>Genesis</Trans>
       </Header>
-      <div class={main()} use:scrollable>
+      <main class={main()}>
+        <Scroll>
         <Page>
           {/* hero */}
           <Hero>
@@ -206,6 +214,10 @@ export function Genesis() {
                   <Trans>You have Genesis</Trans>
                 </strong>
                 <span>
+                  <Show when={me()!.trialing}>
+                    <Trans>Free trial</Trans>
+                    {" · "}
+                  </Show>
                   <Show
                     when={me()!.plan && me()!.plan !== "code"}
                     fallback={<Trans>Active until {until()}</Trans>}
@@ -259,9 +271,11 @@ export function Genesis() {
                 <For each={plans()}>
                   {(p) => (
                     <PlanCard data-pick={p.pick ? "" : undefined}>
-                      <Show when={p.pick}>
+                      <Show when={p.pick || trial()}>
                         <span class="tag">
-                          <Trans>Popular</Trans>
+                          <Show when={trial()} fallback={<Trans>Popular</Trans>}>
+                            <Trans>1 month free</Trans>
+                          </Show>
                         </span>
                       </Show>
                       <span class="name">{p.title}</span>
@@ -270,9 +284,9 @@ export function Genesis() {
                         <small> / {p.per}</small>
                       </span>
                       <span class="note">{p.note}</span>
-                      <button class="primary" disabled={!can(p.key) || !!busy()} onClick={() => buy(p.key)}>
-                        <Show when={busy() === p.key} fallback={<Trans>Get Genesis</Trans>}>
-                          <Trans>Opening checkout…</Trans>
+                      <button class="primary" disabled={!can(p.key) || !!busy()} onClick={() => setPick(p.key)}>
+                        <Show when={trial()} fallback={<Trans>Get Genesis</Trans>}>
+                          <Trans>Start free month</Trans>
                         </Show>
                       </button>
                     </PlanCard>
@@ -329,7 +343,7 @@ export function Genesis() {
             <div class="packs">
               <For each={packs()}>
                 {(key) => (
-                  <Pack type="button" disabled={!can(key) || !!busy()} onClick={() => buy(key)}>
+                  <Pack type="button" disabled={!can(key) || !!busy()} onClick={() => setPick(key)}>
                     <GangCoin size={34} />
                     <strong>{plan(key)?.coins?.toLocaleString() ?? "—"}</strong>
                     <Show when={plan(key)?.bonus}>
@@ -342,6 +356,22 @@ export function Genesis() {
             </div>
           </Section>
 
+          <Show when={pick() && catalog() ? pick() : undefined} keyed>
+            {(key) => (
+              <PurchasePanel
+                planKey={key}
+                plans={catalog()!.plans}
+                trial={trial()}
+                onClose={() => setPick(undefined)}
+                onPaid={() => {
+                  setPick(undefined);
+                  refetch();
+                  setTimeout(() => refetch(), 4000);
+                }}
+              />
+            )}
+          </Show>
+
           {/* gifts and codes */}
           <Section class="two">
             <Card class="col">
@@ -353,10 +383,10 @@ export function Genesis() {
                 <Trans>Buy a one-time code and send it to a friend. Gift codes never renew.</Trans>
               </p>
               <div class="row">
-                <button class="ghost" disabled={!can("gift_genesis_1m") || !!busy()} onClick={() => buy("gift_genesis_1m")}>
+                <button class="ghost" disabled={!can("gift_genesis_1m") || !!busy()} onClick={() => setPick("gift_genesis_1m")}>
                   <Trans>1 month · {plan("gift_genesis_1m")?.price ?? "—"}</Trans>
                 </button>
-                <button class="ghost" disabled={!can("gift_genesis_12m") || !!busy()} onClick={() => buy("gift_genesis_12m")}>
+                <button class="ghost" disabled={!can("gift_genesis_12m") || !!busy()} onClick={() => setPick("gift_genesis_12m")}>
                   <Trans>1 year · {plan("gift_genesis_12m")?.price ?? "—"}</Trans>
                 </button>
               </div>
@@ -410,13 +440,534 @@ export function Genesis() {
             </Card>
           </Section>
         </Page>
-      </div>
+        </Scroll>
+      </main>
     </Base>
   );
 }
 
+/** Card networks Polar takes, drawn small for the checkout */
+function CardBrands() {
+  return (
+    <span class="brands" aria-label="Visa, Mastercard, American Express">
+      <svg viewBox="0 0 38 24" width="34" height="22" aria-hidden="true">
+        <rect width="38" height="24" rx="4" fill="#fff" />
+        <text x="19" y="16.5" text-anchor="middle" font-size="10" font-weight="900" font-style="italic" fill="#1a1f71" font-family="Arial, sans-serif">VISA</text>
+      </svg>
+      <svg viewBox="0 0 38 24" width="34" height="22" aria-hidden="true">
+        <rect width="38" height="24" rx="4" fill="#252525" />
+        <circle cx="15" cy="12" r="7" fill="#eb001b" />
+        <circle cx="23" cy="12" r="7" fill="#f79e1b" fill-opacity="0.9" />
+      </svg>
+      <svg viewBox="0 0 38 24" width="34" height="22" aria-hidden="true">
+        <rect width="38" height="24" rx="4" fill="#1f72cd" />
+        <text x="19" y="15.5" text-anchor="middle" font-size="8.5" font-weight="900" fill="#fff" font-family="Arial, sans-serif">AMEX</text>
+      </svg>
+    </span>
+  );
+}
+
+const PLAN_KEYS = ["genesis_12m", "genesis_3m", "genesis_1m"];
+
+/**
+ * Checkout: pick and review, then pay by card in the same window
+ * (Polar's embedded checkout; card details never touch our servers)
+ */
+function PurchasePanel(props: {
+  planKey: string;
+  plans: Record<string, Plan>;
+  trial: boolean;
+  onClose: () => void;
+  onPaid: () => void;
+}) {
+  const { t } = useLingui();
+  const state = useState();
+  const [key, setKey] = createSignal(props.planKey);
+  const [agree, setAgree] = createSignal(false);
+  const [step, setStep] = createSignal<"review" | "pay" | "done">("review");
+  const [url, setUrl] = createSignal<string>();
+  const [loading, setLoading] = createSignal(false);
+  const [error, setError] = createSignal<string>();
+  const [leaving, setLeaving] = createSignal(false);
+
+  const plan = () => props.plans[key()];
+  const kind = () => plan().kind;
+  const trial = () => props.trial && kind() === "genesis";
+
+  const close = () => {
+    setLeaving(true);
+    setTimeout(step() === "done" ? props.onPaid : props.onClose, 160);
+  };
+  const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+  // Polar's checkout frame reports back with postMessage
+  const onMessage = (e: MessageEvent) => {
+    if (!/(^|\.)polar\.sh$/.test(new URL(e.origin).hostname)) return;
+    const data = (e.data ?? {}) as { event?: string; type?: string };
+    const ev = data.event ?? data.type;
+    if (ev === "loaded") setLoading(false);
+    if (ev === "close") setStep("review");
+    if (ev === "success" || ev === "confirmed") setStep("done");
+  };
+  onMount(() => {
+    document.addEventListener("keydown", onKey);
+    window.addEventListener("message", onMessage);
+  });
+  onCleanup(() => {
+    document.removeEventListener("keydown", onKey);
+    window.removeEventListener("message", onMessage);
+  });
+
+  async function pay() {
+    setError(undefined);
+    setLoading(true);
+    try {
+      const { url } = await call<{ url: string }>("checkout", state.auth.getSession()?.token, { product: key() });
+      const u = new URL(url);
+      u.searchParams.set("embed", "true");
+      u.searchParams.set("embed_origin", location.origin);
+      u.searchParams.set("theme", "dark");
+      setUrl(u.toString());
+      setStep("pay");
+      // if the frame never reports in, stop the spinner anyway
+      setTimeout(() => setLoading(false), 6000);
+    } catch (e) {
+      setError((e as Error).message);
+      setLoading(false);
+    }
+  }
+
+  const periodLabel = (k: string) =>
+    k === "genesis_1m" ? t`Monthly` : k === "genesis_3m" ? t`Every 3 months` : t`Yearly`;
+  const perMonth = (k: string) =>
+    k === "genesis_3m" ? t`$3.33/month, billed every 3 months` : k === "genesis_12m" ? t`$3.33/month, billed yearly` : "";
+  const firstCharge = () => {
+    const d = new Date();
+    d.setMonth(d.getMonth() + 1);
+    return d.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+  };
+  const per = () => (key() === "genesis_1m" ? t`month` : key() === "genesis_3m" ? t`3 months` : t`year`);
+  const title = () =>
+    kind() === "coins"
+      ? t`${(plan().coins ?? 0).toLocaleString()} Gang Coins`
+      : kind() === "gift"
+        ? key() === "gift_genesis_12m"
+          ? t`Genesis gift · 1 year`
+          : t`Genesis gift · 1 month`
+        : "GENESIS";
+  const cta = () =>
+    trial() ? t`Start free month` : kind() === "genesis" ? t`Get Genesis ${periodLabel(key())}` : t`Continue to payment`;
+
+  return (
+    <Portal>
+      <Overlay data-leaving={leaving() ? "" : undefined} onClick={(e) => e.target === e.currentTarget && close()}>
+        <Sheet role="dialog" aria-modal="true" data-step={step()}>
+          <div class="top">
+            <div>
+              <h2>
+                <Show when={step() === "pay"} fallback={<Trans>Checkout</Trans>}>
+                  <Trans>Payment</Trans>
+                </Show>
+              </h2>
+              <CardBrands />
+            </div>
+            <button class="x" aria-label={t`Close`} onClick={close}>
+              <Symbol size={22}>close</Symbol>
+            </button>
+          </div>
+
+          <Switch>
+            {/* 1: pick and review */}
+            <Match when={step() === "review"}>
+              <div class="body">
+                <div class="product">
+                  <Show when={kind() === "coins"} fallback={<img src={GENESIS_BADGE} alt="" />}>
+                    <GangCoin size={30} />
+                  </Show>
+                  <span>{title()}</span>
+                </div>
+
+                <Show when={kind() === "genesis"}>
+                  <div class="options">
+                    <For each={PLAN_KEYS.filter((k) => props.plans[k])}>
+                      {(k) => (
+                        <label class="option" data-on={key() === k ? "" : undefined}>
+                          <input type="radio" name="plan" checked={key() === k} onChange={() => setKey(k)} />
+                          <span class="radio" />
+                          <span class="name">
+                            {periodLabel(k)}
+                            <Show when={k !== "genesis_1m"}>
+                              <span class="save">
+                                <Trans>Save 17%</Trans>
+                              </span>
+                            </Show>
+                          </span>
+                          <span class="price">
+                            <strong>{props.plans[k].price}</strong>
+                            <Show when={perMonth(k)}>
+                              <small>{perMonth(k)}</small>
+                            </Show>
+                          </span>
+                        </label>
+                      )}
+                    </For>
+                  </div>
+                </Show>
+
+                <Show when={trial()}>
+                  <div class="trial">
+                    <Symbol size={18}>celebration</Symbol>
+                    <span>
+                      <Trans>Your first month is free. Then {plan().price} every {per()}, from {firstCharge()}.</Trans>
+                    </span>
+                  </div>
+                </Show>
+              </div>
+
+              <div class="foot">
+                <div class="total">
+                  <span>
+                    <Trans>Today's total</Trans>
+                  </span>
+                  <strong>{trial() ? "$0.00" : plan().price}</strong>
+                </div>
+                <p class="legal">
+                  <Show
+                    when={kind() === "genesis"}
+                    fallback={
+                      <Trans>
+                        I agree to the immediate delivery of my digital purchase and understand I lose my right to
+                        withdraw once it's delivered, except as the refund policy allows.
+                      </Trans>
+                    }
+                  >
+                    <Show
+                      when={trial()}
+                      fallback={
+                        <Trans>
+                          You're signing up for a recurring subscription: {plan().price} plus any taxes every {per()}{" "}
+                          until you cancel. Cancel any time from this page.
+                        </Trans>
+                      }
+                    >
+                      <Trans>
+                        You're starting a free trial of a recurring subscription. Unless you cancel before{" "}
+                        {firstCharge()}, you'll be charged {plan().price} plus any taxes every {per()} until you
+                        cancel. One free month per account.
+                      </Trans>
+                    </Show>
+                  </Show>
+                </p>
+                <label class="agree">
+                  <input type="checkbox" checked={agree()} onChange={(e) => setAgree(e.currentTarget.checked)} />
+                  <span class="box">
+                    <Symbol size={16}>check</Symbol>
+                  </span>
+                  <Trans>I agree to these terms</Trans>
+                </label>
+                <Show when={error()}>
+                  <span class="err">{error()}</span>
+                </Show>
+                <div class="buttons">
+                  <button class="back" onClick={close}>
+                    <Trans>Back</Trans>
+                  </button>
+                  <button class="go" disabled={!agree() || loading()} onClick={pay}>
+                    <Show when={!loading()} fallback={<span class="spin" />}>
+                      {cta()}
+                    </Show>
+                  </button>
+                </div>
+              </div>
+            </Match>
+
+            {/* 2: card details, Polar's form */}
+            <Match when={step() === "pay"}>
+              <div class="frame">
+                <Show when={loading()}>
+                  <div class="loading">
+                    <span class="spin" />
+                  </div>
+                </Show>
+                <iframe src={url()} title={t`Payment`} allow="payment" />
+              </div>
+              <div class="foot slim">
+                <span class="secure">
+                  <Symbol size={14}>lock</Symbol>
+                  <Trans>Card details go straight to our payment partner, Polar. Gangio never sees them.</Trans>
+                </span>
+                <button class="back" onClick={() => setStep("review")}>
+                  <Trans>Back</Trans>
+                </button>
+              </div>
+            </Match>
+
+            {/* 3: thanks */}
+            <Match when={step() === "done"}>
+              <div class="body done">
+                <div class="burst">
+                  <Show when={kind() === "coins"} fallback={<img src={GENESIS_BADGE} alt="" />}>
+                    <GangCoin size={56} />
+                  </Show>
+                </div>
+                <h3>
+                  <Show
+                    when={kind() === "genesis"}
+                    fallback={
+                      <Show when={kind() === "coins"} fallback={<Trans>Your gift code is on its way</Trans>}>
+                        <Trans>Coins on the way!</Trans>
+                      </Show>
+                    }
+                  >
+                    <Trans>Welcome to Genesis!</Trans>
+                  </Show>
+                </h3>
+                <p>
+                  <Trans>It can take a few seconds to show up. Thanks for supporting Gangio.</Trans>
+                </p>
+                <button class="go" onClick={close}>
+                  <Trans>Done</Trans>
+                </button>
+              </div>
+            </Match>
+          </Switch>
+        </Sheet>
+      </Overlay>
+    </Portal>
+  );
+}
+
+const Overlay = styled("div", {
+  base: {
+    position: "fixed",
+    inset: 0,
+    zIndex: 100,
+    display: "grid",
+    placeItems: "center",
+    padding: "16px",
+    background: "rgba(0, 0, 0, 0.6)",
+    animation: "gangioFade 0.16s ease-out",
+    "&[data-leaving]": { opacity: 0, transition: "opacity 0.16s" },
+    "&[data-leaving] > div": { transform: "scale(0.96) translateY(6px)", transition: "transform 0.16s" },
+  },
+});
+
+const Sheet = styled("div", {
+  base: {
+    position: "relative",
+    width: "100%",
+    maxWidth: "460px",
+    maxHeight: "calc(100vh - 32px)",
+    display: "flex",
+    flexDirection: "column",
+    borderRadius: "18px",
+    overflow: "hidden",
+    color: "var(--md-sys-color-on-surface)",
+    background: "var(--md-sys-color-surface-container)",
+    boxShadow: "0 24px 64px -16px rgba(0, 0, 0, 0.6), inset 0 0 0 1px var(--gangio-divider)",
+    animation: "gangioMenuRise 0.26s cubic-bezier(.23, 1, .32, 1)",
+    transition: "max-width 0.3s cubic-bezier(.23, 1, .32, 1)",
+    "&[data-step=pay]": { maxWidth: "520px", height: "min(720px, calc(100vh - 32px))" },
+    "& button": { font: "inherit", cursor: "pointer" },
+    "& .top": {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "flex-start",
+      padding: "20px 20px 14px",
+      borderBottom: "1px solid var(--gangio-divider)",
+      "& h2": { margin: "0 0 8px", fontSize: "20px", fontWeight: 800 },
+    },
+    "& .brands": { display: "flex", gap: "6px" },
+    "& .brands svg": { borderRadius: "4px", boxShadow: "0 0 0 1px rgba(255,255,255,0.08)" },
+    "& .x": {
+      display: "grid",
+      placeItems: "center",
+      width: "34px",
+      height: "34px",
+      border: "none",
+      borderRadius: "50%",
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "transparent",
+      transition: "background 0.15s, transform 0.2s",
+      _hover: { background: "var(--md-sys-color-surface-container-highest)", transform: "rotate(90deg)" },
+    },
+    "& .body": {
+      display: "flex",
+      flexDirection: "column",
+      gap: "12px",
+      padding: "16px 20px",
+      overflowY: "auto",
+    },
+    "& .product": {
+      display: "flex",
+      alignItems: "center",
+      gap: "10px",
+      fontSize: "20px",
+      fontWeight: 900,
+      fontStyle: "italic",
+      letterSpacing: "0.02em",
+      "& img": { width: "30px", height: "30px" },
+    },
+    "& .options": { display: "flex", flexDirection: "column", gap: "8px" },
+    "& .option": {
+      display: "flex",
+      alignItems: "center",
+      gap: "12px",
+      padding: "14px",
+      borderRadius: "12px",
+      cursor: "pointer",
+      background: "var(--md-sys-color-surface-container-high)",
+      boxShadow: "inset 0 0 0 1px transparent",
+      transition: "background 0.15s, box-shadow 0.15s",
+      animation: "gangioNoteIn 0.25s cubic-bezier(.23, 1, .32, 1) backwards",
+      _hover: { background: "var(--md-sys-color-surface-container-highest)" },
+      "&[data-on]": { boxShadow: "inset 0 0 0 1.5px var(--md-sys-color-primary)" },
+      "& input": { position: "absolute", opacity: 0, pointerEvents: "none" },
+      "& .radio": {
+        flexShrink: 0,
+        width: "20px",
+        height: "20px",
+        borderRadius: "50%",
+        boxShadow: "inset 0 0 0 2px var(--md-sys-color-outline)",
+        transition: "box-shadow 0.2s cubic-bezier(.34, 1.56, .64, 1)",
+      },
+      "&[data-on] .radio": {
+        boxShadow: "inset 0 0 0 2px var(--md-sys-color-primary), inset 0 0 0 6px var(--md-sys-color-surface-container-high), inset 0 0 0 10px var(--md-sys-color-primary)",
+      },
+      "& .name": { flex: 1, display: "flex", alignItems: "center", gap: "8px", fontWeight: 700, fontSize: "15px" },
+      "& .save": {
+        padding: "2px 8px",
+        borderRadius: "999px",
+        fontSize: "11px",
+        fontWeight: 800,
+        color: "#fff",
+        background: "#10b981",
+      },
+      "& .price": { display: "flex", flexDirection: "column", alignItems: "flex-end", textAlign: "right" },
+      "& .price strong": { fontSize: "15px" },
+      "& .price small": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
+    },
+    "& .trial": {
+      display: "flex",
+      gap: "10px",
+      padding: "12px 14px",
+      borderRadius: "12px",
+      fontSize: "13.5px",
+      color: "#10b981",
+      background: "color-mix(in srgb, #10b981 12%, transparent)",
+      animation: "gangioNoteIn 0.3s cubic-bezier(.23, 1, .32, 1)",
+      "& span:first-child": { flexShrink: 0 },
+    },
+    "& .foot": {
+      display: "flex",
+      flexDirection: "column",
+      gap: "10px",
+      padding: "14px 20px 18px",
+      borderTop: "1px solid var(--gangio-divider)",
+      "&.slim": { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: "12px" },
+    },
+    "& .total": {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "baseline",
+      fontSize: "18px",
+      fontWeight: 800,
+      "& strong": { fontVariantNumeric: "tabular-nums" },
+    },
+    "& .legal": { margin: 0, fontSize: "12px", lineHeight: 1.5, color: "var(--md-sys-color-on-surface-variant)" },
+    "& .agree": {
+      display: "flex",
+      alignItems: "center",
+      gap: "10px",
+      fontSize: "14px",
+      fontWeight: 600,
+      cursor: "pointer",
+      "& input": { position: "absolute", opacity: 0, pointerEvents: "none" },
+      "& .box": {
+        display: "grid",
+        placeItems: "center",
+        width: "22px",
+        height: "22px",
+        borderRadius: "6px",
+        color: "transparent",
+        boxShadow: "inset 0 0 0 2px var(--md-sys-color-outline)",
+        transition: "background 0.15s, color 0.15s, box-shadow 0.15s, transform 0.2s cubic-bezier(.34, 1.56, .64, 1)",
+      },
+      "& input:checked + .box": {
+        color: "#fff",
+        background: "#10b981",
+        boxShadow: "none",
+        transform: "scale(1.08)",
+      },
+      "& input:focus-visible + .box": { outline: "2px solid var(--md-sys-color-primary)", outlineOffset: "2px" },
+    },
+    "& .err": { fontSize: "13px", fontWeight: 600, color: "#f87171" },
+    "& .buttons": { display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "4px" },
+    "& .back": {
+      padding: "10px 6px",
+      border: "none",
+      fontWeight: 700,
+      color: "var(--md-sys-color-on-surface)",
+      background: "transparent",
+      _hover: { textDecoration: "underline" },
+    },
+    "& .go": {
+      display: "inline-flex",
+      alignItems: "center",
+      justifyContent: "center",
+      minWidth: "170px",
+      height: "44px",
+      padding: "0 18px",
+      border: "none",
+      borderRadius: "10px",
+      fontSize: "14.5px",
+      fontWeight: 800,
+      color: "#fff",
+      background: "#10b981",
+      transition: "filter 0.15s, transform 0.12s, opacity 0.15s",
+      "&:hover:not(:disabled)": { filter: "brightness(1.08)", transform: "translateY(-1px)" },
+      "&:active:not(:disabled)": { transform: "scale(0.97)" },
+      "&:disabled": { opacity: 0.45, cursor: "default" },
+    },
+    "& .frame": { position: "relative", flex: 1, minHeight: 0, background: "var(--md-sys-color-surface-container-low)" },
+    "& .frame iframe": { width: "100%", height: "100%", border: "none", display: "block" },
+    "& .loading": { position: "absolute", inset: 0, display: "grid", placeItems: "center" },
+    "& .secure": {
+      display: "flex",
+      alignItems: "center",
+      gap: "6px",
+      fontSize: "12px",
+      color: "var(--md-sys-color-on-surface-variant)",
+    },
+    "& .spin": {
+      width: "18px",
+      height: "18px",
+      borderRadius: "50%",
+      border: "2px solid currentColor",
+      borderRightColor: "transparent",
+      animation: "gangioSpin 0.7s linear infinite",
+    },
+    "& .done": { alignItems: "center", textAlign: "center", padding: "28px 24px 24px" },
+    "& .done h3": { margin: "6px 0 0", fontSize: "22px", fontWeight: 800 },
+    "& .done p": { margin: 0, color: "var(--md-sys-color-on-surface-variant)" },
+    "& .burst": {
+      display: "grid",
+      placeItems: "center",
+      width: "92px",
+      height: "92px",
+      borderRadius: "28px",
+      background: "var(--md-sys-color-surface-container-high)",
+      animation: "tagArtIn 0.6s cubic-bezier(.34, 1.56, .64, 1)",
+      "& img": { width: "60px", height: "60px" },
+    },
+  },
+});
+
 const Base = styled("div", {
-  base: { display: "flex", flexDirection: "column", flexGrow: 1, minWidth: 0, minHeight: 0 },
+  base: { position: "relative", width: "100%", display: "flex", flexDirection: "column", minHeight: 0 },
+});
+
+const Scroll = styled("div", {
+  base: { height: "100%", overflowY: "auto" },
 });
 
 const Page = styled("div", {

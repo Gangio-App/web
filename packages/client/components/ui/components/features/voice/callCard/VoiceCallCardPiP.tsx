@@ -65,7 +65,9 @@ export function VoiceCallCardPiP() {
     if (channel) navigate(channel.path);
   };
 
+  // the sidebar's voice card covers audio-only calls; this only pops up to show a screen or camera
   return (
+    <Show when={preview()}>
     <MiniCard onClick={open}>
       <Header>
         <Symbol size={18}>volume_up</Symbol>
@@ -112,6 +114,7 @@ export function VoiceCallCardPiP() {
         <VoiceCallCardActions size="xs" />
       </div>
     </MiniCard>
+    </Show>
   );
 }
 

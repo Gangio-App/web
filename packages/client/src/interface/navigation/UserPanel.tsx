@@ -64,7 +64,12 @@ export function UserPanel() {
       {(me) => (
         <>
           <VoiceConnected />
-          <Panel onContextMenu={(e) => e.preventDefault()} ref={panel} data-plate={banner() ? "" : undefined}>
+          <Panel
+            onContextMenu={(e) => e.preventDefault()}
+            ref={panel}
+            data-plate={banner() ? "" : undefined}
+            data-joined={voice.channel() ? "" : undefined}
+          >
             <Show when={banner()}>
               <div class="plate" style={{ "background-image": `url('${banner()}')` }} />
             </Show>
@@ -498,6 +503,11 @@ const Panel = styled("div", {
       background: "linear-gradient(90deg, var(--md-sys-color-surface-container-high) 30%, transparent 80%)",
     },
     "& > :not(.plate)": { position: "relative", zIndex: 1 },
+    // under the voice card: the two read as one card
+    "&[data-joined]": {
+      borderRadius: "0 0 16px 16px",
+      clipPath: "inset(0 -40px -40px -40px round 0 0 16px 16px)",
+    },
     "&::after": { zIndex: 0 },
     "& .me": {
       flex: 1,

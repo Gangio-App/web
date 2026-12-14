@@ -153,8 +153,21 @@ const base = cva({
         background: "transparent",
       },
       selected: {
-        "--color": "var(--md-sys-color-on-primary-container)",
-        background: "var(--md-sys-color-primary-container)",
+        "--color": "var(--md-sys-color-on-surface)",
+        background: "var(--md-sys-color-surface-container-highest)",
+        // a short accent bar on the left marks where you are
+        "&::before": {
+          content: '""',
+          position: "absolute",
+          left: "-6px",
+          top: "50%",
+          width: "4px",
+          height: "20px",
+          marginTop: "-10px",
+          borderRadius: "0 4px 4px 0",
+          background: "var(--md-sys-color-primary)",
+          animation: "gangioBarIn 0.25s cubic-bezier(.34, 1.56, .64, 1)",
+        },
       },
     },
   },

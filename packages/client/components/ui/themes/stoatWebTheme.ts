@@ -100,7 +100,7 @@ const themeConstants = {
     xxl: "64px",
   },
   layout: {
-    "width-channel-sidebar": "248px",
+    "width-channel-sidebar": "264px",
     "width-user-context-menu-truncate": "300px",
     "height-message-box": "32vh",
   },

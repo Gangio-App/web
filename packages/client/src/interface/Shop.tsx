@@ -208,10 +208,13 @@ export function Shop() {
   }
 
   /** Buying always goes through the checkout, so nobody buys by accident */
+  /** What you pay: Genesis members get the discount */
+  const priceOf = (item: ShopItem) =>
+    Math.round(item.price * (1 - (profile()?.genesis_discount ?? 0)));
   const checkout = (item: ShopItem) =>
     openModal({
       type: "shop_checkout",
-      item,
+      item: { ...item, price: priceOf(item) },
       balance: profile()?.balance ?? 0,
       onDone: (next) => run(item.id, async () => next),
     });
@@ -228,7 +231,26 @@ export function Shop() {
   };
 
   const myName = () => client().user?.displayName ?? client().user?.username ?? "gangio";
-  const ofType = (p: ShopProfile, type: ShopItem["type"]) => p.items.filter((i) => i.type === type);
+  const [show, setShow] = createSignal<"all" | "new" | "owned">("all");
+  const [sort, setSort] = createSignal<"featured" | "low" | "high" | "rarity">("featured");
+  const RANK = { common: 0, rare: 1, epic: 2, legendary: 3 } as const;
+  const ofType = (p: ShopProfile, type: ShopItem["type"]) => {
+    const list = p.items.filter(
+      (i) =>
+        i.type === type &&
+        (show() === "all" || (show() === "owned") === p.owned.includes(i.id)),
+    );
+    switch (sort()) {
+      case "low":
+        return list.sort((a, b) => a.price - b.price);
+      case "high":
+        return list.sort((a, b) => b.price - a.price);
+      case "rarity":
+        return list.sort((a, b) => RANK[b.rarity] - RANK[a.rarity] || b.price - a.price);
+      default:
+        return list;
+    }
+  };
   const rarityLabel = (r: ShopItem["rarity"]) =>
     ({ common: t`Common`, rare: t`Rare`, epic: t`Epic`, legendary: t`Legendary` })[r];
   const needText = (n: number) => {
@@ -307,7 +329,7 @@ export function Shop() {
     onRemove: () => void;
   }) {
     const owned = () => props.p.owned.includes(props.item.id);
-    const missing = () => props.item.price - props.p.balance;
+    const missing = () => priceOf(props.item) - props.p.balance;
     return (
       <Card
         class={glow({ r: props.item.rarity })}
@@ -328,52 +350,6 @@ export function Shop() {
               <Symbol size={14} fill>check</Symbol>
             </span>
           </Show>
-          <div class="action">
-            <div class="main">
-            <Show
-              when={owned()}
-              fallback={
-                <Action
-                  data-kind={missing() > 0 ? "locked" : "buy"}
-                  disabled={missing() > 0 || busy() === props.item.id}
-                  onClick={props.onBuy}
-                >
-                  <Show when={missing() > 0} fallback={<Trans>Buy</Trans>}>
-                    {needText(missing())}
-                  </Show>
-                </Action>
-              }
-            >
-              <Show
-                when={props.equipped}
-                fallback={
-                  <Action data-kind="equip" disabled={busy() === props.item.id} onClick={props.onEquip}>
-                    <Trans>Equip</Trans>
-                  </Action>
-                }
-              >
-                <Action data-kind="remove" disabled={busy() === props.item.id} onClick={props.onRemove}>
-                  <Trans>Remove</Trans>
-                </Action>
-              </Show>
-            </Show>
-            </div>
-            <Gift
-              aria-label={t`Send as a gift`}
-              title={t`Send as a gift`}
-              onClick={() =>
-                openModal({
-                  type: "shop_gift",
-                  item: props.item,
-                  balance: props.p.balance,
-                  onSent: () => refetch(),
-                })
-              }
-            >
-              <Symbol size={17} fill>redeem</Symbol>
-            </Gift>
-          </div>
-        </div>
         <div class="meta">
           <span class="name">{props.item.name}</span>
           <span class="row">
@@ -385,8 +361,11 @@ export function Shop() {
               when={owned()}
               fallback={
                 <span class="price">
+                  <Show when={priceOf(props.item) < props.item.price}>
+                    <s>{props.item.price.toLocaleString()}</s>
+                  </Show>
                   <Coin size={13} />
-                  {props.item.price.toLocaleString()}
+                  {priceOf(props.item).toLocaleString()}
                 </span>
               }
             >
@@ -397,6 +376,60 @@ export function Shop() {
               </span>
             </Show>
           </span>
+        </div>
+          <div class="action">
+          <div class="main">
+          <Show
+            when={owned()}
+            fallback={
+              <Action
+                data-kind={missing() > 0 ? "locked" : "buy"}
+                disabled={missing() > 0 || busy() === props.item.id}
+                onClick={props.onBuy}
+              >
+                <Show
+                  when={missing() > 0}
+                  fallback={
+                    <>
+                      <Coin size={14} />
+                      {priceOf(props.item).toLocaleString()}
+                    </>
+                  }
+                >
+                  {needText(missing())}
+                </Show>
+              </Action>
+            }
+          >
+            <Show
+              when={props.equipped}
+              fallback={
+                <Action data-kind="equip" disabled={busy() === props.item.id} onClick={props.onEquip}>
+                  <Trans>Equip</Trans>
+                </Action>
+              }
+            >
+              <Action data-kind="remove" disabled={busy() === props.item.id} onClick={props.onRemove}>
+                <Trans>Remove</Trans>
+              </Action>
+            </Show>
+          </Show>
+          </div>
+          <Gift
+            aria-label={t`Send as a gift`}
+            title={t`Send as a gift`}
+            onClick={() =>
+              openModal({
+                type: "shop_gift",
+                item: props.item,
+                balance: props.p.balance,
+                onSent: () => refetch(),
+              })
+            }
+          >
+            <Symbol size={17} fill>redeem</Symbol>
+          </Gift>
+        </div>
         </div>
       </Card>
     );
@@ -449,6 +482,10 @@ export function Shop() {
                       {claimText(p())}
                     </Show>
                   </Checkin>
+                  <Checkin data-link="" onClick={() => navigate("/genesis")}>
+                    <Symbol size={16}>add_circle</Symbol>
+                    <Trans>Get coins</Trans>
+                  </Checkin>
                 </Top>
               )}
             </Show>
@@ -498,15 +535,46 @@ export function Shop() {
                   </button>
                 </Tabs>
 
+                {/* filter and sort for the item tabs */}
+                <Show when={tab() === "frames" || tab() === "names" || tab() === "vibes"}>
+                  <Toolbar>
+                    <div class="chips">
+                      <button data-on={show() === "all" ? "" : undefined} onClick={() => setShow("all")}>
+                        <Trans>All</Trans>
+                      </button>
+                      <button data-on={show() === "new" ? "" : undefined} onClick={() => setShow("new")}>
+                        <Trans>Not owned</Trans>
+                      </button>
+                      <button data-on={show() === "owned" ? "" : undefined} onClick={() => setShow("owned")}>
+                        <Trans>Owned</Trans>
+                      </button>
+                    </div>
+                    <Show when={p().genesis_discount}>
+                      <span class="deal">
+                        <img src="/assets/badges/genesis.svg" alt="" />
+                        <Trans>Genesis: 10% off everything</Trans>
+                      </span>
+                    </Show>
+                    <label class="sort">
+                      <Symbol size={18}>swap_vert</Symbol>
+                      <select value={sort()} onChange={(e) => setSort(e.currentTarget.value as never)}>
+                        <option value="featured">{t`Featured`}</option>
+                        <option value="low">{t`Price: low to high`}</option>
+                        <option value="high">{t`Price: high to low`}</option>
+                        <option value="rarity">{t`Rarity`}</option>
+                      </select>
+                    </label>
+                  </Toolbar>
+                </Show>
+
                 {/* Frames */}
                 <Show when={tab() === "frames"}>
-                  <Grid>
-                    <For each={ofType(p(), "frame")}>
-                      {(item, i) => (
+                  {(() => {
+                    const frameCard = (item: ShopItem, i: number) => (
                         <ItemCard
                           p={p()}
                           item={item}
-                          index={i()}
+                          index={i}
                           equipped={p().equipped === item.id}
                           preview={
                             <Avatar
@@ -520,9 +588,91 @@ export function Shop() {
                           onEquip={() => run(item.id, () => shopEquip(token(), item.id), () => equippedText(item.name))}
                           onRemove={() => run(item.id, () => shopEquip(token(), null), () => t`Frame removed`)}
                         />
-                      )}
-                    </For>
-                  </Grid>
+                    );
+                    // the priciest frame you don't own yet leads the page
+                    const featured = () =>
+                      show() === "all" && sort() === "featured"
+                        ? [...ofType(p(), "frame")]
+                            .filter((f) => !p().owned.includes(f.id))
+                            .sort((a, b) => RANK[b.rarity] - RANK[a.rarity] || b.price - a.price)[0]
+                        : undefined;
+                    const sections = () =>
+                      sort() === "featured"
+                        ? (["legendary", "epic", "rare", "common"] as const)
+                            .map((r) => ({ r, items: ofType(p(), "frame").filter((f) => f.rarity === r) }))
+                            .filter((g) => g.items.length)
+                        : [{ r: undefined, items: ofType(p(), "frame") }];
+                    return (
+                      <>
+                        <Show when={featured()}>
+                          {(f) => (
+                            <Featured class={glow({ r: f().rarity })}>
+                              <div class="art">
+                                <Avatar
+                                  size={112}
+                                  src={client().user?.animatedAvatarURL}
+                                  fallback={client().user?.displayName}
+                                  frame={f().image ?? undefined}
+                                />
+                              </div>
+                              <div class="info">
+                                <span class="eyebrow">
+                                  <Symbol size={14} fill>star</Symbol>
+                                  <Trans>Featured</Trans>
+                                </span>
+                                <h2>{f().name}</h2>
+                                <span class="rarity">
+                                  <i />
+                                  {rarityLabel(f().rarity)}
+                                </span>
+                                <div class="buy">
+                                  <Action
+                                    data-kind={p().balance >= priceOf(f()) ? "buy" : "locked"}
+                                    disabled={p().balance < priceOf(f()) || busy() === f().id}
+                                    onClick={() => checkout(f())}
+                                  >
+                                    <Show when={priceOf(f()) < f().price}>
+                                      <s>{f().price.toLocaleString()}</s>
+                                    </Show>
+                                    <Coin size={15} />
+                                    {priceOf(f()).toLocaleString()}
+                                  </Action>
+                                  <Gift
+                                    aria-label={t`Send as a gift`}
+                                    title={t`Send as a gift`}
+                                    onClick={() =>
+                                      openModal({ type: "shop_gift", item: f(), balance: p().balance, onSent: () => refetch() })
+                                    }
+                                  >
+                                    <Symbol size={18} fill>redeem</Symbol>
+                                  </Gift>
+                                  <button class="peek" onClick={() => details(f())}>
+                                    <Trans>Preview</Trans>
+                                  </button>
+                                </div>
+                              </div>
+                            </Featured>
+                          )}
+                        </Show>
+                        <For each={sections()}>
+                          {(g) => (
+                            <>
+                              <Show when={g.r}>
+                                <SubTitle class={glow({ r: g.r! })} data-rarity="">
+                                  <i />
+                                  {rarityLabel(g.r!)}
+                                  <span class="count">{g.items.length}</span>
+                                </SubTitle>
+                              </Show>
+                              <Grid>
+                                <For each={g.items}>{(item, i) => frameCard(item, i())}</For>
+                              </Grid>
+                            </>
+                          )}
+                        </For>
+                      </>
+                    );
+                  })()}
                 </Show>
 
                 {/* Typing Vibe packs */}
@@ -621,11 +771,11 @@ export function Shop() {
                             when={p().owned.includes(item().id)}
                             fallback={
                               <Action
-                                data-kind={p().balance >= item().price ? "buy" : "locked"}
-                                disabled={p().balance < item().price || busy() === item().id}
+                                data-kind={p().balance >= priceOf(item()) ? "buy" : "locked"}
+                                disabled={p().balance < priceOf(item()) || busy() === item().id}
                                 onClick={() => checkout(item())}
                               >
-                                <Coin size={14} /> {item().price.toLocaleString()}
+                                <Coin size={14} /> {priceOf(item()).toLocaleString()}
                               </Action>
                             }
                           >
@@ -937,6 +1087,12 @@ const Checkin = styled("button", {
     boxShadow: "inset 0 0 0 1px rgba(110, 231, 183, 0.22)",
     transition: "transform 0.15s, filter 0.15s, background 0.15s",
     "& .flame": { color: "#f97316", display: "grid" },
+    "&[data-link]": {
+      cursor: "pointer",
+      color: "#fff",
+      _hover: { background: "rgba(2, 20, 14, 0.7)", transform: "translateY(-1px)" },
+      _active: { transform: "scale(0.97)" },
+    },
     "&[data-ready]": {
       cursor: "pointer",
       color: "#062b22",
@@ -953,6 +1109,10 @@ const Tabs = styled("div", {
   base: {
     position: "relative",
     alignSelf: "flex-start",
+    maxWidth: "100%",
+    overflowX: "auto",
+    overflowY: "hidden",
+    "&::-webkit-scrollbar": { display: "none" },
     display: "inline-flex",
     padding: "4px",
     borderRadius: "12px",
@@ -977,6 +1137,8 @@ const Tabs = styled("div", {
     },
     "& button": {
       position: "relative",
+      flexShrink: 0,
+      whiteSpace: "nowrap",
       padding: "7px 14px",
       border: "none",
       background: "transparent",
@@ -1002,8 +1164,124 @@ const Tabs = styled("div", {
   },
 });
 
+const Toolbar = styled("div", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
+    flexWrap: "wrap",
+    "& .chips": { display: "flex", gap: "6px" },
+    "& .chips button": {
+      height: "30px",
+      padding: "0 12px",
+      border: "1px solid var(--gangio-divider)",
+      borderRadius: "999px",
+      cursor: "pointer",
+      fontSize: "12.5px",
+      fontWeight: 700,
+      color: "var(--md-sys-color-outline)",
+      background: "transparent",
+      transition: "color 0.15s, background 0.15s, border-color 0.15s, transform 0.12s",
+      _hover: { color: "var(--md-sys-color-on-surface)", background: "var(--md-sys-color-surface-container)" },
+      _active: { transform: "scale(0.96)" },
+      "&[data-on]": {
+        color: "var(--md-sys-color-on-surface)",
+        borderColor: "transparent",
+        background: "var(--md-sys-color-surface-container-highest)",
+      },
+    },
+    "& .deal": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "6px",
+      fontSize: "12.5px",
+      fontWeight: 700,
+      color: "var(--md-sys-color-primary)",
+      "& img": { width: "16px", height: "16px" },
+    },
+    "& .sort": {
+      marginLeft: "auto",
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "4px",
+      height: "30px",
+      padding: "0 6px 0 10px",
+      borderRadius: "999px",
+      color: "var(--md-sys-color-outline)",
+      background: "var(--md-sys-color-surface-container)",
+      "& select": {
+        border: "none",
+        outline: "none",
+        cursor: "pointer",
+        font: "inherit",
+        fontSize: "12.5px",
+        fontWeight: 700,
+        color: "var(--md-sys-color-on-surface)",
+        background: "transparent",
+      },
+      "& option": { background: "var(--md-sys-color-surface-container)" },
+    },
+  },
+});
+
+const Featured = styled("div", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "24px",
+    padding: "22px 26px",
+    borderRadius: "18px",
+    background: "radial-gradient(60% 120% at 12% 50%, rgba(var(--rc), 0.22), transparent 70%), var(--md-sys-color-surface-container-low)",
+    boxShadow: "inset 0 0 0 1px rgba(var(--rc), 0.25)",
+    animation: "gangioFadeUp 0.4s cubic-bezier(.22,1,.36,1) both",
+    "& .art": { flexShrink: 0, transition: "transform 0.4s cubic-bezier(.34,1.56,.64,1)" },
+    "&:hover .art": { transform: "scale(1.05) rotate(-3deg)" },
+    "& .info": { display: "flex", flexDirection: "column", gap: "6px", minWidth: 0 },
+    "& .eyebrow": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "5px",
+      fontSize: "11px",
+      fontWeight: 800,
+      letterSpacing: "0.09em",
+      textTransform: "uppercase",
+      color: "rgb(var(--rc))",
+    },
+    "& h2": { margin: 0, fontSize: "24px", fontWeight: 800, letterSpacing: "-0.01em" },
+    "& .rarity": { display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "12.5px", fontWeight: 600, color: "var(--md-sys-color-outline)" },
+    "& .rarity i": { width: "7px", height: "7px", borderRadius: "50%", background: "rgb(var(--rc))" },
+    "& .buy": { display: "flex", gap: "8px", marginTop: "8px", flexWrap: "wrap" },
+    "& .buy > button:first-child": { width: "auto", minWidth: "120px", height: "38px", fontSize: "13.5px" },
+    "& .buy > button:nth-child(2)": { flex: "0 0 38px", height: "38px" },
+    "& .peek": {
+      height: "38px",
+      padding: "0 14px",
+      border: "none",
+      borderRadius: "10px",
+      cursor: "pointer",
+      fontSize: "13px",
+      fontWeight: 700,
+      color: "var(--md-sys-color-on-surface)",
+      background: "transparent",
+      boxShadow: "inset 0 0 0 1px var(--gangio-divider)",
+      transition: "background 0.15s",
+      _hover: { background: "var(--md-sys-color-surface-container)" },
+    },
+    "@media (max-width: 560px)": { flexDirection: "column", textAlign: "center", "& .buy": { justifyContent: "center" } },
+  },
+});
+
 const SubTitle = styled("h3", {
   base: {
+    "&[data-rarity]": { display: "flex", alignItems: "center", gap: "8px", marginTop: "14px", marginBottom: "-2px" },
+    "&[data-rarity] i": { width: "8px", height: "8px", borderRadius: "50%", background: "rgb(var(--rc))" },
+    "& .count": {
+      padding: "1px 7px",
+      borderRadius: "999px",
+      fontSize: "10.5px",
+      letterSpacing: 0,
+      background: "var(--md-sys-color-surface-container-high)",
+    },
     fontSize: "11px",
     fontWeight: 800,
     textTransform: "uppercase",
@@ -1068,15 +1346,9 @@ const Card = styled("div", {
       animation: "gangioPop 0.4s ease-out",
     },
     "& .action": {
-      position: "absolute",
-      left: "8px",
-      right: "8px",
-      bottom: "8px",
-      opacity: 0,
-      transform: "translateY(8px)",
       display: "flex",
       gap: "6px",
-      transition: "opacity 0.18s, transform 0.22s cubic-bezier(.22,1,.36,1)",
+      padding: "0 10px 10px",
     },
     "& .action > .main": { flex: 3, minWidth: 0, display: "flex" },
     "& .meta": { display: "flex", flexDirection: "column", gap: "3px", padding: "10px 12px 12px" },
@@ -1085,19 +1357,18 @@ const Card = styled("div", {
     "& .rarity": { display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "11px", fontWeight: 600, color: "var(--md-sys-color-outline)" },
     "& .rarity i": { width: "6px", height: "6px", borderRadius: "50%", background: "rgb(var(--rc))", boxShadow: "0 0 6px rgb(var(--rc))" },
     "& .price": { display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "12px", fontWeight: 700, color: "var(--md-sys-color-on-surface)", fontVariantNumeric: "tabular-nums" },
+    "& .price s": { fontWeight: 600, color: "var(--md-sys-color-outline)", marginRight: "2px" },
     "& .owned": { fontSize: "11px", fontWeight: 700, color: "var(--md-sys-color-outline)" },
     _hover: {
       transform: "translateY(-3px)",
       boxShadow: "inset 0 0 0 1px rgba(var(--rc), 0.35), 0 14px 30px -18px rgba(var(--rc), 0.8)",
       "& .stage": { background: "radial-gradient(75% 85% at 50% 60%, rgba(var(--rc), 0.34), transparent 72%), var(--md-sys-color-surface-container)" },
       "& .stage > :first-child": { transform: "scale(1.07) translateY(-6px)" },
-      "& .action": { opacity: 1, transform: "translateY(0)" },
     },
-    "&:focus-within .action": { opacity: 1, transform: "translateY(0)" },
     "&[data-equipped]": { boxShadow: `inset 0 0 0 1.5px ${ACCENT}` },
     "&[data-equipped] .owned": { color: "#34d399" },
     "&[data-flash]": { animation: "gangioPop 0.45s ease-out" },
-    "@media (hover: none)": { "& .action": { opacity: 1, transform: "none" } },
+
   },
 });
 
@@ -1121,12 +1392,17 @@ const Action = styled("button", {
     _active: { transform: "scale(0.96)" },
     "&[data-kind=buy]": { color: "#fff", background: ACCENT, _hover: { filter: "brightness(1.1)" } },
     "&[data-kind=equip]": { color: "#0a0a0a", background: "#fff", _hover: { background: "#ede9fe" } },
+    "& s": { opacity: 0.7, fontWeight: 600 },
     "&[data-kind=remove]": {
       color: "var(--md-sys-color-on-surface)",
-      background: "rgba(0, 0, 0, 0.35)",
+      background: "var(--md-sys-color-surface-container-highest)",
       _hover: { background: "rgba(239, 68, 68, 0.75)", color: "#fff" },
     },
-    "&[data-kind=locked]": { cursor: "not-allowed", color: "rgba(255, 255, 255, 0.75)", background: "rgba(0, 0, 0, 0.4)" },
+    "&[data-kind=locked]": {
+      cursor: "not-allowed",
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "var(--md-sys-color-surface-container-highest)",
+    },
     _disabled: { opacity: 0.85 },
   },
 });
@@ -1141,10 +1417,8 @@ const Gift = styled("button", {
     border: "none",
     borderRadius: "10px",
     cursor: "pointer",
-    color: "#fff",
-    background: "rgba(0, 0, 0, 0.4)",
-    backdropFilter: "blur(8px)",
-    boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.12)",
+    color: "var(--md-sys-color-on-surface)",
+    background: "var(--md-sys-color-surface-container-highest)",
     transition: "background 0.15s, transform 0.12s, color 0.15s",
     _hover: { color: "#34d399", background: "rgba(16, 185, 129, 0.22)" },
     _active: { transform: "scale(0.94)" },

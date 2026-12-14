@@ -1,9 +1,11 @@
-import { Show } from "solid-js";
+import { For, Show, createSignal } from "solid-js";
+import { Portal } from "solid-js/web";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
-import { ServerPerks } from "@revolt/common/lib/gangio";
+import { BOOST_TIERS, ServerPerks, UPLOAD_LIMITS } from "@revolt/common/lib/gangio";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 const BOOST_BADGE = "/assets/web/boosted.webp";
 
@@ -43,32 +45,71 @@ export function BoostGoal(props: {
     return Math.min(1, Math.max(0, (props.perks.boosts + partial() - from) / (to - from)));
   };
 
+  // what each level unlocks, for the hover card
+  const perks = (l: number) => {
+    const emoji = BOOST_TIERS[l - 1]?.emoji ?? 0;
+    const mb = Math.round((UPLOAD_LIMITS[l] ?? 0) / 1e6);
+    return (
+      [
+        [
+          { icon: "workspace_premium", text: t`Boosted badge on the banner` },
+          { icon: "gif_box", text: t`Animated server icon` },
+          { icon: "wallpaper", text: t`Invite background` },
+        ],
+        [
+          { icon: "link", text: t`Custom invite link` },
+          { icon: "sell", text: t`Server tag next to members' names` },
+        ],
+        [{ icon: "panorama", text: t`Animated server banner` }],
+      ][l - 1] ?? []
+    ).concat([
+      { icon: "add_reaction", text: t`${emoji} emoji slots` },
+      { icon: "upload_file", text: t`Uploads up to ${mb} MB` },
+    ]);
+  };
+  const shownLevel = () => (goal().max ? level() : nextLevel());
+  const total = () => tiers()[tiers().length - 1];
+  const boostsText = () => {
+    const n = props.perks.boosts;
+    const of = goal().next ?? total();
+    return t`${n} / ${of} boosts`;
+  };
+  const leftText = () => {
+    const n = missing();
+    const l = nextLevel();
+    return n === 1 ? t`1 more boost to Level ${l}` : t`${n} more boosts to Level ${l}`;
+  };
+
+  // hover card, placed under the bar (portal so the sidebar can't clip it)
+  const [card, setCard] = createSignal<{ x: number; y: number }>();
+  let hoverTimer: ReturnType<typeof setTimeout> | undefined;
+  const enter = (e: MouseEvent) => {
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    clearTimeout(hoverTimer);
+    hoverTimer = setTimeout(() => setCard({ x: r.left + r.width / 2, y: r.bottom + 8 }), 250);
+  };
+  const leave = () => {
+    clearTimeout(hoverTimer);
+    setCard(undefined);
+  };
+
   return (
+    <>
     <Bar
       type="button"
-      onClick={() => props.onClick?.()}
+      onClick={() => {
+        leave();
+        props.onClick?.();
+      }}
+      onMouseEnter={enter}
+      onMouseLeave={leave}
       data-max={goal().max ? "" : undefined}
-      title={t`Boost this server`}
     >
       <div class="top">
         <img src={BOOST_BADGE} alt="" draggable={false} />
         <span class="goal">
-          <Show
-            when={!goal().max}
-            fallback={
-              <Trans>
-                Level {level()} <span class="dim">· Full power</span>
-              </Trans>
-            }
-          >
-            <Show
-              when={level() > 0}
-              fallback={<Trans>{missing()} boosts to Level 1</Trans>}
-            >
-              <Trans>
-                Level {level()} <span class="dim">· {missing()} to Level {nextLevel()}</span>
-              </Trans>
-            </Show>
+          <Show when={!goal().max} fallback={<Trans>Level {level()} reached</Trans>}>
+            <Trans>Goal: Level {nextLevel()}</Trans>
           </Show>
         </span>
         <span class="cta">
@@ -84,25 +125,115 @@ export function BoostGoal(props: {
         ))}
       </div>
     </Bar>
+    <Show when={card()}>
+      {(pos) => (
+        <Portal>
+          <HoverCard style={{ left: `${pos().x}px`, top: `${pos().y}px` }}>
+            <div class="head">
+              <img src={BOOST_BADGE} alt="" />
+              <div>
+                <strong>{boostsText()}</strong>
+                <span>
+                  <Show when={!goal().max} fallback={<Trans>Every perk is unlocked</Trans>}>
+                    {leftText()}
+                  </Show>
+                </span>
+              </div>
+            </div>
+            <div class="meter">
+              <i style={{ width: `${goal().progress * 100}%` }} />
+            </div>
+            <span class="sub">
+              <Show when={!goal().max} fallback={<Trans>Unlocked at Level {level()}</Trans>}>
+                <Trans>Unlocks at Level {shownLevel()}</Trans>
+              </Show>
+            </span>
+            <ul>
+              <For each={perks(shownLevel())}>
+                {(perk, i) => (
+                  <li style={{ "animation-delay": `${i() * 30}ms` }}>
+                    <Symbol size={16}>{perk.icon}</Symbol>
+                    {perk.text}
+                  </li>
+                )}
+              </For>
+            </ul>
+          </HoverCard>
+        </Portal>
+      )}
+    </Show>
+    </>
   );
 }
+
+const HoverCard = styled("div", {
+  base: {
+    position: "fixed",
+    zIndex: 60,
+    width: "250px",
+    transform: "translateX(-50%)",
+    display: "flex",
+    flexDirection: "column",
+    gap: "8px",
+    padding: "12px",
+    borderRadius: "14px",
+    pointerEvents: "none",
+    color: "var(--md-sys-color-on-surface)",
+    background: "var(--md-sys-color-surface-container-high)",
+    boxShadow: "0 16px 40px -12px rgba(0, 0, 0, 0.6), inset 0 0 0 1px var(--gangio-divider)",
+    animation: "gangioMenuRise 0.18s cubic-bezier(.23, 1, .32, 1)",
+    transformOrigin: "top center",
+    "& .head": { display: "flex", alignItems: "center", gap: "10px" },
+    "& .head img": { width: "28px", height: "28px" },
+    "& .head div": { display: "flex", flexDirection: "column" },
+    "& .head strong": { fontSize: "14px", fontWeight: 800, fontVariantNumeric: "tabular-nums" },
+    "& .head span": { fontSize: "12.5px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& .meter": {
+      height: "4px",
+      borderRadius: "999px",
+      overflow: "hidden",
+      background: "color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent)",
+    },
+    "& .meter i": { display: "block", height: "100%", borderRadius: "inherit", background: "#10b981" },
+    "& .sub": {
+      marginTop: "2px",
+      fontSize: "10.5px",
+      fontWeight: 800,
+      letterSpacing: "0.08em",
+      textTransform: "uppercase",
+      color: "var(--md-sys-color-outline)",
+    },
+    "& ul": { listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: "6px" },
+    "& li": {
+      display: "flex",
+      alignItems: "center",
+      gap: "8px",
+      fontSize: "13px",
+      animation: "gangioNoteIn 0.22s cubic-bezier(.23, 1, .32, 1) backwards",
+    },
+    "& li > span:first-child": { color: "var(--md-sys-color-primary)" },
+  },
+});
 
 const Bar = styled("button", {
   base: {
     display: "flex",
     flexDirection: "column",
     gap: "8px",
-    width: "100%",
+    width: "auto",
+    margin: "8px 10px 4px",
     padding: "10px 12px 12px",
+    borderRadius: "12px",
+    background: "var(--md-sys-color-surface-container)",
+    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent)",
     border: "none",
-    background: "transparent",
     cursor: "pointer",
     font: "inherit",
     textAlign: "start",
     color: "var(--md-sys-color-on-surface)",
     transition: "background-color var(--transitions-fast)",
     _hover: {
-      background: "color-mix(in srgb, var(--md-sys-color-on-surface) 4%, transparent)",
+      background: "var(--md-sys-color-surface-container-high)",
       "& .cta": { color: "var(--md-sys-color-on-surface)" },
       "& .seg": { background: "color-mix(in srgb, var(--md-sys-color-on-surface) 16%, transparent)" },
       "& .arrow": { transform: "translateX(2px)" },
