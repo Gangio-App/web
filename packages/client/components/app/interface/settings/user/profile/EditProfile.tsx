@@ -9,6 +9,8 @@ import { Avatar, CategoryButton, iconSize } from "@revolt/ui";
 
 import MdGroups from "@material-design-icons/svg/outlined/groups.svg?component-solid";
 
+import { TypingVibeSettings } from "@revolt/app/interface/vibes/TypingVibeSettings";
+
 import { AvatarFrameSettings } from "./AvatarFrameSettings";
 import { NameStyleSettings } from "./NameStyleSettings";
 import { UserProfileEditor } from "./UserProfileEditor";
@@ -30,6 +32,12 @@ export function EditProfile() {
 
       <Group title={<Trans>Name style</Trans>}>
         <NameStyleSettings />
+      </Group>
+
+      <Group title={<Trans>Typing Vibe</Trans>}>
+        <div id="typing-vibe">
+          <TypingVibeSettings />
+        </div>
       </Group>
 
       <Group title={<Trans>Server profiles</Trans>}>

@@ -1,9 +1,10 @@
-import { For, Show, createEffect, createResource, createSignal, on } from "solid-js";
+import { For, Show, createEffect, createResource, createSignal, on, onCleanup } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { useNavigate } from "@solidjs/router";
 import { styled } from "styled-system/jsx";
 
+import { SaveBar } from "@revolt/app/interface/settings/SaveBar";
 import { useClient } from "@revolt/client";
 import {
   ANIMATIONS,
@@ -24,8 +25,8 @@ import { VibeEmojiView, VibeEmojis, VibeText } from "./VibeEmojis";
 const BLANK: Vibe = { emojis: [{ u: "✨" }, { u: "💖" }, { u: "🌸" }], animation: "bounce", text: "is typing…" };
 
 /**
- * Settings → Typing Vibe: three emojis, an animation and a text that others
- * see while you type.
+ * Profile → Typing Vibe: three emojis, an animation and a line (picked from a
+ * list) that others see while you type.
  */
 export function TypingVibeSettings() {
   const { t } = useLingui();
@@ -35,32 +36,52 @@ export function TypingVibeSettings() {
   const modals = useModals();
   const token = () => state.auth.getSession()?.token;
 
-  const [mine, { refetch }] = createResource(() => fetchMyVibe(token()));
+  const [mine, { refetch }] = createResource(() => fetchMyVibe(token()).catch(() => null));
   const [draft, setDraft] = createSignal<Vibe>(BLANK);
   const [slot, setSlot] = createSignal(0);
   const [source, setSource] = createSignal<"emoji" | "server">("emoji");
+  const [textOpen, setTextOpen] = createSignal(false);
   const [busy, setBusy] = createSignal(false);
-  const [note, setNote] = createSignal<{ text: string; error?: boolean }>();
+  const [failed, setFailed] = createSignal(false);
 
-  createEffect(on(() => mine(), (m) => m?.vibe && setDraft({ ...m.vibe, emojis: [...m.vibe.emojis] })));
+  const saved = () => mine()?.vibe ?? null;
+  const reset = () => {
+    const v = saved();
+    setDraft(v ? { ...v, emojis: [...v.emojis] } : BLANK);
+    setFailed(false);
+  };
+  createEffect(on(() => mine(), reset));
 
-  const unlocked = (a: string) => mine()?.animations.includes(a) ?? a === "none";
-  const name = () => client().user?.displayName ?? client().user?.username ?? "you";
-  const dirty = () => JSON.stringify(draft()) !== JSON.stringify(mine()?.vibe ?? null);
+  const unlocked = (a: string) =>
+    mine()?.animations.includes(a) ?? (a === "none" || a === "bounce" || a === "pulse");
+  const name = () => client().user?.displayName ?? client().user?.username ?? "";
+  const changed = () => JSON.stringify(draft()) !== JSON.stringify(saved() ?? BLANK);
   const serverEmojis = () => client().emojis.toList().slice(0, 300);
 
-  const animationLabel = (a: string) =>
-    ({
-      none: t`None`,
-      bounce: t`Bounce`,
-      pulse: t`Pulse`,
-      float: t`Float`,
-      spin: t`Spin`,
-      shake: t`Shake`,
-      wave: t`Wave`,
-      rainbow: t`Prism`,
-      pop: t`Pop`,
-    })[a] ?? a;
+  const animationLabel = (a: string) => {
+    switch (a) {
+      case "none":
+        return t`None`;
+      case "bounce":
+        return t`Bounce`;
+      case "pulse":
+        return t`Pulse`;
+      case "float":
+        return t`Float`;
+      case "spin":
+        return t`Spin`;
+      case "shake":
+        return t`Shake`;
+      case "wave":
+        return t`Wave`;
+      case "rainbow":
+        return t`Prism`;
+      case "pop":
+        return t`Pop`;
+      default:
+        return a;
+    }
+  };
 
   function setEmoji(e: VibeEmoji) {
     setDraft((d) => {
@@ -83,43 +104,59 @@ export function TypingVibeSettings() {
 
   async function save(vibe: Vibe | null) {
     setBusy(true);
-    setNote(undefined);
+    setFailed(false);
     try {
-      const saved = await saveVibe(token(), vibe);
-      rememberVibe(client().user!.id, saved);
+      const next = await saveVibe(token(), vibe);
+      rememberVibe(client().user!.id, next);
       await refetch();
-      if (!vibe) setDraft(BLANK);
-      setNote({ text: vibe ? t`Saved. People see this while you type.` : t`Back to the normal typing indicator.` });
-    } catch (e) {
-      setNote({ text: (e as Error).message, error: true });
+    } catch {
+      setFailed(true);
     } finally {
       setBusy(false);
     }
   }
 
+  // close the text dropdown on outside click
+  let textBox: HTMLDivElement | undefined;
+  const onDown = (e: MouseEvent) => {
+    if (textBox && !textBox.contains(e.target as Node)) setTextOpen(false);
+  };
+  document.addEventListener("mousedown", onDown);
+  onCleanup(() => document.removeEventListener("mousedown", onDown));
+
   return (
     <Page>
       {/* Preview, as people see it above the message box */}
       <Preview>
-        <div class="chat">
-          <div class="ghost" />
-          <div class="ghost short" />
-          <div class="typing">
-            <VibeEmojis vibe={draft()} size={18} />
-            <span>
-              <strong>{name()}</strong> <VibeText vibe={draft()} />
-            </span>
-          </div>
-          <div class="box">
-            <Trans>Message #general</Trans>
-          </div>
+        <div class="typing">
+          <VibeEmojis vibe={draft()} size={18} />
+          <span>
+            <strong>{name()}</strong> <VibeText vibe={draft()} />
+          </span>
+        </div>
+        <div class="box">
+          <Trans>Message #general</Trans>
+        </div>
+        <div class="tools">
+          <button type="button" onClick={surprise}>
+            <Symbol size={16} fill>
+              casino
+            </Symbol>
+            <Trans>Surprise me</Trans>
+          </button>
+          <Show when={saved()}>
+            <button type="button" disabled={busy()} onClick={() => void save(null)}>
+              <Symbol size={16}>block</Symbol>
+              <Trans>Turn off</Trans>
+            </button>
+          </Show>
         </div>
       </Preview>
 
       <Section>
-        <h3>
+        <h4>
           <Trans>Emojis</Trans>
-        </h3>
+        </h4>
         <div class="slots">
           <For each={[0, 1, 2]}>
             {(i) => (
@@ -131,7 +168,7 @@ export function TypingVibeSettings() {
                 aria-label={t`Emoji ${i + 1}`}
               >
                 <Show when={draft().emojis[i]} fallback={<Symbol size={22}>add_reaction</Symbol>}>
-                  {(e) => <VibeEmojiView emoji={e()} size={30} />}
+                  {(e) => <VibeEmojiView emoji={e()} size={28} />}
                 </Show>
               </button>
             )}
@@ -153,7 +190,7 @@ export function TypingVibeSettings() {
                 <For each={EMOJI_IDEAS}>
                   {(u) => (
                     <button type="button" onClick={() => setEmoji({ u })} aria-label={u}>
-                      <VibeEmojiView emoji={{ u }} size={24} />
+                      <VibeEmojiView emoji={{ u }} size={22} />
                     </button>
                   )}
                 </For>
@@ -170,7 +207,7 @@ export function TypingVibeSettings() {
                 <For each={serverEmojis()}>
                   {(e) => (
                     <button type="button" title={`:${e.name}:`} onClick={() => setEmoji({ c: e.id })}>
-                      <VibeEmojiView emoji={{ c: e.id }} size={24} />
+                      <VibeEmojiView emoji={{ c: e.id }} size={22} />
                     </button>
                   )}
                 </For>
@@ -181,15 +218,59 @@ export function TypingVibeSettings() {
       </Section>
 
       <Section>
-        <h3>
+        <h4>
+          <Trans>Text</Trans>
+        </h4>
+        <div class="select" ref={textBox}>
+          <button
+            type="button"
+            class="current"
+            data-open={textOpen() ? "" : undefined}
+            onClick={() => setTextOpen((v) => !v)}
+          >
+            <VibeEmojis vibe={draft()} size={15} />
+            <span class="line">
+              <strong>{name()}</strong> <VibeText vibe={draft()} />
+            </span>
+            <Symbol size={20}>{textOpen() ? "expand_less" : "expand_more"}</Symbol>
+          </button>
+          <Show when={textOpen()}>
+            <div class="menu">
+              <For each={TEXT_IDEAS.includes(draft().text) ? TEXT_IDEAS : [draft().text, ...TEXT_IDEAS]}>
+                {(text) => (
+                  <button
+                    type="button"
+                    data-on={draft().text === text ? "" : undefined}
+                    onClick={() => {
+                      setDraft((d) => ({ ...d, text }));
+                      setTextOpen(false);
+                    }}
+                  >
+                    <VibeEmojis vibe={{ ...draft(), text }} size={14} />
+                    <span class="line">
+                      <strong>{name()}</strong> {text}
+                    </span>
+                    <Show when={draft().text === text}>
+                      <Symbol size={18}>check</Symbol>
+                    </Show>
+                  </button>
+                )}
+              </For>
+            </div>
+          </Show>
+        </div>
+      </Section>
+
+      <Section>
+        <h4>
           <Trans>Animation</Trans>
-        </h3>
-        <div class="chips">
+        </h4>
+        <div class="anims">
           <For each={ANIMATIONS}>
             {(a) => (
               <button
                 type="button"
-                class="chip"
+                class="anim"
                 data-on={draft().animation === a ? "" : undefined}
                 data-locked={unlocked(a) ? undefined : ""}
                 onClick={() => {
@@ -200,12 +281,15 @@ export function TypingVibeSettings() {
                   }
                 }}
               >
-                <Show when={!unlocked(a)}>
-                  <Symbol size={14} fill>
-                    lock
-                  </Symbol>
-                </Show>
-                {animationLabel(a)}
+                <VibeEmojis vibe={{ ...draft(), animation: a, text: "" }} size={16} />
+                <span>
+                  <Show when={!unlocked(a)}>
+                    <Symbol size={13} fill>
+                      lock
+                    </Symbol>
+                  </Show>
+                  {animationLabel(a)}
+                </span>
               </button>
             )}
           </For>
@@ -215,104 +299,71 @@ export function TypingVibeSettings() {
         </p>
       </Section>
 
-      <Section>
-        <h3>
-          <Trans>Text</Trans>
-        </h3>
-        <input
-          class="text"
-          maxLength={28}
-          value={draft().text}
-          onInput={(e) => setDraft((d) => ({ ...d, text: e.currentTarget.value }))}
-          placeholder={t`is typing…`}
-        />
-        <div class="chips">
-          <For each={TEXT_IDEAS}>
-            {(text) => (
-              <button
-                type="button"
-                class="chip"
-                data-on={draft().text === text ? "" : undefined}
-                onClick={() => setDraft((d) => ({ ...d, text }))}
-              >
-                {text}
-              </button>
-            )}
-          </For>
-        </div>
-      </Section>
-
-      <Show when={note()}>
-        <p class="note" data-error={note()!.error ? "" : undefined}>
-          {note()!.text}
-        </p>
+      <Show when={changed() && draft().emojis.length}>
+        <SaveBar>
+          <span>
+            <Show when={failed()} fallback={<Trans>Careful, you have unsaved changes!</Trans>}>
+              <span class="err">
+                <Trans>Couldn't save your changes. Try again.</Trans>
+              </span>
+            </Show>
+          </span>
+          <button type="button" class="reset" disabled={busy()} onClick={reset}>
+            <Trans>Reset</Trans>
+          </button>
+          <button type="button" class="save" disabled={busy()} onClick={() => void save(draft())}>
+            <Trans>Save changes</Trans>
+          </button>
+        </SaveBar>
       </Show>
-
-      <Actions>
-        <button type="button" class="ghost" onClick={surprise}>
-          <Symbol size={18} fill>
-            casino
-          </Symbol>
-          <Trans>Surprise me</Trans>
-        </button>
-        <button type="button" class="ghost" disabled={busy() || !mine()?.vibe} onClick={() => void save(null)}>
-          <Symbol size={18}>block</Symbol>
-          <Trans>Reset</Trans>
-        </button>
-        <button
-          type="button"
-          class="primary"
-          disabled={busy() || !dirty() || !draft().emojis.length}
-          onClick={() => void save(draft())}
-        >
-          <Trans>Save</Trans>
-        </button>
-      </Actions>
     </Page>
   );
 }
 
 const Page = styled("div", {
-  base: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "22px",
-    paddingBottom: "24px",
-    "& .note": { margin: 0, fontWeight: 600, color: "var(--md-sys-color-on-surface-variant)" },
-    "& .note[data-error]": { color: "var(--md-sys-color-error)" },
-  },
+  base: { display: "flex", flexDirection: "column", gap: "16px" },
 });
 
 const Preview = styled("div", {
   base: {
-    padding: "22px",
-    borderRadius: "20px",
+    display: "flex",
+    flexDirection: "column",
+    gap: "8px",
+    padding: "16px",
+    borderRadius: "16px",
     background: "var(--md-sys-color-surface-container-low)",
     border: "1px solid color-mix(in srgb, var(--md-sys-color-outline) 25%, transparent)",
-    "& .chat": { display: "flex", flexDirection: "column", gap: "10px", maxWidth: "460px", margin: "0 auto" },
-    "& .ghost": {
-      height: "14px",
-      width: "70%",
-      borderRadius: "7px",
-      background: "var(--md-sys-color-surface-container-highest)",
-    },
-    "& .ghost.short": { width: "45%" },
     "& .typing": {
       display: "flex",
       alignItems: "center",
       gap: "8px",
-      marginTop: "8px",
       fontSize: "14px",
       color: "var(--md-sys-color-on-surface-variant)",
     },
     "& .typing strong": { color: "var(--md-sys-color-on-surface)" },
     "& .box": {
       padding: "10px 14px",
-      borderRadius: "14px",
+      borderRadius: "12px",
       fontSize: "14px",
       color: "var(--md-sys-color-outline)",
       background: "var(--md-sys-color-surface-container-highest)",
     },
+    "& .tools": { display: "flex", gap: "6px", marginTop: "2px" },
+    "& .tools button": {
+      all: "unset",
+      cursor: "pointer",
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "6px",
+      padding: "6px 12px",
+      borderRadius: "10px",
+      fontSize: "13px",
+      fontWeight: 700,
+      color: "var(--md-sys-color-on-surface)",
+      background: "var(--md-sys-color-surface-container-high)",
+      _hover: { background: "var(--md-sys-color-surface-container-highest)" },
+    },
+    "& .tools button:disabled": { opacity: 0.5, cursor: "default" },
   },
 });
 
@@ -320,42 +371,35 @@ const Section = styled("section", {
   base: {
     display: "flex",
     flexDirection: "column",
-    gap: "10px",
-    "& h3": {
+    gap: "8px",
+    "& h4": {
       margin: 0,
-      fontSize: "12px",
-      fontWeight: 800,
-      letterSpacing: "0.06em",
-      textTransform: "uppercase",
+      fontSize: "12.5px",
+      fontWeight: 700,
       color: "var(--md-sys-color-on-surface-variant)",
     },
-    "& .slots": { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "10px" },
+    "& .slots": { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "8px" },
     "& .slot": {
       all: "unset",
       cursor: "pointer",
-      height: "72px",
+      height: "60px",
       display: "grid",
       placeItems: "center",
-      borderRadius: "16px",
+      borderRadius: "14px",
       color: "var(--md-sys-color-on-surface-variant)",
       background: "var(--md-sys-color-surface-container)",
       border: "2px solid transparent",
-      transition: "border-color 0.15s, background 0.15s",
       _hover: { background: "var(--md-sys-color-surface-container-high)" },
     },
     "& .slot[data-active]": { borderColor: "var(--md-sys-color-primary)" },
-    "& .picker": {
-      padding: "10px",
-      borderRadius: "16px",
-      background: "var(--md-sys-color-surface-container)",
-    },
-    "& .seg": { display: "flex", gap: "4px", marginBottom: "8px" },
+    "& .picker": { padding: "8px", borderRadius: "14px", background: "var(--md-sys-color-surface-container)" },
+    "& .seg": { display: "flex", gap: "4px", marginBottom: "6px" },
     "& .seg button": {
       all: "unset",
       cursor: "pointer",
-      padding: "6px 12px",
-      borderRadius: "10px",
-      fontSize: "13px",
+      padding: "5px 11px",
+      borderRadius: "9px",
+      fontSize: "12.5px",
       fontWeight: 700,
       color: "var(--md-sys-color-on-surface-variant)",
     },
@@ -365,80 +409,82 @@ const Section = styled("section", {
     },
     "& .grid": {
       display: "grid",
-      gridTemplateColumns: "repeat(auto-fill, minmax(40px, 1fr))",
-      gap: "4px",
-      maxHeight: "176px",
+      gridTemplateColumns: "repeat(auto-fill, minmax(36px, 1fr))",
+      gap: "2px",
+      maxHeight: "152px",
       overflowY: "auto",
     },
     "& .grid button": {
       all: "unset",
       cursor: "pointer",
-      height: "40px",
+      height: "36px",
       display: "grid",
       placeItems: "center",
-      borderRadius: "10px",
+      borderRadius: "9px",
       _hover: { background: "var(--md-sys-color-surface-container-highest)" },
     },
     "& .empty": { gridColumn: "1 / -1", margin: "8px", color: "var(--md-sys-color-on-surface-variant)" },
-    "& .chips": { display: "flex", flexWrap: "wrap", gap: "6px" },
-    "& .chip": {
+
+    "& .select": { position: "relative" },
+    "& .current, & .menu button": {
       all: "unset",
+      boxSizing: "border-box",
       cursor: "pointer",
-      display: "inline-flex",
+      width: "100%",
+      display: "flex",
       alignItems: "center",
-      gap: "4px",
-      padding: "7px 12px",
-      borderRadius: "999px",
-      fontSize: "13px",
-      fontWeight: 600,
-      color: "var(--md-sys-color-on-surface)",
-      background: "var(--md-sys-color-surface-container-high)",
+      gap: "10px",
+      padding: "11px 14px",
+      fontSize: "14px",
+      color: "var(--md-sys-color-on-surface-variant)",
+    },
+    "& .current": {
+      borderRadius: "12px",
+      background: "var(--md-sys-color-surface-container)",
       border: "1.5px solid transparent",
     },
-    "& .chip[data-on]": {
-      borderColor: "var(--md-sys-color-primary)",
-      background: "color-mix(in srgb, var(--md-sys-color-primary) 16%, transparent)",
-    },
-    "& .chip[data-locked]": { color: "var(--md-sys-color-on-surface-variant)", opacity: 0.75 },
-    "& .hint": { margin: 0, fontSize: "12.5px", color: "var(--md-sys-color-on-surface-variant)" },
-    "& .text": {
-      padding: "11px 14px",
+    "& .current[data-open]": { borderColor: "var(--md-sys-color-primary)" },
+    "& .line": { flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" },
+    "& .line strong": { color: "var(--md-sys-color-on-surface)" },
+    "& .menu": {
+      position: "absolute",
+      zIndex: 5,
+      top: "calc(100% + 6px)",
+      left: 0,
+      right: 0,
+      maxHeight: "280px",
+      overflowY: "auto",
+      padding: "4px",
       borderRadius: "12px",
-      border: "1.5px solid color-mix(in srgb, var(--md-sys-color-outline) 40%, transparent)",
-      background: "var(--md-sys-color-surface-container)",
-      color: "var(--md-sys-color-on-surface)",
-      font: "inherit",
-      outline: "none",
-      _focus: { borderColor: "var(--md-sys-color-primary)" },
+      background: "var(--md-sys-color-surface-container-high)",
+      boxShadow: "0 14px 36px -10px rgba(0, 0, 0, 0.55)",
+      animation: "gangioFadeUp 0.16s ease-out",
     },
-  },
-});
+    "& .menu button": { borderRadius: "9px", padding: "9px 12px" },
+    "& .menu button:hover": { background: "var(--md-sys-color-surface-container-highest)" },
+    "& .menu button[data-on]": { color: "var(--md-sys-color-on-surface)" },
 
-const Actions = styled("div", {
-  base: {
-    display: "flex",
-    gap: "8px",
-    flexWrap: "wrap",
-    "& button": {
+    "& .anims": { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(104px, 1fr))", gap: "6px" },
+    "& .anim": {
       all: "unset",
       cursor: "pointer",
-      display: "inline-flex",
+      display: "flex",
+      flexDirection: "column",
       alignItems: "center",
       gap: "6px",
-      padding: "10px 16px",
+      padding: "10px 6px",
       borderRadius: "12px",
-      fontWeight: 700,
-      fontSize: "14px",
-    },
-    "& button:disabled": { opacity: 0.5, cursor: "default" },
-    "& .ghost": {
+      fontSize: "12.5px",
+      fontWeight: 600,
       color: "var(--md-sys-color-on-surface)",
-      background: "var(--md-sys-color-surface-container-high)",
+      background: "var(--md-sys-color-surface-container)",
+      border: "1.5px solid transparent",
+      _hover: { background: "var(--md-sys-color-surface-container-high)" },
     },
-    "& .primary": {
-      marginLeft: "auto",
-      color: "var(--md-sys-color-on-primary)",
-      background: "var(--md-sys-color-primary)",
-    },
+    "& .anim span": { display: "inline-flex", alignItems: "center", gap: "3px" },
+    "& .anim[data-on]": { borderColor: "var(--md-sys-color-primary)" },
+    "& .anim[data-locked]": { color: "var(--md-sys-color-on-surface-variant)" },
+    "& .anim[data-locked] > span:first-child": { opacity: 0.45 },
+    "& .hint": { margin: 0, fontSize: "12.5px", color: "var(--md-sys-color-on-surface-variant)" },
   },
 });

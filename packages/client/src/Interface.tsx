@@ -31,6 +31,7 @@ import { Landing } from "./interface/Landing";
 import { Sidebar } from "./interface/Sidebar";
 import { MobileNavbar } from "./interface/navigation/MobileNavbar";
 import { Shortcuts } from "./interface/Shortcuts";
+import { decodeTime } from "ulid";
 
 /**
  * Application layout
@@ -92,7 +93,19 @@ const Interface = (props: { children: JSX.Element }) => {
     const userId = client().user?.id;
     if (!userId) return;
 
-    const inviteCode = import.meta.env.VITE_AUTO_JOIN_INVITE || "Testers";
+    // only fresh accounts (first week) get auto-joined, so changing the
+    // invite never pulls in people who already left the server
+    try {
+      if (Date.now() - decodeTime(userId) > 7 * 86400e3) return;
+    } catch {
+      return;
+    }
+
+    // the invite is set in the admin panel (Onboarding)
+    const inviteCode = await fetch("/api/news/public/onboarding")
+      .then((r) => r.json())
+      .then((d: { invite?: string | null }) => d.invite || null)
+      .catch(() => null);
     if (!inviteCode) return;
 
     const key = `auto_join_invite:${inviteCode}:${userId}`;

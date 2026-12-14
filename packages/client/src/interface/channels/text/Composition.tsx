@@ -120,15 +120,22 @@ export function MessageComposition(props: Props) {
   /** Tone for the next message (joke, serious, …) */
   const [tone, setTone] = createSignal<ToneKey>();
   const [toneMenu, setToneMenu] = createSignal(false);
-  const toneLabel = (key: ToneKey) =>
-    ({
-      joke: t`joke`,
-      serious: t`serious`,
-      question: t`question`,
-      hype: t`hype`,
-      venting: t`venting`,
-      sarcasm: t`sarcasm`,
-    })[key];
+  const toneLabel = (tone: ToneKey) => {
+    switch (tone) {
+      case "joke":
+        return t`joke`;
+      case "serious":
+        return t`serious`;
+      case "question":
+        return t`question`;
+      case "hype":
+        return t`hype`;
+      case "venting":
+        return t`venting`;
+      case "sarcasm":
+        return t`sarcasm`;
+    }
+  };
   let slowModeInterval: ReturnType<typeof setInterval> | undefined;
 
   /**

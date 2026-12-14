@@ -1251,8 +1251,12 @@ msgid "Avatar"
 msgstr "Avatar"
 
 #: components/app/interface/settings/UserSettings.tsx
-msgid "avatar banner bio frame name style"
-msgstr "avatar banner bio frame name style"
+#~ msgid "avatar banner bio frame name style"
+#~ msgstr "avatar banner bio frame name style"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "avatar banner bio frame name style typing vibe"
+msgstr "avatar banner bio frame name style typing vibe"
 
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Avatar frame"
@@ -1284,8 +1288,8 @@ msgid "Back to login"
 msgstr "Back to login"
 
 #: components/app/interface/vibes/TypingVibeSettings.tsx
-msgid "Back to the normal typing indicator."
-msgstr "Back to the normal typing indicator."
+#~ msgid "Back to the normal typing indicator."
+#~ msgstr "Back to the normal typing indicator."
 
 #: components/modal/modals/Badges.tsx
 msgid "Badge"
@@ -1635,6 +1639,7 @@ msgstr "Cancel request"
 msgid "Cannot edit this message."
 msgstr "Cannot edit this message."
 
+#: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/CategorySettings.tsx
 #: components/app/interface/settings/user/profile/UserProfileEditor.tsx
 #: components/app/interface/settings/server/ServerTagSettings.tsx
@@ -2384,6 +2389,7 @@ msgstr "Couldn't move {name} here"
 msgid "Couldn't open a DM. They may only accept messages from friends."
 msgstr "Couldn't open a DM. They may only accept messages from friends."
 
+#: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/user/profile/UserProfileEditor.tsx
 #: components/app/interface/settings/server/Overview.tsx
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
@@ -4529,8 +4535,8 @@ msgid "irrelevant joke badge 2"
 msgstr "irrelevant joke badge 2"
 
 #: components/app/interface/vibes/TypingVibeSettings.tsx
-msgid "is typing…"
-msgstr "is typing…"
+#~ msgid "is typing…"
+#~ msgstr "is typing…"
 
 #: components/app/interface/settings/user/Language.tsx
 #: components/app/interface/settings/user/Language.tsx
@@ -7041,11 +7047,11 @@ msgstr "sarcasm"
 
 #: components/modal/modals/ServerIdentity.tsx
 #: components/modal/modals/CustomStatus.tsx
-#: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Save"
 msgstr "Save"
 
+#: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/CategorySettings.tsx
 #: components/app/interface/settings/user/profile/UserProfileEditor.tsx
 #: components/app/interface/settings/server/ServerTagSettings.tsx
@@ -7078,8 +7084,8 @@ msgstr "Saved Notes"
 #~ msgstr "Saved. Members can now wear it."
 
 #: components/app/interface/vibes/TypingVibeSettings.tsx
-msgid "Saved. People see this while you type."
-msgstr "Saved. People see this while you type."
+#~ msgid "Saved. People see this while you type."
+#~ msgstr "Saved. People see this while you type."
 
 #: components/app/interface/settings/user/Account.tsx
 msgid "Saved. Use one if you lose your authenticator app."
@@ -8530,6 +8536,7 @@ msgstr "Trending GIFs"
 msgid "Try a different word, or check the spelling."
 msgstr "Try a different word, or check the spelling."
 
+#: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/user/Account.tsx
 msgid "Turn off"
 msgstr "Turn off"
@@ -8576,11 +8583,11 @@ msgid "Type their username and #tag. Capitals matter."
 msgstr "Type their username and #tag. Capitals matter."
 
 #: components/app/interface/settings/UserSettings.tsx
-msgid "typing indicator emoji animation yapping"
-msgstr "typing indicator emoji animation yapping"
+#~ msgid "typing indicator emoji animation yapping"
+#~ msgstr "typing indicator emoji animation yapping"
 
 #: components/modal/modals/ShopCheckout.tsx
-#: components/app/interface/settings/UserSettings.tsx
+#: components/app/interface/settings/user/profile/EditProfile.tsx
 msgid "Typing Vibe"
 msgstr "Typing Vibe"
 

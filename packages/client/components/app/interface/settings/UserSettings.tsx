@@ -50,8 +50,6 @@ import { Integrations } from "./user/Integrations";
 import { EditProfile } from "./user/profile";
 import { EditSubscription } from "./user/subscriptions";
 import { VoiceSettings } from "./user/voice/VoiceSettings";
-import MdAutoAwesome from "@material-design-icons/svg/outlined/auto_awesome.svg?component-solid";
-import { TypingVibeSettings } from "@revolt/app/interface/vibes/TypingVibeSettings";
 
 const Config: SettingsConfiguration<{ server: Server }> = {
   /**
@@ -93,8 +91,6 @@ const Config: SettingsConfiguration<{ server: Server }> = {
         return <AdvancedSettings />;
       case "profile":
         return <EditProfile />;
-      case "typing_vibe":
-        return <TypingVibeSettings />;
       case "integrations":
         return <Integrations />;
       case "sessions":
@@ -193,14 +189,9 @@ const Config: SettingsConfiguration<{ server: Server }> = {
               id: "profile",
               icon: <MdAccountCircle {...iconSize(20)} />,
               title: <Trans>Profile</Trans>,
-              keywords: t`avatar banner bio frame name style`,
+              keywords: t`avatar banner bio frame name style typing vibe`,
             },
-            {
-              id: "typing_vibe",
-              icon: <MdAutoAwesome {...iconSize(20)} />,
-              title: <Trans>Typing Vibe</Trans>,
-              keywords: t`typing indicator emoji animation yapping`,
-            },
+
             {
               id: "privacy",
               icon: <MdPrivacyTip {...iconSize(20)} />,
