@@ -169,6 +169,7 @@ export const ServerList = (props: Props) => {
           }}
         >
           <Avatar
+            shape="rounded-square"
             size={42}
             fallback={<MdHome />}
             holepunch={homeNotifications() ? "top-right" : undefined}
@@ -241,6 +242,7 @@ export const ServerList = (props: Props) => {
         <Show when={props.unreadConversations.length > 9}>
           <a class={entryContainer()} href={`/`}>
             <Avatar
+              shape="rounded-square"
               size={42}
               fallback={<>+{props.unreadConversations.length - 9}</>}
             />
@@ -299,6 +301,7 @@ export const ServerList = (props: Props) => {
               >
                 <a href={state.layout.getLastActiveServerPath(entry.item.id)}>
                   <Avatar
+                    shape="rounded-square"
                     size={42}
                     src={entry.item.iconURL}
                     holepunch={
@@ -329,15 +332,16 @@ export const ServerList = (props: Props) => {
         </Draggable>
         <Tooltip placement="right" content={t`Create or join a server`}>
           <a
-            class={entryContainer()}
+            class={entryContainer({ tool: true })}
             onClick={() => props.onCreateOrJoinServer()}
           >
-            <Avatar size={42} fallback={<MdAdd />} />
+            <Avatar shape="rounded-square" size={42} fallback={<MdAdd />} />
           </a>
         </Tooltip>
         <Tooltip placement="right" content={t`Gang Shop`}>
-          <a href="/shop" class={entryContainer()}>
+          <a href="/shop" class={entryContainer({ tool: true })}>
             <Avatar
+              shape="rounded-square"
               size={42}
               fallback={<Symbol size={24}>storefront</Symbol>}
               interactive
@@ -348,9 +352,9 @@ export const ServerList = (props: Props) => {
           <Tooltip placement="right" content={t`Find new servers to join`}>
             <a
               href={state.layout.getLastActiveDiscoverPath()}
-              class={entryContainer()}
+              class={entryContainer({ tool: true })}
             >
-              <Avatar size={42} fallback={<MdExplore />} />
+              <Avatar shape="rounded-square" size={42} fallback={<MdExplore />} />
             </a>
           </Tooltip>
         </Show>
@@ -366,6 +370,7 @@ export const ServerList = (props: Props) => {
           onClick={() => openModal({ type: "inbox" })}
         >
           <Avatar
+            shape="rounded-square"
             size={42}
             fallback={<MdInbox />}
             holepunch={inboxState().unread ? "top-right" : undefined}
@@ -383,7 +388,7 @@ export const ServerList = (props: Props) => {
           class={entryContainer()}
           onClick={() => openModal({ type: "settings", config: "user" })}
         >
-          <Avatar size={42} fallback={<MdSettings />} interactive />
+          <Avatar shape="rounded-square" size={42} fallback={<MdSettings />} interactive />
         </a>
       </Tooltip>
     </ServerListBase>
@@ -437,8 +442,29 @@ const entryContainer = cva({
     "&:hover:before": {
       height: "16px",
     },
+
+    "& > a > svg, & > svg": {
+      transition: "transform var(--transitions-fast)",
+    },
+    "&:active > a > svg, &:active > svg": {
+      transform: "scale(0.94)",
+    },
   },
   variants: {
+    // create / shop / discover: grouped tools drawn with a dashed outline
+    tool: {
+      true: {
+        "& > svg": {
+          borderRadius: "16px",
+          outline: "1.5px dashed var(--gangio-divider)",
+          outlineOffset: "-1.5px",
+          transition: "outline-color var(--transitions-fast)",
+        },
+        "&:hover > svg": {
+          outlineColor: "var(--md-sys-color-primary)",
+        },
+      },
+    },
     indicator: {
       selected: {
         "&:before": {

@@ -22,8 +22,8 @@ export const Header = styled("div", {
     userSelect: "none",
     overflow: "hidden",
     position: "relative",
-    height: "48px",
-    borderRadius: "var(--borderRadius-lg)",
+    height: "var(--gangio-header-height, 54px)",
+    borderBottom: "1px solid var(--gangio-divider)",
 
     color: "var(--md-sys-color-on-surface)",
     fill: "var(--md-sys-color-on-surface)",
@@ -37,12 +37,9 @@ export const Header = styled("div", {
   variants: {
     placement: {
       primary: {
-        margin: "var(--gap-md) var(--gap-md) var(--gap-md) 0",
+        borderInlineStart: "1px solid var(--gangio-divider)",
       },
-      secondary: {
-        margin: "var(--gap-md)",
-        backgroundColor: "var(--md-sys-color-surface-variant)",
-      },
+      secondary: {},
     },
     image: {
       true: {
@@ -52,20 +49,21 @@ export const Header = styled("div", {
         padding: 0,
         alignItems: "flex-end",
         justifyContent: "stretch",
-        textShadow: "0px 0px 1px var(--md-sys-color-shadow)",
-        height: "120px",
+        textShadow: "0px 1px 2px rgba(0, 0, 0, 0.6)",
+        height: "128px",
+        borderBottom: "none",
 
         "& > div": {
           flexGrow: 1,
           padding: "6px 14px",
-          background: "linear-gradient(0deg, black, transparent)",
+          background: "linear-gradient(0deg, rgba(0, 0, 0, 0.72), transparent)",
         },
       },
       false: {},
     },
     transparent: {
       true: {
-        width: "calc(100% - var(--gap-md))",
+        width: "100%",
         zIndex: "10",
       },
       false: {},

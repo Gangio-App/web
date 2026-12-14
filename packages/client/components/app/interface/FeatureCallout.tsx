@@ -53,19 +53,23 @@ export function FeatureCallout(props: {
         <Show when={props.text}>
           <div class="text">{props.text}</div>
         </Show>
-        <Show when={props.primary}>
-          {(p) => (
-            <button class="primary" disabled={p().disabled} onClick={() => p().onClick()}>
-              {p().label}
-            </button>
-          )}
-        </Show>
-        <Show when={props.secondary}>
-          {(s) => (
-            <button class="secondary" onClick={() => s().onClick()}>
-              {s().label}
-            </button>
-          )}
+        <Show when={props.primary || props.secondary}>
+          <div class="actions">
+            <Show when={props.primary}>
+              {(p) => (
+                <button class="primary" disabled={p().disabled} onClick={() => p().onClick()}>
+                  {p().label}
+                </button>
+              )}
+            </Show>
+            <Show when={props.secondary}>
+              {(s) => (
+                <button class="secondary" onClick={() => s().onClick()}>
+                  {s().label}
+                </button>
+              )}
+            </Show>
+          </div>
         </Show>
       </Callout>
     </Portal>
@@ -152,8 +156,8 @@ export function FeatureNews(props: { anchor: HTMLElement; hidden: boolean }) {
             n.emojis?.length ? (
               <VibeEmojis
                 vibe={{ emojis: n.emojis.map((u) => ({ u })), animation: n.animation ?? "bounce", text: "" }}
-                size={30}
-                style={{ gap: "10px" }}
+                size={20}
+                style={{ gap: "4px" }}
               />
             ) : undefined
           }
@@ -173,88 +177,95 @@ function NewBadge() {
   return <>{t`NEW`}</>;
 }
 
+/**
+ * Compact card: art on the left, words beside it, buttons in one row, so it
+ * covers as little of the sidebar as possible
+ */
 const Callout = styled("div", {
   base: {
     position: "fixed",
     zIndex: 50,
     boxSizing: "border-box",
-    display: "flex",
-    flexDirection: "column",
+    display: "grid",
+    gridTemplateColumns: "auto 1fr auto",
+    gridTemplateAreas: '"art title x" "art text text" "actions actions actions"',
     alignItems: "center",
-    gap: "8px",
-    padding: "28px 18px 18px",
-    borderRadius: "16px",
-    textAlign: "center",
+    columnGap: "10px",
+    rowGap: "2px",
+    padding: "12px 10px 10px 12px",
+    borderRadius: "12px",
     color: "var(--md-sys-color-on-surface)",
     background: "var(--md-sys-color-surface-container-high)",
-    boxShadow: "0 12px 32px -8px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.05)",
-    animation: "tagOfferIn 0.32s cubic-bezier(.34,1.56,.64,1)",
+    border: "1px solid var(--gangio-divider)",
+    boxShadow: "0 8px 24px -8px rgba(0, 0, 0, 0.5)",
+    animation: "tagOfferIn 0.2s var(--ease-settle, ease-out)",
     transformOrigin: "bottom center",
 
-    "&::after": {
-      content: '""',
-      position: "absolute",
-      bottom: "-6px",
-      left: "28px",
-      width: "12px",
-      height: "12px",
-      transform: "rotate(45deg)",
-      background: "var(--md-sys-color-surface-container-high)",
-    },
-
     "& .x": {
-      position: "absolute",
-      top: "8px",
-      right: "8px",
+      gridArea: "x",
+      alignSelf: "start",
       display: "grid",
       placeItems: "center",
-      width: "28px",
-      height: "28px",
+      width: "24px",
+      height: "24px",
       border: "none",
       borderRadius: "50%",
       cursor: "pointer",
       color: "var(--md-sys-color-on-surface-variant)",
       background: "transparent",
+      transition: "background var(--transitions-fast)",
       "&:hover": { background: "var(--md-sys-color-surface-container-highest)" },
     },
 
     "& .badge": {
       position: "absolute",
-      top: "12px",
-      left: "14px",
-      padding: "2px 8px",
+      top: "-8px",
+      left: "12px",
+      padding: "1px 7px",
       borderRadius: "999px",
       fontSize: "10px",
-      fontWeight: 900,
+      fontWeight: 800,
       letterSpacing: "0.05em",
       color: "var(--md-sys-color-on-primary)",
       background: "var(--md-sys-color-primary)",
     },
 
     "& .art": {
-      padding: "10px 16px",
-      borderRadius: "12px",
+      gridArea: "art",
+      alignSelf: "start",
+      display: "grid",
+      placeItems: "center",
+      maxWidth: "88px",
+      padding: "6px 8px",
+      borderRadius: "10px",
       background: "var(--md-sys-color-surface-container-highest)",
-      margin: "4px 0 10px",
+      overflow: "hidden",
     },
 
-    "& .title": { fontSize: "15px", fontWeight: 700, lineHeight: 1.3 },
+    "& .title": { gridArea: "title", fontSize: "14px", fontWeight: 700, lineHeight: 1.3 },
     "& .text": {
-      fontSize: "13px",
+      gridArea: "text",
+      alignSelf: "start",
+      fontSize: "12.5px",
       lineHeight: 1.4,
       color: "var(--md-sys-color-on-surface-variant)",
-      marginBottom: "6px",
     },
 
+    "& .actions": {
+      gridArea: "actions",
+      display: "flex",
+      gap: "6px",
+      marginTop: "8px",
+    },
     "& button.primary, & button.secondary": {
-      width: "100%",
-      padding: "10px",
+      flex: 1,
+      padding: "7px 10px",
       border: "none",
-      borderRadius: "10px",
-      fontSize: "14px",
+      borderRadius: "8px",
+      fontSize: "13px",
       fontWeight: 600,
       cursor: "pointer",
-      transition: "filter 0.15s ease",
+      transition: "filter var(--transitions-fast)",
       "&:hover": { filter: "brightness(1.1)" },
       "&:disabled": { opacity: 0.6, cursor: "default" },
     },

@@ -227,7 +227,7 @@ export const ServerSidebar = (props: Props) => {
     <SidebarBase use:floating={props.menuGenerator(props.server)}>
       <Switch
         fallback={
-          <Header placement="secondary" class={boostFor(props.server.id) ? boostedHeader : undefined}>
+          <Header placement="secondary">
             <ServerInfo
               server={props.server}
               canManageServer={canManageServer()}
@@ -241,7 +241,7 @@ export const ServerSidebar = (props: Props) => {
           <Header
             image
             placement="secondary"
-            class={boostFor(props.server.id) ? boostedHeader : undefined}
+           
             style={{
               background: `url('${props.server.bannerURL}')`,
             }}
@@ -347,27 +347,6 @@ function ServerInfo(
   );
 }
 
-/** Boosted servers: a soft breathing emerald glow and a light sweep across the banner */
-const boostedHeader = css({
-  animation: "gangioBannerGlow 4.5s ease-in-out infinite",
-  "&::after": {
-    content: '""',
-    position: "absolute",
-    top: 0,
-    bottom: 0,
-    left: 0,
-    width: "40%",
-    background: "linear-gradient(90deg, transparent, rgba(209, 250, 229, 0.22), transparent)",
-    animation: "gangioBannerSweep 7s ease-in-out infinite",
-    pointerEvents: "none",
-  },
-  "@media (prefers-reduced-motion: reduce)": {
-    animation: "none",
-    boxShadow: "inset 0 0 0 1.5px rgba(52, 211, 153, 0.6), inset 0 0 26px rgba(52, 211, 153, 0.22)",
-    "&::after": { display: "none" },
-  },
-});
-
 const BoostChip = styled("button", {
   base: {
     position: "relative",
@@ -412,21 +391,9 @@ const BoostChip = styled("button", {
     },
     _active: { transform: "scale(0.94)" },
     "&[data-boosted]": {
-      "& img": { filter: "drop-shadow(0 0 5px rgba(52, 211, 153, 0.75))" },
-      "& .sheen": {
-        display: "block",
-        position: "absolute",
-        top: 0,
-        bottom: 0,
-        left: 0,
-        width: "45%",
-        background: "linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent)",
-        animation: "gangioSheen 4.5s ease-in-out infinite",
-        pointerEvents: "none",
-      },
+      "& img": { filter: "none" },
       _hover: {
         background: "rgba(6, 40, 30, 0.6)",
-        boxShadow: "inset 0 0 0 1px rgba(52, 211, 153, 0.4), 0 0 14px -4px rgba(52, 211, 153, 0.6)",
       },
     },
     // On a banner: sits in the top right corner as a glass button
@@ -914,17 +881,17 @@ const channelRow = css({
   display: "flex",
   alignItems: "center",
   gap: "8px",
-  height: "34px",
+  height: "38px",
   margin: "0 8px",
   padding: "0 8px 0 10px",
   borderRadius: "10px",
   cursor: "pointer",
   userSelect: "none",
-  fontSize: "14px",
-  fontWeight: 600,
+  fontSize: "15px",
+  fontWeight: 500,
   color: "var(--md-sys-color-on-surface-variant)",
   fill: "currentColor",
-  transition: "background 0.12s, color 0.12s",
+  transition: "background var(--transitions-fast), color var(--transitions-fast)",
 
   "& .icon": {
     display: "grid",
@@ -980,9 +947,10 @@ const channelRow = css({
   "&[data-state=muted]": {
     color: "var(--md-sys-color-outline-variant)",
   },
+  // selected: a calm grey fill, not a coloured block
   "&[data-state=selected]": {
-    color: "var(--md-sys-color-on-primary-container)",
-    background: "var(--md-sys-color-primary-container)",
+    color: "var(--md-sys-color-on-surface)",
+    background: "color-mix(in srgb, var(--md-sys-color-on-surface) 11%, transparent)",
     "& .icon": { opacity: 1 },
   },
   "&[data-call] .icon": {

@@ -15,10 +15,9 @@ export const main = cva({
     overflow: "hidden",
     flexDirection: "column",
 
+    // flat: same surface as the panels around it, split by a thin line
     paddingInline: "var(--gap-md)",
-    marginInline: "var(--gap-md)",
-    marginBlockEnd: "var(--gap-md)",
-    borderRadius: "var(--borderRadius-xl)",
-    background: "var(--md-sys-color-surface-container-lowest)",
+    background: "var(--md-sys-color-surface-container-low)",
+    borderInlineStart: "1px solid var(--gangio-divider)",
   },
 });
