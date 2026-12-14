@@ -173,6 +173,8 @@ export default function FlowLogin() {
           </CenteredProgress>
         </Match>
         <Match when={lifecycle.state() === State.Onboarding}>
+          {/* Straight after sign-up: slide the username step in */}
+          <div style={{ display: "flex", "flex-direction": "column", gap: "16px", animation: "gangioFadeUp 0.45s cubic-bezier(.22,1,.36,1) both" }}>
           <FlowTitle>
             <Trans>Choose a username</Trans>
           </FlowTitle>
@@ -202,6 +204,7 @@ export default function FlowLogin() {
               </Button>
             </Row>
           </Form>
+          </div>
         </Match>
       </Switch>
     </>

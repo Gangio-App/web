@@ -127,7 +127,7 @@ export default function FlowCreate() {
         body: JSON.stringify({ email }),
       });
       await login({ email, password }, modals, () => Promise.reject("Cancelled"));
-      navigate("/login", { replace: true });
+      navigate("/login/auth", { replace: true });
     } catch {
       // Older servers still need the emailed link.
       setFlowCheckEmail(email);
