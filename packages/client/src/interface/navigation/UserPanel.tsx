@@ -324,13 +324,6 @@ function SelfPopout(props: { anchor: HTMLDivElement; banner?: string; bio?: stri
                 </div>
                 <div class="handle">
                   <span>{me().username}</span>
-                  <button
-                    class="copy"
-                    aria-label={t`Copy username`}
-                    onClick={() => navigator.clipboard.writeText(me().username)}
-                  >
-                    <Symbol size={14}>content_copy</Symbol>
-                  </button>
                   <ServerTag userId={me().id} />
                   <BoosterIcon userId={me().id} size={14} />
                 </div>
@@ -345,6 +338,13 @@ function SelfPopout(props: { anchor: HTMLDivElement; banner?: string; bio?: stri
               </div>
 
               <div class="group">
+                <button class="row" onClick={go(() => openModal({ type: "settings", config: "user", context: { page: "profile" } }))}>
+                  <Symbol size={20}>edit</Symbol>
+                  <span class="label">
+                    <Trans>Edit Profile</Trans>
+                  </span>
+                </button>
+                <div class="sep" />
                 <button
                   class="row"
                   data-open={statusOpen() ? "" : undefined}
@@ -403,19 +403,6 @@ function SelfPopout(props: { anchor: HTMLDivElement; banner?: string; bio?: stri
                   <span class="coins">{balanceText()}</span>
                 </button>
                 <div class="sep" />
-                <button
-                  class="row"
-                  onClick={go(() => openModal({ type: "settings", config: "user", context: { page: "decorations" } }))}
-                >
-                  <Symbol size={20}>auto_awesome</Symbol>
-                  <span class="label">
-                    <Trans>Decorations</Trans>
-                  </span>
-                  <span class="chev">
-                    <Symbol size={20}>chevron_right</Symbol>
-                  </span>
-                </button>
-                <div class="sep" />
                 <button class="row" onClick={go(() => openModal({ type: "user_profile", user: me() }))}>
                   <Symbol size={20}>account_circle</Symbol>
                   <span class="label">
@@ -430,14 +417,6 @@ function SelfPopout(props: { anchor: HTMLDivElement; banner?: string; bio?: stri
                   </span>
                 </button>
               </div>
-
-              <button
-                class="edit"
-                onClick={go(() => openModal({ type: "settings", config: "user", context: { page: "profile" } }))}
-              >
-                <Symbol size={18}>edit</Symbol>
-                <Trans>Edit profile</Trans>
-              </button>
             </>
           )}
         </Show>
@@ -575,41 +554,13 @@ const Popout = styled("div", {
     color: "var(--md-sys-color-on-surface)",
     background: "var(--md-sys-color-surface-container)",
     boxShadow: "0 24px 60px -16px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.05)",
-    animation: "gangioFadeUp 0.22s cubic-bezier(.22,1,.36,1) both",
+    // opens smoothly: rises a little and grows out of the user panel below it
+    animation: "gangioMenuRise 0.24s cubic-bezier(.23, 1, .32, 1) both",
+    transformOrigin: "bottom left",
+    willChange: "transform, opacity",
     "& .banner": { height: "96px", backgroundSize: "cover", backgroundPosition: "center" },
     "& .banner[data-empty]": {
       background: "linear-gradient(135deg, color-mix(in srgb, var(--md-sys-color-primary) 55%, #000), color-mix(in srgb, var(--md-sys-color-primary) 20%, #000))",
-    },
-    "& .handle .copy": {
-      display: "grid",
-      placeItems: "center",
-      width: "22px",
-      height: "22px",
-      padding: 0,
-      border: "none",
-      borderRadius: "6px",
-      cursor: "pointer",
-      color: "var(--md-sys-color-on-surface-variant)",
-      background: "transparent",
-      transition: "background var(--transitions-fast)",
-      "&:hover": { background: "color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent)" },
-    },
-    "& > .edit, & .edit": {
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: "6px",
-      margin: "4px 12px 12px",
-      padding: "10px",
-      border: "none",
-      borderRadius: "10px",
-      cursor: "pointer",
-      fontSize: "14px",
-      fontWeight: 600,
-      color: "var(--md-sys-color-on-primary)",
-      background: "var(--md-sys-color-primary)",
-      transition: "filter var(--transitions-fast)",
-      "&:hover": { filter: "brightness(1.08)" },
     },
     "& .head": { position: "relative", display: "flex", alignItems: "flex-start", gap: "8px", padding: "0 14px", marginTop: "-42px" },
     "& .avatar": {
