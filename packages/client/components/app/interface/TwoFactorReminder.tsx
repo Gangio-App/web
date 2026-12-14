@@ -83,6 +83,9 @@ export function TwoFactorReminder() {
 
   async function setup() {
     setBusy(true);
+    // get out of the way: the setup dialogs open on the normal modal layer
+    setOpen(false);
+    let done = false;
     try {
       const data = mfa.data!;
       const ticket = await mfaFlow(data);
@@ -94,7 +97,7 @@ export function TwoFactorReminder() {
       while (!success) {
         try {
           const code = await mfaEnableTOTP(secret, client().user!.username);
-          if (!code) return; // cancelled, keep the reminder for next time
+          if (!code) return; // cancelled
           await data.enableAuthenticator(code);
           success = true;
         } catch (err) {
@@ -102,7 +105,7 @@ export function TwoFactorReminder() {
         }
       }
 
-      setOpen(false);
+      done = true;
       await mfa.refetch();
 
       // the setup dialog promises recovery codes next
@@ -113,6 +116,8 @@ export function TwoFactorReminder() {
       showError(err);
     } finally {
       setBusy(false);
+      // cancelled half way: show the card again
+      if (!done) setOpen(true);
     }
   }
 

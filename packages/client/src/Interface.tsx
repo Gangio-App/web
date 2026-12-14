@@ -23,6 +23,8 @@ import { CircularProgress } from "@revolt/ui";
 import { useLingui } from "@lingui-solid/solid/macro";
 import { BirthdayGate } from "@revolt/app/interface/BirthdayGate";
 import { TwoFactorReminder } from "@revolt/app/interface/TwoFactorReminder";
+
+import { PublicInvite } from "./interface/PublicInvite";
 import { DownloadBar } from "./interface/DownloadBar";
 import { Landing } from "./interface/Landing";
 import { Sidebar } from "./interface/Sidebar";
@@ -273,6 +275,16 @@ const Interface = (props: { children: JSX.Element }) => {
         <Switch fallback={<CircularProgress />}>
           <Match when={!isLoggedIn() && location.pathname === "/"}>
             <Landing />
+          </Match>
+          <Match
+            when={
+              !isLoggedIn() &&
+              /^\/invite\/[^/]+/.test(location.pathname)
+            }
+          >
+            <PublicInvite
+              code={decodeURIComponent(location.pathname.split("/")[2])}
+            />
           </Match>
           <Match when={!isLoggedIn()}>
             <Navigate href="/login" />

@@ -1,7 +1,16 @@
-import { For, Match, Show, Switch, createSignal } from "solid-js";
+import {
+  For,
+  Match,
+  Show,
+  Switch,
+  createEffect,
+  createSignal,
+  on,
+  onCleanup,
+} from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
-import { useQuery } from "@tanstack/solid-query";
+import { keepPreviousData, useQuery } from "@tanstack/solid-query";
 import { API, Channel } from "stoat.js";
 import { css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
@@ -51,7 +60,8 @@ export function TextSearchSidebar(props: {
         .searchWithUsers({ ...props.query, sort: sort() })
         .then((result) => result.messages),
     // keep showing the previous results while the next query loads
-    placeholderData: (previous: unknown) => previous as never,
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
   }));
 
   const resultsLabel = () => {
@@ -59,6 +69,62 @@ export function TextSearchSidebar(props: {
     const text = props.query.query ?? "";
     return t`${count} for “${text}”`;
   };
+
+  // Highlight the typed words inside the results (CSS Custom Highlight API:
+  // paints the matches without touching the rendered messages)
+  let list: HTMLDivElement | undefined;
+  const supported = typeof CSS !== "undefined" && "highlights" in CSS;
+
+  function paint() {
+    if (!supported || !list) return;
+    const words = (props.query.query ?? "")
+      .toLowerCase()
+      .split(/\s+/)
+      .filter((w) => w.length > 0);
+    const ranges: Range[] = [];
+    if (words.length) {
+      const walker = document.createTreeWalker(list, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const text = node.textContent?.toLowerCase() ?? "";
+        for (const word of words) {
+          let at = text.indexOf(word);
+          while (at !== -1) {
+            const range = new Range();
+            range.setStart(node, at);
+            range.setEnd(node, at + word.length);
+            ranges.push(range);
+            at = text.indexOf(word, at + word.length);
+          }
+        }
+      }
+    }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const registry = (CSS as any).highlights as Map<string, unknown>;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    registry.set("gangio-search", new (window as any).Highlight(...ranges));
+  }
+
+  createEffect(
+    on([() => query.data, () => props.query.query], () =>
+      requestAnimationFrame(() => requestAnimationFrame(paint)),
+    ),
+  );
+
+  // messages render markdown/embeds lazily: repaint when the list changes
+  let observer: MutationObserver | undefined;
+  function attachList(el: HTMLDivElement) {
+    list = el;
+    observer?.disconnect();
+    observer = new MutationObserver(() => requestAnimationFrame(paint));
+    observer.observe(el, { childList: true, subtree: true, characterData: true });
+    requestAnimationFrame(paint);
+  }
+  onCleanup(() => observer?.disconnect());
+
+  onCleanup(() => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    if (supported) (CSS as any).highlights.delete("gangio-search");
+  });
 
   const SORTS: { value: Sort; label: () => string }[] = [
     { value: "Relevance", label: () => t`Best match` },
@@ -77,10 +143,7 @@ export function TextSearchSidebar(props: {
             <Trans>Search results</Trans>
           </Title>
           <Sub class={css({ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" })}>
-            <Show
-              when={query.data && !query.isFetching}
-              fallback={<Trans>Searching…</Trans>}
-            >
+            <Show when={query.data} fallback={<Trans>Searching…</Trans>}>
               {resultsLabel()}
             </Show>
           </Sub>
@@ -89,6 +152,8 @@ export function TextSearchSidebar(props: {
           <Symbol size={18}>close</Symbol>
         </CloseButton>
       </Header>
+
+      <Progress data-active={query.isFetching ? "" : undefined} />
 
       <Chips>
         <For each={SORTS}>
@@ -123,7 +188,7 @@ export function TextSearchSidebar(props: {
           </Empty>
         </Match>
         <Match when={query.data}>
-          <List style={{ opacity: query.isFetching ? 0.55 : 1, transition: "opacity 120ms" }}>
+          <List ref={attachList} class={highlightStyle}>
             <For each={query.data}>
               {(message) => (
                 <Card>
@@ -174,5 +239,27 @@ const Chip = styled("button", {
       color: "var(--md-sys-color-on-primary-container)",
       background: "var(--md-sys-color-primary-container)",
     },
+  },
+});
+
+/** Thin bar under the header while a search is in flight */
+const Progress = styled("div", {
+  base: {
+    height: "2px",
+    margin: "0 4px 0 var(--gap-md)",
+    borderRadius: "2px",
+    opacity: 0,
+    background: "var(--md-sys-color-primary)",
+    transition: "opacity 200ms",
+    "&[data-active]": { opacity: 0.7 },
+  },
+});
+
+/** Colour for the highlighted matches */
+const highlightStyle = css({
+  "& ::highlight(gangio-search)": {
+    backgroundColor:
+      "color-mix(in srgb, var(--md-sys-color-primary) 38%, transparent)",
+    color: "var(--md-sys-color-on-surface)",
   },
 });

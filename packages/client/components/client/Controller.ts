@@ -500,7 +500,19 @@ export default class ClientController {
    * Login given a set of credentials
    * @param credentials Credentials
    */
-  async login(credentials: API.DataLogin, modals: ModalControllerExtended) {
+  async login(
+    credentials: API.DataLogin,
+    modals: ModalControllerExtended,
+    /**
+     * Answer the 2FA challenge in place (login page step) instead of a modal.
+     * Gets the allowed methods and the error from the previous attempt;
+     * resolve with undefined to cancel.
+     */
+    askMfa?: (
+      methods: API.MFAMethod[],
+      lastError?: unknown,
+    ) => Promise<API.MFAResponse | undefined>,
+  ) {
     const browser = detect();
 
     // Generate a friendly name for this browser
@@ -517,9 +529,9 @@ export default class ClientController {
         os = "iPadOS";
       }
 
-      friendly_name = `Stoat for Web (${name} on ${os})`;
+      friendly_name = `Gangio for Web (${name} on ${os})`;
     } else {
-      friendly_name = "Stoat for Web (Unknown Device)";
+      friendly_name = "Gangio for Web (Unknown Device)";
     }
 
     // Try to login with given credentials
@@ -531,16 +543,18 @@ export default class ClientController {
     // Prompt for MFA verification if necessary
     if (session.result === "MFA") {
       const { allowed_methods } = session;
+      let lastError: unknown;
       while (session.result === "MFA") {
-        const mfa_response: API.MFAResponse | undefined = await new Promise(
-          (callback) =>
-            modals.openModal({
-              type: "mfa_flow",
-              state: "unknown",
-              available_methods: allowed_methods,
-              callback,
-            }),
-        );
+        const mfa_response: API.MFAResponse | undefined = askMfa
+          ? await askMfa(allowed_methods, lastError)
+          : await new Promise((callback) =>
+              modals.openModal({
+                type: "mfa_flow",
+                state: "unknown",
+                available_methods: allowed_methods,
+                callback,
+              }),
+            );
 
         if (typeof mfa_response === "undefined") {
           break;
@@ -554,6 +568,7 @@ export default class ClientController {
           });
         } catch (err) {
           console.error("Failed login:", err);
+          lastError = err;
         }
       }
 

@@ -1,4 +1,4 @@
-import { Match, Switch, onCleanup, Show } from "solid-js";
+import { Match, Show, Switch, createSignal, onCleanup } from "solid-js";
 import { useSearchParams } from "@solidjs/router";
 
 import { Trans } from "@lingui-solid/solid/macro";
@@ -23,6 +23,7 @@ import { useState } from "@revolt/state";
 import { FlowTitle } from "./Flow";
 import { Fields, Form } from "./Form";
 import { AltLink, Primary, SteamLogin, openSteamLogin } from "./AuthUI";
+import { MfaRequest, MfaStep } from "./MfaStep";
 
 /**
  * Flow for logging into an account
@@ -34,6 +35,9 @@ export default function FlowLogin() {
   const [searchParams] = useSearchParams();
 
   const steamError = () => searchParams.error === "steam_internal_error";
+
+  // Set while the account asks for a second factor
+  const [mfa, setMfa] = createSignal<MfaRequest>();
 
   /**
    * Listen for Steam login messages
@@ -67,13 +71,26 @@ export default function FlowLogin() {
     const email = data.get("email") as string;
     const password = data.get("password") as string;
 
-    await login(
-      {
-        email,
-        password,
-      },
-      modals,
-    );
+    try {
+      await login({ email, password }, modals, (methods, error) =>
+        new Promise((resolve) =>
+          setMfa({
+            methods,
+            error,
+            resolve: (response) => {
+              if (!response) setMfa(undefined);
+              resolve(response);
+            },
+          }),
+        ),
+      );
+    } catch (err) {
+      // "Back to login" from the 2FA step is not an error
+      if (err === "Cancelled") return;
+      throw err;
+    } finally {
+      setMfa(undefined);
+    }
   }
 
   /**
@@ -144,6 +161,9 @@ export default function FlowLogin() {
           </>
         }
       >
+        <Match when={mfa()} keyed>
+          {(request) => <MfaStep request={request} />}
+        </Match>
         <Match when={isLoggedIn()}>
           <Navigate href={state.layout.popNextPath() ?? "/app"} />
         </Match>

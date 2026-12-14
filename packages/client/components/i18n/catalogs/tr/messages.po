@@ -8930,3 +8930,119 @@ msgstr "Bir daha hatırlatma"
 #: src/interface/channels/text/PinnedSidebar.tsx
 msgid "Two-factor authentication"
 msgstr "İki faktörlü doğrulama"
+
+#: components/gangio
+msgid "Enter one of the recovery codes you saved."
+msgstr "Kaydettiğin kurtarma kodlarından birini gir."
+
+#: components/gangio
+msgid "Enter your password to continue."
+msgstr "Devam etmek için şifreni gir."
+
+#: components/gangio
+msgid "Enter the 6-digit code from your authenticator app."
+msgstr "Doğrulama uygulamandaki 6 haneli kodu gir."
+
+#: components/gangio
+msgid "Recovery code"
+msgstr "Kurtarma kodu"
+
+#: components/gangio
+msgid "Digit"
+msgstr "Rakam"
+
+#: components/gangio
+msgid "That didn't work. Check it and try again."
+msgstr "Olmadı. Kontrol edip tekrar dene."
+
+#: components/gangio
+msgid "That code didn't work. Use the newest code in your app."
+msgstr "Bu kod çalışmadı. Uygulamandaki en yeni kodu kullan."
+
+#: components/gangio
+msgid "Verify"
+msgstr "Doğrula"
+
+#: components/gangio
+msgid "Use a recovery code instead"
+msgstr "Bunun yerine kurtarma kodu kullan"
+
+#: components/gangio
+msgid "Use your authenticator app"
+msgstr "Doğrulama uygulamanı kullan"
+
+#: components/gangio
+msgid "Back to login"
+msgstr "Girişe dön"
+
+#: components/gangio
+msgid "Confirm it's you"
+msgstr "Kimliğini doğrula"
+
+#: components/gangio
+msgid "6-digit code"
+msgstr "6 haneli kod"
+
+#: components/gangio
+msgid "Invite friends to {name}"
+msgstr "Arkadaşlarını {name} sunucusuna davet et"
+
+#: components/gangio
+msgid "Search for friends"
+msgstr "Arkadaş ara"
+
+#: components/gangio
+msgid "Add some friends and they'll show up here."
+msgstr "Arkadaş ekle, burada görünsünler."
+
+#: components/gangio
+msgid "No friends match that name."
+msgstr "Bu isimde arkadaş yok."
+
+#: components/gangio
+msgid "Invite"
+msgstr "Davet et"
+
+#: components/gangio
+msgid "Or send a server invite link to a friend"
+msgstr "Ya da bir arkadaşına sunucu davet bağlantısı gönder"
+
+#: components/gangio
+msgid "Creating link…"
+msgstr "Bağlantı oluşturuluyor…"
+
+#: components/gangio
+msgid "Copied"
+msgstr "Kopyalandı"
+
+#: components/gangio
+msgid "Anyone with this link can join. You can revoke it in Server settings, Invites."
+msgstr "Bu bağlantıya sahip herkes katılabilir. Sunucu ayarları > Davetler bölümünden iptal edebilirsin."
+
+#: components/gangio
+msgid "This invite doesn't work"
+msgstr "Bu davet çalışmıyor"
+
+#: components/gangio
+msgid "It may have expired, or the link was mistyped. Ask for a new one."
+msgstr "Süresi dolmuş ya da bağlantı yanlış yazılmış olabilir. Yeni bir tane iste."
+
+#: components/gangio
+msgid "Go to Gangio"
+msgstr "Gangio'ya git"
+
+#: components/gangio
+msgid "{user} invited you to join"
+msgstr "{user} seni katılmaya davet etti"
+
+#: components/gangio
+msgid "Create an account to join"
+msgstr "Katılmak için hesap oluştur"
+
+#: components/gangio
+msgid "I already have an account"
+msgstr "Zaten bir hesabım var"
+
+#: components/gangio
+msgid "You'll come right back to this invite after signing in."
+msgstr "Giriş yaptıktan sonra doğrudan bu davete döneceksin."

@@ -9179,3 +9179,195 @@ msgstr "Your teen"
 #: components/i18n/errors.ts
 msgid "Your user has already been created? Try logging in again or refreshing the app."
 msgstr "Your user has already been created? Try logging in again or refreshing the app."
+
+#: components/gangio
+msgid "Pinned messages"
+msgstr "Pinned messages"
+
+#: components/gangio
+msgid "{count} pinned in this channel"
+msgstr "{count} pinned in this channel"
+
+#: components/gangio
+msgid "Nothing pinned yet"
+msgstr "Nothing pinned yet"
+
+#: components/gangio
+msgid "Pin important messages from the message menu and they'll show up here for everyone."
+msgstr "Pin important messages from the message menu and they'll show up here for everyone."
+
+#: components/gangio
+msgid "Unpin"
+msgstr "Unpin"
+
+#: components/gangio
+msgid "Best match"
+msgstr "Best match"
+
+#: components/gangio
+msgid "Newest"
+msgstr "Newest"
+
+#: components/gangio
+msgid "Search results"
+msgstr "Search results"
+
+#: components/gangio
+msgid "Searching…"
+msgstr "Searching…"
+
+#: components/gangio
+msgid "{count} for “{text}”"
+msgstr "{count} for “{text}”"
+
+#: components/gangio
+msgid "No messages found"
+msgstr "No messages found"
+
+#: components/gangio
+msgid "Try a different word, or check the spelling."
+msgstr "Try a different word, or check the spelling."
+
+#: components/gangio
+msgid "Search messages"
+msgstr "Search messages"
+
+#: components/gangio
+msgid "Clear search"
+msgstr "Clear search"
+
+#: components/gangio
+msgid "Two-step verification"
+msgstr "Two-step verification"
+
+#: components/gangio
+msgid "Keep your account safe"
+msgstr "Keep your account safe"
+
+#: components/gangio
+msgid "Turn on two-factor authentication. Even if someone gets your password, they can't log in without your phone."
+msgstr "Turn on two-factor authentication. Even if someone gets your password, they can't log in without your phone."
+
+#: components/gangio
+msgid "Takes about a minute"
+msgstr "Takes about a minute"
+
+#: components/gangio
+msgid "Works with any authenticator app"
+msgstr "Works with any authenticator app"
+
+#: components/gangio
+msgid "Recovery codes if you lose your phone"
+msgstr "Recovery codes if you lose your phone"
+
+#: components/gangio
+msgid "Remind me later"
+msgstr "Remind me later"
+
+#: components/gangio
+msgid "Don't remind me again"
+msgstr "Don't remind me again"
+
+#: components/gangio
+msgid "Two-factor authentication"
+msgstr "Two-factor authentication"
+
+#: components/gangio
+msgid "Enter one of the recovery codes you saved."
+msgstr "Enter one of the recovery codes you saved."
+
+#: components/gangio
+msgid "Enter your password to continue."
+msgstr "Enter your password to continue."
+
+#: components/gangio
+msgid "Enter the 6-digit code from your authenticator app."
+msgstr "Enter the 6-digit code from your authenticator app."
+
+#: components/gangio
+msgid "Digit"
+msgstr "Digit"
+
+#: components/gangio
+msgid "That didn't work. Check it and try again."
+msgstr "That didn't work. Check it and try again."
+
+#: components/gangio
+msgid "That code didn't work. Use the newest code in your app."
+msgstr "That code didn't work. Use the newest code in your app."
+
+#: components/gangio
+msgid "Verify"
+msgstr "Verify"
+
+#: components/gangio
+msgid "Use a recovery code instead"
+msgstr "Use a recovery code instead"
+
+#: components/gangio
+msgid "Use your authenticator app"
+msgstr "Use your authenticator app"
+
+#: components/gangio
+msgid "Back to login"
+msgstr "Back to login"
+
+#: components/gangio
+msgid "Invite friends to {name}"
+msgstr "Invite friends to {name}"
+
+#: components/gangio
+msgid "Search for friends"
+msgstr "Search for friends"
+
+#: components/gangio
+msgid "Add some friends and they'll show up here."
+msgstr "Add some friends and they'll show up here."
+
+#: components/gangio
+msgid "No friends match that name."
+msgstr "No friends match that name."
+
+#: components/gangio
+msgid "Invite"
+msgstr "Invite"
+
+#: components/gangio
+msgid "Or send a server invite link to a friend"
+msgstr "Or send a server invite link to a friend"
+
+#: components/gangio
+msgid "Creating link…"
+msgstr "Creating link…"
+
+#: components/gangio
+msgid "Anyone with this link can join. You can revoke it in Server settings, Invites."
+msgstr "Anyone with this link can join. You can revoke it in Server settings, Invites."
+
+#: components/gangio
+msgid "This invite doesn't work"
+msgstr "This invite doesn't work"
+
+#: components/gangio
+msgid "It may have expired, or the link was mistyped. Ask for a new one."
+msgstr "It may have expired, or the link was mistyped. Ask for a new one."
+
+#: components/gangio
+msgid "Go to Gangio"
+msgstr "Go to Gangio"
+
+#: components/gangio
+msgid "{user} invited you to join"
+msgstr "{user} invited you to join"
+
+#: components/gangio
+msgid "Create an account to join"
+msgstr "Create an account to join"
+
+#: components/gangio
+msgid "I already have an account"
+msgstr "I already have an account"
+
+#: components/gangio
+msgid "You'll come right back to this invite after signing in."
+msgstr "You'll come right back to this invite after signing in."
