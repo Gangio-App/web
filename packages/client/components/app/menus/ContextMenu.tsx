@@ -10,7 +10,7 @@ import {
 import { Portal } from "solid-js/web";
 import { Motion, Presence } from "solid-motionone";
 
-import { autoUpdate, offset, shift } from "@floating-ui/dom";
+import { autoUpdate, flip, offset, shift } from "@floating-ui/dom";
 import { styled } from "styled-system/jsx";
 
 import { iconSize, symbolSize } from "@revolt/ui";
@@ -195,7 +195,13 @@ export function ContextMenuSubMenu(
   const position = useFloating(anchor, ref, {
     placement: "right-start",
     whileElementsMounted: autoUpdate,
-    middleware: [offset(5), shift()],
+    // Open on whichever side has room, and stay inside the window, otherwise
+    // a menu near the right edge pushes the whole page sideways.
+    middleware: [
+      offset(5),
+      flip({ fallbackPlacements: ["left-start", "right-end", "left-end"], padding: 8 }),
+      shift({ padding: 8, crossAxis: true }),
+    ],
   });
 
   return (
@@ -231,7 +237,7 @@ export function ContextMenuSubMenu(
                 left: `${position.x ?? 0}px`,
                 "z-index": 1000,
               }}
-              initial={{ opacity: 0, x: -24 }}
+              initial={{ opacity: 0, x: position.placement.startsWith("left") ? 24 : -24 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2, easing: [0.87, 0, 0.13, 1] }}
@@ -256,7 +262,9 @@ export function ContextMenuSubMenu(
                 style={{
                   position: "fixed",
                   top: 0,
-                  left: `-${(anchor()?.clientWidth ?? 0) + 5}px`,
+                  ...(position.placement.startsWith("left")
+                    ? { right: `-${(anchor()?.clientWidth ?? 0) + 5}px` }
+                    : { left: `-${(anchor()?.clientWidth ?? 0) + 5}px` }),
                   width: `${(anchor()?.clientWidth ?? 0) + 5}px`,
                   height: `${anchor()?.clientHeight ?? 0}px`,
                   cursor: "pointer",
