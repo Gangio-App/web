@@ -137,7 +137,7 @@ export function ProfileBadges(props: { user: User; compact?: boolean; onOpen?: (
     return list;
   });
 
-  const open = (key: string) =>
+  const open = (key: string) => {
     props.onOpen?.();
     openModal({
       type: "badges",
@@ -145,6 +145,7 @@ export function ProfileBadges(props: { user: User; compact?: boolean; onOpen?: (
       items: items(),
       selected: key,
     });
+  };
 
   const content = (
     <BadgeRow>
