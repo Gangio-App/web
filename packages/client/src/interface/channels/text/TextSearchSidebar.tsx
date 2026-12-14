@@ -11,6 +11,9 @@ import {
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { keepPreviousData, useQuery } from "@tanstack/solid-query";
+import type { Message as StoatMessage } from "stoat.js";
+
+import type { SearchQuery } from "./searchFilters";
 import { API, Channel } from "stoat.js";
 import { css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
@@ -41,24 +44,59 @@ import {
 
 type Sort = NonNullable<API.DataMessageSearch["sort"]>;
 
+/** Filters the server can't do, applied to the results */
+function matchesExtra(message: StoatMessage, from?: string, has?: SearchQuery["has"]) {
+  if (from) {
+    const names = [message.author?.username, message.author?.displayName, message.username]
+      .filter(Boolean)
+      .map((n) => n!.toLowerCase());
+    if (!names.some((n) => n === from || n.startsWith(from))) return false;
+  }
+  if (has) {
+    const files = message.attachments ?? [];
+    const type = (f: { contentType?: string; metadata?: { type?: string } }) =>
+      (f.metadata?.type ?? f.contentType ?? "").toLowerCase();
+    switch (has) {
+      case "image":
+        if (!files.some((f) => type(f).includes("image"))) return false;
+        break;
+      case "video":
+        if (!files.some((f) => type(f).includes("video"))) return false;
+        break;
+      case "file":
+        if (!files.length) return false;
+        break;
+      case "link":
+        if (!/https?:\/\//.test(message.content ?? "")) return false;
+        break;
+      case "embed":
+        if (!message.embeds?.length) return false;
+        break;
+    }
+  }
+  return true;
+}
+
 /**
  * Message search sidebar
  */
 export function TextSearchSidebar(props: {
   channel: Channel;
-  query: Omit<API.DataMessageSearch, "include_users">;
+  query: SearchQuery;
   onClose: () => void;
 }) {
   const { t } = useLingui();
   const navigate = useNavigate();
-  const [sort, setSort] = createSignal<Sort>("Latest");
+  const [sort, setSort] = createSignal<Sort>(props.query.sort ?? "Latest");
 
   const query = useQuery(() => ({
     queryKey: ["search", props.channel.id, props.query, sort()],
-    queryFn: () =>
-      props.channel
-        .searchWithUsers({ ...props.query, sort: sort() })
-        .then((result) => result.messages),
+    queryFn: () => {
+      const { from, has, ...api } = props.query;
+      return props.channel
+        .searchWithUsers({ ...api, sort: sort() })
+        .then((result) => result.messages.filter((m) => matchesExtra(m, from, has)));
+    },
     // keep showing the previous results while the next query loads
     placeholderData: keepPreviousData,
     staleTime: 30_000,
@@ -66,7 +104,7 @@ export function TextSearchSidebar(props: {
 
   const resultsLabel = () => {
     const count = query.data?.length ?? 0;
-    const text = props.query.query ?? "";
+    const text = props.query.query ?? props.query.from ?? props.query.has ?? "";
     return t`${count} for “${text}”`;
   };
 

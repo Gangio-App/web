@@ -21,7 +21,7 @@ export function boostGoal(p: Pick<ServerPerks, "boosts" | "tiers" | "pool">) {
 }
 
 /**
- * Boost goal bar shown under a server's name
+ * Boost bar under a server's name: one segment per level, filling as boosts come in
  */
 export function BoostGoal(props: {
   perks: Pick<ServerPerks, "boosts" | "tiers" | "pool">;
@@ -29,10 +29,19 @@ export function BoostGoal(props: {
 }) {
   const { t } = useLingui();
   const goal = () => boostGoal(props.perks);
-  const count = () => props.perks.boosts;
-  const target = () => goal().next ?? count();
-  const nextLevel = () => goal().level + 1;
   const level = () => goal().level;
+  const nextLevel = () => goal().level + 1;
+  const missing = () => Math.max(0, (goal().next ?? 0) - props.perks.boosts);
+  const tiers = () => (props.perks.tiers?.length ? props.perks.tiers : [1, 3, 6]);
+  const partial = () =>
+    props.perks.pool?.goal ? Math.min(props.perks.pool.balance / props.perks.pool.goal, 0.99) : 0;
+
+  // how full each level's segment is, 0..1
+  const segment = (i: number) => {
+    const from = i ? tiers()[i - 1] : 0;
+    const to = tiers()[i];
+    return Math.min(1, Math.max(0, (props.perks.boosts + partial() - from) / (to - from)));
+  };
 
   return (
     <Bar
@@ -44,19 +53,35 @@ export function BoostGoal(props: {
       <div class="top">
         <img src={BOOST_BADGE} alt="" draggable={false} />
         <span class="goal">
-          <Show when={!goal().max} fallback={<Trans>Level {level()} reached</Trans>}>
-            <Trans>Goal: Level {nextLevel()}</Trans>
+          <Show
+            when={!goal().max}
+            fallback={
+              <Trans>
+                Level {level()} <span class="dim">· Full power</span>
+              </Trans>
+            }
+          >
+            <Show
+              when={level() > 0}
+              fallback={<Trans>{missing()} boosts to Level 1</Trans>}
+            >
+              <Trans>
+                Level {level()} <span class="dim">· {missing()} to Level {nextLevel()}</span>
+              </Trans>
+            </Show>
           </Show>
         </span>
-        <span class="count">
-          {count()}/{target()}
-          <Show when={!goal().max}>
-            <span class="arrow">›</span>
-          </Show>
+        <span class="cta">
+          <Trans>Boost</Trans>
+          <span class="arrow">›</span>
         </span>
       </div>
-      <div class="track">
-        <div class="fill" style={{ width: `${Math.max(goal().progress * 100, 3)}%` }} />
+      <div class="segments">
+        {tiers().map((_, i) => (
+          <div class="seg">
+            <div class="fill" style={{ transform: `scaleX(${segment(i)})`, "transition-delay": `${i * 90}ms` }} />
+          </div>
+        ))}
       </div>
     </Bar>
   );
@@ -66,31 +91,40 @@ const Bar = styled("button", {
   base: {
     display: "flex",
     flexDirection: "column",
-    gap: "6px",
+    gap: "7px",
     width: "100%",
-    padding: "8px 12px 10px",
+    padding: "8px 14px 12px",
     border: "none",
     background: "transparent",
     cursor: "pointer",
     font: "inherit",
     textAlign: "start",
     color: "var(--md-sys-color-on-surface)",
-    borderBottom: "1px solid color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent)",
-    transition: "background 0.15s",
-    _hover: { background: "color-mix(in srgb, var(--md-sys-color-on-surface) 4%, transparent)" },
-    "& .top": { display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", fontWeight: 700 },
-    "& img": { width: "16px", height: "16px" },
+    borderBottom: "1px solid var(--gangio-divider)",
+    transition: "background-color var(--transitions-fast)",
+    _hover: {
+      background: "color-mix(in srgb, var(--md-sys-color-on-surface) 4%, transparent)",
+      "& .cta": { color: "var(--md-sys-color-on-surface)" },
+      "& .arrow": { transform: "translateX(2px)" },
+      "& img": { transform: "rotate(-8deg) scale(1.1)" },
+    },
+    "& .top": { display: "flex", alignItems: "center", gap: "7px", fontSize: "13px", fontWeight: 700 },
+    "& img": { width: "16px", height: "16px", transition: "transform 0.3s cubic-bezier(.34, 1.56, .64, 1)" },
     "& .goal": { flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
-    "& .count": {
+    "& .dim": { fontWeight: 500, color: "var(--md-sys-color-on-surface-variant)" },
+    "& .cta": {
       display: "inline-flex",
       alignItems: "center",
-      gap: "4px",
-      fontVariantNumeric: "tabular-nums",
+      gap: "3px",
+      fontSize: "12px",
+      fontWeight: 600,
       color: "var(--md-sys-color-on-surface-variant)",
+      transition: "color var(--transitions-fast)",
     },
-    "& .arrow": { fontSize: "15px", lineHeight: 1, opacity: 0.7 },
-    "& .track": {
-      height: "6px",
+    "& .arrow": { fontSize: "16px", lineHeight: 1, transition: "transform var(--transitions-fast)" },
+    "& .segments": { display: "grid", gridAutoFlow: "column", gridAutoColumns: "1fr", gap: "4px" },
+    "& .seg": {
+      height: "4px",
       borderRadius: "999px",
       overflow: "hidden",
       background: "var(--md-sys-color-surface-container-highest)",
@@ -98,12 +132,9 @@ const Bar = styled("button", {
     "& .fill": {
       height: "100%",
       borderRadius: "inherit",
-      background: "linear-gradient(90deg, #10b981, #6ee7b7, #10b981)",
-      backgroundSize: "200% 100%",
-      boxShadow: "0 0 10px rgba(52, 211, 153, 0.5)",
-      transition: "width 0.6s cubic-bezier(.22,1,.36,1)",
-      animation: "gangioSuperSheen 3s linear infinite",
+      background: "#10b981",
+      transformOrigin: "left center",
+      transition: "transform 0.7s cubic-bezier(.23, 1, .32, 1)",
     },
-    "&[data-max] .fill": { animation: "none" },
   },
 });

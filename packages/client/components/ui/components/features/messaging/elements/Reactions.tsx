@@ -342,7 +342,7 @@ function RollingCount(props: { value: number }) {
       () => props.value,
       (value, previous) => {
         if (previous === undefined || value === previous) return;
-        const dir = value > previous ? "up" : "down";
+        const dir: Digit["dir"] = value > previous ? "up" : "down";
         setShown((list) => [
           ...list.filter((d) => !d.leaving).map((d) => ({ ...d, dir, leaving: true })),
           { value, id: id++, dir },

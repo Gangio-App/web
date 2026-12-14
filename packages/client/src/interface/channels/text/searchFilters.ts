@@ -27,7 +27,14 @@ function day(input: string): number | undefined {
   return Number.isNaN(date.getTime()) ? undefined : date.getTime();
 }
 
-export type SearchQuery = Omit<API.DataMessageSearch, "include_users">;
+export type SearchQuery = Omit<API.DataMessageSearch, "include_users"> & {
+  /** Only messages by this username (checked on the results) */
+  from?: string;
+  /** Only messages with this kind of content (checked on the results) */
+  has?: "image" | "video" | "file" | "link" | "embed";
+};
+
+const HAS = ["image", "video", "file", "link", "embed"] as const;
 
 /**
  * Turn the search box text into a search request.
@@ -46,6 +53,19 @@ export function parseSearch(text: string): SearchQuery {
     }
 
     switch (key.toLowerCase()) {
+      case "from":
+        query.from = value.replace(/^@/, "");
+        break;
+      case "has":
+        if ((HAS as readonly string[]).includes(value)) query.has = value as SearchQuery["has"];
+        else words.push(part);
+        break;
+      case "sort":
+        if (value === "relevance") query.sort = "Relevance";
+        else if (value === "oldest") query.sort = "Oldest";
+        else if (value === "latest" || value === "newest") query.sort = "Latest";
+        else words.push(part);
+        break;
       case "pinned":
         query.pinned = value !== "false" && value !== "no";
         break;

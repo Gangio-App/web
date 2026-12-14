@@ -225,36 +225,24 @@ export const ServerSidebar = (props: Props) => {
 
   return (
     <SidebarBase use:floating={props.menuGenerator(props.server)}>
-      <Switch
-        fallback={
-          <Header placement="secondary">
-            <ServerInfo
-              server={props.server}
-              canManageServer={canManageServer()}
-              openServerInfo={props.openServerInfo}
-              openServerSettings={props.openServerSettings}
-            />
-          </Header>
-        }
-      >
-        <Match when={props.server.banner}>
-          <Header
-            image
-            placement="secondary"
-           
-            style={{
-              background: `url('${props.server.bannerURL}')`,
-            }}
-          >
-            <ServerInfo
-              server={props.server}
-              canManageServer={canManageServer()}
-              openServerInfo={props.openServerInfo}
-              openServerSettings={props.openServerSettings}
-            />
-          </Header>
-        </Match>
-      </Switch>
+      {/* name row lines up with the channel header; the banner sits under it as its own card */}
+      <Header placement="secondary">
+        <ServerInfo
+          server={props.server}
+          canManageServer={canManageServer()}
+          openServerInfo={props.openServerInfo}
+          openServerSettings={props.openServerSettings}
+        />
+      </Header>
+      <Show when={props.server.banner}>
+        <BannerCard
+          type="button"
+          aria-label={props.server.name}
+          onClick={props.openServerInfo}
+        >
+          <span class="img" style={{ "background-image": `url('${props.server.bannerURL}')` }} />
+        </BannerCard>
+      </Show>
       <Show when={perksFor(props.server.id)?.progress_bar ? perksFor(props.server.id) : undefined}>
         {(perks) => <BoostGoal perks={perks()} onClick={() => openModal({ type: "server_boost", server: props.server })} />}
       </Show>
@@ -305,10 +293,23 @@ function ServerInfo(
       <ServerName onClick={props.openServerInfo}>
         <TextWithEmoji content={props.server.name} />
       </ServerName>
+      <ServerMenuButton
+        type="button"
+        aria-label={t`Server menu`}
+        onClick={(e) => {
+          // opens the same menu as right-clicking the sidebar, under the arrow
+          e.stopPropagation();
+          const r = e.currentTarget.getBoundingClientRect();
+          e.currentTarget.dispatchEvent(
+            new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: r.left, clientY: r.bottom + 4 }),
+          );
+        }}
+      >
+        <Symbol size={20}>expand_more</Symbol>
+      </ServerMenuButton>
       <BoostChip
         type="button"
         data-boosted={boostFor(props.server.id) ? "" : undefined}
-        data-banner={props.server.banner ? "" : undefined}
         title={boostFor(props.server.id) ? t`Boosted` : t`Boost this server`}
         onClick={(e) => {
           e.stopPropagation();
@@ -337,7 +338,7 @@ function ServerInfo(
         <IconButton
           size="xs"
           width="narrow"
-          variant={props.server.banner ? "_header" : "standard"}
+          variant="standard"
           onPress={() => props.openServerSettings()}
         >
           <MdSettings {...symbolSize(24)} />
@@ -346,6 +347,56 @@ function ServerInfo(
     </Row>
   );
 }
+
+const ServerMenuButton = styled("button", {
+  base: {
+    flexShrink: 0,
+    display: "grid",
+    placeItems: "center",
+    width: "26px",
+    height: "26px",
+    padding: 0,
+    border: "none",
+    borderRadius: "7px",
+    cursor: "pointer",
+    color: "var(--md-sys-color-on-surface-variant)",
+    background: "transparent",
+    transition: "background-color var(--transitions-fast), color var(--transitions-fast), transform 0.2s cubic-bezier(.23, 1, .32, 1)",
+    "&:hover": {
+      color: "var(--md-sys-color-on-surface)",
+      background: "color-mix(in srgb, var(--md-sys-color-on-surface) 9%, transparent)",
+    },
+    "&:active": { transform: "translateY(1px)" },
+  },
+});
+
+const BannerCard = styled("button", {
+  base: {
+    position: "relative",
+    flexShrink: 0,
+    display: "block",
+    height: "112px",
+    margin: "2px 10px 4px",
+    padding: 0,
+    border: "none",
+    borderRadius: "12px",
+    overflow: "hidden",
+    cursor: "pointer",
+    background: "var(--md-sys-color-surface-container-high)",
+    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent)",
+    animation: "gangioNoteIn 0.3s cubic-bezier(.23, 1, .32, 1) both",
+    "& .img": {
+      position: "absolute",
+      inset: 0,
+      backgroundSize: "cover",
+      backgroundPosition: "center",
+      transition: "transform 0.5s cubic-bezier(.23, 1, .32, 1), filter var(--transitions-medium)",
+    },
+    // a slow zoom on hover, the banner breathes a little
+    "&:hover .img": { transform: "scale(1.05)", filter: "brightness(1.06)" },
+    "&:active .img": { transform: "scale(1.02)" },
+  },
+});
 
 const BoostChip = styled("button", {
   base: {

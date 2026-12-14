@@ -462,21 +462,30 @@ const Panel = styled("div", {
     display: "flex",
     alignItems: "center",
     gap: "4px",
+    // a card floating over both columns, not a strip glued to them
     margin: "0 8px 8px",
     padding: "6px",
     borderRadius: "16px",
     overflow: "hidden",
     isolation: "isolate",
     clipPath: "inset(0 round 16px)",
-    background: "var(--md-sys-color-surface-container-high)",
-    boxShadow: "0 8px 24px -12px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.04)",
+    background: "color-mix(in srgb, var(--md-sys-color-surface-container-high) 94%, transparent)",
+    backdropFilter: "blur(14px)",
+    boxShadow:
+      "0 14px 34px -10px rgba(0, 0, 0, 0.65), 0 2px 6px rgba(0, 0, 0, 0.25), inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
+    transition: "box-shadow var(--transitions-medium)",
+    "&:hover": {
+      boxShadow:
+        "0 16px 38px -10px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.25), inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent)",
+    },
     "& .plate": {
       position: "absolute",
       inset: 0,
       backgroundSize: "cover",
       backgroundPosition: "center",
-      opacity: 0.55,
-      maskImage: "linear-gradient(90deg, transparent 0%, #000 45%)",
+      opacity: 0.42,
+      // the banner only shows on the right and fades out on every edge
+      maskImage: "radial-gradient(120% 140% at 100% 50%, #000 20%, transparent 72%)",
       pointerEvents: "none",
       zIndex: 0,
       borderRadius: "inherit",
@@ -486,7 +495,7 @@ const Panel = styled("div", {
       position: "absolute",
       inset: 0,
       pointerEvents: "none",
-      background: "linear-gradient(90deg, var(--md-sys-color-surface-container-high) 25%, rgba(0, 0, 0, 0.25))",
+      background: "linear-gradient(90deg, var(--md-sys-color-surface-container-high) 30%, transparent 80%)",
     },
     "& > :not(.plate)": { position: "relative", zIndex: 1 },
     "&::after": { zIndex: 0 },

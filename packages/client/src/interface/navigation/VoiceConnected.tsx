@@ -96,11 +96,12 @@ export function VoiceConnected() {
             </Symbol>
           </button>
           <button
-            aria-label={t`Open the room`}
-            use:floating={{ tooltip: { placement: "top", content: t`Open the room` } }}
-            onClick={() => voice.channel() && openModal({ type: "voice_room", channel: voice.channel()! })}
+            aria-label={t`Invite to voice`}
+            disabled={!voice.channel()?.server}
+            use:floating={{ tooltip: { placement: "top", content: t`Invite to voice` } }}
+            onClick={() => voice.channel()?.server && openModal({ type: "create_invite", channel: voice.channel()! })}
           >
-            <Symbol size={20}>open_in_full</Symbol>
+            <Symbol size={20}>person_add</Symbol>
           </button>
           <button
             aria-label={t`Go to channel`}
@@ -126,8 +127,10 @@ const Card = styled("div", {
     margin: "0 8px 6px",
     padding: "8px 8px 8px 10px",
     borderRadius: "16px",
-    background: "var(--md-sys-color-surface-container-high)",
-    boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.04)",
+    background: "color-mix(in srgb, var(--md-sys-color-surface-container-high) 94%, transparent)",
+    backdropFilter: "blur(14px)",
+    boxShadow:
+      "0 14px 34px -10px rgba(0, 0, 0, 0.65), 0 2px 6px rgba(0, 0, 0, 0.25), inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
     animation: "gangioMenuRise 0.24s cubic-bezier(.23, 1, .32, 1) both",
     transformOrigin: "bottom center",
     "& .top": { display: "flex", alignItems: "center", gap: "4px" },
@@ -194,6 +197,7 @@ const Card = styled("div", {
         background: "var(--md-sys-color-surface-container-highest)",
       },
       "&:active": { transform: "scale(0.94)" },
+      "&:disabled": { opacity: 0.4, cursor: "default", transform: "none" },
       "&[data-on]": {
         color: "var(--md-sys-color-on-primary)",
         background: "var(--md-sys-color-primary)",

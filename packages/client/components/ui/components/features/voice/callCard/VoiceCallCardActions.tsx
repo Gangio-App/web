@@ -151,20 +151,21 @@ export function VoiceCallCardActions(props: { size: "xs" | "sm" }) {
         </IconButton>
         <MenuChevron label={t`Screen share options`} />
       </SplitAction>
-      <Button
-        class="leave"
-        size={props.size}
-        variant="_error"
-        onPress={() => voice.disconnect()}
-        use:floating={{
-          tooltip: {
-            placement: "top",
-            content: t`Leave Call`,
-          },
-        }}
-      >
-        <Symbol>call_end</Symbol>
-      </Button>
+      <div class="leave">
+        <Button
+          size={props.size}
+          variant="_error"
+          onPress={() => voice.disconnect()}
+          use:floating={{
+            tooltip: {
+              placement: "top",
+              content: t`Leave Call`,
+            },
+          }}
+        >
+          <Symbol>call_end</Symbol>
+        </Button>
+      </div>
     </Actions>
   );
 }
@@ -202,7 +203,7 @@ const Actions = styled("div", {
       color: "#f87171 !important",
       background: "color-mix(in srgb, #ef4444 16%, var(--md-sys-color-surface-container)) !important",
     },
-    "& > .leave": {
+    "& > .leave > button": {
       width: "64px !important",
       color: "white !important",
       background: "#ef4444 !important",

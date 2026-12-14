@@ -1,5 +1,6 @@
 import {
   Accessor,
+  For,
   Match,
   Setter,
   Show,
@@ -112,7 +113,9 @@ export function ChannelHeader(props: Props) {
   const showHints = () => {
     if (!searchInput) return;
     const r = searchInput.getBoundingClientRect();
-    setHintsAt({ left: r.left, top: r.bottom + 6, width: Math.max(r.width, 300) });
+    const width = Math.max(r.width, 340);
+    // keep it on screen when the box sits near the right edge
+    setHintsAt({ left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)), top: r.bottom + 6, width });
   };
   function addFilter(filter: string) {
     if (!searchInput) return;
@@ -464,32 +467,28 @@ export function ChannelHeader(props: Props) {
                 onMouseDown={(e) => e.preventDefault()}
               >
                 <div class="title">
+                  <Symbol size={15}>filter_alt</Symbol>
                   <Trans>Search filters</Trans>
                 </div>
-                <button type="button" onClick={() => addFilter("pinned:true")}>
-                  <code>pinned:</code>
-                  <span>
-                    <Trans>only pinned messages</Trans>
-                  </span>
-                </button>
-                <button type="button" onClick={() => addFilter("on:today")}>
-                  <code>on:</code>
-                  <span>
-                    <Trans>a day, like today or 2026-12-14</Trans>
-                  </span>
-                </button>
-                <button type="button" onClick={() => addFilter("before:")}>
-                  <code>before:</code>
-                  <span>
-                    <Trans>sent before a day</Trans>
-                  </span>
-                </button>
-                <button type="button" onClick={() => addFilter("after:")}>
-                  <code>after:</code>
-                  <span>
-                    <Trans>sent after a day</Trans>
-                  </span>
-                </button>
+                <For
+                  each={[
+                    { key: "from:", hint: t`a username` },
+                    { key: "has:", hint: t`image, video, file, link or embed` },
+                    { key: "pinned:true", label: "pinned:", hint: t`only pinned messages` },
+                    { key: "on:", hint: t`a day, like today or 2026-12-14` },
+                    { key: "before:", hint: t`sent before a day` },
+                    { key: "after:", hint: t`sent after a day` },
+                    { key: "sort:", hint: t`latest, oldest or relevance` },
+                  ]}
+                >
+                  {(f, i) => (
+                    <button type="button" style={{ "animation-delay": `${i() * 18}ms` }} onClick={() => addFilter(f.key)}>
+                      <code>{f.label ?? f.key}</code>
+                      <span class="hint">{f.hint}</span>
+                      <Symbol size={18} class="plus">add</Symbol>
+                    </button>
+                  )}
+                </For>
               </SearchHints>
             )}
           </Show>
@@ -559,6 +558,9 @@ const SearchHints = styled("div", {
     animation: "gangioSettleIn 0.16s cubic-bezier(.23, 1, .32, 1)",
     transformOrigin: "top center",
     "& .title": {
+      display: "flex",
+      alignItems: "center",
+      gap: "6px",
       padding: "4px 8px 6px",
       fontSize: "11px",
       fontWeight: 700,
@@ -568,9 +570,10 @@ const SearchHints = styled("div", {
     },
     "& button": {
       display: "flex",
-      alignItems: "baseline",
+      alignItems: "center",
       gap: "8px",
-      padding: "7px 8px",
+      padding: "5px 6px",
+      animation: "gangioNoteIn 0.22s cubic-bezier(.23, 1, .32, 1) backwards",
       border: "none",
       borderRadius: "7px",
       cursor: "pointer",
@@ -583,10 +586,20 @@ const SearchHints = styled("div", {
         background: "color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
       },
       "& code": {
+        flexShrink: 0,
+        padding: "2px 7px",
+        borderRadius: "6px",
         fontFamily: "inherit",
         fontWeight: 700,
         color: "var(--md-sys-color-on-surface)",
+        background: "var(--md-sys-color-surface-container-highest)",
       },
+      "& .hint": { flex: 1, minWidth: 0, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" },
+      "& .plus": {
+        opacity: 0.45,
+        transition: "opacity var(--transitions-fast), transform var(--transitions-fast)",
+      },
+      "&:hover .plus": { opacity: 1, transform: "rotate(90deg)" },
     },
   },
 });
