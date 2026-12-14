@@ -315,7 +315,7 @@ export function Message(props: Props) {
         </For>
       </Show>
       <Show when={props.message.embeds}>
-        <For each={props.message.embeds}>
+        <For each={props.message.embeds?.filter((e) => !isInviteEmbed(e))}>
           {(embed) => <Embed embed={embed} />}
         </For>
       </Show>
@@ -502,5 +502,24 @@ function CallEventCard(props: { message: MessageInterface }) {
       </Show>
     </div>
   );
+}
+
+/**
+ * Invite links already render as an invite card, so drop their website preview
+ */
+const INVITE_HOSTS = ["gangio.pro", "gangio.chromemt2.fun", "stt.gg", "rvlt.gg"];
+function isInviteEmbed(embed: unknown): boolean {
+  const e = embed as { url?: string; originalUrl?: string; original_url?: string };
+  const href = e.originalUrl ?? e.original_url ?? e.url;
+  if (!href) return false;
+  try {
+    const url = new URL(href);
+    const host = url.host.replace(/^www\./, "");
+    if (host !== location.host && !INVITE_HOSTS.includes(host)) return false;
+    return /^\/(invite\/)?[\w\d]+\/?$/.test(url.pathname) &&
+      (url.pathname.startsWith("/invite/") || host === "stt.gg" || host === "rvlt.gg");
+  } catch {
+    return false;
+  }
 }
 
