@@ -34,7 +34,7 @@ import { ServerTag } from "@revolt/app/interface/ServerTag";
 import { BoosterIcon } from "@revolt/app/interface/BoosterIcon";
 import { BotTag } from "@revolt/app/interface/BotTag";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
-import { activityFor, frameFor, watchActivity } from "@revolt/common/lib/gangio";
+import { activityFor, frameFor, watchActivity, liveFetch } from "@revolt/common/lib/gangio";
 import {
   canMoveMembers,
   draggedUser,
@@ -511,7 +511,7 @@ function Member(props: { user?: User; member?: ServerMember }) {
     if (!userId) return;
 
     try {
-      const steamRes = await fetch(`/api/steam/nowplaying/${userId}`);
+      const steamRes = await liveFetch(`/api/steam/nowplaying/${userId}`);
       if (steamRes.ok) {
         const data = await steamRes.json();
         if (token === activityToken && u()?.id === userId) {
@@ -534,7 +534,7 @@ function Member(props: { user?: User; member?: ServerMember }) {
     }
 
     try {
-      const spotifyRes = await fetch(`/api/spotify/nowplaying/${userId}`);
+      const spotifyRes = await liveFetch(`/api/spotify/nowplaying/${userId}`);
       if (spotifyRes.ok) {
         const data = await spotifyRes.json();
         if (token === activityToken && u()?.id === userId) {
@@ -556,7 +556,7 @@ function Member(props: { user?: User; member?: ServerMember }) {
     }
 
     try {
-      const animeRes = await fetch(`/api/anime/watching/${userId}`);
+      const animeRes = await liveFetch(`/api/anime/watching/${userId}`);
       if (animeRes.ok) {
         const data = await animeRes.json();
         if (token === activityToken && u()?.id === userId) {
@@ -639,7 +639,7 @@ function Member(props: { user?: User; member?: ServerMember }) {
     const poll = () => fetchActivity(id, token);
     poll();
 
-    const interval = setInterval(poll, 10000); // Live-updated (10 seconds)
+    const interval = setInterval(poll, 30000); // shared cache keeps repeats cheap
     onCleanup(() => clearInterval(interval));
   });
 

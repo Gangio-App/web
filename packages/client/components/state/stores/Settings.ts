@@ -24,6 +24,11 @@ interface SettingsDefinition {
   "appearance:compact_mode": boolean;
 
   /**
+   * Turn off animations and motion effects
+   */
+  "appearance:reduced_motion": boolean;
+
+  /**
    * Whether to include 'copy ID' in context menus
    */
   "advanced:copy_id": boolean;
@@ -71,6 +76,7 @@ const EXPECTED_TYPES: { [K in keyof SettingsDefinition]: ValueType<K> } = {
   "appearance:unicode_emoji": "string",
   "appearance:show_send_button": "boolean",
   "appearance:compact_mode": "boolean",
+  "appearance:reduced_motion": "boolean",
   "advanced:copy_id": "boolean",
   "advanced:admin_panel": "boolean",
   "changelog:last_index": "number",
@@ -119,6 +125,7 @@ export class Settings extends AbstractStore<"settings", TypeSettings> {
       "appearance:unicode_emoji": "fluent-3d",
       "appearance:show_send_button": true,
       "appearance:compact_mode": false,
+      "appearance:reduced_motion": false,
       "advanced:copy_id": false,
       "advanced:admin_panel": false,
       "changelog:last_index": 0,

@@ -1,3 +1,4 @@
+import { liveFetch } from "@revolt/common/lib/gangio";
 import { createSignal, onMount, onCleanup, Show } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
@@ -19,7 +20,7 @@ export function ProfileStatus(props: { user: User }) {
 
   const fetchSpotify = async () => {
     try {
-      const response = await fetch(`/api/spotify/nowplaying/${props.user.id}`);
+      const response = await liveFetch(`/api/spotify/nowplaying/${props.user.id}`);
       if (!response.ok) return;
       const data = await response.json();
       setSpotifyTrack(data.isPlaying ? data : null);

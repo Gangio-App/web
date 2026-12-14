@@ -26,8 +26,15 @@ export function createStoatWebVariables(theme: SelectedTheme) {
     "--effects-invert-light": theme.darkMode ? "invert(0%)" : "invert(1000%)",
 
     // transitions
-    "--transitions-fast": ".1s ease-in-out",
-    "--transitions-medium": ".2s ease",
+    // one timing and one settle curve for every hover and movement
+    "--transitions-fast": ".15s cubic-bezier(.23, 1, .32, 1)",
+    "--transitions-medium": ".2s cubic-bezier(.23, 1, .32, 1)",
+    "--ease-settle": "cubic-bezier(.23, 1, .32, 1)",
+
+    // flat shell: panels sit edge to edge, split by one thin line
+    "--gangio-divider":
+      "color-mix(in srgb, var(--md-sys-color-outline-variant) 55%, transparent)",
+    "--gangio-header-height": "54px",
 
     // brand
     "--brand-presence-online": "#3ABF7E",

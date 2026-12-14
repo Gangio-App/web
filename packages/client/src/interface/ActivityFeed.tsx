@@ -5,7 +5,7 @@ import type { Channel, User } from "stoat.js";
 import { styled } from "styled-system/jsx";
 
 import { useClient } from "@revolt/client";
-import { activityFor, frameFor, watchActivity } from "@revolt/common/lib/gangio";
+import { activityFor, frameFor, watchActivity, liveFetch } from "@revolt/common/lib/gangio";
 import { useModals } from "@revolt/modal";
 import { useNavigate } from "@revolt/routing";
 import { useVoice } from "@revolt/rtc";
@@ -21,7 +21,7 @@ interface Live {
 /** Steam / Spotify / anime for one person; failures just mean "nothing" */
 async function loadLive(userId: string): Promise<Live> {
   const get = (url: string) =>
-    fetch(url)
+    liveFetch(url)
       .then((r) => (r.ok ? r.json() : null))
       .catch(() => null);
   const [steam, spotify, anime] = await Promise.all([

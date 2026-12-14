@@ -187,6 +187,22 @@ export function AppearanceMenu() {
             description={<Trans>Blur behind menus and panels. Turn off if things feel slow.</Trans>}
             control={<Toggle checked={state.theme.blur} onChange={() => state.theme.toggleBlur()} />}
           />
+          <SettingsRow
+            icon="motion_photos_off"
+            title={<Trans>Reduce motion</Trans>}
+            description={<Trans>Stop animations, hover movement and sliding panels.</Trans>}
+            control={
+              <Toggle
+                checked={!!state.settings.getValue("appearance:reduced_motion")}
+                onChange={() =>
+                  state.settings.setValue(
+                    "appearance:reduced_motion",
+                    !state.settings.getValue("appearance:reduced_motion"),
+                  )
+                }
+              />
+            }
+          />
         </SettingsCard>
       </SettingsSection>
 

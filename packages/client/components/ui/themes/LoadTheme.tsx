@@ -18,6 +18,13 @@ export function LoadTheme() {
   const state = useState();
 
   createEffect(() => {
+    document.documentElement.classList.toggle(
+      "reduced-motion",
+      !!state.settings.getValue("appearance:reduced_motion"),
+    );
+  });
+
+  createEffect(() => {
     const activeTheme = state.theme.activeTheme;
 
     // load fonts

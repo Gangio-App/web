@@ -1,3 +1,4 @@
+import { liveFetch } from "@revolt/common/lib/gangio";
 import { createSignal, onCleanup, onMount, Show, Switch, Match } from "solid-js";
 import { styled } from "styled-system/jsx";
 import MdLiveTv from "@material-symbols/svg-400/outlined/live_tv.svg?component-solid";
@@ -56,9 +57,9 @@ export function ProfileActivity(props: { userId: string }) {
   const fetchActivity = async () => {
     try {
       const [steamRes, spotifyRes, animeRes] = await Promise.allSettled([
-        fetch(`/api/steam/nowplaying/${props.userId}`),
-        fetch(`/api/spotify/nowplaying/${props.userId}`),
-        fetch(`/api/anime/watching/${props.userId}`),
+        liveFetch(`/api/steam/nowplaying/${props.userId}`),
+        liveFetch(`/api/spotify/nowplaying/${props.userId}`),
+        liveFetch(`/api/anime/watching/${props.userId}`),
       ]);
 
       const steamOk = steamRes.status === "fulfilled" && steamRes.value && steamRes.value.ok;

@@ -130,7 +130,7 @@ export class Theme extends AbstractStore {
       monospaceFont: "Fira Code",
 
       blur: true,
-      messageSize: 14,
+      messageSize: 15,
       messageGroupSpacing: 12,
     };
   }
@@ -183,7 +183,11 @@ export class Theme extends AbstractStore {
     // older versions saved these as strings
     const size = Number(input.messageSize);
     if (Number.isFinite(size) && size >= 10 && size <= 30) {
-      data.messageSize = size;
+      // 14 was the old default: move people who never picked a size to 15
+      data.messageSize =
+        size === 14 && localStorage.getItem("gangio:message_size_set") !== "1"
+          ? 15
+          : size;
     }
 
     const spacing = Number(input.messageGroupSpacing);
@@ -356,6 +360,7 @@ export class Theme extends AbstractStore {
    * Set message size
    */
   set messageSize(size: number) {
+    localStorage.setItem("gangio:message_size_set", "1");
     this.set("messageSize", Number(size));
   }
 

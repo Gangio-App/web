@@ -7173,6 +7173,10 @@ msgstr "Recovery codes"
 msgid "Recovery codes if you lose your phone"
 msgstr "Recovery codes if you lose your phone"
 
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Reduce motion"
+msgstr "Reduce motion"
+
 #: components/app/interface/settings/user/appearance/AppearanceMenuClassic.tsx
 msgid "Reduced"
 msgstr "Reduced"
@@ -8539,6 +8543,10 @@ msgstr "Steam Login Failed"
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Stop"
 msgstr "Stop"
+
+#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
+msgid "Stop animations, hover movement and sliding panels."
+msgstr "Stop animations, hover movement and sliding panels."
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 msgid "Stop Camera"

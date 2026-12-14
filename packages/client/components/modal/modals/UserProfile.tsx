@@ -15,7 +15,7 @@ import { useClient } from "@revolt/client";
 
 import { useModals } from "..";
 import { Modals } from "../types";
-import { frameFor, privateProfileFor } from "@revolt/common/lib/gangio";
+import { frameFor, privateProfileFor, liveFetch } from "@revolt/common/lib/gangio";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 // --- Activity types ---
@@ -92,9 +92,9 @@ export function UserProfileModal(
     queryFn: async () => {
       try {
         const [steamRes, spotifyRes, animeRes] = await Promise.allSettled([
-          fetch(`/api/steam/nowplaying/${props.user.id}`),
-          fetch(`/api/spotify/nowplaying/${props.user.id}`),
-          fetch(`/api/anime/watching/${props.user.id}`),
+          liveFetch(`/api/steam/nowplaying/${props.user.id}`),
+          liveFetch(`/api/spotify/nowplaying/${props.user.id}`),
+          liveFetch(`/api/anime/watching/${props.user.id}`),
         ]);
 
         const items: ActivityItem[] = [];

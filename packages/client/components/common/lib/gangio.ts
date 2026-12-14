@@ -902,6 +902,70 @@ async function refreshActivities() {
   }
 }
 
+let activityRefreshQueued = false;
+
+/** Many rows mount at once: fold their requests into one */
+function scheduleActivityRefresh() {
+  if (activityRefreshQueued) return;
+  activityRefreshQueued = true;
+  setTimeout(() => {
+    activityRefreshQueued = false;
+    refreshActivities();
+  }, 50);
+}
+
+interface LiveEntry {
+  at: number;
+  status: number;
+  body: string;
+  pending?: Promise<void>;
+}
+
+const liveCache = new Map<string, LiveEntry>();
+
+/** How long an answer stays fresh: "not connected" (404) barely changes */
+function liveTtl(status: number) {
+  if (status === 404) return 5 * 60_000;
+  if (status >= 200 && status < 300) return 20_000;
+  return 60_000;
+}
+
+/**
+ * fetch() for Steam / Spotify / anime "now playing" lookups.
+ * Every profile surface asks for the same people, so answers are shared,
+ * requests in flight are joined, and accounts that are not connected are
+ * not asked again for five minutes.
+ */
+export async function liveFetch(url: string): Promise<Response> {
+  let entry = liveCache.get(url);
+  if (!entry || entry.pending || Date.now() - entry.at > liveTtl(entry.status)) {
+    if (!entry) {
+      entry = { at: 0, status: 0, body: "" };
+      liveCache.set(url, entry);
+    }
+    const target = entry;
+    if (!target.pending) {
+      target.pending = fetch(url)
+        .then(async (res) => {
+          target.status = res.status;
+          target.body = res.ok ? await res.text() : "";
+        })
+        .catch(() => {
+          target.status = 599;
+          target.body = "";
+        })
+        .finally(() => {
+          target.at = Date.now();
+          target.pending = undefined;
+        });
+    }
+    await target.pending;
+  }
+  if (entry.status === 599) throw new Error("network");
+  const ok = entry.status >= 200 && entry.status < 300;
+  return new Response(ok ? entry.body : null, { status: entry.status });
+}
+
 /**
  * Activity for a user shown in voice lists; registers interest while used
  */
@@ -910,7 +974,7 @@ export function watchActivity(userId: string) {
   if (!activityTimer) {
     activityTimer = setInterval(refreshActivities, 20_000);
   }
-  queueMicrotask(refreshActivities);
+  scheduleActivityRefresh();
   return () => {
     const n = (watched.get(userId) ?? 1) - 1;
     if (n <= 0) watched.delete(userId);

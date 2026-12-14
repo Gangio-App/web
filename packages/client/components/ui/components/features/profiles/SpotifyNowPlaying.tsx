@@ -1,3 +1,4 @@
+import { liveFetch } from "@revolt/common/lib/gangio";
 import { createSignal, onMount, onCleanup, Show } from "solid-js";
 import { Text } from "../../design";
 import { ProfileCard } from "./ProfileCard";
@@ -11,7 +12,7 @@ export const SpotifyNowPlaying = (props: { userId: string }) => {
 
   const fetchNowPlaying = async () => {
     try {
-      const response = await fetch(`/api/spotify/nowplaying/${props.userId}`);
+      const response = await liveFetch(`/api/spotify/nowplaying/${props.userId}`);
       if (!response.ok) {
         if (response.status === 404) {
           setStatus("unlinked");

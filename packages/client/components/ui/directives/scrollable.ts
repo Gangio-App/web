@@ -5,7 +5,14 @@ import { cva } from "styled-system/css";
 const baseStyles = cva({
   base: {
     willChange: "transform",
-    scrollbarColor: "var(--md-sys-color-primary) transparent",
+    // thin and quiet; it only shows while the pointer is over the area
+    scrollbarWidth: "thin",
+    scrollbarColor: "transparent transparent",
+    transition: "scrollbar-color .2s",
+    "&:hover": {
+      scrollbarColor:
+        "color-mix(in srgb, var(--md-sys-color-on-surface) 22%, transparent) transparent",
+    },
   },
   variants: {
     direction: {
