@@ -11,7 +11,7 @@ import {
   onCleanup,
 } from "solid-js";
 
-import { useLingui } from "@lingui-solid/solid/macro";
+import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { Channel } from "stoat.js";
 
 import { CompositionContextMenu } from "@revolt/app";
@@ -120,6 +120,12 @@ export function MessageComposition(props: Props) {
   /** Tone for the next message (joke, serious, …) */
   const [tone, setTone] = createSignal<ToneKey>();
   const [toneMenu, setToneMenu] = createSignal(false);
+  let moreRef: HTMLSpanElement | undefined;
+  const closeMore = (e: MouseEvent) => {
+    if (moreRef && !moreRef.contains(e.target as Node)) setToneMenu(false);
+  };
+  document.addEventListener("mousedown", closeMore);
+  onCleanup(() => document.removeEventListener("mousedown", closeMore));
   const toneLabel = (tone: ToneKey) => {
     switch (tone) {
       case "joke":
@@ -536,98 +542,96 @@ export function MessageComposition(props: Props) {
             >
               {(triggerProps) => (
                 <>
-                  <Show
-                    when={
-                      props.channel.type === "DirectMessage" &&
-                      props.channel.recipient &&
-                      !props.channel.recipient.bot
-                    }
-                  >
-                    <MessageBox.InlineIcon size="normal">
-                      <IconButton
-                        onPress={() =>
-                          openModal({
-                            type: "send_gift",
-                            user: props.channel.recipient!,
-                            channel: props.channel,
-                          })
-                        }
-                      >
-                        <Symbol>redeem</Symbol>
-                      </IconButton>
-                    </MessageBox.InlineIcon>
-                  </Show>
                   <Show when={props.channel.type !== "SavedMessages"}>
                     <MessageBox.InlineIcon size="normal">
                       <span
+                        ref={moreRef}
                         style={{ display: "inline-flex", position: "relative" }}
                         use:floating={{
-                          tooltip: { placement: "top", content: tone() ? t`Tone: ${toneLabel(tone()!)}` : t`Add a tone` },
+                          tooltip: {
+                            placement: "top",
+                            content: tone() ? t`Tone: ${toneLabel(tone()!)}` : t`More`,
+                          },
                         }}
                       >
                         <IconButton onPress={() => setToneMenu((v) => !v)}>
-                          <Show when={tone()} fallback={<Symbol>theater_comedy</Symbol>}>
+                          <Show when={tone()} fallback={<Symbol>more_horiz</Symbol>}>
                             <span style={{ "font-size": "18px", "line-height": 1 }}>
                               {TONES.find((x) => x.key === tone())!.emoji}
                             </span>
                           </Show>
                         </IconButton>
                         <Show when={toneMenu()}>
-                          <ToneMenu onMouseLeave={() => setToneMenu(false)}>
-                            <For each={TONES}>
-                              {(x) => (
-                                <button
-                                  type="button"
-                                  data-on={tone() === x.key ? "" : undefined}
-                                  style={{ "--tone": x.colour }}
-                                  onClick={() => {
-                                    setTone(tone() === x.key ? undefined : x.key);
-                                    setToneMenu(false);
-                                  }}
-                                >
-                                  <span>{x.emoji}</span>
-                                  {toneLabel(x.key)}
-                                </button>
-                              )}
-                            </For>
+                          <ToneMenu>
+                            <Show
+                              when={
+                                props.channel.type === "DirectMessage" &&
+                                props.channel.recipient &&
+                                !props.channel.recipient.bot
+                              }
+                            >
+                              <button
+                                type="button"
+                                class="item"
+                                onClick={() => {
+                                  setToneMenu(false);
+                                  openModal({
+                                    type: "send_gift",
+                                    user: props.channel.recipient!,
+                                    channel: props.channel,
+                                  });
+                                }}
+                              >
+                                <Symbol size={20}>redeem</Symbol>
+                                <Trans>Send a gift</Trans>
+                              </button>
+                            </Show>
+                            <button
+                              type="button"
+                              class="item"
+                              onClick={() => {
+                                setToneMenu(false);
+                                openModal({ type: "create_poll", channel: props.channel });
+                              }}
+                            >
+                              <Symbol size={20}>ballot</Symbol>
+                              <Trans>Create a poll</Trans>
+                            </button>
+                            <button
+                              type="button"
+                              class="item"
+                              onClick={() => {
+                                setToneMenu(false);
+                                openModal({ type: "create_capsule", channel: props.channel });
+                              }}
+                            >
+                              <Symbol size={20}>hourglass_top</Symbol>
+                              <Trans>Time capsule</Trans>
+                            </button>
+                            <div class="label">
+                              <Trans>Tone</Trans>
+                            </div>
+                            <div class="tones">
+                              <For each={TONES}>
+                                {(x) => (
+                                  <button
+                                    type="button"
+                                    class="tone"
+                                    data-on={tone() === x.key ? "" : undefined}
+                                    style={{ "--tone": x.colour }}
+                                    onClick={() => {
+                                      setTone(tone() === x.key ? undefined : x.key);
+                                      setToneMenu(false);
+                                    }}
+                                  >
+                                    <span>{x.emoji}</span>
+                                    {toneLabel(x.key)}
+                                  </button>
+                                )}
+                              </For>
+                            </div>
                           </ToneMenu>
                         </Show>
-                      </span>
-                    </MessageBox.InlineIcon>
-                  </Show>
-                  <Show when={props.channel.type !== "SavedMessages"}>
-                    <MessageBox.InlineIcon size="normal">
-                      <span
-                        style={{ display: "inline-flex" }}
-                        use:floating={{
-                          tooltip: { placement: "top", content: t`Create a poll` },
-                        }}
-                      >
-                        <IconButton
-                          onPress={() =>
-                            openModal({ type: "create_poll", channel: props.channel })
-                          }
-                        >
-                          <Symbol>ballot</Symbol>
-                        </IconButton>
-                      </span>
-                    </MessageBox.InlineIcon>
-                  </Show>
-                  <Show when={props.channel.type !== "SavedMessages"}>
-                    <MessageBox.InlineIcon size="normal">
-                      <span
-                        style={{ display: "inline-flex" }}
-                        use:floating={{
-                          tooltip: { placement: "top", content: t`Time capsule` },
-                        }}
-                      >
-                        <IconButton
-                          onPress={() =>
-                            openModal({ type: "create_capsule", channel: props.channel })
-                          }
-                        >
-                          <Symbol>hourglass_top</Symbol>
-                        </IconButton>
                       </span>
                     </MessageBox.InlineIcon>
                   </Show>
@@ -705,7 +709,7 @@ const ToneMenu = styled("div", {
     flexDirection: "column",
     gap: "2px",
     padding: "6px",
-    minWidth: "150px",
+    width: "240px",
     borderRadius: "14px",
     background: "var(--md-sys-color-surface-container-high)",
     boxShadow: "0 12px 32px -8px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.05)",
@@ -715,15 +719,26 @@ const ToneMenu = styled("div", {
       cursor: "pointer",
       display: "flex",
       alignItems: "center",
-      gap: "10px",
-      padding: "7px 10px",
       borderRadius: "10px",
-      fontSize: "13.5px",
       fontWeight: 600,
       color: "var(--md-sys-color-on-surface)",
-      borderLeft: "3px solid var(--tone)",
       _hover: { background: "var(--md-sys-color-surface-container-highest)" },
     },
-    "& button[data-on]": { background: "color-mix(in srgb, var(--tone) 18%, transparent)" },
+    "& .item": { gap: "10px", padding: "8px 10px", fontSize: "14px" },
+    "& .item svg, & .item span:first-child": { color: "var(--md-sys-color-on-surface-variant)" },
+    "& .label": {
+      margin: "6px 10px 2px",
+      paddingTop: "8px",
+      borderTop: "1px solid var(--md-sys-color-outline-variant)",
+      fontSize: "11px",
+      fontWeight: 800,
+      letterSpacing: "0.04em",
+      textTransform: "uppercase",
+      color: "var(--md-sys-color-on-surface-variant)",
+    },
+    "& .tones": { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2px" },
+    "& .tone": { gap: "8px", padding: "6px 8px", fontSize: "13px", borderLeft: "3px solid var(--tone)" },
+    "& .tone[data-on]": { background: "color-mix(in srgb, var(--tone) 18%, transparent)" },
   },
 });
+

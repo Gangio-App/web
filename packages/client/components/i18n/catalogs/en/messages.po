@@ -968,8 +968,8 @@ msgid "Add a profile picture and bio, connect Spotify or Steam and create your f
 msgstr "Add a profile picture and bio, connect Spotify or Steam and create your first server for one-time bonuses."
 
 #: src/interface/channels/text/Composition.tsx
-msgid "Add a tone"
-msgstr "Add a tone"
+#~ msgid "Add a tone"
+#~ msgstr "Add a tone"
 
 #: components/modal/modals/CreatePoll.tsx
 msgid "Add an answer"
@@ -4137,8 +4137,8 @@ msgid "Hang out with voice, video and screen sharing"
 msgstr "Hang out with voice, video and screen sharing"
 
 #: src/interface/Home.tsx
-msgid "Hang out with your friends, your way."
-msgstr "Hang out with your friends, your way."
+#~ msgid "Hang out with your friends, your way."
+#~ msgstr "Hang out with your friends, your way."
 
 #: components/auth/src/AuthPage.tsx
 msgid "Hang out with your gang."
@@ -5431,6 +5431,7 @@ msgstr "Month"
 
 #: src/interface/Friends.tsx
 #: src/interface/channels/text/DMProfilePanel.tsx
+#: src/interface/channels/text/Composition.tsx
 #: components/ui/components/floating/UserCard.tsx
 #: components/modal/modals/UserProfile.tsx
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
@@ -7365,6 +7366,7 @@ msgstr "Send"
 msgid "Send {goal} messages"
 msgstr "Send {goal} messages"
 
+#: src/interface/channels/text/Composition.tsx
 #: components/ui/components/features/profiles/ProfileActions.tsx
 #: components/modal/modals/UserProfile.tsx
 #: components/modal/modals/UserProfile.tsx
@@ -8610,6 +8612,10 @@ msgstr "Tomorrow"
 msgid "Tonal Spot"
 msgstr "Tonal Spot"
 
+#: src/interface/channels/text/Composition.tsx
+msgid "Tone"
+msgstr "Tone"
+
 #. placeholder {0}: toneLabel(tone()!)
 #: src/interface/channels/text/Composition.tsx
 msgid "Tone: {0}"
@@ -9536,6 +9542,7 @@ msgstr "You can now wear a tag from {0}"
 msgid "You can re-open it later, but it will disappear on both sides."
 msgstr "You can re-open it later, but it will disappear on both sides."
 
+#: src/interface/Home.tsx
 #: src/interface/Home.tsx
 #: components/app/interface/settings/user/Feedback.tsx
 #: components/app/interface/settings/user/Feedback.tsx

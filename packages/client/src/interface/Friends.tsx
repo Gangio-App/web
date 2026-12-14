@@ -442,10 +442,10 @@ const Tabs = styled("div", {
     "& button.add": {
       marginLeft: "6px",
       color: "#fff",
-      background: "var(--md-sys-color-primary)",
-      _hover: { color: "var(--md-sys-color-on-primary)", filter: "brightness(1.08)", background: "var(--md-sys-color-primary)" },
+      background: "#10b981",
+      _hover: { color: "#fff", filter: "brightness(1.08)", background: "#10b981" },
     },
-    "& button.add[data-on]": { color: "var(--md-sys-color-primary)", background: "color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent)" },
+    "& button.add[data-on]": { color: "#10b981", background: "color-mix(in srgb, #10b981 14%, transparent)" },
   },
 });
 
