@@ -1664,6 +1664,10 @@ msgstr "By creating this bot, you agree to the <0>Acceptable Use Policy</0>."
 msgid "Bypass the channel slow mode restriction"
 msgstr "Bypass the channel slow mode restriction"
 
+#: src/interface/navigation/VoiceConnected.tsx
+msgid "Call"
+msgstr "Call"
+
 #: components/app/interface/channels/text/Message.tsx
 msgid "Call ended"
 msgstr "Call ended"
@@ -2337,6 +2341,10 @@ msgstr "Connecting"
 #: components/app/interface/channels/text/Message.tsx
 msgid "Connecting..."
 msgstr "Connecting..."
+
+#: src/interface/navigation/VoiceConnected.tsx
+msgid "Connecting…"
+msgstr "Connecting…"
 
 #: components/app/interface/settings/UserSettings.tsx
 #: components/app/interface/settings/user/Integrations.tsx
@@ -3140,6 +3148,8 @@ msgstr "Disable account"
 #~ msgid "Disables all notification sounds, including voice sound effects."
 #~ msgstr "Disables all notification sounds, including voice sound effects."
 
+#: src/interface/navigation/VoiceConnected.tsx
+#: src/interface/navigation/VoiceConnected.tsx
 #: components/app/interface/settings/user/Integrations.tsx
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Disconnect"
@@ -4282,6 +4292,8 @@ msgstr "Go back to login"
 #~ msgid "Go to account settings to edit your username"
 #~ msgstr "Go to account settings to edit your username"
 
+#: src/interface/navigation/VoiceConnected.tsx
+#: src/interface/navigation/VoiceConnected.tsx
 #: components/ui/components/features/voice/callCard/VoiceCallCardPiP.tsx
 msgid "Go to channel"
 msgstr "Go to channel"
@@ -5733,6 +5745,10 @@ msgstr "Mic test"
 msgid "Microphone"
 msgstr "Microphone"
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+msgid "Microphone options"
+msgstr "Microphone options"
+
 #: components/app/interface/settings/user/Referrals.tsx
 #~ msgid "Milestones"
 #~ msgstr "Milestones"
@@ -6606,6 +6622,11 @@ msgstr "Open settings"
 msgid "Open shop"
 msgstr "Open shop"
 
+#: src/interface/navigation/VoiceConnected.tsx
+#: src/interface/navigation/VoiceConnected.tsx
+msgid "Open the room"
+msgstr "Open the room"
+
 #: components/app/interface/channels/text/CapsuleCard.tsx
 msgid "Opening…"
 msgstr "Opening…"
@@ -6657,6 +6678,10 @@ msgstr "Other devices"
 #: src/interface/Friends.tsx
 msgid "Other ways to find your people"
 msgstr "Other ways to find your people"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+msgid "Output options"
+msgstr "Output options"
 
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Output volume"
@@ -7207,6 +7232,10 @@ msgstr "Reconnecting"
 msgid "Reconnecting..."
 msgstr "Reconnecting..."
 
+#: src/interface/navigation/VoiceConnected.tsx
+msgid "Reconnecting…"
+msgstr "Reconnecting…"
+
 #: components/modal/modals/MFAFlow.tsx
 #: components/modal/modals/MFAFlow.tsx
 #: components/auth/src/flows/MfaStep.tsx
@@ -7672,6 +7701,10 @@ msgstr "School club"
 #: components/modal/modals/CreateServer.tsx
 #~ msgid "School Club"
 #~ msgstr "School Club"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+msgid "Screen share options"
+msgstr "Screen share options"
 
 #: components/modal/modals/CreateCapsule.tsx
 msgid "Seal capsule"
@@ -8213,8 +8246,10 @@ msgstr "Share your link. When friends sign up, you earn exclusive profile badges
 #~ msgid "Share your personal referral link. When your friends sign up, you'll earn exclusive profile badges as a thank you."
 #~ msgstr "Share your personal referral link. When your friends sign up, you'll earn exclusive profile badges as a thank you."
 
-#~ msgid "Share your screen"
-#~ msgstr "Share your screen"
+#: src/interface/navigation/VoiceConnected.tsx
+#: src/interface/navigation/VoiceConnected.tsx
+msgid "Share your screen"
+msgstr "Share your screen"
 
 #: src/interface/navigation/channels/HomeSidebar.tsx
 msgid "Sharing Screen"
@@ -8627,6 +8662,11 @@ msgstr "Stop animations, hover movement and sliding panels."
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 msgid "Stop Camera"
 msgstr "Stop Camera"
+
+#: src/interface/navigation/VoiceConnected.tsx
+#: src/interface/navigation/VoiceConnected.tsx
+msgid "Stop sharing"
+msgstr "Stop sharing"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 msgid "Stop Sharing"
@@ -9268,6 +9308,11 @@ msgstr "Trying on"
 msgid "Turn off"
 msgstr "Turn off"
 
+#: src/interface/navigation/VoiceConnected.tsx
+#: src/interface/navigation/VoiceConnected.tsx
+msgid "Turn off camera"
+msgstr "Turn off camera"
+
 #: components/app/interface/settings/user/Notifications.tsx
 #: components/app/interface/settings/user/Account.tsx
 msgid "Turn on"
@@ -9278,6 +9323,11 @@ msgstr "Turn on"
 #: components/app/interface/settings/user/Account.tsx
 msgid "Turn on 2FA"
 msgstr "Turn on 2FA"
+
+#: src/interface/navigation/VoiceConnected.tsx
+#: src/interface/navigation/VoiceConnected.tsx
+msgid "Turn on camera"
+msgstr "Turn on camera"
 
 #: components/modal/modals/MFAEnableTOTP.tsx
 #: components/app/interface/settings/user/Account.tsx
@@ -9770,6 +9820,10 @@ msgstr "Voice Call"
 msgid "Voice Channels"
 msgstr "Voice Channels"
 
+#: src/interface/navigation/VoiceConnected.tsx
+msgid "Voice connected"
+msgstr "Voice connected"
+
 #: components/app/interface/settings/UserSettings.tsx
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Voice processing"
@@ -9778,6 +9832,11 @@ msgstr "Voice processing"
 #: components/app/interface/settings/user/voice/VoiceProcessingOptions.tsx
 #~ msgid "Voice Processing"
 #~ msgstr "Voice Processing"
+
+#: src/interface/navigation/VoiceConnected.tsx
+#: src/interface/navigation/VoiceConnected.tsx
+msgid "Voice settings"
+msgstr "Voice settings"
 
 #: components/auth/src/AuthPage.tsx
 msgid "Voice, video and chat for your friends and communities, all in one place."

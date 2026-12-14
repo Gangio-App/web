@@ -22,6 +22,8 @@ import { useState } from "@revolt/state";
 import { Avatar, FitText, NameGlow, Profile, UserStatus } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
+import { VoiceConnected } from "./VoiceConnected";
+
 const MOD_KEY = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
 
 type Presence = (API.DataEditUser["status"] & {})["presence"];
@@ -61,6 +63,7 @@ export function UserPanel() {
     <Show when={user()}>
       {(me) => (
         <>
+          <VoiceConnected />
           <Panel onContextMenu={(e) => e.preventDefault()} ref={panel} data-plate={banner() ? "" : undefined}>
             <Show when={banner()}>
               <div class="plate" style={{ "background-image": `url('${banner()}')` }} />

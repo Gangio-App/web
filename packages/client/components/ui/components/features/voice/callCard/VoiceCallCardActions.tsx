@@ -11,6 +11,31 @@ import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import { ContextMenu, ContextMenuButton } from "../../../../../app/menus/ContextMenu";
 import { useMediaDeviceSelect } from "solid-livekit-components";
 
+const MOD_KEY = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
+
+/**
+ * Small chevron on a control's corner; opens the same menu as right-clicking it
+ */
+function MenuChevron(props: { label: string }) {
+  return (
+    <button
+      type="button"
+      class="chevron"
+      aria-label={props.label}
+      onClick={(e) => {
+        e.stopPropagation();
+        const target = e.currentTarget.parentElement?.querySelector("button:not(.chevron)");
+        const r = e.currentTarget.getBoundingClientRect();
+        target?.dispatchEvent(
+          new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: r.left, clientY: r.top }),
+        );
+      }}
+    >
+      <Symbol size={14}>expand_more</Symbol>
+    </button>
+  );
+}
+
 export function VoiceCallCardActions(props: { size: "xs" | "sm" }) {
   const voice = useVoice();
   const { t } = useLingui();
@@ -21,7 +46,7 @@ export function VoiceCallCardActions(props: { size: "xs" | "sm" }) {
 
   return (
     <Actions>
-      <SplitAction>
+      <SplitAction data-off={voice.microphone() ? undefined : ""}>
         <IconButton
           size={props.size}
           variant={voice.microphone() ? "filled" : "tonal"}
@@ -32,6 +57,7 @@ export function VoiceCallCardActions(props: { size: "xs" | "sm" }) {
               ? {
                   placement: "top",
                   content: voice.microphone() ? t`Mute` : t`Unmute`,
+                  keys: [MOD_KEY, "Shift", "M"],
                 }
               : {
                   placement: "top",
@@ -44,9 +70,10 @@ export function VoiceCallCardActions(props: { size: "xs" | "sm" }) {
             <Symbol>mic</Symbol>
           </Show>
         </IconButton>
+        <MenuChevron label={t`Microphone options`} />
       </SplitAction>
 
-      <SplitAction>
+      <SplitAction data-off={voice.deafen() || !voice.listenPermission ? "" : undefined}>
         <IconButton
           size={props.size}
           variant={voice.deafen() || !voice.listenPermission ? "tonal" : "filled"}
@@ -57,6 +84,7 @@ export function VoiceCallCardActions(props: { size: "xs" | "sm" }) {
               ? {
                   placement: "top",
                   content: voice.deafen() ? t`Undeafen` : t`Deafen`,
+                  keys: [MOD_KEY, "Shift", "D"],
                 }
               : {
                   placement: "top",
@@ -72,6 +100,7 @@ export function VoiceCallCardActions(props: { size: "xs" | "sm" }) {
             <Symbol>headset_off</Symbol>
           </Show>
         </IconButton>
+        <MenuChevron label={t`Output options`} />
       </SplitAction>
       <IconButton
         size={props.size}
@@ -120,8 +149,10 @@ export function VoiceCallCardActions(props: { size: "xs" | "sm" }) {
             <Symbol>stop_screen_share</Symbol>
           </Show>
         </IconButton>
+        <MenuChevron label={t`Screen share options`} />
       </SplitAction>
       <Button
+        class="leave"
         size={props.size}
         variant="_error"
         onPress={() => voice.disconnect()}
@@ -141,25 +172,69 @@ export function VoiceCallCardActions(props: { size: "xs" | "sm" }) {
 const Actions = styled("div", {
   base: {
     flexShrink: 0,
-    gap: "var(--gap-sm)",
-    padding: "var(--gap-sm)",
+    gap: "6px",
+    padding: "6px",
 
     display: "flex",
+    alignItems: "center",
     width: "fit-content",
     justifyContent: "center",
     alignSelf: "center",
 
-    borderRadius: "var(--borderRadius-full)",
+    borderRadius: "18px",
     background: "var(--md-sys-color-surface-container)",
+    border: "1px solid var(--gangio-divider)",
+    boxShadow: "0 12px 32px -12px rgba(0, 0, 0, 0.6)",
+
+    // every control is the same rounded square
+    "& > button, & > div > button:not(.chevron)": {
+      width: "48px !important",
+      height: "44px !important",
+      minWidth: "0 !important",
+      padding: "0 !important",
+      borderRadius: "13px !important",
+      transition:
+        "background-color var(--transitions-fast), color var(--transitions-fast), transform 0.12s cubic-bezier(.23, 1, .32, 1) !important",
+    },
+    "& > button:active, & > div > button:not(.chevron):active": { transform: "scale(0.94)" },
+    // muted / deafened read as off at a glance
+    "& [data-off] > button:not(.chevron)": {
+      color: "#f87171 !important",
+      background: "color-mix(in srgb, #ef4444 16%, var(--md-sys-color-surface-container)) !important",
+    },
+    "& > .leave": {
+      width: "64px !important",
+      color: "white !important",
+      background: "#ef4444 !important",
+      "&:hover": { background: "#dc2626 !important" },
+    },
   },
 });
 
 const SplitAction = styled("div", {
   base: {
+    position: "relative",
     display: "flex",
     alignItems: "center",
-    gap: "var(--gap-xs)",
-  }
+    "& .chevron": {
+      position: "absolute",
+      top: "-4px",
+      right: "-4px",
+      zIndex: 1,
+      display: "grid",
+      placeItems: "center",
+      width: "18px",
+      height: "18px",
+      padding: 0,
+      border: "2px solid var(--md-sys-color-surface-container)",
+      borderRadius: "50%",
+      cursor: "pointer",
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "var(--md-sys-color-surface-container-highest)",
+      transition: "color var(--transitions-fast), transform var(--transitions-fast)",
+      "&:hover": { color: "var(--md-sys-color-on-surface)", transform: "scale(1.12)" },
+    },
+  },
 });
 
 function MicMenu() {

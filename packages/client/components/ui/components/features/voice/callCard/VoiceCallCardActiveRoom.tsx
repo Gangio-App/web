@@ -786,11 +786,14 @@ function UserTile() {
         <Switch
           fallback={
             <AvatarOnly data-speaking={isSpeaking() ? "" : undefined}>
+              <Show when={user().avatar}>
+                <div class="backdrop" style={{ "background-image": `url('${user().avatar}')` }} />
+              </Show>
               <div class="ring">
                 <Avatar
                   src={user().avatar}
                   fallback={user().username}
-                  size={64}
+                  size={80}
                   interactive={false}
                   frame={frameFor(participant.identity)}
                 />
@@ -911,7 +914,7 @@ const AvatarOnly = styled("div", {
       backgroundSize: "cover",
       backgroundPosition: "center",
       filter: "blur(28px) saturate(1.4)",
-      opacity: 0.32,
+      opacity: 0.45,
       transform: "scale(1.1)",
       pointerEvents: "none",
     },
@@ -925,8 +928,7 @@ const AvatarOnly = styled("div", {
 
     "&[data-speaking] .ring": {
       transform: "scale(1.04)",
-      boxShadow:
-        "0 0 0 3px var(--md-sys-color-primary), 0 0 22px 4px color-mix(in srgb, var(--md-sys-color-primary) 50%, transparent)",
+      boxShadow: "0 0 0 3px #10b981",
     },
   },
 });
@@ -1156,23 +1158,27 @@ function ScreenshareTile() {
 const tile = cva({
   base: {
     display: "grid",
-    borderRadius: "var(--borderRadius-lg)",
+    borderRadius: "14px",
     position: "relative",
 
     color: "#fff",
     background: "var(--md-sys-color-surface-container-high)",
 
     overflow: "hidden",
-    outlineWidth: "3px",
+    outlineWidth: "2px",
     outlineStyle: "solid",
-    outlineOffset: "-3px",
+    outlineOffset: "-2px",
     outlineColor: "transparent",
-    transition: "outline-color 0.3s ease",
+    transition: "outline-color 0.2s ease",
+    "&:hover": {
+      outlineColor: "color-mix(in srgb, var(--md-sys-color-on-surface) 18%, transparent)",
+    },
   },
   variants: {
     speaking: {
+      // a live green edge while someone talks
       true: {
-        outlineColor: "var(--md-sys-color-primary)",
+        outlineColor: "#10b981 !important",
       },
     },
     fullscreen: {
@@ -1194,7 +1200,7 @@ const Overlay = styled("div", {
     position: "absolute",
     bottom: 0, left: 0, right: 0,
 
-    padding: "var(--gap-sm)",
+    padding: "8px",
 
     opacity: 1,
     display: "flex",
@@ -1227,9 +1233,17 @@ const OverlayInner = styled("div", {
     maxWidth: "100%",
     width: "100%",
     gap: "6px",
-    padding: "0 4px",
-    fontSize: "14px",
-    textShadow: "0 1px 3px rgba(0,0,0,0.9)",
+    padding: "0",
+    fontSize: "13px",
+    // the name sits in a small dark chip in the corner
+    "& > :first-child": {
+      flexGrow: 0,
+      maxWidth: "calc(100% - 40px)",
+      padding: "3px 8px",
+      borderRadius: "8px",
+      background: "rgba(0, 0, 0, 0.6)",
+      backdropFilter: "blur(6px)",
+    },
 
     display: "flex",
     alignItems: "center",
