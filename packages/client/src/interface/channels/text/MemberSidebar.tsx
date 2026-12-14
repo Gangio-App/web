@@ -313,7 +313,7 @@ export function ServerMemberSidebar(props: Props) {
         <VirtualContainer
           items={elements()}
           scrollTarget={props.scrollTargetElement}
-          itemSize={{ height: 44 }}
+          itemSize={{ height: 48 }}
         >
           {(item) => (
             <div
@@ -367,7 +367,7 @@ export function GroupMemberSidebar(props: Props) {
             a.displayName.localeCompare(b.displayName),
           )}
           scrollTarget={props.scrollTargetElement}
-          itemSize={{ height: 44 }}
+          itemSize={{ height: 48 }}
         >
           {(item) => (
             <div
@@ -405,11 +405,9 @@ const CategoryTitle = styled("div", {
     alignItems: "flex-end",
     gap: "6px",
     height: "100%",
-    padding: "0 14px 6px",
-    fontSize: "11.5px",
-    fontWeight: 800,
-    letterSpacing: "0.06em",
-    textTransform: "uppercase",
+    padding: "0 16px 6px",
+    fontSize: "13px",
+    fontWeight: 600,
     color: "var(--md-sys-color-on-surface-variant)",
     "& .name": { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
     "& .count": { flexShrink: 0, opacity: 0.7 },
@@ -425,19 +423,16 @@ const MemberTitle = styled("div", {
     display: "flex",
     alignItems: "center",
     gap: "8px",
-    margin: "14px 8px 2px",
-    padding: "8px 10px",
-    borderRadius: "10px",
-    fontSize: "12.5px",
-    fontWeight: 700,
+    margin: "12px 8px 2px",
+    padding: "6px 8px",
+    fontSize: "13px",
+    fontWeight: 600,
     color: "var(--md-sys-color-on-surface-variant)",
-    background: "var(--md-sys-color-surface-container)",
     "& .dot": {
       width: "8px",
       height: "8px",
       borderRadius: "50%",
       background: "#10b981",
-      boxShadow: "0 0 0 3px color-mix(in srgb, #10b981 22%, transparent)",
     },
   },
 });
@@ -465,16 +460,21 @@ const MemberRow = styled("div", {
   base: {
     display: "flex",
     alignItems: "center",
-    gap: "10px",
-    height: "42px",
+    gap: "12px",
+    height: "46px",
     margin: "1px 8px",
     padding: "0 8px",
-    borderRadius: "8px",
+    borderRadius: "10px",
     cursor: "pointer",
     userSelect: "none",
     color: "var(--md-sys-color-on-surface)",
-    transition: "background 0.1s, opacity 0.15s",
-    _hover: { background: "color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent)" },
+    transition: "background var(--transitions-fast), opacity var(--transitions-fast)",
+    _hover: {
+      background: "color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent)",
+      "& .hover-tag": { display: "inline-flex" },
+    },
+    // server tags only show on hover, so the list stays readable
+    "& .hover-tag": { display: "none" },
     "& ._status": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
     // offline people fade back, like they're not in the room
     "&[data-offline]": { opacity: 0.45 },
@@ -793,14 +793,14 @@ function Member(props: { user?: User; member?: ServerMember }) {
         <Avatar
           src={user().avatar}
           frame={frameFor((props.user ?? props.member?.user)?.id)}
-          size={32}
+          size={34}
           holepunch="bottom-right"
           overlay={<UserStatus.Graphic status={(props.user ?? props.member?.user)?.presence} userId={(props.user ?? props.member?.user)?.id} />}
         />
         <NameStatusStack>
           <div class="name-row">
             {/* styled name fonts are wide: shrink the name to fit next to the tags */}
-            <FitText style={{ "font-size": "14px", "line-height": "1.25", "font-weight": 600 }}>
+            <FitText style={{ "font-size": "15px", "line-height": "1.25", "font-weight": 600 }}>
               <Username
                 username={user().username}
                 colour={user().colour!}
@@ -810,7 +810,9 @@ function Member(props: { user?: User; member?: ServerMember }) {
             <Show when={(props.user ?? props.member?.user)?.bot}>
               <BotTag />
             </Show>
-            <ServerTag userId={(props.user ?? props.member?.user)?.id} />
+            <span class="hover-tag">
+              <ServerTag userId={(props.user ?? props.member?.user)?.id} />
+            </span>
             <BoosterIcon userId={(props.user ?? props.member?.user)?.id} size={14} />
           </div>
           <Show when={status()}>
