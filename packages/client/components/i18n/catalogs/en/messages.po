@@ -139,6 +139,11 @@ msgstr "{0} made {1} the new group owner"
 #~ msgid "{0} members online"
 #~ msgstr "{0} members online"
 
+#. placeholder {0}: b.months
+#: components/ui/components/features/profiles/ProfileBadges.tsx
+msgid "{0} months"
+msgstr "{0} months"
+
 #. placeholder {0}: next().referral_threshold - d().count
 #: components/app/interface/settings/user/Referrals.tsx
 msgid "{0} more referrals to unlock this badge"
@@ -203,6 +208,16 @@ msgstr "{0} was removed by {1}"
 msgid "{0}-{1} of {2}"
 msgstr "{0}-{1} of {2}"
 
+#. placeholder {0}: props.owner
+#: components/modal/modals/Badges.tsx
+msgid "{0}'s badges"
+msgstr "{0}'s badges"
+
+#. placeholder {0}: props.owner
+#: components/modal/modals/Badges.tsx
+msgid "{0}'s progress"
+msgstr "{0}'s progress"
+
 #. placeholder {0}: props.member.displayName
 #: components/modal/modals/UserProfileRoles.tsx
 msgid "{0}'s roles"
@@ -229,6 +244,10 @@ msgstr "{cost} Gang Coins each"
 msgid "{count} channels have different permissions."
 msgstr "{count} channels have different permissions."
 
+#: src/interface/channels/text/TextSearchSidebar.tsx
+msgid "{count} for “{text}”"
+msgstr "{count} for “{text}”"
+
 #: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
 msgid "{count} in voice"
 msgstr "{count} in voice"
@@ -241,6 +260,7 @@ msgstr "{count} left · up to {coins} coins"
 msgid "{count} member"
 msgstr "{count} member"
 
+#: src/interface/PublicInvite.tsx
 #: src/interface/channels/text/MemberSidebar.tsx
 #: components/modal/modals/JoinServer.tsx
 msgid "{count} members"
@@ -265,6 +285,10 @@ msgstr "{count} Mutual Servers"
 #: src/interface/channels/text/MemberSidebar.tsx
 msgid "{count} online"
 msgstr "{count} online"
+
+#: src/interface/channels/text/PinnedSidebar.tsx
+msgid "{count} pinned in this channel"
+msgstr "{count} pinned in this channel"
 
 #: components/ui/components/features/messaging/elements/Reactions.tsx
 msgid "{count} super reactions"
@@ -322,7 +346,7 @@ msgstr "{missing} more boosts"
 msgid "{missing} more boosts to reach Level {lvl}"
 msgstr "{missing} more boosts to reach Level {lvl}"
 
-#: components/ui/components/features/profiles/ProfileBadges.tsx
+#: components/modal/modals/Badges.tsx
 msgid "{months} months"
 msgstr "{months} months"
 
@@ -400,6 +424,10 @@ msgstr "{streak} day streak"
 #: components/ui/components/features/messaging/elements/Reactions.tsx
 msgid "{unknown} reacted"
 msgstr "{unknown} reacted"
+
+#: src/interface/PublicInvite.tsx
+msgid "{user} invited you to join"
+msgstr "{user} invited you to join"
 
 #: components/modal/modals/CreateServer.tsx
 msgid "{user}'s server"
@@ -544,6 +572,7 @@ msgid "1 member wears this tag"
 msgstr "1 member wears this tag"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
+#: components/modal/modals/Badges.tsx
 msgid "1 month"
 msgstr "1 month"
 
@@ -574,6 +603,10 @@ msgstr "1 vote"
 #: components/modal/modals/CreatePoll.tsx
 msgid "1 week"
 msgstr "1 week"
+
+#: components/modal/modals/Badges.tsx
+msgid "1 year"
+msgstr "1 year"
 
 #: src/interface/Terms.tsx
 #~ msgid "1. Acceptance of Terms"
@@ -617,6 +650,10 @@ msgstr "12 hours"
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 msgid "2 to 4 letters or numbers."
 msgstr "2 to 4 letters or numbers."
+
+#: components/modal/modals/Badges.tsx
+msgid "2 years"
+msgstr "2 years"
 
 #: src/interface/Terms.tsx
 #~ msgid "2. Disclaimer"
@@ -752,6 +789,10 @@ msgstr "A private profile hides your bio and banner. Others see a Private Profil
 #: src/interface/FamilyCenterInfo.tsx
 msgid "A simple way for parents and guardians to know how their teen uses Gangio: who they talk to, which servers they join and who they add. Built on trust, so teens choose to connect and messages stay private."
 msgstr "A simple way for parents and guardians to know how their teen uses Gangio: who they talk to, which servers they join and who they add. Built on trust, so teens choose to connect and messages stay private."
+
+#: components/ui/components/features/profiles/ProfileBadges.tsx
+msgid "A special Gangio badge."
+msgstr "A special Gangio badge."
 
 #: src/interface/FamilyCenterInfo.tsx
 msgid "A summary of the last 7 days"
@@ -923,6 +964,10 @@ msgstr "Add one above."
 #: components/modal/modals/MFAEnableTOTP.tsx
 msgid "Add one more step at login. Even if someone gets your password, they can't get in."
 msgstr "Add one more step at login. Even if someone gets your password, they can't get in."
+
+#: components/modal/modals/CreateInvite.tsx
+msgid "Add some friends and they'll show up here."
+msgstr "Add some friends and they'll show up here."
 
 #: components/modal/modals/ShopGift.tsx
 msgid "Add some friends to send them gifts."
@@ -1104,6 +1149,10 @@ msgstr "Anyone in the server can donate Gang Coins (1,000 minimum). Every 20,000
 msgid "Anyone who knows your username."
 msgstr "Anyone who knows your username."
 
+#: components/modal/modals/CreateInvite.tsx
+msgid "Anyone with this link can join. You can revoke it in Server settings, Invites."
+msgstr "Anyone with this link can join. You can revoke it in Server settings, Invites."
+
 #: components/app/interface/settings/channel/webhooks/ViewWebhook.tsx
 msgid "Anything using this URL stops working."
 msgstr "Anything using this URL stops working."
@@ -1202,6 +1251,10 @@ msgstr "Awesome"
 msgid "Back"
 msgstr "Back"
 
+#: components/auth/src/flows/MfaStep.tsx
+msgid "Back to login"
+msgstr "Back to login"
+
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Badges"
 msgstr "Badges"
@@ -1259,6 +1312,10 @@ msgstr "Banner"
 #: components/app/interface/settings/server/bans/ListBans.tsx
 msgid "Bans"
 msgstr "Bans"
+
+#: src/interface/channels/text/TextSearchSidebar.tsx
+msgid "Best match"
+msgstr "Best match"
 
 #: src/interface/Shop.tsx
 msgid "Bigger every day you keep your streak, +{bonus} bonus every 7th day"
@@ -1352,6 +1409,10 @@ msgstr "Boosted by"
 #~ msgid "Boosted until {date}"
 #~ msgstr "Boosted until {date}"
 
+#: components/ui/components/features/profiles/ProfileBadges.tsx
+msgid "Boosting for {length} · since {since}"
+msgstr "Boosting for {length} · since {since}"
+
 #: components/app/interface/settings/server/Boost.tsx
 #~ msgid "Boosts last 30 days and stack. Anyone in the server can boost it with Gang Coins."
 #~ msgstr "Boosts last 30 days and stack. Anyone in the server can boost it with Gang Coins."
@@ -1363,6 +1424,11 @@ msgstr "Boosted by"
 #: src/interface/Discover.tsx
 msgid "Bots"
 msgstr "Bots"
+
+#. placeholder {0}: badge.referral_threshold
+#: components/ui/components/features/profiles/ProfileBadges.tsx
+msgid "Brought {0} people to Gangio with their invite link."
+msgstr "Brought {0} people to Gangio with their invite link."
 
 #: components/app/interface/settings/user/voice/VoiceProcessingOptions.tsx
 #: components/app/interface/settings/user/voice/VoiceProcessingOptions.tsx
@@ -1380,6 +1446,10 @@ msgstr "Browser Echo Cancellation"
 #: components/app/interface/settings/user/Feedback.tsx
 msgid "Bug Tracker"
 msgstr "Bug Tracker"
+
+#: components/ui/components/features/profiles/ProfileBadges.tsx
+msgid "Builds Gangio."
+msgstr "Builds Gangio."
 
 #: src/interface/navigation/channels/HomeSidebar.tsx
 #: src/interface/channels/text/MemberSidebar.tsx
@@ -1817,6 +1887,10 @@ msgstr "Clear at {time}"
 msgid "Clear overrides"
 msgstr "Clear overrides"
 
+#: src/interface/channels/ChannelHeader.tsx
+msgid "Clear search"
+msgstr "Clear search"
+
 #: src/interface/navigation/UserPanel.tsx
 #: src/interface/navigation/servers/UserMenu.tsx
 #: src/interface/navigation/servers/UserMenu.tsx
@@ -1847,6 +1921,11 @@ msgstr "Click to show spoiler"
 #~ msgid "Client Settings"
 #~ msgstr "Client Settings"
 
+#. placeholder {0}: tierLabel(next()!)
+#: components/modal/modals/Badges.tsx
+msgid "Climbs while a community stays boosted without a break. Next tier at {0}."
+msgstr "Climbs while a community stays boosted without a break. Next tier at {0}."
+
 #: components/modal/modals/CreateServer.tsx
 msgid "clips-and-highlights"
 msgstr "clips-and-highlights"
@@ -1854,6 +1933,8 @@ msgstr "clips-and-highlights"
 #: src/interface/Shortcuts.tsx
 #: src/interface/Shortcuts.tsx
 #: src/interface/DownloadBar.tsx
+#: src/interface/channels/text/TextSearchSidebar.tsx
+#: src/interface/channels/text/PinnedSidebar.tsx
 #: components/modal/modals/UserProfileRoles.tsx
 #: components/modal/modals/UserProfileMutualGroups.tsx
 #: components/modal/modals/UserProfileMutualFriends.tsx
@@ -1874,11 +1955,12 @@ msgstr "clips-and-highlights"
 #: components/modal/modals/CreateWebhook.tsx
 #: components/modal/modals/CreateServer.tsx
 #: components/modal/modals/CreateRole.tsx
-#: components/modal/modals/CreateInvite.tsx
 #: components/modal/modals/CreateGroup.tsx
 #: components/modal/modals/CreateBot.tsx
+#: components/modal/modals/ConfirmEmail.tsx
 #: components/modal/modals/ChannelInfo.tsx
 #: components/modal/modals/Changelog.tsx
+#: components/modal/modals/Badges.tsx
 #: components/modal/modals/AddMembersToGroup.tsx
 #: components/modal/modals/AddFriend.tsx
 #: components/auth/src/flows/Form.tsx
@@ -1982,6 +2064,7 @@ msgstr "Coming soon! 👀"
 
 #: src/interface/Shop.tsx
 #: components/modal/modals/ShopCheckout.tsx
+#: components/modal/modals/Badges.tsx
 msgid "Common"
 msgstr "Common"
 
@@ -2002,6 +2085,7 @@ msgstr "Common"
 #~ msgstr "Configure one-time password authentication"
 
 #: components/modal/modals/MFAFlow.tsx
+#: components/modal/modals/ConfirmEmail.tsx
 #: components/auth/src/flows/FlowLogin.tsx
 msgid "Confirm"
 msgstr "Confirm"
@@ -2017,6 +2101,27 @@ msgstr "Confirm"
 #: components/modal/modals/MFAFlow.tsx
 msgid "Confirm it's you"
 msgstr "Confirm it's you"
+
+#: components/modal/modals/CreateServer.tsx
+#: components/modal/modals/ConfirmEmail.tsx
+msgid "Confirm your email"
+msgstr "Confirm your email"
+
+#: components/app/interface/settings/user/profile/UserProfileEditor.tsx
+msgid "Confirm your email before changing your display name, avatar, banner, bio or pronouns. You can still preview it here."
+msgstr "Confirm your email before changing your display name, avatar, banner, bio or pronouns. You can still preview it here."
+
+#: components/modal/modals/CreateServer.tsx
+msgid "Confirm your email to create a server."
+msgstr "Confirm your email to create a server."
+
+#: components/app/interface/settings/user/profile/UserProfileEditor.tsx
+msgid "Confirm your email to edit your profile"
+msgstr "Confirm your email to edit your profile"
+
+#: src/interface/channels/text/TextChannel.tsx
+msgid "Confirm your email to talk in this community."
+msgstr "Confirm your email to talk in this community."
 
 #: components/modal/modals/Inbox.tsx
 msgid "Congratulations!"
@@ -2115,6 +2220,7 @@ msgid "Conversations"
 msgstr "Conversations"
 
 #: components/modal/modals/MFAEnableTOTP.tsx
+#: components/modal/modals/CreateInvite.tsx
 msgid "Copied"
 msgstr "Copied"
 
@@ -2126,6 +2232,7 @@ msgstr "Copied!"
 
 #: src/interface/Friends.tsx
 #: components/modal/modals/MFAEnableTOTP.tsx
+#: components/modal/modals/CreateInvite.tsx
 #: components/app/menus/CompositionContextMenu.tsx
 #: components/app/interface/settings/user/Referrals.tsx
 #: components/app/interface/settings/user/FamilyCenter.tsx
@@ -2166,8 +2273,8 @@ msgid "Copy link"
 msgstr "Copy link"
 
 #: components/modal/modals/CreateInvite.tsx
-msgid "Copy Link"
-msgstr "Copy Link"
+#~ msgid "Copy Link"
+#~ msgstr "Copy Link"
 
 #: components/app/menus/MessageContextMenu.tsx
 msgid "Copy message ID"
@@ -2319,6 +2426,10 @@ msgstr "Create account"
 msgid "Create an account"
 msgstr "Create an account"
 
+#: src/interface/PublicInvite.tsx
+msgid "Create an account to join"
+msgstr "Create an account to join"
+
 #: components/app/interface/settings/server/invites/ListServerInvites.tsx
 msgid "Create an invite to bring people into your server."
 msgstr "Create an invite to bring people into your server."
@@ -2430,6 +2541,10 @@ msgstr "Create your server"
 #: components/app/interface/settings/user/Sessions.tsx
 msgid "Created <0/>"
 msgstr "Created <0/>"
+
+#: components/modal/modals/CreateInvite.tsx
+msgid "Creating link…"
+msgstr "Creating link…"
 
 #: components/modal/modals/CreateServer.tsx
 msgid "Creating your server…"
@@ -2709,9 +2824,22 @@ msgstr "Developer Documentation"
 msgid "Devices"
 msgstr "Devices"
 
+#: components/modal/modals/ConfirmEmail.tsx
+msgid "Didn't get it? Send a new code"
+msgstr "Didn't get it? Send a new code"
+
 #: components/app/interface/settings/CategorySettings.tsx
 msgid "Different permissions"
 msgstr "Different permissions"
+
+#: components/auth/src/flows/MfaStep.tsx
+msgid "Digit"
+msgstr "Digit"
+
+#. placeholder {0}: i() + 1
+#: components/modal/modals/ConfirmEmail.tsx
+msgid "Digit {0}"
+msgstr "Digit {0}"
 
 #: components/modal/modals/Inbox.tsx
 msgid "Direct Message"
@@ -2853,6 +2981,10 @@ msgstr "Don't notify others that you've left"
 msgid "Don't post"
 msgstr "Don't post"
 
+#: components/app/interface/TwoFactorReminder.tsx
+msgid "Don't remind me again"
+msgstr "Don't remind me again"
+
 #: components/app/interface/settings/UserSettings.tsx
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Donate"
@@ -2869,6 +3001,7 @@ msgstr "Donated to Gangio"
 #: src/interface/Shop.tsx
 #: components/modal/modals/ShopGift.tsx
 #: components/modal/modals/ShopCheckout.tsx
+#: components/modal/modals/CreateInvite.tsx
 msgid "Done"
 msgstr "Done"
 
@@ -2916,6 +3049,10 @@ msgstr "e.g. 🎮 Gaming"
 #: components/app/interface/settings/server/Boost.tsx
 #~ msgid "Each boost adds {days} days for everyone in the server."
 #~ msgstr "Each boost adds {days} days for everyone in the server."
+
+#: components/ui/components/features/profiles/ProfileBadges.tsx
+msgid "Early adopter"
+msgstr "Early adopter"
 
 #: src/interface/navigation/UserPanel.tsx
 #~ msgid "Earn"
@@ -3171,9 +3308,31 @@ msgstr "Enter a new password."
 msgid "Enter Channel"
 msgstr "Enter Channel"
 
+#: components/app/interface/EmailConfirm.tsx
+#: components/app/interface/EmailConfirm.tsx
+msgid "Enter code"
+msgstr "Enter code"
+
 #: components/modal/modals/MFAEnableTOTP.tsx
 #~ msgid "Enter Code"
 #~ msgstr "Enter Code"
+
+#: components/auth/src/flows/MfaStep.tsx
+msgid "Enter one of the recovery codes you saved."
+msgstr "Enter one of the recovery codes you saved."
+
+#: components/auth/src/flows/MfaStep.tsx
+msgid "Enter the 6-digit code from your authenticator app."
+msgstr "Enter the 6-digit code from your authenticator app."
+
+#: components/modal/modals/ConfirmEmail.tsx
+msgid "Enter the 6-digit code we emailed you."
+msgstr "Enter the 6-digit code we emailed you."
+
+#. placeholder {0}: confirmEmailAddress()!
+#: components/modal/modals/ConfirmEmail.tsx
+msgid "Enter the 6-digit code we sent to {0}."
+msgstr "Enter the 6-digit code we sent to {0}."
 
 #: components/modal/modals/MFAEnableTOTP.tsx
 msgid "Enter the code from the app"
@@ -3197,6 +3356,10 @@ msgstr "Enter your current password..."
 msgid "Enter your invite code."
 msgstr "Enter your invite code."
 
+#: components/auth/src/flows/MfaStep.tsx
+msgid "Enter your password to continue."
+msgstr "Enter your password to continue."
+
 #: components/auth/src/flows/Form.tsx
 msgid "Enter your preferred username."
 msgstr "Enter your preferred username."
@@ -3206,6 +3369,7 @@ msgstr "Enter your preferred username."
 
 #: src/interface/Shop.tsx
 #: components/modal/modals/ShopCheckout.tsx
+#: components/modal/modals/Badges.tsx
 msgid "Epic"
 msgstr "Epic"
 
@@ -3244,6 +3408,10 @@ msgstr "Every channel already matches."
 #: components/app/interface/settings/user/ContentSocial.tsx
 msgid "Everyone"
 msgstr "Everyone"
+
+#: components/ui/components/features/profiles/ProfileBadges.tsx
+msgid "Everyone on Gangio has this one. It shows when they joined."
+msgstr "Everyone on Gangio has this one. It shows when they joined."
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Exclude from slowmode"
@@ -3343,6 +3511,10 @@ msgstr "Finishing up…"
 #: src/interface/Shop.tsx
 msgid "First 1K users welcome bonus"
 msgstr "First 1K users welcome bonus"
+
+#: components/modal/modals/Badges.tsx
+msgid "First day"
+msgstr "First day"
 
 #: src/interface/MessageRequests.tsx
 msgid "Flagged account"
@@ -3471,7 +3643,6 @@ msgstr "Friend requests"
 #: src/interface/Friends.tsx
 #: src/interface/navigation/channels/HomeSidebar.tsx
 #: components/modal/modals/CreateServer.tsx
-#: components/modal/modals/CreateInvite.tsx
 #: components/app/interface/settings/user/DataPrivacy.tsx
 #: components/app/interface/settings/user/ContentSocial.tsx
 msgid "Friends"
@@ -3589,6 +3760,10 @@ msgstr "Gangio is for people aged {MIN_AGE} and up. We only ask once, and it's n
 msgid "Gangio is the best way to stay connected with your friends and community, anywhere, anytime."
 msgstr "Gangio is the best way to stay connected with your friends and community, anywhere, anytime."
 
+#: components/ui/components/features/profiles/ProfileBadges.tsx
+msgid "Gangio member"
+msgstr "Gangio member"
+
 #: components/app/interface/settings/CategorySettings.tsx
 msgid "Gangio stores permissions on each channel. These tools change every channel in this category at once."
 msgstr "Gangio stores permissions on each channel. These tools change every channel in this category at once."
@@ -3614,8 +3789,8 @@ msgstr "Generate a new token if it gets lost or compromised"
 #~ msgstr "Generate Recovery Codes"
 
 #: components/modal/modals/CreateInvite.tsx
-msgid "Generating invite…"
-msgstr "Generating invite…"
+#~ msgid "Generating invite…"
+#~ msgstr "Generating invite…"
 
 #: src/interface/GangCoins.tsx
 msgid "Get {reward} coins for every friend who joins with your link and verifies their email."
@@ -3713,6 +3888,10 @@ msgstr "Give your members a short tag to show next to their name. It appears in 
 msgid "Give your server a name and an icon. You can change them any time."
 msgstr "Give your server a name and an icon. You can change them any time."
 
+#: components/ui/components/features/profiles/ProfileBadges.tsx
+msgid "Given to people who boost a community. It climbs while they keep boosting without a break."
+msgstr "Given to people who boost a community. It climbs while they keep boosting without a break."
+
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "Glass effects"
 msgstr "Glass effects"
@@ -3736,6 +3915,10 @@ msgstr "Go back to login"
 #: components/ui/components/features/voice/callCard/VoiceCallCardPiP.tsx
 msgid "Go to channel"
 msgstr "Go to channel"
+
+#: src/interface/PublicInvite.tsx
+msgid "Go to Gangio"
+msgstr "Go to Gangio"
 
 #: components/app/interface/ServerTagCard.tsx
 msgid "Go to server"
@@ -3864,10 +4047,14 @@ msgstr "Here are some channels to start with"
 #~ msgid "Here is your new invite code:"
 #~ msgstr "Here is your new invite code:"
 
-#. placeholder {0}: link()
 #: components/modal/modals/CreateInvite.tsx
-msgid "Here is your new invite code: <0>{0}</0>"
-msgstr "Here is your new invite code: <0>{0}</0>"
+#~ msgid "Here is your new invite code: <0>{0}</0>"
+#~ msgstr "Here is your new invite code: <0>{0}</0>"
+
+#. placeholder {0}: client()?.user?.displayName ?? client()?.user?.username ?? ""
+#: components/app/interface/EmailConfirm.tsx
+msgid "Hey {0}, please confirm your email address."
+msgstr "Hey {0}, please confirm your email address."
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
@@ -3924,6 +4111,10 @@ msgstr "How Gangio gets your attention."
 msgid "How Gangio uses your data"
 msgstr "How Gangio uses your data"
 
+#: components/modal/modals/Badges.tsx
+msgid "How it climbs"
+msgstr "How it climbs"
+
 #: src/interface/FamilyCenterInfo.tsx
 msgid "How many guardians can connect?"
 msgstr "How many guardians can connect?"
@@ -3955,6 +4146,10 @@ msgstr "I agree to the immediate delivery"
 #: components/modal/modals/ShopCheckout.tsx
 msgid "I agree to the immediate delivery of my digital item and understand that, once it's delivered, this purchase can't be cancelled or refunded."
 msgstr "I agree to the immediate delivery of my digital item and understand that, once it's delivered, this purchase can't be cancelled or refunded."
+
+#: src/interface/PublicInvite.tsx
+msgid "I already have an account"
+msgstr "I already have an account"
 
 #: src/interface/channels/AgeGate.tsx
 msgid "I confirm that I am at least 18 years old."
@@ -4176,6 +4371,10 @@ msgstr "Invisible"
 msgid "Invitations"
 msgstr "Invitations"
 
+#: components/modal/modals/CreateInvite.tsx
+msgid "Invite"
+msgstr "Invite"
+
 #: src/interface/Home.tsx
 msgid "Invite all of your friends, some cool bots, and throw a big party."
 msgstr "Invite all of your friends, some cool bots, and throw a big party."
@@ -4201,6 +4400,10 @@ msgstr "Invite Code"
 #: src/interface/GangCoins.tsx
 msgid "Invite friends"
 msgstr "Invite friends"
+
+#: components/modal/modals/CreateInvite.tsx
+msgid "Invite friends to {name}"
+msgstr "Invite friends to {name}"
 
 #: components/app/interface/settings/user/Referrals.tsx
 msgid "Invite friends to Gangio"
@@ -4244,9 +4447,11 @@ msgstr "Invites"
 #~ msgstr "Invites look like {example} or just the code."
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
+#: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "irrelevant joke badge 1"
 msgstr "irrelevant joke badge 1"
 
+#: components/ui/components/features/profiles/ProfileBadges.tsx
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "irrelevant joke badge 2"
 msgstr "irrelevant joke badge 2"
@@ -4255,6 +4460,10 @@ msgstr "irrelevant joke badge 2"
 #: components/app/interface/settings/user/Language.tsx
 msgid "ISO Standard (YYYY-MM-DD)"
 msgstr "ISO Standard (YYYY-MM-DD)"
+
+#: src/interface/PublicInvite.tsx
+msgid "It may have expired, or the link was mistyped. Ask for a new one."
+msgstr "It may have expired, or the link was mistyped. Ask for a new one."
 
 #: components/modal/modals/ShopCheckout.tsx
 msgid "It's on your avatar now."
@@ -4335,8 +4544,13 @@ msgid "Joined"
 msgstr "Joined"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "Joined Gangio"
-msgstr "Joined Gangio"
+#~ msgid "Joined Gangio"
+#~ msgstr "Joined Gangio"
+
+#. placeholder {0}: dayjs(props.user.createdAt).format("MMM D, YYYY")
+#: components/ui/components/features/profiles/ProfileBadges.tsx
+msgid "Joined Gangio {0}"
+msgstr "Joined Gangio {0}"
 
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Joined servers"
@@ -4349,6 +4563,8 @@ msgstr "Joining…"
 #~ msgid "July"
 #~ msgstr "July"
 
+#: src/interface/channels/text/TextSearchSidebar.tsx
+#: src/interface/channels/text/PinnedSidebar.tsx
 #: components/modal/modals/Inbox.tsx
 #: components/modal/modals/Inbox.tsx
 msgid "Jump"
@@ -4377,9 +4593,17 @@ msgstr "Keep these somewhere safe and offline. Each code works one time."
 msgid "Keep this secret: anyone with it can post here."
 msgstr "Keep this secret: anyone with it can post here."
 
+#: components/app/interface/TwoFactorReminder.tsx
+msgid "Keep your account safe"
+msgstr "Keep your account safe"
+
 #: components/app/interface/settings/user/Account.tsx
 msgid "Keep your account safe with two-factor authentication."
 msgstr "Keep your account safe with two-factor authentication."
+
+#: components/ui/components/features/profiles/ProfileBadges.tsx
+msgid "Keeps Gangio safe for everyone."
+msgstr "Keeps Gangio safe for everyone."
 
 #: src/interface/Shortcuts.tsx
 #: src/interface/Shortcuts.tsx
@@ -4421,8 +4645,8 @@ msgstr "Last sync <0/>"
 #~ msgstr "Last updated: {0}"
 
 #: src/interface/channels/text/TextSearchSidebar.tsx
-msgid "Latest"
-msgstr "Latest"
+#~ msgid "Latest"
+#~ msgstr "Latest"
 
 #: components/app/interface/settings/user/Native.tsx
 msgid "Launch Gangio when you log into your computer."
@@ -4476,6 +4700,7 @@ msgstr "Leave server"
 
 #: src/interface/Shop.tsx
 #: components/modal/modals/ShopCheckout.tsx
+#: components/modal/modals/Badges.tsx
 msgid "Legendary"
 msgstr "Legendary"
 
@@ -4518,8 +4743,8 @@ msgid "Limit DMs to friends only."
 msgstr "Limit DMs to friends only."
 
 #: components/modal/modals/CreateInvite.tsx
-msgid "Link"
-msgstr "Link"
+#~ msgid "Link"
+#~ msgstr "Link"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Listen"
@@ -5285,6 +5510,10 @@ msgstr "New to the server"
 msgid "new-channel"
 msgstr "new-channel"
 
+#: src/interface/channels/text/TextSearchSidebar.tsx
+msgid "Newest"
+msgstr "Newest"
+
 #: components/modal/modals/CreateServer.tsx
 msgid "Next"
 msgstr "Next"
@@ -5354,6 +5583,10 @@ msgstr "No end"
 msgid "No frame"
 msgstr "No frame"
 
+#: components/modal/modals/CreateInvite.tsx
+msgid "No friends match that name."
+msgstr "No friends match that name."
+
 #: components/modal/modals/ShopGift.tsx
 msgid "No friends match that."
 msgstr "No friends match that."
@@ -5373,6 +5606,10 @@ msgstr "No invites yet"
 #: components/app/interface/settings/server/Boost.tsx
 msgid "no level yet"
 msgstr "no level yet"
+
+#: src/interface/channels/text/TextSearchSidebar.tsx
+msgid "No messages found"
+msgstr "No messages found"
 
 #: components/modal/modals/UserProfile.tsx
 msgid "No Mutual Friends"
@@ -5538,6 +5775,10 @@ msgstr "Nothing is shared until your teen says yes. Either of you can disconnect
 msgid "Nothing new in the last 7 days."
 msgstr "Nothing new in the last 7 days."
 
+#: src/interface/channels/text/PinnedSidebar.tsx
+msgid "Nothing pinned yet"
+msgstr "Nothing pinned yet"
+
 #: components/app/menus/ServerContextMenu.tsx
 #: components/app/menus/shared/NotificationContextMenu.tsx
 #: components/app/interface/settings/UserSettings.tsx
@@ -5643,8 +5884,12 @@ msgid "One extra step at login keeps your account safe, even if someone learns y
 msgstr "One extra step at login keeps your account safe, even if someone learns your password. It takes about a minute."
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "One of the first 1000 users!"
-msgstr "One of the first 1000 users!"
+msgid "One of the first 1000 people on Gangio."
+msgstr "One of the first 1000 people on Gangio."
+
+#: components/ui/components/features/profiles/ProfileBadges.tsx
+#~ msgid "One of the first 1000 users!"
+#~ msgstr "One of the first 1000 users!"
 
 #: src/interface/GangCoins.tsx
 msgid "One-time rewards"
@@ -5754,6 +5999,10 @@ msgstr "or"
 msgid "or press Space"
 msgstr "or press Space"
 
+#: components/modal/modals/CreateInvite.tsx
+msgid "Or send a server invite link to a friend"
+msgstr "Or send a server invite link to a friend"
+
 #: components/modal/modals/CreateServer.tsx
 #~ msgid "Or start from a template"
 #~ msgstr "Or start from a template"
@@ -5804,6 +6053,7 @@ msgstr "parent guardian teen safety"
 
 #: components/modal/modals/MFAFlow.tsx
 #: components/modal/modals/MFAFlow.tsx
+#: components/auth/src/flows/MfaStep.tsx
 #: components/auth/src/flows/Form.tsx
 #: components/app/interface/settings/user/Account.tsx
 msgid "Password"
@@ -5852,6 +6102,10 @@ msgstr "Pause"
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 msgid "Pause Preview"
 msgstr "Pause Preview"
+
+#: components/ui/components/features/profiles/ProfileBadges.tsx
+msgid "Paw"
+msgstr "Paw"
 
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Payment method"
@@ -5963,9 +6217,17 @@ msgstr "Pick where Gangio posts a note when members come and go."
 msgid "Pictures, files or voice"
 msgstr "Pictures, files or voice"
 
+#: src/interface/channels/text/PinnedSidebar.tsx
+msgid "Pin important messages from the message menu and they'll show up here for everyone."
+msgstr "Pin important messages from the message menu and they'll show up here for everyone."
+
 #: components/app/menus/MessageContextMenu.tsx
 msgid "Pin message"
 msgstr "Pin message"
+
+#: src/interface/channels/text/PinnedSidebar.tsx
+msgid "Pinned messages"
+msgstr "Pinned messages"
 
 #: components/modal/modals/CreateServer.tsx
 msgid "Plan, meet and organise"
@@ -6193,6 +6455,7 @@ msgstr "Raid or spam attack"
 
 #: src/interface/Shop.tsx
 #: components/modal/modals/ShopCheckout.tsx
+#: components/modal/modals/Badges.tsx
 msgid "Rare"
 msgstr "Rare"
 
@@ -6263,6 +6526,7 @@ msgstr "Reconnecting..."
 
 #: components/modal/modals/MFAFlow.tsx
 #: components/modal/modals/MFAFlow.tsx
+#: components/auth/src/flows/MfaStep.tsx
 msgid "Recovery code"
 msgstr "Recovery code"
 
@@ -6278,6 +6542,10 @@ msgstr "Recovery codes"
 #: components/app/interface/settings/user/Account.tsx
 #~ msgid "Recovery Codes"
 #~ msgstr "Recovery Codes"
+
+#: components/app/interface/TwoFactorReminder.tsx
+msgid "Recovery codes if you lose your phone"
+msgstr "Recovery codes if you lose your phone"
 
 #: components/app/interface/settings/user/appearance/AppearanceMenuClassic.tsx
 msgid "Reduced"
@@ -6309,14 +6577,18 @@ msgid "Reject friend request"
 msgstr "Reject friend request"
 
 #: src/interface/channels/text/TextSearchSidebar.tsx
-msgid "Relevance"
-msgstr "Relevance"
+#~ msgid "Relevance"
+#~ msgstr "Relevance"
 
 #~ msgid "Remember me"
 #~ msgstr "Remember me"
 
 #~ msgid "Remember me for 30 days"
 #~ msgstr "Remember me for 30 days"
+
+#: components/app/interface/TwoFactorReminder.tsx
+msgid "Remind me later"
+msgstr "Remind me later"
 
 #: src/interface/Shop.tsx
 #: components/modal/modals/CreatePoll.tsx
@@ -6526,8 +6798,16 @@ msgid "Resolution"
 msgstr "Resolution"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "Responsibly disclosed security issues"
-msgstr "Responsibly disclosed security issues"
+msgid "Responsible disclosure"
+msgstr "Responsible disclosure"
+
+#: components/ui/components/features/profiles/ProfileBadges.tsx
+#~ msgid "Responsibly disclosed security issues"
+#~ msgstr "Responsibly disclosed security issues"
+
+#: components/ui/components/features/profiles/ProfileBadges.tsx
+msgid "Responsibly disclosed security issues."
+msgstr "Responsibly disclosed security issues."
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 msgid "Resume Preview"
@@ -6715,6 +6995,10 @@ msgstr "Search conversations"
 msgid "Search emojis"
 msgstr "Search emojis"
 
+#: components/modal/modals/CreateInvite.tsx
+msgid "Search for friends"
+msgstr "Search for friends"
+
 #: components/modal/modals/AddBot.tsx
 msgid "Search for groups..."
 msgstr "Search for groups..."
@@ -6728,9 +7012,17 @@ msgstr "Search for users..."
 msgid "Search friends"
 msgstr "Search friends"
 
+#: src/interface/channels/ChannelHeader.tsx
+msgid "Search messages"
+msgstr "Search messages"
+
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Search permissions"
 msgstr "Search permissions"
+
+#: src/interface/channels/text/TextSearchSidebar.tsx
+msgid "Search results"
+msgstr "Search results"
 
 #: components/app/interface/settings/server/roles/ServerRoleOverview.tsx
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsOverview.tsx
@@ -6745,6 +7037,10 @@ msgstr "Search roles"
 #: components/app/interface/settings/_layout/Sidebar.tsx
 msgid "Search settings"
 msgstr "Search settings"
+
+#: src/interface/channels/text/TextSearchSidebar.tsx
+msgid "Searching…"
+msgstr "Searching…"
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "See boosts"
@@ -6813,6 +7109,15 @@ msgstr "Send a gift"
 #: components/modal/modals/SendGift.tsx
 msgid "Send a gift to {name}"
 msgstr "Send a gift to {name}"
+
+#. placeholder {0}: cooldown()
+#: components/modal/modals/ConfirmEmail.tsx
+msgid "Send a new code in {0}s"
+msgstr "Send a new code in {0}s"
+
+#: components/modal/modals/ConfirmEmail.tsx
+msgid "Send another code"
+msgstr "Send another code"
 
 #: src/interface/Shop.tsx
 #: src/interface/Shop.tsx
@@ -6887,6 +7192,7 @@ msgstr "Sending…"
 #: components/ui/components/features/messaging/elements/Container.tsx
 #: components/ui/components/features/messaging/elements/Container.tsx
 #: components/ui/components/features/messaging/elements/Container.tsx
+#: components/modal/modals/CreateInvite.tsx
 msgid "Sent"
 msgstr "Sent"
 
@@ -6934,6 +7240,9 @@ msgstr "Server boosted"
 #~ msgstr "Server boosted! Thanks for supporting it."
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
+msgid "Server booster"
+msgstr "Server booster"
+
 #: components/app/interface/BoosterIcon.tsx
 msgid "Server booster since {since}"
 msgstr "Server booster since {since}"
@@ -7436,6 +7745,10 @@ msgstr "Start with Computer"
 #~ msgid "Started a voice call."
 #~ msgstr "Started a voice call."
 
+#: components/ui/components/features/profiles/ProfileBadges.tsx
+msgid "Started Gangio."
+msgstr "Started Gangio."
+
 #: components/ui/components/features/profiles/ProfileStatus.tsx
 #: components/modal/modals/CustomStatus.tsx
 msgid "Status"
@@ -7565,6 +7878,10 @@ msgstr "Super reactions"
 msgid "Support the project by donating - thank you!"
 msgstr "Support the project by donating - thank you!"
 
+#: components/ui/components/features/profiles/ProfileBadges.tsx
+msgid "Supported Gangio with a donation."
+msgstr "Supported Gangio with a donation."
+
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "Surface"
 msgstr "Surface"
@@ -7623,6 +7940,10 @@ msgstr "Tag"
 #: components/app/interface/settings/user/Account.tsx
 msgid "Take a break or leave for good."
 msgstr "Take a break or leave for good."
+
+#: components/app/interface/TwoFactorReminder.tsx
+msgid "Takes about a minute"
+msgstr "Takes about a minute"
 
 #: src/interface/GangCoins.tsx
 msgid "Talking in servers and DMs earns coins every day."
@@ -7703,6 +8024,14 @@ msgstr "Thanks for chipping in!"
 #: components/i18n/errors.ts
 msgid "That action had no effect."
 msgstr "That action had no effect."
+
+#: components/auth/src/flows/MfaStep.tsx
+msgid "That code didn't work. Use the newest code in your app."
+msgstr "That code didn't work. Use the newest code in your app."
+
+#: components/auth/src/flows/MfaStep.tsx
+msgid "That didn't work. Check it and try again."
+msgstr "That didn't work. Check it and try again."
 
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 #: components/app/interface/settings/server/BoostPerks.tsx
@@ -7833,6 +8162,10 @@ msgstr "This has already been sent."
 msgid "This helps us set things up. Not sure? Pick friends, you can change everything later."
 msgstr "This helps us set things up. Not sure? Pick friends, you can change everything later."
 
+#: src/interface/PublicInvite.tsx
+msgid "This invite doesn't work"
+msgstr "This invite doesn't work"
+
 #: components/app/interface/settings/user/profile/EditProfile.tsx
 #~ msgid "This is how other people see you."
 #~ msgstr "This is how other people see you."
@@ -7961,14 +8294,26 @@ msgstr "Tonal Spot"
 msgid "Tools that keep everyone safer"
 msgstr "Tools that keep everyone safer"
 
+#: components/modal/modals/Badges.tsx
+msgid "Top tier reached. Thank you for boosting!"
+msgstr "Top tier reached. Thank you for boosting!"
+
 #: components/app/interface/settings/user/Language.tsx
 #: components/app/interface/settings/user/Language.tsx
 msgid "Traditional (DD/MM/YYYY)"
 msgstr "Traditional (DD/MM/YYYY)"
 
+#: components/ui/components/features/profiles/ProfileBadges.tsx
+msgid "Translated Gangio into another language."
+msgstr "Translated Gangio into another language."
+
 #: components/ui/components/features/messaging/composition/picker/GifPicker.tsx
 msgid "Trending GIFs"
 msgstr "Trending GIFs"
+
+#: src/interface/channels/text/TextSearchSidebar.tsx
+msgid "Try a different word, or check the spelling."
+msgstr "Try a different word, or check the spelling."
 
 #: components/app/interface/settings/user/Account.tsx
 msgid "Turn off"
@@ -7980,6 +8325,7 @@ msgid "Turn on"
 msgstr "Turn on"
 
 #: components/modal/modals/MFAEnableTOTP.tsx
+#: components/app/interface/TwoFactorReminder.tsx
 #: components/app/interface/settings/user/Account.tsx
 msgid "Turn on 2FA"
 msgstr "Turn on 2FA"
@@ -7989,9 +8335,22 @@ msgstr "Turn on 2FA"
 msgid "Turn on two-factor authentication"
 msgstr "Turn on two-factor authentication"
 
+#: components/app/interface/TwoFactorReminder.tsx
+msgid "Turn on two-factor authentication. Even if someone gets your password, they can't log in without your phone."
+msgstr "Turn on two-factor authentication. Even if someone gets your password, they can't log in without your phone."
+
 #: src/interface/MessageRequests.tsx
 msgid "Turn them on"
 msgstr "Turn them on"
+
+#: components/auth/src/flows/MfaStep.tsx
+#: components/app/interface/TwoFactorReminder.tsx
+msgid "Two-factor authentication"
+msgstr "Two-factor authentication"
+
+#: components/modal/modals/MFAFlow.tsx
+msgid "Two-step verification"
+msgstr "Two-step verification"
 
 #: components/modal/modals/MFAFlow.tsx
 msgid "Type the password you use to log in."
@@ -8074,6 +8433,10 @@ msgstr "Unmute Channel"
 #: components/app/menus/ServerContextMenu.tsx
 msgid "Unmute Server"
 msgstr "Unmute Server"
+
+#: src/interface/channels/text/PinnedSidebar.tsx
+msgid "Unpin"
+msgstr "Unpin"
 
 #: components/app/menus/MessageContextMenu.tsx
 msgid "Unpin message"
@@ -8178,6 +8541,10 @@ msgstr "Uploading…"
 #~ msgid "Use a code or invite link"
 #~ msgstr "Use a code or invite link"
 
+#: components/auth/src/flows/MfaStep.tsx
+msgid "Use a recovery code instead"
+msgstr "Use a recovery code instead"
+
 #: components/modal/modals/MFAFlow.tsx
 msgid "Use another method"
 msgstr "Use another method"
@@ -8205,6 +8572,10 @@ msgstr "Use the classic settings sidebar (applies next time you open settings)"
 #: components/app/interface/settings/user/Native.tsx
 msgid "Use the graphics card to improve performance."
 msgstr "Use the graphics card to improve performance."
+
+#: components/auth/src/flows/MfaStep.tsx
+msgid "Use your authenticator app"
+msgstr "Use your authenticator app"
 
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "Used for buttons, switches, highlights and selections."
@@ -8281,6 +8652,10 @@ msgstr "Users will be asked to confirm their age before joining this channel."
 msgid "Users will no longer be asked to confirm their age before joining this channel.<0/> Please ensure the content is appropriate for all ages."
 msgstr "Users will no longer be asked to confirm their age before joining this channel.<0/> Please ensure the content is appropriate for all ages."
 
+#: components/ui/components/features/profiles/ProfileBadges.tsx
+msgid "Uses the Gangio app on their phone."
+msgstr "Uses the Gangio app on their phone."
+
 #: components/app/interface/settings/user/voice/VoiceInputOptions.tsx
 msgid "Using default microphone"
 msgstr "Using default microphone"
@@ -8297,6 +8672,10 @@ msgstr "Using Gang Coins"
 #: components/modal/modals/UserProfile.tsx
 msgid "Verified"
 msgstr "Verified"
+
+#: components/auth/src/flows/MfaStep.tsx
+msgid "Verify"
+msgstr "Verify"
 
 #: components/auth/src/flows/FlowVerify.tsx
 msgid "Verifying your account…"
@@ -8611,6 +8990,10 @@ msgstr "What happens in this channel?"
 msgid "What is this server about? What should new members do first?"
 msgstr "What is this server about? What should new members do first?"
 
+#: components/modal/modals/Badges.tsx
+msgid "What it is for"
+msgstr "What it is for"
+
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "What members with this role can do."
 msgstr "What members with this role can do."
@@ -8692,6 +9075,10 @@ msgstr "With overrides"
 #: src/interface/Privacy.tsx
 #~ msgid "With your active and explicit consent."
 #~ msgstr "With your active and explicit consent."
+
+#: components/app/interface/TwoFactorReminder.tsx
+msgid "Works with any authenticator app"
+msgstr "Works with any authenticator app"
 
 #: components/modal/modals/CreateGroupOrServer.tsx
 msgid "Would you like to create a new group or server?"
@@ -8890,8 +9277,8 @@ msgid "You have been locked out for entering a wrong password multiple times. Pl
 msgstr "You have been locked out for entering a wrong password multiple times. Please wait a couple minutes and try again."
 
 #: components/modal/modals/CreateInvite.tsx
-msgid "You have no friends to invite!"
-msgstr "You have no friends to invite!"
+#~ msgid "You have no friends to invite!"
+#~ msgstr "You have no friends to invite!"
 
 #: src/interface/Privacy.tsx
 #~ msgid "You have the right to access, update, or delete your personal information at any time through your account settings. You may also contact us to exercise your data protection rights under applicable laws."
@@ -8988,6 +9375,10 @@ msgstr "You won't be able to rejoin unless you are re-invited."
 #: src/interface/navigation/servers/UserMenu.tsx
 msgid "You'll appear offline"
 msgstr "You'll appear offline"
+
+#: src/interface/PublicInvite.tsx
+msgid "You'll come right back to this invite after signing in."
+msgstr "You'll come right back to this invite after signing in."
 
 #: components/modal/modals/Inbox.tsx
 msgid "You're all caught up!"
@@ -9179,195 +9570,3 @@ msgstr "Your teen"
 #: components/i18n/errors.ts
 msgid "Your user has already been created? Try logging in again or refreshing the app."
 msgstr "Your user has already been created? Try logging in again or refreshing the app."
-
-#: components/gangio
-msgid "Pinned messages"
-msgstr "Pinned messages"
-
-#: components/gangio
-msgid "{count} pinned in this channel"
-msgstr "{count} pinned in this channel"
-
-#: components/gangio
-msgid "Nothing pinned yet"
-msgstr "Nothing pinned yet"
-
-#: components/gangio
-msgid "Pin important messages from the message menu and they'll show up here for everyone."
-msgstr "Pin important messages from the message menu and they'll show up here for everyone."
-
-#: components/gangio
-msgid "Unpin"
-msgstr "Unpin"
-
-#: components/gangio
-msgid "Best match"
-msgstr "Best match"
-
-#: components/gangio
-msgid "Newest"
-msgstr "Newest"
-
-#: components/gangio
-msgid "Search results"
-msgstr "Search results"
-
-#: components/gangio
-msgid "Searching…"
-msgstr "Searching…"
-
-#: components/gangio
-msgid "{count} for “{text}”"
-msgstr "{count} for “{text}”"
-
-#: components/gangio
-msgid "No messages found"
-msgstr "No messages found"
-
-#: components/gangio
-msgid "Try a different word, or check the spelling."
-msgstr "Try a different word, or check the spelling."
-
-#: components/gangio
-msgid "Search messages"
-msgstr "Search messages"
-
-#: components/gangio
-msgid "Clear search"
-msgstr "Clear search"
-
-#: components/gangio
-msgid "Two-step verification"
-msgstr "Two-step verification"
-
-#: components/gangio
-msgid "Keep your account safe"
-msgstr "Keep your account safe"
-
-#: components/gangio
-msgid "Turn on two-factor authentication. Even if someone gets your password, they can't log in without your phone."
-msgstr "Turn on two-factor authentication. Even if someone gets your password, they can't log in without your phone."
-
-#: components/gangio
-msgid "Takes about a minute"
-msgstr "Takes about a minute"
-
-#: components/gangio
-msgid "Works with any authenticator app"
-msgstr "Works with any authenticator app"
-
-#: components/gangio
-msgid "Recovery codes if you lose your phone"
-msgstr "Recovery codes if you lose your phone"
-
-#: components/gangio
-msgid "Remind me later"
-msgstr "Remind me later"
-
-#: components/gangio
-msgid "Don't remind me again"
-msgstr "Don't remind me again"
-
-#: components/gangio
-msgid "Two-factor authentication"
-msgstr "Two-factor authentication"
-
-#: components/gangio
-msgid "Enter one of the recovery codes you saved."
-msgstr "Enter one of the recovery codes you saved."
-
-#: components/gangio
-msgid "Enter your password to continue."
-msgstr "Enter your password to continue."
-
-#: components/gangio
-msgid "Enter the 6-digit code from your authenticator app."
-msgstr "Enter the 6-digit code from your authenticator app."
-
-#: components/gangio
-msgid "Digit"
-msgstr "Digit"
-
-#: components/gangio
-msgid "That didn't work. Check it and try again."
-msgstr "That didn't work. Check it and try again."
-
-#: components/gangio
-msgid "That code didn't work. Use the newest code in your app."
-msgstr "That code didn't work. Use the newest code in your app."
-
-#: components/gangio
-msgid "Verify"
-msgstr "Verify"
-
-#: components/gangio
-msgid "Use a recovery code instead"
-msgstr "Use a recovery code instead"
-
-#: components/gangio
-msgid "Use your authenticator app"
-msgstr "Use your authenticator app"
-
-#: components/gangio
-msgid "Back to login"
-msgstr "Back to login"
-
-#: components/gangio
-msgid "Invite friends to {name}"
-msgstr "Invite friends to {name}"
-
-#: components/gangio
-msgid "Search for friends"
-msgstr "Search for friends"
-
-#: components/gangio
-msgid "Add some friends and they'll show up here."
-msgstr "Add some friends and they'll show up here."
-
-#: components/gangio
-msgid "No friends match that name."
-msgstr "No friends match that name."
-
-#: components/gangio
-msgid "Invite"
-msgstr "Invite"
-
-#: components/gangio
-msgid "Or send a server invite link to a friend"
-msgstr "Or send a server invite link to a friend"
-
-#: components/gangio
-msgid "Creating link…"
-msgstr "Creating link…"
-
-#: components/gangio
-msgid "Anyone with this link can join. You can revoke it in Server settings, Invites."
-msgstr "Anyone with this link can join. You can revoke it in Server settings, Invites."
-
-#: components/gangio
-msgid "This invite doesn't work"
-msgstr "This invite doesn't work"
-
-#: components/gangio
-msgid "It may have expired, or the link was mistyped. Ask for a new one."
-msgstr "It may have expired, or the link was mistyped. Ask for a new one."
-
-#: components/gangio
-msgid "Go to Gangio"
-msgstr "Go to Gangio"
-
-#: components/gangio
-msgid "{user} invited you to join"
-msgstr "{user} invited you to join"
-
-#: components/gangio
-msgid "Create an account to join"
-msgstr "Create an account to join"
-
-#: components/gangio
-msgid "I already have an account"
-msgstr "I already have an account"
-
-#: components/gangio
-msgid "You'll come right back to this invite after signing in."
-msgstr "You'll come right back to this invite after signing in."
