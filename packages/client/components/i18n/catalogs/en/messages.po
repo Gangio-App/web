@@ -626,6 +626,10 @@ msgstr "$3.33/month, billed every 3 months"
 msgid "$3.33/month, billed yearly"
 msgstr "$3.33/month, billed yearly"
 
+#: src/interface/Shop.tsx
+msgid "$3.99 / month"
+msgstr "$3.99 / month"
+
 #: components/app/interface/settings/server/Boost.tsx
 #: components/app/interface/settings/server/Boost.tsx
 msgid "1 boost"
@@ -738,6 +742,10 @@ msgstr "1,000 Gang Coins every month"
 #: src/interface/Terms.tsx
 #~ msgid "1. Use License"
 #~ msgstr "1. Use License"
+
+#: src/interface/Shop.tsx
+msgid "10% off everything here, 1,000 Gang Coins every month, 2 server boosts and a badge. First month free."
+msgstr "10% off everything here, 1,000 Gang Coins every month, 2 server boosts and a badge. First month free."
 
 #: src/interface/Genesis.tsx
 msgid "10% off in the Gang Shop"
@@ -1197,6 +1205,7 @@ msgid "Age-restricted channel"
 msgstr "Age-restricted channel"
 
 #: src/interface/Shop.tsx
+#: src/interface/Shop.tsx
 #: src/interface/Friends.tsx
 msgid "All"
 msgstr "All"
@@ -1444,6 +1453,7 @@ msgstr "Avatar frame"
 #~ msgid "Avatar Frame"
 #~ msgstr "Avatar Frame"
 
+#: src/interface/Shop.tsx
 #: src/interface/GangCoins.tsx
 msgid "Avatar frames"
 msgstr "Avatar frames"
@@ -2335,6 +2345,10 @@ msgstr "Collect badge"
 #: components/modal/modals/Inbox.tsx
 #~ msgid "Collect Badge & Dismiss"
 #~ msgstr "Collect Badge & Dismiss"
+
+#: src/interface/Shop.tsx
+msgid "Collection"
+msgstr "Collection"
 
 #: src/interface/Shop.tsx
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
@@ -3503,8 +3517,8 @@ msgid "Earn Gang Coins and style your profile"
 msgstr "Earn Gang Coins and style your profile"
 
 #: src/interface/Shop.tsx
-msgid "Earn Gang Coins by hanging out with your friends, then spend them on frames, name styles and more."
-msgstr "Earn Gang Coins by hanging out with your friends, then spend them on frames, name styles and more."
+#~ msgid "Earn Gang Coins by hanging out with your friends, then spend them on frames, name styles and more."
+#~ msgstr "Earn Gang Coins by hanging out with your friends, then spend them on frames, name styles and more."
 
 #: src/interface/Friends.tsx
 msgid "Earn Gang Coins when they join"
@@ -4253,7 +4267,6 @@ msgid "Gang Coins balance"
 msgstr "Gang Coins balance"
 
 #: src/interface/Shop.tsx
-#: src/interface/Shop.tsx
 #: src/interface/navigation/UserPanel.tsx
 #: src/interface/navigation/channels/HomeSidebar.tsx
 msgid "Gang Shop"
@@ -4389,8 +4402,8 @@ msgid "Get code"
 msgstr "Get code"
 
 #: src/interface/Shop.tsx
-msgid "Get coins"
-msgstr "Get coins"
+#~ msgid "Get coins"
+#~ msgstr "Get coins"
 
 #: src/interface/GangCoins.tsx
 msgid "Get coins for every friend who joins with your link and verifies their email."
@@ -4400,6 +4413,7 @@ msgstr "Get coins for every friend who joins with your link and verifies their e
 msgid "Get Gangio on Desktop"
 msgstr "Get Gangio on Desktop"
 
+#: src/interface/Shop.tsx
 #: src/interface/Genesis.tsx
 msgid "Get Genesis"
 msgstr "Get Genesis"
@@ -4441,6 +4455,11 @@ msgstr "gg, one more?"
 #: src/interface/channels/text/Composition.tsx
 msgid "GIFs"
 msgstr "GIFs"
+
+#: src/interface/Shop.tsx
+#: src/interface/Shop.tsx
+msgid "Gift"
+msgstr "Gift"
 
 #: src/interface/Genesis.tsx
 msgid "Gift Genesis"
@@ -5458,6 +5477,7 @@ msgid "Leave server"
 msgstr "Leave server"
 
 #: src/interface/Shop.tsx
+#: src/interface/Shop.tsx
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Legendary"
 msgstr "Legendary"
@@ -6244,6 +6264,7 @@ msgid "Name style removed"
 msgstr "Name style removed"
 
 #: src/interface/Shop.tsx
+#: src/interface/Shop.tsx
 #: src/interface/GangCoins.tsx
 msgid "Name styles"
 msgstr "Name styles"
@@ -6288,7 +6309,6 @@ msgstr "Never share your token."
 msgid "New"
 msgstr "New"
 
-#: src/interface/Shop.tsx
 #: components/ui/components/features/messaging/elements/MessageDivider.tsx
 #: components/app/interface/FeatureCallout.tsx
 msgid "NEW"
@@ -7441,6 +7461,10 @@ msgstr "Public"
 msgid "Pulse"
 msgstr "Pulse"
 
+#: src/interface/Shop.tsx
+msgid "Purchase"
+msgstr "Purchase"
+
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Purchase complete"
 msgstr "Purchase complete"
@@ -7591,6 +7615,7 @@ msgstr "Recovery codes if you lose your phone"
 msgid "Redeem"
 msgstr "Redeem"
 
+#: src/interface/Shop.tsx
 #: src/interface/Genesis.tsx
 msgid "Redeem a code"
 msgstr "Redeem a code"
@@ -7695,6 +7720,10 @@ msgstr "Remove reaction"
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 msgid "Remove tag"
 msgstr "Remove tag"
+
+#: src/interface/Shop.tsx
+msgid "Removed"
+msgstr "Removed"
 
 #: components/modal/modals/RenameSession.tsx
 #: components/modal/modals/EditCategory.tsx
@@ -8164,6 +8193,10 @@ msgstr "Search settings"
 msgid "Searching…"
 msgstr "Searching…"
 
+#: src/interface/Shop.tsx
+msgid "See all"
+msgstr "See all"
+
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "See boosts"
 msgstr "See boosts"
@@ -8250,8 +8283,6 @@ msgstr "Send a new code in {0}s"
 msgid "Send another code"
 msgstr "Send another code"
 
-#: src/interface/Shop.tsx
-#: src/interface/Shop.tsx
 #: src/interface/Shop.tsx
 #: src/interface/Shop.tsx
 #: components/modal/modals/ShopGift.tsx
@@ -9384,6 +9415,10 @@ msgstr "The name and picture shown on messages it posts."
 msgid "The password is too short."
 msgstr "The password is too short."
 
+#: src/interface/Shop.tsx
+msgid "The rarest frames and styles in Gangio."
+msgstr "The rarest frames and styles in Gangio."
+
 #: components/app/interface/settings/user/DataPrivacy.tsx
 msgid "The rules for using Gangio."
 msgstr "The rules for using Gangio."
@@ -9771,6 +9806,7 @@ msgstr "Typing Vibe"
 msgid "Typing vibe removed"
 msgstr "Typing vibe removed"
 
+#: src/interface/Shop.tsx
 #: src/interface/Shop.tsx
 msgid "Typing Vibes"
 msgstr "Typing Vibes"
@@ -11049,6 +11085,10 @@ msgstr "Your city, your neighbours"
 msgid "Your connection code"
 msgstr "Your connection code"
 
+#: src/interface/Shop.tsx
+msgid "Your daily coins are ready"
+msgstr "Your daily coins are ready"
+
 #: components/app/interface/settings/UserSettings.tsx
 #: components/app/interface/settings/user/DataPrivacy.tsx
 msgid "Your data"
@@ -11066,8 +11106,8 @@ msgid "Your first month is free. Then {0} every {1}, from {2}."
 msgstr "Your first month is free. Then {0} every {1}, from {2}."
 
 #: src/interface/Shop.tsx
-#~ msgid "Your Gang Coins"
-#~ msgstr "Your Gang Coins"
+msgid "Your Gang Coins"
+msgstr "Your Gang Coins"
 
 #: components/app/interface/BoosterCelebration.tsx
 msgid "Your gem shows next to your name in chat and the member list."

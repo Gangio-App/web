@@ -318,7 +318,7 @@ function Reaction(props: {
               </span>
             )}
           </For>
-          <RollingCount value={props.users?.size || 0} />
+          <RollingCount value={props.users?.size || 0} fromZero={props.fresh} />
         </ReactionBase>
         {/* keyed by timestamp: each new burst mounts a fresh animation */}
         <For each={bursting() ? [bursting()!] : []}>
@@ -332,27 +332,28 @@ function Reaction(props: {
 /**
  * A number that rolls up when it grows and down when it shrinks
  */
-function RollingCount(props: { value: number }) {
+function RollingCount(props: { value: number; fromZero?: boolean }) {
   type Digit = { value: number; id: number; dir: "up" | "down"; leaving?: boolean };
   let id = 0;
-  const [shown, setShown] = createSignal<Digit[]>([{ value: props.value, id: id++, dir: "up" }]);
+  // a chip that just appeared counts up from 0
+  let last = props.fromZero ? 0 : props.value;
+  const [shown, setShown] = createSignal<Digit[]>([{ value: last, id: id++, dir: "up" }]);
 
-  createEffect(
-    on(
-      () => props.value,
-      (value, previous) => {
-        if (previous === undefined || value === previous) return;
-        const dir: Digit["dir"] = value > previous ? "up" : "down";
-        setShown((list) => [
-          ...list.filter((d) => !d.leaving).map((d) => ({ ...d, dir, leaving: true })),
-          { value, id: id++, dir },
-        ]);
-        const timer = setTimeout(() => setShown((list) => list.filter((d) => !d.leaving)), 260);
-        onCleanup(() => clearTimeout(timer));
-      },
-      { defer: true },
-    ),
-  );
+  const roll = (value: number) => {
+    if (value === last) return;
+    const dir: Digit["dir"] = value > last ? "up" : "down";
+    last = value;
+    setShown((list) => [
+      ...list.filter((d) => !d.leaving).map((d) => ({ ...d, dir, leaving: true })),
+      { value, id: id++, dir },
+    ]);
+    const timer = setTimeout(() => setShown((list) => list.filter((d) => !d.leaving)), 260);
+    onCleanup(() => clearTimeout(timer));
+  };
+
+  // track the previous value ourselves: on(..., { defer: true }) hands the
+  // first change an undefined "previous", which skipped the first roll
+  createEffect(() => roll(props.value));
 
   return (
     <Count>

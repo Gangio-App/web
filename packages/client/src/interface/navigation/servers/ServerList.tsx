@@ -72,6 +72,8 @@ interface Props {
  */
 export const ServerList = (props: Props) => {
   const state = useState();
+  // fetch hover-card counts up front so the first hover already has them
+  setTimeout(() => loadServerCounts(state.auth.getSession()?.token, props.orderedServers.map((s) => s.id)), 1500);
   const client = useClient();
   const navigate = useNavigate();
   const { openModal } = useModals();
@@ -515,11 +517,36 @@ const Shadow = styled("div", {
 /**
  * Extra lines in a server's tooltip: who is online and who is in voice
  */
+/** Online and member counts from the server, refreshed while hovering */
+const [serverCounts, setServerCounts] = createSignal<Record<string, { online: number; total: number }>>({});
+let countsAt = 0;
+async function loadServerCounts(token: string | undefined, ids: string[]) {
+  if (!token || !ids.length || Date.now() - countsAt < 30_000) return;
+  countsAt = Date.now();
+  try {
+    const res = await fetch("/api/social/public/server-counts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token, ids }),
+    });
+    if (res.ok) setServerCounts((await res.json()).counts ?? {});
+  } catch {
+    countsAt = 0;
+  }
+}
+
 function ServerHoverInfo(props: { server: Server }) {
   const client = useClient();
+  const state = useState();
+  loadServerCounts(
+    state.auth.getSession()?.token,
+    [...client().servers.values()].map((s) => s.id),
+  );
 
-  // counted from the members this client has loaded for the server
+  // from the server when we have it, else from the members this client has loaded
   const counts = createMemo(() => {
+    const fetched = serverCounts()[props.server.id];
+    if (fetched) return fetched;
     const members = client().serverMembers.filter((m) => m.id.server === props.server.id);
     return { online: members.filter((m) => !!m.user?.online).length, total: members.length };
   });

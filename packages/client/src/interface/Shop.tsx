@@ -36,15 +36,15 @@ import { Avatar, Header, StyledName, main } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { GangCoin as Coin } from "@revolt/app/interface/GangCoin";
-import { CoinsBanner, ShopHero } from "@revolt/app/interface/ShopArt";
+import { CoinsBanner, SHOP_HERO } from "@revolt/app/interface/ShopArt";
 import { useNavigate, useSearchParams } from "@revolt/routing";
 
 import { HeaderIcon } from "./common/CommonHeader";
 import { VibeEmojis, VibeText } from "@revolt/app/interface/vibes/VibeEmojis";
 import { fetchMyVibe, rememberVibe, saveVibe } from "@revolt/common/lib/vibes";
 
-type Tab = "frames" | "names" | "vibes" | "quests" | "challenges" | "earn";
-const TABS: Tab[] = ["frames", "names", "vibes", "quests", "challenges", "earn"];
+type Tab = "all" | "frames" | "names" | "vibes" | "quests" | "challenges" | "earn";
+const TABS: Tab[] = ["all", "frames", "names", "vibes", "quests", "challenges", "earn"];
 
 /**
  * Smoothly count to a number
@@ -107,7 +107,7 @@ export function Shop() {
 
   const [params] = useSearchParams();
   const [tab, setTab] = createSignal<Tab>(
-    TABS.includes(params.tab as Tab) ? (params.tab as Tab) : "frames",
+    TABS.includes(params.tab as Tab) ? (params.tab as Tab) : "all",
   );
   // the user menu links here with ?tab=, also while the shop is already open
   createEffect(on(() => params.tab, (next) => TABS.includes(next as Tab) && setTab(next as Tab), { defer: true }));
@@ -317,7 +317,7 @@ export function Shop() {
     )[key];
   };
 
-  /** Shared card: preview, name, price/state and an action that slides up on hover */
+  /** Shop card: big preview, name and price, then Purchase and Gift */
   function ItemCard(props: {
     p: ShopProfile;
     item: ShopItem;
@@ -327,111 +327,180 @@ export function Shop() {
     onBuy: () => void;
     onEquip: () => void;
     onRemove: () => void;
+    wide?: boolean;
   }) {
     const owned = () => props.p.owned.includes(props.item.id);
     const missing = () => priceOf(props.item) - props.p.balance;
+    const discounted = () => priceOf(props.item) < props.item.price;
     return (
       <Card
         class={glow({ r: props.item.rarity })}
         data-equipped={props.equipped ? "" : undefined}
         data-flash={flash() === props.item.id ? "" : undefined}
+        data-wide={props.wide ? "" : undefined}
         style={{ "animation-delay": `${Math.min(props.index, 12) * 35}ms` }}
       >
-        <div
-          class="stage"
-          onClick={(e) => {
-            if ((e.target as HTMLElement).closest("button")) return;
-            details(props.item);
-          }}
-        >
+        <button class="stage" onClick={() => details(props.item)} aria-label={props.item.name}>
           {props.preview}
+          <span class="rarity">
+            <i />
+            {rarityLabel(props.item.rarity)}
+          </span>
           <Show when={props.equipped}>
             <span class="tick">
               <Symbol size={14} fill>check</Symbol>
             </span>
           </Show>
-        <div class="meta">
+        </button>
+        <div class="body">
           <span class="name">{props.item.name}</span>
-          <span class="row">
-            <span class="rarity">
-              <i />
-              {rarityLabel(props.item.rarity)}
-            </span>
+          <span class="price">
             <Show
-              when={owned()}
+              when={!owned()}
               fallback={
-                <span class="price">
-                  <Show when={priceOf(props.item) < props.item.price}>
-                    <s>{props.item.price.toLocaleString()}</s>
+                <span class="state">
+                  <Show when={props.equipped} fallback={<Trans>Owned</Trans>}>
+                    <Trans>Equipped</Trans>
                   </Show>
-                  <Coin size={13} />
-                  {priceOf(props.item).toLocaleString()}
                 </span>
               }
             >
-              <span class="owned">
-                <Show when={props.equipped} fallback={<Trans>Owned</Trans>}>
-                  <Trans>Equipped</Trans>
-                </Show>
-              </span>
+              <Coin size={15} />
+              {priceOf(props.item).toLocaleString()}
+              <Show when={discounted()}>
+                <s>{props.item.price.toLocaleString()}</s>
+                <span class="off">-10%</span>
+              </Show>
             </Show>
           </span>
-        </div>
-          <div class="action">
-          <div class="main">
-          <Show
-            when={owned()}
-            fallback={
-              <Action
-                data-kind={missing() > 0 ? "locked" : "buy"}
-                disabled={missing() > 0 || busy() === props.item.id}
-                onClick={props.onBuy}
-              >
-                <Show
-                  when={missing() > 0}
-                  fallback={
-                    <>
-                      <Coin size={14} />
-                      {priceOf(props.item).toLocaleString()}
-                    </>
-                  }
-                >
-                  {needText(missing())}
-                </Show>
-              </Action>
-            }
-          >
+          <div class="buttons">
             <Show
-              when={props.equipped}
+              when={owned()}
               fallback={
-                <Action data-kind="equip" disabled={busy() === props.item.id} onClick={props.onEquip}>
-                  <Trans>Equip</Trans>
+                <Action
+                  data-kind={missing() > 0 ? "locked" : "buy"}
+                  disabled={missing() > 0 || busy() === props.item.id}
+                  onClick={props.onBuy}
+                >
+                  <Show when={missing() > 0} fallback={<Trans>Purchase</Trans>}>
+                    {needText(missing())}
+                  </Show>
                 </Action>
               }
             >
-              <Action data-kind="remove" disabled={busy() === props.item.id} onClick={props.onRemove}>
-                <Trans>Remove</Trans>
-              </Action>
+              <Show
+                when={props.equipped}
+                fallback={
+                  <Action data-kind="equip" disabled={busy() === props.item.id} onClick={props.onEquip}>
+                    <Trans>Equip</Trans>
+                  </Action>
+                }
+              >
+                <Action data-kind="remove" disabled={busy() === props.item.id} onClick={props.onRemove}>
+                  <Trans>Remove</Trans>
+                </Action>
+              </Show>
             </Show>
-          </Show>
+            <Gift
+              onClick={() =>
+                openModal({
+                  type: "shop_gift",
+                  item: props.item,
+                  balance: props.p.balance,
+                  onSent: () => refetch(),
+                })
+              }
+            >
+              <Symbol size={17}>redeem</Symbol>
+              <Trans>Gift</Trans>
+            </Gift>
           </div>
-          <Gift
-            aria-label={t`Send as a gift`}
-            title={t`Send as a gift`}
-            onClick={() =>
-              openModal({
-                type: "shop_gift",
-                item: props.item,
-                balance: props.p.balance,
-                onSent: () => refetch(),
-              })
-            }
-          >
-            <Symbol size={17} fill>redeem</Symbol>
-          </Gift>
-        </div>
         </div>
       </Card>
+    );
+  }
+
+  /** Preview and actions for any item, so the All tab can mix types */
+  function AnyCard(props: { p: ShopProfile; item: ShopItem; index: number; wide?: boolean }) {
+    const item = props.item;
+    const preview = () => {
+      switch (item.type) {
+        case "frame":
+          return (
+            <Avatar
+              size={props.wide ? 112 : 84}
+              src={client().user?.animatedAvatarURL}
+              fallback={client().user?.displayName}
+              frame={item.image ?? undefined}
+            />
+          );
+        case "name_effect":
+          return (
+            <span class="nameprev">
+              <StyledName style={nameStyleOf(props.p, { effect: item.style as never })}>{myName()}</StyledName>
+            </span>
+          );
+        case "name_font":
+          return (
+            <span class="nameprev">
+              <StyledName style={nameStyleOf(props.p, { font: item.style as never })}>{myName()}</StyledName>
+            </span>
+          );
+        case "vibe":
+          return (
+            <span style={{ display: "flex", "flex-direction": "column", "align-items": "center", gap: "10px" }}>
+              <VibeEmojis
+                vibe={{ emojis: item.preset?.emojis ?? [], animation: item.style ?? "none", text: "" }}
+                size={30}
+                style={{ gap: "8px" }}
+              />
+              <span style={{ "font-size": "12.5px", "font-weight": 600, color: "var(--md-sys-color-on-surface-variant)" }}>
+                <VibeText vibe={{ emojis: [], animation: item.style ?? "none", text: item.preset?.text ?? "" }} />
+              </span>
+            </span>
+          );
+        default:
+          return (
+            <span class="nameprev">
+              <StyledName style={nameStyleOf(props.p, { color: props.p.name_style.color ?? "#ff2d55" })}>{myName()}</StyledName>
+            </span>
+          );
+      }
+    };
+    const equipped = () =>
+      item.type === "frame"
+        ? props.p.equipped === item.id
+        : item.type === "name_effect"
+          ? props.p.name_style.effect === item.id
+          : item.type === "name_font"
+            ? props.p.name_style.font === item.id
+            : item.type === "vibe"
+              ? vibeFromPack(item)
+              : false;
+    const equip = () =>
+      item.type === "vibe"
+        ? void useVibePack(item)
+        : run(item.id, () => shopEquip(token(), item.id), () => equippedText(item.name));
+    const remove = () =>
+      item.type === "vibe"
+        ? void useVibePack(null)
+        : run(
+            item.id,
+            () => (item.type === "frame" ? shopEquip(token(), null) : shopEquip(token(), null, item.type as never)),
+            () => t`Removed`,
+          );
+    return (
+      <ItemCard
+        p={props.p}
+        item={item}
+        index={props.index}
+        wide={props.wide}
+        equipped={equipped()}
+        preview={preview()}
+        onBuy={() => checkout(item)}
+        onEquip={equip}
+        onRemove={remove}
+      />
     );
   }
 
@@ -457,83 +526,172 @@ export function Shop() {
 
       <main class={main()}>
         <Scroll>
-          <ShopHero
-            title={<Trans>Gang Shop</Trans>}
-            subtitle={<Trans>Earn Gang Coins by hanging out with your friends, then spend them on frames, name styles and more.</Trans>}
-          >
-            <Show when={profile()} fallback={<Top><Shimmer style={{ width: "140px", height: "38px" }} /></Top>}>
-              {(p) => (
-                <Top>
-                  <Wallet>
-                    <Coin size={22} />
-                    <span class="amount">
-                      <CountUp value={p().balance} />
-                    </span>
-                  </Wallet>
-                  <Checkin
-                    data-ready={p().can_checkin ? "" : undefined}
-                    disabled={!p().can_checkin || busy() === "checkin"}
-                    onClick={() => run("checkin", () => shopCheckin(token()), checkinDone)}
-                  >
-                    <span class="flame">
-                      <Symbol size={16} fill>local_fire_department</Symbol>
-                    </span>
-                    <Show when={p().can_checkin} fallback={streakText(p())}>
-                      {claimText(p())}
-                    </Show>
-                  </Checkin>
-                  <Checkin data-link="" onClick={() => navigate("/genesis")}>
-                    <Symbol size={16}>add_circle</Symbol>
-                    <Trans>Get coins</Trans>
-                  </Checkin>
-                </Top>
-              )}
-            </Show>
-          </ShopHero>
 
           <Show when={profile()} fallback={<Skeleton />}>
             {(p) => (
               <Inner>
 
-                {/* Tabs */}
-                <Tabs>
-                  <span class="ind" style={{ left: `${indicator().left}px`, width: `${indicator().width}px` }} />
-                  <button ref={(el) => (tabRefs.frames = el)} data-active={tab() === "frames" ? "" : undefined} onClick={() => setTab("frames")}>
-                    <Trans>Frames</Trans>
-                  </button>
-                  <button ref={(el) => (tabRefs.names = el)} data-active={tab() === "names" ? "" : undefined} onClick={() => setTab("names")}>
-                    <Trans>Name styles</Trans>
-                  </button>
-                  <button ref={(el) => (tabRefs.vibes = el)} data-active={tab() === "vibes" ? "" : undefined} onClick={() => setTab("vibes")}>
-                    <Trans>Typing Vibes</Trans>
-                    <span class="new">
-                      <Trans>NEW</Trans>
+                {/* top bar: categories on the left, wallet and codes on the right */}
+                <TopBar>
+                  <nav class="tabs">
+                    <span class="ind" style={{ left: `${indicator().left}px`, width: `${indicator().width}px` }} />
+                    <button ref={(el) => (tabRefs.all = el)} data-active={tab() === "all" ? "" : undefined} onClick={() => setTab("all")}>
+                      <Trans>All</Trans>
+                    </button>
+                    <button ref={(el) => (tabRefs.frames = el)} data-active={tab() === "frames" ? "" : undefined} onClick={() => setTab("frames")}>
+                      <Trans>Frames</Trans>
+                    </button>
+                    <button ref={(el) => (tabRefs.names = el)} data-active={tab() === "names" ? "" : undefined} onClick={() => setTab("names")}>
+                      <Trans>Name styles</Trans>
+                    </button>
+                    <button ref={(el) => (tabRefs.vibes = el)} data-active={tab() === "vibes" ? "" : undefined} onClick={() => setTab("vibes")}>
+                      <Trans>Typing Vibes</Trans>
+                    </button>
+                    <span class="sep" />
+                    <button
+                      ref={(el) => (tabRefs.quests = el)}
+                      data-active={tab() === "quests" ? "" : undefined}
+                      onClick={() => {
+                        setTab("quests");
+                        refetchQuests();
+                      }}
+                    >
+                      <Trans>Quests</Trans>
+                      <Show when={quests()?.some((q) => q.done && !q.claimed)}>
+                        <i class="dot" />
+                      </Show>
+                    </button>
+                    <button ref={(el) => (tabRefs.challenges = el)} data-active={tab() === "challenges" ? "" : undefined} onClick={() => setTab("challenges")}>
+                      <Trans>Challenges</Trans>
+                    </button>
+                    <button ref={(el) => (tabRefs.earn = el)} data-active={tab() === "earn" ? "" : undefined} onClick={() => setTab("earn")}>
+                      <Trans>Earn coins</Trans>
+                    </button>
+                  </nav>
+                  <div class="right">
+                    <span class="wallet" title={t`Your Gang Coins`}>
+                      <Coin size={18} />
+                      <CountUp value={p().balance} />
                     </span>
-                  </button>
-                  <button
-                    ref={(el) => (tabRefs.quests = el)}
-                    data-active={tab() === "quests" ? "" : undefined}
-                    onClick={() => {
-                      setTab("quests");
-                      refetchQuests();
-                    }}
-                  >
-                    <Trans>Quests</Trans>
-                    <Show when={quests()?.some((q) => q.done && !q.claimed)}>
-                      <i class="dot" />
-                    </Show>
-                  </button>
-                  <button
-                    ref={(el) => (tabRefs.challenges = el)}
-                    data-active={tab() === "challenges" ? "" : undefined}
-                    onClick={() => setTab("challenges")}
-                  >
-                    <Trans>Challenges</Trans>
-                  </button>
-                  <button ref={(el) => (tabRefs.earn = el)} data-active={tab() === "earn" ? "" : undefined} onClick={() => setTab("earn")}>
-                    <Trans>Earn coins</Trans>
-                  </button>
-                </Tabs>
+                    <button class="ghost" onClick={() => navigate("/genesis")}>
+                      <Symbol size={17}>confirmation_number</Symbol>
+                      <Trans>Redeem a code</Trans>
+                    </button>
+                  </div>
+                </TopBar>
+
+                {/* daily check-in, only while there's something to claim */}
+                <Show when={p().can_checkin}>
+                  <CheckinStrip>
+                    <span class="flame">
+                      <Symbol size={20} fill>local_fire_department</Symbol>
+                    </span>
+                    <div class="txt">
+                      <strong>
+                        <Trans>Your daily coins are ready</Trans>
+                      </strong>
+                      <span>{streakText(p())}</span>
+                    </div>
+                    <button disabled={busy() === "checkin"} onClick={() => run("checkin", () => shopCheckin(token()), checkinDone)}>
+                      {claimText(p())}
+                    </button>
+                  </CheckinStrip>
+                </Show>
+
+                {/* All: a featured collection, Genesis, then every category */}
+                <Show when={tab() === "all"}>
+                  {(() => {
+                    const legendary = () =>
+                      [...p().items]
+                        .filter((i) => i.rarity === "legendary")
+                        .sort((a, b) => Number(p().owned.includes(a.id)) - Number(p().owned.includes(b.id)) || b.price - a.price)
+                        .slice(0, 3);
+                    const sections = () =>
+                      [
+                        { tab: "frames" as Tab, title: t`Avatar frames`, items: ofType(p(), "frame") },
+                        {
+                          tab: "names" as Tab,
+                          title: t`Name styles`,
+                          items: [...ofType(p(), "name_effect"), ...ofType(p(), "name_font")],
+                        },
+                        { tab: "vibes" as Tab, title: t`Typing Vibes`, items: ofType(p(), "vibe") },
+                      ].filter((x) => x.items.length);
+                    return (
+                      <>
+                        <Show when={legendary().length}>
+                          <Collection>
+                            <div class="banner" style={{ "background-image": `url('${SHOP_HERO}')` }}>
+                              <div class="text">
+                                <span class="eyebrow">
+                                  <Trans>Collection</Trans>
+                                </span>
+                                <h1>
+                                  <Trans>Legendary</Trans>
+                                </h1>
+                                <p>
+                                  <Trans>The rarest frames and styles in Gangio.</Trans>
+                                </p>
+                              </div>
+                            </div>
+                            <div class="row">
+                              <For each={legendary()}>
+                                {(item, i) => <AnyCard p={p()} item={item} index={i()} wide={i() === 0} />}
+                              </For>
+                            </div>
+                          </Collection>
+                        </Show>
+
+                        <GenesisStrip>
+                          <div class="art">
+                            <img src="/assets/badges/genesis.svg" alt="" />
+                          </div>
+                          <div class="txt">
+                            <h3>Genesis</h3>
+                            <p>
+                              <Trans>
+                                10% off everything here, 1,000 Gang Coins every month, 2 server boosts and a badge. First
+                                month free.
+                              </Trans>
+                            </p>
+                          </div>
+                          <div class="cta">
+                            <strong>
+                              <Trans>$3.99 / month</Trans>
+                            </strong>
+                            <div class="btns">
+                              <button class="buy" onClick={() => navigate("/genesis")}>
+                                <Trans>Get Genesis</Trans>
+                              </button>
+                              <button class="gift" onClick={() => navigate("/genesis")}>
+                                <Symbol size={17}>redeem</Symbol>
+                                <Trans>Gift</Trans>
+                              </button>
+                            </div>
+                          </div>
+                        </GenesisStrip>
+
+                        <For each={sections()}>
+                          {(sec) => (
+                            <section>
+                              <SectionHead>
+                                <h2>{sec.title}</h2>
+                                <button onClick={() => setTab(sec.tab)}>
+                                  <Trans>See all</Trans>
+                                  <Symbol size={18}>chevron_right</Symbol>
+                                </button>
+                              </SectionHead>
+                              <Grid>
+                                <For each={sec.items.slice(0, 8)}>
+                                  {(item, i) => <AnyCard p={p()} item={item} index={i()} />}
+                                </For>
+                              </Grid>
+                            </section>
+                          )}
+                        </For>
+                      </>
+                    );
+                  })()}
+                </Show>
 
                 {/* filter and sort for the item tabs */}
                 <Show when={tab() === "frames" || tab() === "names" || tab() === "vibes"}>
@@ -1038,8 +1196,7 @@ const Inner = styled("div", {
     position: "relative",
     maxWidth: "980px",
     width: "100%",
-    // sit over the blurred bottom of the hero
-    margin: "-44px auto 0",
+    margin: "0 auto",
     display: "flex",
     flexDirection: "column",
     gap: "16px",
@@ -1160,6 +1317,268 @@ const Tabs = styled("div", {
       verticalAlign: "1px",
       color: "var(--md-sys-color-on-primary)",
       background: "var(--md-sys-color-primary)",
+    },
+  },
+});
+
+const TopBar = styled("div", {
+  base: {
+    position: "sticky",
+    top: "-20px",
+    zIndex: 5,
+    display: "flex",
+    alignItems: "center",
+    gap: "12px",
+    margin: "-20px -24px 0",
+    padding: "10px 24px 0",
+    background: "var(--md-sys-color-surface-container-lowest, var(--md-sys-color-surface))",
+    borderBottom: "1px solid var(--gangio-divider)",
+    "& .tabs": {
+      position: "relative",
+      flex: 1,
+      minWidth: 0,
+      display: "flex",
+      alignItems: "center",
+      gap: "2px",
+      overflowX: "auto",
+      "&::-webkit-scrollbar": { display: "none" },
+    },
+    "& .tabs button": {
+      position: "relative",
+      flexShrink: 0,
+      whiteSpace: "nowrap",
+      padding: "10px 12px 12px",
+      border: "none",
+      cursor: "pointer",
+      fontSize: "14.5px",
+      fontWeight: 600,
+      color: "var(--md-sys-color-outline)",
+      background: "transparent",
+      transition: "color 0.15s",
+      _hover: { color: "var(--md-sys-color-on-surface)" },
+      "&[data-active]": { color: "var(--md-sys-color-on-surface)" },
+    },
+    "& .ind": {
+      position: "absolute",
+      bottom: 0,
+      height: "3px",
+      borderRadius: "3px 3px 0 0",
+      background: "var(--md-sys-color-primary)",
+      transition: "left 0.28s cubic-bezier(.22,1,.36,1), width 0.28s cubic-bezier(.22,1,.36,1)",
+    },
+    "& .sep": { flexShrink: 0, width: "1px", height: "18px", margin: "0 8px 2px", background: "var(--gangio-divider)" },
+    "& .dot": {
+      display: "inline-block",
+      width: "7px",
+      height: "7px",
+      marginLeft: "6px",
+      verticalAlign: "middle",
+      borderRadius: "50%",
+      background: "#ef4444",
+    },
+    "& .right": { display: "flex", alignItems: "center", gap: "8px", paddingBottom: "8px" },
+    "& .wallet": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "6px",
+      height: "34px",
+      padding: "0 12px 0 8px",
+      borderRadius: "10px",
+      fontSize: "14px",
+      fontWeight: 800,
+      fontVariantNumeric: "tabular-nums",
+      background: "var(--md-sys-color-surface-container-high)",
+    },
+    "& .ghost": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "6px",
+      height: "34px",
+      padding: "0 12px",
+      border: "none",
+      borderRadius: "10px",
+      cursor: "pointer",
+      whiteSpace: "nowrap",
+      fontSize: "13px",
+      fontWeight: 700,
+      color: "var(--md-sys-color-on-surface)",
+      background: "var(--md-sys-color-surface-container-high)",
+      transition: "background 0.15s, transform 0.12s",
+      _hover: { background: "var(--md-sys-color-surface-container-highest)" },
+      _active: { transform: "scale(0.97)" },
+    },
+    "@media (max-width: 760px)": { "& .ghost": { display: "none" } },
+  },
+});
+
+const CheckinStrip = styled("div", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "12px",
+    padding: "12px 14px",
+    borderRadius: "14px",
+    background: "var(--md-sys-color-surface-container-low)",
+    boxShadow: "inset 0 0 0 1px var(--gangio-divider)",
+    animation: "gangioNoteIn 0.3s cubic-bezier(.23, 1, .32, 1)",
+    "& .flame": {
+      display: "grid",
+      placeItems: "center",
+      width: "38px",
+      height: "38px",
+      borderRadius: "12px",
+      color: "#f97316",
+      background: "color-mix(in srgb, #f97316 14%, transparent)",
+    },
+    "& .flame span": { animation: "gangioBob 1.6s ease-in-out infinite" },
+    "& .txt": { flex: 1, display: "flex", flexDirection: "column" },
+    "& .txt strong": { fontSize: "14px" },
+    "& .txt span": { fontSize: "12.5px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& button": {
+      height: "36px",
+      padding: "0 16px",
+      border: "none",
+      borderRadius: "10px",
+      cursor: "pointer",
+      fontSize: "13.5px",
+      fontWeight: 800,
+      color: "#fff",
+      background: ACCENT,
+      transition: "filter 0.15s, transform 0.12s",
+      _hover: { filter: "brightness(1.08)" },
+      _active: { transform: "scale(0.96)" },
+    },
+  },
+});
+
+const Collection = styled("section", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    "& .banner": {
+      position: "relative",
+      height: "230px",
+      borderRadius: "20px",
+      overflow: "hidden",
+      backgroundColor: "#06291f",
+      backgroundSize: "cover",
+      backgroundPosition: "70% 35%",
+      animation: "gangioFadeUp 0.4s cubic-bezier(.22,1,.36,1) both",
+    },
+    // dim the left of the artwork so the title reads
+    "& .banner::before": {
+      content: '""',
+      position: "absolute",
+      inset: 0,
+      background: "linear-gradient(90deg, rgba(3, 16, 12, 0.85) 0%, rgba(3, 16, 12, 0.35) 55%, transparent 80%)",
+    },
+    "& .text": { position: "relative", padding: "30px 32px", maxWidth: "460px", color: "#fff" },
+    "& .eyebrow": {
+      fontSize: "11.5px",
+      fontWeight: 800,
+      letterSpacing: "0.12em",
+      textTransform: "uppercase",
+      color: "#6ee7b7",
+    },
+    "& h1": { margin: "4px 0 6px", fontSize: "46px", lineHeight: 1, fontWeight: 900, letterSpacing: "-0.02em" },
+    "& p": { margin: 0, fontSize: "14.5px", color: "rgba(255, 255, 255, 0.78)" },
+    // cards ride up over the bottom of the banner
+    "& .row": {
+      position: "relative",
+      display: "grid",
+      gridTemplateColumns: "2fr 1fr 1fr",
+      gap: "12px",
+      marginTop: "-70px",
+      padding: "0 16px",
+    },
+    "@media (max-width: 820px)": {
+      "& .row": { gridTemplateColumns: "1fr 1fr" },
+      "& .row > :first-child": { gridColumn: "1 / -1" },
+    },
+  },
+});
+
+const GenesisStrip = styled("div", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "20px",
+    padding: "18px 22px",
+    borderRadius: "18px",
+    background: "var(--md-sys-color-surface-container-low)",
+    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-primary) 45%, transparent)",
+    animation: "gangioFadeUp 0.4s 0.08s cubic-bezier(.22,1,.36,1) both",
+    "& .art": {
+      flexShrink: 0,
+      display: "grid",
+      placeItems: "center",
+      width: "120px",
+      height: "96px",
+      borderRadius: "14px",
+      background: "var(--md-sys-color-surface-container)",
+      boxShadow: "inset 0 0 0 1px var(--gangio-divider)",
+    },
+    "& .art img": { width: "60px", height: "60px", transition: "transform 0.4s cubic-bezier(.34,1.56,.64,1)" },
+    "&:hover .art img": { transform: "rotate(-8deg) scale(1.08)" },
+    "& .txt": { flex: 1, minWidth: 0 },
+    "& h3": { margin: "0 0 4px", fontSize: "22px", fontWeight: 900 },
+    "& p": { margin: 0, fontSize: "13.5px", lineHeight: 1.45, color: "var(--md-sys-color-on-surface-variant)" },
+    "& .cta": { display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "10px" },
+    "& .cta strong": { fontSize: "22px", fontWeight: 900 },
+    "& .btns": { display: "flex", gap: "8px" },
+    "& .buy, & .gift": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "6px",
+      height: "38px",
+      padding: "0 16px",
+      border: "none",
+      borderRadius: "10px",
+      cursor: "pointer",
+      fontSize: "13.5px",
+      fontWeight: 800,
+      transition: "filter 0.15s, transform 0.12s, background 0.15s",
+      _active: { transform: "scale(0.97)" },
+    },
+    "& .buy": {
+      color: "var(--md-sys-color-on-primary)",
+      background: "var(--md-sys-color-primary)",
+      _hover: { filter: "brightness(1.08)" },
+    },
+    "& .gift": {
+      color: "var(--md-sys-color-on-surface)",
+      background: "var(--md-sys-color-surface-container-high)",
+      _hover: { background: "var(--md-sys-color-surface-container-highest)" },
+    },
+    "@media (max-width: 700px)": { flexWrap: "wrap", "& .cta": { alignItems: "flex-start" } },
+  },
+});
+
+const SectionHead = styled("div", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    margin: "14px 0 12px",
+    "& h2": { margin: 0, fontSize: "22px", fontWeight: 800, letterSpacing: "-0.01em" },
+    "& button": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "2px",
+      height: "32px",
+      padding: "0 8px 0 12px",
+      border: "none",
+      borderRadius: "999px",
+      cursor: "pointer",
+      fontSize: "13px",
+      fontWeight: 700,
+      color: "var(--md-sys-color-on-surface)",
+      background: "transparent",
+      boxShadow: "inset 0 0 0 1px var(--gangio-divider)",
+      transition: "background 0.15s",
+      _hover: { background: "var(--md-sys-color-surface-container)" },
+      "& span": { transition: "transform 0.2s" },
+      "&:hover span": { transform: "translateX(2px)" },
     },
   },
 });
@@ -1293,7 +1712,7 @@ const SubTitle = styled("h3", {
 });
 
 const Grid = styled("div", {
-  base: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(156px, 1fr))", gap: "10px" },
+  base: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: "12px" },
 });
 
 const glow = cva({
@@ -1313,62 +1732,87 @@ const Card = styled("div", {
     position: "relative",
     display: "flex",
     flexDirection: "column",
-    borderRadius: "16px",
+    borderRadius: "18px",
+    overflow: "hidden",
     background: "var(--md-sys-color-surface-container-low)",
-    boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.04)",
-    animation: "gangioFadeUp 0.35s cubic-bezier(.22,1,.36,1) both",
+    boxShadow: "inset 0 0 0 1px var(--gangio-divider), 0 10px 30px -18px rgba(0, 0, 0, 0.6)",
+    animation: "gangioFadeUp 0.35s cubic-bezier(.22,1,.36,1) backwards",
     transition: "transform 0.22s cubic-bezier(.22,1,.36,1), box-shadow 0.22s",
     "& .stage": {
       position: "relative",
-      overflow: "hidden",
-      height: "128px",
+      height: "170px",
       display: "grid",
       placeItems: "center",
-      borderRadius: "16px 16px 12px 12px",
-      background: "radial-gradient(70% 80% at 50% 60%, rgba(var(--rc), 0.22), transparent 70%), var(--md-sys-color-surface-container)",
-      transition: "background 0.3s",
+      padding: 0,
+      border: "none",
       cursor: "pointer",
+      color: "inherit",
+      font: "inherit",
+      background:
+        "radial-gradient(60% 70% at 50% 55%, rgba(var(--rc), 0.16), transparent 72%), var(--md-sys-color-surface-container)",
     },
+    "&[data-wide] .stage": { height: "200px" },
     "& .stage > :first-child": { transition: "transform 0.35s cubic-bezier(.34,1.56,.64,1)" },
-    "& .nameprev": { fontSize: "18px", lineHeight: 1.5, padding: "0 10px", maxWidth: "100%", textAlign: "center" },
+    "& .nameprev": { fontSize: "20px", lineHeight: 1.5, padding: "0 12px", maxWidth: "100%", textAlign: "center" },
+    "& .rarity": {
+      position: "absolute",
+      top: "10px",
+      left: "10px",
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "5px",
+      padding: "3px 8px",
+      borderRadius: "999px",
+      fontSize: "11px",
+      fontWeight: 700,
+      color: "var(--md-sys-color-on-surface)",
+      background: "color-mix(in srgb, var(--md-sys-color-surface-container-lowest, #000) 72%, transparent)",
+    },
+    "& .rarity i": { width: "6px", height: "6px", borderRadius: "50%", background: "rgb(var(--rc))" },
     "& .tick": {
       position: "absolute",
-      top: "8px",
-      right: "8px",
+      top: "10px",
+      right: "10px",
       display: "grid",
       placeItems: "center",
-      width: "22px",
-      height: "22px",
+      width: "24px",
+      height: "24px",
       borderRadius: "50%",
       color: "#fff",
       background: ACCENT,
-      boxShadow: "0 0 0 3px var(--md-sys-color-surface-container)",
       animation: "gangioPop 0.4s ease-out",
     },
-    "& .action": {
-      display: "flex",
-      gap: "6px",
-      padding: "0 10px 10px",
+    "& .body": { display: "flex", flexDirection: "column", gap: "2px", padding: "12px 14px 14px" },
+    "& .name": {
+      fontSize: "15.5px",
+      fontWeight: 800,
+      color: "var(--md-sys-color-on-surface)",
+      whiteSpace: "nowrap",
+      overflow: "hidden",
+      textOverflow: "ellipsis",
     },
-    "& .action > .main": { flex: 3, minWidth: 0, display: "flex" },
-    "& .meta": { display: "flex", flexDirection: "column", gap: "3px", padding: "10px 12px 12px" },
-    "& .name": { fontSize: "13px", fontWeight: 700, color: "var(--md-sys-color-on-surface)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" },
-    "& .row": { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "6px" },
-    "& .rarity": { display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "11px", fontWeight: 600, color: "var(--md-sys-color-outline)" },
-    "& .rarity i": { width: "6px", height: "6px", borderRadius: "50%", background: "rgb(var(--rc))", boxShadow: "0 0 6px rgb(var(--rc))" },
-    "& .price": { display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "12px", fontWeight: 700, color: "var(--md-sys-color-on-surface)", fontVariantNumeric: "tabular-nums" },
-    "& .price s": { fontWeight: 600, color: "var(--md-sys-color-outline)", marginRight: "2px" },
-    "& .owned": { fontSize: "11px", fontWeight: 700, color: "var(--md-sys-color-outline)" },
+    "& .price": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "5px",
+      minHeight: "22px",
+      fontSize: "14px",
+      fontWeight: 700,
+      fontVariantNumeric: "tabular-nums",
+    },
+    "& .price s": { fontWeight: 600, color: "var(--md-sys-color-outline)" },
+    "& .price .off": { fontSize: "12.5px", fontWeight: 800, color: ACCENT },
+    "& .state": { fontSize: "13px", fontWeight: 700, color: "var(--md-sys-color-outline)" },
+    "&[data-equipped] .state": { color: ACCENT },
+    "& .buttons": { display: "flex", gap: "8px", marginTop: "10px" },
+    "& .buttons > :first-child": { flex: 1, minWidth: 0 },
     _hover: {
       transform: "translateY(-3px)",
-      boxShadow: "inset 0 0 0 1px rgba(var(--rc), 0.35), 0 14px 30px -18px rgba(var(--rc), 0.8)",
-      "& .stage": { background: "radial-gradient(75% 85% at 50% 60%, rgba(var(--rc), 0.34), transparent 72%), var(--md-sys-color-surface-container)" },
-      "& .stage > :first-child": { transform: "scale(1.07) translateY(-6px)" },
+      boxShadow: "inset 0 0 0 1px rgba(var(--rc), 0.4), 0 16px 34px -18px rgba(0, 0, 0, 0.7)",
+      "& .stage > :first-child": { transform: "scale(1.06) translateY(-4px)" },
     },
     "&[data-equipped]": { boxShadow: `inset 0 0 0 1.5px ${ACCENT}` },
-    "&[data-equipped] .owned": { color: "#34d399" },
     "&[data-flash]": { animation: "gangioPop 0.45s ease-out" },
-
   },
 });
 
@@ -1379,49 +1823,65 @@ const Action = styled("button", {
     alignItems: "center",
     justifyContent: "center",
     gap: "5px",
-    height: "32px",
+    height: "38px",
     padding: "0 12px",
     borderRadius: "10px",
     border: "none",
     cursor: "pointer",
-    fontSize: "12px",
+    fontSize: "13.5px",
     fontWeight: 800,
     whiteSpace: "nowrap",
-    backdropFilter: "blur(8px)",
-    transition: "transform 0.12s, filter 0.15s, background 0.15s",
-    _active: { transform: "scale(0.96)" },
-    "&[data-kind=buy]": { color: "#fff", background: ACCENT, _hover: { filter: "brightness(1.1)" } },
-    "&[data-kind=equip]": { color: "#0a0a0a", background: "#fff", _hover: { background: "#ede9fe" } },
+    transition: "transform 0.12s, filter 0.15s, background 0.15s, color 0.15s",
+    _active: { transform: "scale(0.97)" },
     "& s": { opacity: 0.7, fontWeight: 600 },
+    "&[data-kind=buy]": {
+      color: "var(--md-sys-color-on-primary)",
+      background: "var(--md-sys-color-primary)",
+      _hover: { filter: "brightness(1.1)" },
+    },
+    "&[data-kind=equip]": {
+      color: "var(--md-sys-color-on-surface)",
+      background: "var(--md-sys-color-surface-container-highest)",
+      _hover: {
+        background: "color-mix(in srgb, var(--md-sys-color-primary) 22%, var(--md-sys-color-surface-container-highest))",
+      },
+    },
     "&[data-kind=remove]": {
       color: "var(--md-sys-color-on-surface)",
       background: "var(--md-sys-color-surface-container-highest)",
-      _hover: { background: "rgba(239, 68, 68, 0.75)", color: "#fff" },
+      _hover: { background: "rgba(239, 68, 68, 0.8)", color: "#fff" },
     },
     "&[data-kind=locked]": {
       cursor: "not-allowed",
+      fontSize: "12.5px",
       color: "var(--md-sys-color-on-surface-variant)",
-      background: "var(--md-sys-color-surface-container-highest)",
+      background: "var(--md-sys-color-surface-container-high)",
     },
-    _disabled: { opacity: 0.85 },
+    _disabled: { opacity: 0.9 },
   },
 });
 
-/** Gift: the last quarter of the action row */
+/** Gift: next to the main button */
 const Gift = styled("button", {
   base: {
-    flex: 1,
-    display: "grid",
-    placeItems: "center",
-    height: "32px",
+    flexShrink: 0,
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "6px",
+    height: "38px",
+    padding: "0 12px",
     border: "none",
     borderRadius: "10px",
     cursor: "pointer",
+    fontSize: "13px",
+    fontWeight: 700,
     color: "var(--md-sys-color-on-surface)",
-    background: "var(--md-sys-color-surface-container-highest)",
-    transition: "background 0.15s, transform 0.12s, color 0.15s",
-    _hover: { color: "#34d399", background: "rgba(16, 185, 129, 0.22)" },
-    _active: { transform: "scale(0.94)" },
+    background: "transparent",
+    boxShadow: "inset 0 0 0 1px var(--gangio-divider)",
+    transition: "background 0.15s, transform 0.12s",
+    _hover: { background: "var(--md-sys-color-surface-container-high)" },
+    _active: { transform: "scale(0.96)" },
     "& span": { transition: "transform 0.25s cubic-bezier(.34,1.56,.64,1)" },
     "&:hover span": { transform: "rotate(-12deg) scale(1.12)" },
   },
