@@ -139,6 +139,11 @@ msgstr "{0} left"
 msgid "{0} made {1} the new group owner"
 msgstr "{0} made {1} the new group owner"
 
+#. placeholder {0}: counts().total.toLocaleString()
+#: src/interface/navigation/servers/ServerList.tsx
+msgid "{0} members"
+msgstr "{0} members"
+
 #: src/interface/channels/text/MemberSidebar.tsx
 #~ msgid "{0} members online"
 #~ msgstr "{0} members online"
@@ -157,7 +162,7 @@ msgstr "{0} months"
 msgid "{0} more to unlock this badge"
 msgstr "{0} more to unlock this badge"
 
-#. placeholder {0}: online()
+#. placeholder {0}: online().toLocaleString()
 #: src/interface/navigation/servers/ServerList.tsx
 msgid "{0} online"
 msgstr "{0} online"
@@ -2482,8 +2487,8 @@ msgid "Copy user ID"
 msgstr "Copy user ID"
 
 #: src/interface/navigation/UserPanel.tsx
-msgid "Copy username"
-msgstr "Copy username"
+#~ msgid "Copy username"
+#~ msgstr "Copy username"
 
 #: components/app/interface/settings/channel/webhooks/ViewWebhook.tsx
 #~ msgid "Copy webhook URL"
@@ -2899,7 +2904,6 @@ msgstr "Decide who can slide into your DMs."
 msgid "Decline"
 msgstr "Decline"
 
-#: src/interface/navigation/UserPanel.tsx
 #: components/app/interface/settings/UserSettings.tsx
 #: components/app/interface/settings/UserSettings.tsx
 #: components/app/interface/settings/user/profile/EditProfile.tsx
@@ -3398,12 +3402,12 @@ msgstr "Edit Identity"
 msgid "Edit message"
 msgstr "Edit message"
 
-#: src/interface/navigation/UserPanel.tsx
 #: components/ui/components/floating/UserCard.tsx
 #: components/app/interface/settings/user/_AccountCard.tsx
 msgid "Edit profile"
 msgstr "Edit profile"
 
+#: src/interface/navigation/UserPanel.tsx
 #: components/modal/modals/UserProfile.tsx
 msgid "Edit Profile"
 msgstr "Edit Profile"

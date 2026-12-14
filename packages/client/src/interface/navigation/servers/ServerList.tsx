@@ -262,7 +262,14 @@ export const ServerList = (props: Props) => {
               content={() => (
                 <Column>
                   <Text class="label" size="large">
-                    {entry.item.name}
+                    <span style={{ display: "inline-flex", "align-items": "center", gap: "6px" }}>
+                      <Show when={(entry.item.flags & 3) !== 0}>
+                        <Symbol size={18} fill style={{ color: "var(--md-sys-color-primary)" }}>
+                          verified
+                        </Symbol>
+                      </Show>
+                      {entry.item.name}
+                    </span>
                   </Text>{" "}
                   <ServerHoverInfo server={entry.item} />
                   <Show when={state.notifications.isMuted(entry.item)}>
@@ -521,12 +528,12 @@ const Shadow = styled("div", {
 function ServerHoverInfo(props: { server: Server }) {
   const client = useClient();
 
-  const online = createMemo(
-    () =>
-      client()
-        .serverMembers
-        .filter((m) => m.id.server === props.server.id && !!m.user?.online).length,
-  );
+  // counted from the members this client has loaded for the server
+  const counts = createMemo(() => {
+    const members = client().serverMembers.filter((m) => m.id.server === props.server.id);
+    return { online: members.filter((m) => !!m.user?.online).length, total: members.length };
+  });
+  const online = () => counts().online;
 
   const inVoice = createMemo(() => {
     const ids = new Set<string>();
@@ -538,10 +545,18 @@ function ServerHoverInfo(props: { server: Server }) {
 
   return (
     <>
-      <Show when={online()}>
+      <Show when={counts().total > 1}>
         <HoverLine>
-          <i class="dot" />
-          <Trans>{online()} online</Trans>
+          <Show when={online()}>
+            <i class="dot" />
+            <span>
+              <Trans>{online().toLocaleString()} online</Trans>
+            </span>
+          </Show>
+          <i class="dot" data-muted="" />
+          <span>
+            <Trans>{counts().total.toLocaleString()} members</Trans>
+          </span>
         </HoverLine>
       </Show>
       <Show when={inVoice().length}>
@@ -576,7 +591,12 @@ const HoverLine = styled("div", {
       height: "8px",
       borderRadius: "50%",
       background: "#10b981",
+      "&[data-muted]": {
+        marginLeft: "6px",
+        background: "color-mix(in srgb, var(--md-sys-color-on-surface) 40%, transparent)",
+      },
     },
+    "& span:first-child + .dot[data-muted], & .dot:first-child[data-muted]": { marginLeft: 0 },
     "& .faces": { display: "flex", "& > svg:not(:first-child)": { marginLeft: "-6px" } },
   },
 });

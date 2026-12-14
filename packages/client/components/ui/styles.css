@@ -16,14 +16,31 @@ body {
   font-family: var(--fonts-primary);
 }
 
-/* default scrollbars: thin, shown while hovered */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
+/* default scrollbars: a slim thumb with no arrow buttons, shown while hovered.
+   Only the ::-webkit-scrollbar rules are used: setting scrollbar-width or
+   scrollbar-color would switch Chrome to native bars with arrows and undo
+   the places that hide their bar. */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
 }
 
-*:hover {
-  scrollbar-color: color-mix(in srgb, var(--md-sys-color-on-surface) 22%, transparent) transparent;
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 6px;
+  background: transparent;
+}
+
+*:hover::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--md-sys-color-on-surface) 20%, transparent);
 }
 
 /* Reduce motion: the app setting or the system setting */

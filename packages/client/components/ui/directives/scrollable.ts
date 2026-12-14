@@ -5,13 +5,11 @@ import { cva } from "styled-system/css";
 const baseStyles = cva({
   base: {
     willChange: "transform",
-    // thin and quiet; it only shows while the pointer is over the area
-    scrollbarWidth: "thin",
-    scrollbarColor: "transparent transparent",
-    transition: "scrollbar-color .2s",
-    "&:hover": {
-      scrollbarColor:
-        "color-mix(in srgb, var(--md-sys-color-on-surface) 22%, transparent) transparent",
+    // slim and quiet: the global ::-webkit-scrollbar rules draw it and only
+    // show it while the pointer is over the area (no scrollbar-width here,
+    // that would bring back Chrome's native bar with arrow buttons)
+    "@supports not selector(::-webkit-scrollbar)": {
+      scrollbarWidth: "thin",
     },
   },
   variants: {
