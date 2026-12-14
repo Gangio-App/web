@@ -28,6 +28,14 @@ export function FeatureCallout(props: {
 }) {
   const { t } = useLingui();
   const [pos, setPos] = createSignal(measure());
+  const [leaving, setLeaving] = createSignal(false);
+
+  // play the exit, then let the owner remove the card
+  function leave(then: () => void) {
+    if (leaving()) return;
+    setLeaving(true);
+    setTimeout(then, 170);
+  }
 
   function measure() {
     const r = props.anchor.getBoundingClientRect();
@@ -39,8 +47,8 @@ export function FeatureCallout(props: {
 
   return (
     <Portal>
-      <Callout style={pos()} role="dialog">
-        <button class="x" aria-label={t`Close`} onClick={() => props.onClose()}>
+      <Callout style={pos()} role="dialog" data-leaving={leaving() ? "" : undefined}>
+        <button class="x" aria-label={t`Close`} onClick={() => leave(() => props.onClose())}>
           <Symbol size={18}>close</Symbol>
         </button>
         <Show when={props.badge}>
@@ -53,23 +61,19 @@ export function FeatureCallout(props: {
         <Show when={props.text}>
           <div class="text">{props.text}</div>
         </Show>
-        <Show when={props.primary || props.secondary}>
-          <div class="actions">
-            <Show when={props.primary}>
-              {(p) => (
-                <button class="primary" disabled={p().disabled} onClick={() => p().onClick()}>
-                  {p().label}
-                </button>
-              )}
-            </Show>
-            <Show when={props.secondary}>
-              {(s) => (
-                <button class="secondary" onClick={() => s().onClick()}>
-                  {s().label}
-                </button>
-              )}
-            </Show>
-          </div>
+        <Show when={props.primary}>
+          {(p) => (
+            <button class="primary" disabled={p().disabled} onClick={() => leave(() => p().onClick())}>
+              {p().label}
+            </button>
+          )}
+        </Show>
+        <Show when={props.secondary}>
+          {(s) => (
+            <button class="secondary" onClick={() => leave(() => s().onClick())}>
+              {s().label}
+            </button>
+          )}
         </Show>
       </Callout>
     </Portal>
@@ -156,8 +160,8 @@ export function FeatureNews(props: { anchor: HTMLElement; hidden: boolean }) {
             n.emojis?.length ? (
               <VibeEmojis
                 vibe={{ emojis: n.emojis.map((u) => ({ u })), animation: n.animation ?? "bounce", text: "" }}
-                size={20}
-                style={{ gap: "4px" }}
+                size={30}
+                style={{ gap: "10px" }}
               />
             ) : undefined
           }
@@ -177,97 +181,113 @@ function NewBadge() {
   return <>{t`NEW`}</>;
 }
 
-/**
- * Compact card: art on the left, words beside it, buttons in one row, so it
- * covers as little of the sidebar as possible
- */
 const Callout = styled("div", {
   base: {
     position: "fixed",
     zIndex: 50,
     boxSizing: "border-box",
-    display: "grid",
-    gridTemplateColumns: "auto 1fr auto",
-    gridTemplateAreas: '"art title x" "art text text" "actions actions actions"',
+    display: "flex",
+    flexDirection: "column",
     alignItems: "center",
-    columnGap: "10px",
-    rowGap: "2px",
-    padding: "12px 10px 10px 12px",
-    borderRadius: "12px",
+    gap: "8px",
+    padding: "28px 18px 18px",
+    borderRadius: "16px",
+    textAlign: "center",
     color: "var(--md-sys-color-on-surface)",
     background: "var(--md-sys-color-surface-container-high)",
-    border: "1px solid var(--gangio-divider)",
-    boxShadow: "0 8px 24px -8px rgba(0, 0, 0, 0.5)",
-    animation: "tagOfferIn 0.2s var(--ease-settle, ease-out)",
+    boxShadow: "0 12px 32px -8px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.05)",
+    animation: "tagOfferIn 0.32s cubic-bezier(.34,1.56,.64,1)",
     transformOrigin: "bottom center",
+    "&[data-leaving]": {
+      animation: "tagOfferOut 0.17s cubic-bezier(.4, 0, 1, 1) forwards",
+      pointerEvents: "none",
+    },
+
+    // the content arrives one piece after another
+    "& > .art, & > .title, & > .text, & > button.primary, & > button.secondary": {
+      // backwards only, so hover transforms still work once it has played
+      animation: "gangioNoteIn 0.34s cubic-bezier(.23, 1, .32, 1) backwards",
+    },
+    "& > .art": { animationName: "tagArtIn", animationDuration: "0.5s", animationDelay: "0.06s", animationTimingFunction: "cubic-bezier(.34, 1.56, .64, 1)" },
+    "& > .title": { animationDelay: "0.12s" },
+    "& > .text": { animationDelay: "0.16s" },
+    "& > button.primary": { animationDelay: "0.2s" },
+    "& > button.secondary": { animationDelay: "0.24s" },
+
+    "&::after": {
+      content: '""',
+      position: "absolute",
+      bottom: "-6px",
+      left: "28px",
+      width: "12px",
+      height: "12px",
+      transform: "rotate(45deg)",
+      background: "var(--md-sys-color-surface-container-high)",
+    },
 
     "& .x": {
-      gridArea: "x",
-      alignSelf: "start",
+      position: "absolute",
+      top: "8px",
+      right: "8px",
       display: "grid",
       placeItems: "center",
-      width: "24px",
-      height: "24px",
+      width: "28px",
+      height: "28px",
       border: "none",
       borderRadius: "50%",
       cursor: "pointer",
       color: "var(--md-sys-color-on-surface-variant)",
       background: "transparent",
-      transition: "background var(--transitions-fast)",
-      "&:hover": { background: "var(--md-sys-color-surface-container-highest)" },
+      transition: "background-color var(--transitions-fast), transform 0.25s cubic-bezier(.23, 1, .32, 1), color var(--transitions-fast)",
+      "&:hover": {
+        color: "var(--md-sys-color-on-surface)",
+        background: "var(--md-sys-color-surface-container-highest)",
+        transform: "rotate(90deg)",
+      },
     },
 
     "& .badge": {
       position: "absolute",
-      top: "-8px",
-      left: "12px",
-      padding: "1px 7px",
+      top: "12px",
+      left: "14px",
+      padding: "2px 8px",
       borderRadius: "999px",
       fontSize: "10px",
-      fontWeight: 800,
+      fontWeight: 900,
       letterSpacing: "0.05em",
       color: "var(--md-sys-color-on-primary)",
       background: "var(--md-sys-color-primary)",
     },
 
     "& .art": {
-      gridArea: "art",
-      alignSelf: "start",
-      display: "grid",
-      placeItems: "center",
-      maxWidth: "96px",
-      padding: "6px 8px",
-      borderRadius: "10px",
+      padding: "10px 16px",
+      borderRadius: "12px",
       background: "var(--md-sys-color-surface-container-highest)",
-      // big art (a tag chip, a row of emojis) is drawn smaller to fit
-      "& > *": { zoom: 0.8 },
+      margin: "4px 0 10px",
+      transition: "transform 0.3s cubic-bezier(.34, 1.56, .64, 1)",
+      "&:hover": { transform: "scale(1.06) rotate(-2deg)" },
     },
 
-    "& .title": { gridArea: "title", fontSize: "14px", fontWeight: 700, lineHeight: 1.3 },
+    "& .title": { fontSize: "15px", fontWeight: 700, lineHeight: 1.3 },
     "& .text": {
-      gridArea: "text",
-      alignSelf: "start",
-      fontSize: "12.5px",
+      fontSize: "13px",
       lineHeight: 1.4,
       color: "var(--md-sys-color-on-surface-variant)",
+      marginBottom: "6px",
     },
 
-    "& .actions": {
-      gridArea: "actions",
-      display: "flex",
-      gap: "6px",
-      marginTop: "8px",
-    },
     "& button.primary, & button.secondary": {
-      flex: 1,
-      padding: "7px 10px",
+      width: "100%",
+      padding: "10px",
       border: "none",
-      borderRadius: "8px",
-      fontSize: "13px",
+      borderRadius: "10px",
+      fontSize: "14px",
       fontWeight: 600,
       cursor: "pointer",
-      transition: "filter var(--transitions-fast)",
-      "&:hover": { filter: "brightness(1.1)" },
+      transition:
+        "filter var(--transitions-fast), transform 0.15s cubic-bezier(.23, 1, .32, 1), background-color var(--transitions-fast)",
+      "&:hover": { filter: "brightness(1.1)", transform: "translateY(-1px)" },
+      "&:active": { transform: "scale(0.97)" },
       "&:disabled": { opacity: 0.6, cursor: "default" },
     },
     "& button.primary": {

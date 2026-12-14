@@ -22,6 +22,14 @@ export default defineConfig({
           from: { opacity: 0, transform: "translate(-50%, 16px) scale(0.96)" },
           to: { opacity: 1, transform: "translate(-50%, 0)" },
         },
+        tagOfferOut: {
+          from: { opacity: 1, transform: "none" },
+          to: { opacity: 0, transform: "translateY(8px) scale(0.96)" },
+        },
+        tagArtIn: {
+          "0%": { opacity: 0, transform: "scale(0.6) rotate(-6deg)" },
+          "100%": { opacity: 1, transform: "none" },
+        },
         tagOfferIn: {
           from: { opacity: 0, transform: "translateY(10px) scale(0.94)" },
           to: { opacity: 1, transform: "none" },
