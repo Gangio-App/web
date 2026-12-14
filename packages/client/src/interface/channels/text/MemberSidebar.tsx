@@ -471,10 +471,7 @@ const MemberRow = styled("div", {
     transition: "background var(--transitions-fast), opacity var(--transitions-fast)",
     _hover: {
       background: "color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent)",
-      "& .hover-tag": { display: "inline-flex" },
     },
-    // server tags only show on hover, so the list stays readable
-    "& .hover-tag": { display: "none" },
     "& ._status": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
     // offline people fade back, like they're not in the room
     "&[data-offline]": { opacity: 0.45 },
@@ -810,9 +807,7 @@ function Member(props: { user?: User; member?: ServerMember }) {
             <Show when={(props.user ?? props.member?.user)?.bot}>
               <BotTag />
             </Show>
-            <span class="hover-tag">
-              <ServerTag userId={(props.user ?? props.member?.user)?.id} />
-            </span>
+            <ServerTag userId={(props.user ?? props.member?.user)?.id} />
             <BoosterIcon userId={(props.user ?? props.member?.user)?.id} size={14} />
           </div>
           <Show when={status()}>
