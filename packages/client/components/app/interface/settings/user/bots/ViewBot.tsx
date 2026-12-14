@@ -1,19 +1,14 @@
+import { createSignal } from "solid-js";
+
 import { Trans } from "@lingui-solid/solid/macro";
 import { Bot } from "stoat.js";
-import { createSignal } from "solid-js";
 
 import { createProfileResource } from "@revolt/client/resources";
 import { useModals } from "@revolt/modal";
-import { CategoryButton, Column, iconSize } from "@revolt/ui";
+import { Column } from "@revolt/ui";
 
-import MdContentCopy from "@material-design-icons/svg/outlined/content_copy.svg?component-solid";
-import MdDelete from "@material-design-icons/svg/outlined/delete.svg?component-solid";
-import MdKey from "@material-design-icons/svg/outlined/key.svg?component-solid";
-import MdLink from "@material-design-icons/svg/outlined/link.svg?component-solid";
-import MdPersonAdd from "@material-design-icons/svg/outlined/person_add.svg?component-solid";
-import MdPublic from "@material-design-icons/svg/outlined/public.svg?component-solid";
-import MdToken from "@material-design-icons/svg/outlined/token.svg?component-solid";
-
+import { RowButton, SettingsCard, SettingsRow } from "../../_layout/Rows";
+import { SettingsSection } from "../../_layout/Section";
 import { UserSummary } from "../account/index";
 import { UserProfileEditor } from "../profile/UserProfileEditor";
 
@@ -25,111 +20,115 @@ export function ViewBot(props: { bot: Bot }) {
   // eslint-disable-next-line solid/reactivity
   const profile = createProfileResource(props.bot.user!);
   const { openModal, showError } = useModals();
-  const [isSubmittingToDiscover, setIsSubmittingToDiscover] =
-    createSignal(false);
+  const [submitting, setSubmitting] = createSignal(false);
+  const [copied, setCopied] = createSignal<string>();
 
   async function submitToDiscover() {
-    if (props.bot.discoverable) return;
-    if (isSubmittingToDiscover()) return;
-
-    setIsSubmittingToDiscover(true);
+    if (props.bot.discoverable || submitting()) return;
+    setSubmitting(true);
     try {
-      if (!props.bot.public) {
-        await props.bot.edit({ public: true });
-      }
+      if (!props.bot.public) await props.bot.edit({ public: true });
       await props.bot.edit({ discoverable: true });
     } catch (err) {
       showError(err);
     } finally {
-      setIsSubmittingToDiscover(false);
+      setSubmitting(false);
     }
   }
 
+  function copy(key: string, text: string) {
+    void navigator.clipboard.writeText(text);
+    setCopied(key);
+    setTimeout(() => copied() === key && setCopied(undefined), 1500);
+  }
+
+  const CopyButton = (p: { id: string; text: string }) => (
+    <RowButton type="button" onClick={() => copy(p.id, p.text)}>
+      {copied() === p.id ? <Trans>Copied</Trans> : <Trans>Copy</Trans>}
+    </RowButton>
+  );
+
   return (
     <Column gap="lg">
-      <UserSummary
-        user={props.bot.user!}
-        showBadges
-        bannerUrl={profile.data?.animatedBannerURL}
-      />
+      <UserSummary user={props.bot.user!} showBadges bannerUrl={profile.data?.animatedBannerURL} />
 
-      <UserProfileEditor user={props.bot.user!} />
-      {/* <ErrorBoundary fallback={<>Failed to load profile</>}>
-        <Suspense fallback={<>loading...</>}>{profile.data?.content}</Suspense>
-      </ErrorBoundary> */}
+      <SettingsSection id="profile" title={<Trans>Profile</Trans>}>
+        <UserProfileEditor user={props.bot.user!} />
+      </SettingsSection>
 
-      <CategoryButton.Group>
-        <CategoryButton
-          description={
-            <Trans>Generate a new token if it gets lost or compromised</Trans>
-          }
-          icon={<MdToken {...iconSize(22)} />}
-          action="chevron"
-          onClick={() => openModal({ type: "reset_bot_token", bot: props.bot })}
-        >
-          <Trans>Reset Token</Trans>
-        </CategoryButton>
-        <CategoryButton
-          description={
-            <Trans>
-              Allow others to add your bot to their servers from Discover
-            </Trans>
-          }
-          icon={<MdPublic {...iconSize(22)} />}
-          action="chevron"
-          onClick={submitToDiscover}
-          disabled={props.bot.discoverable || isSubmittingToDiscover()}
-        >
-          <Trans>Submit to Discover</Trans>
-        </CategoryButton>
-      </CategoryButton.Group>
+      <SettingsSection id="share" title={<Trans>Share</Trans>}>
+        <SettingsCard>
+          <SettingsRow
+            icon="person_add"
+            title={<Trans>Invite bot</Trans>}
+            description={<Trans>Add it to one of your servers or groups.</Trans>}
+            chevron
+            onClick={() => openModal({ type: "add_bot", invite: props.bot.publicBot })}
+          />
+          <SettingsRow
+            icon="link"
+            title={<Trans>Invite link</Trans>}
+            control={<CopyButton id="url" text={new URL(`/bot/${props.bot.id}`, window.origin).toString()} />}
+          />
+          <SettingsRow
+            icon="public"
+            tone="blue"
+            title={<Trans>Submit to Discover</Trans>}
+            description={
+              props.bot.discoverable ? (
+                <Trans>Already listed in Discover.</Trans>
+              ) : (
+                <Trans>Allow others to add your bot to their servers from Discover.</Trans>
+              )
+            }
+            control={
+              <RowButton
+                type="button"
+                data-kind="primary"
+                disabled={props.bot.discoverable || submitting()}
+                onClick={submitToDiscover}
+              >
+                <Trans>Submit</Trans>
+              </RowButton>
+            }
+          />
+        </SettingsCard>
+      </SettingsSection>
 
-      <CategoryButton.Group>
-        <CategoryButton
-          icon={<MdPersonAdd {...iconSize(22)} />}
-          action="chevron"
-          onClick={() =>
-            openModal({
-              type: "add_bot",
-              invite: props.bot.publicBot,
-            })
-          }
-        >
-          <Trans>Invite Bot</Trans>
-        </CategoryButton>
-        <CategoryButton
-          icon={<MdLink {...iconSize(22)} />}
-          action="copy"
-          onClick={() =>
-            navigator.clipboard.writeText(
-              new URL(`/bot/${props.bot.id}`, window.origin).toString(),
-            )
-          }
-        >
-          <Trans>Copy Invite URL</Trans>
-        </CategoryButton>
-        <CategoryButton
-          icon={<MdContentCopy {...iconSize(22)} />}
-          action="copy"
-          onClick={() => navigator.clipboard.writeText(props.bot.id)}
-        >
-          <Trans>Copy ID</Trans>
-        </CategoryButton>
-        <CategoryButton
-          icon={<MdKey {...iconSize(22)} />}
-          action="copy"
-          onClick={() => navigator.clipboard.writeText(props.bot.token)}
-        >
-          <Trans>Copy Token</Trans>
-        </CategoryButton>
-        <CategoryButton
-          icon={<MdDelete {...iconSize(22)} />}
-          action="chevron"
-          onClick={() => openModal({ type: "delete_bot", bot: props.bot })}
-        >
-          <Trans>Delete Bot</Trans>
-        </CategoryButton>
-      </CategoryButton.Group>
+      <SettingsSection id="keys" title={<Trans>Keys</Trans>} description={<Trans>Never share your token.</Trans>}>
+        <SettingsCard>
+          <SettingsRow icon="tag" title={<Trans>Bot ID</Trans>} control={<CopyButton id="id" text={props.bot.id} />} />
+          <SettingsRow icon="key" tone="amber" title={<Trans>Token</Trans>} control={<CopyButton id="token" text={props.bot.token} />} />
+          <SettingsRow
+            icon="autorenew"
+            tone="amber"
+            title={<Trans>Reset token</Trans>}
+            description={<Trans>Generate a new token if it gets lost or leaked.</Trans>}
+            chevron
+            onClick={() => openModal({ type: "reset_bot_token", bot: props.bot })}
+          />
+        </SettingsCard>
+      </SettingsSection>
+
+      <SettingsSection id="danger" title={<Trans>Danger zone</Trans>}>
+        <SettingsCard>
+          <SettingsRow
+            icon="delete"
+            tone="red"
+            title={<Trans>Delete bot</Trans>}
+            description={<Trans>This can't be undone.</Trans>}
+            control={
+              <RowButton
+                type="button"
+                data-kind="danger"
+                onClick={() => openModal({ type: "delete_bot", bot: props.bot })}
+              >
+                <Trans>Delete</Trans>
+              </RowButton>
+            }
+          />
+        </SettingsCard>
+      </SettingsSection>
     </Column>
   );
 }

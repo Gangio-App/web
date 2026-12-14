@@ -148,10 +148,14 @@ msgstr "{0} made {1} the new group owner"
 msgid "{0} months"
 msgstr "{0} months"
 
+#: components/app/interface/settings/user/Referrals.tsx
+#~ msgid "{0} more referrals to unlock this badge"
+#~ msgstr "{0} more referrals to unlock this badge"
+
 #. placeholder {0}: next().referral_threshold - d().count
 #: components/app/interface/settings/user/Referrals.tsx
-msgid "{0} more referrals to unlock this badge"
-msgstr "{0} more referrals to unlock this badge"
+msgid "{0} more to unlock this badge"
+msgstr "{0} more to unlock this badge"
 
 #. placeholder {0}: (message.systemMessage as MessagePinnedSystemMessage).by?.username
 #: components/client/NotificationsWorker.tsx
@@ -162,6 +166,11 @@ msgstr "{0} pinned a message"
 #: components/client/NotificationsWorker.tsx
 msgid "{0} reacted to your message"
 msgstr "{0} reacted to your message"
+
+#. placeholder {0}: m.referral_threshold
+#: components/app/interface/settings/user/Referrals.tsx
+msgid "{0} referrals"
+msgstr "{0} referrals"
 
 #. placeholder {0}: (message.systemMessage as ChannelRenamedSystemMessage).by?.username
 #: components/client/NotificationsWorker.tsx
@@ -667,7 +676,6 @@ msgstr "1 year"
 #~ msgstr "10s"
 
 #: components/app/interface/settings/user/Language.tsx
-#: components/app/interface/settings/user/Language.tsx
 msgid "12 hours"
 msgstr "12 hours"
 
@@ -707,7 +715,6 @@ msgstr "2 years"
 #~ msgid "2. User Accounts"
 #~ msgstr "2. User Accounts"
 
-#: components/app/interface/settings/user/Language.tsx
 #: components/app/interface/settings/user/Language.tsx
 msgid "24 hours"
 msgstr "24 hours"
@@ -856,6 +863,7 @@ msgid "Able to speak in voice call"
 msgstr "Able to speak in voice call"
 
 #: components/auth/src/AuthPage.tsx
+#: components/app/interface/settings/user/Native.tsx
 msgid "About"
 msgstr "About"
 
@@ -925,6 +933,7 @@ msgstr "Acknowledge"
 #~ msgstr "Active challenge"
 
 #: src/interface/ActivityFeed.tsx
+#: components/app/interface/settings/user/Sessions.tsx
 msgid "Active now"
 msgstr "Active now"
 
@@ -996,6 +1005,10 @@ msgstr "Add Friend"
 #: components/modal/modals/AddMembersToGroup.tsx
 msgid "Add friends to group"
 msgstr "Add friends to group"
+
+#: components/app/interface/settings/user/bots/ViewBot.tsx
+msgid "Add it to one of your servers or groups."
+msgstr "Add it to one of your servers or groups."
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Add new members to the group"
@@ -1099,8 +1112,12 @@ msgid "Allow multiple answers"
 msgstr "Allow multiple answers"
 
 #: components/app/interface/settings/user/bots/ViewBot.tsx
-msgid "Allow others to add your bot to their servers from Discover"
-msgstr "Allow others to add your bot to their servers from Discover"
+#~ msgid "Allow others to add your bot to their servers from Discover"
+#~ msgstr "Allow others to add your bot to their servers from Discover"
+
+#: components/app/interface/settings/user/bots/ViewBot.tsx
+msgid "Allow others to add your bot to their servers from Discover."
+msgstr "Allow others to add your bot to their servers from Discover."
 
 #: components/app/interface/settings/server/Overview.tsx
 #~ msgid "Allow this server to appear in Discover"
@@ -1118,10 +1135,14 @@ msgstr "Already have an account?"
 #~ msgid "Already have an account? <0>Log in</0>"
 #~ msgstr "Already have an account? <0>Log in</0>"
 
+#: components/app/interface/settings/user/bots/ViewBot.tsx
+msgid "Already listed in Discover."
+msgstr "Already listed in Discover."
+
 #: components/app/interface/settings/user/Language.tsx
 #: components/app/interface/settings/user/Language.tsx
-msgid "American (MM/DD/YYYY)"
-msgstr "American (MM/DD/YYYY)"
+#~ msgid "American (MM/DD/YYYY)"
+#~ msgstr "American (MM/DD/YYYY)"
 
 #: components/modal/modals/SendGift.tsx
 msgid "Amount"
@@ -1320,6 +1341,7 @@ msgid "Badge"
 msgstr "Badge"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
+#: components/app/interface/settings/user/Referrals.tsx
 msgid "Badges"
 msgstr "Badges"
 
@@ -1485,9 +1507,17 @@ msgstr "Boosting for {length} · since {since}"
 #~ msgid "Bot"
 #~ msgstr "Bot"
 
+#: components/app/interface/settings/user/bots/ViewBot.tsx
+msgid "Bot ID"
+msgstr "Bot ID"
+
 #: src/interface/Discover.tsx
 msgid "Bots"
 msgstr "Bots"
+
+#: components/app/interface/settings/user/bots/MyBots.tsx
+msgid "Bots can moderate, play music, run games and more. Your bot is subject to the Acceptable Usage Policy."
+msgstr "Bots can moderate, play music, run games and more. Your bot is subject to the Acceptable Usage Policy."
 
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 msgid "Bounce"
@@ -1500,24 +1530,36 @@ msgstr "Brought {0} people to Gangio with their invite link."
 
 #: components/app/interface/settings/user/voice/VoiceProcessingOptions.tsx
 #: components/app/interface/settings/user/voice/VoiceProcessingOptions.tsx
-msgid "Browser"
-msgstr "Browser"
+#~ msgid "Browser"
+#~ msgstr "Browser"
 
 #: components/app/interface/settings/user/voice/VoiceProcessingOptions.tsx
-msgid "Browser Echo Cancellation"
-msgstr "Browser Echo Cancellation"
+#~ msgid "Browser Echo Cancellation"
+#~ msgstr "Browser Echo Cancellation"
 
 #: components/app/interface/settings/user/voice/VoiceProcessingOptions.tsx
 #~ msgid "Browser Noise Supression"
 #~ msgstr "Browser Noise Supression"
 
 #: components/app/interface/settings/user/Feedback.tsx
-msgid "Bug Tracker"
-msgstr "Bug Tracker"
+msgid "Bug tracker"
+msgstr "Bug tracker"
+
+#: components/app/interface/settings/user/Feedback.tsx
+#~ msgid "Bug Tracker"
+#~ msgstr "Bug Tracker"
+
+#: components/app/interface/settings/user/bots/MyBots.tsx
+msgid "Build your own bot"
+msgstr "Build your own bot"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Builds Gangio."
 msgstr "Builds Gangio."
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Built into your browser"
+msgstr "Built into your browser"
 
 #: src/interface/navigation/channels/HomeSidebar.tsx
 #: src/interface/channels/text/MemberSidebar.tsx
@@ -1940,6 +1982,10 @@ msgstr "Claim coins once a day in the shop. Keep your streak going for bigger re
 msgid "Claimed"
 msgstr "Claimed"
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Cleans up your mic before anyone hears it."
+msgstr "Cleans up your mic before anyone hears it."
+
 #: components/modal/modals/CustomStatus.tsx
 #: components/app/interface/settings/_layout/Sidebar.tsx
 msgid "Clear"
@@ -2049,6 +2095,10 @@ msgstr "Close conversation with {0}?"
 #: src/interface/Shortcuts.tsx
 msgid "Close popup or window"
 msgstr "Close popup or window"
+
+#: components/app/interface/settings/user/Native.tsx
+msgid "Close to tray"
+msgstr "Close to tray"
 
 #: components/modal/modals/EditPassword.tsx
 msgid "Closing this window shortly..."
@@ -2197,6 +2247,7 @@ msgid "Congratulations!"
 msgstr "Congratulations!"
 
 #: components/app/interface/settings/UserSettings.tsx
+#: components/app/interface/settings/user/Integrations.tsx
 #: components/app/interface/settings/user/FamilyCenter.tsx
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Connect"
@@ -2216,7 +2267,6 @@ msgid "Connect to voice channel"
 msgstr "Connect to voice channel"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardStatus.tsx
-#: components/app/interface/settings/user/Integrations.tsx
 #: components/app/interface/settings/user/Integrations.tsx
 msgid "Connected"
 msgstr "Connected"
@@ -2239,9 +2289,14 @@ msgid "Connecting..."
 msgstr "Connecting..."
 
 #: components/app/interface/settings/UserSettings.tsx
+#: components/app/interface/settings/user/Integrations.tsx
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Connections"
 msgstr "Connections"
+
+#: components/app/interface/settings/user/Integrations.tsx
+msgid "Connections are hidden while streamer mode is enabled."
+msgstr "Connections are hidden while streamer mode is enabled."
 
 #: components/app/interface/settings/UserSettings.tsx
 #~ msgid "Content & Social"
@@ -2290,10 +2345,11 @@ msgstr "Conversations"
 
 #: components/modal/modals/MFAEnableTOTP.tsx
 #: components/modal/modals/CreateInvite.tsx
+#: components/app/interface/settings/user/Referrals.tsx
+#: components/app/interface/settings/user/bots/ViewBot.tsx
 msgid "Copied"
 msgstr "Copied"
 
-#: components/app/interface/settings/user/Referrals.tsx
 #: components/app/interface/settings/server/invites/ListServerInvites.tsx
 #: components/app/interface/settings/channel/webhooks/ViewWebhook.tsx
 msgid "Copied!"
@@ -2305,6 +2361,7 @@ msgstr "Copied!"
 #: components/app/menus/CompositionContextMenu.tsx
 #: components/app/interface/settings/user/Referrals.tsx
 #: components/app/interface/settings/user/FamilyCenter.tsx
+#: components/app/interface/settings/user/bots/ViewBot.tsx
 msgid "Copy"
 msgstr "Copy"
 
@@ -2323,12 +2380,12 @@ msgid "Copy from"
 msgstr "Copy from"
 
 #: components/app/interface/settings/user/bots/ViewBot.tsx
-msgid "Copy ID"
-msgstr "Copy ID"
+#~ msgid "Copy ID"
+#~ msgstr "Copy ID"
 
 #: components/app/interface/settings/user/bots/ViewBot.tsx
-msgid "Copy Invite URL"
-msgstr "Copy Invite URL"
+#~ msgid "Copy Invite URL"
+#~ msgstr "Copy Invite URL"
 
 #: components/modal/modals/MFAEnableTOTP.tsx
 msgid "Copy key"
@@ -2366,8 +2423,8 @@ msgid "Copy text"
 msgstr "Copy text"
 
 #: components/app/interface/settings/user/bots/ViewBot.tsx
-msgid "Copy Token"
-msgstr "Copy Token"
+#~ msgid "Copy Token"
+#~ msgstr "Copy Token"
 
 #: components/app/interface/settings/channel/webhooks/ViewWebhook.tsx
 msgid "Copy URL"
@@ -2388,8 +2445,8 @@ msgid "Could not find what you requested."
 msgstr "Could not find what you requested."
 
 #: components/app/interface/settings/user/Referrals.tsx
-msgid "Could not load referral data. Please try again later."
-msgstr "Could not load referral data. Please try again later."
+#~ msgid "Could not load referral data. Please try again later."
+#~ msgstr "Could not load referral data. Please try again later."
 
 #: components/modal/modals/JoinServer.tsx
 msgid "Couldn't join this server. Try again in a moment."
@@ -2403,6 +2460,14 @@ msgstr "Couldn't load boost perks."
 msgid "Couldn't load the check. Disable blockers for this site and try again."
 msgstr "Couldn't load the check. Disable blockers for this site and try again."
 
+#: components/app/interface/settings/user/bots/MyBots.tsx
+msgid "Couldn't load your bots"
+msgstr "Couldn't load your bots"
+
+#: components/app/interface/settings/user/Referrals.tsx
+msgid "Couldn't load your referrals"
+msgstr "Couldn't load your referrals"
+
 #: src/interface/navigation/channels/ServerSidebar.tsx
 msgid "Couldn't move {name} here"
 msgstr "Couldn't move {name} here"
@@ -2412,6 +2477,10 @@ msgstr "Couldn't move {name} here"
 #: components/modal/modals/UserProfile.tsx
 msgid "Couldn't open a DM. They may only accept messages from friends."
 msgstr "Couldn't open a DM. They may only accept messages from friends."
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Couldn't open your microphone. Check the browser permission."
+msgstr "Couldn't open your microphone. Check the browser permission."
 
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/user/profile/UserProfileEditor.tsx
@@ -2515,8 +2584,12 @@ msgid "Create and edit webhooks"
 msgstr "Create and edit webhooks"
 
 #: components/app/interface/settings/user/bots/MyBots.tsx
-msgid "Create Bot"
-msgstr "Create Bot"
+msgid "Create bot"
+msgstr "Create bot"
+
+#: components/app/interface/settings/user/bots/MyBots.tsx
+#~ msgid "Create Bot"
+#~ msgstr "Create Bot"
 
 #: components/app/menus/ServerSidebarContextMenu.tsx
 #: components/app/menus/CategoryContextMenu.tsx
@@ -2568,6 +2641,10 @@ msgstr "Create my own"
 msgid "Create my own instead"
 msgstr "Create my own instead"
 
+#: components/app/interface/settings/user/bots/MyBots.tsx
+msgid "Create one and it shows up here."
+msgstr "Create one and it shows up here."
+
 #: components/app/interface/settings/channel/webhooks/WebhooksList.tsx
 msgid "Create one to connect things like GitHub or a bot to this channel."
 msgstr "Create one to connect things like GitHub or a bot to this channel."
@@ -2609,8 +2686,8 @@ msgid "Create your server"
 msgstr "Create your server"
 
 #: components/app/interface/settings/user/Sessions.tsx
-msgid "Created <0/>"
-msgstr "Created <0/>"
+#~ msgid "Created <0/>"
+#~ msgstr "Created <0/>"
 
 #: components/modal/modals/CreateInvite.tsx
 msgid "Creating link…"
@@ -2631,13 +2708,17 @@ msgid "Current Password"
 msgstr "Current Password"
 
 #: components/app/interface/settings/user/Sessions.tsx
-msgid "Current Session"
-msgstr "Current Session"
+#~ msgid "Current Session"
+#~ msgstr "Current Session"
 
 #: components/app/interface/settings/user/DataPrivacy.tsx
 #: components/app/interface/settings/user/DataPrivacy.tsx
 #~ msgid "Current:"
 #~ msgstr "Current:"
+
+#: components/app/interface/settings/user/Language.tsx
+msgid "Currently"
+msgstr "Currently"
 
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Custom"
@@ -2659,8 +2740,8 @@ msgstr "Custom invite link"
 #~ msgstr "Custom status"
 
 #: components/app/interface/settings/user/Native.tsx
-msgid "Custom window frame"
-msgstr "Custom window frame"
+#~ msgid "Custom window frame"
+#~ msgstr "Custom window frame"
 
 #: components/app/interface/settings/ServerSettings.tsx
 msgid "Customisation"
@@ -2687,6 +2768,10 @@ msgstr "Daily check-in"
 msgid "Daily quests"
 msgstr "Daily quests"
 
+#: components/app/interface/settings/user/bots/ViewBot.tsx
+msgid "Danger zone"
+msgstr "Danger zone"
+
 #: components/app/interface/settings/user/appearance/AppearanceMenuClassic.tsx
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "Dark"
@@ -2701,6 +2786,14 @@ msgstr "Data & Privacy"
 msgid "Database error, please contact support. ({0})"
 msgstr "Database error, please contact support. ({0})"
 
+#: components/app/interface/settings/user/Language.tsx
+msgid "Date & time"
+msgstr "Date & time"
+
+#: components/app/interface/settings/user/Language.tsx
+msgid "Date format"
+msgstr "Date format"
+
 #: components/auth/src/flows/AuthUI.tsx
 msgid "Date of birth"
 msgstr "Date of birth"
@@ -2711,6 +2804,10 @@ msgstr "Date of birth"
 #: components/auth/src/flows/AuthUI.tsx
 msgid "Day"
 msgstr "Day"
+
+#: components/app/interface/settings/user/Language.tsx
+msgid "Day first"
+msgstr "Day first"
 
 #: src/interface/navigation/UserPanel.tsx
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
@@ -2760,6 +2857,10 @@ msgstr "Decline"
 msgid "Default"
 msgstr "Default"
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Default microphone"
+msgstr "Default microphone"
+
 #: components/app/interface/settings/server/roles/ServerRoleOverview.tsx
 msgid "Default permissions"
 msgstr "Default permissions"
@@ -2773,6 +2874,10 @@ msgstr "Default Permissions"
 #~ msgid "Default permissions for every member. Members with Mention Everyone can ping them all with @everyone."
 #~ msgstr "Default permissions for every member. Members with Mention Everyone can ping them all with @everyone."
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Default speaker"
+msgstr "Default speaker"
+
 #: components/modal/modals/EmojiPreview.tsx
 #: components/modal/modals/DeleteServer.tsx
 #: components/modal/modals/DeleteRole.tsx
@@ -2781,6 +2886,7 @@ msgstr "Default Permissions"
 #: components/modal/modals/DeleteCategory.tsx
 #: components/modal/modals/DeleteBot.tsx
 #: components/app/interface/settings/user/Account.tsx
+#: components/app/interface/settings/user/bots/ViewBot.tsx
 msgid "Delete"
 msgstr "Delete"
 
@@ -2813,8 +2919,12 @@ msgid "Delete and pin messages sent by other members"
 msgstr "Delete and pin messages sent by other members"
 
 #: components/app/interface/settings/user/bots/ViewBot.tsx
-msgid "Delete Bot"
-msgstr "Delete Bot"
+msgid "Delete bot"
+msgstr "Delete bot"
+
+#: components/app/interface/settings/user/bots/ViewBot.tsx
+#~ msgid "Delete Bot"
+#~ msgstr "Delete Bot"
 
 #: components/modal/modals/DeleteCategory.tsx
 #: components/app/menus/CategoryContextMenu.tsx
@@ -2891,10 +3001,16 @@ msgid "Desktop notifications"
 msgstr "Desktop notifications"
 
 #: components/app/interface/settings/user/bots/MyBots.tsx
-msgid "Developer Documentation"
-msgstr "Developer Documentation"
+msgid "Developer documentation"
+msgstr "Developer documentation"
+
+#: components/app/interface/settings/user/bots/MyBots.tsx
+#~ msgid "Developer Documentation"
+#~ msgstr "Developer Documentation"
 
 #: components/app/interface/settings/UserSettings.tsx
+#: components/app/interface/settings/UserSettings.tsx
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Devices"
 msgstr "Devices"
 
@@ -2954,13 +3070,14 @@ msgstr "Disable account"
 
 #: components/app/interface/settings/user/voice/VoiceProcessingOptions.tsx
 #: components/app/interface/settings/user/voice/VoiceProcessingOptions.tsx
-msgid "Disabled"
-msgstr "Disabled"
+#~ msgid "Disabled"
+#~ msgstr "Disabled"
 
 #: components/app/interface/settings/user/Notifications.tsx
 #~ msgid "Disables all notification sounds, including voice sound effects."
 #~ msgstr "Disables all notification sounds, including voice sound effects."
 
+#: components/app/interface/settings/user/Integrations.tsx
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Disconnect"
 msgstr "Disconnect"
@@ -2974,8 +3091,12 @@ msgid "Disconnected"
 msgstr "Disconnected"
 
 #: components/app/interface/settings/user/Native.tsx
-msgid "Discord RPC"
-msgstr "Discord RPC"
+#~ msgid "Discord RPC"
+#~ msgstr "Discord RPC"
+
+#: components/app/interface/settings/user/Native.tsx
+msgid "Discord status"
+msgstr "Discord status"
 
 #: src/interface/Discover.tsx
 #: components/app/interface/settings/server/Overview.tsx
@@ -3059,6 +3180,10 @@ msgstr "Don't notify others that you've left"
 #: components/app/interface/settings/server/Overview.tsx
 msgid "Don't post"
 msgstr "Don't post"
+
+#: components/app/interface/settings/user/Sessions.tsx
+msgid "Don't recognise one? Log it out and change your password."
+msgstr "Don't recognise one? Log it out and change your password."
 
 #: components/app/interface/TwoFactorReminder.tsx
 msgid "Don't remind me again"
@@ -3164,6 +3289,10 @@ msgstr "Earn Gang Coins by hanging out with your friends, then spend them on fra
 #: src/interface/Friends.tsx
 msgid "Earn Gang Coins when they join"
 msgstr "Earn Gang Coins when they join"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Echo cancellation"
+msgstr "Echo cancellation"
 
 #. placeholder {0}: props.member.displayName
 #: components/modal/modals/UserProfileRoles.tsx
@@ -3322,8 +3451,8 @@ msgstr "Emojis"
 #~ msgstr "Enable Desktop Notifications"
 
 #: components/app/interface/settings/user/Language.tsx
-msgid "Enable RTL layout"
-msgstr "Enable RTL layout"
+#~ msgid "Enable RTL layout"
+#~ msgstr "Enable RTL layout"
 
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 msgid "Enable server tag"
@@ -3373,13 +3502,13 @@ msgstr "End-to-end encrypted. Safety code: {code}"
 msgid "Engagement"
 msgstr "Engagement"
 
-#: components/app/interface/settings/user/voice/VoiceProcessingOptions.tsx
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Enhanced"
 msgstr "Enhanced"
 
 #: components/app/interface/settings/user/voice/VoiceProcessingOptions.tsx
-msgid "Enhanced (RNNoise)"
-msgstr "Enhanced (RNNoise)"
+#~ msgid "Enhanced (RNNoise)"
+#~ msgstr "Enhanced (RNNoise)"
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Enhanced role styles"
@@ -3550,6 +3679,10 @@ msgstr "External links can be dangerous!"
 msgid "Extortion or blackmail"
 msgstr "Extortion or blackmail"
 
+#: components/app/interface/settings/user/Native.tsx
+msgid "Extras"
+msgstr "Extras"
+
 #: components/modal/modals/ReportContent.tsx
 msgid "Extreme violence, gore or animal cruelty"
 msgstr "Extreme violence, gore or animal cruelty"
@@ -3581,7 +3714,6 @@ msgid "feedback"
 msgstr "feedback"
 
 #: components/app/interface/settings/UserSettings.tsx
-#: components/app/interface/settings/user/Feedback.tsx
 msgid "Feedback"
 msgstr "Feedback"
 
@@ -3635,8 +3767,12 @@ msgid "Flash the tab title"
 msgstr "Flash the tab title"
 
 #: components/app/interface/settings/user/Language.tsx
-msgid "Flip the user interface right to left"
-msgstr "Flip the user interface right to left"
+msgid "Flip the interface for right-to-left languages."
+msgstr "Flip the interface for right-to-left languages."
+
+#: components/app/interface/settings/user/Language.tsx
+#~ msgid "Flip the user interface right to left"
+#~ msgstr "Flip the user interface right to left"
 
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 msgid "Float"
@@ -3881,13 +4017,21 @@ msgstr "Gangio is the best way to stay connected with your friends and community
 msgid "Gangio member"
 msgstr "Gangio member"
 
+#: components/app/interface/settings/user/Native.tsx
+msgid "Gangio opens quietly in the system tray."
+msgstr "Gangio opens quietly in the system tray."
+
 #: components/app/interface/settings/CategorySettings.tsx
 msgid "Gangio stores permissions on each channel. These tools change every channel in this category at once."
 msgstr "Gangio stores permissions on each channel. These tools change every channel in this category at once."
 
 #: components/app/interface/settings/user/Native.tsx
-msgid "Gangio will start in the system tray."
-msgstr "Gangio will start in the system tray."
+msgid "Gangio title bar"
+msgstr "Gangio title bar"
+
+#: components/app/interface/settings/user/Native.tsx
+#~ msgid "Gangio will start in the system tray."
+#~ msgstr "Gangio will start in the system tray."
 
 #: src/interface/GangCoins.tsx
 msgid "Gangio's reward coin. You earn it just by being around, and spend it on things that make your profile and servers yours."
@@ -3898,8 +4042,12 @@ msgid "General"
 msgstr "General"
 
 #: components/app/interface/settings/user/bots/ViewBot.tsx
-msgid "Generate a new token if it gets lost or compromised"
-msgstr "Generate a new token if it gets lost or compromised"
+#~ msgid "Generate a new token if it gets lost or compromised"
+#~ msgstr "Generate a new token if it gets lost or compromised"
+
+#: components/app/interface/settings/user/bots/ViewBot.tsx
+msgid "Generate a new token if it gets lost or leaked."
+msgstr "Generate a new token if it gets lost or leaked."
 
 #: components/app/interface/settings/user/Account.tsx
 #~ msgid "Generate Recovery Codes"
@@ -3973,6 +4121,10 @@ msgstr "Gift unavailable"
 msgid "Gifts"
 msgstr "Gifts"
 
+#: components/app/interface/settings/user/Feedback.tsx
+msgid "Give feedback"
+msgstr "Give feedback"
+
 #: src/interface/Home.tsx
 msgid "Give feedback on Gangio"
 msgstr "Give feedback on Gangio"
@@ -4042,10 +4194,11 @@ msgid "Go to server"
 msgstr "Go to server"
 
 #: components/app/interface/settings/user/Feedback.tsx
-msgid "Go to the Gangio Lounge"
-msgstr "Go to the Gangio Lounge"
+#~ msgid "Go to the Gangio Lounge"
+#~ msgstr "Go to the Gangio Lounge"
 
 #: src/interface/Home.tsx
+#: components/app/interface/settings/user/Feedback.tsx
 msgid "Go to the Gangio Official Server"
 msgstr "Go to the Gangio Official Server"
 
@@ -4161,8 +4314,12 @@ msgid "Harassment or cyberbullying"
 msgstr "Harassment or cyberbullying"
 
 #: components/app/interface/settings/user/Native.tsx
-msgid "Hardware Acceleration"
-msgstr "Hardware Acceleration"
+msgid "Hardware acceleration"
+msgstr "Hardware acceleration"
+
+#: components/app/interface/settings/user/Native.tsx
+#~ msgid "Hardware Acceleration"
+#~ msgstr "Hardware Acceleration"
 
 #: components/modal/modals/CreateServer.tsx
 msgid "Have an invite already?"
@@ -4178,8 +4335,16 @@ msgstr "Hear other people and see their video"
 #~ msgstr "Hello!"
 
 #: components/app/interface/settings/user/Language.tsx
-msgid "Help contribute to an existing or new language"
-msgstr "Help contribute to an existing or new language"
+#~ msgid "Help contribute to an existing or new language"
+#~ msgstr "Help contribute to an existing or new language"
+
+#: components/app/interface/settings/user/Language.tsx
+msgid "Help finish an existing language or start a new one."
+msgstr "Help finish an existing language or start a new one."
+
+#: components/app/interface/settings/user/Language.tsx
+msgid "Help translate"
+msgstr "Help translate"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Helped translate Gangio"
@@ -4487,21 +4652,29 @@ msgstr "Incoming call from <0>{0}</0>"
 msgid "Inherit from role"
 msgstr "Inherit from role"
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Input volume"
+msgstr "Input volume"
+
 #: components/app/interface/settings/user/voice/VoiceInputOptions.tsx
-msgid "Input Volume"
-msgstr "Input Volume"
+#~ msgid "Input Volume"
+#~ msgstr "Input Volume"
 
 #: components/modal/modals/CreateServer.tsx
 msgid "inspiration"
 msgstr "inspiration"
 
 #: components/app/interface/settings/user/Native.tsx
-msgid "Instead of closing, Gangio will hide in your tray."
-msgstr "Instead of closing, Gangio will hide in your tray."
+msgid "Instead of closing, Gangio hides in your tray."
+msgstr "Instead of closing, Gangio hides in your tray."
+
+#: components/app/interface/settings/user/Native.tsx
+#~ msgid "Instead of closing, Gangio will hide in your tray."
+#~ msgstr "Instead of closing, Gangio will hide in your tray."
 
 #: components/app/interface/settings/user/Integrations.tsx
-msgid "Integrations are hidden while Streamer Mode is enabled."
-msgstr "Integrations are hidden while Streamer Mode is enabled."
+#~ msgid "Integrations are hidden while Streamer Mode is enabled."
+#~ msgstr "Integrations are hidden while Streamer Mode is enabled."
 
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "Interface font"
@@ -4535,8 +4708,12 @@ msgid "Invite background"
 msgstr "Invite background"
 
 #: components/app/interface/settings/user/bots/ViewBot.tsx
-msgid "Invite Bot"
-msgstr "Invite Bot"
+msgid "Invite bot"
+msgstr "Invite bot"
+
+#: components/app/interface/settings/user/bots/ViewBot.tsx
+#~ msgid "Invite Bot"
+#~ msgstr "Invite Bot"
 
 #: components/app/menus/UserContextMenu.tsx
 msgid "Invite bot to server"
@@ -4566,6 +4743,10 @@ msgstr "Invite friends to Gangio"
 #: src/interface/Home.tsx
 msgid "Invite friends, earn badges"
 msgstr "Invite friends, earn badges"
+
+#: components/app/interface/settings/user/bots/ViewBot.tsx
+msgid "Invite link"
+msgstr "Invite link"
 
 #: components/app/interface/ServerTagCard.tsx
 msgid "Invite only"
@@ -4615,9 +4796,13 @@ msgstr "irrelevant joke badge 2"
 #~ msgstr "is typing…"
 
 #: components/app/interface/settings/user/Language.tsx
+msgid "ISO"
+msgstr "ISO"
+
 #: components/app/interface/settings/user/Language.tsx
-msgid "ISO Standard (YYYY-MM-DD)"
-msgstr "ISO Standard (YYYY-MM-DD)"
+#: components/app/interface/settings/user/Language.tsx
+#~ msgid "ISO Standard (YYYY-MM-DD)"
+#~ msgstr "ISO Standard (YYYY-MM-DD)"
 
 #. placeholder {0}: tierLabel(next()!)
 #: components/modal/modals/Badges.tsx
@@ -4688,11 +4873,12 @@ msgid "Join stream"
 msgstr "Join stream"
 
 #: components/app/interface/settings/user/Feedback.tsx
-msgid "Join the Gangio Lounge"
-msgstr "Join the Gangio Lounge"
+#~ msgid "Join the Gangio Lounge"
+#~ msgstr "Join the Gangio Lounge"
 
 #: src/interface/Shop.tsx
 #: src/interface/Home.tsx
+#: components/app/interface/settings/user/Feedback.tsx
 msgid "Join the Gangio Official Server"
 msgstr "Join the Gangio Official Server"
 
@@ -4790,6 +4976,10 @@ msgstr "Keeps Gangio safe for everyone."
 msgid "Keyboard shortcuts"
 msgstr "Keyboard shortcuts"
 
+#: components/app/interface/settings/user/bots/ViewBot.tsx
+msgid "Keys"
+msgstr "Keys"
+
 #: components/modal/modals/KickMember.tsx
 msgid "Kick"
 msgstr "Kick"
@@ -4812,6 +5002,7 @@ msgstr "Kick Members"
 
 #: components/app/interface/settings/UserSettings.tsx
 #: components/app/interface/settings/user/Sync.tsx
+#: components/app/interface/settings/user/Language.tsx
 msgid "Language"
 msgstr "Language"
 
@@ -4831,6 +5022,10 @@ msgstr "Last sync <0/>"
 #: components/app/interface/settings/user/Native.tsx
 msgid "Launch Gangio when you log into your computer."
 msgstr "Launch Gangio when you log into your computer."
+
+#: components/app/interface/settings/user/bots/MyBots.tsx
+msgid "Learn"
+msgstr "Learn"
 
 #: components/modal/modals/CreateServer.tsx
 msgid "Learn and stay on track"
@@ -4888,8 +5083,8 @@ msgid "less than a month"
 msgstr "less than a month"
 
 #: components/app/interface/settings/user/Native.tsx
-msgid "Let Gangio use its own custom titlebar."
-msgstr "Let Gangio use its own custom titlebar."
+#~ msgid "Let Gangio use its own custom titlebar."
+#~ msgstr "Let Gangio use its own custom titlebar."
 
 #: components/app/interface/settings/channel/webhooks/WebhooksList.tsx
 msgid "Let other apps and bots post messages into this channel through a secret URL."
@@ -4902,6 +5097,10 @@ msgstr "Let people find and join your server from Discover."
 #: src/interface/Home.tsx
 msgid "Let us know how we can improve our app by giving us feedback."
 msgstr "Let us know how we can improve our app by giving us feedback."
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Let's check"
+msgstr "Let's check"
 
 #. placeholder {0}: level()
 #: components/app/interface/BoostGoal.tsx
@@ -5011,17 +5210,20 @@ msgid "Log out"
 msgstr "Log out"
 
 #: components/app/interface/settings/UserSettings.tsx
-#: components/app/interface/settings/user/Sessions.tsx
 msgid "Log Out"
 msgstr "Log Out"
+
+#: components/app/interface/settings/user/Sessions.tsx
+msgid "Log out all other devices"
+msgstr "Log out all other devices"
 
 #: components/auth/src/flows/Form.tsx
 msgid "Log out of all other sessions"
 msgstr "Log out of all other sessions"
 
 #: components/app/interface/settings/user/Sessions.tsx
-msgid "Log Out Other Sessions"
-msgstr "Log Out Other Sessions"
+#~ msgid "Log Out Other Sessions"
+#~ msgstr "Log Out Other Sessions"
 
 #: components/auth/src/flows/FlowLogin.tsx
 #~ msgid "Login"
@@ -5031,8 +5233,8 @@ msgstr "Log Out Other Sessions"
 #~ msgstr "Login with Steam"
 
 #: components/app/interface/settings/user/Sessions.tsx
-msgid "Logs you out of all sessions except this device."
-msgstr "Logs you out of all sessions except this device."
+#~ msgid "Logs you out of all sessions except this device."
+#~ msgstr "Logs you out of all sessions except this device."
 
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Look at my new frame!"
@@ -5399,13 +5601,21 @@ msgstr "Messaging lots of people"
 msgid "Messaging Permissions"
 msgstr "Messaging Permissions"
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Mic test"
+msgstr "Mic test"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Microphone"
+msgstr "Microphone"
+
 #: components/app/interface/settings/user/Referrals.tsx
-msgid "Milestones"
-msgstr "Milestones"
+#~ msgid "Milestones"
+#~ msgstr "Milestones"
 
 #: components/app/interface/settings/user/Native.tsx
-msgid "Minimise to Tray"
-msgstr "Minimise to Tray"
+#~ msgid "Minimise to Tray"
+#~ msgstr "Minimise to Tray"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
@@ -5428,6 +5638,10 @@ msgstr "Monospace Font"
 #: components/auth/src/flows/AuthUI.tsx
 msgid "Month"
 msgstr "Month"
+
+#: components/app/interface/settings/user/Language.tsx
+msgid "Month first"
+msgstr "Month first"
 
 #: src/interface/Friends.tsx
 #: src/interface/channels/text/DMProfilePanel.tsx
@@ -5636,6 +5850,10 @@ msgstr "Needs at least two channels"
 msgid "Neutral"
 msgstr "Neutral"
 
+#: components/app/interface/settings/user/bots/ViewBot.tsx
+msgid "Never share your token."
+msgstr "Never share your token."
+
 #: components/app/interface/settings/UserSettings.tsx
 msgid "New"
 msgstr "New"
@@ -5722,8 +5940,12 @@ msgid "Next"
 msgstr "Next"
 
 #: components/app/interface/settings/user/Referrals.tsx
-msgid "Next milestone"
-msgstr "Next milestone"
+#~ msgid "Next milestone"
+#~ msgstr "Next milestone"
+
+#: components/app/interface/settings/user/Referrals.tsx
+msgid "Next:"
+msgstr "Next:"
 
 #: components/modal/modals/ServerIdentity.tsx
 msgid "Nickname"
@@ -5748,6 +5970,10 @@ msgstr "No boosts yet. Be the first!"
 #: src/interface/Discover.tsx
 msgid "No bots found."
 msgstr "No bots found."
+
+#: components/app/interface/settings/user/bots/MyBots.tsx
+msgid "No bots yet"
+msgstr "No bots yet"
 
 #: components/app/interface/settings/CategorySettings.tsx
 msgid "No channels here yet"
@@ -5842,6 +6068,10 @@ msgstr "No one is here yet. Start the hangout."
 msgid "No one's around right now."
 msgstr "No one's around right now."
 
+#: components/app/interface/settings/user/Sessions.tsx
+msgid "No other devices"
+msgstr "No other devices"
+
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsOverview.tsx
 msgid "No overrides yet"
 msgstr "No overrides yet"
@@ -5922,6 +6152,10 @@ msgstr "Nobody matches that search."
 #~ msgid "Nobody's in voice yet"
 #~ msgstr "Nobody's in voice yet"
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Noise suppression"
+msgstr "Noise suppression"
+
 #: components/modal/modals/CreateChannel.tsx
 #: components/app/menus/ServerContextMenu.tsx
 #: components/app/menus/shared/NotificationContextMenu.tsx
@@ -5949,6 +6183,10 @@ msgstr "Not enough coins"
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Not enough Gang Coins"
 msgstr "Not enough Gang Coins"
+
+#: components/app/interface/settings/user/Language.tsx
+msgid "Not fully translated yet"
+msgstr "Not fully translated yet"
 
 #: components/modal/modals/ReportContent.tsx
 msgid "Not of minimum age to use the platform"
@@ -6010,13 +6248,14 @@ msgid "Now in {category}"
 msgstr "Now in {category}"
 
 #: components/app/interface/settings/user/Integrations.tsx
-msgid "Now Playing is active and verified."
-msgstr "Now Playing is active and verified."
+#~ msgid "Now Playing is active and verified."
+#~ msgstr "Now Playing is active and verified."
 
 #~ msgid "October"
 #~ msgstr "October"
 
 #: components/ui/components/features/messaging/composition/MessageReplyPreview.tsx
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
 #: components/app/interface/settings/channel/Overview.tsx
 msgid "Off"
 msgstr "Off"
@@ -6074,6 +6313,10 @@ msgstr "Oldest"
 #: components/ui/components/features/messaging/composition/MessageReplyPreview.tsx
 msgid "On"
 msgstr "On"
+
+#: components/app/interface/settings/user/Feedback.tsx
+msgid "On GitHub"
+msgstr "On GitHub"
 
 #: src/interface/FamilyCenterInfo.tsx
 msgid "On your own Gangio account, pick \"I'm a parent or guardian\" and type the code."
@@ -6247,13 +6490,21 @@ msgstr "Or type this key"
 msgid "Other"
 msgstr "Other"
 
+#: components/app/interface/settings/user/Sessions.tsx
+msgid "Other devices"
+msgstr "Other devices"
+
 #: src/interface/Friends.tsx
 msgid "Other ways to find your people"
 msgstr "Other ways to find your people"
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Output volume"
+msgstr "Output volume"
+
 #: components/app/interface/settings/user/voice/VoiceInputOptions.tsx
-msgid "Output Volume"
-msgstr "Output Volume"
+#~ msgid "Output Volume"
+#~ msgstr "Output Volume"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsOverview.tsx
 msgid "Override server permissions just for this channel. Anything you don't set is inherited."
@@ -6557,8 +6808,8 @@ msgid "Post poll"
 msgstr "Post poll"
 
 #: components/app/interface/settings/user/voice/VoiceProcessingOptions.tsx
-msgid "Powered by RNNoise"
-msgstr "Powered by RNNoise"
+#~ msgid "Powered by RNNoise"
+#~ msgstr "Powered by RNNoise"
 
 #: components/modal/modals/CreateCategory.tsx
 #: components/app/interface/settings/user/Notifications.tsx
@@ -6614,6 +6865,10 @@ msgstr "Privacy for teens is part of the deal"
 msgid "Privacy Policy"
 msgstr "Privacy Policy"
 
+#: components/app/interface/settings/user/bots/MyBots.tsx
+msgid "Private"
+msgstr "Private"
+
 #: src/interface/ActivityFeed.tsx
 msgid "Private call"
 msgstr "Private call"
@@ -6632,6 +6887,7 @@ msgid "Private Profile"
 msgstr "Private Profile"
 
 #: components/app/interface/settings/UserSettings.tsx
+#: components/app/interface/settings/user/bots/ViewBot.tsx
 msgid "Profile"
 msgstr "Profile"
 
@@ -6649,6 +6905,10 @@ msgstr "Profile"
 msgid "Profile privacy"
 msgstr "Profile privacy"
 
+#: components/app/interface/settings/user/Referrals.tsx
+msgid "Progress"
+msgstr "Progress"
+
 #: src/interface/Shop.tsx
 msgid "Progress from chatting, voice and streaming is added every few minutes."
 msgstr "Progress from chatting, voice and streaming is added every few minutes."
@@ -6660,6 +6920,10 @@ msgstr "Promotes harm"
 #: components/i18n/errors.ts
 #~ msgid "Provided email or password is wrong."
 #~ msgstr "Provided email or password is wrong."
+
+#: components/app/interface/settings/user/bots/MyBots.tsx
+msgid "Public"
+msgstr "Public"
 
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 msgid "Pulse"
@@ -6803,18 +7067,17 @@ msgstr "Recovery codes if you lose your phone"
 msgid "Reduced"
 msgstr "Reduced"
 
-#. placeholder {0}: m.referral_threshold
 #: components/app/interface/settings/user/Referrals.tsx
-msgid "Refer {0} people to unlock"
-msgstr "Refer {0} people to unlock"
+#~ msgid "Refer {0} people to unlock"
+#~ msgstr "Refer {0} people to unlock"
 
 #: components/app/interface/settings/UserSettings.tsx
 msgid "Referrals"
 msgstr "Referrals"
 
 #: components/app/interface/settings/user/Referrals.tsx
-msgid "Refresh"
-msgstr "Refresh"
+#~ msgid "Refresh"
+#~ msgstr "Refresh"
 
 #: components/auth/src/flows/FlowLogin.tsx
 msgid "Register"
@@ -6891,8 +7154,6 @@ msgstr "Remove tag"
 
 #: components/modal/modals/RenameSession.tsx
 #: components/modal/modals/EditCategory.tsx
-#: components/app/interface/settings/user/Sessions.tsx
-#: components/app/interface/settings/user/Sessions.tsx
 msgid "Rename"
 msgstr "Rename"
 
@@ -6905,8 +7166,8 @@ msgid "Rename Session"
 msgstr "Rename Session"
 
 #: components/app/interface/settings/user/Native.tsx
-msgid "Rep Gangio using Discord rich presence."
-msgstr "Rep Gangio using Discord rich presence."
+#~ msgid "Rep Gangio using Discord rich presence."
+#~ msgstr "Rep Gangio using Discord rich presence."
 
 #: components/app/menus/MessageContextMenu.tsx
 msgid "Reply"
@@ -6925,6 +7186,10 @@ msgstr "Report"
 #: src/interface/MessageRequests.tsx
 msgid "Report as spam"
 msgstr "Report as spam"
+
+#: components/app/interface/settings/user/Feedback.tsx
+msgid "Report issues and discuss improvements with us directly."
+msgstr "Report issues and discuss improvements with us directly."
 
 #: components/app/menus/MessageContextMenu.tsx
 msgid "Report message"
@@ -6995,9 +7260,9 @@ msgstr "Resend verification"
 #: components/auth/src/flows/FlowConfirmReset.tsx
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/CategorySettings.tsx
+#: components/app/interface/settings/_layout/Range.tsx
 #: components/app/interface/settings/user/profile/UserProfileEditor.tsx
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
-#: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 #: components/app/interface/settings/server/Overview.tsx
 #: components/app/interface/settings/server/Engagement.tsx
@@ -7014,8 +7279,8 @@ msgid "Reset {0}'s token?"
 msgstr "Reset {0}'s token?"
 
 #: components/app/interface/settings/user/Language.tsx
-msgid "Reset date format"
-msgstr "Reset date format"
+#~ msgid "Reset date format"
+#~ msgstr "Reset date format"
 
 #: components/auth/src/flows/FlowReset.tsx
 #: components/auth/src/flows/FlowConfirmReset.tsx
@@ -7027,12 +7292,16 @@ msgstr "Reset password"
 #~ msgstr "Reset Recovery Codes"
 
 #: components/app/interface/settings/user/Language.tsx
-msgid "Reset time format"
-msgstr "Reset time format"
+#~ msgid "Reset time format"
+#~ msgstr "Reset time format"
 
 #: components/app/interface/settings/user/bots/ViewBot.tsx
-msgid "Reset Token"
-msgstr "Reset Token"
+msgid "Reset token"
+msgstr "Reset token"
+
+#: components/app/interface/settings/user/bots/ViewBot.tsx
+#~ msgid "Reset Token"
+#~ msgstr "Reset Token"
 
 #: src/interface/Shop.tsx
 msgid "Resets in {days}d {hours}h"
@@ -7106,9 +7375,17 @@ msgstr "Rewards"
 msgid "Right after this, save your recovery codes. They are the only way back in if you lose the app."
 msgstr "Right after this, save your recovery codes. They are the only way back in if you lose the app."
 
+#: components/app/interface/settings/user/Language.tsx
+msgid "Right-to-left layout"
+msgstr "Right-to-left layout"
+
 #: components/ui/components/features/voice/callCard/VoiceCallCardStatus.tsx
 msgid "Ringing..."
 msgstr "Ringing..."
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "RNNoise, best for loud rooms"
+msgstr "RNNoise, best for loud rooms"
 
 #: components/app/interface/settings/user/Feedback.tsx
 #~ msgid "Roadmap"
@@ -7204,6 +7481,10 @@ msgstr "Saving resources"
 msgid "Saving the new order…"
 msgstr "Saving the new order…"
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Say something and watch the bar move."
+msgstr "Say something and watch the bar move."
+
 #: components/modal/modals/ReportContent.tsx
 msgid "Scams or fraud"
 msgstr "Scams or fraud"
@@ -7279,6 +7560,10 @@ msgstr "Search for users..."
 msgid "Search friends"
 msgstr "Search friends"
 
+#: components/app/interface/settings/user/Language.tsx
+msgid "Search languages"
+msgstr "Search languages"
+
 #: src/interface/channels/ChannelHeader.tsx
 msgid "Search messages"
 msgstr "Search messages"
@@ -7314,6 +7599,10 @@ msgid "See boosts"
 msgstr "See boosts"
 
 #: components/app/interface/settings/user/Feedback.tsx
+msgid "See known bugs or report a new one."
+msgstr "See known bugs or report a new one."
+
+#: components/app/interface/settings/user/Feedback.tsx
 #~ msgid "See what we're currently working on."
 #~ msgstr "See what we're currently working on."
 
@@ -7326,32 +7615,32 @@ msgid "Select All"
 msgstr "Select All"
 
 #: components/app/interface/settings/user/voice/VoiceInputOptions.tsx
-msgid "Select audio input"
-msgstr "Select audio input"
+#~ msgid "Select audio input"
+#~ msgstr "Select audio input"
 
 #: components/app/interface/settings/user/voice/VoiceInputOptions.tsx
-msgid "Select audio output"
-msgstr "Select audio output"
+#~ msgid "Select audio output"
+#~ msgstr "Select audio output"
 
 #: components/app/interface/settings/user/Language.tsx
-msgid "Select date format"
-msgstr "Select date format"
+#~ msgid "Select date format"
+#~ msgstr "Select date format"
 
 #: components/modal/modals/CreateGroup.tsx
 msgid "Select members to add"
 msgstr "Select members to add"
 
 #: components/app/interface/settings/user/voice/VoiceProcessingOptions.tsx
-msgid "Select noise suppression"
-msgstr "Select noise suppression"
+#~ msgid "Select noise suppression"
+#~ msgstr "Select noise suppression"
 
 #: components/app/interface/settings/user/Language.tsx
-msgid "Select time format"
-msgstr "Select time format"
+#~ msgid "Select time format"
+#~ msgstr "Select time format"
 
 #: components/app/interface/settings/user/Language.tsx
-msgid "Select your language"
-msgstr "Select your language"
+#~ msgid "Select your language"
+#~ msgstr "Select your language"
 
 #: components/app/interface/settings/_layout/Dropdown.tsx
 msgid "Select…"
@@ -7676,6 +7965,7 @@ msgid "Shake"
 msgstr "Shake"
 
 #: components/app/interface/settings/user/Referrals.tsx
+#: components/app/interface/settings/user/bots/ViewBot.tsx
 msgid "Share"
 msgstr "Share"
 
@@ -7683,6 +7973,10 @@ msgstr "Share"
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Share camera or screen in voice call"
 msgstr "Share camera or screen in voice call"
+
+#: components/app/interface/settings/user/Feedback.tsx
+msgid "Share ideas in GitHub discussions."
+msgstr "Share ideas in GitHub discussions."
 
 #: components/app/interface/settings/user/DataPrivacy.tsx
 #: components/app/interface/settings/user/DataPrivacy.tsx
@@ -7706,8 +8000,12 @@ msgid "Share your invite link and unlock exclusive Genesis profile badges."
 msgstr "Share your invite link and unlock exclusive Genesis profile badges."
 
 #: components/app/interface/settings/user/Referrals.tsx
-msgid "Share your personal referral link. When your friends sign up, you'll earn exclusive profile badges as a thank you."
-msgstr "Share your personal referral link. When your friends sign up, you'll earn exclusive profile badges as a thank you."
+msgid "Share your link. When friends sign up, you earn exclusive profile badges."
+msgstr "Share your link. When friends sign up, you earn exclusive profile badges."
+
+#: components/app/interface/settings/user/Referrals.tsx
+#~ msgid "Share your personal referral link. When your friends sign up, you'll earn exclusive profile badges as a thank you."
+#~ msgstr "Share your personal referral link. When your friends sign up, you'll earn exclusive profile badges as a thank you."
 
 #~ msgid "Share your screen"
 #~ msgstr "Share your screen"
@@ -7729,6 +8027,14 @@ msgstr "Sharing screen in {0} in {1}"
 msgid "Sharing screen with you"
 msgstr "Sharing screen with you"
 
+#: components/app/interface/settings/user/Integrations.tsx
+msgid "Sharing the games you play."
+msgstr "Sharing the games you play."
+
+#: components/app/interface/settings/user/Integrations.tsx
+msgid "Sharing what you're listening to."
+msgstr "Sharing what you're listening to."
+
 #: components/modal/modals/SendGift.tsx
 msgid "Shop items"
 msgstr "Shop items"
@@ -7749,6 +8055,10 @@ msgstr "Show corrections and suggestions as you type."
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
 msgid "Show everyone"
 msgstr "Show everyone"
+
+#: components/app/interface/settings/user/Integrations.tsx
+msgid "Show friends what you're playing and listening to, on your profile and in Active now."
+msgstr "Show friends what you're playing and listening to, on your profile and in Active now."
 
 #: components/app/interface/settings/server/Overview.tsx
 msgid "Show in Discover"
@@ -7774,6 +8084,10 @@ msgstr "Show send button"
 #: components/app/interface/settings/user/appearance/AppearanceMenuClassic.tsx
 msgid "Show send message button"
 msgstr "Show send message button"
+
+#: components/app/interface/settings/user/Native.tsx
+msgid "Show that you're on Gangio in your Discord rich presence."
+msgstr "Show that you're on Gangio in your Discord rich presence."
 
 #: components/app/interface/settings/user/Notifications.tsx
 msgid "Show what the message says. Turn off if people can see your screen."
@@ -7822,6 +8136,10 @@ msgstr "Shows how close the server is to its next level, right under the server 
 #: components/auth/src/flows/FlowHome.tsx
 msgid "Sign Up"
 msgstr "Sign Up"
+
+#: components/app/interface/settings/user/Sessions.tsx
+msgid "Signed in <0/>"
+msgstr "Signed in <0/>"
 
 #: components/app/interface/channels/text/Message.tsx
 msgid "Silent"
@@ -7959,6 +8277,10 @@ msgstr "Spam or similar platform abuse"
 msgid "Speak"
 msgstr "Speak"
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Speaker"
+msgstr "Speaker"
+
 #: components/app/interface/settings/user/Native.tsx
 msgid "Spellchecker"
 msgstr "Spellchecker"
@@ -8000,6 +8322,10 @@ msgstr "Spotlight this person"
 msgid "Squad up and play together"
 msgstr "Squad up and play together"
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Standard"
+msgstr "Standard"
+
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 msgid "Start Camera"
 msgstr "Start Camera"
@@ -8017,8 +8343,12 @@ msgid "Start from scratch"
 msgstr "Start from scratch"
 
 #: components/app/interface/settings/user/Native.tsx
-msgid "Start Minimised to Tray"
-msgstr "Start Minimised to Tray"
+msgid "Start in the tray"
+msgstr "Start in the tray"
+
+#: components/app/interface/settings/user/Native.tsx
+#~ msgid "Start Minimised to Tray"
+#~ msgstr "Start Minimised to Tray"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
 #~ msgid "Start the call"
@@ -8033,8 +8363,12 @@ msgid "Start Voice Call"
 msgstr "Start Voice Call"
 
 #: components/app/interface/settings/user/Native.tsx
-msgid "Start with Computer"
-msgstr "Start with Computer"
+#~ msgid "Start with Computer"
+#~ msgstr "Start with Computer"
+
+#: components/app/interface/settings/user/Native.tsx
+msgid "Start with your computer"
+msgstr "Start with your computer"
 
 #~ msgid "Started a voice call."
 #~ msgstr "Started a voice call."
@@ -8042,6 +8376,10 @@ msgstr "Start with Computer"
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Started Gangio."
 msgstr "Started Gangio."
+
+#: components/app/interface/settings/user/Native.tsx
+msgid "Startup & window"
+msgstr "Startup & window"
 
 #: components/ui/components/features/profiles/ProfileStatus.tsx
 #: components/modal/modals/CustomStatus.tsx
@@ -8056,8 +8394,8 @@ msgstr "Stay in the loop on how your teen uses Gangio, without reading their mes
 #~ msgstr "Steam"
 
 #: components/app/interface/settings/user/Integrations.tsx
-msgid "Steam activities are now visible."
-msgstr "Steam activities are now visible."
+#~ msgid "Steam activities are now visible."
+#~ msgstr "Steam activities are now visible."
 
 #: components/auth/src/flows/FlowLogin.tsx
 msgid "Steam Login Failed"
@@ -8068,6 +8406,7 @@ msgstr "Steam Login Failed"
 #~ msgstr "Stoat Desktop"
 
 #: components/ui/components/features/voice/WatchTogether.tsx
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Stop"
 msgstr "Stop"
 
@@ -8078,6 +8417,10 @@ msgstr "Stop Camera"
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 msgid "Stop Sharing"
 msgstr "Stop Sharing"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Stops others hearing themselves through your speakers."
+msgstr "Stops others hearing themselves through your speakers."
 
 #: components/app/interface/settings/user/DataPrivacy.tsx
 msgid "Straight answers about what we keep and why."
@@ -8095,6 +8438,10 @@ msgstr "Streamer mode"
 #: components/app/interface/settings/user/Integrations.tsx
 #~ msgid "Streamer Mode is enabled"
 #~ msgstr "Streamer Mode is enabled"
+
+#: components/app/interface/settings/user/Integrations.tsx
+msgid "Streamer mode is on"
+msgstr "Streamer mode is on"
 
 #: src/interface/Friends.tsx
 #: src/interface/ActivityFeed.tsx
@@ -8128,13 +8475,17 @@ msgstr "Study group"
 msgid "Study Room"
 msgstr "Study Room"
 
-#: components/app/interface/settings/user/Feedback.tsx
-msgid "Submit feature suggestion"
-msgstr "Submit feature suggestion"
+#: components/app/interface/settings/user/bots/ViewBot.tsx
+msgid "Submit"
+msgstr "Submit"
 
 #: components/app/interface/settings/user/Feedback.tsx
-msgid "Submit feedback"
-msgstr "Submit feedback"
+#~ msgid "Submit feature suggestion"
+#~ msgstr "Submit feature suggestion"
+
+#: components/app/interface/settings/user/Feedback.tsx
+#~ msgid "Submit feedback"
+#~ msgstr "Submit feedback"
 
 #: components/app/interface/settings/user/bots/ViewBot.tsx
 msgid "Submit to Discover"
@@ -8149,8 +8500,12 @@ msgid "Subtle"
 msgstr "Subtle"
 
 #: components/app/interface/settings/user/Feedback.tsx
-msgid "Suggest new Gangio features on GitHub discussions."
-msgstr "Suggest new Gangio features on GitHub discussions."
+msgid "Suggest a feature"
+msgstr "Suggest a feature"
+
+#: components/app/interface/settings/user/Feedback.tsx
+#~ msgid "Suggest new Gangio features on GitHub discussions."
+#~ msgstr "Suggest new Gangio features on GitHub discussions."
 
 #: components/app/interface/settings/server/Engagement.tsx
 msgid "Suggested channels"
@@ -8247,6 +8602,10 @@ msgstr "Take a break or leave for good."
 msgid "Takes about a minute"
 msgstr "Takes about a minute"
 
+#: components/app/interface/settings/user/Feedback.tsx
+msgid "Talk to us"
+msgstr "Talk to us"
+
 #: src/interface/GangCoins.tsx
 msgid "Talking in servers and DMs earns coins every day."
 msgstr "Talking in servers and DMs earns coins every day."
@@ -8274,6 +8633,10 @@ msgstr "Teen makes a code"
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Teen's code"
 msgstr "Teen's code"
+
+#: components/app/interface/settings/user/Feedback.tsx
+msgid "Tell us what works and what doesn't."
+msgstr "Tell us what works and what doesn't."
 
 #: components/modal/modals/ReportContent.tsx
 msgid "Tell us what's wrong with this message"
@@ -8349,6 +8712,10 @@ msgstr "That invite doesn't exist or has expired."
 msgid "The code changes every 30 seconds."
 msgstr "The code changes every 30 seconds."
 
+#: components/app/interface/settings/user/Feedback.tsx
+msgid "The fastest way to reach the team."
+msgstr "The fastest way to reach the team."
+
 #. placeholder {0}: file.name
 #: src/interface/channels/text/Composition.tsx
 msgid "The file \"{0}\" ({fileSize}) exceeds the maximum size limit of {maxSizeFormatted}."
@@ -8420,6 +8787,10 @@ msgstr "This bot is private and can only be added by the creator."
 msgid "This browser doesn't support notifications."
 msgstr "This browser doesn't support notifications."
 
+#: components/app/interface/settings/user/bots/ViewBot.tsx
+msgid "This can't be undone."
+msgstr "This can't be undone."
+
 #: components/app/interface/channels/text/CapsuleCard.tsx
 msgid "This capsule could not be found."
 msgstr "This capsule could not be found."
@@ -8447,6 +8818,10 @@ msgstr "This channel is not available in your region while we review options on 
 #: src/interface/channels/AgeGate.tsx
 msgid "This content is not available in your region."
 msgstr "This content is not available in your region."
+
+#: components/app/interface/settings/user/Sessions.tsx
+msgid "This device"
+msgstr "This device"
 
 #: components/i18n/errors.ts
 msgid "This feature is currently disabled."
@@ -8552,6 +8927,10 @@ msgstr "Time capsule"
 msgid "Time capsule opened"
 msgstr "Time capsule opened"
 
+#: components/app/interface/settings/user/Language.tsx
+msgid "Time format"
+msgstr "Time format"
+
 #: src/interface/GangCoins.tsx
 msgid "Time in voice channels earns coins every day."
 msgstr "Time in voice channels earns coins every day."
@@ -8604,6 +8983,10 @@ msgstr "Today"
 msgid "Toggle main sidebar"
 msgstr "Toggle main sidebar"
 
+#: components/app/interface/settings/user/bots/ViewBot.tsx
+msgid "Token"
+msgstr "Token"
+
 #: components/modal/modals/CreateCapsule.tsx
 msgid "Tomorrow"
 msgstr "Tomorrow"
@@ -8635,8 +9018,8 @@ msgstr "Top tier reached. Thank you for boosting!"
 
 #: components/app/interface/settings/user/Language.tsx
 #: components/app/interface/settings/user/Language.tsx
-msgid "Traditional (DD/MM/YYYY)"
-msgstr "Traditional (DD/MM/YYYY)"
+#~ msgid "Traditional (DD/MM/YYYY)"
+#~ msgstr "Traditional (DD/MM/YYYY)"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Translated Gangio into another language."
@@ -8649,6 +9032,10 @@ msgstr "Trending GIFs"
 #: src/interface/channels/text/TextSearchSidebar.tsx
 msgid "Try a different word, or check the spelling."
 msgstr "Try a different word, or check the spelling."
+
+#: components/app/interface/settings/user/Referrals.tsx
+msgid "Try again"
+msgstr "Try again"
 
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/user/Account.tsx
@@ -8910,6 +9297,10 @@ msgstr "Use another method"
 msgid "Use data to make Gangio work"
 msgstr "Use data to make Gangio work"
 
+#: components/app/interface/settings/user/Native.tsx
+msgid "Use Gangio's own window frame instead of the system one."
+msgstr "Use Gangio's own window frame instead of the system one."
+
 #: components/modal/modals/MFAFlow.tsx
 msgid "Use one of the codes you saved when you set up 2FA."
 msgstr "Use one of the codes you saved when you set up 2FA."
@@ -8927,12 +9318,16 @@ msgid "Use the classic settings sidebar (applies next time you open settings)"
 msgstr "Use the classic settings sidebar (applies next time you open settings)"
 
 #: components/app/interface/settings/user/Native.tsx
-msgid "Use the graphics card to improve performance."
-msgstr "Use the graphics card to improve performance."
+#~ msgid "Use the graphics card to improve performance."
+#~ msgstr "Use the graphics card to improve performance."
 
 #: components/auth/src/flows/MfaStep.tsx
 msgid "Use your authenticator app"
 msgstr "Use your authenticator app"
+
+#: components/app/interface/settings/user/Native.tsx
+msgid "Use your graphics card for smoother performance. Takes effect after a restart."
+msgstr "Use your graphics card for smoother performance. Takes effect after a restart."
 
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "Used for buttons, switches, highlights and selections."
@@ -9014,12 +9409,12 @@ msgid "Uses the Gangio app on their phone."
 msgstr "Uses the Gangio app on their phone."
 
 #: components/app/interface/settings/user/voice/VoiceInputOptions.tsx
-msgid "Using default microphone"
-msgstr "Using default microphone"
+#~ msgid "Using default microphone"
+#~ msgstr "Using default microphone"
 
 #: components/app/interface/settings/user/voice/VoiceInputOptions.tsx
-msgid "Using default speaker"
-msgstr "Using default speaker"
+#~ msgid "Using default speaker"
+#~ msgstr "Using default speaker"
 
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Using Gang Coins"
@@ -9043,8 +9438,11 @@ msgstr "Verify"
 msgid "Verifying your account…"
 msgstr "Verifying your account…"
 
-#: components/app/interface/settings/UserSettings.tsx
 #: components/app/interface/settings/user/Native.tsx
+msgid "Version"
+msgstr "Version"
+
+#: components/app/interface/settings/UserSettings.tsx
 msgid "Version:"
 msgstr "Version:"
 
@@ -9069,8 +9467,8 @@ msgid "View codes"
 msgstr "View codes"
 
 #: components/app/interface/settings/user/Feedback.tsx
-msgid "View currently active bug reports here."
-msgstr "View currently active bug reports here."
+#~ msgid "View currently active bug reports here."
+#~ msgstr "View currently active bug reports here."
 
 #: components/modal/modals/Inbox.tsx
 #: components/modal/modals/Inbox.tsx
@@ -9123,9 +9521,14 @@ msgstr "Voice Call"
 msgid "Voice Channels"
 msgstr "Voice Channels"
 
+#: components/app/interface/settings/UserSettings.tsx
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Voice processing"
+msgstr "Voice processing"
+
 #: components/app/interface/settings/user/voice/VoiceProcessingOptions.tsx
-msgid "Voice Processing"
-msgstr "Voice Processing"
+#~ msgid "Voice Processing"
+#~ msgstr "Voice Processing"
 
 #: components/auth/src/AuthPage.tsx
 msgid "Voice, video and chat for your friends and communities, all in one place."
@@ -9133,6 +9536,8 @@ msgstr "Voice, video and chat for your friends and communities, all in one place
 
 #: components/ui/components/features/messaging/elements/MediaPlayer.tsx
 #: components/app/menus/UserContextMenu.tsx
+#: components/app/interface/settings/UserSettings.tsx
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Volume"
 msgstr "Volume"
 
@@ -9487,8 +9892,8 @@ msgstr "Yes. Teens have to accept the connection, and they can see the same summ
 #~ msgstr "You agree not to use the service to:"
 
 #: components/app/interface/settings/user/bots/MyBots.tsx
-msgid "You agree that your bot is subject to the Acceptable Usage Policy."
-msgstr "You agree that your bot is subject to the Acceptable Usage Policy."
+#~ msgid "You agree that your bot is subject to the Acceptable Usage Policy."
+#~ msgstr "You agree that your bot is subject to the Acceptable Usage Policy."
 
 #: src/interface/Friends.tsx
 msgid "You already sent them a request."
@@ -9544,8 +9949,6 @@ msgstr "You can re-open it later, but it will disappear on both sides."
 
 #: src/interface/Home.tsx
 #: src/interface/Home.tsx
-#: components/app/interface/settings/user/Feedback.tsx
-#: components/app/interface/settings/user/Feedback.tsx
 msgid "You can report issues and discuss improvements with us directly here."
 msgstr "You can report issues and discuss improvements with us directly here."
 
@@ -9795,6 +10198,10 @@ msgstr "You're one of our first 1000 users and got the Early Adopter badge."
 #~ msgid "You're one of our first 1000 users! You've officially received the **Early Adopter** badge."
 #~ msgstr "You're one of our first 1000 users! You've officially received the **Early Adopter** badge."
 
+#: components/app/interface/settings/user/Sessions.tsx
+msgid "You're only logged in here."
+msgstr "You're only logged in here."
+
 #: components/app/interface/BoosterCelebration.tsx
 msgid "You're still a booster"
 msgstr "You're still a booster"
@@ -9844,6 +10251,10 @@ msgstr "Your account and all of your data (including your messages and friends l
 msgid "Your account has been verified!"
 msgstr "Your account has been verified!"
 
+#: components/app/interface/settings/user/bots/MyBots.tsx
+msgid "Your bots"
+msgstr "Your bots"
+
 #: components/modal/modals/CreateServer.tsx
 msgid "Your city, your neighbours"
 msgstr "Your city, your neighbours"
@@ -9872,6 +10283,10 @@ msgstr "Your gem shows next to your name in chat and the member list."
 #: components/i18n/errors.ts
 msgid "Your input is invalid, please check the information you entered and try again."
 msgstr "Your input is invalid, please check the information you entered and try again."
+
+#: components/app/interface/settings/user/Referrals.tsx
+msgid "Your link"
+msgstr "Your link"
 
 #: components/i18n/errors.ts
 msgid "Your message is too long, please remove some characters and try again."

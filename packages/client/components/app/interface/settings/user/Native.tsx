@@ -1,9 +1,11 @@
-import { createSignal, onMount } from "solid-js";
+import { Show, createSignal, onMount } from "solid-js";
 
-import { Trans, useLingui } from "@lingui-solid/solid/macro";
+import { Trans } from "@lingui-solid/solid/macro";
 
-import { CategoryButton, Checkbox, Column } from "@revolt/ui";
-import { Symbol } from "@revolt/ui/components/utils/Symbol";
+import { Column } from "@revolt/ui";
+
+import { SettingsCard, SettingsRow, Toggle } from "../_layout/Rows";
+import { SettingsSection } from "../_layout/Section";
 
 declare type DesktopConfig = {
   firstLaunch: boolean;
@@ -42,10 +44,9 @@ declare global {
 }
 
 /**
- * Desktop Configuration Page
+ * Desktop app settings; every change applies straight away
  */
 export default function Native() {
-  const { t } = useLingui();
   const [autostart, setAutostart] = createSignal(false);
   const [config, setConfig] = createSignal(window.desktopConfig.get());
 
@@ -54,128 +55,85 @@ export default function Native() {
     setConfig((conf) => ({ ...conf, ...config }));
   }
 
-  onMount(async () => {
-    const value = await window.desktopConfig.getAutostart();
-    setAutostart(value);
-  });
+  onMount(async () => setAutostart(await window.desktopConfig.getAutostart()));
 
-  async function toggleAutostart() {
-    const newValue = !autostart();
-    const savedValue = await window.desktopConfig.setAutostart(newValue);
-    setAutostart(savedValue);
+  async function toggleAutostart(next: boolean) {
+    setAutostart(await window.desktopConfig.setAutostart(next));
   }
 
-  const toggles: Partial<Record<keyof DesktopConfig, () => void>> = {
-    minimiseToTray: () => set({ minimiseToTray: !config().minimiseToTray }),
-    startMinimisedToTray: () =>
-      set({ startMinimisedToTray: !config().startMinimisedToTray }),
-    customFrame: () => set({ customFrame: !config().customFrame }),
-    discordRpc: () => set({ discordRpc: !config().discordRpc }),
-    spellchecker: () => set({ spellchecker: !config().spellchecker }),
-    hardwareAcceleration: () =>
-      set({ hardwareAcceleration: !config().hardwareAcceleration }),
-  };
-
-  function CheckboxButton<K extends keyof DesktopConfig>(
-    key: K,
-    icon: string,
-    label: string,
-    description: string,
-  ) {
-    return (
-      <CategoryButton
-        action={
-          <Checkbox
-            checked={config()[key]}
-            onClick={(e) => e.stopPropagation()}
-            onChange={(e) => {
-              e.stopPropagation();
-              toggles[key]!();
-            }}
-          />
-        }
-        onClick={toggles[key]}
-        icon={<Symbol>{icon}</Symbol>}
-        description={description}
-      >
-        {label}
-      </CategoryButton>
-    );
-  }
+  const toggle = (key: "minimiseToTray" | "startMinimisedToTray" | "customFrame" | "discordRpc" | "spellchecker" | "hardwareAcceleration") => (
+    <Toggle checked={!!config()[key]} onChange={(v) => set({ [key]: v })} />
+  );
 
   return (
     <Column gap="lg">
-      <CategoryButton.Group>
-        <CategoryButton
-          action={
-            <Checkbox
-              checked={autostart()}
-              onClick={(e) => e.stopPropagation()}
-              onChange={toggleAutostart}
+      <SettingsSection id="startup" title={<Trans>Startup & window</Trans>}>
+        <SettingsCard>
+          <SettingsRow
+            icon="exit_to_app"
+            title={<Trans>Start with your computer</Trans>}
+            description={<Trans>Launch Gangio when you log into your computer.</Trans>}
+            control={<Toggle checked={autostart()} onChange={toggleAutostart} />}
+          />
+          <Show when={autostart()}>
+            <SettingsRow
+              icon="minimize"
+              title={<Trans>Start in the tray</Trans>}
+              description={<Trans>Gangio opens quietly in the system tray.</Trans>}
+              control={toggle("startMinimisedToTray")}
             />
-          }
-          onClick={toggleAutostart}
-          icon={<Symbol>exit_to_app</Symbol>}
-          description={
-            <Trans>Launch Gangio when you log into your computer.</Trans>
-          }
-        >
-          <Trans>Start with Computer</Trans>
-        </CategoryButton>
-        {autostart() &&
-          CheckboxButton(
-            "startMinimisedToTray",
-            "minimize",
-            t`Start Minimised to Tray`,
-            t`Gangio will start in the system tray.`,
-          )}
-        {CheckboxButton(
-          "minimiseToTray",
-          "cancel_presentation",
-          t`Minimise to Tray`,
-          t`Instead of closing, Gangio will hide in your tray.`,
-        )}
-        {CheckboxButton(
-          "customFrame",
-          "web_asset",
-          t`Custom window frame`,
-          t`Let Gangio use its own custom titlebar.`,
-        )}
-      </CategoryButton.Group>
+          </Show>
+          <SettingsRow
+            icon="cancel_presentation"
+            title={<Trans>Close to tray</Trans>}
+            description={<Trans>Instead of closing, Gangio hides in your tray.</Trans>}
+            control={toggle("minimiseToTray")}
+          />
+          <SettingsRow
+            icon="web_asset"
+            title={<Trans>Gangio title bar</Trans>}
+            description={<Trans>Use Gangio's own window frame instead of the system one.</Trans>}
+            control={toggle("customFrame")}
+          />
+        </SettingsCard>
+      </SettingsSection>
 
-      <CategoryButton.Group>
-        {CheckboxButton(
-          "discordRpc",
-          "groups_2",
-          t`Discord RPC`,
-          t`Rep Gangio using Discord rich presence.`,
-        )}
-        {CheckboxButton(
-          "spellchecker",
-          "spellcheck",
-          t`Spellchecker`,
-          t`Show corrections and suggestions as you type.`,
-        )}
-        {CheckboxButton(
-          "hardwareAcceleration",
-          "speed",
-          t`Hardware Acceleration`,
-          t`Use the graphics card to improve performance.`,
-        )}
-      </CategoryButton.Group>
+      <SettingsSection id="extras" title={<Trans>Extras</Trans>}>
+        <SettingsCard>
+          <SettingsRow
+            icon="groups_2"
+            title={<Trans>Discord status</Trans>}
+            description={<Trans>Show that you're on Gangio in your Discord rich presence.</Trans>}
+            control={toggle("discordRpc")}
+          />
+          <SettingsRow
+            icon="spellcheck"
+            title={<Trans>Spellchecker</Trans>}
+            description={<Trans>Show corrections and suggestions as you type.</Trans>}
+            control={toggle("spellchecker")}
+          />
+          <SettingsRow
+            icon="speed"
+            title={<Trans>Hardware acceleration</Trans>}
+            description={<Trans>Use your graphics card for smoother performance. Takes effect after a restart.</Trans>}
+            control={toggle("hardwareAcceleration")}
+          />
+        </SettingsCard>
+      </SettingsSection>
 
-      <CategoryButton.Group>
-        <CategoryButton
-          icon={<Symbol>desktop_windows</Symbol>}
-          description={
-            <>
-              <Trans>Version:</Trans> {window.native.versions.desktop()}
-            </>
-          }
-        >
-          <Trans>Gangio for Desktop</Trans>
-        </CategoryButton>
-      </CategoryButton.Group>
+      <SettingsSection id="about" title={<Trans>About</Trans>}>
+        <SettingsCard>
+          <SettingsRow
+            icon="desktop_windows"
+            title={<Trans>Gangio for Desktop</Trans>}
+            description={
+              <>
+                <Trans>Version</Trans> {window.native.versions.desktop()} · Electron {window.native.versions.electron()}
+              </>
+            }
+          />
+        </SettingsCard>
+      </SettingsSection>
     </Column>
   );
 }

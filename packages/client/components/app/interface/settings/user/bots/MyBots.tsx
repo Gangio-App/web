@@ -1,111 +1,114 @@
-import { ErrorBoundary, For, Suspense } from "solid-js";
+import { ErrorBoundary, For, Show, Suspense } from "solid-js";
 
 import { Trans } from "@lingui-solid/solid/macro";
 
 import { useClient } from "@revolt/client";
 import { createOwnBotsResource } from "@revolt/client/resources";
 import { useModals } from "@revolt/modal";
-import {
-  Avatar,
-  CategoryButton,
-  CategoryButtonGroup,
-  CircularProgress,
-  Column,
-  iconSize,
-} from "@revolt/ui";
+import { Avatar, CircularProgress, Column } from "@revolt/ui";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
-import MdLibraryBooks from "@material-design-icons/svg/outlined/library_books.svg?component-solid";
-import MdSmartToy from "@material-design-icons/svg/outlined/smart_toy.svg?component-solid";
-
+import { EmptyNote, ListItem, PrimaryButton } from "../../_layout/Fields";
+import { Callout, SettingsCard, SettingsRow } from "../../_layout/Rows";
+import { SettingsSection } from "../../_layout/Section";
 import { useSettingsNavigation } from "../../Settings";
 
 /**
  * View all owned bots
  */
 export function MyBots() {
-  return (
-    <Column gap="lg">
-      <CreateBot />
-      <ListBots />
-    </Column>
-  );
-}
-
-/**
- * Prompt to create a new bot
- */
-function CreateBot() {
   const client = useClient();
   const { openModal } = useModals();
   const { navigate } = useSettingsNavigation();
-
-  return (
-    <CategoryButtonGroup>
-      <CategoryButton
-        action="chevron"
-        icon={<MdSmartToy {...iconSize(22)} />}
-        onClick={() =>
-          openModal({
-            type: "create_bot",
-            client: client(),
-            onCreate(bot) {
-              navigate(`bots/${bot.id}`);
-            },
-          })
-        }
-        description={
-          <Trans>
-            You agree that your bot is subject to the Acceptable Usage Policy.
-          </Trans>
-        }
-      >
-        <Trans>Create Bot</Trans>
-      </CategoryButton>
-      <CategoryButton
-        action="external"
-        icon={<MdLibraryBooks {...iconSize(22)} />}
-        onClick={() => window.open("https://developers.gangio.pro", "_blank")}
-        description={
-          <Trans>Learn more about how to create bots on Gangio.</Trans>
-        }
-      >
-        <Trans>Developer Documentation</Trans>
-      </CategoryButton>
-    </CategoryButtonGroup>
-  );
-}
-
-/**
- * List owned bots by current user
- */
-function ListBots() {
-  const { navigate } = useSettingsNavigation();
   const bots = createOwnBotsResource();
 
+  const create = () =>
+    openModal({
+      type: "create_bot",
+      client: client(),
+      onCreate(bot) {
+        navigate(`bots/${bot.id}`);
+      },
+    });
+
   return (
-    <ErrorBoundary fallback="Failed to load bots...">
-      <Suspense fallback={<CircularProgress />}>
-        <CategoryButtonGroup>
-          <For each={bots.data}>
-            {(bot) => (
-              <CategoryButton
-                icon={
-                  <Avatar
-                    src={bot.user!.animatedAvatarURL}
-                    size={24}
-                    fallback={bot.user!.displayName}
+    <Column gap="lg">
+      <Callout>
+        <Symbol size={24}>smart_toy</Symbol>
+        <div>
+          <strong>
+            <Trans>Build your own bot</Trans>
+          </strong>
+          <Trans>
+            Bots can moderate, play music, run games and more. Your bot is subject to the Acceptable Usage Policy.
+          </Trans>
+        </div>
+      </Callout>
+
+      <SettingsSection
+        id="bots"
+        title={<Trans>Your bots</Trans>}
+      >
+        <div>
+          <PrimaryButton type="button" onClick={create}>
+            <Symbol size={20}>add</Symbol>
+            <Trans>Create bot</Trans>
+          </PrimaryButton>
+        </div>
+        <ErrorBoundary
+          fallback={
+            <SettingsCard>
+              <EmptyNote icon="error" title={<Trans>Couldn't load your bots</Trans>} />
+            </SettingsCard>
+          }
+        >
+          <Suspense fallback={<CircularProgress />}>
+            <SettingsCard>
+              <Show
+                when={bots.data?.length}
+                fallback={
+                  <EmptyNote
+                    icon="smart_toy"
+                    title={<Trans>No bots yet</Trans>}
+                    text={<Trans>Create one and it shows up here.</Trans>}
                   />
                 }
-                onClick={() => navigate(`bots/${bot.id}`)}
-                action="chevron"
-                // description={bot.id}
               >
-                {bot.user!.displayName}
-              </CategoryButton>
-            )}
-          </For>
-        </CategoryButtonGroup>
-      </Suspense>
-    </ErrorBoundary>
+                <For each={bots.data}>
+                  {(bot) => (
+                    <ListItem
+                      media={
+                        <Avatar src={bot.user!.animatedAvatarURL} size={40} fallback={bot.user!.displayName} />
+                      }
+                      title={bot.user!.displayName}
+                      subtitle={
+                        <Show when={bot.public} fallback={<Trans>Private</Trans>}>
+                          <Trans>Public</Trans>
+                        </Show>
+                      }
+                      actions={<Symbol size={20}>chevron_right</Symbol>}
+                      onClick={() => navigate(`bots/${bot.id}`)}
+                    />
+                  )}
+                </For>
+              </Show>
+            </SettingsCard>
+          </Suspense>
+        </ErrorBoundary>
+      </SettingsSection>
+
+      <SettingsSection id="docs" title={<Trans>Learn</Trans>}>
+        <SettingsCard>
+          <SettingsRow
+            icon="library_books"
+            tone="blue"
+            title={<Trans>Developer documentation</Trans>}
+            description={<Trans>Learn more about how to create bots on Gangio.</Trans>}
+            chevron
+            onClick={() => window.open("https://developers.gangio.pro", "_blank")}
+          />
+        </SettingsCard>
+      </SettingsSection>
+    </Column>
   );
 }

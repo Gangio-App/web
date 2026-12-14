@@ -1,265 +1,189 @@
-import { For, createMemo } from "solid-js";
+import { For, Show, createMemo, createSignal } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
+import { styled } from "styled-system/jsx";
 
 import { Language, Languages, browserPreferredLanguage } from "@revolt/i18n";
 import type { LanguageEntry } from "@revolt/i18n/Languages";
 import { timeLocale } from "@revolt/i18n/dayjs";
 import { UnicodeEmoji } from "@revolt/markdown/emoji";
 import { useState } from "@revolt/state";
-import {
-  CategoryButton,
-  CategoryButtonGroup,
-  CategoryCollapse,
-  Checkbox,
-  Column,
-  Row,
-  Time,
-  iconSize,
-} from "@revolt/ui";
+import { Column, Time } from "@revolt/ui";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
-import MdErrorFill from "@material-design-icons/svg/filled/error.svg?component-solid";
-import MdVerifiedFill from "@material-design-icons/svg/filled/verified.svg?component-solid";
-import MdCalendarMonth from "@material-design-icons/svg/outlined/calendar_month.svg?component-solid";
-import MdLanguage from "@material-design-icons/svg/outlined/language.svg?component-solid";
-import MdSchedule from "@material-design-icons/svg/outlined/schedule.svg?component-solid";
-import MdTranslate from "@material-design-icons/svg/outlined/translate.svg?component-solid";
+import { SearchBox } from "../_layout/Fields";
+import { Choice, RowButton, SettingsCard, SettingsRow, Toggle } from "../_layout/Rows";
+import { SettingsSection } from "../_layout/Section";
 
 /**
- * Language
+ * Language, date and time
  */
 export function LanguageSettings() {
+  const state = useState();
+  const { t, i18n } = useLingui();
+  const [query, setQuery] = createSignal("");
+
+  const current = () => Languages[i18n().locale as never] as LanguageEntry;
+
+  // the browser's language goes first
+  const languages = createMemo(() => {
+    const list = Object.keys(Languages).map((x) => [x, Languages[x as keyof typeof Languages]] as const);
+    const preferred = browserPreferredLanguage();
+    const i = list.findIndex((lang) => lang[0].replace(/_/g, "-") == preferred);
+    if (i > 0) list.unshift(list.splice(i, 1)[0]);
+    return list;
+  });
+
+  const shown = () => {
+    const q = query().trim().toLowerCase();
+    return q ? languages().filter(([id, l]) => l.display.toLowerCase().includes(q) || id.toLowerCase().includes(q)) : languages();
+  };
+
+  const isRTL = () => state.get("locale").options.rtl ?? current().rtl;
+  const date = () => timeLocale()[1].formats.L;
+  const time = () => timeLocale()[1].formats.LT;
+
+  const lastWeek = new Date();
+  lastWeek.setDate(lastWeek.getDate() - 7);
+
   return (
     <Column gap="lg">
-      <CategoryButtonGroup>
-        <PickLanguage />
-        <ConfigureRTL />
-      </CategoryButtonGroup>
-      <CategoryButtonGroup>
-        <PickDateFormat />
-        <PickTimeFormat />
-      </CategoryButtonGroup>
-      <CategoryButtonGroup>
-        <ContributeLanguageLink />
-      </CategoryButtonGroup>
+      <SettingsSection
+        id="language"
+        title={<Trans>Language</Trans>}
+        description={
+          <>
+            <Trans>Currently</Trans> <b>{current().display}</b>
+          </>
+        }
+      >
+        <SearchBox value={query()} onInput={(e) => setQuery(e.currentTarget.value)} placeholder={t`Search languages`} />
+        <Grid>
+          <For each={shown()}>
+            {([id, lang]) => (
+              <button
+                type="button"
+                data-on={id === i18n().locale ? "" : undefined}
+                onClick={() => state.locale.switch(id as Language)}
+              >
+                <span class="flag">
+                  <UnicodeEmoji emoji={lang.emoji} />
+                </span>
+                <span class="name">{lang.display}</span>
+                <Show when={lang.verified}>
+                  <Symbol size={16} fill>
+                    verified
+                  </Symbol>
+                </Show>
+                <Show when={lang.incomplete}>
+                  <span class="part" title={t`Not fully translated yet`}>
+                    <Symbol size={16}>pending</Symbol>
+                  </span>
+                </Show>
+              </button>
+            )}
+          </For>
+        </Grid>
+        <SettingsCard>
+          <SettingsRow
+            icon="format_textdirection_r_to_l"
+            title={<Trans>Right-to-left layout</Trans>}
+            description={<Trans>Flip the interface for right-to-left languages.</Trans>}
+            control={<Toggle checked={!!isRTL()} onChange={(v) => state.locale.setRTL(v)} />}
+          />
+        </SettingsCard>
+      </SettingsSection>
+
+      <SettingsSection id="time" title={<Trans>Date & time</Trans>}>
+        <SettingsCard>
+          <SettingsRow
+            icon="calendar_month"
+            title={<Trans>Date format</Trans>}
+            control={
+              <RowButton type="button" onClick={() => state.locale.resetDateFormat()}>
+                <Trans>Default</Trans>
+              </RowButton>
+            }
+            below={
+              <Choice<string>
+                value={date()}
+                onChange={(v) => state.locale.setDateFormat(v as never)}
+                options={[
+                  { value: "DD/MM/YYYY", label: t`Day first`, hint: <Time format="date" value={lastWeek} /> },
+                  { value: "MM/DD/YYYY", label: t`Month first`, hint: <Time format="dateAmerican" value={lastWeek} /> },
+                  { value: "YYYY-MM-DD", label: t`ISO`, hint: <Time format="iso8601" value={lastWeek} /> },
+                ]}
+              />
+            }
+          />
+          <SettingsRow
+            icon="schedule"
+            title={<Trans>Time format</Trans>}
+            control={
+              <RowButton type="button" onClick={() => state.locale.resetTimeFormat()}>
+                <Trans>Default</Trans>
+              </RowButton>
+            }
+            below={
+              <Choice<string>
+                value={time() === "HH:mm" ? "HH:mm" : "h:mm A"}
+                onChange={(v) => state.locale.setTimeFormat(v as never)}
+                options={[
+                  { value: "HH:mm", label: t`24 hours`, hint: <Time format="time24" value={new Date()} /> },
+                  { value: "h:mm A", label: t`12 hours`, hint: <Time format="time12" value={new Date()} /> },
+                ]}
+              />
+            }
+          />
+        </SettingsCard>
+      </SettingsSection>
+
+      <SettingsSection id="help" title={<Trans>Help translate</Trans>}>
+        <SettingsCard>
+          <SettingsRow
+            icon="translate"
+            title={<Trans>Contribute a language</Trans>}
+            description={<Trans>Help finish an existing language or start a new one.</Trans>}
+            chevron
+            onClick={() => window.open("https://gangio.pro/language/contribution/", "_blank")}
+          />
+        </SettingsCard>
+      </SettingsSection>
     </Column>
   );
 }
 
-/**
- * Pick user's preferred language
- */
-function PickLanguage() {
-  const state = useState();
-  const { i18n } = useLingui();
-
-  /**
-   * Determine the current language
-   */
-  const currentLanguage = () =>
-    Languages[i18n().locale as never] as LanguageEntry;
-
-  // Generate languages array.
-  const languages = createMemo(() => {
-    const languages = Object.keys(Languages).map(
-      (x) => [x, Languages[x as keyof typeof Languages]] as const,
-    );
-
-    const preferredLanguage = browserPreferredLanguage();
-
-    if (preferredLanguage) {
-      // This moves the user's system language to the top of the language list
-      const prefLangKey = languages.find(
-        (lang) => lang[0].replace(/_/g, "-") == preferredLanguage,
-      );
-
-      if (prefLangKey) {
-        languages.splice(
-          0,
-          0,
-          languages.splice(languages.indexOf(prefLangKey), 1)[0],
-        );
-      }
-    }
-
-    return languages;
-  });
-
-  return (
-    <CategoryCollapse
-      icon={<MdLanguage {...iconSize(22)} />}
-      title={<Trans>Select your language</Trans>}
-      description={currentLanguage().display}
-      scrollable
-    >
-      <For each={languages()}>
-        {([id, lang]) => (
-          <CategoryButton
-            icon={<UnicodeEmoji emoji={lang.emoji} />}
-            action={<Checkbox checked={id === i18n().locale} />}
-            onClick={() => state.locale.switch(id as Language)}
-          >
-            <Row>
-              {lang.display}{" "}
-              {lang.verified && (
-                <MdVerifiedFill
-                  {...iconSize(18)}
-                  fill="var(--md-sys-color-on-surface)"
-                />
-              )}{" "}
-              {lang.incomplete && (
-                <MdErrorFill
-                  {...iconSize(18)}
-                  fill="var(--md-sys-color-on-surface)"
-                />
-              )}
-            </Row>
-          </CategoryButton>
-        )}
-      </For>
-    </CategoryCollapse>
-  );
-}
-
-/**
- * Pick user's preferred date format
- */
-function PickDateFormat() {
-  const state = useState();
-  const { t } = useLingui();
-  const date = () => timeLocale()[1].formats.L;
-
-  const LastWeek = new Date();
-  LastWeek.setDate(LastWeek.getDate() - 7);
-
-  return (
-    <CategoryCollapse
-      icon={<MdCalendarMonth {...iconSize(22)} />}
-      title={<Trans>Select date format</Trans>}
-      description={
-        date() === "DD/MM/YYYY"
-          ? t`Traditional (DD/MM/YYYY)`
-          : date() === "MM/DD/YYYY"
-            ? t`American (MM/DD/YYYY)`
-            : date() === "YYYY-MM-DD"
-              ? t`ISO Standard (YYYY-MM-DD)`
-              : date()
-      }
-    >
-      <CategoryButton
-        icon={"blank"}
-        onClick={() => state.locale.resetDateFormat()}
-        description={<Trans>Reset date format</Trans>}
-      >
-        <Trans>Default</Trans>
-      </CategoryButton>
-      <CategoryButton
-        icon={"blank"}
-        onClick={() => state.locale.setDateFormat("DD/MM/YYYY")}
-        action={<Checkbox checked={date() === "DD/MM/YYYY"} />}
-        description={<Time format="date" value={LastWeek} />}
-      >
-        <Trans>Traditional (DD/MM/YYYY)</Trans>
-      </CategoryButton>
-      <CategoryButton
-        icon={"blank"}
-        onClick={() => state.locale.setDateFormat("MM/DD/YYYY")}
-        action={<Checkbox checked={date() === "MM/DD/YYYY"} />}
-        description={<Time format="dateAmerican" value={LastWeek} />}
-      >
-        <Trans>American (MM/DD/YYYY)</Trans>
-      </CategoryButton>
-      <CategoryButton
-        icon={"blank"}
-        onClick={() => state.locale.setDateFormat("YYYY-MM-DD")}
-        action={<Checkbox checked={date() === "YYYY-MM-DD"} />}
-        description={<Time format="iso8601" value={LastWeek} />}
-      >
-        <Trans>ISO Standard (YYYY-MM-DD)</Trans>
-      </CategoryButton>
-    </CategoryCollapse>
-  );
-}
-
-/**
- * Pick user's preferred time format
- */
-function PickTimeFormat() {
-  const state = useState();
-  const { t } = useLingui();
-  const time = () => timeLocale()[1].formats.LT;
-
-  return (
-    <CategoryCollapse
-      icon={<MdSchedule {...iconSize(22)} />}
-      title={<Trans>Select time format</Trans>}
-      description={time() === "HH:mm" ? t`24 hours` : t`12 hours`}
-    >
-      <CategoryButton
-        icon={"blank"}
-        onClick={() => state.locale.resetTimeFormat()}
-        description={<Trans>Reset time format</Trans>}
-      >
-        <Trans>Default</Trans>
-      </CategoryButton>
-      <CategoryButton
-        icon={"blank"}
-        onClick={() => state.locale.setTimeFormat("HH:mm")}
-        action={<Checkbox checked={time() === "HH:mm"} />}
-        description={<Time format="time24" value={new Date()} />}
-      >
-        <Trans>24 hours</Trans>
-      </CategoryButton>
-      <CategoryButton
-        icon={"blank"}
-        onClick={() => state.locale.setTimeFormat("h:mm A")}
-        action={<Checkbox checked={time() === "h:mm A"} />}
-        description={<Time format="time12" value={new Date()} />}
-      >
-        <Trans>12 hours</Trans>
-      </CategoryButton>
-    </CategoryCollapse>
-  );
-}
-
-/**
- * Configure right-to-left display
- */
-function ConfigureRTL() {
-  const state = useState();
-  const { i18n } = useLingui();
-
-  const currentLanguage = () => Languages[i18n().locale as never] as LanguageEntry;
-  const isRTL = () => state.get("locale").options.rtl ?? currentLanguage().rtl;
-
-  return (
-    <CategoryButton
-      icon={<MdTranslate {...iconSize(22)} />}
-      description={<Trans>Flip the user interface right to left</Trans>}
-      action={<Checkbox checked={isRTL()} />}
-      onClick={() => state.locale.setRTL(!isRTL())}
-    >
-      <Trans>Enable RTL layout</Trans>
-    </CategoryButton>
-  );
-}
-
-/**
- * Language contribution link
- */
-function ContributeLanguageLink() {
-  return (
-    <a href="https://gangio.pro/language/contribution/" target="_blank">
-      <CategoryButton
-        action="external"
-        icon={<MdTranslate {...iconSize(22)} />}
-        onClick={() => void 0}
-        description={
-          <Trans>Help contribute to an existing or new language</Trans>
-        }
-      >
-        <Trans>Contribute a language</Trans>
-      </CategoryButton>
-    </a>
-  );
-}
+const Grid = styled("div", {
+  base: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))",
+    gap: "8px",
+    maxHeight: "340px",
+    overflowY: "auto",
+    padding: "2px",
+    "& button": {
+      display: "flex",
+      alignItems: "center",
+      gap: "10px",
+      padding: "10px 12px",
+      border: "none",
+      borderRadius: "12px",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "13.5px",
+      fontWeight: 700,
+      textAlign: "left",
+      color: "var(--md-sys-color-on-surface)",
+      background: "var(--md-sys-color-surface-container)",
+      boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent)",
+      _hover: { background: "var(--md-sys-color-surface-container-high)" },
+    },
+    "& button[data-on]": {
+      boxShadow: "inset 0 0 0 2px var(--md-sys-color-primary)",
+      background: "color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent)",
+    },
+    "& .flag": { fontSize: "20px", lineHeight: 1, flexShrink: 0 },
+    "& .name": { flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+    "& svg, & .part": { flexShrink: 0, color: "var(--md-sys-color-on-surface-variant)" },
+  },
+});

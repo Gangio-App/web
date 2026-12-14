@@ -1,24 +1,16 @@
-import { Match, Show, Switch, createResource, createSignal, For } from "solid-js";
+import { For, Match, Show, Switch, createResource, createSignal } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
 import { useClient } from "@revolt/client";
 import { useState } from "@revolt/state";
-import {
-  CategoryButton,
-  CategoryButtonGroup,
-  CircularProgress,
-  Column,
-  Row,
-  Text,
-  iconSize,
-} from "@revolt/ui";
+import { CircularProgress, Column } from "@revolt/ui";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
-import MdContentCopy from "@material-design-icons/svg/outlined/content_copy.svg?component-solid";
-import MdShare from "@material-design-icons/svg/outlined/share.svg?component-solid";
-import MdEmojiEvents from "@material-design-icons/svg/outlined/emoji_events.svg?component-solid";
-import MdGroup from "@material-design-icons/svg/outlined/group.svg?component-solid";
+import { EmptyNote } from "../_layout/Fields";
+import { RowButton, SettingsCard, SettingsRow } from "../_layout/Rows";
+import { SettingsSection } from "../_layout/Section";
 
 interface Milestone {
   name: string;
@@ -121,157 +113,144 @@ export function Referrals() {
     return Math.max(0, Math.min(100, Math.round((done / total) * 100)));
   };
 
+  const earned = () => data()?.milestones.filter((m) => m.referral_threshold <= data()!.count).length ?? 0;
+
   return (
     <Column gap="lg">
       <Hero>
-        <Column gap="sm">
-          <Text class="headline" size="medium">
+        <span class="icon">
+          <Symbol size={28} fill>
+            group_add
+          </Symbol>
+        </span>
+        <div class="text">
+          <strong>
             <Trans>Invite friends to Gangio</Trans>
-          </Text>
-          <Text class="body" size="medium">
-            <Trans>
-              Share your personal referral link. When your friends sign up,
-              you'll earn exclusive profile badges as a thank you.
-            </Trans>
-          </Text>
-        </Column>
+          </strong>
+          <span>
+            <Trans>Share your link. When friends sign up, you earn exclusive profile badges.</Trans>
+          </span>
+        </div>
+      </Hero>
 
+      <SettingsSection id="link" title={<Trans>Your link</Trans>}>
         <Switch>
           <Match when={data.loading}>
             <CircularProgress />
           </Match>
           <Match when={data()}>
             <LinkRow>
-              <LinkInput
-                readOnly
-                value={referralLink()}
-                onFocus={(e) => (e.currentTarget as HTMLInputElement).select()}
-              />
-              <CopyButton onClick={copyLink}>
-                <MdContentCopy {...iconSize(18)} />
+              <input readOnly value={referralLink()} onFocus={(e) => e.currentTarget.select()} />
+              <RowButton type="button" data-kind="primary" onClick={copyLink}>
+                <Symbol size={18}>{copied() ? "check" : "content_copy"}</Symbol>
                 <Show when={copied()} fallback={<Trans>Copy</Trans>}>
-                  <Trans>Copied!</Trans>
+                  <Trans>Copied</Trans>
                 </Show>
-              </CopyButton>
-              <CopyButton onClick={shareLink}>
-                <MdShare {...iconSize(18)} />
+              </RowButton>
+              <RowButton type="button" onClick={shareLink}>
+                <Symbol size={18}>share</Symbol>
                 <Trans>Share</Trans>
-              </CopyButton>
+              </RowButton>
             </LinkRow>
           </Match>
+          <Match when={!data()}>
+            <SettingsCard>
+              <EmptyNote
+                icon="cloud_off"
+                title={<Trans>Couldn't load your referrals</Trans>}
+                text={
+                  <RowButton type="button" onClick={() => refetch()}>
+                    <Trans>Try again</Trans>
+                  </RowButton>
+                }
+              />
+            </SettingsCard>
+          </Match>
         </Switch>
-      </Hero>
+      </SettingsSection>
 
       <Show when={data()}>
         {(d) => (
           <>
-            <StatRow>
-              <StatCard>
-                <MdGroup {...iconSize(28)} />
-                <Column gap="none">
-                  <StatNumber>{d().count}</StatNumber>
-                  <StatLabel>
+            <SettingsSection id="progress" title={<Trans>Progress</Trans>}>
+              <Stats>
+                <div>
+                  <b>{d().count}</b>
+                  <span>
                     <Trans>People referred</Trans>
-                  </StatLabel>
-                </Column>
-              </StatCard>
-              <StatCard>
-                <MdEmojiEvents {...iconSize(28)} />
-                <Column gap="none">
-                  <StatNumber>
-                    {d().milestones.filter((m) => m.referral_threshold <= d().count).length}
-                    <Faded> / {d().milestones.length}</Faded>
-                  </StatNumber>
-                  <StatLabel>
+                  </span>
+                </div>
+                <div>
+                  <b>
+                    {earned()}
+                    <small> / {d().milestones.length}</small>
+                  </b>
+                  <span>
                     <Trans>Badges earned</Trans>
-                  </StatLabel>
-                </Column>
-              </StatCard>
-            </StatRow>
+                  </span>
+                </div>
+              </Stats>
+              <Show when={nextMilestone()}>
+                {(next) => (
+                  <SettingsCard>
+                    <SettingsRow
+                      icon="flag"
+                      title={
+                        <>
+                          <Trans>Next:</Trans> {milestoneName(next())}
+                        </>
+                      }
+                      description={
+                        <Trans>{next().referral_threshold - d().count} more to unlock this badge</Trans>
+                      }
+                      control={
+                        <b>
+                          {d().count} / {next().referral_threshold}
+                        </b>
+                      }
+                      below={
+                        <Track>
+                          <i style={{ width: `${progressPercent()}%` }} />
+                        </Track>
+                      }
+                    />
+                  </SettingsCard>
+                )}
+              </Show>
+            </SettingsSection>
 
-            <Show when={nextMilestone()}>
-              {(next) => (
-                <ProgressCard>
-                  <Row align justify>
-                    <Text class="title" size="medium">
-                      <Trans>Next milestone</Trans>: {milestoneName(next())}
-                    </Text>
-                    <Text class="label" size="small">
-                      {d().count} / {next().referral_threshold}
-                    </Text>
-                  </Row>
-                  <ProgressTrack>
-                    <ProgressFill style={{ width: `${progressPercent()}%` }} />
-                  </ProgressTrack>
-                  <Text class="body" size="small">
-                    <Trans>
-                      {next().referral_threshold - d().count} more referrals
-                      to unlock this badge
-                    </Trans>
-                  </Text>
-                </ProgressCard>
-              )}
-            </Show>
-
-            <Column gap="sm">
-              <Text class="title" size="medium">
-                <Trans>Milestones</Trans>
-              </Text>
-              <CategoryButtonGroup>
+            <SettingsSection id="milestones" title={<Trans>Badges</Trans>}>
+              <Badges>
                 <For each={d().milestones}>
-                  {(m) => {
-                    const earned = m.referral_threshold <= d().count;
-                    return (
-                      <CategoryButton
-                        icon={
-                          m.icon_name ? (
-                            <MilestoneIcon
-                              src={`/assets/badges/${m.icon_name}`}
-                              data-earned={earned}
-                            />
-                          ) : (
-                            <MdEmojiEvents
-                              {...iconSize(22)}
-                              fill={
-                                earned
-                                  ? "var(--md-sys-color-primary)"
-                                  : "var(--md-sys-color-outline)"
-                              }
-                            />
-                          )
-                        }
-                        description={
-                          earned ? (
-                            <Trans>Unlocked</Trans>
-                          ) : (
-                            <Trans>
-                              Refer {m.referral_threshold} people to unlock
-                            </Trans>
-                          )
+                  {(m) => (
+                    <div data-earned={m.referral_threshold <= d().count ? "" : undefined}>
+                      <Show
+                        when={m.icon_name}
+                        fallback={
+                          <Symbol size={32} fill>
+                            emoji_events
+                          </Symbol>
                         }
                       >
-                        {milestoneName(m)}
-                      </CategoryButton>
-                    );
-                  }}
+                        <img src={`/assets/badges/${m.icon_name}`} alt="" />
+                      </Show>
+                      <strong>{milestoneName(m)}</strong>
+                      <span>
+                        <Show
+                          when={m.referral_threshold <= d().count}
+                          fallback={<Trans>{m.referral_threshold} referrals</Trans>}
+                        >
+                          <Trans>Unlocked</Trans>
+                        </Show>
+                      </span>
+                    </div>
+                  )}
                 </For>
-              </CategoryButtonGroup>
-            </Column>
+              </Badges>
+            </SettingsSection>
           </>
         )}
       </Show>
-
-      <Show when={!data.loading && !data()}>
-        <Text class="body" size="medium">
-          <Trans>Could not load referral data. Please try again later.</Trans>
-        </Text>
-      </Show>
-
-      <Row>
-        <RefreshButton onClick={() => refetch()}>
-          <Trans>Refresh</Trans>
-        </RefreshButton>
-      </Row>
     </Column>
   );
 }
@@ -279,11 +258,25 @@ export function Referrals() {
 const Hero = styled("div", {
   base: {
     display: "flex",
-    flexDirection: "column",
+    alignItems: "center",
     gap: "16px",
     padding: "20px",
-    borderRadius: "var(--borderRadius-lg)",
-    background: "var(--md-sys-color-surface-container-high)",
+    borderRadius: "18px",
+    background: "color-mix(in srgb, var(--md-sys-color-primary) 12%, var(--md-sys-color-surface-container))",
+    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-primary) 25%, transparent)",
+    "& .icon": {
+      flexShrink: 0,
+      display: "grid",
+      placeItems: "center",
+      width: "52px",
+      height: "52px",
+      borderRadius: "16px",
+      color: "var(--md-sys-color-on-primary)",
+      background: "var(--md-sys-color-primary)",
+    },
+    "& .text": { display: "flex", flexDirection: "column", gap: "4px" },
+    "& strong": { fontSize: "18px", fontWeight: 900 },
+    "& span": { fontSize: "13px", lineHeight: 1.5, color: "var(--md-sys-color-on-surface-variant)" },
   },
 });
 
@@ -291,134 +284,76 @@ const LinkRow = styled("div", {
   base: {
     display: "flex",
     gap: "8px",
-    flexWrap: "wrap",
-  },
-});
-
-const LinkInput = styled("input", {
-  base: {
-    flex: 1,
-    minWidth: "200px",
-    padding: "10px 12px",
-    borderRadius: "var(--borderRadius-md)",
-    border: "1px solid var(--md-sys-color-outline-variant)",
-    background: "var(--md-sys-color-surface)",
-    color: "var(--md-sys-color-on-surface)",
-    fontFamily: "monospace",
-    fontSize: "0.85em",
-  },
-});
-
-const CopyButton = styled("button", {
-  base: {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: "6px",
-    padding: "8px 14px",
-    borderRadius: "var(--borderRadius-md)",
-    border: "none",
-    cursor: "pointer",
-    background: "var(--md-sys-color-primary)",
-    color: "var(--md-sys-color-on-primary)",
-    fontWeight: 500,
-    "&:hover": {
-      filter: "brightness(1.05)",
+    "& input": {
+      flex: 1,
+      minWidth: 0,
+      height: "34px",
+      padding: "0 12px",
+      border: "none",
+      borderRadius: "10px",
+      font: "inherit",
+      fontSize: "13px",
+      color: "var(--md-sys-color-on-surface)",
+      background: "var(--md-sys-color-surface-container-high)",
+      outline: "none",
     },
   },
 });
 
-const RefreshButton = styled("button", {
-  base: {
-    padding: "8px 14px",
-    borderRadius: "var(--borderRadius-md)",
-    border: "1px solid var(--md-sys-color-outline-variant)",
-    cursor: "pointer",
-    background: "transparent",
-    color: "var(--md-sys-color-on-surface)",
-  },
-});
-
-const StatRow = styled("div", {
+const Stats = styled("div", {
   base: {
     display: "grid",
     gridTemplateColumns: "1fr 1fr",
-    gap: "12px",
-    "@media (max-width: 600px)": {
-      gridTemplateColumns: "1fr",
-    },
-  },
-});
-
-const StatCard = styled("div", {
-  base: {
-    display: "flex",
-    alignItems: "center",
-    gap: "14px",
-    padding: "18px",
-    borderRadius: "var(--borderRadius-lg)",
-    background: "var(--md-sys-color-surface-container)",
-  },
-});
-
-const StatNumber = styled("div", {
-  base: {
-    fontSize: "1.6em",
-    fontWeight: 600,
-    color: "var(--md-sys-color-on-surface)",
-  },
-});
-
-const StatLabel = styled("div", {
-  base: {
-    fontSize: "0.85em",
-    color: "var(--md-sys-color-on-surface-variant)",
-  },
-});
-
-const Faded = styled("span", {
-  base: {
-    opacity: 0.5,
-    fontSize: "0.7em",
-    marginLeft: "4px",
-  },
-});
-
-const ProgressCard = styled("div", {
-  base: {
-    display: "flex",
-    flexDirection: "column",
     gap: "10px",
-    padding: "16px",
-    borderRadius: "var(--borderRadius-lg)",
-    background: "var(--md-sys-color-surface-container)",
+    "& > div": {
+      display: "flex",
+      flexDirection: "column",
+      gap: "2px",
+      padding: "16px",
+      borderRadius: "18px",
+      background: "var(--md-sys-color-surface-container)",
+      boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 5%, transparent)",
+    },
+    "& b": { fontSize: "26px", fontWeight: 900 },
+    "& small": { fontSize: "15px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& span": { fontSize: "12.5px", color: "var(--md-sys-color-on-surface-variant)" },
   },
 });
 
-const ProgressTrack = styled("div", {
+const Track = styled("div", {
   base: {
     height: "8px",
-    width: "100%",
     borderRadius: "999px",
-    background: "var(--md-sys-color-surface-container-highest)",
     overflow: "hidden",
+    background: "color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent)",
+    "& i": { display: "block", height: "100%", borderRadius: "inherit", background: "var(--md-sys-color-primary)" },
   },
 });
 
-const ProgressFill = styled("div", {
+const Badges = styled("div", {
   base: {
-    height: "100%",
-    background: "var(--md-sys-color-primary)",
-    transition: "width 300ms ease",
-  },
-});
-
-const MilestoneIcon = styled("img", {
-  base: {
-    width: "22px",
-    height: "22px",
-    "&[data-earned='false']": {
-      filter: "grayscale(1)",
-      opacity: 0.4,
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))",
+    gap: "10px",
+    "& > div": {
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      gap: "6px",
+      padding: "16px 10px",
+      textAlign: "center",
+      borderRadius: "16px",
+      background: "var(--md-sys-color-surface-container)",
+      boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 5%, transparent)",
+      color: "var(--md-sys-color-on-surface-variant)",
     },
+    "& > div:not([data-earned]) img, & > div:not([data-earned]) svg": { filter: "grayscale(1)", opacity: 0.45 },
+    "& > div[data-earned]": {
+      boxShadow: "inset 0 0 0 2px var(--md-sys-color-primary)",
+      color: "var(--md-sys-color-primary)",
+    },
+    "& img": { width: "40px", height: "40px", objectFit: "contain" },
+    "& strong": { fontSize: "13px", fontWeight: 800, color: "var(--md-sys-color-on-surface)" },
+    "& span": { fontSize: "11.5px", color: "var(--md-sys-color-on-surface-variant)" },
   },
 });

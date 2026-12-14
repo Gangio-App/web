@@ -5,15 +5,7 @@ import {
   BiRegularQuestionMark,
 } from "solid-icons/bi";
 import { FaBrandsLinux } from "solid-icons/fa";
-import {
-  Accessor,
-  For,
-  Match,
-  Show,
-  Switch,
-  createMemo,
-  onMount,
-} from "solid-js";
+import { For, Match, Show, Switch, createMemo, onMount } from "solid-js";
 
 import { Trans } from "@lingui-solid/solid/macro";
 import { Session } from "stoat.js";
@@ -21,43 +13,107 @@ import { styled } from "styled-system/jsx";
 
 import { useClient } from "@revolt/client";
 import { useModals } from "@revolt/modal";
-import {
-  CategoryButton,
-  CategoryButtonGroup,
-  CategoryCollapse,
-  CircularProgress,
-  Column,
-  Time,
-  iconSize,
-} from "@revolt/ui";
+import { CircularProgress, Column, Time } from "@revolt/ui";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
-import MdLogout from "@material-design-icons/svg/outlined/logout.svg?component-solid";
+import { EmptyNote, IconAction, ListItem } from "../_layout/Fields";
+import { RowButton, SettingsCard } from "../_layout/Rows";
+import { SettingsSection } from "../_layout/Section";
 
 /**
- * Sessions
+ * Devices you're logged in on
  */
 export function Sessions() {
   const client = useClient();
+  const { openModal } = useModals();
   onMount(() => client().sessions.fetch());
 
-  /**
-   * Sort the other sessions by created date
-   */
-  const otherSessions = createMemo(() =>
+  const current = () => client().sessions.get(client().sessionId!);
+  const others = createMemo(() =>
     client()
       .sessions.filter((session) => !session.current)
       .sort((a, b) => +b.createdAt - +a.createdAt),
   );
 
   return (
-    <Column gap="lg">
-      <Switch fallback={<CircularProgress />}>
-        <Match when={client().sessions.size()}>
-          <ManageCurrentSession otherSessions={otherSessions} />
-          <ListOtherSessions otherSessions={otherSessions} />
-        </Match>
-      </Switch>
-    </Column>
+    <Switch fallback={<CircularProgress />}>
+      <Match when={client().sessions.size()}>
+        <Column gap="lg">
+          <SettingsSection id="current" title={<Trans>This device</Trans>}>
+            <SettingsCard>
+              <ListItem
+                media={<DeviceIcon session={current()} current />}
+                title={<Name>{brandSessionName(current()?.name)}</Name>}
+                subtitle={
+                  <Online>
+                    <i />
+                    <Trans>Active now</Trans>
+                  </Online>
+                }
+                actions={
+                  <IconAction
+                    type="button"
+                    title="Rename"
+                    onClick={() => current() && openModal({ type: "rename_session", session: current()! })}
+                  >
+                    <Symbol size={18}>edit</Symbol>
+                  </IconAction>
+                }
+              />
+            </SettingsCard>
+          </SettingsSection>
+
+          <SettingsSection
+            id="others"
+            title={<Trans>Other devices</Trans>}
+            description={<Trans>Don't recognise one? Log it out and change your password.</Trans>}
+          >
+            <Show when={others().length}>
+              <div>
+                <RowButton
+                  type="button"
+                  data-kind="danger"
+                  onClick={() => openModal({ type: "sign_out_sessions", client: client() })}
+                >
+                  <Symbol size={18}>logout</Symbol>
+                  <Trans>Log out all other devices</Trans>
+                </RowButton>
+              </div>
+            </Show>
+            <SettingsCard>
+              <Show
+                when={others().length}
+                fallback={<EmptyNote icon="devices" title={<Trans>No other devices</Trans>} text={<Trans>You're only logged in here.</Trans>} />}
+              >
+                <For each={others()}>
+                  {(session) => (
+                    <ListItem
+                      media={<DeviceIcon session={session} />}
+                      title={<Name>{brandSessionName(session.name)}</Name>}
+                      subtitle={
+                        <Trans>
+                          Signed in <Time value={session.createdAt} format="relative" />
+                        </Trans>
+                      }
+                      actions={
+                        <>
+                          <IconAction type="button" title="Rename" onClick={() => openModal({ type: "rename_session", session })}>
+                            <Symbol size={18}>edit</Symbol>
+                          </IconAction>
+                          <IconAction type="button" title="Log out" data-danger onClick={() => session.delete()}>
+                            <Symbol size={18}>logout</Symbol>
+                          </IconAction>
+                        </>
+                      }
+                    />
+                  )}
+                </For>
+              </Show>
+            </SettingsCard>
+          </SettingsSection>
+        </Column>
+      </Match>
+    </Switch>
   );
 }
 
@@ -66,127 +122,40 @@ function brandSessionName(name?: string) {
   return name.replace(/^stoat\b/i, "Gangio");
 }
 
-/**
- * Manage user's current session
- */
-function ManageCurrentSession(props: { otherSessions: Accessor<Session[]> }) {
-  const client = useClient();
-  const { openModal } = useModals();
+const Name = styled("span", { base: { textTransform: "capitalize" } });
 
-  /**
-   * Resolve current session
-   */
-  const currentSession = () => client().sessions.get(client().sessionId!);
-
-  return (
-    <CategoryButtonGroup>
-      <CategoryCollapse
-        title={<Trans>Current Session</Trans>}
-        description={brandSessionName(currentSession()?.name)}
-        icon={<SessionIcon session={currentSession()} />}
-      >
-        <CategoryButton
-          icon="blank"
-          action="chevron"
-          onClick={() =>
-            currentSession() &&
-            openModal({
-              type: "rename_session",
-              session: currentSession()!,
-            })
-          }
-        >
-          <Trans>Rename</Trans>
-        </CategoryButton>
-      </CategoryCollapse>
-      {/* <CategoryButton
-        action="chevron"
-        icon={
-          <MdAutoMode
-            {...iconSize(24)}
-            fill="var(--md-sys-color-error)"
-          />
-        }
-        description={Keeps your last sessions active and automatically logs you out of other ones"}
-      >
-        Keep Last Active Sessions
-      </CategoryButton> */}
-      <Show when={props.otherSessions().length}>
-        <CategoryButton
-          action="chevron"
-          onClick={() =>
-            openModal({
-              type: "sign_out_sessions",
-              client: client(),
-            })
-          }
-          icon={<MdLogout {...iconSize(24)} fill="var(--md-sys-color-error)" />}
-          description={
-            <Trans>Logs you out of all sessions except this device.</Trans>
-          }
-        >
-          <Trans>Log Out Other Sessions</Trans>
-        </CategoryButton>
-      </Show>
-    </CategoryButtonGroup>
-  );
-}
-
-/**
- * List other logged in sessions
- */
-function ListOtherSessions(props: { otherSessions: Accessor<Session[]> }) {
-  const { openModal } = useModals();
-
-  return (
-    <Show when={props.otherSessions().length}>
-      <Column>
-        <CategoryButtonGroup>
-          <For each={props.otherSessions()}>
-            {(session) => (
-              <CategoryCollapse
-                icon={<SessionIcon session={session} />}
-                title={<Capitalise>{brandSessionName(session.name)}</Capitalise>}
-                description={
-                  <Trans>
-                    Created <Time value={session.createdAt} format="relative" />
-                  </Trans>
-                }
-              >
-                <CategoryButton
-                  icon="blank"
-                  action="chevron"
-                  onClick={() =>
-                    openModal({
-                      type: "rename_session",
-                      session,
-                    })
-                  }
-                >
-                  <Trans>Rename</Trans>
-                </CategoryButton>
-                <CategoryButton
-                  icon="blank"
-                  action="chevron"
-                  onClick={() => session.delete()}
-                >
-                  <Trans>Log Out</Trans>
-                </CategoryButton>
-              </CategoryCollapse>
-            )}
-          </For>
-        </CategoryButtonGroup>
-      </Column>
-    </Show>
-  );
-}
-
-/**
- * Capitalize session titles
- */
-const Capitalise = styled("div", {
+const Online = styled("span", {
   base: {
-    textTransform: "capitalize",
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "6px",
+    color: "#10b981",
+    fontWeight: 700,
+    "& i": { width: "8px", height: "8px", borderRadius: "50%", background: "#10b981" },
+  },
+});
+
+function DeviceIcon(props: { session?: Session; current?: boolean }) {
+  return (
+    <IconBox data-current={props.current ? "" : undefined}>
+      <SessionIcon session={props.session} />
+    </IconBox>
+  );
+}
+
+const IconBox = styled("span", {
+  base: {
+    display: "grid",
+    placeItems: "center",
+    width: "44px",
+    height: "44px",
+    borderRadius: "12px",
+    color: "var(--md-sys-color-on-surface-variant)",
+    background: "var(--md-sys-color-surface-container-high)",
+    "&[data-current]": {
+      color: "var(--md-sys-color-primary)",
+      background: "color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent)",
+    },
   },
 });
 

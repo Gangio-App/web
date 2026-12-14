@@ -1,17 +1,20 @@
-import { createEffect, createSignal, Show } from "solid-js";
-import { useClient } from "@revolt/client";
+import { JSX, Show, createEffect, createSignal } from "solid-js";
+
 import { Trans } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
+import { useClient } from "@revolt/client";
 import { useState } from "@revolt/state";
-import {
-  Column,
-  iconSize,
-} from "@revolt/ui";
+import { Column } from "@revolt/ui";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
-import MdCheckCircle from "@material-design-icons/svg/filled/check_circle.svg?component-solid";
-import MdLinkOff from "@material-design-icons/svg/outlined/link_off.svg?component-solid";
+import { ListItem } from "../_layout/Fields";
+import { Callout, RowButton, SettingsCard } from "../_layout/Rows";
+import { SettingsSection } from "../_layout/Section";
 
+/**
+ * Connections: link Spotify and Steam to show what you're doing
+ */
 export function Integrations() {
   const client = useClient();
   const state = useState();
@@ -110,272 +113,133 @@ export function Integrations() {
   return (
     <Column gap="lg">
       <Show when={streamerMode()}>
-        <Banner>
-          <MdLinkOff {...iconSize(22)} />
-          <Trans>Integrations are hidden while Streamer Mode is enabled.</Trans>
-        </Banner>
+        <Callout>
+          <Symbol size={22}>visibility_off</Symbol>
+          <div>
+            <strong>
+              <Trans>Streamer mode is on</Trans>
+            </strong>
+            <Trans>Connections are hidden while streamer mode is enabled.</Trans>
+          </div>
+        </Callout>
       </Show>
 
-      <CardsContainer>
-        <IntegrationCard
-          onClick={spotifyConnected() ? undefined : linkSpotify}
-          disabled={streamerMode()}
-          brand="spotify"
-        >
-          <IntegrationLogo>
-            <img src="/assets/socials/spotify.svg" />
-          </IntegrationLogo>
-          <IntegrationInfo>
-            <div style={{ display: 'flex', 'align-items': 'center', gap: '8px' }}>
-              <IntegrationTitle>Spotify</IntegrationTitle>
-              <Show when={spotifyConnected()}>
-                <StatusBadge brand="spotify">
-                  <MdCheckCircle {...iconSize(14)} />
-                  <Trans>Connected</Trans>
-                </StatusBadge>
-              </Show>
-            </div>
-            <IntegrationDescription>
-              {spotifyConnected() ? (
-                <Trans>Now Playing is active and verified.</Trans>
+      <SettingsSection
+        id="connections"
+        title={<Trans>Connections</Trans>}
+        description={<Trans>Show friends what you're playing and listening to, on your profile and in Active now.</Trans>}
+      >
+        <SettingsCard>
+          <Connection
+            logo="/assets/socials/spotify.svg"
+            name="Spotify"
+            connected={spotifyConnected()}
+            hidden={!!streamerMode()}
+            text={
+              spotifyConnected() ? (
+                <Trans>Sharing what you're listening to.</Trans>
               ) : (
                 <Trans>Share what you're listening to with others.</Trans>
-              )}
-            </IntegrationDescription>
-          </IntegrationInfo>
-          <div style={{ 'margin-left': 'auto', display: 'flex', 'gap': '12px', 'align-items': 'center' }}>
-            <Show
-              when={spotifyConnected()}
-              fallback={!streamerMode() && <ActionButton variant="primary">Connect</ActionButton>}
-            >
-              <ActionButton onClick={disconnectSpotify} variant="error">
-                <MdLinkOff {...iconSize(18)} />
-              </ActionButton>
-            </Show>
-          </div>
-        </IntegrationCard>
-
-        <IntegrationCard
-          onClick={steamConnected() ? undefined : linkSteam}
-          disabled={streamerMode()}
-          brand="steam"
-        >
-          <IntegrationLogo>
-            <img src="/assets/socials/steam.svg" />
-          </IntegrationLogo>
-          <IntegrationInfo>
-            <div style={{ display: 'flex', 'align-items': 'center', gap: '8px' }}>
-              <IntegrationTitle>Steam</IntegrationTitle>
-              <Show when={steamConnected()}>
-                <StatusBadge brand="steam">
-                  <MdCheckCircle {...iconSize(14)} />
-                  <Trans>Connected</Trans>
-                </StatusBadge>
-              </Show>
-            </div>
-            <IntegrationDescription>
-              {steamConnected() ? (
-                <Trans>Steam activities are now visible.</Trans>
+              )
+            }
+            onConnect={linkSpotify}
+            onDisconnect={disconnectSpotify}
+          />
+          <Connection
+            logo="/assets/socials/steam.svg"
+            name="Steam"
+            connected={steamConnected()}
+            hidden={!!streamerMode()}
+            text={
+              steamConnected() ? (
+                <Trans>Sharing the games you play.</Trans>
               ) : (
                 <Trans>Show your current games on your profile.</Trans>
-              )}
-            </IntegrationDescription>
-          </IntegrationInfo>
-          <div style={{ 'margin-left': 'auto', display: 'flex', 'gap': '12px', 'align-items': 'center' }}>
-            <Show
-              when={steamConnected()}
-              fallback={!streamerMode() && <ActionButton variant="primary">Connect</ActionButton>}
-            >
-              <ActionButton onClick={disconnectSteam} variant="error">
-                <MdLinkOff {...iconSize(18)} />
-              </ActionButton>
-            </Show>
-          </div>
-        </IntegrationCard>
-      </CardsContainer>
+              )
+            }
+            onConnect={linkSteam}
+            onDisconnect={disconnectSteam}
+          />
+        </SettingsCard>
+      </SettingsSection>
     </Column>
   );
 }
 
-const CardsContainer = styled("div", {
+function Connection(props: {
+  logo: string;
+  name: string;
+  text: JSX.Element;
+  connected: boolean;
+  hidden: boolean;
+  onConnect: () => void;
+  onDisconnect: () => void;
+}) {
+  return (
+    <ListItem
+      media={
+        <Logo>
+          <img src={props.logo} alt="" />
+        </Logo>
+      }
+      title={
+        <>
+          {props.name}
+          <Show when={props.connected}>
+            <Connected>
+              <Symbol size={14} fill>
+                check_circle
+              </Symbol>
+              <Trans>Connected</Trans>
+            </Connected>
+          </Show>
+        </>
+      }
+      subtitle={props.text}
+      actions={
+        <Show when={!props.hidden}>
+          <Show
+            when={props.connected}
+            fallback={
+              <RowButton type="button" data-kind="primary" onClick={() => props.onConnect()}>
+                <Trans>Connect</Trans>
+              </RowButton>
+            }
+          >
+            <RowButton type="button" onClick={() => props.onDisconnect()}>
+              <Trans>Disconnect</Trans>
+            </RowButton>
+          </Show>
+        </Show>
+      }
+    />
+  );
+}
+
+const Logo = styled("span", {
   base: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "16px",
-  },
-});
-
-const IntegrationCard = styled("div", {
-  base: {
-    display: "flex",
-    alignItems: "center",
-    padding: "20px",
-    background: "var(--md-sys-color-surface-container-low)",
-    borderRadius: "16px",
-    cursor: "pointer",
-    transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
-    border: "1px solid var(--md-sys-color-outline-variant)",
-    gap: "16px",
-
-    _hover: {
-      background: "var(--md-sys-color-surface-container-high)",
-      borderColor: "var(--md-sys-color-outline)",
-      transform: "translateY(-1px)",
-      boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-    },
-
-    "@media (max-width: 768px)": {
-      borderRadius: 0,
-      margin: "0 -12px",
-      width: "calc(100% + 24px)",
-      borderBottom: "1px solid var(--md-sys-color-outline-variant)",
-      borderTop: "none",
-      borderLeft: "none",
-      borderRight: "none",
-      padding: "16px 20px",
-    },
-  },
-  variants: {
-    disabled: {
-      true: {
-        opacity: 0.5,
-        cursor: "not-allowed",
-        pointerEvents: "none",
-      },
-    },
-    brand: {
-      spotify: {
-        _hover: {
-          borderColor: "#1DB954",
-        },
-      },
-      steam: {
-        _hover: {
-          borderColor: "#1b2838",
-        },
-      },
-    },
-  },
-});
-
-const IntegrationLogo = styled("div", {
-  base: {
-    width: "48px",
-    height: "48px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    background: "var(--md-sys-color-surface)",
+    display: "grid",
+    placeItems: "center",
+    width: "44px",
+    height: "44px",
     borderRadius: "12px",
-    flexShrink: 0,
-    boxShadow: "0 2px 4px rgba(0,0,0,0.05)",
-
-    "& img": {
-      width: "28px",
-      height: "28px",
-      objectFit: "contain",
-    },
+    background: "var(--md-sys-color-surface-container-high)",
+    "& img": { width: "26px", height: "26px" },
   },
 });
 
-const IntegrationInfo = styled("div", {
+const Connected = styled("span", {
   base: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "4px",
-    minWidth: 0,
-  },
-});
-
-const IntegrationTitle = styled("h3", {
-  base: {
-    fontSize: "18px",
-    fontWeight: 600,
-    color: "var(--md-sys-color-on-surface)",
-    margin: 0,
-  },
-});
-
-const IntegrationDescription = styled("p", {
-  base: {
-    fontSize: "14px",
-    color: "var(--md-sys-color-on-surface-variant)",
-    margin: 0,
-    whiteSpace: "nowrap",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-  },
-});
-
-const StatusBadge = styled("div", {
-  base: {
-    display: "flex",
+    display: "inline-flex",
     alignItems: "center",
-    gap: "4px",
+    gap: "3px",
+    marginLeft: "8px",
     padding: "2px 8px",
-    borderRadius: "100px",
+    borderRadius: "999px",
+    verticalAlign: "middle",
     fontSize: "11px",
-    fontWeight: 700,
-    textTransform: "uppercase",
-    letterSpacing: "0.5px",
-  },
-  variants: {
-    brand: {
-      spotify: {
-        color: "#1DB954",
-        background: "rgba(29, 185, 84, 0.1)",
-      },
-      steam: {
-        color: "#66c0f4",
-        background: "rgba(102, 192, 244, 0.1)",
-      },
-    },
-  },
-});
-
-const ActionButton = styled("button", {
-  base: {
-    padding: "8px 16px",
-    borderRadius: "10px",
-    border: "none",
-    fontWeight: 600,
-    fontSize: "14px",
-    transition: "all 0.1s",
-    cursor: "pointer",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  variants: {
-    variant: {
-      primary: {
-        background: "var(--md-sys-color-primary)",
-        color: "var(--md-sys-color-on-primary)",
-        _hover: { opacity: 0.9 },
-      },
-      error: {
-        background: "rgba(255, 68, 68, 0.1)",
-        color: "#ff4444",
-        padding: "8px",
-        borderRadius: "50%",
-        _hover: { background: "rgba(255, 68, 68, 0.2)" },
-      },
-    },
-  },
-  defaultVariants: {
-    variant: "primary",
-  },
-});
-
-const Banner = styled("div", {
-  base: {
-    display: "flex",
-    alignItems: "center",
-    gap: "12px",
-    padding: "12px 16px",
-    background: "var(--md-sys-color-surface-container-highest)",
-    borderRadius: "12px",
-    fontSize: "14px",
-    color: "var(--md-sys-color-on-surface-variant)",
+    fontWeight: 800,
+    color: "#10b981",
+    background: "color-mix(in srgb, #10b981 14%, transparent)",
   },
 });

@@ -1,141 +1,92 @@
+import { Show } from "solid-js";
+
 import { Trans } from "@lingui-solid/solid/macro";
-import { styled } from "styled-system/jsx";
-
-import {
-  CategoryButton,
-  CategoryButtonGroup,
-  Column,
-  iconSize,
-} from "@revolt/ui";
-
-import MdGroups3 from "@material-design-icons/svg/filled/groups_3.svg?component-solid";
-import MdBugReport from "@material-design-icons/svg/outlined/bug_report.svg?component-solid";
-import MdFormatListNumbered from "@material-design-icons/svg/outlined/format_list_numbered.svg?component-solid";
-import MdStar from "@material-design-icons/svg/outlined/star_outline.svg?component-solid";
-import { useClient } from "@revolt/client";
-import { CONFIGURATION } from "@revolt/common";
-import { useModals } from "@revolt/modal";
-import { useNavigate } from "@solidjs/router";
-import { Match, Switch } from "solid-js";
 import { PublicChannelInvite } from "stoat.js";
 
+import { useClient } from "@revolt/client";
+import { useModals } from "@revolt/modal";
+import { Column } from "@revolt/ui";
+import { useNavigate } from "@solidjs/router";
+
+import { SettingsCard, SettingsRow } from "../_layout/Rows";
+import { SettingsSection } from "../_layout/Section";
+
+const OFFICIAL_SERVER_ID = "01M9AM86F4VSJHW1QYPPWW9HB9";
+
 /**
- * Feedback
+ * Feedback: where to suggest, report and talk to us
  */
 export function Feedback() {
   const { openModal, pop } = useModals();
   const navigate = useNavigate();
   const client = useClient();
 
-  const showLoungeButton = CONFIGURATION.IS_STOAT;
-  const isInLounge =
-    client()!.servers.get("01F7ZSBSFHQ8TA81725KQCSDDP") !== undefined;
+  const inOfficial = () => client()!.servers.get(OFFICIAL_SERVER_ID) !== undefined;
+
+  async function official() {
+    if (inOfficial()) {
+      navigate(`/server/${OFFICIAL_SERVER_ID}`);
+      pop();
+      return;
+    }
+    // the invite is set in the admin panel (Onboarding)
+    const code = await fetch("/api/news/public/onboarding")
+      .then((r) => r.json())
+      .then((d: { invite?: string | null }) => d.invite || "gangio")
+      .catch(() => "gangio");
+    const invite = await client().api.get(`/invites/${code}`);
+    openModal({ type: "invite", invite: PublicChannelInvite.from(client(), invite) });
+  }
+
+  const open = (url: string) => window.open(url, "_blank");
 
   return (
     <Column gap="lg">
-      <CategoryButtonGroup>
-        {/* <Link
-          href="https://example.com"
-          target="_blank"
-        >
-          <CategoryButton
-            action="external"
-            icon={<MdViewKanban {...iconSize(22)} />}
-            onClick={() => void 0}
-            description={<Trans>See what we're currently working on.</Trans>}
-          >
-            <Trans>Roadmap</Trans>
-          </CategoryButton>
-        </Link> */}
-        <Link
-          href="https://github.com/orgs/Gangio-App/discussions/categories/feature-suggestions"
-          target="_blank"
-        >
-          <CategoryButton
-            action="external"
-            icon={<MdStar {...iconSize(22)} />}
-            onClick={() => void 0}
-            description={
-              <Trans>Suggest new Gangio features on GitHub discussions.</Trans>
+      <SettingsSection
+        id="talk"
+        title={<Trans>Talk to us</Trans>}
+        description={<Trans>The fastest way to reach the team.</Trans>}
+      >
+        <SettingsCard>
+          <SettingsRow
+            icon="groups_3"
+            title={
+              <Show when={inOfficial()} fallback={<Trans>Join the Gangio Official Server</Trans>}>
+                <Trans>Go to the Gangio Official Server</Trans>
+              </Show>
             }
-          >
-            <Trans>Submit feature suggestion</Trans>
-          </CategoryButton>
-        </Link>
-        <Link
-          href="https://github.com/orgs/Gangio-App/discussions/categories/feedbacks"
-          target="_blank"
-        >
-          <CategoryButton
-            action="external"
-            icon={<MdFormatListNumbered {...iconSize(22)} />}
-            onClick={() => void 0}
-            description={<Trans>Submit feedback</Trans>}
-          >
-            <Trans>Feedback</Trans>
-          </CategoryButton>
-        </Link>
-        <Link
-          href="https://github.com/Gangio-App/app/issues"
-          target="_blank"
-        >
-          <CategoryButton
-            action="external"
-            icon={<MdBugReport {...iconSize(22)} />}
-            onClick={() => void 0}
-            description={<Trans>View currently active bug reports here.</Trans>}
-          >
-            <Trans>Bug Tracker</Trans>
-          </CategoryButton>
-        </Link>
-        <Switch fallback={null}>
-          <Match when={showLoungeButton && isInLounge}>
-            <CategoryButton
-              onClick={() => {
-                navigate("/server/01F7ZSBSFHQ8TA81725KQCSDDP");
-                pop();
-              }}
-              description={
-                <Trans>
-                  You can report issues and discuss improvements with us
-                  directly here.
-                </Trans>
-              }
-              icon={<MdGroups3 />}
-            >
-              <Trans>Go to the Gangio Lounge</Trans>
-            </CategoryButton>
-          </Match>
-          <Match when={showLoungeButton && !isInLounge}>
-            <CategoryButton
-              onClick={() => {
-                client()
-                  .api.get("/invites/Testers")
-                  .then((invite) => PublicChannelInvite.from(client(), invite))
-                  .then((invite) => openModal({ type: "invite", invite }));
-              }}
-              description={
-                <Trans>
-                  You can report issues and discuss improvements with us
-                  directly here.
-                </Trans>
-              }
-              icon={<MdGroups3 />}
-            >
-              <Trans>Join the Gangio Lounge</Trans>
-            </CategoryButton>
-          </Match>
-        </Switch>
-      </CategoryButtonGroup>
+            description={<Trans>Report issues and discuss improvements with us directly.</Trans>}
+            chevron
+            onClick={() => void official()}
+          />
+        </SettingsCard>
+      </SettingsSection>
+
+      <SettingsSection id="github" title={<Trans>On GitHub</Trans>}>
+        <SettingsCard>
+          <SettingsRow
+            icon="lightbulb"
+            title={<Trans>Suggest a feature</Trans>}
+            description={<Trans>Share ideas in GitHub discussions.</Trans>}
+            chevron
+            onClick={() => open("https://github.com/orgs/Gangio-App/discussions/categories/feature-suggestions")}
+          />
+          <SettingsRow
+            icon="forum"
+            title={<Trans>Give feedback</Trans>}
+            description={<Trans>Tell us what works and what doesn't.</Trans>}
+            chevron
+            onClick={() => open("https://github.com/orgs/Gangio-App/discussions/categories/feedbacks")}
+          />
+          <SettingsRow
+            icon="bug_report"
+            title={<Trans>Bug tracker</Trans>}
+            description={<Trans>See known bugs or report a new one.</Trans>}
+            chevron
+            onClick={() => open("https://github.com/Gangio-App/app/issues")}
+          />
+        </SettingsCard>
+      </SettingsSection>
     </Column>
   );
 }
-
-/**
- * Link without decorations
- */
-const Link = styled("a", {
-  base: {
-    textDecoration: "none",
-  },
-});
