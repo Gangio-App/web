@@ -1,10 +1,11 @@
-import { Show, createResource, createSignal } from "solid-js";
+import { Show, createEffect, createSignal, on, onCleanup } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { decodeTime } from "ulid";
 import { Channel, Message } from "stoat.js";
 import { styled } from "styled-system/jsx";
 
+import { useClient } from "@revolt/client";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 /** Show the recap when you've been away this long */
@@ -43,37 +44,53 @@ export function RecapCard(props: { channel: Channel; lastId: string; jump: (id: 
     }
   };
 
-  const [recap] = createResource(
-    () => (away() ? props.lastId : undefined),
-    async (after): Promise<Recap | null> => {
-      const messages = await props.channel.fetchMessages({ after, limit: 100, sort: "Oldest" });
-      const me = props.channel.client.user?.id;
-      const others = messages.filter((m) => m.authorId !== me && !m.systemMessage);
-      if (others.length < 5) return null; // not worth a recap
+  const client = useClient();
 
-      const mentions = others.filter((m) => m.mentioned || (me && m.mentionIds?.includes(me)));
-      let top: Recap["top"];
-      for (const m of others) {
-        let n = 0;
-        for (const set of m.reactions.values()) n += set.size;
-        if (n > 0 && (!top || n > top.reactions)) {
-          top = {
-            id: m.id,
-            author: m.masquerade?.name ?? m.author?.displayName ?? m.author?.username ?? "",
-            preview: previewOf(m),
-            reactions: n,
-          };
-        }
-      }
-      return {
-        count: others.length,
-        more: messages.length >= 100,
-        mentions: mentions.length,
-        firstMention: mentions[0]?.id,
-        top,
-      };
-    },
+  // loaded in the background: never holds up the channel while it loads
+  const [recap, setRecap] = createSignal<Recap | null>(null);
+  createEffect(
+    on(
+      () => props.lastId,
+      (after) => {
+        setRecap(null);
+        if (!away()) return;
+        let alive = true;
+        build(after)
+          .then((r) => alive && setRecap(r))
+          .catch(() => undefined);
+        onCleanup(() => (alive = false));
+      },
+    ),
   );
+
+  async function build(after: string): Promise<Recap | null> {
+    const messages = await props.channel.fetchMessages({ after, limit: 100, sort: "Oldest" });
+    const me = client().user?.id;
+    const others = messages.filter((m) => m.authorId !== me && !m.systemMessage);
+    if (others.length < 5) return null; // not worth a recap
+
+    const mentions = others.filter((m) => m.mentioned || (me && m.mentionIds?.includes(me)));
+    let top: Recap["top"];
+    for (const m of others) {
+      let n = 0;
+      for (const set of m.reactions.values()) n += set.size;
+      if (n > 0 && (!top || n > top.reactions)) {
+        top = {
+          id: m.id,
+          author: m.masquerade?.name ?? m.author?.displayName ?? m.author?.username ?? "",
+          preview: previewOf(m),
+          reactions: n,
+        };
+      }
+    }
+    return {
+      count: others.length,
+      more: messages.length >= 100,
+      mentions: mentions.length,
+      firstMention: mentions[0]?.id,
+      top,
+    };
+  }
 
   return (
     <Show when={!hidden() && recap()}>
