@@ -4,7 +4,6 @@ import { iconSize } from "@revolt/ui";
 
 import MdArrowForward from "@material-design-icons/svg/filled/arrow_forward.svg?component-solid";
 
-import { Ripple } from "../../../../components/design";
 
 import { FloatingIndicator } from "./FloatingIndicator";
 
@@ -21,14 +20,14 @@ interface Props {
 export function JumpToBottom(props: Props) {
   return (
     <FloatingIndicator position="bottom" onClick={props.onClick}>
-      <Ripple />
+      <span class="dot" />
       <span style={{ "flex-grow": 1 }}>
         <Trans>Viewing older messages</Trans>
       </span>
-      <span>
+      <span class="action">
         <Trans>Jump to present</Trans>
+        <MdArrowForward {...iconSize(14)} />
       </span>
-      <MdArrowForward {...iconSize(16)} />
     </FloatingIndicator>
   );
 }

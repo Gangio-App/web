@@ -80,6 +80,10 @@ export default defineConfig({
           "0%": { backgroundPosition: "0% 50%" },
           "100%": { backgroundPosition: "200% 50%" },
         },
+        gangioMfaFade: {
+          "0%": { opacity: 0, transform: "translateY(6px)" },
+          "100%": { opacity: 1, transform: "translateY(0)" },
+        },
         gangioPopIn: {
           "0%": { opacity: 0, transform: "scale(0.86)" },
           "60%": { opacity: 1, transform: "scale(1.03)" },

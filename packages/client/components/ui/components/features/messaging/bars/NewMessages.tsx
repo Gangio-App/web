@@ -6,7 +6,6 @@ import { styled } from "styled-system/jsx";
 import { decodeTime } from "ulid";
 
 import { useTime } from "@revolt/i18n";
-import { Ripple } from "@revolt/ui/components/design";
 import { iconSize } from "@revolt/ui/components/utils";
 
 import MdClose from "@material-design-icons/svg/filled/close.svg?component-solid";
@@ -49,16 +48,16 @@ export function NewMessages(props: Props) {
   return (
     <Show when={props.lastId()}>
       <FloatingIndicator position="top" onClick={props.jumpBack}>
-        <Ripple />
+        <span class="dot" />
         <span class={css({ flexGrow: 1 })}>
           <Trans>
             New messages since {dayjs(decodeTime(props.lastId()!)).fromNow()}
           </Trans>
         </span>
-        <span>
+        <span class="action">
           <Trans>Jump to the beginning</Trans>
         </span>
-        <CancelIcon onClick={onCancel}>
+        <CancelIcon onClick={onCancel} aria-label="Dismiss">
           <MdClose {...iconSize(16)} />
         </CancelIcon>
       </FloatingIndicator>
@@ -68,6 +67,16 @@ export function NewMessages(props: Props) {
 
 const CancelIcon = styled("div", {
   base: {
-    height: "16px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    width: "26px",
+    height: "26px",
+    borderRadius: "8px",
+    flexShrink: 0,
+    "&:hover": {
+      backgroundColor:
+        "color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent)",
+    },
   },
 });

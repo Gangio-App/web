@@ -39,6 +39,7 @@ import { MessageComposition } from "./Composition";
 import { isRequestChannel } from "@revolt/common/lib/messageRequests";
 import { RequestBar } from "../../MessageRequests";
 import { MemberSidebar } from "./MemberSidebar";
+import { PinnedSidebar } from "./PinnedSidebar";
 import { TextSearchSidebar } from "./TextSearchSidebar";
 
 /**
@@ -131,6 +132,32 @@ export function TextChannel(props: ChannelPageProps) {
     ),
   );
 
+  // The "new messages since" bar is only useful while there is something you
+  // haven't seen. Once the channel is read and you're at the bottom, drop it,
+  // unless the marker was left while the window was in the background.
+  let markerFromBackground = false;
+  createEffect(
+    on(
+      () => props.channel.id,
+      () => (markerFromBackground = false),
+    ),
+  );
+  createEffect(
+    on(
+      () => props.channel.unread,
+      (unread) => {
+        if (!unread && lastId() && !markerFromBackground) {
+          queueMicrotask(() => {
+            if (!props.channel.unread && (atEndRef ? atEndRef() : true)) {
+              setLastId(undefined);
+            }
+          });
+        }
+      },
+      { defer: true },
+    ),
+  );
+
   // Mark channel as read whenever it is marked as unread
   createEffect(
     on(
@@ -144,6 +171,7 @@ export function TextChannel(props: ChannelPageProps) {
           } else {
             // otherwise mark this location as the last read location
             if (!lastId()) {
+              markerFromBackground = true;
               // (taking away one second from the seed)
               setLastId(ulid(decodeTime(props.channel.lastMessageId!) - 1));
             }
@@ -320,32 +348,19 @@ export function TextChannel(props: ChannelPageProps) {
               }
             >
               <Match when={sidebarState().state === "search"}>
-                <WideSidebarContainer>
-                  <SidebarTitle>
-                    <Text class="label" size="large">
-                      Search Results
-                    </Text>
-                  </SidebarTitle>
-                  <TextSearchSidebar
-                    channel={props.channel}
-                    query={{
-                      query: (sidebarState() as { query: string }).query,
-                    }}
-                  />
-                </WideSidebarContainer>
+                <TextSearchSidebar
+                  channel={props.channel}
+                  query={{
+                    query: (sidebarState() as { query: string }).query,
+                  }}
+                  onClose={() => setSidebarState({ state: "default" })}
+                />
               </Match>
               <Match when={sidebarState().state === "pins"}>
-                <WideSidebarContainer>
-                  <SidebarTitle>
-                    <Text class="label" size="large">
-                      Pinned Messages
-                    </Text>
-                  </SidebarTitle>
-                  <TextSearchSidebar
-                    channel={props.channel}
-                    query={{ pinned: true, sort: "Latest" }}
-                  />
-                </WideSidebarContainer>
+                <PinnedSidebar
+                  channel={props.channel}
+                  onClose={() => setSidebarState({ state: "default" })}
+                />
               </Match>
             </Switch>
 

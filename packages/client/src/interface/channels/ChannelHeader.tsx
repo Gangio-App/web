@@ -1,4 +1,13 @@
-import { Accessor, Match, Setter, Show, Switch, createMemo } from "solid-js";
+import {
+  Accessor,
+  Match,
+  Setter,
+  Show,
+  Switch,
+  createEffect,
+  createMemo,
+  onCleanup,
+} from "solid-js";
 
 import { OFFICIAL_ACCOUNT_ID } from "@revolt/common/lib/gangio";
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
@@ -70,6 +79,38 @@ export function ChannelHeader(props: Props) {
       return "";
     }
   };
+
+  // Search as you type: commit to the sidebar shortly after typing stops.
+  let searchInput: HTMLInputElement | undefined;
+  let searchTimer: ReturnType<typeof setTimeout> | undefined;
+  onCleanup(() => clearTimeout(searchTimer));
+
+  function onSearchInput(value: string) {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      const text = value.trim();
+      if (text.length >= 2) {
+        props.setSidebarState!({ state: "search", query: text });
+      } else if (!text) {
+        props.setSidebarState!({ state: "default" });
+      }
+    }, 250);
+  }
+
+  // Keep the box in sync when the query changes from elsewhere (e.g. Escape
+  // closed the sidebar), but never overwrite what the user is typing.
+  createEffect(() => {
+    const value = searchValue();
+    if (searchInput && value !== null && document.activeElement !== searchInput) {
+      searchInput.value = value;
+    }
+  });
+
+  function clearSearch() {
+    clearTimeout(searchTimer);
+    if (searchInput) searchInput.value = "";
+    props.setSidebarState!({ state: "default" });
+  }
 
   return (
     <>
@@ -352,27 +393,78 @@ export function ChannelHeader(props: Props) {
       </Show>
 
       <Show when={searchValue() !== null}>
-        <input
+        <div
           class={css({
-            height: "40px",
-            width: "240px",
-            paddingInline: "16px",
-            borderRadius: "var(--borderRadius-full)",
-            background: "var(--md-sys-color-surface-container-high)",
+            position: "relative",
+            display: "flex",
+            alignItems: "center",
           })}
-          placeholder="Search messages..."
-          value={searchValue()!}
-          onChange={(e) =>
-            e.currentTarget.value
-              ? props.setSidebarState!({
-                  state: "search",
-                  query: e.currentTarget.value,
-                })
-              : props.setSidebarState!({
-                  state: "default",
-                })
-          }
-        />
+        >
+          <span
+            class={css({
+              position: "absolute",
+              left: "12px",
+              display: "flex",
+              pointerEvents: "none",
+              color: "var(--md-sys-color-on-surface-variant)",
+            })}
+          >
+            <Symbol size={18}>search</Symbol>
+          </span>
+          <input
+            ref={searchInput}
+            class={css({
+              height: "40px",
+              width: "240px",
+              paddingInline: "38px 34px",
+              borderRadius: "var(--borderRadius-full)",
+              border: "none",
+              outline: "none",
+              color: "var(--md-sys-color-on-surface)",
+              background: "var(--md-sys-color-surface-container-high)",
+              transition: "width 160ms, box-shadow 120ms",
+              "&:focus": {
+                width: "300px",
+                boxShadow:
+                  "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-primary) 60%, transparent)",
+              },
+              "&::placeholder": {
+                color: "var(--md-sys-color-on-surface-variant)",
+              },
+            })}
+            placeholder={t`Search messages`}
+            onInput={(e) => onSearchInput(e.currentTarget.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") clearSearch();
+            }}
+          />
+          <Show when={searchValue()}>
+            <button
+              type="button"
+              aria-label={t`Clear search`}
+              onClick={clearSearch}
+              class={css({
+                position: "absolute",
+                right: "6px",
+                display: "grid",
+                placeItems: "center",
+                width: "28px",
+                height: "28px",
+                border: "none",
+                borderRadius: "50%",
+                cursor: "pointer",
+                color: "var(--md-sys-color-on-surface-variant)",
+                background: "transparent",
+                "&:hover": {
+                  background:
+                    "color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent)",
+                },
+              })}
+            >
+              <Symbol size={16}>close</Symbol>
+            </button>
+          </Show>
+        </div>
       </Show>
     </>
   );

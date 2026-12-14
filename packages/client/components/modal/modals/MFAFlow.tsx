@@ -23,6 +23,7 @@ import {
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { useModals } from "..";
+import { Field } from "./MFAField";
 import { Modals } from "../types";
 
 /**
@@ -203,7 +204,13 @@ export function MFAFlowModal(
           ? undefined
           : props.onClose()
       }
-      title={<Trans>Confirm it's you</Trans>}
+      title={
+        props.state === "unknown" ? (
+          <Trans>Two-step verification</Trans>
+        ) : (
+          <Trans>Confirm it's you</Trans>
+        )
+      }
       actions={getActions()}
       isDisabled={group.isPending}
     >
@@ -254,27 +261,29 @@ export function MFAFlowModal(
                   </div>
                   <Switch>
                     <Match when={method() === "Password"}>
-                      <Form2.TextField
-                        name="password"
+                      <Field
                         control={group.controls.password}
                         type="password"
                         label={t`Password`}
+                        autocomplete="current-password"
                       />
                     </Match>
                     <Match when={method() === "Totp"}>
-                      <Form2.TextField
-                        name="totp_code"
+                      <Field
                         control={group.controls.totp_code}
                         type="text"
                         label={t`6-digit code`}
+                        autocomplete="one-time-code"
+                        code
+                        onComplete={() => onSubmit()}
                       />
                     </Match>
                     <Match when={method() === "Recovery"}>
-                      <Form2.TextField
-                        name="recovery_code"
+                      <Field
                         control={group.controls.recovery_code}
                         type="text"
                         label={t`Recovery code`}
+                        autocomplete="off"
                       />
                     </Match>
                   </Switch>
@@ -319,6 +328,7 @@ const Flow = styled("div", {
 
 const Card = styled("div", {
   base: {
+    animation: "gangioMfaFade 180ms ease-out",
     display: "flex",
     flexDirection: "column",
     overflow: "hidden",
@@ -352,6 +362,7 @@ const Card = styled("div", {
       color: "var(--md-sys-color-on-surface-variant)",
     },
     "& .head + *": { margin: "14px 16px" },
+    "& .head + * input": { minWidth: 0 },
     "& .back": {
       display: "inline-flex",
       alignItems: "center",

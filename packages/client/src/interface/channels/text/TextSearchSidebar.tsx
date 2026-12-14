@@ -1,11 +1,36 @@
-import { For, Show, Suspense, createSignal } from "solid-js";
+import { For, Match, Show, Switch, createSignal } from "solid-js";
 
-import { Trans } from "@lingui-solid/solid/macro";
+import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { useQuery } from "@tanstack/solid-query";
 import { API, Channel } from "stoat.js";
+import { css } from "styled-system/css";
+import { styled } from "styled-system/jsx";
 
 import { Message } from "@revolt/app";
-import { Button, CircularProgress, Row } from "@revolt/ui";
+import { useNavigate } from "@revolt/routing";
+import { CircularProgress } from "@revolt/ui";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
+
+import {
+  ActionButton,
+  Actions,
+  Body,
+  Card,
+  Center,
+  CloseButton,
+  Empty,
+  EmptyIcon,
+  EmptyText,
+  EmptyTitle,
+  Header,
+  HeaderIcon,
+  List,
+  Panel,
+  Sub,
+  Title,
+} from "./SidebarParts";
+
+type Sort = NonNullable<API.DataMessageSearch["sort"]>;
 
 /**
  * Message search sidebar
@@ -13,60 +38,141 @@ import { Button, CircularProgress, Row } from "@revolt/ui";
 export function TextSearchSidebar(props: {
   channel: Channel;
   query: Omit<API.DataMessageSearch, "include_users">;
+  onClose: () => void;
 }) {
-  const [sort, setSort] = createSignal<API.DataMessageSearch["sort"]>("Latest");
+  const { t } = useLingui();
+  const navigate = useNavigate();
+  const [sort, setSort] = createSignal<Sort>("Latest");
 
   const query = useQuery(() => ({
     queryKey: ["search", props.channel.id, props.query, sort()],
     queryFn: () =>
       props.channel
-        .searchWithUsers(
-          props.query.sort
-            ? props.query
-            : {
-                ...props.query,
-                sort: sort(),
-              },
-        )
+        .searchWithUsers({ ...props.query, sort: sort() })
         .then((result) => result.messages),
+    // keep showing the previous results while the next query loads
+    placeholderData: (previous: unknown) => previous as never,
   }));
 
+  const resultsLabel = () => {
+    const count = query.data?.length ?? 0;
+    const text = props.query.query ?? "";
+    return t`${count} for “${text}”`;
+  };
+
+  const SORTS: { value: Sort; label: () => string }[] = [
+    { value: "Relevance", label: () => t`Best match` },
+    { value: "Latest", label: () => t`Newest` },
+    { value: "Oldest", label: () => t`Oldest` },
+  ];
+
   return (
-    <>
-      <Show when={!props.query.sort}>
-        <Row justify="stretch">
-          <Button
-            group="connected-start"
-            groupActive={sort() === "Relevance"}
-            onPress={() => setSort("Relevance")}
-          >
-            <Trans>Relevance</Trans>
-          </Button>
-          <Button
-            group="connected"
-            groupActive={sort() === "Latest"}
-            onPress={() => setSort("Latest")}
-          >
-            <Trans>Latest</Trans>
-          </Button>
-          <Button
-            group="connected-end"
-            groupActive={sort() === "Oldest"}
-            onPress={() => setSort("Oldest")}
-          >
-            <Trans>Oldest</Trans>
-          </Button>
-        </Row>
-      </Show>
-      <Suspense fallback={<CircularProgress />}>
-        <For each={query.data}>
-          {(message) => (
-            <a href={message.path}>
-              <Message message={message} isLink />
-            </a>
+    <Panel>
+      <Header>
+        <HeaderIcon>
+          <Symbol size={20}>search</Symbol>
+        </HeaderIcon>
+        <div class={css({ flexGrow: 1, minWidth: 0 })}>
+          <Title>
+            <Trans>Search results</Trans>
+          </Title>
+          <Sub class={css({ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" })}>
+            <Show
+              when={query.data && !query.isFetching}
+              fallback={<Trans>Searching…</Trans>}
+            >
+              {resultsLabel()}
+            </Show>
+          </Sub>
+        </div>
+        <CloseButton onClick={props.onClose} aria-label={t`Close`}>
+          <Symbol size={18}>close</Symbol>
+        </CloseButton>
+      </Header>
+
+      <Chips>
+        <For each={SORTS}>
+          {(item) => (
+            <Chip
+              data-active={sort() === item.value ? "" : undefined}
+              onClick={() => setSort(item.value)}
+            >
+              {item.label()}
+            </Chip>
           )}
         </For>
-      </Suspense>
-    </>
+      </Chips>
+
+      <Switch>
+        <Match when={query.isPending}>
+          <Center>
+            <CircularProgress />
+          </Center>
+        </Match>
+        <Match when={query.data && query.data.length === 0}>
+          <Empty>
+            <EmptyIcon>
+              <Symbol size={26}>search_off</Symbol>
+            </EmptyIcon>
+            <EmptyTitle>
+              <Trans>No messages found</Trans>
+            </EmptyTitle>
+            <EmptyText>
+              <Trans>Try a different word, or check the spelling.</Trans>
+            </EmptyText>
+          </Empty>
+        </Match>
+        <Match when={query.data}>
+          <List style={{ opacity: query.isFetching ? 0.55 : 1, transition: "opacity 120ms" }}>
+            <For each={query.data}>
+              {(message) => (
+                <Card>
+                  <Body>
+                    <Message message={message} isLink />
+                  </Body>
+                  <Actions>
+                    <ActionButton onClick={() => navigate(message.path)}>
+                      <Symbol size={16}>arrow_outward</Symbol>
+                      <Trans>Jump</Trans>
+                    </ActionButton>
+                  </Actions>
+                </Card>
+              )}
+            </For>
+          </List>
+        </Match>
+      </Switch>
+    </Panel>
   );
 }
+
+const Chips = styled("div", {
+  base: {
+    display: "flex",
+    gap: "6px",
+    padding: "0 4px 2px var(--gap-md)",
+  },
+});
+
+const Chip = styled("button", {
+  base: {
+    padding: "5px 12px",
+    borderRadius: "999px",
+    border: "none",
+    cursor: "pointer",
+    fontSize: "12.5px",
+    fontWeight: 700,
+    color: "var(--md-sys-color-on-surface-variant)",
+    background:
+      "color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent)",
+    "&:hover": {
+      color: "var(--md-sys-color-on-surface)",
+      background:
+        "color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent)",
+    },
+    "&[data-active]": {
+      color: "var(--md-sys-color-on-primary-container)",
+      background: "var(--md-sys-color-primary-container)",
+    },
+  },
+});

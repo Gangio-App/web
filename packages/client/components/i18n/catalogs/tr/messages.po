@@ -8834,3 +8834,99 @@ msgstr "Bu hesap bir bot"
 #: components/app/interface/BoosterCelebration.tsx
 msgid "<0/> just boosted the server!"
 msgstr "<0/> sunucuyu takviye etti!"
+
+#: src/interface/channels/text/PinnedSidebar.tsx
+msgid "Pinned messages"
+msgstr "Sabitlenmiş mesajlar"
+
+#: src/interface/channels/text/PinnedSidebar.tsx
+msgid "{count} pinned in this channel"
+msgstr "Bu kanalda {count} sabitlenmiş"
+
+#: src/interface/channels/text/PinnedSidebar.tsx
+msgid "Nothing pinned yet"
+msgstr "Henüz sabitlenmiş bir şey yok"
+
+#: src/interface/channels/text/PinnedSidebar.tsx
+msgid "Pin important messages from the message menu and they'll show up here for everyone."
+msgstr "Önemli mesajları mesaj menüsünden sabitle, herkes için burada görünsün."
+
+#: src/interface/channels/text/PinnedSidebar.tsx
+msgid "Unpin"
+msgstr "Sabitlemeyi kaldır"
+
+#: src/interface/channels/text/PinnedSidebar.tsx
+msgid "Best match"
+msgstr "En uygun"
+
+#: src/interface/channels/text/PinnedSidebar.tsx
+msgid "Newest"
+msgstr "En yeni"
+
+#: src/interface/channels/text/PinnedSidebar.tsx
+msgid "Search results"
+msgstr "Arama sonuçları"
+
+#: src/interface/channels/text/PinnedSidebar.tsx
+msgid "Searching…"
+msgstr "Aranıyor…"
+
+#: src/interface/channels/text/PinnedSidebar.tsx
+msgid "{count} for “{text}”"
+msgstr "“{text}” için {count} sonuç"
+
+#: src/interface/channels/text/PinnedSidebar.tsx
+msgid "No messages found"
+msgstr "Mesaj bulunamadı"
+
+#: src/interface/channels/text/PinnedSidebar.tsx
+msgid "Try a different word, or check the spelling."
+msgstr "Başka bir kelime dene ya da yazımı kontrol et."
+
+#: src/interface/channels/text/PinnedSidebar.tsx
+msgid "Search messages"
+msgstr "Mesajlarda ara"
+
+#: src/interface/channels/text/PinnedSidebar.tsx
+msgid "Clear search"
+msgstr "Aramayı temizle"
+
+#: src/interface/channels/text/PinnedSidebar.tsx
+msgid "Two-step verification"
+msgstr "İki adımlı doğrulama"
+
+#: src/interface/channels/text/PinnedSidebar.tsx
+msgid "Keep your account safe"
+msgstr "Hesabını güvende tut"
+
+#: src/interface/channels/text/PinnedSidebar.tsx
+msgid "Turn on two-factor authentication. Even if someone gets your password, they can't log in without your phone."
+msgstr "İki faktörlü doğrulamayı aç. Biri şifreni ele geçirse bile telefonun olmadan giriş yapamaz."
+
+#: src/interface/channels/text/PinnedSidebar.tsx
+msgid "Takes about a minute"
+msgstr "Yaklaşık bir dakika sürer"
+
+#: src/interface/channels/text/PinnedSidebar.tsx
+msgid "Works with any authenticator app"
+msgstr "Her doğrulama uygulamasıyla çalışır"
+
+#: src/interface/channels/text/PinnedSidebar.tsx
+msgid "Recovery codes if you lose your phone"
+msgstr "Telefonunu kaybedersen kurtarma kodları var"
+
+#: src/interface/channels/text/PinnedSidebar.tsx
+msgid "Turn on 2FA"
+msgstr "2FA'yı aç"
+
+#: src/interface/channels/text/PinnedSidebar.tsx
+msgid "Remind me later"
+msgstr "Sonra hatırlat"
+
+#: src/interface/channels/text/PinnedSidebar.tsx
+msgid "Don't remind me again"
+msgstr "Bir daha hatırlatma"
+
+#: src/interface/channels/text/PinnedSidebar.tsx
+msgid "Two-factor authentication"
+msgstr "İki faktörlü doğrulama"

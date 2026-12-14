@@ -10,6 +10,7 @@ import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { useModals } from "..";
 import { Modals } from "../types";
+import { Field } from "./MFAField";
 
 /**
  * Modal to display QR code and secret key for MFA and accept the correct code
@@ -153,10 +154,13 @@ export function MFAEnableTOTPModal(
               </div>
             </div>
             <div class="field">
-              <Form2.TextField
-                name="code"
+              <Field
                 control={group.controls.code}
+                type="text"
                 label={t`6-digit code`}
+                autocomplete="one-time-code"
+                code
+                onComplete={() => onSubmit()}
               />
             </div>
           </Card>
