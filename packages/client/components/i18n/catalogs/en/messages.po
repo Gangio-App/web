@@ -100,10 +100,9 @@ msgstr "{0} changed the channel description"
 msgid "{0} changed the channel icon"
 msgstr "{0} changed the channel icon"
 
-#. placeholder {0}: p().streak
 #: src/interface/Home.tsx
-msgid "{0} day streak"
-msgstr "{0} day streak"
+#~ msgid "{0} day streak"
+#~ msgstr "{0} day streak"
 
 #: components/app/interface/settings/server/emojis/EmojiList.tsx
 #~ msgid "{0} emoji slots remaining"
@@ -377,12 +376,12 @@ msgid "{n} emoji slots"
 msgstr "{n} emoji slots"
 
 #: src/interface/Home.tsx
-msgid "{n} friends are online."
-msgstr "{n} friends are online."
+#~ msgid "{n} friends are online."
+#~ msgstr "{n} friends are online."
 
 #: src/interface/Home.tsx
-msgid "{n} friends online, {v} hanging out in voice."
-msgstr "{n} friends online, {v} hanging out in voice."
+#~ msgid "{n} friends online, {v} hanging out in voice."
+#~ msgstr "{n} friends online, {v} hanging out in voice."
 
 #: components/modal/modals/Invite.tsx
 msgid "{n} members"
@@ -588,12 +587,12 @@ msgid "1 day"
 msgstr "1 day"
 
 #: src/interface/Home.tsx
-msgid "1 friend is online."
-msgstr "1 friend is online."
+#~ msgid "1 friend is online."
+#~ msgstr "1 friend is online."
 
 #: src/interface/Home.tsx
-msgid "1 friend online, {v} hanging out in voice."
-msgstr "1 friend online, {v} hanging out in voice."
+#~ msgid "1 friend online, {v} hanging out in voice."
+#~ msgstr "1 friend online, {v} hanging out in voice."
 
 #: components/modal/modals/CustomStatus.tsx
 #: components/modal/modals/CreatePoll.tsx
@@ -1023,8 +1022,8 @@ msgstr "Add some friends to send them gifts."
 #~ msgstr "Add status text"
 
 #: src/interface/Home.tsx
-msgid "Add your first friend"
-msgstr "Add your first friend"
+#~ msgid "Add your first friend"
+#~ msgstr "Add your first friend"
 
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "Adds a send button next to the message box."
@@ -1072,7 +1071,6 @@ msgstr "Age-restricted channel"
 msgid "All"
 msgstr "All"
 
-#: src/interface/Home.tsx
 #: src/interface/Friends.tsx
 msgid "All friends"
 msgstr "All friends"
@@ -2457,8 +2455,8 @@ msgstr "Create a channel before inviting others!"
 #~ msgstr "Create a group"
 
 #: src/interface/Home.tsx
-#~ msgid "Create a group or server"
-#~ msgstr "Create a group or server"
+msgid "Create a group or server"
+msgstr "Create a group or server"
 
 #: components/modal/modals/CreateBot.tsx
 msgid "Create a new bot"
@@ -2483,8 +2481,8 @@ msgid "Create a poll"
 msgstr "Create a poll"
 
 #: src/interface/Home.tsx
-msgid "Create a server"
-msgstr "Create a server"
+#~ msgid "Create a server"
+#~ msgstr "Create a server"
 
 #: components/modal/modals/CreateWebhook.tsx
 msgid "Create a webhook"
@@ -2677,7 +2675,6 @@ msgid "Cut"
 msgstr "Cut"
 
 #: src/interface/Shop.tsx
-#: src/interface/Home.tsx
 #: src/interface/GangCoins.tsx
 msgid "Daily check-in"
 msgstr "Daily check-in"
@@ -2885,8 +2882,8 @@ msgid "Desktop"
 msgstr "Desktop"
 
 #: src/interface/Home.tsx
-msgid "Desktop app"
-msgstr "Desktop app"
+#~ msgid "Desktop app"
+#~ msgstr "Desktop app"
 
 #: components/app/interface/settings/user/Notifications.tsx
 #: components/app/interface/settings/user/Notifications.tsx
@@ -2919,8 +2916,8 @@ msgid "Digit {0}"
 msgstr "Digit {0}"
 
 #: src/interface/Home.tsx
-msgid "Direct message"
-msgstr "Direct message"
+#~ msgid "Direct message"
+#~ msgstr "Direct message"
 
 #: components/modal/modals/Inbox.tsx
 msgid "Direct Message"
@@ -2986,8 +2983,8 @@ msgid "Discover"
 msgstr "Discover"
 
 #: src/interface/Home.tsx
-#~ msgid "Discover Gangio"
-#~ msgstr "Discover Gangio"
+msgid "Discover Gangio"
+msgstr "Discover Gangio"
 
 #: src/interface/Friends.tsx
 msgid "Discover servers"
@@ -3073,8 +3070,8 @@ msgid "Donate"
 msgstr "Donate"
 
 #: src/interface/Home.tsx
-#~ msgid "Donate to Gangio"
-#~ msgstr "Donate to Gangio"
+msgid "Donate to Gangio"
+msgstr "Donate to Gangio"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Donated to Gangio"
@@ -3101,8 +3098,8 @@ msgid "Download for Windows"
 msgstr "Download for Windows"
 
 #: src/interface/Home.tsx
-#~ msgid "Download Gangio Desktop"
-#~ msgstr "Download Gangio Desktop"
+msgid "Download Gangio Desktop"
+msgstr "Download Gangio Desktop"
 
 #: src/interface/DownloadBar.tsx
 msgid "Download the app"
@@ -3145,16 +3142,16 @@ msgstr "Early adopter"
 #~ msgstr "Earn"
 
 #: src/interface/Home.tsx
-msgid "Earn badges"
-msgstr "Earn badges"
+#~ msgid "Earn badges"
+#~ msgstr "Earn badges"
 
 #: src/interface/Shop.tsx
 msgid "Earn coins"
 msgstr "Earn coins"
 
 #: src/interface/Home.tsx
-#~ msgid "Earn coins by hanging out and spend them on frames, name styles, gifts and boosts."
-#~ msgstr "Earn coins by hanging out and spend them on frames, name styles, gifts and boosts."
+msgid "Earn coins by hanging out and spend them on frames, name styles, gifts and boosts."
+msgstr "Earn coins by hanging out and spend them on frames, name styles, gifts and boosts."
 
 #: components/auth/src/AuthPage.tsx
 msgid "Earn Gang Coins and style your profile"
@@ -3518,8 +3515,8 @@ msgid "Everyone sees it while you type, with its own animation."
 msgstr "Everyone sees it while you type, with its own animation."
 
 #: src/interface/Home.tsx
-msgid "Everyone's offline"
-msgstr "Everyone's offline"
+#~ msgid "Everyone's offline"
+#~ msgstr "Everyone's offline"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Exclude from slowmode"
@@ -3583,7 +3580,6 @@ msgstr "Family Center"
 msgid "feedback"
 msgstr "feedback"
 
-#: src/interface/Home.tsx
 #: components/app/interface/settings/UserSettings.tsx
 #: components/app/interface/settings/user/Feedback.tsx
 msgid "Feedback"
@@ -3598,8 +3594,8 @@ msgid "Filter suspected spam"
 msgstr "Filter suspected spam"
 
 #: src/interface/Home.tsx
-#~ msgid "Find a community based on your hobbies or interests."
-#~ msgstr "Find a community based on your hobbies or interests."
+msgid "Find a community based on your hobbies or interests."
+msgstr "Find a community based on your hobbies or interests."
 
 #: src/interface/Discover.tsx
 msgid "Find bots"
@@ -3776,8 +3772,8 @@ msgid "Friends of friends"
 msgstr "Friends of friends"
 
 #: src/interface/Home.tsx
-msgid "Friends online"
-msgstr "Friends online"
+#~ msgid "Friends online"
+#~ msgstr "Friends online"
 
 #: components/app/interface/settings/user/ContentSocial.tsx
 msgid "Friends only"
@@ -3839,8 +3835,6 @@ msgstr "Gang Coins balance"
 
 #: src/interface/Shop.tsx
 #: src/interface/Shop.tsx
-#: src/interface/Home.tsx
-#: src/interface/Home.tsx
 #: src/interface/navigation/UserPanel.tsx
 #: src/interface/navigation/servers/ServerList.tsx
 #: src/interface/navigation/channels/HomeSidebar.tsx
@@ -3964,8 +3958,8 @@ msgid "Get the desktop app"
 msgstr "Get the desktop app"
 
 #: src/interface/Home.tsx
-#~ msgid "Get the native desktop app for Windows and macOS."
-#~ msgstr "Get the native desktop app for Windows and macOS."
+msgid "Get the native desktop app for Windows and macOS."
+msgstr "Get the native desktop app for Windows and macOS."
 
 #: components/modal/modals/ShopGift.tsx
 msgid "Gift sent!"
@@ -3980,8 +3974,8 @@ msgid "Gifts"
 msgstr "Gifts"
 
 #: src/interface/Home.tsx
-#~ msgid "Give feedback on Gangio"
-#~ msgstr "Give feedback on Gangio"
+msgid "Give feedback on Gangio"
+msgstr "Give feedback on Gangio"
 
 #: components/modal/modals/ReportContent.tsx
 msgid "Give us some detail"
@@ -4052,8 +4046,8 @@ msgid "Go to the Gangio Lounge"
 msgstr "Go to the Gangio Lounge"
 
 #: src/interface/Home.tsx
-#~ msgid "Go to the Gangio Official Server"
-#~ msgstr "Go to the Gangio Official Server"
+msgid "Go to the Gangio Official Server"
+msgstr "Go to the Gangio Official Server"
 
 #: src/interface/Home.tsx
 #: src/interface/Home.tsx
@@ -4074,16 +4068,16 @@ msgid "Good"
 msgstr "Good"
 
 #: src/interface/Home.tsx
-msgid "Good afternoon"
-msgstr "Good afternoon"
+#~ msgid "Good afternoon"
+#~ msgstr "Good afternoon"
 
 #: src/interface/Home.tsx
-msgid "Good evening"
-msgstr "Good evening"
+#~ msgid "Good evening"
+#~ msgstr "Good evening"
 
 #: src/interface/Home.tsx
-msgid "Good morning"
-msgstr "Good morning"
+#~ msgid "Good morning"
+#~ msgstr "Good morning"
 
 #~ msgid "Google"
 #~ msgstr "Google"
@@ -4105,12 +4099,12 @@ msgid "Greet new members with a short message and point them to the right channe
 msgstr "Greet new members with a short message and point them to the right channels. They see it once, the first time they open the server."
 
 #: src/interface/Home.tsx
-msgid "Group"
-msgstr "Group"
+#~ msgid "Group"
+#~ msgstr "Group"
 
 #: src/interface/Home.tsx
-msgid "Group call"
-msgstr "Group call"
+#~ msgid "Group call"
+#~ msgstr "Group call"
 
 #. placeholder {0}: props.server.name
 #: components/modal/modals/CreateCategory.tsx
@@ -4142,6 +4136,10 @@ msgstr "Hang out in voice with {goal} different friends"
 msgid "Hang out with voice, video and screen sharing"
 msgstr "Hang out with voice, video and screen sharing"
 
+#: src/interface/Home.tsx
+msgid "Hang out with your friends, your way."
+msgstr "Hang out with your friends, your way."
+
 #: components/auth/src/AuthPage.tsx
 msgid "Hang out with your gang."
 msgstr "Hang out with your gang."
@@ -4155,8 +4153,8 @@ msgstr "Hang out with your people"
 #~ msgstr "Hanging out in voice"
 
 #: src/interface/Home.tsx
-msgid "Hanging out now"
-msgstr "Hanging out now"
+#~ msgid "Hanging out now"
+#~ msgstr "Hanging out now"
 
 #: components/modal/modals/ReportContent.tsx
 msgid "Harassment or cyberbullying"
@@ -4528,8 +4526,8 @@ msgid "Invite"
 msgstr "Invite"
 
 #: src/interface/Home.tsx
-#~ msgid "Invite all of your friends, some cool bots, and throw a big party."
-#~ msgstr "Invite all of your friends, some cool bots, and throw a big party."
+msgid "Invite all of your friends, some cool bots, and throw a big party."
+msgstr "Invite all of your friends, some cool bots, and throw a big party."
 
 #: components/app/interface/settings/server/BoostPerks.tsx
 #: components/app/interface/settings/server/Boost.tsx
@@ -4549,7 +4547,6 @@ msgid "Invite Code"
 msgstr "Invite Code"
 
 #: src/interface/Shop.tsx
-#: src/interface/Home.tsx
 #: src/interface/GangCoins.tsx
 msgid "Invite friends"
 msgstr "Invite friends"
@@ -4563,12 +4560,12 @@ msgid "Invite friends to Gangio"
 msgstr "Invite friends to Gangio"
 
 #: src/interface/Home.tsx
-msgid "Invite friends with your link and earn Genesis badges."
-msgstr "Invite friends with your link and earn Genesis badges."
+#~ msgid "Invite friends with your link and earn Genesis badges."
+#~ msgstr "Invite friends with your link and earn Genesis badges."
 
 #: src/interface/Home.tsx
-#~ msgid "Invite friends, earn badges"
-#~ msgstr "Invite friends, earn badges"
+msgid "Invite friends, earn badges"
+msgstr "Invite friends, earn badges"
 
 #: components/app/interface/ServerTagCard.tsx
 msgid "Invite only"
@@ -4644,8 +4641,8 @@ msgid "It's quiet for now…"
 msgstr "It's quiet for now…"
 
 #: src/interface/Home.tsx
-msgid "It's quiet right now. Start something?"
-msgstr "It's quiet right now. Start something?"
+#~ msgid "It's quiet right now. Start something?"
+#~ msgstr "It's quiet right now. Start something?"
 
 #: components/modal/modals/ShopCheckout.tsx
 msgid "It's yours!"
@@ -4654,8 +4651,6 @@ msgstr "It's yours!"
 #~ msgid "January"
 #~ msgstr "January"
 
-#: src/interface/Home.tsx
-#: src/interface/Home.tsx
 #: src/interface/Discover.tsx
 #: src/interface/ActivityFeed.tsx
 #: components/ui/components/features/messaging/elements/Invite.tsx
@@ -4697,6 +4692,7 @@ msgid "Join the Gangio Lounge"
 msgstr "Join the Gangio Lounge"
 
 #: src/interface/Shop.tsx
+#: src/interface/Home.tsx
 msgid "Join the Gangio Official Server"
 msgstr "Join the Gangio Official Server"
 
@@ -4751,8 +4747,8 @@ msgid "Jump"
 msgstr "Jump"
 
 #: src/interface/Home.tsx
-msgid "Jump back in"
-msgstr "Jump back in"
+#~ msgid "Jump back in"
+#~ msgstr "Jump back in"
 
 #: components/ui/components/features/messaging/bars/JumpToBottom.tsx
 msgid "Jump to present"
@@ -4904,8 +4900,8 @@ msgid "Let people find and join your server from Discover."
 msgstr "Let people find and join your server from Discover."
 
 #: src/interface/Home.tsx
-#~ msgid "Let us know how we can improve our app by giving us feedback."
-#~ msgstr "Let us know how we can improve our app by giving us feedback."
+msgid "Let us know how we can improve our app by giving us feedback."
+msgstr "Let us know how we can improve our app by giving us feedback."
 
 #. placeholder {0}: level()
 #: components/app/interface/BoostGoal.tsx
@@ -5300,8 +5296,8 @@ msgid "Message #general"
 msgstr "Message #general"
 
 #: src/interface/Home.tsx
-msgid "Message a friend or join a server to get things going."
-msgstr "Message a friend or join a server to get things going."
+#~ msgid "Message a friend or join a server to get things going."
+#~ msgstr "Message a friend or join a server to get things going."
 
 #: components/app/interface/settings/user/appearance/AppearanceMenuClassic.tsx
 msgid "Message Group Spacing"
@@ -5766,8 +5762,8 @@ msgid "No colour"
 msgstr "No colour"
 
 #: src/interface/Home.tsx
-msgid "No conversations yet"
-msgstr "No conversations yet"
+#~ msgid "No conversations yet"
+#~ msgstr "No conversations yet"
 
 #: components/modal/modals/CustomStatus.tsx
 msgid "No emoji"
@@ -5922,8 +5918,8 @@ msgid "Nobody matches that search."
 msgstr "Nobody matches that search."
 
 #: src/interface/Home.tsx
-msgid "Nobody's in voice yet"
-msgstr "Nobody's in voice yet"
+#~ msgid "Nobody's in voice yet"
+#~ msgstr "Nobody's in voice yet"
 
 #: components/modal/modals/CreateChannel.tsx
 #: components/app/menus/ServerContextMenu.tsx
@@ -6049,8 +6045,8 @@ msgid "Official Gangio account"
 msgstr "Official Gangio account"
 
 #: src/interface/Home.tsx
-msgid "Official server"
-msgstr "Official server"
+#~ msgid "Official server"
+#~ msgstr "Official server"
 
 #: src/interface/navigation/channels/ServerSidebar.tsx
 #: components/modal/modals/UserProfile.tsx
@@ -6202,6 +6198,7 @@ msgid "Open server settings"
 msgstr "Open server settings"
 
 #: src/interface/Shortcuts.tsx
+#: src/interface/Home.tsx
 msgid "Open settings"
 msgstr "Open settings"
 
@@ -6697,8 +6694,8 @@ msgid "Quests are taking a break. Check back soon!"
 msgstr "Quests are taking a break. Check back soon!"
 
 #: src/interface/Home.tsx
-msgid "Quick actions"
-msgstr "Quick actions"
+#~ msgid "Quick actions"
+#~ msgstr "Quick actions"
 
 #: src/interface/DownloadBar.tsx
 msgid "Quicker to open and always one click away."
@@ -7703,8 +7700,8 @@ msgid "Share work and get feedback"
 msgstr "Share work and get feedback"
 
 #: src/interface/Home.tsx
-#~ msgid "Share your invite link and unlock exclusive Genesis profile badges."
-#~ msgstr "Share your invite link and unlock exclusive Genesis profile badges."
+msgid "Share your invite link and unlock exclusive Genesis profile badges."
+msgstr "Share your invite link and unlock exclusive Genesis profile badges."
 
 #: components/app/interface/settings/user/Referrals.tsx
 msgid "Share your personal referral link. When your friends sign up, you'll earn exclusive profile badges as a thank you."
@@ -8170,12 +8167,12 @@ msgid "Super reactions"
 msgstr "Super reactions"
 
 #: src/interface/Home.tsx
-msgid "Support Gangio"
-msgstr "Support Gangio"
+#~ msgid "Support Gangio"
+#~ msgstr "Support Gangio"
 
 #: src/interface/Home.tsx
-#~ msgid "Support the project by donating - thank you!"
-#~ msgstr "Support the project by donating - thank you!"
+msgid "Support the project by donating - thank you!"
+msgstr "Support the project by donating - thank you!"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Supported Gangio with a donation."
@@ -8697,7 +8694,6 @@ msgstr "Type their username and #tag. Capitals matter."
 #~ msgid "typing indicator emoji animation yapping"
 #~ msgstr "typing indicator emoji animation yapping"
 
-#: src/interface/Home.tsx
 #: components/modal/modals/ShopCheckout.tsx
 #: components/app/interface/settings/user/profile/EditProfile.tsx
 msgid "Typing Vibe"
@@ -8820,8 +8816,8 @@ msgid "Until I turn it back on"
 msgstr "Until I turn it back on"
 
 #: src/interface/Home.tsx
-msgid "Up late"
-msgstr "Up late"
+#~ msgid "Up late"
+#~ msgstr "Up late"
 
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Up to three parents or guardians per teen account."
@@ -9322,8 +9318,8 @@ msgid "What anyone wrote, in DMs or servers"
 msgstr "What anyone wrote, in DMs or servers"
 
 #: src/interface/Home.tsx
-#~ msgid "What are Gang Coins?"
-#~ msgstr "What are Gang Coins?"
+msgid "What are Gang Coins?"
+msgstr "What are Gang Coins?"
 
 #: components/modal/modals/CustomStatus.tsx
 #: components/modal/modals/CustomStatus.tsx
@@ -9388,8 +9384,8 @@ msgstr "When a friend plays a game, listens to music or hangs out in voice, you'
 #~ msgstr "When friends play a game, listen to music, stream or hang out in voice, you'll see it here."
 
 #: src/interface/Home.tsx
-msgid "When people you know jump into a voice channel, it shows up here so you can join them."
-msgstr "When people you know jump into a voice channel, it shows up here so you can join them."
+#~ msgid "When people you know jump into a voice channel, it shows up here so you can join them."
+#~ msgstr "When people you know jump into a voice channel, it shows up here so you can join them."
 
 #: components/modal/modals/Inbox.tsx
 msgid "When someone @mentions you, it'll show up here."
@@ -9524,8 +9520,8 @@ msgid "You are sharing your screen"
 msgstr "You are sharing your screen"
 
 #: src/interface/Home.tsx
-#~ msgid "You can also click the gear icon in the bottom left."
-#~ msgstr "You can also click the gear icon in the bottom left."
+msgid "You can also click the gear icon in the bottom left."
+msgstr "You can also click the gear icon in the bottom left."
 
 #: src/interface/Home.tsx
 #~ msgid "You can also right-click the user icon in the top left, or left click it if you're already home."
@@ -9540,6 +9536,7 @@ msgstr "You can now wear a tag from {0}"
 msgid "You can re-open it later, but it will disappear on both sides."
 msgstr "You can re-open it later, but it will disappear on both sides."
 
+#: src/interface/Home.tsx
 #: components/app/interface/settings/user/Feedback.tsx
 #: components/app/interface/settings/user/Feedback.tsx
 msgid "You can report issues and discuss improvements with us directly here."
