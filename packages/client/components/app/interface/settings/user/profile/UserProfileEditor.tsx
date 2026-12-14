@@ -1,3 +1,5 @@
+import { EmailGate } from "@revolt/app/interface/EmailConfirm";
+import { emailConfirmed } from "@revolt/common/lib/emailConfirm";
 import { createFormControl, createFormGroup } from "solid-forms";
 import { Show, createEffect, createMemo, createSignal, on, onCleanup } from "solid-js";
 import { createStore } from "solid-js/store";
@@ -213,6 +215,20 @@ export function UserProfileEditor(props: { user: User }) {
   }
 
   return (
+    <>
+    <Show when={!emailConfirmed()}>
+      <EmailGate
+        variant="callout"
+        title={<Trans>Confirm your email to edit your profile</Trans>}
+        description={
+          <Trans>
+            Confirm your email before changing your display name, avatar, banner, bio or pronouns. You can still
+            preview it here.
+          </Trans>
+        }
+      />
+    </Show>
+    <fieldset disabled={!emailConfirmed()} style={{ all: "unset", display: "contents" }}>
     <form onSubmit={submit}>
       <Card>
         <Banner
@@ -314,6 +330,8 @@ export function UserProfileEditor(props: { user: User }) {
         </SaveBar>
       </Show>
     </form>
+    </fieldset>
+    </>
   );
 }
 

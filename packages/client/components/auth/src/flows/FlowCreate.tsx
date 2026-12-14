@@ -21,6 +21,7 @@ import {
   dobFrom,
   openSteamLogin,
 } from "./AuthUI";
+import { useModals } from "@revolt/modal";
 import { useState } from "@revolt/state";
 import { TransitionType } from "@revolt/client/Controller";
 
@@ -35,7 +36,8 @@ export default function FlowCreate() {
   const { code } = useParams();
   const [searchParams] = useSearchParams();
   const state = useState();
-  const { lifecycle } = useClientLifecycle();
+  const { lifecycle, login } = useClientLifecycle();
+  const modals = useModals();
 
   /**
    * Persist a referral code (referrer userId) so we can claim it after login.
@@ -116,8 +118,21 @@ export default function FlowCreate() {
       /* ignore storage errors */
     }
 
-    setFlowCheckEmail(email);
-    navigate("/login/check", { replace: true });
+    // Sign straight in: the account works right away and the email is
+    // confirmed later with a code (until then some features stay locked).
+    try {
+      await fetch("/api/verify/public/activate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      await login({ email, password }, modals, () => Promise.reject("Cancelled"));
+      navigate("/login", { replace: true });
+    } catch {
+      // Older servers still need the emailed link.
+      setFlowCheckEmail(email);
+      navigate("/login/check", { replace: true });
+    }
   }
 
   const isInviteOnly = () => {

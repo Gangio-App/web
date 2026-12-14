@@ -13,6 +13,8 @@ import { styled } from "styled-system/jsx";
 import { decodeTime, ulid } from "ulid";
 
 import { Trans } from "@lingui-solid/solid/macro";
+import { EmailGate } from "@revolt/app/interface/EmailConfirm";
+import { emailConfirmed } from "@revolt/common/lib/emailConfirm";
 import { DraftMessages, Messages } from "@revolt/app";
 import { useClient } from "@revolt/client";
 import { OFFICIAL_ACCOUNT_ID, watchChannelSocial } from "@revolt/common/lib/gangio";
@@ -311,10 +313,20 @@ export function TextChannel(props: ChannelPageProps) {
               </OfficialNotice>
             }
           >
-            <MessageComposition
-              channel={props.channel}
-              onMessageSend={() => jumpToBottomRef?.()}
-            />
+            <Show
+              when={emailConfirmed() || !props.channel.serverId}
+              fallback={
+                <EmailGate
+                  variant="bar"
+                  description={<Trans>Confirm your email to talk in this community.</Trans>}
+                />
+              }
+            >
+              <MessageComposition
+                channel={props.channel}
+                onMessageSend={() => jumpToBottomRef?.()}
+              />
+            </Show>
           </Show>
           </div>
         </main>

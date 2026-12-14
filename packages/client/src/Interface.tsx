@@ -22,6 +22,7 @@ import { CircularProgress } from "@revolt/ui";
 
 import { useLingui } from "@lingui-solid/solid/macro";
 import { BirthdayGate } from "@revolt/app/interface/BirthdayGate";
+import { EmailConfirmBar } from "@revolt/app/interface/EmailConfirm";
 import { TwoFactorReminder } from "@revolt/app/interface/TwoFactorReminder";
 
 import { PublicInvite } from "./interface/PublicInvite";
@@ -269,6 +270,7 @@ const Interface = (props: { children: JSX.Element }) => {
           <DownloadBar />
           <BirthdayGate />
           <Show when={lifecycle.loadedOnce()}>
+            <EmailConfirmBar />
             <TwoFactorReminder />
           </Show>
         </Show>

@@ -6,7 +6,9 @@ import { type ActiveModal } from ".";
 import { AddBotModal } from "./modals/AddBot";
 import { AddFriendModal } from "./modals/AddFriend";
 import { AddMembersToGroupModal } from "./modals/AddMembersToGroup";
+import { BadgesModal } from "./modals/Badges";
 import { BanMemberModal } from "./modals/BanMember";
+import { ConfirmEmailModal } from "./modals/ConfirmEmail";
 import { BanNonMemberModal } from "./modals/BanNonMember";
 import { ChangelogModal } from "./modals/Changelog";
 import { ChannelInfoModal } from "./modals/ChannelInfo";
@@ -142,6 +144,10 @@ export function RenderModal(props: ActiveModal & { onClose: () => void }) {
       return <EditPasswordModal {...modalProps} />;
     case "edit_username":
       return <EditUsernameModal {...modalProps} />;
+    case "confirm_email":
+      return <ConfirmEmailModal {...modalProps} />;
+    case "badges":
+      return <BadgesModal {...modalProps} />;
     case "emoji_preview":
       return <EmojiPreviewModal {...modalProps} />;
     case "error2":

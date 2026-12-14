@@ -19,6 +19,9 @@ import badgeSupporter from "../../../../../public/assets/badges/supporter.svg";
 import badgeTranslator from "../../../../../public/assets/badges/translator.svg";
 import { boosterFilter, boosterFor } from "@revolt/common/lib/gangio";
 
+import { useModals } from "@revolt/modal";
+import type { BadgeInfo } from "@revolt/modal/modals/Badges";
+
 import { Text } from "../../design";
 
 import { ProfileCard } from "./ProfileCard";
@@ -29,6 +32,7 @@ interface Badge {
   bit: number;
   css_class: string;
   icon_name?: string | null;
+  referral_threshold?: number | null;
 }
 
 async function fetchBadges(): Promise<Badge[]> {
@@ -68,189 +72,99 @@ export function ProfileBadges(props: { user: User; compact?: boolean }) {
     return badge.translations?.[locale] || badge.name;
   };
 
-  // Booster badge: same gem, it shifts colour and glows brighter the longer they boost
-  const booster = () => boosterFor(props.user.id);
-  const boosterTooltip = () => {
-    const since = dayjs(booster()!.since).format("MMM D, YYYY");
-    const months = booster()!.months;
-    const length = months < 1 ? t`less than a month` : months === 1 ? t`1 month` : t`${months} months`;
-    return `${t`Server booster since ${since}`}
-${length}`;
-  };
+  const { openModal } = useModals();
+
+  /** Every badge in display order, with what the badge dialog needs */
+  const items = createMemo<BadgeInfo[]>(() => {
+    const list: BadgeInfo[] = [];
+    const bits = props.user.badges;
+    const has = (bit: number) => (bits & bit) && !overriddenBits().has(bit);
+    const b = boosterFor(props.user.id);
+    if (b) {
+      const since = dayjs(b.since).format("MMM D, YYYY");
+      const length = b.months < 1 ? t`less than a month` : b.months === 1 ? t`1 month` : t`${b.months} months`;
+      list.push({
+        key: "booster",
+        src: "/assets/web/boosted.webp",
+        name: t`Server booster`,
+        label: t`Boosting for ${length} · since ${since}`,
+        about: t`Given to people who boost a community. It climbs while they keep boosting without a break.`,
+        rarity: "common",
+        months: b.months,
+        filter: boosterFilter(b.months),
+      });
+    }
+    list.push({
+      key: "gangio",
+      src: badgeGangio,
+      name: t`Gangio member`,
+      label: t`Joined Gangio ${dayjs(props.user.createdAt).format("MMM D, YYYY")}`,
+      about: t`Everyone on Gangio has this one. It shows when they joined.`,
+      rarity: "common",
+    });
+    const fixed: [number, string, string, string, BadgeInfo["rarity"]][] = [
+      [UserBadges.Founder, badgeFounder, t`Gangio Founder`, t`Started Gangio.`, "legendary"],
+      [UserBadges.Developer, badgeDeveloper, t`Gangio Developer`, t`Builds Gangio.`, "legendary"],
+      [UserBadges.Supporter, badgeSupporter, t`Donated to Gangio`, t`Supported Gangio with a donation.`, "epic"],
+      [UserBadges.Translator, badgeTranslator, t`Helped translate Gangio`, t`Translated Gangio into another language.`, "rare"],
+      [UserBadges.EarlyAdopter, badgeEarlyAdopter, t`Early adopter`, t`One of the first 1000 people on Gangio.`, "rare"],
+      [UserBadges.PlatformModeration, badgeModeration, t`Platform Moderator`, t`Keeps Gangio safe for everyone.`, "epic"],
+      [UserBadges.ResponsibleDisclosure, "", t`Responsible disclosure`, t`Responsibly disclosed security issues.`, "epic"],
+      [UserBadges.ReservedRelevantJokeBadge1, badgeJoke1, t`irrelevant joke badge 1`, t`irrelevant joke badge 1`, "rare"],
+      [UserBadges.ReservedRelevantJokeBadge2, badgeJoke2, t`irrelevant joke badge 2`, t`irrelevant joke badge 2`, "rare"],
+      [UserBadges.Paw, badgePaw, t`Paw`, "🦊", "rare"],
+    ];
+    for (const [bit, src, name, about, rarity] of fixed) {
+      if (has(bit)) list.push({ key: `s${bit}`, src, shield: !src, name, label: name, about, rarity });
+    }
+    if (props.user.id === "01EX2NCWQ0CHS3QJF0FEQS1GR4") {
+      list.push({ key: "raccoon", src: badgeRaccoon, name: "🦝", label: "🦝", about: "🦝", rarity: "legendary" });
+    }
+    for (const badge of dynamicBadges() ?? []) {
+      if (!(bits & Number(badge.bit)) || !badge.icon_name) continue;
+      const known = fixed.find(([bit]) => bit === Number(badge.bit));
+      const mobile = Number(badge.bit) === 16777216;
+      list.push({
+        key: `d${badge.bit}`,
+        src: `/assets/badges/${badge.icon_name}`,
+        name: getBadgeName(badge),
+        label: getBadgeName(badge),
+        about: mobile
+          ? t`Uses the Gangio app on their phone.`
+          : badge.referral_threshold
+            ? t`Brought ${badge.referral_threshold} people to Gangio with their invite link.`
+            : (known?.[3] ?? t`A special Gangio badge.`),
+        rarity: known?.[4] ?? (badge.referral_threshold ? "rare" : "common"),
+      });
+    }
+    return list;
+  });
+
+  const open = (key: string) =>
+    openModal({
+      type: "badges",
+      owner: props.user.displayName ?? props.user.username,
+      items: items(),
+      selected: key,
+    });
 
   const content = (
     <BadgeRow>
-      <Show when={booster()}>
-        <img
-          class="booster"
-          use:floating={{
-            tooltip: {
-              placement: "top",
-              content: boosterTooltip(),
-            },
-          }}
-          style={{
-            filter: boosterFilter(booster()?.months ?? 0),
-          }}
-          src="/assets/web/boosted.webp"
-        />
-      </Show>
-      <img
-        use:floating={{
-          tooltip: {
-            placement: "top",
-            content: `${t`Joined Gangio`}\n${dayjs(props.user.createdAt).format(
-              "MMM D, YYYY",
-            )}`,
-          },
-        }}
-        src={badgeGangio}
-      />
-      <Show when={(props.user.badges & UserBadges.Founder) && !overriddenBits().has(UserBadges.Founder)}>
-        <img
-          use:floating={{
-            tooltip: {
-              placement: "top",
-              content: t`Gangio Founder`,
-            },
-          }}
-          src={badgeFounder}
-        />
-      </Show>
-      <Show when={(props.user.badges & UserBadges.Developer) && !overriddenBits().has(UserBadges.Developer)}>
-        <img
-          use:floating={{
-            tooltip: {
-              placement: "top",
-              content: t`Gangio Developer`,
-            },
-          }}
-          src={badgeDeveloper}
-        />
-      </Show>
-      <Show when={(props.user.badges & UserBadges.Supporter) && !overriddenBits().has(UserBadges.Supporter)}>
-        <img
-          use:floating={{
-            tooltip: {
-              placement: "top",
-              content: t`Donated to Gangio`,
-            },
-          }}
-          src={badgeSupporter}
-        />
-      </Show>
-      <Show when={(props.user.badges & UserBadges.Translator) && !overriddenBits().has(UserBadges.Translator)}>
-        <img
-          use:floating={{
-            tooltip: {
-              placement: "top",
-              content: t`Helped translate Gangio`,
-            },
-          }}
-          src={badgeTranslator}
-        />
-      </Show>
-      <Show when={(props.user.badges & UserBadges.EarlyAdopter) && !overriddenBits().has(UserBadges.EarlyAdopter)}>
-        <img
-          use:floating={{
-            tooltip: {
-              placement: "top",
-              content: t`One of the first 1000 users!`,
-            },
-          }}
-          src={badgeEarlyAdopter}
-        />
-      </Show>
-      <Show when={(props.user.badges & UserBadges.PlatformModeration) && !overriddenBits().has(UserBadges.PlatformModeration)}>
-        <span
-          use:floating={{
-            tooltip: {
-              placement: "top",
-              content: t`Platform Moderator`,
-            },
-          }}
-        >
-          <img src={badgeModeration} />
-        </span>
-      </Show>
-      <Show when={(props.user.badges & UserBadges.ResponsibleDisclosure) && !overriddenBits().has(UserBadges.ResponsibleDisclosure)}>
-        <span
-          use:floating={{
-            tooltip: {
-              placement: "top",
-              content: t`Responsibly disclosed security issues`,
-            },
-          }}
-        >
-          <BiSolidShield />
-        </span>
-      </Show>
-      <Show
-        when={(props.user.badges & UserBadges.ReservedRelevantJokeBadge1) && !overriddenBits().has(UserBadges.ReservedRelevantJokeBadge1)}
-      >
-        <img
-          use:floating={{
-            tooltip: {
-              placement: "top",
-              content: t`irrelevant joke badge 1`,
-            },
-          }}
-          src={badgeJoke1}
-        />
-      </Show>
-      <Show
-        when={(props.user.badges & UserBadges.ReservedRelevantJokeBadge2) && !overriddenBits().has(UserBadges.ReservedRelevantJokeBadge2)}
-      >
-        <img
-          use:floating={{
-            tooltip: {
-              placement: "top",
-              content: t`irrelevant joke badge 2`,
-            },
-          }}
-          src={badgeJoke2}
-        />
-      </Show>
-      <Show when={(props.user.badges & UserBadges.Paw) && !overriddenBits().has(UserBadges.Paw)}>
-        <img
-          use:floating={{
-            tooltip: {
-              placement: "top",
-              content: "🦊",
-            },
-          }}
-          src={badgePaw}
-        />
-      </Show>
-      <Show when={props.user.id === "01EX2NCWQ0CHS3QJF0FEQS1GR4"}>
-        <img
-          use:floating={{
-            tooltip: {
-              placement: "top",
-              content: "🦝",
-            },
-          }}
-          src={badgeRaccoon}
-        />
-      </Show>
-      
-      <Show when={dynamicBadges()}>
-        <For each={dynamicBadges()}>
-          {(badge: Badge) => (
-            <Show when={(props.user.badges & Number(badge.bit)) && badge.icon_name}>
-              <img
-                use:floating={{
-                  tooltip: {
-                    placement: "top",
-                    content: getBadgeName(badge),
-                  },
-                }}
-                src={`/assets/badges/${badge.icon_name}`}
-              />
+      <For each={items()}>
+        {(item) => (
+          <button
+            type="button"
+            class={item.key === "booster" ? "booster" : undefined}
+            aria-label={item.name}
+            onClick={() => open(item.key)}
+            use:floating={{ tooltip: { placement: "top", content: item.label } }}
+          >
+            <Show when={!item.shield} fallback={<BiSolidShield />}>
+              <img src={item.src} style={item.filter ? { filter: item.filter } : undefined} />
             </Show>
-          )}
-        </For>
-      </Show>
+          </button>
+        )}
+      </For>
     </BadgeRow>
   );
 
@@ -275,6 +189,16 @@ const BadgeRow = styled("div", {
     gap: "var(--gap-sm)",
     display: "flex",
     flexWrap: "wrap",
+
+    "& button": {
+      all: "unset",
+      cursor: "pointer",
+      display: "flex",
+      borderRadius: "6px",
+      transition: "transform .12s",
+    },
+    "& button:hover": { transform: "scale(1.15)" },
+    "& button:focus-visible": { outline: "2px solid var(--md-sys-color-primary)", outlineOffset: "2px" },
 
     "& img, & svg": {
       width: "18px",

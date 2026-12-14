@@ -24,6 +24,7 @@ import { ProtocolV1 } from "stoat.js/lib/events/v1";
 
 import type { SettingsConfigurations } from "@revolt/app";
 import { CategoryData } from "@revolt/app/menus/CategoryContextMenu";
+import type { BadgeInfo } from "./modals/Badges";
 
 export type Modals =
   | {
@@ -148,6 +149,15 @@ export type Modals =
   | {
       type: "edit_username";
       client: Client;
+    }
+  | {
+      type: "confirm_email";
+    }
+  | {
+      type: "badges";
+      owner: string;
+      items: BadgeInfo[];
+      selected: string;
     }
   | {
       type: "emoji_preview";

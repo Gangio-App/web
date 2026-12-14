@@ -4,6 +4,7 @@ import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
 import { useNavigate } from "@revolt/routing";
+import { RequireConfirmedEmail } from "@revolt/app/interface/EmailConfirm";
 import { Dialog, DialogProps } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
@@ -168,6 +169,10 @@ export function CreateServerModal(
           <Symbol size={20}>close</Symbol>
         </button>
 
+        <RequireConfirmedEmail
+          title={<Trans>Confirm your email</Trans>}
+          description={<Trans>Confirm your email to create a server.</Trans>}
+        >
         <Switch>
           {/* 1: template */}
           <Match when={step() === 1}>
@@ -367,6 +372,7 @@ export function CreateServerModal(
             </Foot>
           </Match>
         </Switch>
+        </RequireConfirmedEmail>
       </Shell>
     </Dialog>
   );
