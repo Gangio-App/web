@@ -25,6 +25,8 @@ type ImageValue = string | File[] | null;
  * click the banner or avatar to change them, type to edit text.
  */
 export function UserProfileEditor(props: { user: User }) {
+  // Only your own profile waits for the email code; bots and viewing others don't
+  const locked = () => props.user.self && !emailConfirmed();
   const { t } = useLingui();
   const client = useClient();
   const queryClient = useQueryClient();
@@ -216,7 +218,7 @@ export function UserProfileEditor(props: { user: User }) {
 
   return (
     <>
-    <Show when={!emailConfirmed()}>
+    <Show when={locked()}>
       <EmailGate
         variant="callout"
         title={<Trans>Confirm your email to edit your profile</Trans>}
@@ -228,7 +230,7 @@ export function UserProfileEditor(props: { user: User }) {
         }
       />
     </Show>
-    <fieldset disabled={!emailConfirmed()} style={{ all: "unset", display: "contents" }}>
+    <fieldset disabled={locked()} style={{ all: "unset", display: "contents" }}>
     <form onSubmit={submit}>
       <Card>
         <Banner

@@ -15,6 +15,7 @@ import { decodeTime, ulid } from "ulid";
 import { Trans } from "@lingui-solid/solid/macro";
 import { EmailGate } from "@revolt/app/interface/EmailConfirm";
 import { emailConfirmed } from "@revolt/common/lib/emailConfirm";
+import { setSpotlight, spotlight } from "@revolt/common/lib/spotlight";
 import { DraftMessages, Messages } from "@revolt/app";
 import { useClient } from "@revolt/client";
 import { OFFICIAL_ACCOUNT_ID, watchChannelSocial } from "@revolt/common/lib/gangio";
@@ -193,6 +194,16 @@ export function TextChannel(props: ChannelPageProps) {
   document.addEventListener("focus", onFocus);
   onCleanup(() => document.removeEventListener("focus", onFocus));
 
+  // Esc leaves Spotlight; switching channels drops it too
+  const onSpotlightKey = (e: KeyboardEvent) => {
+    if (e.key === "Escape" && spotlight()) setSpotlight(undefined);
+  };
+  document.addEventListener("keydown", onSpotlightKey);
+  onCleanup(() => {
+    document.removeEventListener("keydown", onSpotlightKey);
+    if (spotlight()?.channelId === props.channel.id) setSpotlight(undefined);
+  });
+
   // Register ack/jump latest
   createKeybind(KeybindAction.CHAT_JUMP_END, () => {
     // Mark channel as read if not already
@@ -296,6 +307,22 @@ export function TextChannel(props: ChannelPageProps) {
             atEndRef={(ref) => (atEndRef = ref)}
             jumpToBottomRef={(ref) => (jumpToBottomRef = ref)}
           />
+
+          <Show when={spotlight()?.channelId === props.channel.id}>
+            <SpotlightBar>
+              <Symbol size={18} fill>
+                flare
+              </Symbol>
+              <span>
+                <Trans>
+                  Spotlight on <strong>{spotlight()!.name}</strong>. Their messages and replies to them stay lit.
+                </Trans>
+              </span>
+              <button type="button" onClick={() => setSpotlight(undefined)}>
+                <Trans>Exit</Trans>
+              </button>
+            </SpotlightBar>
+          </Show>
 
           <Show when={props.channel.type === "DirectMessage" && isRequestChannel(props.channel.id)}>
             <RequestBar channelId={props.channel.id} name={props.channel.recipient?.displayName ?? ""} />
@@ -476,4 +503,31 @@ const chatPanel = css({
   overflow: "hidden",
   borderRadius: "var(--borderRadius-xl)",
   background: "var(--md-sys-color-surface-container-lowest)",
+});
+
+const SpotlightBar = styled("div", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
+    margin: "0 16px 8px",
+    padding: "8px 8px 8px 14px",
+    borderRadius: "14px",
+    fontSize: "13.5px",
+    color: "var(--md-sys-color-on-surface)",
+    background: "color-mix(in srgb, var(--md-sys-color-primary) 14%, var(--md-sys-color-surface-container))",
+    border: "1px solid color-mix(in srgb, var(--md-sys-color-primary) 35%, transparent)",
+    animation: "gangioFadeUp 0.3s cubic-bezier(.22,1,.36,1) both",
+    "& > span": { flex: 1, minWidth: 0 },
+    "& .material-symbols-outlined": { color: "var(--md-sys-color-primary)" },
+    "& button": {
+      all: "unset",
+      cursor: "pointer",
+      padding: "5px 14px",
+      borderRadius: "999px",
+      fontWeight: 700,
+      color: "var(--md-sys-color-on-primary)",
+      background: "var(--md-sys-color-primary)",
+    },
+  },
 });

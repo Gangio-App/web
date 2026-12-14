@@ -26,21 +26,31 @@ const link = cva({
 
 const internalLink = cva({
   base: {
-    verticalAlign: "bottom",
+    verticalAlign: "baseline",
 
-    gap: "4px",
-    paddingLeft: "2px",
-    paddingRight: "6px",
+    gap: "2px",
+    padding: "0 6px 0 3px",
     alignItems: "center",
     display: "inline-flex",
+    lineHeight: "1.35",
     textDecoration: "none !important",
 
     cursor: "pointer",
     fontWeight: 600,
-    borderRadius: "var(--borderRadius-lg)",
-    fill: "var(--md-sys-color-on-primary)",
-    color: "var(--md-sys-color-on-primary)",
-    background: "var(--md-sys-color-primary)",
+    borderRadius: "6px",
+    color: "color-mix(in srgb, var(--md-sys-color-primary) 70%, var(--md-sys-color-on-surface))",
+    fill: "currentColor",
+    background: "color-mix(in srgb, var(--md-sys-color-primary) 16%, transparent)",
+    transition: "background 0.12s, color 0.12s",
+
+    "& .material-symbols-outlined, & svg": {
+      fontSize: "1em !important",
+      opacity: 0.75,
+    },
+    _hover: {
+      color: "var(--md-sys-color-on-primary)",
+      background: "var(--md-sys-color-primary)",
+    },
   },
 });
 

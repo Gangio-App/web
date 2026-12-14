@@ -10,6 +10,7 @@ import { useClient, useUser } from "@revolt/client";
 import { SUPER_COST, superReact } from "@revolt/common/lib/gangio";
 import { CustomEmoji, UnicodeEmoji } from "@revolt/markdown/emoji";
 import { useModals } from "@revolt/modal";
+import { setSpotlight } from "@revolt/common/lib/spotlight";
 import { useState } from "@revolt/state";
 
 import MdBadge from "@material-design-icons/svg/outlined/badge.svg?component-solid";
@@ -195,6 +196,24 @@ export function MessageContextMenu(props: { message?: Message; file?: File }) {
         <Show when={props.message!.channel?.havePermission("SendMessage")}>
           <ContextMenuButton icon={MdReply} onClick={reply}>
             <Trans>Reply</Trans>
+          </ContextMenuButton>
+        </Show>
+        <Show when={props.message!.authorId && !props.message!.masquerade}>
+          <ContextMenuButton
+            icon={MdAutoAwesome}
+            onClick={() =>
+              setSpotlight({
+                channelId: props.message!.channelId,
+                userId: props.message!.authorId!,
+                name:
+                  props.message!.member?.nickname ??
+                  props.message!.author?.displayName ??
+                  props.message!.author?.username ??
+                  "",
+              })
+            }
+          >
+            <Trans>Spotlight this person</Trans>
           </ContextMenuButton>
         </Show>
         <ContextMenuButton icon={MdMarkChatUnread} onClick={markAsUnread}>

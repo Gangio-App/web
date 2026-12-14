@@ -183,16 +183,18 @@ export const mention = cva({
     verticalAlign: "bottom",
 
     gap: "4px",
-    paddingLeft: "2px",
-    paddingRight: "6px",
+    padding: "1px 6px 1px 2px",
     alignItems: "center",
     display: "inline-flex",
+    lineHeight: "1.3",
 
     fontWeight: 600,
-    borderRadius: "var(--borderRadius-lg)",
+    borderRadius: "999px",
 
-    color: "var(--md-sys-color-on-primary-container)",
-    background: "var(--md-sys-color-primary-container)",
+    color: "color-mix(in srgb, var(--md-sys-color-primary) 70%, var(--md-sys-color-on-surface))",
+    background: "color-mix(in srgb, var(--md-sys-color-primary) 16%, transparent)",
+    transition: "background 0.12s",
+    _hover: { background: "color-mix(in srgb, var(--md-sys-color-primary) 28%, transparent)" },
   },
   variants: {
     isLink: {

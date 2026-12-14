@@ -73,6 +73,11 @@ type Props = CommonProps & {
   edited?: Date;
 
   /**
+   * Faded back by Spotlight
+   */
+  dimmed?: boolean;
+
+  /**
    * Whether this message mentions the user
    */
   mentioned?: boolean;
@@ -324,6 +329,11 @@ export function MessageContainer(props: Props) {
         })
       }
       use:floating={{ contextMenu: props.contextMenu }}
+      style={
+        props.dimmed
+          ? { opacity: 0.22, filter: "saturate(0.3)", transition: "opacity 0.2s, filter 0.2s" }
+          : { transition: "opacity 0.2s, filter 0.2s" }
+      }
     >
       <Show
         when={props.message && props.isLink !== true && props.isLink !== "hide"}

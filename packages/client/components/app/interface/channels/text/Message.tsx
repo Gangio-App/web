@@ -41,6 +41,7 @@ import { EditMessage } from "./EditMessage";
 import { ForwardCard } from "./ForwardCard";
 import { GiftCard } from "./GiftCard";
 import { PollCard } from "./PollCard";
+import { dimmedBySpotlight } from "@revolt/common/lib/spotlight";
 
 /**
  * Regex for matching URLs
@@ -150,6 +151,7 @@ export function Message(props: Props) {
         </div>
       }
       contextMenu={() => <MessageContextMenu message={props.message} />}
+      dimmed={dimmedBySpotlight(props.message, (id) => client().messages.get(id)?.authorId)}
       timestamp={props.message.createdAt}
       edited={props.message.content?.startsWith("[CALL_START_EVENT:") || props.message.content?.startsWith("[CALL_END_EVENT:") ? undefined : props.message.editedAt}
       mentioned={props.message.mentioned}

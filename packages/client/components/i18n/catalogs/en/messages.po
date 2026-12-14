@@ -3418,6 +3418,10 @@ msgstr "Everyone on Gangio has this one. It shows when they joined."
 msgid "Exclude from slowmode"
 msgstr "Exclude from slowmode"
 
+#: src/interface/channels/text/TextChannel.tsx
+msgid "Exit"
+msgstr "Exit"
+
 #: components/ui/components/features/messaging/elements/MediaPlayer.tsx
 msgid "Exit full screen"
 msgstr "Exit full screen"
@@ -7705,6 +7709,15 @@ msgstr "Spotify and Steam show what you listen to and play. Connect or remove th
 #: components/app/interface/settings/UserSettings.tsx
 msgid "spotify steam integrations"
 msgstr "spotify steam integrations"
+
+#. placeholder {0}: spotlight()!.name
+#: src/interface/channels/text/TextChannel.tsx
+msgid "Spotlight on <0>{0}</0>. Their messages and replies to them stay lit."
+msgstr "Spotlight on <0>{0}</0>. Their messages and replies to them stay lit."
+
+#: components/app/menus/MessageContextMenu.tsx
+msgid "Spotlight this person"
+msgstr "Spotlight this person"
 
 #: components/modal/modals/CreateServer.tsx
 msgid "Squad up and play together"
