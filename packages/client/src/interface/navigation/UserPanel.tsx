@@ -25,6 +25,7 @@ import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { GameNow, playingNow } from "./GameNow";
 import { VoiceConnected } from "./VoiceConnected";
+import { ProfileFrameOverlay } from "@revolt/app/interface/ProfileFrame";
 
 const MOD_KEY = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
 
@@ -286,9 +287,10 @@ function SelfPopout(props: { anchor: HTMLDivElement; banner?: string; bio?: stri
     document.removeEventListener("keydown", onKey);
   });
 
+  // close first, then act once this click is over, so a modal it opens isn't closed by the same click
   const go = (fn: () => void) => () => {
-    fn();
     props.onClose();
+    setTimeout(fn, 0);
   };
 
   const setPresence = (presence: Presence) => {
@@ -309,6 +311,8 @@ function SelfPopout(props: { anchor: HTMLDivElement; banner?: string; bio?: stri
   return (
     <Portal mount={document.getElementById("floating")!}>
       <Popout onContextMenu={(e) => e.preventDefault()} ref={card} style={pos}>
+        <ProfileFrameOverlay userId={user()?.id} />
+        <div class="scroll">
         <Show when={user()}>
           {(me) => (
             <>
@@ -443,6 +447,7 @@ function SelfPopout(props: { anchor: HTMLDivElement; banner?: string; bio?: stri
             </>
           )}
         </Show>
+        </div>
       </Popout>
       <Show when={statusOpen()}>
         <Flyout onContextMenu={(e) => e.preventDefault()}
@@ -585,13 +590,17 @@ const Popout = styled("div", {
     position: "fixed",
     zIndex: 100,
     width: "320px",
-    maxHeight: "calc(100vh - 100px)",
-    overflowY: "auto",
-    scrollbarWidth: "none",
-    "&::-webkit-scrollbar": { display: "none" },
-    overscrollBehavior: "contain",
-    paddingBottom: "10px",
     borderRadius: "20px",
+    // the scroll lives inside so a profile frame can sit on the edges
+    "& > .scroll": {
+      maxHeight: "calc(100vh - 100px)",
+      overflowY: "auto",
+      scrollbarWidth: "none",
+      overscrollBehavior: "contain",
+      paddingBottom: "10px",
+      borderRadius: "inherit",
+    },
+    "& > .scroll::-webkit-scrollbar": { display: "none" },
     color: "var(--md-sys-color-on-surface)",
     background: "var(--md-sys-color-surface-container)",
     boxShadow: "0 24px 60px -16px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.05)",

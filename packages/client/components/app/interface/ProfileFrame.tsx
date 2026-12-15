@@ -17,6 +17,8 @@ export function ProfileFrameOverlay(props: {
   scale?: number;
   /** draw inside the box, as a CSS inset (for boxes that clip) */
   inset?: string;
+  /** leave the crest off (no room above the box) */
+  noCrest?: boolean;
 }) {
   const frame = () => props.frame ?? profileFrameFor(props.userId);
   return (
@@ -35,7 +37,9 @@ export function ProfileFrameOverlay(props: {
           <img class="c tr" src={`${f.url}/corner.webp`} alt="" />
           <img class="c bl" src={`${f.url}/corner.webp`} alt="" />
           <img class="c br" src={`${f.url}/corner.webp`} alt="" />
-          <img class="crest" src={`${f.url}/crest.webp`} alt="" />
+          <Show when={!props.noCrest}>
+            <img class="crest" src={`${f.url}/crest.webp`} alt="" />
+          </Show>
         </Overlay>
       )}
     </Show>

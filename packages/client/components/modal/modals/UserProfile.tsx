@@ -327,7 +327,7 @@ export function UserProfileModal(
         <Columns>
         {/* LEFT PANEL */}
         <div style={{ position: "relative", display: "flex", "flex-shrink": 0 }}>
-        <ProfileFrameOverlay userId={props.user.id} inset="68px 12px 12px" scale={0.9} />
+        <ProfileFrameOverlay userId={props.user.id} inset="10px" scale={0.75} noCrest />
         <LeftPanel>
           <CustomBanner
             data-empty={profileQuery.data?.animatedBannerURL ? undefined : ""}

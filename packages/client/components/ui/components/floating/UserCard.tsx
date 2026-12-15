@@ -63,12 +63,12 @@ export function UserCard(
   }
 
   function openEdit() {
-    if (props.member) {
-      openModal({ type: "server_identity", member: props.member });
-    } else {
-      openModal({ type: "settings", config: "user" });
-    }
     props.onClose();
+    setTimeout(() =>
+      props.member
+        ? openModal({ type: "server_identity", member: props.member })
+        : openModal({ type: "settings", config: "user", context: { page: "profile" } }),
+    0);
   }
 
   async function act(fn: () => Promise<unknown>) {
@@ -293,8 +293,9 @@ export function UserCard(
           <button
             class={css(editButton)}
             onClick={() => {
-              props.onClose?.();
-              openEdit();
+              props.onClose();
+              // after this click, so the settings window isn't closed by it
+              setTimeout(() => openModal({ type: "settings", config: "user", context: { page: "profile" } }), 0);
             }}
           >
             <Symbol size={18}>edit</Symbol>
