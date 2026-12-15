@@ -35,6 +35,8 @@ import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import { useSearchSpace } from "@revolt/ui/components/utils/autoComplete";
 import { TONES, ToneKey, withTone } from "@revolt/common/lib/tones";
 
+import { PlusMenu, type PlusItem, VoiceRecorder, composerButtons } from "./ComposerExtras";
+
 interface Props {
   /**
    * Channel to compose for
@@ -134,13 +136,24 @@ export function MessageComposition(props: Props) {
   };
   /** Tone for the next message (joke, serious, …) */
   const [tone, setTone] = createSignal<ToneKey>();
-  const [toneMenu, setToneMenu] = createSignal(false);
-  let moreRef: HTMLSpanElement | undefined;
-  const closeMore = (e: MouseEvent) => {
-    if (moreRef && !moreRef.contains(e.target as Node)) setToneMenu(false);
+  const [plusMenu, setPlusMenu] = createSignal(false);
+  const [recording, setRecording] = createSignal(false);
+  const [recordError, setRecordError] = createSignal<string>();
+  createEffect(() => {
+    if (!recordError()) return;
+    const id = setTimeout(() => setRecordError(), 4000);
+    onCleanup(() => clearTimeout(id));
+  });
+  const canUpload = () => props.channel.havePermission("UploadFiles");
+  /** Ctrl+Alt+V starts (or sends) a voice message */
+  const voiceKey = (e: KeyboardEvent) => {
+    if (e.ctrlKey && e.altKey && e.key.toLowerCase() === "v" && canUpload()) {
+      e.preventDefault();
+      if (!recording()) setRecording(true);
+    }
   };
-  document.addEventListener("mousedown", closeMore);
-  onCleanup(() => document.removeEventListener("mousedown", closeMore));
+  document.addEventListener("keydown", voiceKey);
+  onCleanup(() => document.removeEventListener("keydown", voiceKey));
   const toneLabel = (tone: ToneKey) => {
     switch (tone) {
       case "joke":
@@ -404,6 +417,27 @@ export function MessageComposition(props: Props) {
     document.body.appendChild(input);
     input.click();
   }
+  /** What the + menu offers here */
+  const plusItems = (): PlusItem[] => {
+    const items: PlusItem[] = [];
+    if (canUpload()) {
+      items.push({ icon: "attach_file", label: t`Upload file`, onSelect: addFile });
+      items.push({ icon: "mic", label: t`Send voice message`, keys: ["Ctrl", "Alt", "V"], onSelect: () => setRecording(true) });
+    }
+    if (props.channel.type !== "SavedMessages") {
+      items.push({ icon: "ballot", label: t`Create a poll`, onSelect: () => openModal({ type: "create_poll", channel: props.channel }) });
+      items.push({ icon: "hourglass_top", label: t`Time capsule`, onSelect: () => openModal({ type: "create_capsule", channel: props.channel }) });
+    }
+    if (props.channel.type === "DirectMessage" && props.channel.recipient && !props.channel.recipient.bot) {
+      items.push({
+        icon: "redeem",
+        label: t`Send a gift`,
+        onSelect: () => openModal({ type: "send_gift", user: props.channel.recipient!, channel: props.channel }),
+      });
+    }
+    return items;
+  };
+
 
   /**
    * Remove a file by its ID
@@ -540,16 +574,61 @@ export function MessageComposition(props: Props) {
           content={draft()?.content ?? ""}
           setContent={setContent}
           actionsStart={
-            <Switch fallback={<MessageBox.InlineIcon size="short" />}>
-              <Match when={props.channel.havePermission("UploadFiles")}>
-                <MessageBox.InlineIcon size="wide">
-                  <IconButton onPress={addFile}>
-                    <Symbol>add</Symbol>
-                  </IconButton>
-                </MessageBox.InlineIcon>
-              </Match>
-            </Switch>
+            <MessageBox.InlineIcon size="wide">
+              <span class="plus" style={{ position: "relative", display: "inline-flex" }}>
+                <IconButton aria-label={t`More options`} onPress={() => setPlusMenu((v) => !v)}>
+                  <Symbol>add</Symbol>
+                </IconButton>
+                <Show when={plusMenu()}>
+                  <PlusMenu
+                    onClose={() => setPlusMenu(false)}
+                    items={plusItems()}
+                    extra={
+                      <Show when={props.channel.type !== "SavedMessages"}>
+                        <div class="sep" />
+                        <div class="label">
+                          <Trans>Tone</Trans>
+                        </div>
+                        <div class="tones">
+                          <For each={TONES}>
+                            {(x) => (
+                              <button
+                                type="button"
+                                class="tone"
+                                data-on={tone() === x.key ? "" : undefined}
+                                style={{ "--tone": x.colour }}
+                                onClick={() => {
+                                  setTone(tone() === x.key ? undefined : x.key);
+                                  setPlusMenu(false);
+                                }}
+                              >
+                                <span>{x.emoji}</span>
+                                {toneLabel(x.key)}
+                              </button>
+                            )}
+                          </For>
+                        </div>
+                      </Show>
+                    }
+                  />
+                </Show>
+              </span>
+            </MessageBox.InlineIcon>
           }
+          replaceEditor={
+            recording() ? (
+              <VoiceRecorder
+                onCancel={() => setRecording(false)}
+                onError={(msg) => setRecordError(msg)}
+                onSend={(file) => {
+                  setRecording(false);
+                  onFiles([file]);
+                  setTimeout(() => sendMessage(), 0);
+                }}
+              />
+            ) : undefined
+          }
+          notice={recordError()}
           actionsEnd={
             <CompositionMediaPicker
               onMessage={sendMessage}
@@ -557,119 +636,56 @@ export function MessageComposition(props: Props) {
             >
               {(triggerProps) => (
                 <>
-                  <Show when={props.channel.type !== "SavedMessages"}>
+                  <Show when={tone()}>
                     <MessageBox.InlineIcon size="normal">
                       <span
-                        ref={moreRef}
-                        style={{ display: "inline-flex", position: "relative" }}
-                        use:floating={{
-                          tooltip: {
-                            placement: "top",
-                            content: tone() ? t`Tone: ${toneLabel(tone()!)}` : t`More`,
-                          },
-                        }}
+                        style={{ display: "inline-flex" }}
+                        use:floating={{ tooltip: { placement: "top", content: t`Tone: ${toneLabel(tone()!)} (click to clear)` } }}
                       >
-                        <IconButton aria-label={t`More`} onPress={() => setToneMenu((v) => !v)}>
-                          <Show when={tone()} fallback={<Symbol>more_horiz</Symbol>}>
-                            <span style={{ "font-size": "18px", "line-height": 1 }}>
-                              {TONES.find((x) => x.key === tone())!.emoji}
-                            </span>
-                          </Show>
+                        <IconButton aria-label={t`Clear tone`} onPress={() => setTone(undefined)}>
+                          <span style={{ "font-size": "18px", "line-height": 1 }}>
+                            {TONES.find((x) => x.key === tone())!.emoji}
+                          </span>
                         </IconButton>
-                        <Show when={toneMenu()}>
-                          <ToneMenu>
-                            <Show
-                              when={
-                                props.channel.type === "DirectMessage" &&
-                                props.channel.recipient &&
-                                !props.channel.recipient.bot
-                              }
-                            >
-                              <button
-                                type="button"
-                                class="item"
-                                onClick={() => {
-                                  setToneMenu(false);
-                                  openModal({
-                                    type: "send_gift",
-                                    user: props.channel.recipient!,
-                                    channel: props.channel,
-                                  });
-                                }}
-                              >
-                                <Symbol size={20}>redeem</Symbol>
-                                <Trans>Send a gift</Trans>
-                              </button>
-                            </Show>
-                            <button
-                              type="button"
-                              class="item"
-                              onClick={() => {
-                                setToneMenu(false);
-                                openModal({ type: "create_poll", channel: props.channel });
-                              }}
-                            >
-                              <Symbol size={20}>ballot</Symbol>
-                              <Trans>Create a poll</Trans>
-                            </button>
-                            <button
-                              type="button"
-                              class="item"
-                              onClick={() => {
-                                setToneMenu(false);
-                                openModal({ type: "create_capsule", channel: props.channel });
-                              }}
-                            >
-                              <Symbol size={20}>hourglass_top</Symbol>
-                              <Trans>Time capsule</Trans>
-                            </button>
-                            <div class="label">
-                              <Trans>Tone</Trans>
-                            </div>
-                            <div class="tones">
-                              <For each={TONES}>
-                                {(x) => (
-                                  <button
-                                    type="button"
-                                    class="tone"
-                                    data-on={tone() === x.key ? "" : undefined}
-                                    style={{ "--tone": x.colour }}
-                                    onClick={() => {
-                                      setTone(tone() === x.key ? undefined : x.key);
-                                      setToneMenu(false);
-                                    }}
-                                  >
-                                    <span>{x.emoji}</span>
-                                    {toneLabel(x.key)}
-                                  </button>
-                                )}
-                              </For>
-                            </div>
-                          </ToneMenu>
-                        </Show>
                       </span>
                     </MessageBox.InlineIcon>
                   </Show>
-                  <MessageBox.InlineIcon size="normal">
-                    <span
-                      style={{ display: "inline-flex" }}
-                      use:floating={{ tooltip: { placement: "top", content: t`GIFs` } }}
-                    >
-                      <IconButton aria-label={t`GIFs`} onPress={triggerProps.onClickGif}>
-                        <Symbol>gif_box</Symbol>
-                      </IconButton>
-                    </span>
-                  </MessageBox.InlineIcon>
-                  <MessageBox.InlineIcon size="normal">
-                    <span
-                      style={{ display: "inline-flex" }}
-                      use:floating={{ tooltip: { placement: "top", content: t`Emoji` } }}
-                    >
-                      <IconButton aria-label={t`Emoji`} onPress={triggerProps.onClickEmoji}>
-                        <Symbol>mood</Symbol>
-                      </IconButton>
-                    </span>
-                  </MessageBox.InlineIcon>
+                  <Show when={composerButtons().gif}>
+                    <MessageBox.InlineIcon size="normal">
+                      <span style={{ display: "inline-flex" }} use:floating={{ tooltip: { placement: "top", content: t`GIFs` } }}>
+                        <IconButton aria-label={t`GIFs`} onPress={triggerProps.onClickGif}>
+                          <Symbol>gif_box</Symbol>
+                        </IconButton>
+                      </span>
+                    </MessageBox.InlineIcon>
+                  </Show>
+                  <Show when={composerButtons().media}>
+                    <MessageBox.InlineIcon size="normal">
+                      <span style={{ display: "inline-flex" }} use:floating={{ tooltip: { placement: "top", content: t`Saved media` } }}>
+                        <IconButton aria-label={t`Saved media`} onPress={triggerProps.onClickMedia}>
+                          <Symbol>photo_library</Symbol>
+                        </IconButton>
+                      </span>
+                    </MessageBox.InlineIcon>
+                  </Show>
+                  <Show when={composerButtons().emoji}>
+                    <MessageBox.InlineIcon size="normal">
+                      <span style={{ display: "inline-flex" }} use:floating={{ tooltip: { placement: "top", content: t`Emoji` } }}>
+                        <IconButton aria-label={t`Emoji`} onPress={triggerProps.onClickEmoji}>
+                          <Symbol>mood</Symbol>
+                        </IconButton>
+                      </span>
+                    </MessageBox.InlineIcon>
+                  </Show>
+                  <Show when={composerButtons().send}>
+                    <MessageBox.InlineIcon size="normal">
+                      <span class="send" data-ready={canSend() ? "" : undefined} style={{ display: "inline-flex" }}>
+                        <IconButton aria-label={t`Send`} isDisabled={!canSend()} onPress={sendMessage}>
+                          <Symbol fill={true}>send</Symbol>
+                        </IconButton>
+                      </span>
+                    </MessageBox.InlineIcon>
+                  </Show>
 
                   <div ref={triggerProps.ref} />
                 </>
@@ -691,23 +707,8 @@ export function MessageComposition(props: Props) {
           updateDraftSelection={(start, end) =>
             state.draft.setSelection(props.channel.id, start, end)
           }
-          hasActionsAppend={
-            state.settings.getValue("appearance:show_send_button") || false
-          }
-          actionsAppend={
-            <Show when={state.settings.getValue("appearance:show_send_button")}>
-              <IconButton
-                _compositionSendMessage
-                size="sm"
-                variant={canSend() ? "filled" : "tonal"}
-                shape="square"
-                isDisabled={!canSend()}
-                onPress={sendMessage}
-              >
-                <Symbol fill={true}>send</Symbol>
-              </IconButton>
-            </Show>
-          }
+          hasActionsAppend={false}
+          actionsAppend={null}
         />
       </div>
       <FilePasteCollector onFiles={onFiles} />

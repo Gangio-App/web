@@ -1445,6 +1445,7 @@ msgstr "Age-restricted channel"
 #: src/interface/Shop.tsx
 #: src/interface/Shop.tsx
 #: src/interface/Friends.tsx
+#: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
 msgid "All"
 msgstr "All"
 
@@ -1474,6 +1475,10 @@ msgstr "Allow"
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Allow members to change name and avatar per-message"
 msgstr "Allow members to change name and avatar per-message"
+
+#: src/interface/channels/text/ComposerExtras.tsx
+msgid "Allow microphone access to record a voice message."
+msgstr "Allow microphone access to record a voice message."
 
 #: components/modal/modals/CreatePoll.tsx
 msgid "Allow multiple answers"
@@ -1681,6 +1686,11 @@ msgstr "Assign lower-ranked roles to lower-ranking members"
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Assign Roles"
 msgstr "Assign Roles"
+
+#: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
+#: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
+msgid "Audio"
+msgstr "Audio"
 
 #~ msgid "August"
 #~ msgstr "August"
@@ -2658,6 +2668,10 @@ msgstr "Clear search"
 msgid "Clear status"
 msgstr "Clear status"
 
+#: src/interface/channels/text/Composition.tsx
+msgid "Clear tone"
+msgstr "Clear tone"
+
 #: components/modal/modals/CustomStatus.tsx
 msgid "Clears at {time}"
 msgstr "Clears at {time}"
@@ -3507,6 +3521,10 @@ msgstr "Custom invite link"
 msgid "Customisation"
 msgstr "Customisation"
 
+#: src/interface/channels/text/ComposerExtras.tsx
+msgid "Customise"
+msgstr "Customise"
+
 #: components/modal/modals/CreateServer.tsx
 #~ msgid "Customize your server"
 #~ msgstr "Customize your server"
@@ -3868,6 +3886,10 @@ msgstr "Disable account"
 #: components/app/interface/settings/user/Notifications.tsx
 #~ msgid "Disables all notification sounds, including voice sound effects."
 #~ msgstr "Disables all notification sounds, including voice sound effects."
+
+#: src/interface/channels/text/ComposerExtras.tsx
+msgid "Discard"
+msgstr "Discard"
 
 #: src/interface/navigation/VoiceConnected.tsx
 #: src/interface/navigation/VoiceConnected.tsx
@@ -5280,6 +5302,7 @@ msgstr "gg, one more?"
 
 #: src/interface/channels/text/Composition.tsx
 #: src/interface/channels/text/Composition.tsx
+#: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
 #: components/ui/components/features/messaging/composition/picker/CompositionMediaPicker.tsx
 msgid "GIFs"
 msgstr "GIFs"
@@ -5664,6 +5687,10 @@ msgstr "homework-help"
 msgid "Hoodie"
 msgstr "Hoodie"
 
+#: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
+msgid "Hover an image, video or voice message in chat and press the bookmark to keep it here."
+msgstr "Hover an image, video or voice message in chat and press the bookmark to keep it here."
+
 #: src/interface/GenesisShowcase.tsx
 msgid "How do the tiers work?"
 msgstr "How do the tiers work?"
@@ -5838,6 +5865,10 @@ msgstr "Illegal hacking or cracking"
 #: src/interface/channels/ChannelHeader.tsx
 msgid "image, video, file, link or embed"
 msgstr "image, video, file, link or embed"
+
+#: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
+msgid "Images"
+msgstr "Images"
 
 #: src/interface/Terms.tsx
 #~ msgid "Impersonate any person or entity, or falsely state your affiliation with a person or entity."
@@ -6814,6 +6845,10 @@ msgstr "Max level reached. Thank you, boosters!"
 #~ msgid "May"
 #~ msgstr "May"
 
+#: components/ui/components/features/messaging/composition/picker/CompositionMediaPicker.tsx
+msgid "Media"
+msgstr "Media"
+
 #: components/modal/modals/EditPassword.tsx
 msgid "Medium"
 msgstr "Medium"
@@ -7119,8 +7154,6 @@ msgstr "Monthly"
 #: src/interface/ShopBundles.tsx
 #: src/interface/Friends.tsx
 #: src/interface/channels/text/DMProfilePanel.tsx
-#: src/interface/channels/text/Composition.tsx
-#: src/interface/channels/text/Composition.tsx
 #: components/ui/components/floating/UserCard.tsx
 #: components/ui/components/features/messaging/elements/MessageToolbar.tsx
 #: components/modal/modals/UserProfile.tsx
@@ -7139,6 +7172,10 @@ msgstr "More Contrast"
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "More in the Gang Shop"
 msgstr "More in the Gang Shop"
+
+#: src/interface/channels/text/Composition.tsx
+msgid "More options"
+msgstr "More options"
 
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "More perks"
@@ -7686,6 +7723,10 @@ msgstr "No roles match your search."
 msgid "No roles yet. Create one to get started."
 msgstr "No roles yet. Create one to get started."
 
+#: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
+msgid "No saved media"
+msgstr "No saved media"
+
 #: src/interface/Discover.tsx
 msgid "No servers found."
 msgstr "No servers found."
@@ -7856,6 +7897,10 @@ msgstr "Nothing ignored."
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Nothing is shared until your teen says yes. Either of you can disconnect any time."
 msgstr "Nothing is shared until your teen says yes. Either of you can disconnect any time."
+
+#: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
+msgid "Nothing matches"
+msgstr "Nothing matches"
 
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Nothing matches your search"
@@ -8312,6 +8357,7 @@ msgstr "Paste an invite link or code."
 msgid "Paste Image"
 msgstr "Paste Image"
 
+#: components/ui/components/features/messaging/elements/SaveMedia.tsx
 #: components/ui/components/features/messaging/elements/MediaPlayer.tsx
 #: components/ui/components/features/messaging/elements/MediaPlayer.tsx
 msgid "Pause"
@@ -8490,6 +8536,7 @@ msgstr "Platform Moderator"
 
 #: components/ui/components/features/voice/WatchTogether.tsx
 #: components/ui/components/features/voice/WatchTogether.tsx
+#: components/ui/components/features/messaging/elements/SaveMedia.tsx
 #: components/ui/components/features/messaging/elements/MediaPlayer.tsx
 #: components/ui/components/features/messaging/elements/MediaPlayer.tsx
 #: components/ui/components/features/messaging/elements/MediaPlayer.tsx
@@ -8513,6 +8560,10 @@ msgstr "Play again"
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
 msgid "Play together"
 msgstr "Play together"
+
+#: components/ui/components/features/messaging/elements/SaveMedia.tsx
+msgid "Playback speed"
+msgstr "Playback speed"
 
 #: src/interface/ActivityFeed.tsx
 #: src/interface/navigation/GameNow.tsx
@@ -9024,6 +9075,11 @@ msgstr "Remove friend"
 msgid "Remove from category"
 msgstr "Remove from category"
 
+#: components/ui/components/features/messaging/elements/SaveMedia.tsx
+#: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
+msgid "Remove from saved media"
+msgstr "Remove from saved media"
+
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Remove other members' avatars"
 msgstr "Remove other members' avatars"
@@ -9429,9 +9485,23 @@ msgstr "Save changes"
 msgid "Save file"
 msgstr "Save file"
 
+#: components/ui/components/features/messaging/elements/SaveMedia.tsx
+#: components/ui/components/features/messaging/elements/SaveMedia.tsx
+msgid "Save to media"
+msgstr "Save to media"
+
 #: src/interface/channels/text/Composition.tsx
 msgid "Save to your notes"
 msgstr "Save to your notes"
+
+#: components/ui/components/features/messaging/elements/SaveMedia.tsx
+msgid "Saved"
+msgstr "Saved"
+
+#: src/interface/channels/text/Composition.tsx
+#: src/interface/channels/text/Composition.tsx
+msgid "Saved media"
+msgstr "Saved media"
 
 #: src/interface/navigation/channels/HomeSidebar.tsx
 #: src/interface/navigation/channels/HomeSidebar.tsx
@@ -9588,6 +9658,10 @@ msgstr "Search results"
 msgid "Search roles"
 msgstr "Search roles"
 
+#: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
+msgid "Search saved media"
+msgstr "Search saved media"
+
 #: src/interface/Discover.tsx
 #~ msgid "Search servers"
 #~ msgstr "Search servers"
@@ -9674,7 +9748,9 @@ msgstr "Select…"
 msgid "Semi-finals"
 msgstr "Semi-finals"
 
+#: src/interface/channels/text/Composition.tsx
 #: components/ui/components/floating/UserCard.tsx
+#: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
 #: components/modal/modals/ForwardMessage.tsx
 msgid "Send"
 msgstr "Send"
@@ -9770,6 +9846,11 @@ msgstr "Send to {count}"
 #: components/modal/modals/ShopGift.tsx
 msgid "Send to {name}"
 msgstr "Send to {name}"
+
+#: src/interface/channels/text/Composition.tsx
+#: src/interface/channels/text/ComposerExtras.tsx
+msgid "Send voice message"
+msgstr "Send voice message"
 
 #: components/app/interface/channels/text/DraftMessage.tsx
 msgid "Sending..."
@@ -10153,6 +10234,10 @@ msgstr "Show chat"
 msgid "Show corrections and suggestions as you type."
 msgstr "Show corrections and suggestions as you type."
 
+#: src/interface/channels/text/ComposerExtras.tsx
+msgid "Show emoji button"
+msgstr "Show emoji button"
+
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
 msgid "Show everyone"
 msgstr "Show everyone"
@@ -10161,6 +10246,10 @@ msgstr "Show everyone"
 msgid "Show friends what you're playing and listening to, on your profile and in Active now."
 msgstr "Show friends what you're playing and listening to, on your profile and in Active now."
 
+#: src/interface/channels/text/ComposerExtras.tsx
+msgid "Show GIFs button"
+msgstr "Show GIFs button"
+
 #: components/app/interface/settings/server/Overview.tsx
 msgid "Show in Discover"
 msgstr "Show in Discover"
@@ -10168,6 +10257,10 @@ msgstr "Show in Discover"
 #: components/app/interface/settings/user/Keybinds.tsx
 msgid "Show keyboard shortcuts"
 msgstr "Show keyboard shortcuts"
+
+#: src/interface/channels/text/ComposerExtras.tsx
+msgid "Show media button"
+msgstr "Show media button"
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Show members with this role in their own group in the member list."
@@ -10186,6 +10279,7 @@ msgstr "Show off your boosts and make your server's invites stand out. Every per
 msgid "Show password"
 msgstr "Show password"
 
+#: src/interface/channels/text/ComposerExtras.tsx
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "Show send button"
 msgstr "Show send button"
@@ -10311,13 +10405,18 @@ msgid "Slowmode"
 msgstr "Slowmode"
 
 #: components/ui/components/features/messaging/composition/MessageBox.tsx
-msgid "Slowmode is active"
-msgstr "Slowmode is active"
+#~ msgid "Slowmode is active"
+#~ msgstr "Slowmode is active"
 
 #. placeholder {0}: props.slowModeCooldown
 #: components/ui/components/features/messaging/composition/MessageBox.tsx
 msgid "Slowmode is enabled. You can send another message in {0} seconds."
 msgstr "Slowmode is enabled. You can send another message in {0} seconds."
+
+#. placeholder {0}: props.slowMode
+#: components/ui/components/features/messaging/composition/MessageBox.tsx
+msgid "Slowmode is on: one message every {0} seconds"
+msgstr "Slowmode is on: one message every {0} seconds"
 
 #: components/rtc/room/OutfitPanel.tsx
 msgid "Sneakers"
@@ -11396,10 +11495,14 @@ msgstr "Tonal Spot"
 msgid "Tone"
 msgstr "Tone"
 
+#: src/interface/channels/text/Composition.tsx
+#~ msgid "Tone: {0}"
+#~ msgstr "Tone: {0}"
+
 #. placeholder {0}: toneLabel(tone()!)
 #: src/interface/channels/text/Composition.tsx
-msgid "Tone: {0}"
-msgstr "Tone: {0}"
+msgid "Tone: {0} (click to clear)"
+msgstr "Tone: {0} (click to clear)"
 
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Tools that keep everyone safer"
@@ -11722,6 +11825,10 @@ msgstr "Upload any square image (PNG, JPG, WebP or GIF). We shrink it to 64×64,
 msgid "Upload emoji"
 msgstr "Upload emoji"
 
+#: src/interface/channels/text/Composition.tsx
+msgid "Upload file"
+msgstr "Upload file"
+
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Upload Files"
 msgstr "Upload Files"
@@ -11960,6 +12067,10 @@ msgstr "Vibrant"
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Video"
 msgstr "Video"
+
+#: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
+msgid "Videos"
+msgstr "Videos"
 
 #: src/interface/Discover.tsx
 msgid "View"

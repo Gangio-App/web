@@ -24,6 +24,9 @@ import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { EmojiPicker } from "./EmojiPicker";
 import { GifPicker } from "./GifPicker";
+import { SavedMediaPicker } from "./SavedMediaPicker";
+
+type Tab = "gif" | "media" | "emoji";
 
 interface Props {
   /**
@@ -34,6 +37,7 @@ interface Props {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     ref: Ref<any>;
     onClickGif: () => void;
+    onClickMedia: () => void;
     onClickEmoji: () => void;
   }) => JSX.Element;
 
@@ -57,7 +61,7 @@ export const CompositionMediaPickerContext = createContext(
 
 export function CompositionMediaPicker(props: Props) {
   const [anchor, setAnchor] = createSignal<HTMLElement>();
-  const [show, setShow] = createSignal<"gif" | "emoji">();
+  const [show, setShow] = createSignal<Tab>();
 
   const context = {
     onMessage: (content: string) => props.onMessage(content),
@@ -71,6 +75,8 @@ export function CompositionMediaPicker(props: Props) {
         ref: setAnchor,
         onClickGif: () =>
           setShow((current) => (current === "gif" ? undefined : "gif")),
+        onClickMedia: () =>
+          setShow((current) => (current === "media" ? undefined : "media")),
         onClickEmoji: () =>
           setShow((current) => (current === "emoji" ? undefined : "emoji")),
       })}
@@ -102,8 +108,8 @@ export function CompositionMediaPicker(props: Props) {
 function Picker(
   props: Pick<Props, "onMessage" | "onTextReplacement"> & {
     anchor: Accessor<HTMLElement | undefined>;
-    show: Accessor<"gif" | "emoji" | undefined>;
-    setShow: Setter<"gif" | "emoji" | undefined>;
+    show: Accessor<Tab | undefined>;
+    setShow: Setter<Tab | undefined>;
   },
 ) {
   const [floating, setFloating] = createSignal<HTMLDivElement>();
@@ -147,6 +153,15 @@ function Picker(
           </button>
           <button
             role="tab"
+            aria-selected={props.show() === "media"}
+            data-on={props.show() === "media" ? "" : undefined}
+            onClick={() => props.setShow("media")}
+          >
+            <Symbol size={18}>bookmarks</Symbol>
+            {t`Media`}
+          </button>
+          <button
+            role="tab"
             aria-selected={props.show() === "emoji"}
             data-on={props.show() === "emoji" ? "" : undefined}
             onClick={() => props.setShow("emoji")}
@@ -159,6 +174,9 @@ function Picker(
         <Switch>
           <Match when={props.show() === "gif"}>
             <GifPicker />
+          </Match>
+          <Match when={props.show() === "media"}>
+            <SavedMediaPicker />
           </Match>
           <Match when={props.show() === "emoji"}>
             <EmojiPicker />
@@ -221,7 +239,7 @@ const Tabs = styled("div", {
   base: {
     position: "relative",
     display: "grid",
-    gridTemplateColumns: "1fr 1fr",
+    gridTemplateColumns: "1fr 1fr 1fr",
     flexShrink: 0,
     margin: "0 10px",
     padding: "4px",
@@ -233,13 +251,14 @@ const Tabs = styled("div", {
       top: "4px",
       bottom: "4px",
       left: "4px",
-      width: "calc(50% - 4px)",
+      width: "calc((100% - 8px) / 3)",
       borderRadius: "9px",
       background: "var(--md-sys-color-surface-container-highest)",
       boxShadow: "0 2px 8px -2px rgba(0,0,0,0.35), inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
       transition: "transform 0.32s cubic-bezier(.3,1.3,.5,1)",
     },
-    "&[data-at=emoji] .pill": { transform: "translateX(100%)" },
+    "&[data-at=media] .pill": { transform: "translateX(100%)" },
+    "&[data-at=emoji] .pill": { transform: "translateX(200%)" },
     "& button": {
       position: "relative",
       display: "inline-flex",

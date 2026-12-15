@@ -1413,6 +1413,7 @@ msgstr "Yaş sınırlı kanal"
 #: src/interface/Shop.tsx
 #: src/interface/Shop.tsx
 #: src/interface/Friends.tsx
+#: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
 msgid "All"
 msgstr "Tümü"
 
@@ -1442,6 +1443,10 @@ msgstr "İzin ver"
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Allow members to change name and avatar per-message"
 msgstr "Üyelerin mesaj başına ad ve avatar değiştirmesine izin ver"
+
+#: src/interface/channels/text/ComposerExtras.tsx
+msgid "Allow microphone access to record a voice message."
+msgstr "Sesli mesaj kaydetmek için mikrofon iznini ver."
 
 #: components/modal/modals/CreatePoll.tsx
 msgid "Allow multiple answers"
@@ -1649,6 +1654,11 @@ msgstr "Düşük rütbeli rollere düşük rütbeli üyeler atayın"
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Assign Roles"
 msgstr "Rolleri Ata"
+
+#: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
+#: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
+msgid "Audio"
+msgstr "Ses"
 
 #~ msgid "August"
 #~ msgstr "Ağustos"
@@ -2618,6 +2628,10 @@ msgstr "Aramayı temizle"
 msgid "Clear status"
 msgstr "Özel durumu temizle"
 
+#: src/interface/channels/text/Composition.tsx
+msgid "Clear tone"
+msgstr "Tonu temizle"
+
 #: components/modal/modals/CustomStatus.tsx
 msgid "Clears at {time}"
 msgstr "{time} saatinde temizlenir"
@@ -3458,6 +3472,10 @@ msgstr "Özel davet linki"
 msgid "Customisation"
 msgstr "Özelleştirme"
 
+#: src/interface/channels/text/ComposerExtras.tsx
+msgid "Customise"
+msgstr "Özelleştir"
+
 #: components/modal/modals/CreateServer.tsx
 #~ msgid "Customize your server"
 #~ msgstr "Sunucunuzu özelleştirin"
@@ -3809,6 +3827,10 @@ msgstr "Hesabı devre dışı bırak"
 #: components/app/interface/settings/user/Notifications.tsx
 #~ msgid "Disables all notification sounds, including voice sound effects."
 #~ msgstr "Sesli sohbet efektleri dahil tüm bildirim seslerini kapatır."
+
+#: src/interface/channels/text/ComposerExtras.tsx
+msgid "Discard"
+msgstr "Vazgeç"
 
 #: src/interface/navigation/VoiceConnected.tsx
 #: src/interface/navigation/VoiceConnected.tsx
@@ -5192,6 +5214,7 @@ msgstr "gg, bir tane daha?"
 
 #: src/interface/channels/text/Composition.tsx
 #: src/interface/channels/text/Composition.tsx
+#: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
 #: components/ui/components/features/messaging/composition/picker/CompositionMediaPicker.tsx
 msgid "GIFs"
 msgstr "GIF'ler"
@@ -5557,6 +5580,10 @@ msgstr "ödev-yardımı"
 msgid "Hoodie"
 msgstr "Kapüşonlu"
 
+#: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
+msgid "Hover an image, video or voice message in chat and press the bookmark to keep it here."
+msgstr "Sohbette bir görselin, videonun ya da sesli mesajın üzerine gelip yer imine bas, burada saklansın."
+
 #: src/interface/GenesisShowcase.tsx
 msgid "How do the tiers work?"
 msgstr "Seviyeler nasıl işliyor?"
@@ -5731,6 +5758,10 @@ msgstr "Yasa dışı bilgisayar korsanlığı veya kırma"
 #: src/interface/channels/ChannelHeader.tsx
 msgid "image, video, file, link or embed"
 msgstr "image, video, file, link veya embed"
+
+#: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
+msgid "Images"
+msgstr "Görseller"
 
 #: src/interface/Terms.tsx
 #~ msgid "Impersonate any person or entity, or falsely state your affiliation with a person or entity."
@@ -6704,6 +6735,10 @@ msgstr "Maksimum seviyeye ulaşıldı. Teşekkürler boostçular!"
 #~ msgid "May"
 #~ msgstr "Mayıs"
 
+#: components/ui/components/features/messaging/composition/picker/CompositionMediaPicker.tsx
+msgid "Media"
+msgstr "Medya"
+
 #: components/modal/modals/EditPassword.tsx
 msgid "Medium"
 msgstr "Orta"
@@ -7005,8 +7040,6 @@ msgstr "Aylık"
 #: src/interface/ShopBundles.tsx
 #: src/interface/Friends.tsx
 #: src/interface/channels/text/DMProfilePanel.tsx
-#: src/interface/channels/text/Composition.tsx
-#: src/interface/channels/text/Composition.tsx
 #: components/ui/components/floating/UserCard.tsx
 #: components/ui/components/features/messaging/elements/MessageToolbar.tsx
 #: components/modal/modals/UserProfile.tsx
@@ -7025,6 +7058,10 @@ msgstr "Daha Fazla Kontrast"
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "More in the Gang Shop"
 msgstr "Gang Mağazası'nda daha fazlası"
+
+#: src/interface/channels/text/Composition.tsx
+msgid "More options"
+msgstr "Diğer seçenekler"
 
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "More perks"
@@ -7572,6 +7609,10 @@ msgstr "Aramanla eşleşen rol yok."
 msgid "No roles yet. Create one to get started."
 msgstr "Henüz rol yok. Başlamak için bir tane oluştur."
 
+#: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
+msgid "No saved media"
+msgstr "Kayıtlı medya yok"
+
 #: src/interface/Discover.tsx
 msgid "No servers found."
 msgstr "Sunucu bulunamadı."
@@ -7738,6 +7779,10 @@ msgstr "Yok sayılan bir şey yok."
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Nothing is shared until your teen says yes. Either of you can disconnect any time."
 msgstr "Gencin evet diyene kadar hiçbir şey paylaşılmaz. İkinizden biri istediği zaman bağlantıyı kesebilir."
+
+#: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
+msgid "Nothing matches"
+msgstr "Eşleşen bir şey yok"
 
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Nothing matches your search"
@@ -8181,6 +8226,7 @@ msgstr "Bir davet bağlantısı ya da kodu yapıştır."
 msgid "Paste Image"
 msgstr "Resmi Yapıştır"
 
+#: components/ui/components/features/messaging/elements/SaveMedia.tsx
 #: components/ui/components/features/messaging/elements/MediaPlayer.tsx
 #: components/ui/components/features/messaging/elements/MediaPlayer.tsx
 msgid "Pause"
@@ -8359,6 +8405,7 @@ msgstr "Platform Moderatörü"
 
 #: components/ui/components/features/voice/WatchTogether.tsx
 #: components/ui/components/features/voice/WatchTogether.tsx
+#: components/ui/components/features/messaging/elements/SaveMedia.tsx
 #: components/ui/components/features/messaging/elements/MediaPlayer.tsx
 #: components/ui/components/features/messaging/elements/MediaPlayer.tsx
 #: components/ui/components/features/messaging/elements/MediaPlayer.tsx
@@ -8382,6 +8429,10 @@ msgstr "Tekrar oyna"
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
 msgid "Play together"
 msgstr "Birlikte oyna"
+
+#: components/ui/components/features/messaging/elements/SaveMedia.tsx
+msgid "Playback speed"
+msgstr "Oynatma hızı"
 
 #: src/interface/ActivityFeed.tsx
 #: src/interface/navigation/GameNow.tsx
@@ -8889,6 +8940,11 @@ msgstr "Arkadaşlıktan çıkar"
 msgid "Remove from category"
 msgstr "Kategoriden çıkar"
 
+#: components/ui/components/features/messaging/elements/SaveMedia.tsx
+#: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
+msgid "Remove from saved media"
+msgstr "Kayıtlı medyadan kaldır"
+
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Remove other members' avatars"
 msgstr "Rename\" and \"Presence\" strings. I've used the imperative (command) form for menu items and a more descriptive tone for the setting explanation.Fragment kodu"
@@ -9298,9 +9354,23 @@ msgstr "Değişiklikleri kaydet"
 msgid "Save file"
 msgstr "Dosyayı kaydet"
 
+#: components/ui/components/features/messaging/elements/SaveMedia.tsx
+#: components/ui/components/features/messaging/elements/SaveMedia.tsx
+msgid "Save to media"
+msgstr "Medyaya kaydet"
+
 #: src/interface/channels/text/Composition.tsx
 msgid "Save to your notes"
 msgstr "Notlarına kaydet"
+
+#: components/ui/components/features/messaging/elements/SaveMedia.tsx
+msgid "Saved"
+msgstr "Kaydedildi"
+
+#: src/interface/channels/text/Composition.tsx
+#: src/interface/channels/text/Composition.tsx
+msgid "Saved media"
+msgstr "Kayıtlı medya"
 
 #: src/interface/navigation/channels/HomeSidebar.tsx
 #: src/interface/navigation/channels/HomeSidebar.tsx
@@ -9451,6 +9521,10 @@ msgstr "Arama sonuçları"
 msgid "Search roles"
 msgstr "Rol ara"
 
+#: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
+msgid "Search saved media"
+msgstr "Kayıtlı medyada ara"
+
 #: src/interface/Discover.tsx
 #~ msgid "Search servers"
 #~ msgstr "Sunucu ara"
@@ -9537,7 +9611,9 @@ msgstr "Seç…"
 msgid "Semi-finals"
 msgstr "Yarı final"
 
+#: src/interface/channels/text/Composition.tsx
 #: components/ui/components/floating/UserCard.tsx
+#: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
 #: components/modal/modals/ForwardMessage.tsx
 msgid "Send"
 msgstr "Gönder"
@@ -9633,6 +9709,11 @@ msgstr "{count} sohbete gönder"
 #: components/modal/modals/ShopGift.tsx
 msgid "Send to {name}"
 msgstr "{name} kişisine gönder"
+
+#: src/interface/channels/text/Composition.tsx
+#: src/interface/channels/text/ComposerExtras.tsx
+msgid "Send voice message"
+msgstr "Sesli mesaj gönder"
 
 #: components/app/interface/channels/text/DraftMessage.tsx
 msgid "Sending..."
@@ -10016,6 +10097,10 @@ msgstr "Sohbeti göster"
 msgid "Show corrections and suggestions as you type."
 msgstr "Yazarken düzeltmeleri ve önerileri göster."
 
+#: src/interface/channels/text/ComposerExtras.tsx
+msgid "Show emoji button"
+msgstr "Emoji düğmesini göster"
+
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
 msgid "Show everyone"
 msgstr "Herkesi göster"
@@ -10024,6 +10109,10 @@ msgstr "Herkesi göster"
 msgid "Show friends what you're playing and listening to, on your profile and in Active now."
 msgstr "Ne oynadığını ve dinlediğini arkadaşlarına profilinde ve Şu an aktif bölümünde göster."
 
+#: src/interface/channels/text/ComposerExtras.tsx
+msgid "Show GIFs button"
+msgstr "GIF düğmesini göster"
+
 #: components/app/interface/settings/server/Overview.tsx
 msgid "Show in Discover"
 msgstr "Keşfet'te göster"
@@ -10031,6 +10120,10 @@ msgstr "Keşfet'te göster"
 #: components/app/interface/settings/user/Keybinds.tsx
 msgid "Show keyboard shortcuts"
 msgstr "Klavye kısayollarını göster"
+
+#: src/interface/channels/text/ComposerExtras.tsx
+msgid "Show media button"
+msgstr "Medya düğmesini göster"
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Show members with this role in their own group in the member list."
@@ -10049,6 +10142,7 @@ msgstr "Takviyelerini göster ve sunucunun davetlerini öne çıkar. Buradaki he
 msgid "Show password"
 msgstr "Şifreyi göster"
 
+#: src/interface/channels/text/ComposerExtras.tsx
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "Show send button"
 msgstr "Gönder butonunu göster"
@@ -10178,13 +10272,18 @@ msgid "Slowmode"
 msgstr "Yavaş mod"
 
 #: components/ui/components/features/messaging/composition/MessageBox.tsx
-msgid "Slowmode is active"
-msgstr "Yavaş mod aktif"
+#~ msgid "Slowmode is active"
+#~ msgstr "Yavaş mod aktif"
 
 #. placeholder {0}: props.slowModeCooldown
 #: components/ui/components/features/messaging/composition/MessageBox.tsx
 msgid "Slowmode is enabled. You can send another message in {0} seconds."
 msgstr "Yavaş mod etkin. {0} saniye içinde başka bir mesaj gönderebilirsiniz."
+
+#. placeholder {0}: props.slowMode
+#: components/ui/components/features/messaging/composition/MessageBox.tsx
+msgid "Slowmode is on: one message every {0} seconds"
+msgstr "Yavaş mod açık: {0} saniyede bir mesaj"
 
 #: components/rtc/room/OutfitPanel.tsx
 msgid "Sneakers"
@@ -11283,10 +11382,14 @@ msgstr "Vurgu Rengi"
 msgid "Tone"
 msgstr "Ton"
 
+#: src/interface/channels/text/Composition.tsx
+#~ msgid "Tone: {0}"
+#~ msgstr "Ton: {0}"
+
 #. placeholder {0}: toneLabel(tone()!)
 #: src/interface/channels/text/Composition.tsx
-msgid "Tone: {0}"
-msgstr "Ton: {0}"
+msgid "Tone: {0} (click to clear)"
+msgstr "Ton: {0} (temizlemek için tıkla)"
 
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Tools that keep everyone safer"
@@ -11605,6 +11708,10 @@ msgstr "Kare bir resim yükle (PNG, JPG, WebP veya GIF). 64×64 boyutuna küçü
 msgid "Upload emoji"
 msgstr "Emoji yükle"
 
+#: src/interface/channels/text/Composition.tsx
+msgid "Upload file"
+msgstr "Dosya yükle"
+
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Upload Files"
 msgstr "Dosya yükle"
@@ -11843,6 +11950,10 @@ msgstr "Canlı"
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Video"
 msgstr "Video"
+
+#: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
+msgid "Videos"
+msgstr "Videolar"
 
 #: src/interface/Discover.tsx
 msgid "View"

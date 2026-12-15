@@ -11,6 +11,7 @@ import { SizedContent, Spoiler } from "@revolt/ui/components/utils";
 
 import { FileInfo } from "./FileInfo";
 import { AudioPlayer, VideoPlayer } from "./MediaPlayer";
+import { SaveMediaButton, Saveable, VoiceMessage, isVoiceMessage } from "./SaveMedia";
 import { TextFile } from "./TextFile";
 
 /**
@@ -38,7 +39,12 @@ export function Attachment(props: { file: File; message?: Message }) {
 
   return (
     <Switch fallback={`Could not render ${props.file.metadata.type}!`}>
+      {/* first: the recorder's .webm can come back tagged as a video */}
+      <Match when={isVoiceMessage(props.file)}>
+        <VoiceMessage file={props.file} />
+      </Match>
       <Match when={props.file.metadata.type === "Image"}>
+        <Saveable file={props.file}>
         <SizedContent
           width={(props.file.metadata as ImageEmbed).width}
           height={(props.file.metadata as ImageEmbed).height}
@@ -63,8 +69,10 @@ export function Attachment(props: { file: File; message?: Message }) {
             }}
           />
         </SizedContent>
+        </Saveable>
       </Match>
       <Match when={props.file.metadata.type === "Video"}>
+        <Saveable file={props.file}>
         <SizedContent
           width={(props.file.metadata as VideoEmbed).width}
           height={(props.file.metadata as VideoEmbed).height}
@@ -81,10 +89,16 @@ export function Attachment(props: { file: File; message?: Message }) {
             }}
           />
         </SizedContent>
+        </Saveable>
       </Match>
       <Match when={props.file.metadata.type === "Audio"}>
         <AttachmentContainer>
-          <FileInfo file={props.file} />
+          <div style={{ display: "flex", "align-items": "center", gap: "6px" }}>
+            <div style={{ flex: 1, "min-width": 0 }}>
+              <FileInfo file={props.file} />
+            </div>
+            <SaveMediaButton file={props.file} inline />
+          </div>
           <SizedContent width={360} height={48}>
             <AudioPlayer
               src={props.file.originalUrl}
