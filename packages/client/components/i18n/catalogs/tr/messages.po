@@ -114,6 +114,11 @@ msgstr "{0} dosya, {maxSizeFormatted} azami boyut sınırını aştı ve yüklen
 msgid "{0} Gang Coins"
 msgstr "{0} Gang Coin"
 
+#. placeholder {0}: props.info.monthlyCoins.toLocaleString()
+#: src/interface/GenesisWelcome.tsx
+msgid "{0} Gang Coins every month"
+msgstr "Her ay {0} Gang Coin"
+
 #. placeholder {0}: user.displayName ?? user.username
 #: components/client/NotificationsWorker.tsx
 msgid "{0} is online"
@@ -154,6 +159,12 @@ msgstr "{0} üye"
 msgid "{0} months"
 msgstr "{0} ay"
 
+#. placeholder {0}: nextTierIn()
+#. placeholder {1}: tierName((me()!.tier ?? 1) + 1)
+#: src/interface/Genesis.tsx
+msgid "{0} more months to {1}."
+msgstr "{1} için {0} ay daha."
+
 #: components/app/interface/settings/user/Referrals.tsx
 #~ msgid "{0} more referrals to unlock this badge"
 #~ msgstr "Bu rozeti açmak için {0} davet daha gerekiyor"
@@ -162,6 +173,12 @@ msgstr "{0} ay"
 #: components/app/interface/settings/user/Referrals.tsx
 msgid "{0} more to unlock this badge"
 msgstr "Bu rozeti açmak için {0} daha"
+
+#. placeholder {0}: props.count
+#. placeholder {1}: since()
+#: components/ui/components/features/messaging/bars/NewMessages.tsx
+msgid "{0} new messages since {1}"
+msgstr "{1} saatinden beri {0} yeni mesaj"
 
 #. placeholder {0}: online().toLocaleString()
 #: src/interface/navigation/servers/ServerList.tsx
@@ -192,6 +209,13 @@ msgstr "{0} kanalın adını değiştirdi"
 #: components/client/NotificationsWorker.tsx
 msgid "{0} sent you a friend request"
 msgstr "{0} sana arkadaşlık isteği gönderdi"
+
+#. placeholder {0}: props.info.boostSlots
+#. placeholder {0}: props.boostSlots
+#: src/interface/GenesisWelcome.tsx
+#: src/interface/GenesisShowcase.tsx
+msgid "{0} server boosts"
+msgstr "{0} sunucu takviyesi"
 
 #. placeholder {0}: (message.systemMessage as MessagePinnedSystemMessage).by?.username
 #: components/client/NotificationsWorker.tsx
@@ -365,6 +389,10 @@ msgstr "{left} yuva kaldı"
 #: components/app/interface/settings/server/Boost.tsx
 #~ msgid "{level} boosts"
 #~ msgstr "{level} boost"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "{m} months"
+msgstr "{m} ay"
 
 #: components/app/interface/channels/text/CapsuleCard.tsx
 msgid "{m}m {sec}s"
@@ -699,9 +727,13 @@ msgstr "1 yıl"
 msgid "1 year · {0}"
 msgstr "1 yıl · {0}"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "1,000 coins a month"
+msgstr "Ayda 1.000 coin"
+
 #: src/interface/Genesis.tsx
-msgid "1,000 Gang Coins every month"
-msgstr "Her ay 1.000 Gang Coin"
+#~ msgid "1,000 Gang Coins every month"
+#~ msgstr "Her ay 1.000 Gang Coin"
 
 #: src/interface/Terms.tsx
 #~ msgid "1. Acceptance of Terms"
@@ -720,12 +752,28 @@ msgstr "Her ay 1.000 Gang Coin"
 #~ msgstr ""
 
 #: src/interface/Shop.tsx
+msgid "10% off applied"
+msgstr "%10 indirim uygulandı"
+
+#: src/interface/Shop.tsx
 msgid "10% off everything here, 1,000 Gang Coins every month, 2 server boosts and a badge. First month free."
 msgstr "Buradaki her şeyde %10 indirim, her ay 1.000 Gang Coin, 2 sunucu takviyesi ve bir rozet. İlk ay ücretsiz."
 
-#: src/interface/Genesis.tsx
+#: src/interface/GenesisWelcome.tsx
 msgid "10% off in the Gang Shop"
 msgstr "Gang Mağazası'nda %10 indirim"
+
+#: src/interface/Shop.tsx
+msgid "10% off is already taken off every price in the shop, and your monthly coins keep coming."
+msgstr "Mağazadaki her fiyattan %10 zaten düşüldü, aylık coinlerin de gelmeye devam ediyor."
+
+#: src/interface/GenesisShowcase.tsx
+msgid "10% off the Gang Shop"
+msgstr "Gang Shop'ta %10 indirim"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "10% off the shop"
+msgstr "Mağazada %10 indirim"
 
 #~ msgid "10m"
 #~ msgstr "10d"
@@ -736,6 +784,19 @@ msgstr "Gang Mağazası'nda %10 indirim"
 #: components/app/interface/settings/user/Language.tsx
 msgid "12 hours"
 msgstr "12 saat"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "12+ months"
+msgstr "12+ ay"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "1440p 60 (soon)"
+msgstr "1440p 60 (yakında)"
+
+#: src/interface/GenesisWelcome.tsx
+#: src/interface/GenesisShowcase.tsx
+msgid "1440p 60 fps screen share"
+msgstr "1440p 60 fps ekran paylaşımı"
 
 #~ msgid "15m"
 #~ msgstr "15d"
@@ -749,7 +810,7 @@ msgstr "12 saat"
 #~ msgid "1m"
 #~ msgstr "1d"
 
-#: src/interface/Genesis.tsx
+#: src/interface/GenesisShowcase.tsx
 msgid "2 server boosts"
 msgstr "2 sunucu takviyesi"
 
@@ -842,6 +903,15 @@ msgstr "4 saat"
 #~ msgid "5. Your Privacy Rights"
 #~ msgstr "5. Gizlilik Haklarınız"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "500 MB (soon)"
+msgstr "500 MB (yakında)"
+
+#: src/interface/GenesisWelcome.tsx
+#: src/interface/GenesisShowcase.tsx
+msgid "500 MB uploads"
+msgstr "500 MB yükleme"
+
 #~ msgid "5m"
 #~ msgstr "5d"
 
@@ -899,6 +969,11 @@ msgstr "Göründüğün her yerde avatarının etrafında bir çerçeve."
 #: src/interface/Shop.tsx
 msgid "A fresh set every day at midnight. Grab them before they rotate out."
 msgstr "Her gece yarısı yeni bir set. Değişmeden önce kap."
+
+#: src/interface/GenesisShowcase.tsx
+#: src/interface/Genesis.tsx
+msgid "A mark that grows with you"
+msgstr "Seninle büyüyen bir işaret"
 
 #: src/interface/Genesis.tsx
 msgid "a month"
@@ -1246,6 +1321,10 @@ msgstr "Zaten Keşfet'te listeleniyor."
 #~ msgid "American (MM/DD/YYYY)"
 #~ msgstr "Amerikan (AA/GG/YYYY)"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "Amethyst"
+msgstr "Ametist"
+
 #: components/modal/modals/SendGift.tsx
 msgid "Amount"
 msgstr "Miktar"
@@ -1353,6 +1432,10 @@ msgstr "Görünüm"
 #: components/app/interface/settings/server/roles/ServerRoleOverview.tsx
 msgid "Applies to all members. Mention Everyone lets someone ping them all."
 msgstr "Tüm üyelere uygulanır. Herkesi Etiketle izni, herkesi etiketlemeyi sağlar."
+
+#: components/app/interface/settings/ServerSettings.tsx
+msgid "Apps"
+msgstr "Uygulamalar"
 
 #~ msgid "April"
 #~ msgstr "Nisan"
@@ -1517,8 +1600,8 @@ msgid "Bigger every day you keep your streak, +{bonus} bonus every 7th day"
 msgstr "Seriyi korudukça her gün artar, her 7. günde +{bonus} bonus"
 
 #: src/interface/Genesis.tsx
-msgid "Bigger uploads"
-msgstr "Daha büyük yüklemeler"
+#~ msgid "Bigger uploads"
+#~ msgstr "Daha büyük yüklemeler"
 
 #: components/app/interface/settings/user/DataPrivacy.tsx
 #~ msgid "Bio visibility"
@@ -1566,9 +1649,14 @@ msgstr "Menü ve panellerin arkasında bulanıklık. Yavaşlık hissedersen kapa
 msgid "Boost"
 msgstr "Boostla"
 
-#: components/app/interface/settings/server/Boost.tsx
-#~ msgid "Boost a server"
-#~ msgstr "Sunucu boostla"
+#. placeholder {0}: i() + 1
+#: src/interface/GenesisShowcase.tsx
+msgid "Boost {0} is free"
+msgstr "{0}. boost boşta"
+
+#: src/interface/GenesisWelcome.tsx
+msgid "Boost a server"
+msgstr "Bir sunucuyu takviye et"
 
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "Boost goal bar"
@@ -1586,6 +1674,7 @@ msgstr "Takviye Avantajları"
 msgid "Boost pool"
 msgstr "Boost havuzu"
 
+#: src/interface/navigation/channels/ServerSidebar.tsx
 #: src/interface/navigation/channels/ServerSidebar.tsx
 msgid "Boost this server"
 msgstr "Bu sunucuyu boostla"
@@ -1614,6 +1703,10 @@ msgstr "Boostlayanlar"
 #: components/app/interface/settings/server/Boost.tsx
 #~ msgid "Boosted until {date}"
 #~ msgstr "{date} tarihine kadar boostlu"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "Boosting"
+msgstr "Boostlanıyor"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Boosting for {length} · since {since}"
@@ -1684,6 +1777,10 @@ msgstr "Gangio'yu geliştiriyor."
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Built into your browser"
 msgstr "Tarayıcında yerleşik"
+
+#: components/app/interface/settings/server/Insights.tsx
+msgid "Busiest channels this week"
+msgstr "Bu haftanın en hareketli kanalları"
 
 #: src/interface/navigation/channels/HomeSidebar.tsx
 #: src/interface/channels/text/MemberSidebar.tsx
@@ -1774,6 +1871,10 @@ msgstr "Aranıyor..."
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Can a guardian read my messages?"
 msgstr "Velim mesajlarımı okuyabilir mi?"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "Can I cancel any time?"
+msgstr "İstediğim zaman iptal edebilir miyim?"
 
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Can we disconnect?"
@@ -2019,6 +2120,7 @@ msgstr "Kanal türü"
 
 #: components/app/interface/settings/CategorySettings.tsx
 #: components/app/interface/settings/CategorySettings.tsx
+#: components/app/interface/settings/server/Insights.tsx
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Channels"
 msgstr "Kanallar"
@@ -2187,6 +2289,8 @@ msgstr "klipler-ve-anlar"
 
 #: src/interface/Shortcuts.tsx
 #: src/interface/Shortcuts.tsx
+#: src/interface/GenesisWelcome.tsx
+#: src/interface/GenesisShowcase.tsx
 #: src/interface/Genesis.tsx
 #: src/interface/DownloadBar.tsx
 #: src/interface/channels/text/TextSearchSidebar.tsx
@@ -2262,6 +2366,10 @@ msgstr "Kodlar Genesis süresi veya Gang Coin içerebilir. Her kod bir kez çal�
 msgid "Codes work for 24 hours. Only share it with your parent or guardian."
 msgstr "Kodlar 24 saat geçerlidir. Sadece ebeveyninle veya velinle paylaş."
 
+#: src/interface/GenesisShowcase.tsx
+msgid "Coins every month"
+msgstr "Her ay coin"
+
 #: src/interface/Shop.tsx
 msgid "Coins from chatting and voice are added every few minutes."
 msgstr "Sohbet ve sesli kanaldan kazanılan coin'ler birkaç dakikada bir eklenir."
@@ -2331,6 +2439,14 @@ msgstr "Renk stili"
 #: src/interface/navigation/channels/ServerSidebar.tsx
 msgid "Come hang out with us in voice:"
 msgstr "Sesli sohbette bize katıl:"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "Coming soon"
+msgstr "Yakında"
+
+#: src/interface/GenesisWelcome.tsx
+msgid "Coming soon for members"
+msgstr "Üyeler için yakında"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
@@ -2514,6 +2630,7 @@ msgstr "Aramalar"
 #: components/modal/modals/CreateInvite.tsx
 #: components/app/interface/settings/user/Referrals.tsx
 #: components/app/interface/settings/user/bots/ViewBot.tsx
+#: components/app/interface/settings/server/Insights.tsx
 msgid "Copied"
 msgstr "Kopyalandı"
 
@@ -2562,6 +2679,7 @@ msgstr "Anahtarı kopyala"
 #: components/app/menus/MessageContextMenu.tsx
 #: components/app/menus/MessageContextMenu.tsx
 #: components/app/menus/ChannelContextMenu.tsx
+#: components/app/interface/settings/server/Insights.tsx
 #: components/app/interface/settings/server/invites/ListServerInvites.tsx
 msgid "Copy link"
 msgstr "Bağlantıyı kopyala"
@@ -2582,6 +2700,7 @@ msgstr "Bir kanalın izinlerini (@everyone ve tüm roller) bu kategorideki diğe
 msgid "Copy role ID"
 msgstr "Rol ID'sini kopyala"
 
+#: src/interface/navigation/channels/ServerSidebar.tsx
 #: components/app/menus/ServerContextMenu.tsx
 msgid "Copy server ID"
 msgstr "Sunucu ID'sini kopyala"
@@ -2623,6 +2742,10 @@ msgstr "Sunucuya katılınamadı. Birazdan tekrar dene."
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "Couldn't load boost perks."
 msgstr "Takviye avantajları yüklenemedi."
+
+#: components/app/interface/settings/server/Insights.tsx
+msgid "Couldn't load statistics"
+msgstr "İstatistikler yüklenemedi"
 
 #: components/auth/src/flows/Form.tsx
 msgid "Couldn't load the check. Disable blockers for this site and try again."
@@ -2759,6 +2882,7 @@ msgstr "Bot oluştur"
 #~ msgid "Create Bot"
 #~ msgstr "Bot Oluştur"
 
+#: src/interface/navigation/channels/ServerSidebar.tsx
 #: components/app/menus/ServerSidebarContextMenu.tsx
 #: components/app/menus/CategoryContextMenu.tsx
 msgid "Create category"
@@ -2768,6 +2892,7 @@ msgstr "Kategori oluştur"
 msgid "Create Category"
 msgstr "Kategori Oluştur"
 
+#: src/interface/navigation/channels/ServerSidebar.tsx
 #: src/interface/navigation/channels/ServerSidebar.tsx
 #: src/interface/navigation/channels/ServerSidebar.tsx
 #: components/app/menus/ServerSidebarContextMenu.tsx
@@ -2981,6 +3106,10 @@ msgstr "Gün"
 #: components/app/interface/settings/user/Language.tsx
 msgid "Day first"
 msgstr "Önce gün"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "Day one"
+msgstr "İlk gün"
 
 #: src/interface/navigation/UserPanel.tsx
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
@@ -3421,9 +3550,13 @@ msgstr "Windows veya macOS için yerel uygulamayı indirin."
 msgid "Dress up your profile with frames and name styles, send super reactions, gift your friends or boost your favourite servers."
 msgstr "Profilini çerçeveler ve isim stilleriyle süsle, süper tepkiler gönder, arkadaşlarına hediye et ya da sevdiğin sunuculara takviye yap."
 
+#: src/interface/GenesisShowcase.tsx
+msgid "Dropped into your wallet each month for frames, name styles and gifts."
+msgstr "Çerçeveler, isim stilleri ve hediyeler için her ay cüzdanına eklenir."
+
 #: src/interface/Genesis.tsx
-msgid "Dropped into your wallet each month you're a member."
-msgstr "Üye olduğun her ay cüzdanına eklenir."
+#~ msgid "Dropped into your wallet each month you're a member."
+#~ msgstr "Üye olduğun her ay cüzdanına eklenir."
 
 #: components/modal/modals/ReportContent.tsx
 msgid "Drugs or illegal goods"
@@ -3539,6 +3672,10 @@ msgstr "Profili Düzenle"
 #: components/app/menus/UserContextMenu.tsx
 msgid "Edit roles"
 msgstr "Rolleri düzenle"
+
+#: src/interface/navigation/channels/ServerSidebar.tsx
+msgid "Edit server profile"
+msgstr "Sunucu profilini düzenle"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Edit the server's information and settings"
@@ -3830,7 +3967,11 @@ msgstr "Bu sunucuya ait tüm aktif davet bağlantıları. İptal ettiğin bağla
 msgid "Every channel already matches."
 msgstr "Tüm kanallar zaten eşleşiyor."
 
-#: src/interface/Genesis.tsx
+#: src/interface/GenesisWelcome.tsx
+msgid "Every frame, name style and decoration costs less, starting now."
+msgstr "Her çerçeve, isim stili ve süs artık daha ucuz."
+
+#: src/interface/GenesisShowcase.tsx
 msgid "Every frame, name style and decoration costs less."
 msgstr "Her çerçeve, isim stili ve süsleme daha ucuz."
 
@@ -3946,6 +4087,10 @@ msgstr "Şüpheli spamı filtrele"
 #: src/interface/Home.tsx
 msgid "Find a community based on your hobbies or interests."
 msgstr "Hobi ya da ilgi alanlarınıza göre bir topluluk bulun."
+
+#: src/interface/GenesisShowcase.tsx
+msgid "Find a server"
+msgstr "Sunucu bul"
 
 #: src/interface/Discover.tsx
 msgid "Find bots"
@@ -4109,17 +4254,38 @@ msgstr "Çerçeveler"
 msgid "Frames that wrap your avatar everywhere: in chat, the member list and on your profile."
 msgstr "Avatarını her yerde saran çerçeveler: sohbette, üye listesinde ve profilinde."
 
+#: src/interface/ShopHero.tsx
+msgid "Frames, name styles and typing vibes to make your profile yours. Earn coins by hanging out."
+msgstr "Profilini sana özel yapan çerçeveler, isim stilleri ve yazma efektleri. Takıldıkça coin kazan."
+
 #: components/app/interface/settings/user/profile/EditProfile.tsx
 msgid "Frames, name styles, server tags and typing vibes."
 msgstr "Çerçeveler, isim stilleri, sunucu etiketleri ve yazma havaları."
+
+#: src/interface/GenesisShowcase.tsx
+msgid "Free"
+msgstr "Ücretsiz"
 
 #: components/auth/src/AuthPage.tsx
 msgid "Free for everyone"
 msgstr "Herkes için ücretsiz"
 
+#: src/interface/GenesisWelcome.tsx
+msgid "Free month started"
+msgstr "Ücretsiz ay başladı"
+
+#: src/interface/Genesis.tsx
+msgid "Free or Genesis"
+msgstr "Ücretsiz mi, Genesis mi"
+
 #: src/interface/Genesis.tsx
 msgid "Free trial"
 msgstr "Ücretsiz deneme"
+
+#. placeholder {0}: until()
+#: src/interface/GenesisWelcome.tsx
+msgid "Free until {0}. Cancel before then and you won't be charged."
+msgstr "{0} tarihine kadar ücretsiz. Öncesinde iptal edersen ücret alınmaz."
 
 #: src/interface/Friends.tsx
 msgid "Friend request sent to {username}!"
@@ -4166,6 +4332,14 @@ msgstr "Ekledikleri arkadaşlar"
 msgid "Friends update their profile"
 msgstr "Arkadaşlarım profillerini güncellerse"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "from $3.33 a month"
+msgstr "ayda 3,33 $'dan başlayan"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "from $3.33 a month · cancel any time"
+msgstr "ayda 3,33 $'dan · istediğin zaman iptal et"
+
 #: components/app/interface/channels/text/ForwardCard.tsx
 msgid "From a direct message"
 msgstr "Özel mesajdan"
@@ -4210,11 +4384,20 @@ msgstr "Gang Coin"
 msgid "Gang Coins balance"
 msgstr "Gang Coin bakiyesi"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "Gang Coins every month"
+msgstr "Her ay Gang Coin"
+
+#: src/interface/ShopHero.tsx
 #: src/interface/Shop.tsx
 #: src/interface/navigation/UserPanel.tsx
 #: src/interface/navigation/channels/HomeSidebar.tsx
 msgid "Gang Shop"
 msgstr "Gang Mağazası"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "Gang Shop discount"
+msgstr "Gang Shop indirimi"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Gangio Developer"
@@ -4243,6 +4426,9 @@ msgstr "Gangio, arkadaşların ve topluluğunla her yerde, her zaman bağlantıd
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Gangio member"
 msgstr "Gangio üyesi"
+
+#~ msgid "Gangio membership"
+#~ msgstr "Gangio üyeliği"
 
 #: components/app/interface/settings/user/Native.tsx
 msgid "Gangio opens quietly in the system tray."
@@ -4284,16 +4470,21 @@ msgstr "Kaybolursa veya sızarsa yeni bir token oluştur."
 #~ msgid "Generating invite…"
 #~ msgstr "Davet oluşturuluyor…"
 
+#: src/interface/GenesisShowcase.tsx
 #: src/interface/Genesis.tsx
 msgid "Genesis"
 msgstr "Genesis"
+
+#: src/interface/ShopHero.tsx
+msgid "Genesis · 10% off applied"
+msgstr "Genesis · %10 indirim uygulandı"
 
 #. placeholder {0}: r.days
 #: src/interface/Genesis.tsx
 msgid "Genesis added for {0} days"
 msgstr "{0} gün Genesis eklendi"
 
-#: src/interface/Genesis.tsx
+#: src/interface/GenesisWelcome.tsx
 msgid "Genesis badge"
 msgstr "Genesis rozeti"
 
@@ -4305,7 +4496,36 @@ msgstr "Genesis hediyesi · 1 ay"
 msgid "Genesis gift · 1 year"
 msgstr "Genesis hediyesi · 1 yıl"
 
-#: src/interface/Genesis.tsx
+#: src/interface/Shop.tsx
+msgid "Genesis is on"
+msgstr "Genesis aktif"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "Genesis mark next to your name"
+msgstr "Adının yanında Genesis işareti"
+
+#: components/app/interface/GenesisIcon.tsx
+msgid "Genesis member"
+msgstr "Genesis üyesi"
+
+#: components/app/interface/GenesisIcon.tsx
+msgid "Genesis member · 12+ months"
+msgstr "Genesis üyesi · 12+ ay"
+
+#: components/app/interface/GenesisIcon.tsx
+msgid "Genesis member · 3+ months"
+msgstr "Genesis üyesi · 3+ ay"
+
+#: components/app/interface/GenesisIcon.tsx
+msgid "Genesis member · 6+ months"
+msgstr "Genesis üyesi · 6+ ay"
+
+#: components/app/interface/GenesisIcon.tsx
+msgid "Genesis member · 9+ months"
+msgstr "Genesis üyesi · 9+ ay"
+
+#: src/interface/GenesisWelcome.tsx
+#: src/interface/GenesisShowcase.tsx
 msgid "Genesis name styles"
 msgstr "Genesis isim stilleri"
 
@@ -4342,6 +4562,8 @@ msgid "Get Gangio on Desktop"
 msgstr "Gangio'yu Masaüstüne İndirin"
 
 #: src/interface/Shop.tsx
+#: src/interface/GenesisShowcase.tsx
+#: src/interface/GenesisShowcase.tsx
 #: src/interface/Genesis.tsx
 msgid "Get Genesis"
 msgstr "Genesis al"
@@ -4374,6 +4596,10 @@ msgstr "Masaüstü uygulamasını edin"
 #: src/interface/Home.tsx
 msgid "Get the native desktop app for Windows and macOS."
 msgstr "Windows ve macOS için masaüstü uygulamasını indir."
+
+#: src/interface/GenesisShowcase.tsx
+msgid "gg everyone, same time tomorrow?"
+msgstr "gg herkese, yarın aynı saatte?"
 
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "gg, one more?"
@@ -4445,6 +4671,10 @@ msgstr "Üyelerine adlarının yanında gösterebilecekleri kısa bir etiket ver
 msgid "Give your server a name and an icon. You can change them any time."
 msgstr "Sunucuna bir ad ve simge ver. İstediğin zaman değiştirebilirsin."
 
+#: components/app/interface/settings/server/Insights.tsx
+msgid "Give your server an easy link to share, like gangio.chromemt2.fun/invite/your-name."
+msgstr "Sunucuna paylaşması kolay bir bağlantı ver, örneğin gangio.chromemt2.fun/invite/sunucu-adin."
+
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Given to people who boost a community. It climbs while they keep boosting without a break."
 msgstr "Bir topluluğu takviye edenlere verilir. Ara vermeden takviye ettikçe yükselir."
@@ -4506,6 +4736,10 @@ msgstr "Hedef: Seviye {0}"
 #: components/app/interface/settings/user/DataPrivacy.tsx
 msgid "Going live? Hide things you don't want on stream."
 msgstr "Yayına mı giriyorsun? Yayında görünmesini istemediğin şeyleri gizle."
+
+#: src/interface/GenesisShowcase.tsx
+msgid "Gold"
+msgstr "Altın"
 
 #: components/modal/modals/Onboarding.tsx
 msgid "Good"
@@ -4589,8 +4823,8 @@ msgid "Have an invite already?"
 msgstr "Zaten bir davetin var mı?"
 
 #: src/interface/Genesis.tsx
-msgid "HD screen share"
-msgstr "HD ekran paylaşımı"
+#~ msgid "HD screen share"
+#~ msgstr "HD ekran paylaşımı"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
@@ -4678,6 +4912,10 @@ msgstr "Ana Sayfa"
 #: components/modal/modals/CreateServer.tsx
 msgid "homework-help"
 msgstr "ödev-yardımı"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "How do the tiers work?"
+msgstr "Seviyeler nasıl işliyor?"
 
 #: components/modal/modals/ShopCheckout.tsx
 msgid "How does my name look?"
@@ -4862,6 +5100,7 @@ msgstr "Seninle aramada"
 msgid "In a voice chat with you"
 msgstr "Seninle sesli sohbette"
 
+#: src/interface/GenesisShowcase.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "In chat"
 msgstr "Sohbette"
@@ -4882,6 +5121,7 @@ msgstr "Gencin Ayarlar → Aile Merkezi'nde \"Ben bir gencim\"e dokunur ve bir k
 msgid "In sync"
 msgstr "Senkronize"
 
+#: src/interface/GenesisShowcase.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "In the member list"
 msgstr "Üye listesinde"
@@ -5057,6 +5297,10 @@ msgstr "Yalnızca davetle"
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Invite Others"
 msgstr "Diğerlerini Davet Et"
+
+#: src/interface/navigation/channels/ServerSidebar.tsx
+msgid "Invite people"
+msgstr "Kişileri davet et"
 
 #: src/interface/navigation/VoiceConnected.tsx
 #: src/interface/navigation/VoiceConnected.tsx
@@ -5247,8 +5491,8 @@ msgid "Jump to present"
 msgstr "Günümüze dön"
 
 #: components/ui/components/features/messaging/bars/NewMessages.tsx
-msgid "Jump to the beginning"
-msgstr "Başlangıca geri dön"
+#~ msgid "Jump to the beginning"
+#~ msgstr "Başlangıca geri dön"
 
 #~ msgid "June"
 #~ msgstr "Haziran"
@@ -5387,6 +5631,7 @@ msgstr "Aramadan Ayrıl"
 msgid "Leave group"
 msgstr "Gruptan ayrıl"
 
+#: src/interface/navigation/channels/ServerSidebar.tsx
 #: components/app/menus/ServerContextMenu.tsx
 msgid "Leave server"
 msgstr "Sunucudan ayrıl"
@@ -5424,6 +5669,15 @@ msgstr "Bize geri bildirimde bulunarak uygulamamızı nasıl geliştirebileceği
 msgid "Let's check"
 msgstr "Kontrol edelim"
 
+#: src/interface/GenesisWelcome.tsx
+msgid "Let's go"
+msgstr "Hadi başlayalım"
+
+#. placeholder {0}: lvl()
+#: src/interface/GenesisShowcase.tsx
+msgid "Level {0}"
+msgstr "Seviye {0}"
+
 #. placeholder {0}: level()
 #: components/app/interface/BoostGoal.tsx
 msgid "Level {0} reached"
@@ -5432,6 +5686,10 @@ msgstr "Seviye {0} tamamlandı"
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Level {l}"
 msgstr "Seviye {l}"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "Level up any servers you're in. Move them whenever you like."
+msgstr "Bulunduğun sunucuların seviyesini yükselt. İstediğin zaman taşı."
 
 #: components/app/interface/settings/user/appearance/AppearanceMenuClassic.tsx
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
@@ -5497,6 +5755,8 @@ msgstr "Süslemelerin yükleniyor…"
 #: src/interface/Discover.tsx
 #: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
 #: components/app/interface/settings/server/ServerTagSettings.tsx
+#: components/app/interface/settings/server/Insights.tsx
+#: components/app/interface/settings/server/Insights.tsx
 #: components/app/interface/settings/server/Engagement.tsx
 #: components/app/interface/settings/server/BoostPerks.tsx
 #: components/app/interface/settings/server/Boost.tsx
@@ -5670,6 +5930,8 @@ msgstr "Yetişkin olarak işaretle"
 #~ msgid "Mark as Mature"
 #~ msgstr "Yetişkin Olarak İşaretle"
 
+#: src/interface/navigation/channels/ServerSidebar.tsx
+#: components/ui/components/features/messaging/bars/NewMessages.tsx
 #: components/modal/modals/Inbox.tsx
 #: components/modal/modals/Inbox.tsx
 #: components/app/menus/ServerContextMenu.tsx
@@ -5742,6 +6004,7 @@ msgid "Member Since"
 msgstr "Üyelik Tarihi"
 
 #: components/app/interface/settings/ServerSettings.tsx
+#: components/app/interface/settings/server/Insights.tsx
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Members"
 msgstr "Üyeler"
@@ -5754,6 +6017,10 @@ msgstr "Üyeler bu kadar saniyede yalnızca bir mesaj gönderebilir."
 #~ msgid "Members can wear this tag next to their name from Profile, Name style."
 #~ msgstr "Üyeler bu etiketi Profil > Ad stili bölümünden adlarının yanına takabilir."
 
+#: src/interface/GenesisShowcase.tsx
+msgid "Members get these first, at no extra cost."
+msgstr "Üyeler bunları ilk alır, ek ücret yok."
+
 #: components/app/interface/settings/channel/Overview.tsx
 msgid "Members have to confirm they're over 18 before they can open this channel."
 msgstr "Üyeler bu kanalı açmadan önce 18 yaşından büyük olduklarını onaylamalı."
@@ -5765,6 +6032,10 @@ msgstr "Üyeler bu rolü ve izinlerini kaybeder. Bu geri alınamaz."
 #: src/interface/Discover.tsx
 msgid "Members:"
 msgstr "Üyeler:"
+
+#: src/interface/GenesisWelcome.tsx
+msgid "Membership active"
+msgstr "Üyelik aktif"
 
 #: components/modal/modals/CreateServer.tsx
 msgid "memes"
@@ -5903,6 +6174,10 @@ msgstr "mesajlar dm direkt mesaj istekleri engellenen arkadaşlar spam filtresi 
 msgid "Messages from brand new accounts, with suspicious links, or from people messaging lots of strangers go to the Spam folder in Message requests. You won't be notified about them."
 msgstr "Yepyeni hesaplardan, şüpheli bağlantı içeren ya da çok sayıda yabancıya yazan kişilerden gelen mesajlar Mesaj isteklerindeki Spam klasörüne gider. Bunlar için bildirim almazsın."
 
+#: components/app/interface/settings/server/Insights.tsx
+msgid "Messages per day"
+msgstr "Günlük mesajlar"
+
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "messages sent"
 msgstr "gönderilen mesaj"
@@ -5914,6 +6189,10 @@ msgstr "Mesajlar gizli kalır."
 #: src/interface/MessageRequests.tsx
 msgid "Messages that look like spam land here: brand new accounts, suspicious links, or people messaging lots of strangers at once. You won't get notified about them."
 msgstr "Spam gibi görünen mesajlar buraya düşer: yepyeni hesaplar, şüpheli bağlantılar ya da aynı anda çok sayıda yabancıya yazan kişiler. Bunlar için bildirim almazsın."
+
+#: components/app/interface/settings/server/Insights.tsx
+msgid "Messages, 14 days"
+msgstr "Mesajlar, 14 gün"
 
 #: components/modal/modals/CreateChannel.tsx
 msgid "Messages, images, GIFs and links"
@@ -6011,6 +6290,10 @@ msgstr "Gang Mağazası'nda daha fazlası"
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "More perks"
 msgstr "Diğer avantajlar"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "Move"
+msgstr "Taşı"
 
 #: components/app/interface/settings/CategorySettings.tsx
 msgid "Move a channel into this category…"
@@ -6151,8 +6434,8 @@ msgid "Name effect"
 msgstr "İsim efekti"
 
 #: src/interface/Genesis.tsx
-msgid "Name effects and fonts only members can wear."
-msgstr "Yalnızca üyelerin kullanabileceği isim efektleri ve yazı tipleri."
+#~ msgid "Name effects and fonts only members can wear."
+#~ msgstr "Yalnızca üyelerin kullanabileceği isim efektleri ve yazı tipleri."
 
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Name font"
@@ -6240,6 +6523,14 @@ msgstr "Yeni arkadaşlar"
 msgid "New line"
 msgstr "Yeni satır"
 
+#: components/app/interface/settings/server/Insights.tsx
+msgid "New members per day"
+msgstr "Günlük yeni üyeler"
+
+#: components/app/interface/settings/server/Insights.tsx
+msgid "New members, 14 days"
+msgstr "Yeni üyeler, 14 gün"
+
 #: components/client/NotificationsWorker.tsx
 #: components/client/NotificationsWorker.tsx
 msgid "New message"
@@ -6257,7 +6548,7 @@ msgstr "yeni mesaj"
 msgid "New messages"
 msgstr "Yeni mesajlar"
 
-#. placeholder {0}: dayjs(decodeTime(props.lastId()!)).fromNow()
+#. placeholder {0}: since()
 #: components/ui/components/features/messaging/bars/NewMessages.tsx
 msgid "New messages since {0}"
 msgstr "{0} tarihinden beri yeni mesajlar"
@@ -6267,6 +6558,7 @@ msgstr "{0} tarihinden beri yeni mesajlar"
 msgid "New Password"
 msgstr "Yeni şifre"
 
+#: src/interface/ShopHero.tsx
 #: src/interface/Shop.tsx
 msgid "New picks in"
 msgstr "Yeni seçkilere"
@@ -6307,9 +6599,17 @@ msgstr "İleri"
 #~ msgid "Next milestone"
 #~ msgstr "Sonraki hedef"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "Next to your name everywhere. It changes colour at 3, 6, 9 and 12 months, so everyone sees how long you've been here."
+msgstr "Her yerde adının yanında. 3, 6, 9 ve 12. aylarda renk değiştirir, herkes ne kadar süredir burada olduğunu görür."
+
+#: src/interface/GenesisWelcome.tsx
+msgid "Next to your name in chat, the member list and your profile."
+msgstr "Sohbette, üye listesinde ve profilinde adının yanında."
+
 #: src/interface/Genesis.tsx
-msgid "Next to your name on your profile, for everyone to see."
-msgstr "Profilinde adının yanında, herkesin görebileceği şekilde."
+#~ msgid "Next to your name on your profile, for everyone to see."
+#~ msgstr "Profilinde adının yanında, herkesin görebileceği şekilde."
 
 #: components/app/interface/settings/user/Referrals.tsx
 msgid "Next:"
@@ -6412,6 +6712,10 @@ msgstr "henüz seviye yok"
 msgid "No messages found"
 msgstr "Mesaj bulunamadı"
 
+#: components/app/interface/settings/server/Insights.tsx
+msgid "No messages this week"
+msgstr "Bu hafta mesaj yok"
+
 #: components/modal/modals/UserProfile.tsx
 msgid "No Mutual Friends"
 msgstr "Ortak Arkadaş Yok"
@@ -6487,6 +6791,7 @@ msgstr "Spam yok. Harika."
 msgid "No updates yet."
 msgstr "Henüz güncelleme yok."
 
+#: components/app/interface/settings/server/Insights.tsx
 #: components/app/interface/settings/channel/webhooks/WebhooksList.tsx
 msgid "No webhooks yet"
 msgstr "Henüz webhook yok"
@@ -6556,8 +6861,12 @@ msgid "Not fully translated yet"
 msgstr "Henüz tamamen çevrilmedi"
 
 #: src/interface/Genesis.tsx
-msgid "Not in use"
-msgstr "Kullanılmıyor"
+#~ msgid "Not in use"
+#~ msgstr "Kullanılmıyor"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "Not levelled yet"
+msgstr "Henüz seviye yok"
 
 #: components/modal/modals/ReportContent.tsx
 msgid "Not of minimum age to use the platform"
@@ -6705,6 +7014,10 @@ msgstr "GitHub'da"
 msgid "On your own Gangio account, pick \"I'm a parent or guardian\" and type the code."
 msgstr "Kendi Gangio hesabında \"Ebeveyn veya veliyim\"i seç ve kodu yaz."
 
+#: src/interface/GenesisShowcase.tsx
+msgid "On your profile"
+msgstr "Profilinde"
+
 #: components/app/interface/settings/user/Notifications.tsx
 msgid "On. To change per server or channel, right-click it and pick Notification settings."
 msgstr "Açık. Sunucu ya da kanal bazında değiştirmek için ona sağ tıkla ve Bildirim ayarlarını seç."
@@ -6753,6 +7066,10 @@ msgstr "Hesabını kurarken alacağın tek seferlik ödüller"
 #: components/ui/components/features/profiles/ProfileStatus.tsx
 msgid "Online"
 msgstr "Çevrim içi"
+
+#: components/app/interface/settings/server/Insights.tsx
+msgid "Online now"
+msgstr "Şu an çevrimiçi"
 
 #: components/app/interface/settings/CategorySettings.tsx
 msgid "Only changes it for you. Unread channels still show."
@@ -6816,6 +7133,11 @@ msgstr "Dosyayı aç"
 msgid "Open Gang Shop"
 msgstr "Gang Mağazasını aç"
 
+#: src/interface/navigation/GameNow.tsx
+#: src/interface/navigation/GameNow.tsx
+msgid "Open in Steam"
+msgstr "Steam'de aç"
+
 #: src/interface/Shortcuts.tsx
 msgid "Open inbox"
 msgstr "Gelen kutusunu aç"
@@ -6833,6 +7155,7 @@ msgstr "Sunucu ayarlarını aç"
 msgid "Open settings"
 msgstr "Ayarları aç"
 
+#: src/interface/GenesisWelcome.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Open shop"
 msgstr "Mağazayı aç"
@@ -7061,9 +7384,17 @@ msgstr "İzinler"
 msgid "photos"
 msgstr "fotoğraflar"
 
+#: components/app/interface/settings/server/Insights.tsx
+msgid "Pick a channel below to create the first one."
+msgstr "İlkini oluşturmak için aşağıdan bir kanal seç."
+
 #: components/modal/modals/ShopGift.tsx
 msgid "Pick a friend"
 msgstr "Bir arkadaş seç"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "Pick a server"
+msgstr "Sunucu seç"
 
 #: components/auth/src/flows/FlowLogin.tsx
 msgid "Pick a username that you want people to be able to find you by. This can be changed later in your user settings."
@@ -7147,6 +7478,7 @@ msgstr "Tekrar oyna"
 #~ msgstr "Arkadaşlarınla oyun oyna"
 
 #: src/interface/ActivityFeed.tsx
+#: src/interface/navigation/GameNow.tsx
 msgid "Playing"
 msgstr "Oynuyor"
 
@@ -7196,6 +7528,10 @@ msgstr "Lütfen tekrar giriş yapın"
 #: components/modal/modals/ReportContent.tsx
 msgid "Please select a reason"
 msgstr "Lütfen bir sebep seçin"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "Polar, our merchant of record. They take care of cards, receipts and taxes; we never see your card number."
+msgstr "Satış ortağımız Polar. Kartları, faturaları ve vergileri onlar yönetir; kart numaranı asla görmeyiz."
 
 #: components/app/interface/channels/text/PollCard.tsx
 msgid "Poll"
@@ -7360,7 +7696,11 @@ msgstr "Satın al"
 msgid "Purchase complete"
 msgstr "Satın alma tamamlandı"
 
-#: src/interface/Genesis.tsx
+#: src/interface/GenesisShowcase.tsx
+msgid "Put it on a server to help it level up."
+msgstr "Seviye atlamasına yardım etmek için bir sunucuya ver."
+
+#: src/interface/GenesisWelcome.tsx
 msgid "Put them on any servers you're in and move them whenever you like."
 msgstr "İçinde olduğun herhangi bir sunucuya koy ve istediğin zaman taşı."
 
@@ -7377,6 +7717,7 @@ msgstr "soru"
 msgid "Question"
 msgstr "Soru"
 
+#: src/interface/Genesis.tsx
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Questions"
 msgstr "Sorular"
@@ -7562,7 +7903,9 @@ msgid "Remind me later"
 msgstr "Sonra hatırlat"
 
 #: src/interface/Shop.tsx
+#: src/interface/GenesisShowcase.tsx
 #: components/modal/modals/CreatePoll.tsx
+#: components/app/interface/settings/server/Insights.tsx
 #: components/app/interface/settings/server/Engagement.tsx
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "Remove"
@@ -7634,6 +7977,11 @@ msgstr "İptal edene kadar gösterilen fiyattan otomatik olarak yenilenir. İpta
 msgid "Renews on {0}"
 msgstr "{0} tarihinde yenilenir"
 
+#. placeholder {0}: until()
+#: src/interface/GenesisWelcome.tsx
+msgid "Renews on {0}. Manage or cancel any time from the Genesis page."
+msgstr "{0} tarihinde yenilenir. Genesis sayfasından istediğin zaman yönet veya iptal et."
+
 #: components/app/interface/settings/user/Native.tsx
 #~ msgid "Rep Gangio using Discord rich presence."
 #~ msgstr "Discord zengin varlık özelliğini kullanarak Gangio'yu temsil et."
@@ -7668,6 +8016,7 @@ msgstr "Sorunları bildir ve iyileştirmeleri doğrudan bizimle konuş."
 msgid "Report message"
 msgstr "Mesajı Bildir"
 
+#: src/interface/navigation/channels/ServerSidebar.tsx
 #: components/app/menus/ServerContextMenu.tsx
 msgid "Report server"
 msgstr "Sunucuyu Bildir"
@@ -7849,6 +8198,10 @@ msgstr "Ödüller"
 msgid "Right after this, save your recovery codes. They are the only way back in if you lose the app."
 msgstr "Bundan hemen sonra kurtarma kodlarını kaydet. Uygulamayı kaybedersen geri girmenin tek yolu onlar."
 
+#: src/interface/GenesisShowcase.tsx
+msgid "Right after your first payment, then every month after that. A free month doesn't include coins."
+msgstr "İlk ödemenden hemen sonra, ardından her ay. Ücretsiz ay coin içermez."
+
 #: components/app/interface/settings/user/Language.tsx
 msgid "Right-to-left layout"
 msgstr "Sağdan sola düzen"
@@ -7884,6 +8237,10 @@ msgstr "Rol Adı"
 msgid "Roles"
 msgstr "Roller"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "Ruby"
+msgstr "Yakut"
+
 #: components/modal/modals/CreateServer.tsx
 msgid "rules"
 msgstr "kurallar"
@@ -7896,6 +8253,10 @@ msgstr "Güvenlik"
 msgid "Same as the server"
 msgstr "Sunucuyla aynı"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "Sapphire"
+msgstr "Safir"
+
 #: src/interface/channels/text/Composition.tsx
 #: components/app/interface/channels/text/Message.tsx
 msgid "sarcasm"
@@ -7903,6 +8264,7 @@ msgstr "iğneleme"
 
 #: components/modal/modals/ServerIdentity.tsx
 #: components/modal/modals/CustomStatus.tsx
+#: components/app/interface/settings/server/Insights.tsx
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Save"
 msgstr "Kaydet"
@@ -7978,6 +8340,10 @@ msgstr "Okul kulübü"
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 msgid "Screen share options"
 msgstr "Ekran paylaşımı seçenekleri"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "Screen share quality"
+msgstr "Ekran paylaşım kalitesi"
 
 #: components/modal/modals/CreateCapsule.tsx
 msgid "Seal capsule"
@@ -8194,8 +8560,8 @@ msgid "Send Embeds"
 msgstr "Yerleştirmeleri Gönder"
 
 #: src/interface/Genesis.tsx
-msgid "Send files up to 500 MB anywhere."
-msgstr "Her yere 500 MB'a kadar dosya gönder."
+#~ msgid "Send files up to 500 MB anywhere."
+#~ msgstr "Her yere 500 MB'a kadar dosya gönder."
 
 #: components/modal/modals/SendGift.tsx
 msgid "Send gift"
@@ -8311,6 +8677,7 @@ msgstr "Sunucu takviyecisi"
 msgid "Server booster since {since}"
 msgstr "{since} tarihinden beri sunucu boostçusu"
 
+#: src/interface/GenesisShowcase.tsx
 #: src/interface/GangCoins.tsx
 msgid "Server boosts"
 msgstr "Sunucu takviyeleri"
@@ -8390,6 +8757,10 @@ msgstr "Sunucu profilleri"
 #~ msgid "Server Roles"
 #~ msgstr "Sunucu Rolleri"
 
+#: src/interface/navigation/channels/ServerSidebar.tsx
+msgid "Server settings"
+msgstr "Sunucu ayarları"
+
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
 #: components/app/interface/settings/user/profile/EditProfile.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
@@ -8435,6 +8806,10 @@ msgstr "Katıldıkları sunucular"
 #: components/auth/src/AuthPage.tsx
 msgid "Servers, boosts and Server Tags"
 msgstr "Sunucular, takviyeler ve Sunucu Etiketleri"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "Servers, DMs and friends"
+msgstr "Sunucular, DM'ler ve arkadaşlar"
 
 #: components/app/interface/settings/UserSettings.tsx
 #~ msgid "Sessions"
@@ -8509,8 +8884,8 @@ msgid "Share Screen"
 msgstr "Ekran Paylaş"
 
 #: src/interface/Genesis.tsx
-msgid "Share up to 1440p at 60 fps."
-msgstr "60 fps'de 1440p'ye kadar paylaş."
+#~ msgid "Share up to 1440p at 60 fps."
+#~ msgstr "60 fps'de 1440p'ye kadar paylaş."
 
 #: components/app/interface/settings/user/Integrations.tsx
 msgid "Share what you're listening to with others."
@@ -8762,8 +9137,8 @@ msgstr "Bir şeyler ters gitti, lütfen daha sonra tekrar dene."
 #~ msgstr "Bir şeyler ters gitti! Lütfen daha sonra tekrar dene."
 
 #: src/interface/Genesis.tsx
-msgid "Soon"
-msgstr "Yakında"
+#~ msgid "Soon"
+#~ msgstr "Yakında"
 
 #: components/auth/src/flows/FlowCreate.tsx
 msgid "Sorry, you need to be 13 or older to use Gangio."
@@ -8861,6 +9236,10 @@ msgstr "Bu kişiyi öne çıkar"
 msgid "Squad up and play together"
 msgstr "Ekibini topla, birlikte oyna"
 
+#: src/interface/Genesis.tsx
+msgid "Stand out everywhere"
+msgstr "Her yerde öne çık"
+
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Standard"
 msgstr "Standart"
@@ -8914,6 +9293,11 @@ msgstr "Sesli Aramayı Başlat"
 msgid "Start with your computer"
 msgstr "Bilgisayarınla birlikte başlat"
 
+#: src/interface/GenesisShowcase.tsx
+#: src/interface/GenesisShowcase.tsx
+msgid "Start your free month"
+msgstr "Ücretsiz ayını başlat"
+
 #: components/modal/modals/CreateOrJoinServer.tsx
 msgid "Start your own place, or join one with an invite."
 msgstr "Kendi yerini kur veya bir davetle birine katıl."
@@ -8929,6 +9313,10 @@ msgstr "Gangio'yu başlattı."
 msgid "Startup & window"
 msgstr "Başlangıç ve pencere"
 
+#: components/app/interface/settings/ServerSettings.tsx
+msgid "Statistics"
+msgstr "İstatistikler"
+
 #: components/ui/components/features/profiles/ProfileStatus.tsx
 #: components/modal/modals/CustomStatus.tsx
 msgid "Status"
@@ -8937,6 +9325,10 @@ msgstr "Durum"
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Stay in the loop on how your teen uses Gangio, without reading their messages. Teens choose to connect, and both of you can see exactly what's shared."
 msgstr "Mesajlarını okumadan gencinin Gangio'yu nasıl kullandığından haberdar ol. Bağlanmayı gençler seçer ve ikiniz de neyin paylaşıldığını tam olarak görebilirsiniz."
+
+#: src/interface/Genesis.tsx
+msgid "Stay with Genesis and your mark changes colour at 3, 6, 9 and 12 months."
+msgstr "Genesis'te kal, işaretin 3, 6, 9 ve 12. aylarda renk değiştirsin."
 
 #~ msgid "Steam"
 #~ msgstr "Steam"
@@ -9105,8 +9497,8 @@ msgid "Super reactions"
 msgstr "Süper tepkiler"
 
 #: src/interface/Genesis.tsx
-msgid "Support Gangio and get more out of it: a badge, two server boosts, monthly coins and shop discounts."
-msgstr "Gangio'yu destekle ve daha fazlasını al: bir rozet, iki sunucu takviyesi, aylık coin ve mağaza indirimleri."
+#~ msgid "Support Gangio and get more out of it: a badge, two server boosts, monthly coins and shop discounts."
+#~ msgstr "Gangio'yu destekle ve daha fazlasını al: bir rozet, iki sunucu takviyesi, aylık coin ve mağaza indirimleri."
 
 #: src/interface/Home.tsx
 msgid "Support the project by donating - thank you!"
@@ -9268,6 +9660,10 @@ msgstr "Metin ve aralık"
 msgid "Text Channels"
 msgstr "Metin Kanalları"
 
+#: src/interface/GenesisWelcome.tsx
+msgid "Thank you for backing Gangio. Here's everything you just unlocked, ready to use right now."
+msgstr "Gangio'yu desteklediğin için teşekkürler. İşte az önce açtığın her şey, hemen kullanıma hazır."
+
 #: components/app/interface/BoosterCelebration.tsx
 msgid "Thanks for boosting {server}!"
 msgstr "{server} sunucusunu takviye ettiğin için teşekkürler!"
@@ -9368,6 +9764,14 @@ msgstr "Tema"
 msgid "They already own everything in the shop."
 msgstr "Mağazadaki her şeye zaten sahip."
 
+#: src/interface/GenesisShowcase.tsx
+msgid "They come off the servers when your membership ends. Put them back on any time after you rejoin."
+msgstr "Üyeliğin bittiğinde sunuculardan kalkar. Yeniden katıldığında istediğin zaman geri koy."
+
+#: src/interface/GenesisWelcome.tsx
+msgid "They start with your first payment, after the free month."
+msgstr "Ücretsiz aydan sonra, ilk ödemenle başlar."
+
 #: components/app/interface/BotTag.tsx
 msgid "This account is a bot"
 msgstr "Bu hesap bir bot"
@@ -9449,6 +9853,10 @@ msgstr "Bu davet çalışmıyor"
 #~ msgid "This is how other people see you."
 #~ msgstr "Diğer insanlar seni böyle görüyor."
 
+#: src/interface/GenesisWelcome.tsx
+msgid "This is how you look to everyone now"
+msgstr "Artık herkes seni böyle görüyor"
+
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "This is how your chat looks. Changes apply as you make them."
 msgstr "Sohbetin böyle görünüyor. Değişiklikler anında uygulanır."
@@ -9480,6 +9888,10 @@ msgstr "Bu şifre daha önce güvenlik sızıntılarında görüldü, lütfen ba
 #: components/app/interface/channels/text/PollCard.tsx
 msgid "This poll isn't available"
 msgstr "Bu anket kullanılamıyor"
+
+#: components/app/interface/settings/server/Insights.tsx
+msgid "This server has no text channel to invite people to."
+msgstr "Bu sunucuda davet edilecek bir metin kanalı yok."
 
 #: components/app/interface/settings/server/Overview.tsx
 msgid "This server is about..."
@@ -9571,6 +9983,10 @@ msgstr "ile hareket et"
 #: components/modal/modals/CustomStatus.tsx
 msgid "Today"
 msgstr "Bugün"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "Today at 21:04"
+msgstr "Bugün 21:04"
 
 #: src/interface/Shop.tsx
 msgid "Today in the shop"
@@ -9901,6 +10317,10 @@ msgstr "Görsel yükle"
 #~ msgid "Upload malicious software, viruses, or any code that disrupts the functionality of the platform."
 #~ msgstr "Kötü amaçlı yazılım, virüs veya platformun işlevselliğini bozan herhangi bir kod yüklemek."
 
+#: src/interface/GenesisShowcase.tsx
+msgid "Upload size"
+msgstr "Yükleme boyutu"
+
 #: components/app/interface/settings/server/emojis/EmojiList.tsx
 msgid "Upload your first one above."
 msgstr "İlkini yukarıdan yükle."
@@ -9969,6 +10389,10 @@ msgstr "Klasik ayarlar kenar çubuğunu kullan (ayarları bir sonraki açışın
 #: components/app/interface/settings/user/Native.tsx
 #~ msgid "Use the graphics card to improve performance."
 #~ msgstr "Performansı artırmak için grafik kartını kullanın."
+
+#: src/interface/GenesisWelcome.tsx
+msgid "Use them"
+msgstr "Kullan"
 
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Use this"
@@ -10072,6 +10496,10 @@ msgstr "Telefonunda Gangio uygulamasını kullanıyor."
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Using Gang Coins"
 msgstr "Gang Coin ile"
+
+#: components/app/interface/settings/ServerSettings.tsx
+msgid "Vanity URL"
+msgstr "Özel URL"
 
 #: src/interface/channels/text/Composition.tsx
 #: components/app/interface/channels/text/Message.tsx
@@ -10199,6 +10627,10 @@ msgstr "Ses ayarları"
 #: components/auth/src/AuthPage.tsx
 msgid "Voice, video and chat for your friends and communities, all in one place."
 msgstr "Arkadaşların ve toplulukların için sesli, görüntülü ve yazılı sohbet, hepsi tek yerde."
+
+#: src/interface/GenesisShowcase.tsx
+msgid "Voice, video and screen share"
+msgstr "Ses, görüntü ve ekran paylaşımı"
 
 #: components/ui/components/features/messaging/elements/MediaPlayer.tsx
 #: components/app/menus/UserContextMenu.tsx
@@ -10332,6 +10764,10 @@ msgstr "Zayıf"
 msgid "Wear"
 msgstr "Tak"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "Wear a mark that grows with you, boost the servers you love, and get coins every month. All while keeping Gangio free for everyone."
+msgstr "Seninle büyüyen bir işaret taşı, sevdiğin sunucuları takviye et ve her ay coin kazan. Üstelik Gangio'yu herkes için ücretsiz tutarken."
+
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Wear a tag from a server you're in next to your name."
 msgstr "İçinde olduğun bir sunucunun etiketini adının yanında tak."
@@ -10369,10 +10805,15 @@ msgstr "Webhook Adı"
 msgid "Webhook URL"
 msgstr "Webhook URL'si"
 
+#: components/app/interface/settings/ServerSettings.tsx
 #: components/app/interface/settings/ChannelSettings.tsx
 #: components/app/interface/settings/channel/webhooks/WebhooksList.tsx
 msgid "Webhooks"
 msgstr "Webhooks"
+
+#: components/app/interface/settings/server/Insights.tsx
+msgid "Webhooks post messages into a channel from other apps, like GitHub or a game server. Open a channel to add one."
+msgstr "Webhook'lar GitHub veya bir oyun sunucusu gibi başka uygulamalardan kanala mesaj gönderir. Eklemek için bir kanal aç."
 
 #: src/interface/Shop.tsx
 msgid "Weekly quests"
@@ -10405,6 +10846,11 @@ msgstr "Hoş geldin"
 #: src/interface/Privacy.tsx
 #~ msgid "Welcome to Gangio. This Privacy Policy outlines how we collect, use, and protect your personal information when you use our services."
 #~ msgstr "Gangio'ya Hoşgeldiniz. Bu Gizlilik Politikası, hizmetlerimizi kullandığınızda kişisel bilgilerinizi nasıl topladığımızı, kullandığımızı ve koruduğumuzu belirtir."
+
+#. placeholder {0}: me()?.displayName ?? me()?.username
+#: src/interface/GenesisWelcome.tsx
+msgid "Welcome to Genesis, {0}!"
+msgstr "Genesis'e hoş geldin, {0}!"
 
 #: src/interface/Genesis.tsx
 msgid "Welcome to Genesis!"
@@ -10451,6 +10897,10 @@ msgstr "Velilerin gördükleri"
 msgid "What happens in this channel?"
 msgstr "Bu kanalda neler oluyor?"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "What happens to my boosts if I stop?"
+msgstr "Bırakırsam takviyelerime ne olur?"
+
 #: components/app/interface/settings/server/Engagement.tsx
 msgid "What is this server about? What should new members do first?"
 msgstr "Bu sunucu ne hakkında? Yeni üyeler önce ne yapmalı?"
@@ -10487,6 +10937,10 @@ msgstr "Neler paylaşılır"
 #: src/interface/ActivityFeed.tsx
 msgid "When a friend plays a game, listens to music or hangs out in voice, you'll see it here."
 msgstr "Bir arkadaşın oyun oynadığında, müzik dinlediğinde ya da seste takıldığında burada göreceksin."
+
+#: src/interface/GenesisShowcase.tsx
+msgid "When do I get my coins?"
+msgstr "Coinlerimi ne zaman alırım?"
 
 #: src/interface/Shop.tsx
 #~ msgid "When friends play a game, listen to music, stream or hang out in voice, you'll see it here."
@@ -10528,6 +10982,10 @@ msgstr "Tam profilimi kimler görebilir"
 #: components/app/interface/settings/user/DataPrivacy.tsx
 #~ msgid "Who can see your profile bio?"
 #~ msgstr "Profil biyografinizi kimler görebilir?"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "Who handles the payment?"
+msgstr "Ödemeyi kim yönetiyor?"
 
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Who they messaged and how many messages they sent"
@@ -10590,9 +11048,17 @@ msgstr "Yıl"
 msgid "Yearly"
 msgstr "Yıllık"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "Yes. Cancel from this page and Genesis stays on until the end of the time you paid for. No more payments after that."
+msgstr "Evet. Bu sayfadan iptal et, Genesis ödediğin sürenin sonuna kadar açık kalır. Sonrasında ödeme alınmaz."
+
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Yes. Teens have to accept the connection, and they can see the same summary their guardian sees."
 msgstr "Evet. Gençlerin bağlantıyı kabul etmesi gerekir ve velilerinin gördüğü özetin aynısını görebilirler."
+
+#: src/interface/GenesisShowcase.tsx
+msgid "You"
+msgstr "Sen"
 
 #: src/interface/Terms.tsx
 #~ msgid "You agree not to use the service to:"
@@ -10770,8 +11236,13 @@ msgid "You have been locked out for entering a wrong password multiple times. Pl
 msgstr "Birden fazla kez yanlış şifre girdiğiniz için engellendiniz. Lütfen birkaç dakika bekleyip tekrar deneyin."
 
 #: src/interface/Genesis.tsx
-msgid "You have Genesis"
-msgstr "Genesis'in var"
+#~ msgid "You have Genesis"
+#~ msgstr "Genesis'in var"
+
+#. placeholder {0}: tierName(me()!.tier || 1)
+#: src/interface/Genesis.tsx
+msgid "You have Genesis · {0}"
+msgstr "Genesis'in var · {0}"
 
 #: components/modal/modals/CreateInvite.tsx
 #~ msgid "You have no friends to invite!"
@@ -10873,6 +11344,12 @@ msgstr "Çevrimdışı görüneceksin"
 #: src/interface/PublicInvite.tsx
 msgid "You'll come right back to this invite after signing in."
 msgstr "Giriş yaptıktan sonra doğrudan bu davete döneceksin."
+
+#. placeholder {0}: name(props.tier)
+#. placeholder {1}: props.monthsHeld
+#: src/interface/GenesisShowcase.tsx
+msgid "You're {0} · {1} months"
+msgstr "{0} seviyesindesin · {1} ay"
 
 #: components/modal/modals/Inbox.tsx
 msgid "You're all caught up!"
@@ -11014,6 +11491,10 @@ msgstr "Verilerin"
 msgid "Your discriminator change has been ratelimited, please try again later."
 msgstr "Discriminator değişikliğiniz rate limitlendi, lütfen daha sonra tekrar deneyin."
 
+#: src/interface/GenesisWelcome.tsx
+msgid "Your first coins are on their way to your wallet."
+msgstr "İlk coinlerin cüzdanına geliyor."
+
 #. placeholder {0}: plan().price
 #. placeholder {1}: per()
 #. placeholder {2}: firstCharge()
@@ -11040,6 +11521,22 @@ msgstr "Girdiğin bilgi geçersiz, lütfen kontrol edip tekrar dene."
 #: components/app/interface/settings/user/Referrals.tsx
 msgid "Your link"
 msgstr "Bağlantın"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "Your mark changes colour after 3, 6, 9 and 12 months of Genesis in a row. If your membership ends, the count starts again when you come back."
+msgstr "İşaretin üst üste 3, 6, 9 ve 12 ay Genesis'ten sonra renk değiştirir. Üyeliğin biterse, geri döndüğünde sayım yeniden başlar."
+
+#: src/interface/Genesis.tsx
+msgid "Your mark shows next to your name in chat, the member list and on your profile."
+msgstr "İşaretin sohbette, üye listesinde ve profilinde adının yanında görünür."
+
+#: src/interface/Shop.tsx
+msgid "Your membership"
+msgstr "Üyeliğin"
+
+#: src/interface/GenesisWelcome.tsx
+msgid "Your membership is active."
+msgstr "Üyeliğin aktif."
 
 #: components/i18n/errors.ts
 msgid "Your message is too long, please remove some characters and try again."
@@ -11114,296 +11611,6 @@ msgstr "Yazma havan artık {0}"
 msgid "Your user has already been created? Try logging in again or refreshing the app."
 msgstr "Zaten üye oldunuz mu? Tekrar giriş yapın veya sayfayı yenileyin."
 
-msgid "{0} new messages since {1}"
-msgstr "{1} saatinden beri {0} yeni mesaj"
-
-msgid "Genesis member"
-msgstr "Genesis üyesi"
-
-msgid "Apps"
-msgstr "Uygulamalar"
-
-msgid "Busiest channels this week"
-msgstr "Bu haftanın en hareketli kanalları"
-
-msgid "Couldn't load statistics"
-msgstr "İstatistikler yüklenemedi"
-
-msgid "Give your server an easy link to share, like gangio.chromemt2.fun/invite/your-name."
-msgstr "Sunucuna paylaşması kolay bir bağlantı ver, örneğin gangio.chromemt2.fun/invite/sunucu-adin."
-
-msgid "Messages per day"
-msgstr "Günlük mesajlar"
-
-msgid "Messages, 14 days"
-msgstr "Mesajlar, 14 gün"
-
-msgid "New members per day"
-msgstr "Günlük yeni üyeler"
-
-msgid "New members, 14 days"
-msgstr "Yeni üyeler, 14 gün"
-
-msgid "No messages this week"
-msgstr "Bu hafta mesaj yok"
-
-msgid "Online now"
-msgstr "Şu an çevrimiçi"
-
-msgid "Pick a channel below to create the first one."
-msgstr "İlkini oluşturmak için aşağıdan bir kanal seç."
-
-msgid "Statistics"
-msgstr "İstatistikler"
-
-msgid "This server has no text channel to invite people to."
-msgstr "Bu sunucuda davet edilecek bir metin kanalı yok."
-
-msgid "Vanity URL"
-msgstr "Özel URL"
-
-msgid "Webhooks post messages into a channel from other apps, like GitHub or a game server. Open a channel to add one."
-msgstr "Webhook'lar GitHub veya bir oyun sunucusu gibi başka uygulamalardan kanala mesaj gönderir. Eklemek için bir kanal aç."
-
+#: components/app/interface/settings/server/Insights.tsx
 msgid "your-name"
 msgstr "sunucu-adin"
-
-msgid "{0} Gang Coins every month"
-msgstr "Her ay {0} Gang Coin"
-
-msgid "{0} server boosts"
-msgstr "{0} sunucu takviyesi"
-
-msgid "1440p 60 fps screen share"
-msgstr "1440p 60 fps ekran paylaşımı"
-
-msgid "500 MB uploads"
-msgstr "500 MB yükleme"
-
-msgid "Boost a server"
-msgstr "Bir sunucuyu takviye et"
-
-msgid "Coming soon for members"
-msgstr "Üyeler için yakında"
-
-msgid "Every frame, name style and decoration costs less, starting now."
-msgstr "Her çerçeve, isim stili ve süs artık daha ucuz."
-
-msgid "Free month started"
-msgstr "Ücretsiz ay başladı"
-
-msgid "Free until {0}. Cancel before then and you won't be charged."
-msgstr "{0} tarihine kadar ücretsiz. Öncesinde iptal edersen ücret alınmaz."
-
-msgid "Let's go"
-msgstr "Hadi başlayalım"
-
-msgid "Membership active"
-msgstr "Üyelik aktif"
-
-msgid "Next to your name in chat, the member list and your profile."
-msgstr "Sohbette, üye listesinde ve profilinde adının yanında."
-
-msgid "Renews on {0}. Manage or cancel any time from the Genesis page."
-msgstr "{0} tarihinde yenilenir. Genesis sayfasından istediğin zaman yönet veya iptal et."
-
-msgid "Thank you for backing Gangio. Here's everything you just unlocked, ready to use right now."
-msgstr "Gangio'yu desteklediğin için teşekkürler. İşte az önce açtığın her şey, hemen kullanıma hazır."
-
-msgid "They start with your first payment, after the free month."
-msgstr "Ücretsiz aydan sonra, ilk ödemenle başlar."
-
-msgid "This is how you look to everyone now"
-msgstr "Artık herkes seni böyle görüyor"
-
-msgid "Use them"
-msgstr "Kullan"
-
-msgid "Welcome to Genesis, {0}!"
-msgstr "Genesis'e hoş geldin, {0}!"
-
-msgid "Your first coins are on their way to your wallet."
-msgstr "İlk coinlerin cüzdanına geliyor."
-
-msgid "Your membership is active."
-msgstr "Üyeliğin aktif."
-
-msgid "{0} more months to {1}."
-msgstr "{1} için {0} ay daha."
-
-msgid "{m} months"
-msgstr "{m} ay"
-
-msgid "1,000 coins a month"
-msgstr "Ayda 1.000 coin"
-
-msgid "10% off the Gang Shop"
-msgstr "Gang Shop'ta %10 indirim"
-
-msgid "10% off the shop"
-msgstr "Mağazada %10 indirim"
-
-msgid "12+ months"
-msgstr "12+ ay"
-
-msgid "1440p 60 (soon)"
-msgstr "1440p 60 (yakında)"
-
-msgid "500 MB (soon)"
-msgstr "500 MB (yakında)"
-
-msgid "A mark that grows with you"
-msgstr "Seninle büyüyen bir işaret"
-
-msgid "Amethyst"
-msgstr "Ametist"
-
-msgid "Can I cancel any time?"
-msgstr "İstediğim zaman iptal edebilir miyim?"
-
-msgid "Coins every month"
-msgstr "Her ay coin"
-
-msgid "Coming soon"
-msgstr "Yakında"
-
-msgid "Day one"
-msgstr "İlk gün"
-
-msgid "Dropped into your wallet each month for frames, name styles and gifts."
-msgstr "Çerçeveler, isim stilleri ve hediyeler için her ay cüzdanına eklenir."
-
-msgid "Free"
-msgstr "Ücretsiz"
-
-msgid "Free or Genesis"
-msgstr "Ücretsiz mi, Genesis mi"
-
-msgid "from $3.33 a month"
-msgstr "ayda 3,33 $'dan başlayan"
-
-msgid "Gang Coins every month"
-msgstr "Her ay Gang Coin"
-
-msgid "Gang Shop discount"
-msgstr "Gang Shop indirimi"
-
-msgid "Gangio membership"
-msgstr "Gangio üyeliği"
-
-msgid "Genesis mark next to your name"
-msgstr "Adının yanında Genesis işareti"
-
-msgid "Genesis member · 12+ months"
-msgstr "Genesis üyesi · 12+ ay"
-
-msgid "Genesis member · 3+ months"
-msgstr "Genesis üyesi · 3+ ay"
-
-msgid "Genesis member · 6+ months"
-msgstr "Genesis üyesi · 6+ ay"
-
-msgid "Genesis member · 9+ months"
-msgstr "Genesis üyesi · 9+ ay"
-
-msgid "gg everyone, same time tomorrow?"
-msgstr "gg herkese, yarın aynı saatte?"
-
-msgid "Gold"
-msgstr "Altın"
-
-msgid "How do the tiers work?"
-msgstr "Seviyeler nasıl işliyor?"
-
-msgid "Level up any servers you're in. Move them whenever you like."
-msgstr "Bulunduğun sunucuların seviyesini yükselt. İstediğin zaman taşı."
-
-msgid "Members get these first, at no extra cost."
-msgstr "Üyeler bunları ilk alır, ek ücret yok."
-
-msgid "Next to your name everywhere. It changes colour at 3, 6, 9 and 12 months, so everyone sees how long you've been here."
-msgstr "Her yerde adının yanında. 3, 6, 9 ve 12. aylarda renk değiştirir, herkes ne kadar süredir burada olduğunu görür."
-
-msgid "On your profile"
-msgstr "Profilinde"
-
-msgid "Polar, our merchant of record. They take care of cards, receipts and taxes; we never see your card number."
-msgstr "Satış ortağımız Polar. Kartları, faturaları ve vergileri onlar yönetir; kart numaranı asla görmeyiz."
-
-msgid "Right after your first payment, then every month after that. A free month doesn't include coins."
-msgstr "İlk ödemenden hemen sonra, ardından her ay. Ücretsiz ay coin içermez."
-
-msgid "Ruby"
-msgstr "Yakut"
-
-msgid "Sapphire"
-msgstr "Safir"
-
-msgid "Screen share quality"
-msgstr "Ekran paylaşım kalitesi"
-
-msgid "Servers, DMs and friends"
-msgstr "Sunucular, DM'ler ve arkadaşlar"
-
-msgid "Stand out everywhere"
-msgstr "Her yerde öne çık"
-
-msgid "Start your free month"
-msgstr "Ücretsiz ayını başlat"
-
-msgid "Stay with Genesis and your mark changes colour at 3, 6, 9 and 12 months."
-msgstr "Genesis'te kal, işaretin 3, 6, 9 ve 12. aylarda renk değiştirsin."
-
-msgid "They come off the servers when your membership ends. Put them back on any time after you rejoin."
-msgstr "Üyeliğin bittiğinde sunuculardan kalkar. Yeniden katıldığında istediğin zaman geri koy."
-
-msgid "Today at 21:04"
-msgstr "Bugün 21:04"
-
-msgid "Upload size"
-msgstr "Yükleme boyutu"
-
-msgid "Voice, video and screen share"
-msgstr "Ses, görüntü ve ekran paylaşımı"
-
-msgid "Wear a mark that grows with you, boost the servers you love, and get coins every month. All while keeping Gangio free for everyone."
-msgstr "Seninle büyüyen bir işaret taşı, sevdiğin sunucuları takviye et ve her ay coin kazan. Üstelik Gangio'yu herkes için ücretsiz tutarken."
-
-msgid "What happens to my boosts if I stop?"
-msgstr "Bırakırsam takviyelerime ne olur?"
-
-msgid "When do I get my coins?"
-msgstr "Coinlerimi ne zaman alırım?"
-
-msgid "Who handles the payment?"
-msgstr "Ödemeyi kim yönetiyor?"
-
-msgid "Yes. Cancel from this page and Genesis stays on until the end of the time you paid for. No more payments after that."
-msgstr "Evet. Bu sayfadan iptal et, Genesis ödediğin sürenin sonuna kadar açık kalır. Sonrasında ödeme alınmaz."
-
-msgid "You"
-msgstr "Sen"
-
-msgid "You have Genesis · {0}"
-msgstr "Genesis'in var · {0}"
-
-msgid "You're {0} · {1} months"
-msgstr "{0} seviyesindesin · {1} ay"
-
-msgid "Your mark changes colour after 3, 6, 9 and 12 months of Genesis in a row. If your membership ends, the count starts again when you come back."
-msgstr "İşaretin üst üste 3, 6, 9 ve 12 ay Genesis'ten sonra renk değiştirir. Üyeliğin biterse, geri döndüğünde sayım yeniden başlar."
-
-msgid "Your mark shows next to your name in chat, the member list and on your profile."
-msgstr "İşaretin sohbette, üye listesinde ve profilinde adının yanında görünür."
-
-msgid "Edit server profile"
-msgstr "Sunucu profilini düzenle"
-
-msgid "Invite people"
-msgstr "Kişileri davet et"
-
-msgid "Server settings"
-msgstr "Sunucu ayarları"
-
-msgid "from $3.33 a month · cancel any time"
-msgstr "ayda 3,33 $'dan · istediğin zaman iptal et"

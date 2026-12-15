@@ -776,12 +776,20 @@ msgstr "1,000 coins a month"
 #~ msgstr "1. Use License"
 
 #: src/interface/Shop.tsx
+msgid "10% off applied"
+msgstr "10% off applied"
+
+#: src/interface/Shop.tsx
 msgid "10% off everything here, 1,000 Gang Coins every month, 2 server boosts and a badge. First month free."
 msgstr "10% off everything here, 1,000 Gang Coins every month, 2 server boosts and a badge. First month free."
 
 #: src/interface/GenesisWelcome.tsx
 msgid "10% off in the Gang Shop"
 msgstr "10% off in the Gang Shop"
+
+#: src/interface/Shop.tsx
+msgid "10% off is already taken off every price in the shop, and your monthly coins keep coming."
+msgstr "10% off is already taken off every price in the shop, and your monthly coins keep coming."
 
 #: src/interface/GenesisShowcase.tsx
 msgid "10% off the Gang Shop"
@@ -1681,6 +1689,11 @@ msgstr "Blur behind menus and panels. Turn off if things feel slow."
 msgid "Boost"
 msgstr "Boost"
 
+#. placeholder {0}: i() + 1
+#: src/interface/GenesisShowcase.tsx
+msgid "Boost {0} is free"
+msgstr "Boost {0} is free"
+
 #: src/interface/GenesisWelcome.tsx
 msgid "Boost a server"
 msgstr "Boost a server"
@@ -1730,6 +1743,10 @@ msgstr "Boosted by"
 #: components/app/interface/settings/server/Boost.tsx
 #~ msgid "Boosted until {date}"
 #~ msgstr "Boosted until {date}"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "Boosting"
+msgstr "Boosting"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Boosting for {length} · since {since}"
@@ -2317,6 +2334,7 @@ msgstr "clips-and-highlights"
 #: src/interface/Shortcuts.tsx
 #: src/interface/Shortcuts.tsx
 #: src/interface/GenesisWelcome.tsx
+#: src/interface/GenesisShowcase.tsx
 #: src/interface/Genesis.tsx
 #: src/interface/DownloadBar.tsx
 #: src/interface/channels/text/TextSearchSidebar.tsx
@@ -4129,6 +4147,10 @@ msgstr "Filter suspected spam"
 msgid "Find a community based on your hobbies or interests."
 msgstr "Find a community based on your hobbies or interests."
 
+#: src/interface/GenesisShowcase.tsx
+msgid "Find a server"
+msgstr "Find a server"
+
 #: src/interface/Discover.tsx
 msgid "Find bots"
 msgstr "Find bots"
@@ -4299,6 +4321,10 @@ msgstr "Frames that wrap your avatar everywhere: in chat, the member list and on
 #~ msgid "Frames, name styles and typing vibes from the Gang Shop."
 #~ msgstr "Frames, name styles and typing vibes from the Gang Shop."
 
+#: src/interface/ShopHero.tsx
+msgid "Frames, name styles and typing vibes to make your profile yours. Earn coins by hanging out."
+msgstr "Frames, name styles and typing vibes to make your profile yours. Earn coins by hanging out."
+
 #: components/app/interface/settings/user/profile/EditProfile.tsx
 msgid "Frames, name styles, server tags and typing vibes."
 msgstr "Frames, name styles, server tags and typing vibes."
@@ -4433,6 +4459,7 @@ msgstr "Gang Coins balance"
 msgid "Gang Coins every month"
 msgstr "Gang Coins every month"
 
+#: src/interface/ShopHero.tsx
 #: src/interface/Shop.tsx
 #: src/interface/navigation/UserPanel.tsx
 #: src/interface/navigation/channels/HomeSidebar.tsx
@@ -4532,6 +4559,10 @@ msgstr "Generate a new token if it gets lost or leaked."
 msgid "Genesis"
 msgstr "Genesis"
 
+#: src/interface/ShopHero.tsx
+msgid "Genesis · 10% off applied"
+msgstr "Genesis · 10% off applied"
+
 #. placeholder {0}: r.days
 #: src/interface/Genesis.tsx
 msgid "Genesis added for {0} days"
@@ -4548,6 +4579,10 @@ msgstr "Genesis gift · 1 month"
 #: src/interface/Genesis.tsx
 msgid "Genesis gift · 1 year"
 msgstr "Genesis gift · 1 year"
+
+#: src/interface/Shop.tsx
+msgid "Genesis is on"
+msgstr "Genesis is on"
 
 #: src/interface/GenesisShowcase.tsx
 msgid "Genesis mark next to your name"
@@ -5740,6 +5775,11 @@ msgstr "Let's check"
 msgid "Let's go"
 msgstr "Let's go"
 
+#. placeholder {0}: lvl()
+#: src/interface/GenesisShowcase.tsx
+msgid "Level {0}"
+msgstr "Level {0}"
+
 #: components/app/interface/BoostGoal.tsx
 #~ msgid "Level {0} <0>· {1} to Level {2}</0>"
 #~ msgstr "Level {0} <0>· {1} to Level {2}</0>"
@@ -6365,6 +6405,10 @@ msgstr "More in the Gang Shop"
 msgid "More perks"
 msgstr "More perks"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "Move"
+msgstr "Move"
+
 #: components/app/interface/settings/CategorySettings.tsx
 msgid "Move a channel into this category…"
 msgstr "Move a channel into this category…"
@@ -6628,6 +6672,7 @@ msgstr "New messages since {0}"
 msgid "New Password"
 msgstr "New Password"
 
+#: src/interface/ShopHero.tsx
 #: src/interface/Shop.tsx
 msgid "New picks in"
 msgstr "New picks in"
@@ -6934,8 +6979,12 @@ msgid "Not fully translated yet"
 msgstr "Not fully translated yet"
 
 #: src/interface/Genesis.tsx
-msgid "Not in use"
-msgstr "Not in use"
+#~ msgid "Not in use"
+#~ msgstr "Not in use"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "Not levelled yet"
+msgstr "Not levelled yet"
 
 #: components/modal/modals/ReportContent.tsx
 msgid "Not of minimum age to use the platform"
@@ -7206,6 +7255,11 @@ msgstr "Open file"
 msgid "Open Gang Shop"
 msgstr "Open Gang Shop"
 
+#: src/interface/navigation/GameNow.tsx
+#: src/interface/navigation/GameNow.tsx
+msgid "Open in Steam"
+msgstr "Open in Steam"
+
 #: src/interface/Shortcuts.tsx
 msgid "Open inbox"
 msgstr "Open inbox"
@@ -7469,6 +7523,10 @@ msgstr "Pick a channel below to create the first one."
 msgid "Pick a friend"
 msgstr "Pick a friend"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "Pick a server"
+msgstr "Pick a server"
+
 #: components/auth/src/flows/FlowLogin.tsx
 msgid "Pick a username that you want people to be able to find you by. This can be changed later in your user settings."
 msgstr "Pick a username that you want people to be able to find you by. This can be changed later in your user settings."
@@ -7551,6 +7609,7 @@ msgstr "Play again"
 #~ msgstr "Play games with your friends"
 
 #: src/interface/ActivityFeed.tsx
+#: src/interface/navigation/GameNow.tsx
 msgid "Playing"
 msgstr "Playing"
 
@@ -7768,6 +7827,10 @@ msgstr "Purchase"
 msgid "Purchase complete"
 msgstr "Purchase complete"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "Put it on a server to help it level up."
+msgstr "Put it on a server to help it level up."
+
 #: src/interface/GenesisWelcome.tsx
 msgid "Put them on any servers you're in and move them whenever you like."
 msgstr "Put them on any servers you're in and move them whenever you like."
@@ -7975,6 +8038,7 @@ msgid "Remind me later"
 msgstr "Remind me later"
 
 #: src/interface/Shop.tsx
+#: src/interface/GenesisShowcase.tsx
 #: components/modal/modals/CreatePoll.tsx
 #: components/app/interface/settings/server/Insights.tsx
 #: components/app/interface/settings/server/Engagement.tsx
@@ -11585,6 +11649,10 @@ msgstr "Your mark changes colour after 3, 6, 9 and 12 months of Genesis in a row
 #: src/interface/Genesis.tsx
 msgid "Your mark shows next to your name in chat, the member list and on your profile."
 msgstr "Your mark shows next to your name in chat, the member list and on your profile."
+
+#: src/interface/Shop.tsx
+msgid "Your membership"
+msgstr "Your membership"
 
 #: src/interface/GenesisWelcome.tsx
 msgid "Your membership is active."

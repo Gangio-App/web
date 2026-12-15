@@ -13,7 +13,7 @@ import { useState } from "@revolt/state";
 import { Header, main } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
-import { CompareTable, FloatingBuy, GenesisFaq, GenesisHero, LookPreview, PerkShowcase, TierLadder, useTierNames } from "./GenesisShowcase";
+import { BoostSlots, CompareTable, FloatingBuy, GenesisFaq, GenesisHero, LookPreview, PerkShowcase, TierLadder, useTierNames } from "./GenesisShowcase";
 import { GenesisWelcome } from "./GenesisWelcome";
 import { HeaderIcon } from "./common/CommonHeader";
 
@@ -308,22 +308,7 @@ export function Genesis() {
               <p class="sub">
                 <Trans>Each boost counts toward a server's level while you're a member.</Trans>
               </p>
-              <div class="slots">
-                <For each={me()!.boost_servers}>
-                  {(server, i) => (
-                    <Slot data-on={server ? "" : undefined}>
-                      <img src="/assets/web/boosted.webp" alt="" />
-                      <select
-                        value={server ?? ""}
-                        onChange={(e) => setBoost(i(), e.currentTarget.value || null)}
-                      >
-                        <option value="">{t`Not in use`}</option>
-                        <For each={myServers()}>{(s) => <option value={s.id}>{s.name}</option>}</For>
-                      </select>
-                    </Slot>
-                  )}
-                </For>
-              </div>
+              <BoostSlots slots={me()!.boost_servers} servers={myServers()} onSet={setBoost} />
             </Section>
           </Show>
 

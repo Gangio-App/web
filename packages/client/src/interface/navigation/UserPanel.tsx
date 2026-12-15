@@ -22,6 +22,7 @@ import { useState } from "@revolt/state";
 import { Avatar, FitText, NameGlow, Profile, UserStatus } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
+import { GameNow, playingNow } from "./GameNow";
 import { VoiceConnected } from "./VoiceConnected";
 
 const MOD_KEY = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
@@ -63,12 +64,13 @@ export function UserPanel() {
     <Show when={user()}>
       {(me) => (
         <>
+          <GameNow userId={me().id} />
           <VoiceConnected />
           <Panel
             onContextMenu={(e) => e.preventDefault()}
             ref={panel}
             data-plate={banner() ? "" : undefined}
-            data-joined={voice.channel() ? "" : undefined}
+            data-joined={voice.channel() || playingNow() ? "" : undefined}
           >
             <Show when={banner()}>
               <div class="plate" style={{ "background-image": `url('${banner()}')` }} />

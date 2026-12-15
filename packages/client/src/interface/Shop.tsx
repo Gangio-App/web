@@ -40,6 +40,8 @@ import { CoinsBanner, SHOP_HERO } from "@revolt/app/interface/ShopArt";
 import { useNavigate, useSearchParams } from "@revolt/routing";
 
 import { HeaderIcon } from "./common/CommonHeader";
+import { tilt } from "./GenesisShowcase";
+import { ShopHero } from "./ShopHero";
 import { VibeEmojis, VibeText } from "@revolt/app/interface/vibes/VibeEmojis";
 import { fetchMyVibe, rememberVibe, saveVibe } from "@revolt/common/lib/vibes";
 
@@ -334,6 +336,8 @@ export function Shop() {
     const discounted = () => priceOf(props.item) < props.item.price;
     return (
       <Card
+        ref={tilt}
+        data-tilt="6"
         class={glow({ r: props.item.rarity })}
         data-equipped={props.equipped ? "" : undefined}
         data-flash={flash() === props.item.id ? "" : undefined}
@@ -526,6 +530,13 @@ export function Shop() {
 
           <Show when={profile()} fallback={<Skeleton />}>
             {(p) => (
+              <>
+              <ShopHero
+                balance={<CountUp value={p().balance} />}
+                clock={<MidnightClock />}
+                genesis={!!p().genesis_discount}
+                onGenesis={() => navigate("/genesis")}
+              />
               <Inner>
 
                 {/* top bar: categories on the left, wallet and codes on the right */}
@@ -625,7 +636,7 @@ export function Shop() {
                     return (
                       <>
                         <Show when={picks().length}>
-                          <Daily style={{ "background-image": `url('${SHOP_HERO}')` }}>
+                          <Daily>
                             <div class="head">
                               <div class="lead">
                                 <span class="eyebrow">
@@ -651,34 +662,67 @@ export function Shop() {
                           </Daily>
                         </Show>
 
-                        <GenesisStrip>
-                          <div class="art">
-                            <img src="/assets/badges/genesis.svg" alt="" />
-                          </div>
-                          <div class="txt">
-                            <h3>Genesis</h3>
-                            <p>
-                              <Trans>
-                                10% off everything here, 1,000 Gang Coins every month, 2 server boosts and a badge. First
-                                month free.
-                              </Trans>
-                            </p>
-                          </div>
-                          <div class="cta">
-                            <strong>
-                              <Trans>$3.99 / month</Trans>
-                            </strong>
-                            <div class="btns">
-                              <button class="buy" onClick={() => navigate("/genesis")}>
-                                <Trans>Get Genesis</Trans>
-                              </button>
-                              <button class="gift" onClick={() => navigate("/genesis")}>
-                                <Symbol size={17}>redeem</Symbol>
-                                <Trans>Gift</Trans>
-                              </button>
+                        <Show
+                          when={p().genesis_discount}
+                          fallback={
+                          <GenesisStrip>
+                            <div class="art">
+                              <img src="/assets/badges/genesis-tier-1.svg" alt="" />
                             </div>
-                          </div>
-                        </GenesisStrip>
+                            <div class="txt">
+                              <h3>Genesis</h3>
+                              <p>
+                                <Trans>
+                                  10% off everything here, 1,000 Gang Coins every month, 2 server boosts and a badge. First
+                                  month free.
+                                </Trans>
+                              </p>
+                            </div>
+                            <div class="cta">
+                              <strong>
+                                <Trans>$3.99 / month</Trans>
+                              </strong>
+                              <div class="btns">
+                                <button class="buy" onClick={() => navigate("/genesis")}>
+                                  <Trans>Get Genesis</Trans>
+                                </button>
+                                <button class="gift" onClick={() => navigate("/genesis")}>
+                                  <Symbol size={17}>redeem</Symbol>
+                                  <Trans>Gift</Trans>
+                                </button>
+                              </div>
+                            </div>
+                          </GenesisStrip>
+                          }
+                        >
+                          <GenesisStrip data-member="">
+                            <div class="art">
+                              <img src="/assets/badges/genesis-tier-1.svg" alt="" />
+                            </div>
+                            <div class="txt">
+                              <h3>
+                                <Trans>Genesis is on</Trans>
+                              </h3>
+                              <p>
+                                <Trans>
+                                  10% off is already taken off every price in the shop, and your monthly coins keep
+                                  coming.
+                                </Trans>
+                              </p>
+                            </div>
+                            <div class="cta">
+                              <span class="on">
+                                <i />
+                                <Trans>10% off applied</Trans>
+                              </span>
+                              <div class="btns">
+                                <button class="gift" onClick={() => navigate("/genesis")}>
+                                  <Trans>Your membership</Trans>
+                                </button>
+                              </div>
+                            </div>
+                          </GenesisStrip>
+                        </Show>
 
                         <For each={sections()}>
                           {(sec) => (
@@ -719,7 +763,7 @@ export function Shop() {
                     </div>
                     <Show when={p().genesis_discount}>
                       <span class="deal">
-                        <img src="/assets/badges/genesis.svg" alt="" />
+                        <img src="/assets/badges/genesis-tier-1.svg" alt="" />
                         <Trans>Genesis: 10% off everything</Trans>
                       </span>
                     </Show>
@@ -1086,6 +1130,7 @@ export function Shop() {
 
                 <CoinsBanner onLearnMore={() => navigate("/gang-coins")} />
               </Inner>
+              </>
             )}
           </Show>
         </Scroll>
@@ -1119,7 +1164,12 @@ const Scroll = styled("div", {
   base: {
     height: "100%",
     overflowY: "auto",
-    padding: "20px 24px 56px",
+    overflowX: "hidden",
+    padding: "0 24px 56px",
+    // soft coloured light far behind the glass cards, darker toward the bottom
+    background:
+      "radial-gradient(ellipse 55% 35% at 10% 45%, color-mix(in srgb, #7C5CFF 13%, transparent), transparent 70%), radial-gradient(ellipse 50% 30% at 92% 70%, color-mix(in srgb, #F0407F 8%, transparent), transparent 70%), radial-gradient(ellipse 60% 30% at 50% 100%, color-mix(in srgb, #4F6BFF 9%, transparent), transparent 70%), linear-gradient(180deg, transparent 40%, rgba(0, 0, 0, 0.22))",
+    backgroundAttachment: "local",
     scrollbarColor: "var(--md-sys-color-outline-variant) transparent",
   },
 });
@@ -1438,7 +1488,7 @@ const GenesisStrip = styled("div", {
     gap: "20px",
     padding: "18px 22px",
     borderRadius: "18px",
-    background: "var(--md-sys-color-surface-container-low)",
+    background: "linear-gradient(180deg, color-mix(in srgb, #7C5CFF 10%, var(--md-sys-color-surface-container-high)), color-mix(in srgb, var(--md-sys-color-surface-container) 70%, transparent))", backdropFilter: "blur(16px)",
     boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-primary) 45%, transparent)",
     animation: "gangioFadeUp 0.4s 0.08s cubic-bezier(.22,1,.36,1) both",
     "& .art": {
@@ -1451,12 +1501,25 @@ const GenesisStrip = styled("div", {
       background: "var(--md-sys-color-surface-container)",
       boxShadow: "inset 0 0 0 1px var(--gangio-divider)",
     },
-    "& .art img": { width: "60px", height: "60px", transition: "transform 0.4s cubic-bezier(.34,1.56,.64,1)" },
+    "& .art img": { width: "60px", height: "60px", borderRadius: "22%", transition: "transform 0.4s cubic-bezier(.34,1.56,.64,1)" },
     "&:hover .art img": { transform: "rotate(-8deg) scale(1.08)" },
     "& .txt": { flex: 1, minWidth: 0 },
     "& h3": { margin: "0 0 4px", fontSize: "22px", fontWeight: 900 },
     "& p": { margin: 0, fontSize: "13.5px", lineHeight: 1.45, color: "var(--md-sys-color-on-surface-variant)" },
     "& .cta": { display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "10px" },
+    "& .on": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "8px",
+      padding: "6px 12px",
+      borderRadius: "999px",
+      fontSize: "13px",
+      fontWeight: 800,
+      color: "#10b981",
+      background: "color-mix(in srgb, #10b981 15%, transparent)",
+      boxShadow: "inset 0 0 0 1px color-mix(in srgb, #10b981 40%, transparent)",
+    },
+    "& .on i": { width: "7px", height: "7px", borderRadius: "50%", background: "#10b981", animation: "gangioBlink 1.6s ease-in-out infinite" },
     "& .cta strong": { fontSize: "22px", fontWeight: 900 },
     "& .btns": { display: "flex", gap: "8px" },
     "& .buy, & .gift": {
@@ -1687,19 +1750,12 @@ const Daily = styled("section", {
     padding: "28px",
     borderRadius: "22px",
     overflow: "hidden",
-    backgroundColor: "#06291f",
-    backgroundSize: "cover",
-    backgroundPosition: "70% 30%",
-    boxShadow: "inset 0 0 0 1px rgba(110, 231, 183, 0.16)",
+    background:
+      "linear-gradient(180deg, color-mix(in srgb, #7C5CFF 9%, var(--md-sys-color-surface-container-high)), color-mix(in srgb, var(--md-sys-color-surface-container) 70%, transparent))",
+    backdropFilter: "blur(16px)",
+    boxShadow: "0 26px 50px -26px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 0 0 1px rgba(139, 108, 255, 0.18)",
     animation: "gangioFadeUp 0.4s cubic-bezier(.22,1,.36,1) both",
-    // darken the art so text and cards read
-    "&::before": {
-      content: '""',
-      position: "absolute",
-      inset: 0,
-      zIndex: -1,
-      background: "linear-gradient(180deg, rgba(3, 16, 12, 0.55), rgba(3, 14, 11, 0.92) 70%)",
-    },
+
     "& .head": { display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "16px 32px" },
     "& .lead": { display: "flex", flexDirection: "column", gap: "6px", maxWidth: "520px", color: "#fff" },
     "& .eyebrow": {
@@ -1707,7 +1763,7 @@ const Daily = styled("section", {
       fontWeight: 800,
       letterSpacing: "0.12em",
       textTransform: "uppercase",
-      color: "#6ee7b7",
+      color: "#a996ff",
     },
     "& h1": { margin: 0, fontSize: "38px", lineHeight: 1.05, fontWeight: 900, letterSpacing: "-0.02em" },
     "& p": { margin: 0, fontSize: "14.5px", color: "rgba(255, 255, 255, 0.75)" },
@@ -1762,12 +1818,15 @@ const Card = styled("div", {
     display: "flex",
     flexDirection: "column",
     minWidth: 0,
-    borderRadius: "18px",
+    borderRadius: "20px",
     overflow: "hidden",
-    background: "var(--md-sys-color-surface-container-low)",
-    boxShadow: "inset 0 0 0 1px var(--gangio-divider), 0 20px 40px -26px rgba(0, 0, 0, 0.8)",
+    background:
+      "linear-gradient(180deg, color-mix(in srgb, var(--md-sys-color-surface-container-high) 92%, transparent), color-mix(in srgb, var(--md-sys-color-surface-container) 70%, transparent))",
+    backdropFilter: "blur(16px)",
+    boxShadow: "0 22px 44px -24px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 0 0 1px rgba(255, 255, 255, 0.05)",
+    transform: "perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))",
     animation: "gangioFadeUp 0.35s cubic-bezier(.22,1,.36,1) backwards",
-    transition: "transform 0.18s cubic-bezier(.23,1,.32,1), box-shadow 0.18s, background 0.15s",
+    transition: "transform 0.35s cubic-bezier(.2,.8,.2,1), box-shadow 0.25s, background 0.15s",
     // the item stands in a soft light rising from the card's floor
     "& .stage": {
       position: "relative",
@@ -1850,12 +1909,12 @@ const Card = styled("div", {
     "& .buttons": { display: "flex", gap: "8px", marginTop: "12px" },
     "& .buttons > :first-child": { flex: 1, minWidth: 0 },
     "&:hover": {
-      transform: "translateY(-3px)",
+      transform: "perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px)",
       background: "var(--md-sys-color-surface-container)",
       "& .stage::before": { opacity: 1 },
       "& .art": { transform: "scale(1.06) translateY(-3px)" },
     },
-    "&:has(.stage:active)": { transform: "scale(0.98)" },
+    "&:has(.stage:active)": { transform: "perspective(900px) scale(0.98)" },
     "&[data-equipped]": { boxShadow: `inset 0 0 0 1.5px ${ACCENT}, 0 20px 40px -26px rgba(0, 0, 0, 0.8)` },
     "&[data-flash]": { animation: "gangioPop 0.45s ease-out" },
   },

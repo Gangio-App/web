@@ -10,7 +10,6 @@ import { ChannelContextMenu, UserContextMenu } from "@revolt/app";
 import { useClient } from "@revolt/client";
 import { OFFICIAL_ACCOUNT_ID, frameFor } from "@revolt/common/lib/gangio";
 import { messageRequests } from "@revolt/common/lib/messageRequests";
-import { GangCoin } from "@revolt/app/interface/GangCoin";
 import { GenesisIcon } from "@revolt/app/interface/GenesisIcon";
 import { OfficialTag } from "@revolt/app/interface/OfficialTag";
 import { ServerTag } from "@revolt/app/interface/ServerTag";
@@ -135,6 +134,33 @@ export const HomeSidebar = (props: Props) => {
 
           <div style={{ height: "5px" }} />
 
+          {/* paid things stand out a little: their own colour on icon and label */}
+          <a href="/genesis" class={highlight} style={{ "--hl": "#8B6CFF" }}>
+            <MenuButton
+              size="normal"
+              icon={<Symbol fill>diamond</Symbol>}
+              attention={location.pathname === "/genesis" ? "selected" : "normal"}
+            >
+              <ButtonTitle>Genesis</ButtonTitle>
+            </MenuButton>
+          </a>
+
+          <div style={{ height: "5px" }} />
+
+          <a href="/shop" class={highlight} style={{ "--hl": "#10b981" }}>
+            <MenuButton
+              size="normal"
+              icon={<Symbol fill>storefront</Symbol>}
+              attention={location.pathname === "/shop" ? "selected" : "normal"}
+            >
+              <ButtonTitle>
+                <Trans>Gang Shop</Trans>
+              </ButtonTitle>
+            </MenuButton>
+          </a>
+
+          <div style={{ height: "5px" }} />
+
           <Switch
             fallback={
               <MenuButton
@@ -169,28 +195,6 @@ export const HomeSidebar = (props: Props) => {
           </Switch>
 
           <div style={{ height: "5px" }} />
-
-          <a href="/shop">
-            <MenuButton
-              size="normal"
-              icon={<GangCoin size={22} />}
-              attention={location.pathname === "/shop" ? "selected" : "normal"}
-            >
-              <ButtonTitle>
-                <Trans>Gang Shop</Trans>
-              </ButtonTitle>
-            </MenuButton>
-          </a>
-
-          <a href="/genesis">
-            <MenuButton
-              size="normal"
-              icon={<img src="/assets/badges/genesis.svg" alt="" width={22} height={22} />}
-              attention={location.pathname === "/genesis" ? "selected" : "normal"}
-            >
-              <ButtonTitle>Genesis</ButtonTitle>
-            </MenuButton>
-          </a>
 
           <Category>
             <Trans>Direct Messages</Trans>
@@ -554,3 +558,12 @@ const List = styled("div", {
     width: "var(--gangio-nav-width, var(--layout-width-channel-sidebar))",
   },
 });
+
+/** Colours a sidebar entry's icon and label with --hl */
+const highlight = css({
+  display: "block",
+  "& .material-symbols-outlined": { color: "var(--hl) !important" },
+  "& span, & div": { color: "var(--hl)" },
+  "& *": { fontWeight: 700 },
+});
+

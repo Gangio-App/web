@@ -135,6 +135,8 @@ const Card = styled("div", {
     borderBottom: "1px solid var(--gangio-divider)",
     animation: "gangioMenuRise 0.24s cubic-bezier(.23, 1, .32, 1) both",
     transformOrigin: "bottom center",
+    // stacked under the game card: one continuous card
+    "[data-game-now] + &": { borderRadius: 0 },
     "& .top": { display: "flex", alignItems: "center", gap: "4px" },
     "& .state": {
       flex: 1,
