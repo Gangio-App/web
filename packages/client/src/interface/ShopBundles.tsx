@@ -1,10 +1,11 @@
-import { For, JSX, Show, createSignal, onCleanup, onMount } from "solid-js";
+import { For, JSX, Show, createResource, createSignal, onCleanup, onMount } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
 import { useClient } from "@revolt/client";
-import type { ShopBundle, ShopItem, ShopProfile } from "@revolt/common/lib/gangio";
+import { type ProfileFrame, type ShopBundle, type ShopItem, type ShopProfile, profileFrameOf } from "@revolt/common/lib/gangio";
+import { ProfileFrameOverlay } from "@revolt/app/interface/ProfileFrame";
 import { GangCoin } from "@revolt/app/interface/GangCoin";
 import { Avatar } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
@@ -37,7 +38,15 @@ export function BundleStage(props: { p: ShopProfile; bundle: ShopBundle; big?: b
   const items = () => bundleItems(props.p, props.bundle);
   const frame = () => items().find((i) => i.type === "frame")?.image ?? undefined;
   const plate = () => items().find((i) => i.type === "nameplate")?.image ?? undefined;
-  const extras = () => items().filter((i) => i.type !== "frame" && i.type !== "nameplate");
+  const pframe = () => profileFrameOf(items().find((i) => i.type === "profile_frame"));
+  const extras = () => items().filter((i) => !["frame", "nameplate", "profile_frame"].includes(i.type));
+  if (props.big) {
+    return (
+      <Stage data-big="" data-show="" style={{ "--accent": props.bundle.accent ?? "#7c5cff" }}>
+        <ProfileShowcase avatarFrame={frame()} plate={plate()} profileFrame={pframe()} message />
+      </Stage>
+    );
+  }
   return (
     <Stage data-big={props.big ? "" : undefined} style={{ "--accent": props.bundle.accent ?? "#7c5cff" }}>
       <Show when={frame()}>
@@ -63,6 +72,125 @@ export function BundleStage(props: { p: ShopProfile; bundle: ShopBundle; big?: b
     </Stage>
   );
 }
+
+/**
+ * A mock of your profile card wearing the pieces, with a chat message laid
+ * over its corner, like the real thing would look
+ */
+export function ProfileShowcase(props: {
+  avatarFrame?: string;
+  plate?: string;
+  profileFrame?: ProfileFrame;
+  message?: boolean;
+  scale?: number;
+}) {
+  const { t } = useLingui();
+  const client = useClient();
+  const me = () => client().user;
+  const [profile] = createResource(() => me()?.fetchProfile().catch(() => undefined));
+  const banner = () => profile()?.animatedBannerURL;
+  return (
+    <Show_ style={{ "--s": String(props.scale ?? 1) }}>
+      <div class="card">
+        <ProfileFrameOverlay frame={props.profileFrame} scale={0.8 * (props.scale ?? 1)} />
+        <div class="banner" style={banner() ? { "background-image": `url('${banner()}')` } : undefined} />
+        <div class="av">
+          <Avatar size={Math.round(84 * (props.scale ?? 1))} src={me()?.animatedAvatarURL} fallback={me()?.displayName} frame={props.avatarFrame} />
+        </div>
+        <div class="who">
+          <strong>{me()?.displayName ?? "gangio"}</strong>
+          <span>{me()?.username}</span>
+          <Show when={props.plate}>
+            <div class="plate">
+              <PlatePreview src={props.plate} name={me()?.displayName ?? "gangio"} />
+            </div>
+          </Show>
+        </div>
+      </div>
+      <Show when={props.message}>
+        <div class="msg">
+          <Avatar size={38} src={me()?.animatedAvatarURL} fallback={me()?.displayName} frame={props.avatarFrame} />
+          <div class="txt">
+            <span>
+              <b>{me()?.displayName ?? "gangio"}</b>
+              <small>{t`Today`}</small>
+            </span>
+            <p>{t`Look at my new set!`}</p>
+          </div>
+          <div class="fake">
+            <Symbol size={18}>add_circle</Symbol>
+            <span class="grow" />
+            <Symbol size={18}>mood</Symbol>
+          </div>
+        </div>
+      </Show>
+    </Show_>
+  );
+}
+
+const Show_ = styled("div", {
+  base: {
+    position: "relative",
+    width: "calc(560px * var(--s))",
+    maxWidth: "100%",
+    height: "calc(260px * var(--s))",
+    "& .card": {
+      position: "absolute",
+      left: 0,
+      top: "calc(22px * var(--s))",
+      width: "calc(340px * var(--s))",
+      height: "calc(210px * var(--s))",
+      borderRadius: "calc(20px * var(--s))",
+      background: "var(--md-sys-color-surface-container-low)",
+      boxShadow: "0 20px 44px -18px rgba(0, 0, 0, 0.7)",
+    },
+    "& .banner": {
+      height: "calc(92px * var(--s))",
+      borderRadius: "calc(20px * var(--s)) calc(20px * var(--s)) 0 0",
+      backgroundColor: "color-mix(in srgb, var(--accent, #7c5cff) 45%, var(--md-sys-color-surface-container-high))",
+      backgroundSize: "cover",
+      backgroundPosition: "center",
+    },
+    "& .av": { position: "absolute", left: "calc(18px * var(--s))", top: "calc(48px * var(--s))" },
+    "& .who": {
+      display: "flex",
+      flexDirection: "column",
+      padding: "calc(44px * var(--s)) calc(20px * var(--s)) 0",
+      "& strong": { fontSize: "calc(20px * var(--s))", fontWeight: 800, color: "var(--md-sys-color-on-surface)" },
+      "& > span": { fontSize: "calc(13.5px * var(--s))", color: "var(--md-sys-color-on-surface-variant)" },
+    },
+    "& .plate": { position: "absolute", right: "calc(14px * var(--s))", top: "calc(104px * var(--s))", width: "calc(150px * var(--s))", "& > div": { width: "100%", height: "calc(38px * var(--s))" } },
+    "& .msg": {
+      position: "absolute",
+      right: 0,
+      bottom: 0,
+      display: "grid",
+      gridTemplateColumns: "auto 1fr",
+      gap: "10px 12px",
+      width: "calc(300px * var(--s))",
+      padding: "14px",
+      borderRadius: "18px",
+      background: "var(--md-sys-color-surface-container)",
+      boxShadow: "0 20px 44px -16px rgba(0, 0, 0, 0.75), inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent)",
+      zIndex: 6,
+      "& .txt span": { display: "flex", alignItems: "baseline", gap: "8px" },
+      "& .txt b": { fontSize: "14.5px", color: "var(--md-sys-color-on-surface)" },
+      "& .txt small": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
+      "& .txt p": { margin: "2px 0 0", fontSize: "14.5px", color: "var(--md-sys-color-on-surface)" },
+      "& .fake": {
+        gridColumn: "1 / -1",
+        display: "flex",
+        alignItems: "center",
+        height: "38px",
+        padding: "0 10px",
+        borderRadius: "12px",
+        color: "var(--md-sys-color-on-surface-variant)",
+        background: "var(--md-sys-color-surface-container-high)",
+        "& .grow": { flex: 1 },
+      },
+    },
+  },
+});
 
 /** The wide card for a bundle: everything on one stage, its price and saving, Purchase */
 export function BundleTile(props: {
@@ -346,7 +474,8 @@ const Stage = styled("div", {
       color: "var(--md-sys-color-on-surface)",
       background: "var(--md-sys-color-surface-container-high)",
     },
-    "&[data-big]": { height: "300px", gap: "40px" },
+    "&[data-big]": { height: "320px", gap: "40px" },
+    "&[data-show]": { paddingTop: "40px" },
     "@media (max-width: 640px)": { flexDirection: "column", height: "auto", gap: "12px" },
   },
 });

@@ -90,6 +90,11 @@ msgstr "{0, plural, one {Drop to upload} other {Drop # files}}"
 msgid "{0} and {1} are typing…"
 msgstr "{0} and {1} are typing…"
 
+#. placeholder {0}: files()
+#: components/modal/modals/DeleteMessage.tsx
+msgid "{0} attachments"
+msgstr "{0} attachments"
+
 #: components/app/interface/BoostGoal.tsx
 #~ msgid "{0} boosts to Level 1"
 #~ msgstr "{0} boosts to Level 1"
@@ -267,6 +272,11 @@ msgstr "{0} renamed the channel"
 #: components/rtc/chess/ChessStage.tsx
 msgid "{0} resigned. {1} wins"
 msgstr "{0} resigned. {1} wins"
+
+#. placeholder {0}: count()
+#: components/modal/modals/UserProfileRoles.tsx
+msgid "{0} roles"
+msgstr "{0} roles"
 
 #. placeholder {0}: user.displayName ?? user.username
 #: components/client/NotificationsWorker.tsx
@@ -757,6 +767,10 @@ msgstr "$3.33/month, billed yearly"
 msgid "$3.99 / month"
 msgstr "$3.99 / month"
 
+#: components/modal/modals/DeleteMessage.tsx
+msgid "1 attachment"
+msgstr "1 attachment"
+
 #: components/app/interface/settings/server/Boost.tsx
 #: components/app/interface/settings/server/Boost.tsx
 msgid "1 boost"
@@ -837,6 +851,10 @@ msgstr "1 mutual server"
 #: components/ui/components/features/messaging/elements/Reactions.tsx
 msgid "1 person reacted"
 msgstr "1 person reacted"
+
+#: components/modal/modals/UserProfileRoles.tsx
+msgid "1 role"
+msgstr "1 role"
 
 #: components/ui/components/features/messaging/elements/Reactions.tsx
 msgid "1 super reaction"
@@ -1677,8 +1695,8 @@ msgid "Are you sure you want to clear your sessions?"
 msgstr "Are you sure you want to clear your sessions?"
 
 #: components/modal/modals/DeleteMessage.tsx
-msgid "Are you sure you want to delete this?"
-msgstr "Are you sure you want to delete this?"
+#~ msgid "Are you sure you want to delete this?"
+#~ msgstr "Are you sure you want to delete this?"
 
 #: components/modal/modals/LinkWarning.tsx
 msgid "Are you sure you want to go to "
@@ -3796,11 +3814,14 @@ msgstr "Delete Channel"
 #~ msgid "Delete Invite"
 #~ msgstr "Delete Invite"
 
-#: components/modal/modals/DeleteMessage.tsx
 #: components/app/menus/MessageContextMenu.tsx
 #: components/app/menus/DraftMessageContextMenu.tsx
 msgid "Delete message"
 msgstr "Delete message"
+
+#: components/modal/modals/DeleteMessage.tsx
+msgid "Delete message?"
+msgstr "Delete message?"
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Delete role"
@@ -3821,6 +3842,10 @@ msgstr "Delete thread"
 #: components/app/interface/settings/channel/webhooks/ViewWebhook.tsx
 msgid "Delete webhook"
 msgstr "Delete webhook"
+
+#: components/modal/modals/DeleteMessage.tsx
+msgid "Deleting…"
+msgstr "Deleting…"
 
 #: components/app/interface/settings/user/Notifications.tsx
 #~ msgid "Denied"
@@ -4248,6 +4273,7 @@ msgid "Edit message"
 msgstr "Edit message"
 
 #: components/ui/components/floating/UserCard.tsx
+#: components/ui/components/floating/UserCard.tsx
 #: components/app/interface/settings/user/_AccountCard.tsx
 msgid "Edit profile"
 msgstr "Edit profile"
@@ -4366,6 +4392,10 @@ msgstr "Emojis"
 #: components/rtc/room/VoiceRoom.tsx
 msgid "emotes"
 msgstr "emotes"
+
+#: components/modal/modals/DeleteMessage.tsx
+msgid "Empty message"
+msgstr "Empty message"
 
 #: components/app/interface/settings/user/Account.tsx
 #~ msgid "Enable Authenticator"
@@ -5734,6 +5764,10 @@ msgstr "High Contrast"
 msgid "Hmm, we couldn't find that person. Check the spelling and the #tag."
 msgstr "Hmm, we couldn't find that person. Check the spelling and the #tag."
 
+#: components/modal/modals/DeleteMessage.tsx
+msgid "Hold Shift when you press delete to skip this."
+msgstr "Hold Shift when you press delete to skip this."
+
 #: src/interface/Home.tsx
 #: src/interface/navigation/channels/HomeSidebar.tsx
 msgid "Home"
@@ -6250,6 +6284,14 @@ msgstr "It climbs while a community stays boosted without a break. Next tier at 
 msgid "It may have expired, or the link was mistyped. Ask for a new one."
 msgstr "It may have expired, or the link was mistyped. Ask for a new one."
 
+#: components/modal/modals/DeleteMessage.tsx
+msgid "It will be gone for everyone. This can't be undone."
+msgstr "It will be gone for everyone. This can't be undone."
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "It's around your profile now."
+msgstr "It's around your profile now."
+
 #: components/modal/modals/ShopCheckout.tsx
 msgid "It's on your avatar now."
 msgstr "It's on your avatar now."
@@ -6759,6 +6801,10 @@ msgstr "Long"
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Look at my new frame!"
 msgstr "Look at my new frame!"
+
+#: src/interface/ShopBundles.tsx
+msgid "Look at my new set!"
+msgstr "Look at my new set!"
 
 #: components/modal/modals/CreateServer.tsx
 msgid "looking-for-group"
@@ -7789,9 +7835,17 @@ msgstr "No permissions match your search."
 msgid "No reason given"
 msgstr "No reason given"
 
+#: components/modal/modals/UserProfileRoles.tsx
+msgid "No roles match that."
+msgstr "No roles match that."
+
 #: components/app/interface/settings/server/roles/ServerRoleOverview.tsx
 msgid "No roles match your search."
 msgstr "No roles match your search."
+
+#: components/modal/modals/UserProfileRoles.tsx
+msgid "No roles yet."
+msgstr "No roles yet."
 
 #: components/app/interface/settings/server/roles/ServerRoleOverview.tsx
 msgid "No roles yet. Create one to get started."
@@ -8846,6 +8900,10 @@ msgstr "Profile"
 #~ msgid "Profile Bio"
 #~ msgstr "Profile Bio"
 
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Profile frame"
+msgstr "Profile frame"
+
 #: components/app/interface/settings/user/profile/EditProfile.tsx
 #~ msgid "Profile picture, banner, display name and bio."
 #~ msgstr "Profile picture, banner, display name and bio."
@@ -9740,6 +9798,7 @@ msgstr "Search permissions"
 msgid "Search results"
 msgstr "Search results"
 
+#: components/modal/modals/UserProfileRoles.tsx
 #: components/app/interface/settings/server/roles/ServerRoleOverview.tsx
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsOverview.tsx
 msgid "Search roles"
@@ -10523,6 +10582,7 @@ msgstr "Solid"
 
 #: src/interface/channels/ChannelHeader.tsx
 #: components/modal/modals/Inbox.tsx
+#: components/modal/modals/DeleteMessage.tsx
 #: components/client/NotificationsWorker.tsx
 #: components/app/interface/channels/text/GiftCard.tsx
 msgid "Someone"
@@ -11427,6 +11487,10 @@ msgstr "This password has previously appeared in security leaks, please use anot
 msgid "This poll isn't available"
 msgstr "This poll isn't available"
 
+#: components/modal/modals/UserProfileRoles.tsx
+msgid "This role is above yours"
+msgstr "This role is above yours"
+
 #: components/rtc/chess/ChessStage.tsx
 msgid "This server"
 msgstr "This server"
@@ -11569,6 +11633,7 @@ msgstr "to narrow down results."
 #~ msgid "To provide, maintain, and improve our services."
 #~ msgstr "To provide, maintain, and improve our services."
 
+#: src/interface/ShopBundles.tsx
 #: components/modal/modals/ShopCheckout.tsx
 #: components/modal/modals/CustomStatus.tsx
 msgid "Today"
@@ -12775,6 +12840,10 @@ msgstr "Would you like to create a new group or server?"
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "wow this looks so cool"
 msgstr "wow this looks so cool"
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Wraps your whole profile card, for everyone who opens it."
+msgstr "Wraps your whole profile card, for everyone who opens it."
 
 #: src/interface/Shop.tsx
 msgid "Write a bio"

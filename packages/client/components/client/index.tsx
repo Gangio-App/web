@@ -19,6 +19,7 @@ import {
   fetchChangelogPosts,
   refreshFrames,
   refreshNameplates,
+  refreshProfileFrames,
   refreshBoosters,
   refreshNames,
   refreshBoosts,
@@ -57,6 +58,7 @@ export function ClientContext(props: { state: State; children: JSXElement }) {
     refreshOfficialMessages(token);
     refreshFrames();
     refreshNameplates();
+    refreshProfileFrames();
     refreshNames();
     refreshBoosts();
     refreshTags();
@@ -66,6 +68,7 @@ export function ClientContext(props: { state: State; children: JSXElement }) {
       refreshOfficialMessages(props.state.auth.getSession()?.token);
       refreshFrames();
       refreshNameplates();
+      refreshProfileFrames();
       refreshNames();
       refreshBoosts();
       refreshTags();

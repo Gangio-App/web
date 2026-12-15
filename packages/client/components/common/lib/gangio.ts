@@ -115,7 +115,7 @@ export const GENNIE_ID = "01M9WWT7CGJCYDVE3KT4ZEVSHK";
 export interface ShopItem {
   id: string;
   name: string;
-  type: "frame" | "name_effect" | "name_font" | "name_color" | "vibe" | "nameplate";
+  type: "frame" | "name_effect" | "name_font" | "name_color" | "vibe" | "nameplate" | "profile_frame";
   image: string | null;
   style: string | null;
   /** Vibe packs: the emojis and text the pack sets */
@@ -156,6 +156,7 @@ export interface ShopProfile {
   };
   equipped: string | null;
   equipped_nameplate?: string | null;
+  equipped_profile_frame?: string | null;
   /** Equipped item ids (effect, font) and the chosen colour */
   name_style: { effect: string | null; font: string | null; color: string | null };
   owned: string[];
@@ -257,6 +258,46 @@ export async function refreshNameplates() {
     if (!res.ok) return;
     const data = (await res.json()) as { plates: Record<string, string> };
     setPlates(data.plates ?? {});
+  } catch {
+    // ignore
+  }
+}
+
+// ---------- Profile frames ----------
+// Pieces drawn around a whole profile card. url is a folder with corner.webp
+// and crest.webp; color is the iron edge drawn between them.
+
+export interface ProfileFrame {
+  url: string;
+  color: string | null;
+}
+
+const [pframes, setPframes] = createSignal<Record<string, ProfileFrame>>({});
+
+/** A user's profile frame, if they wear one */
+export const profileFrameFor = (userId?: string) => (userId ? pframes()[userId] : undefined);
+
+/** The frame an item stands for */
+export const profileFrameOf = (item?: ShopItem | null): ProfileFrame | undefined =>
+  item?.type === "profile_frame" && item.image ? { url: item.image, color: item.style ?? null } : undefined;
+
+/** Set a user's profile frame locally (instant feedback after equipping) */
+export function setLocalProfileFrame(userId: string, frame?: ProfileFrame) {
+  setPframes((map) => {
+    const next = { ...map };
+    if (frame) next[userId] = frame;
+    else delete next[userId];
+    return next;
+  });
+}
+
+/** Refresh everyone's equipped profile frames */
+export async function refreshProfileFrames() {
+  try {
+    const res = await fetch("/api/shop/public/profile-frames", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = (await res.json()) as { frames: Record<string, ProfileFrame> };
+    setPframes(data.frames ?? {});
   } catch {
     // ignore
   }

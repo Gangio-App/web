@@ -114,7 +114,8 @@ class ChibiCharacter implements RoomCharacter {
       if (o.name === "face_eyes") this.eyes = o;
       if (o.name === "face_mouth") this.mouth = o;
       const slot = slotOf(o.name);
-      if (slot) this.parts.push({ mesh: o, key: `${slot}.${o.name.slice(slot.length)}` });
+      // a part with several materials loads as one mesh per material ("tophoodie_1", "tophoodie_2", ...)
+      if (slot) this.parts.push({ mesh: o, key: `${slot}.${o.name.slice(slot.length).replace(/^\./, "").replace(/_\d+$/, "")}` });
     });
 
     this.mixer = new AnimationMixer(this.model);

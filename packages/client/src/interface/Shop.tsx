@@ -28,6 +28,9 @@ import {
   setLocalFrame,
   setLocalPlate,
   refreshNameplates,
+  setLocalProfileFrame,
+  refreshProfileFrames,
+  profileFrameOf,
   setLocalNameStyle,
   shopCheckin,
   shopEquip,
@@ -45,7 +48,7 @@ import { useNavigate, useParams, useSearchParams } from "@revolt/routing";
 import { HeaderIcon } from "./common/CommonHeader";
 import { tilt } from "./GenesisShowcase";
 import { ShopHero } from "./ShopHero";
-import { BundlePage, BundleSection, bundleItems, bundlePrice } from "./ShopBundles";
+import { BundlePage, BundleSection, ProfileShowcase, bundleItems, bundlePrice } from "./ShopBundles";
 import { CountryBand, PlatePreview } from "./ShopNameplates";
 import { VibeEmojis, VibeText } from "@revolt/app/interface/vibes/VibeEmojis";
 import { fetchMyVibe, rememberVibe, saveVibe } from "@revolt/common/lib/vibes";
@@ -201,10 +204,12 @@ export function Shop() {
         const item = next.items.find((i) => i.id === next.equipped);
         setLocalFrame(me, item?.image ?? undefined);
         setLocalPlate(me, next.items.find((i) => i.id === next.equipped_nameplate)?.image ?? undefined);
+        setLocalProfileFrame(me, profileFrameOf(next.items.find((i) => i.id === next.equipped_profile_frame)));
         setLocalNameStyle(me, nameStyleOf(next));
       }
       refreshFrames();
       refreshNameplates();
+      refreshProfileFrames();
       refreshNames();
       setFlash(key);
       setTimeout(() => setFlash(undefined), 700);
@@ -496,6 +501,12 @@ export function Shop() {
           );
         case "nameplate":
           return <PlatePreview src={item.image ?? undefined} name={myName()} />;
+        case "profile_frame":
+          return (
+            <span style={{ display: "grid", "place-items": "center", width: "100%", padding: "18px 0 6px" }}>
+              <ProfileShowcase profileFrame={profileFrameOf(item)} scale={0.62} />
+            </span>
+          );
         case "vibe":
           return (
             <span style={{ display: "flex", "flex-direction": "column", "align-items": "center", gap: "10px" }}>
@@ -528,7 +539,9 @@ export function Shop() {
               ? vibeFromPack(item)
               : item.type === "nameplate"
                 ? props.p.equipped_nameplate === item.id
-                : false;
+                : item.type === "profile_frame"
+                  ? props.p.equipped_profile_frame === item.id
+                  : false;
     const equip = () =>
       item.type === "vibe"
         ? void useVibePack(item)

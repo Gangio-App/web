@@ -15,6 +15,8 @@ import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { Modals } from "../types";
 import { VibeEmojis, VibeText } from "@revolt/app/interface/vibes/VibeEmojis";
+import { profileFrameOf } from "@revolt/common/lib/gangio";
+import { ProfileFrameOverlay } from "@revolt/app/interface/ProfileFrame";
 
 const RARITY: Record<string, string> = {
   common: "148, 163, 184",
@@ -250,6 +252,8 @@ function useLabels() {
           return t`Typing Vibe`;
         case "nameplate":
           return t`Nameplate`;
+        case "profile_frame":
+          return t`Profile frame`;
       }
     },
     blurb: (item: ShopItem) => {
@@ -260,6 +264,8 @@ function useLabels() {
           return t`Everyone sees it while you type, with its own animation.`;
         case "nameplate":
           return t`Plays behind your name in the member list and on your user bar.`;
+        case "profile_frame":
+          return t`Wraps your whole profile card, for everyone who opens it.`;
         default:
           return t`Make your name stand out.`;
       }
@@ -363,7 +369,8 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
             <Symbol size={18}>close</Symbol>
           </button>
           <Show when={props.item.type === "nameplate"} fallback={<>
-          <div class="card">
+          <div class="card" style={{ position: "relative", overflow: "visible" }}>
+            <ProfileFrameOverlay frame={profileFrameOf(props.item)} scale={0.6} />
             <div class="banner" />
             <div class="avatar">
               <Show
@@ -374,7 +381,7 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
               </Show>
             </div>
             <div class="name">
-              <Show when={props.item.type !== "frame" && props.item.type !== "vibe"} fallback={me()?.displayName}>
+              <Show when={props.item.type !== "frame" && props.item.type !== "vibe" && props.item.type !== "profile_frame"} fallback={me()?.displayName}>
                 <ItemArt item={props.item} size={0} nameSize={20} />
               </Show>
             </div>
@@ -390,7 +397,7 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
               </Show>
               <div>
                 <div class="who">
-                  <Show when={props.item.type !== "frame" && props.item.type !== "vibe"} fallback={<strong>{me()?.displayName}</strong>}>
+                  <Show when={props.item.type !== "frame" && props.item.type !== "vibe" && props.item.type !== "profile_frame"} fallback={<strong>{me()?.displayName}</strong>}>
                     <ItemArt item={props.item} size={0} nameSize={15} />
                   </Show>
                   <time>
@@ -518,6 +525,9 @@ export function ShopCheckoutModal(props: DialogProps & Modals & { type: "shop_ch
                   </Match>
                   <Match when={props.item.type === "frame"}>
                     <Trans>It's on your avatar now.</Trans>
+                  </Match>
+                  <Match when={props.item.type === "profile_frame"}>
+                    <Trans>It's around your profile now.</Trans>
                   </Match>
                   <Match when={props.item.type === "nameplate"}>
                     <Trans>Wear it from Decorations or the shop.</Trans>

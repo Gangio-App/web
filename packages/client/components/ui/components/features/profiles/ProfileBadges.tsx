@@ -157,13 +157,11 @@ export function ProfileBadges(props: { user: User; compact?: boolean; onOpen?: (
   });
 
   const open = (key: string) => {
+    const list = items();
+    const owner = props.user.displayName ?? props.user.username;
     props.onOpen?.();
-    openModal({
-      type: "badges",
-      owner: props.user.displayName ?? props.user.username,
-      items: items(),
-      selected: key,
-    });
+    // after this click has finished, so closing the card doesn't take the sheet with it
+    setTimeout(() => openModal({ type: "badges", owner, items: list, selected: key }), 0);
   };
 
   const content = (

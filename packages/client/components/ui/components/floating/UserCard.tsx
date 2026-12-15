@@ -18,6 +18,7 @@ import { Avatar, UserStatus } from "../design";
 import { NameGlow, Profile } from "../features";
 import { ColouredText } from "../utils/ColouredText";
 import { Symbol } from "../utils/Symbol";
+import { ProfileFrameOverlay } from "@revolt/app/interface/ProfileFrame";
 
 /**
  * User Card
@@ -84,6 +85,8 @@ export function UserCard(
   const placeholder = () => t`Message @${username()}`;
 
   return (
+    <div style={{ position: "relative", "border-radius": "22px" }}>
+    <ProfileFrameOverlay userId={props.user.id} />
     <div
       use:invisibleScrollable={{ class: base() }}
       onMouseDown={(e) => {
@@ -285,6 +288,19 @@ export function UserCard(
           {t`View full profile`}
           <Symbol size={16}>arrow_forward</Symbol>
         </button>
+
+        <Show when={props.user.self}>
+          <button
+            class={css(editButton)}
+            onClick={() => {
+              props.onClose?.();
+              openEdit();
+            }}
+          >
+            <Symbol size={18}>edit</Symbol>
+            {t`Edit profile`}
+          </button>
+        </Show>
       </Body>
 
       {/* Quick message */}
@@ -302,8 +318,30 @@ export function UserCard(
         </Composer>
       </Show>
     </div>
+    </div>
   );
 }
+
+const editButton = {
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: "8px",
+  width: "100%",
+  height: "42px",
+  marginTop: "4px",
+  border: "none",
+  borderRadius: "12px",
+  cursor: "pointer",
+  font: "inherit",
+  fontSize: "14.5px",
+  fontWeight: 700,
+  color: "var(--md-sys-color-on-surface)",
+  background: "var(--md-sys-color-surface-container-highest)",
+  transition: "background 0.15s, transform 0.12s",
+  _hover: { background: "color-mix(in srgb, var(--md-sys-color-on-surface) 14%, var(--md-sys-color-surface-container-highest))" },
+  "&:active": { transform: "scale(0.98)" },
+} as const;
 
 const CARD_BG = "var(--md-sys-color-surface-container-low)";
 
