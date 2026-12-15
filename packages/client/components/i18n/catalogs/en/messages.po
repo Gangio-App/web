@@ -1392,6 +1392,10 @@ msgstr "Appearance"
 msgid "Applies to all members. Mention Everyone lets someone ping them all."
 msgstr "Applies to all members. Mention Everyone lets someone ping them all."
 
+#: components/app/interface/settings/ServerSettings.tsx
+msgid "Apps"
+msgstr "Apps"
+
 #~ msgid "April"
 #~ msgstr "April"
 
@@ -1731,6 +1735,10 @@ msgstr "Builds Gangio."
 msgid "Built into your browser"
 msgstr "Built into your browser"
 
+#: components/app/interface/settings/server/Insights.tsx
+msgid "Busiest channels this week"
+msgstr "Busiest channels this week"
+
 #: src/interface/navigation/channels/HomeSidebar.tsx
 #: src/interface/channels/text/MemberSidebar.tsx
 #: components/ui/components/features/profiles/ProfileStatus.tsx
@@ -2065,6 +2073,7 @@ msgstr "Channel type"
 
 #: components/app/interface/settings/CategorySettings.tsx
 #: components/app/interface/settings/CategorySettings.tsx
+#: components/app/interface/settings/server/Insights.tsx
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Channels"
 msgstr "Channels"
@@ -2565,6 +2574,7 @@ msgstr "Conversations"
 #: components/modal/modals/CreateInvite.tsx
 #: components/app/interface/settings/user/Referrals.tsx
 #: components/app/interface/settings/user/bots/ViewBot.tsx
+#: components/app/interface/settings/server/Insights.tsx
 msgid "Copied"
 msgstr "Copied"
 
@@ -2613,6 +2623,7 @@ msgstr "Copy key"
 #: components/app/menus/MessageContextMenu.tsx
 #: components/app/menus/MessageContextMenu.tsx
 #: components/app/menus/ChannelContextMenu.tsx
+#: components/app/interface/settings/server/Insights.tsx
 #: components/app/interface/settings/server/invites/ListServerInvites.tsx
 msgid "Copy link"
 msgstr "Copy link"
@@ -2678,6 +2689,10 @@ msgstr "Couldn't join this server. Try again in a moment."
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "Couldn't load boost perks."
 msgstr "Couldn't load boost perks."
+
+#: components/app/interface/settings/server/Insights.tsx
+msgid "Couldn't load statistics"
+msgstr "Couldn't load statistics"
 
 #: components/auth/src/flows/Form.tsx
 msgid "Couldn't load the check. Disable blockers for this site and try again."
@@ -4538,6 +4553,10 @@ msgstr "Give your members a short tag to show next to their name. It appears in 
 msgid "Give your server a name and an icon. You can change them any time."
 msgstr "Give your server a name and an icon. You can change them any time."
 
+#: components/app/interface/settings/server/Insights.tsx
+msgid "Give your server an easy link to share, like gangio.chromemt2.fun/invite/your-name."
+msgstr "Give your server an easy link to share, like gangio.chromemt2.fun/invite/your-name."
+
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Given to people who boost a community. It climbs while they keep boosting without a break."
 msgstr "Given to people who boost a community. It climbs while they keep boosting without a break."
@@ -5616,6 +5635,8 @@ msgstr "Loading your decorations…"
 #: src/interface/Discover.tsx
 #: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
 #: components/app/interface/settings/server/ServerTagSettings.tsx
+#: components/app/interface/settings/server/Insights.tsx
+#: components/app/interface/settings/server/Insights.tsx
 #: components/app/interface/settings/server/Engagement.tsx
 #: components/app/interface/settings/server/BoostPerks.tsx
 #: components/app/interface/settings/server/Boost.tsx
@@ -5862,6 +5883,7 @@ msgid "Member Since"
 msgstr "Member Since"
 
 #: components/app/interface/settings/ServerSettings.tsx
+#: components/app/interface/settings/server/Insights.tsx
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Members"
 msgstr "Members"
@@ -6027,6 +6049,10 @@ msgstr "messages dm direct message requests blocked friends spam filter friend r
 msgid "Messages from brand new accounts, with suspicious links, or from people messaging lots of strangers go to the Spam folder in Message requests. You won't be notified about them."
 msgstr "Messages from brand new accounts, with suspicious links, or from people messaging lots of strangers go to the Spam folder in Message requests. You won't be notified about them."
 
+#: components/app/interface/settings/server/Insights.tsx
+msgid "Messages per day"
+msgstr "Messages per day"
+
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "messages sent"
 msgstr "messages sent"
@@ -6038,6 +6064,10 @@ msgstr "Messages stay private."
 #: src/interface/MessageRequests.tsx
 msgid "Messages that look like spam land here: brand new accounts, suspicious links, or people messaging lots of strangers at once. You won't get notified about them."
 msgstr "Messages that look like spam land here: brand new accounts, suspicious links, or people messaging lots of strangers at once. You won't get notified about them."
+
+#: components/app/interface/settings/server/Insights.tsx
+msgid "Messages, 14 days"
+msgstr "Messages, 14 days"
 
 #: components/modal/modals/CreateChannel.tsx
 msgid "Messages, images, GIFs and links"
@@ -6364,6 +6394,14 @@ msgstr "New friends"
 msgid "New line"
 msgstr "New line"
 
+#: components/app/interface/settings/server/Insights.tsx
+msgid "New members per day"
+msgstr "New members per day"
+
+#: components/app/interface/settings/server/Insights.tsx
+msgid "New members, 14 days"
+msgstr "New members, 14 days"
+
 #: components/client/NotificationsWorker.tsx
 #: components/client/NotificationsWorker.tsx
 msgid "New message"
@@ -6536,6 +6574,10 @@ msgstr "no level yet"
 msgid "No messages found"
 msgstr "No messages found"
 
+#: components/app/interface/settings/server/Insights.tsx
+msgid "No messages this week"
+msgstr "No messages this week"
+
 #: components/modal/modals/UserProfile.tsx
 msgid "No Mutual Friends"
 msgstr "No Mutual Friends"
@@ -6611,6 +6653,7 @@ msgstr "No spam. Nice."
 msgid "No updates yet."
 msgstr "No updates yet."
 
+#: components/app/interface/settings/server/Insights.tsx
 #: components/app/interface/settings/channel/webhooks/WebhooksList.tsx
 msgid "No webhooks yet"
 msgstr "No webhooks yet"
@@ -6885,6 +6928,10 @@ msgstr "One-time rewards for setting things up"
 #: components/ui/components/features/profiles/ProfileStatus.tsx
 msgid "Online"
 msgstr "Online"
+
+#: components/app/interface/settings/server/Insights.tsx
+msgid "Online now"
+msgstr "Online now"
 
 #: components/app/interface/settings/CategorySettings.tsx
 msgid "Only changes it for you. Unread channels still show."
@@ -7201,6 +7248,10 @@ msgstr "Permissions"
 #: components/modal/modals/CreateServer.tsx
 msgid "photos"
 msgstr "photos"
+
+#: components/app/interface/settings/server/Insights.tsx
+msgid "Pick a channel below to create the first one."
+msgstr "Pick a channel below to create the first one."
 
 #: components/modal/modals/ShopGift.tsx
 msgid "Pick a friend"
@@ -7708,6 +7759,7 @@ msgstr "Remind me later"
 
 #: src/interface/Shop.tsx
 #: components/modal/modals/CreatePoll.tsx
+#: components/app/interface/settings/server/Insights.tsx
 #: components/app/interface/settings/server/Engagement.tsx
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "Remove"
@@ -8044,6 +8096,7 @@ msgstr "sarcasm"
 
 #: components/modal/modals/ServerIdentity.tsx
 #: components/modal/modals/CustomStatus.tsx
+#: components/app/interface/settings/server/Insights.tsx
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Save"
 msgstr "Save"
@@ -9072,6 +9125,10 @@ msgstr "Started Gangio."
 msgid "Startup & window"
 msgstr "Startup & window"
 
+#: components/app/interface/settings/ServerSettings.tsx
+msgid "Statistics"
+msgstr "Statistics"
+
 #: components/ui/components/features/profiles/ProfileStatus.tsx
 #: components/modal/modals/CustomStatus.tsx
 msgid "Status"
@@ -9603,6 +9660,10 @@ msgstr "This password has previously appeared in security leaks, please use anot
 #: components/app/interface/channels/text/PollCard.tsx
 msgid "This poll isn't available"
 msgstr "This poll isn't available"
+
+#: components/app/interface/settings/server/Insights.tsx
+msgid "This server has no text channel to invite people to."
+msgstr "This server has no text channel to invite people to."
 
 #: components/app/interface/settings/server/Overview.tsx
 msgid "This server is about..."
@@ -10200,6 +10261,10 @@ msgstr "Uses the Gangio app on their phone."
 msgid "Using Gang Coins"
 msgstr "Using Gang Coins"
 
+#: components/app/interface/settings/ServerSettings.tsx
+msgid "Vanity URL"
+msgstr "Vanity URL"
+
 #: src/interface/channels/text/Composition.tsx
 #: components/app/interface/channels/text/Message.tsx
 msgid "venting"
@@ -10496,10 +10561,15 @@ msgstr "Webhook Name"
 msgid "Webhook URL"
 msgstr "Webhook URL"
 
+#: components/app/interface/settings/ServerSettings.tsx
 #: components/app/interface/settings/ChannelSettings.tsx
 #: components/app/interface/settings/channel/webhooks/WebhooksList.tsx
 msgid "Webhooks"
 msgstr "Webhooks"
+
+#: components/app/interface/settings/server/Insights.tsx
+msgid "Webhooks post messages into a channel from other apps, like GitHub or a game server. Open a channel to add one."
+msgstr "Webhooks post messages into a channel from other apps, like GitHub or a game server. Open a channel to add one."
 
 #: src/interface/Shop.tsx
 msgid "Weekly quests"
@@ -11251,3 +11321,7 @@ msgstr "Your typing vibe is now {0}"
 #: components/i18n/errors.ts
 msgid "Your user has already been created? Try logging in again or refreshing the app."
 msgstr "Your user has already been created? Try logging in again or refreshing the app."
+
+#: components/app/interface/settings/server/Insights.tsx
+msgid "your-name"
+msgstr "your-name"

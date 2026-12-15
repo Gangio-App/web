@@ -11119,3 +11119,51 @@ msgstr "{1} saatinden beri {0} yeni mesaj"
 
 msgid "Genesis member"
 msgstr "Genesis üyesi"
+
+msgid "Apps"
+msgstr "Uygulamalar"
+
+msgid "Busiest channels this week"
+msgstr "Bu haftanın en hareketli kanalları"
+
+msgid "Couldn't load statistics"
+msgstr "İstatistikler yüklenemedi"
+
+msgid "Give your server an easy link to share, like gangio.chromemt2.fun/invite/your-name."
+msgstr "Sunucuna paylaşması kolay bir bağlantı ver, örneğin gangio.chromemt2.fun/invite/sunucu-adin."
+
+msgid "Messages per day"
+msgstr "Günlük mesajlar"
+
+msgid "Messages, 14 days"
+msgstr "Mesajlar, 14 gün"
+
+msgid "New members per day"
+msgstr "Günlük yeni üyeler"
+
+msgid "New members, 14 days"
+msgstr "Yeni üyeler, 14 gün"
+
+msgid "No messages this week"
+msgstr "Bu hafta mesaj yok"
+
+msgid "Online now"
+msgstr "Şu an çevrimiçi"
+
+msgid "Pick a channel below to create the first one."
+msgstr "İlkini oluşturmak için aşağıdan bir kanal seç."
+
+msgid "Statistics"
+msgstr "İstatistikler"
+
+msgid "This server has no text channel to invite people to."
+msgstr "Bu sunucuda davet edilecek bir metin kanalı yok."
+
+msgid "Vanity URL"
+msgstr "Özel URL"
+
+msgid "Webhooks post messages into a channel from other apps, like GitHub or a game server. Open a channel to add one."
+msgstr "Webhook'lar GitHub veya bir oyun sunucusu gibi başka uygulamalardan kanala mesaj gönderir. Eklemek için bir kanal aç."
+
+msgid "your-name"
+msgstr "sunucu-adin"

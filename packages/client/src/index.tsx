@@ -89,9 +89,15 @@ function InviteRedirect() {
 
   onMount(() => {
     if (params.code) {
-      client()
-        // TODO: add a helper to stoat.js for this
-        .api.get(`/invites/${params.code as ""}`)
+      // a vanity name (my-server) maps to a real invite code first
+      fetch(`/api/social/public/vanity/${encodeURIComponent(params.code.toLowerCase())}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null)
+        .then((v: { invite?: string } | null) =>
+          client()
+            // TODO: add a helper to stoat.js for this
+            .api.get(`/invites/${(v?.invite ?? params.code) as ""}`),
+        )
         .then((invite) => PublicChannelInvite.from(client(), invite))
         .then((invite) => openModal({ type: "invite", invite }))
         .catch(showError);

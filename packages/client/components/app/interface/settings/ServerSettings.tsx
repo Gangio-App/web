@@ -4,7 +4,10 @@ import {
   BiSolidFlagAlt,
   BiSolidGroup,
   BiSolidHappyBeaming,
+  BiSolidBarChartAlt2,
   BiSolidInfoCircle,
+  BiRegularLink,
+  BiSolidPlug,
   BiSolidPurchaseTag,
   BiSolidRocket,
   BiSolidStar,
@@ -26,6 +29,7 @@ import Overview from "./server/Overview";
 import { ServerBoost } from "./server/Boost";
 import { BoostPerks } from "./server/BoostPerks";
 import { Engagement } from "./server/Engagement";
+import { ServerStatistics, ServerWebhooks, VanityUrl } from "./server/Insights";
 import { ServerTagSettings } from "./server/ServerTagSettings";
 import { ListServerBans } from "./server/bans/ListBans";
 import { EmojiList } from "./server/emojis/EmojiList";
@@ -77,7 +81,7 @@ const Config: SettingsConfiguration<Server> = {
 
     // pages only managers may open, even if reached directly
     if (
-      ["overview", "tag", "perks", "engagement", "invites"].includes(id ?? "") &&
+      ["overview", "tag", "perks", "engagement", "invites", "stats", "vanity"].includes(id ?? "") &&
       !server.havePermission("ManageServer")
     ) {
       return null;
@@ -96,6 +100,12 @@ const Config: SettingsConfiguration<Server> = {
         return <BoostPerks server={server} />;
       case "engagement":
         return <Engagement server={server} />;
+      case "stats":
+        return <ServerStatistics server={server} />;
+      case "vanity":
+        return <VanityUrl server={server} />;
+      case "webhooks":
+        return <ServerWebhooks server={server} />;
       case "roles":
         return <ServerRoleOverview context={server} />;
       case "invites":
@@ -152,6 +162,18 @@ const Config: SettingsConfiguration<Server> = {
               icon: <BiSolidDoorOpen size={20} />,
               title: <Trans>Engagement</Trans>,
             },
+            {
+              hidden: !server.havePermission("ManageServer"),
+              id: "stats",
+              icon: <BiSolidBarChartAlt2 size={20} />,
+              title: <Trans>Statistics</Trans>,
+            },
+            {
+              hidden: !server.havePermission("ManageServer"),
+              id: "vanity",
+              icon: <BiRegularLink size={20} />,
+              title: <Trans>Vanity URL</Trans>,
+            },
           ],
         },
         {
@@ -162,6 +184,17 @@ const Config: SettingsConfiguration<Server> = {
               id: "emojis",
               icon: <BiSolidHappyBeaming size={20} />,
               title: <Trans>Emojis</Trans>,
+            },
+          ],
+        },
+        {
+          hidden: !server.havePermission("ManageWebhooks"),
+          title: <Trans>Apps</Trans>,
+          entries: [
+            {
+              id: "webhooks",
+              icon: <BiSolidPlug size={20} />,
+              title: <Trans>Webhooks</Trans>,
             },
           ],
         },
