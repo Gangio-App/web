@@ -1645,9 +1645,17 @@ msgstr "Back"
 msgid "Back to login"
 msgstr "Back to login"
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Back to the grid"
+msgstr "Back to the grid"
+
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 #~ msgid "Back to the normal typing indicator."
 #~ msgstr "Back to the normal typing indicator."
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Backpack"
+msgstr "Backpack"
 
 #: components/modal/modals/Badges.tsx
 msgid "Badge"
@@ -1712,6 +1720,10 @@ msgstr "Banner"
 msgid "Bans"
 msgstr "Bans"
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Beanie"
+msgstr "Beanie"
+
 #: src/interface/channels/text/TextSearchSidebar.tsx
 msgid "Best match"
 msgstr "Best match"
@@ -1765,6 +1777,14 @@ msgstr "Blocked User"
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "Blur behind menus and panels. Turn off if things feel slow."
 msgstr "Blur behind menus and panels. Turn off if things feel slow."
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Bob"
+msgstr "Bob"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Body"
+msgstr "Body"
 
 #: src/interface/navigation/channels/ServerSidebar.tsx
 msgid "Boost"
@@ -1837,6 +1857,10 @@ msgstr "Boosting for {length} · since {since}"
 #~ msgid "Boosts last 30 days and stack. Anyone in the server can boost it with Gang Coins."
 #~ msgstr "Boosts last 30 days and stack. Anyone in the server can boost it with Gang Coins."
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Boots"
+msgstr "Boots"
+
 #: components/app/interface/channels/text/Message.tsx
 #~ msgid "Bot"
 #~ msgstr "Bot"
@@ -1898,6 +1922,10 @@ msgstr "Builds Gangio."
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Built into your browser"
 msgstr "Built into your browser"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Bun"
+msgstr "Bun"
 
 #: components/app/interface/settings/server/Insights.tsx
 msgid "Busiest channels this week"
@@ -1989,6 +2017,10 @@ msgstr "Calling <0>{0}</0>"
 msgid "Calling..."
 msgstr "Calling..."
 
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Campfire"
+msgstr "Campfire"
+
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Can a guardian read my messages?"
 msgstr "Can a guardian read my messages?"
@@ -2001,6 +2033,7 @@ msgstr "Can I cancel any time?"
 msgid "Can we disconnect?"
 msgstr "Can we disconnect?"
 
+#: components/rtc/room/OutfitPanel.tsx
 #: components/modal/modals/TimeoutMember.tsx
 #: components/modal/modals/SignOutSessions.tsx
 #: components/modal/modals/ServerIdentity.tsx
@@ -2063,6 +2096,14 @@ msgstr "Cancel request"
 msgid "Cannot edit this message."
 msgstr "Cannot edit this message."
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Cap"
+msgstr "Cap"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Cape"
+msgstr "Cape"
+
 #: src/interface/Genesis.tsx
 msgid "Card details go straight to our payment partner, Polar. Gangio never sees them."
 msgstr "Card details go straight to our payment partner, Polar. Gangio never sees them."
@@ -2079,6 +2120,10 @@ msgstr "Card details go straight to our payment partner, Polar. Gangio never see
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Careful, you have unsaved changes!"
 msgstr "Careful, you have unsaved changes!"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Cat ears"
+msgstr "Cat ears"
 
 #: components/app/interface/settings/user/ContentSocial.tsx
 msgid "Catch scam links and spam bots before they reach you."
@@ -2305,6 +2350,14 @@ msgstr "Checking your settings…"
 msgid "Checkout"
 msgstr "Checkout"
 
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Cheer (3)"
+msgstr "Cheer (3)"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Chill"
+msgstr "Chill"
+
 #: src/interface/GangCoins.tsx
 msgid "Chip in to a server's boost pool. Every {price} coins boosts it for {days} days and unlocks perks for everyone."
 msgstr "Chip in to a server's boost pool. Every {price} coins boosts it for {days} days and unlocks perks for everyone."
@@ -2361,6 +2414,10 @@ msgstr "Claim coins once a day in the shop. Keep your streak going for bigger re
 #: components/app/interface/channels/text/GiftCard.tsx
 msgid "Claimed"
 msgstr "Claimed"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Clap (2)"
+msgstr "Clap (2)"
 
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Cleans up your mic before anyone hears it."
@@ -2439,6 +2496,7 @@ msgstr "clips-and-highlights"
 #: src/interface/DownloadBar.tsx
 #: src/interface/channels/text/TextSearchSidebar.tsx
 #: src/interface/channels/text/PinnedSidebar.tsx
+#: components/rtc/room/OutfitPanel.tsx
 #: components/modal/modals/UserProfileRoles.tsx
 #: components/modal/modals/UserProfileMutualGroups.tsx
 #: components/modal/modals/UserProfileMutualFriends.tsx
@@ -2495,6 +2553,10 @@ msgstr "Close to tray"
 #: components/modal/modals/EditPassword.tsx
 msgid "Closing this window shortly..."
 msgstr "Closing this window shortly..."
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Clothes"
+msgstr "Clothes"
 
 #: components/modal/modals/JoinServer.tsx
 #~ msgid "Code"
@@ -2566,6 +2628,7 @@ msgstr "Collect badge"
 #~ msgstr "Collection"
 
 #: src/interface/Shop.tsx
+#: components/rtc/room/OutfitPanel.tsx
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Colour"
@@ -2769,9 +2832,18 @@ msgstr "Control how fast people can talk and who can see this channel."
 msgid "Control who can send you friend requests."
 msgstr "Control who can send you friend requests."
 
+#: components/rtc/room/VoiceRoom.tsx
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Controls"
+msgstr "Controls"
+
 #: src/interface/navigation/channels/HomeSidebar.tsx
 msgid "Conversations"
 msgstr "Conversations"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Cool"
+msgstr "Cool"
 
 #: src/interface/Genesis.tsx
 #: components/modal/modals/MFAEnableTOTP.tsx
@@ -3146,9 +3218,17 @@ msgstr "Creating link…"
 msgid "Creating your server…"
 msgstr "Creating your server…"
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Crown"
+msgstr "Crown"
+
 #: components/auth/src/AuthPage.tsx
 msgid "Crystal clear voice and screen sharing"
 msgstr "Crystal clear voice and screen sharing"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Curly"
+msgstr "Curly"
 
 #: components/modal/modals/EditUsername.tsx
 #: components/modal/modals/EditPassword.tsx
@@ -3225,6 +3305,10 @@ msgstr "Daily picks"
 #: src/interface/Shop.tsx
 msgid "Daily quests"
 msgstr "Daily quests"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Dance (4)"
+msgstr "Dance (4)"
 
 #: components/app/interface/settings/user/bots/ViewBot.tsx
 msgid "Danger zone"
@@ -3939,6 +4023,10 @@ msgstr "Emoji style"
 msgid "Emojis"
 msgstr "Emojis"
 
+#: components/rtc/room/VoiceRoom.tsx
+msgid "emotes"
+msgstr "emotes"
+
 #: components/app/interface/settings/user/Account.tsx
 #~ msgid "Enable Authenticator"
 #~ msgstr "Enable Authenticator"
@@ -4213,6 +4301,7 @@ msgstr "External links can be dangerous!"
 msgid "Extortion or blackmail"
 msgstr "Extortion or blackmail"
 
+#: components/rtc/room/OutfitPanel.tsx
 #: components/app/interface/settings/user/Native.tsx
 msgid "Extras"
 msgstr "Extras"
@@ -4220,6 +4309,10 @@ msgstr "Extras"
 #: components/modal/modals/ReportContent.tsx
 msgid "Extreme violence, gore or animal cruelty"
 msgstr "Extreme violence, gore or animal cruelty"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Face"
+msgstr "Face"
 
 #: components/i18n/errors.ts
 msgid "Failed to process the image you provided."
@@ -4934,6 +5027,10 @@ msgstr "Given to people who boost a community. It climbs while they keep boostin
 msgid "Glass effects"
 msgstr "Glass effects"
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Glasses"
+msgstr "Glasses"
+
 #: src/interface/GangCoins.tsx
 msgid "Glowing effects, fonts and colours for your name."
 msgstr "Glowing effects, fonts and colours for your name."
@@ -5052,6 +5149,14 @@ msgstr "Group Name"
 msgid "Guardians see who your teen messaged and how many messages they sent, servers they joined and friends they added in the last 7 days. They never see what anyone wrote. Either of you can disconnect at any time."
 msgstr "Guardians see who your teen messaged and how many messages they sent, servers they joined and friends they added in the last 7 days. They never see what anyone wrote. Either of you can disconnect at any time."
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Hair"
+msgstr "Hair"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Halo"
+msgstr "Halo"
+
 #: src/interface/GangCoins.tsx
 msgid "Hang out"
 msgstr "Hang out"
@@ -5089,6 +5194,10 @@ msgstr "Hang out with your people"
 #~ msgid "Hanging out now"
 #~ msgstr "Hanging out now"
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Happy"
+msgstr "Happy"
+
 #: components/modal/modals/ReportContent.tsx
 msgid "Harassment or cyberbullying"
 msgstr "Harassment or cyberbullying"
@@ -5101,6 +5210,10 @@ msgstr "Hardware acceleration"
 #~ msgid "Hardware Acceleration"
 #~ msgstr "Hardware Acceleration"
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Hats"
+msgstr "Hats"
+
 #: components/modal/modals/CreateServer.tsx
 msgid "Have an invite already?"
 msgstr "Have an invite already?"
@@ -5108,6 +5221,10 @@ msgstr "Have an invite already?"
 #: src/interface/Genesis.tsx
 #~ msgid "HD screen share"
 #~ msgstr "HD screen share"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Headphones"
+msgstr "Headphones"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
@@ -5199,6 +5316,10 @@ msgstr "Home"
 #: components/modal/modals/CreateServer.tsx
 msgid "homework-help"
 msgstr "homework-help"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Hoodie"
+msgstr "Hoodie"
 
 #: src/interface/GenesisShowcase.tsx
 msgid "How do the tiers work?"
@@ -5694,6 +5815,10 @@ msgstr "It's quiet for now…"
 msgid "It's yours!"
 msgstr "It's yours!"
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Jacket"
+msgstr "Jacket"
+
 #~ msgid "January"
 #~ msgstr "January"
 
@@ -5734,6 +5859,10 @@ msgstr "Join server"
 #: components/ui/components/features/voice/VoiceChannelPreview.tsx
 msgid "Join stream"
 msgstr "Join stream"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Join the call to walk in"
+msgstr "Join the call to walk in"
 
 #: components/app/interface/settings/user/Feedback.tsx
 #~ msgid "Join the Gangio Lounge"
@@ -6131,6 +6260,10 @@ msgstr "Log out of all other sessions"
 #~ msgid "Logs you out of all sessions except this device."
 #~ msgstr "Logs you out of all sessions except this device."
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Long"
+msgstr "Long"
+
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Look at my new frame!"
 msgstr "Look at my new frame!"
@@ -6139,6 +6272,7 @@ msgstr "Look at my new frame!"
 msgid "looking-for-group"
 msgstr "looking-for-group"
 
+#: components/rtc/room/VoiceRoom.tsx
 #: components/modal/modals/CreateServer.tsx
 #: components/modal/modals/CreateServer.tsx
 #: components/modal/modals/CreateServer.tsx
@@ -6555,6 +6689,10 @@ msgstr "Missing permission"
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "Mode"
 msgstr "Mode"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Mohawk"
+msgstr "Mohawk"
 
 #: components/app/interface/settings/user/appearance/AppearanceMenuClassic.tsx
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
@@ -7180,6 +7318,7 @@ msgstr "Nobody matches that search."
 msgid "Noise suppression"
 msgstr "Noise suppression"
 
+#: components/rtc/room/OutfitPanel.tsx
 #: components/modal/modals/CreateChannel.tsx
 #: components/app/menus/ServerContextMenu.tsx
 #: components/app/menus/shared/NotificationContextMenu.tsx
@@ -7398,6 +7537,10 @@ msgstr "On. You get a 6-digit code at login."
 msgid "Once it's deleted, there's no going back."
 msgstr "Once it's deleted, there's no going back."
 
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Once you're in, you get your own character and can walk around, sit and hang out."
+msgstr "Once you're in, you get your own character and can walk around, sit and hang out."
+
 #: components/app/interface/settings/user/Account.tsx
 msgid "One extra step at login keeps your account safe, even if someone learns your password. It takes about a minute."
 msgstr "One extra step at login keeps your account safe, even if someone learns your password. It takes about a minute."
@@ -7535,6 +7678,10 @@ msgstr "Open shop"
 #~ msgid "Open the room"
 #~ msgstr "Open the room"
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Open the voice room"
+msgstr "Open the voice room"
+
 #: src/interface/Genesis.tsx
 #~ msgid "Opening checkout…"
 #~ msgstr "Opening checkout…"
@@ -7560,8 +7707,16 @@ msgstr "Opens in"
 msgid "or"
 msgstr "or"
 
+#: components/rtc/room/VoiceRoom.tsx
+msgid "or click the floor to walk"
+msgstr "or click the floor to walk"
+
 #~ msgid "OR CONTINUE WITH"
 #~ msgstr "OR CONTINUE WITH"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "or drag to turn the camera, scroll to zoom"
+msgstr "or drag to turn the camera, scroll to zoom"
 
 #: src/interface/Shortcuts.tsx
 msgid "or press Space"
@@ -7594,6 +7749,10 @@ msgstr "Other ways to find your people"
 #: components/modal/modals/ReportContent.tsx
 msgid "Our team will look into it. You can also block them so you don't see them again."
 msgstr "Our team will look into it. You can also block them so you don't see them again."
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Outfit"
+msgstr "Outfit"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 msgid "Output options"
@@ -7636,6 +7795,10 @@ msgstr "Owns it"
 #: components/app/interface/settings/UserSettings.tsx
 msgid "parent guardian teen safety"
 msgstr "parent guardian teen safety"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Party hat"
+msgstr "Party hat"
 
 #: components/modal/modals/MFAFlow.tsx
 #: components/modal/modals/MFAFlow.tsx
@@ -8664,6 +8827,10 @@ msgstr "Role Name"
 msgid "Roles"
 msgstr "Roles"
 
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Rooftop"
+msgstr "Rooftop"
+
 #: src/interface/GenesisShowcase.tsx
 #: components/app/interface/GenesisIcon.tsx
 msgid "Ruby"
@@ -8672,6 +8839,10 @@ msgstr "Ruby"
 #: components/modal/modals/CreateServer.tsx
 msgid "rules"
 msgstr "rules"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "run"
+msgstr "run"
 
 #: components/auth/src/AuthPage.tsx
 msgid "Safety"
@@ -8691,6 +8862,7 @@ msgstr "Sapphire"
 msgid "sarcasm"
 msgstr "sarcasm"
 
+#: components/rtc/room/OutfitPanel.tsx
 #: components/modal/modals/ServerIdentity.tsx
 #: components/modal/modals/CustomStatus.tsx
 #: components/app/interface/settings/server/Insights.tsx
@@ -8761,6 +8933,10 @@ msgstr "Scams or fraud"
 #: components/modal/modals/MFAEnableTOTP.tsx
 msgid "Scan with your authenticator app"
 msgstr "Scan with your authenticator app"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Scarf"
+msgstr "Scarf"
 
 #: components/modal/modals/CreateServer.tsx
 msgid "School club"
@@ -9397,9 +9573,17 @@ msgstr "Sharing what you're listening to."
 msgid "Shift-click to pick more than one"
 msgstr "Shift-click to pick more than one"
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Shoes"
+msgstr "Shoes"
+
 #: components/modal/modals/SendGift.tsx
 msgid "Shop items"
 msgstr "Shop items"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Short"
+msgstr "Short"
 
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "Show boost goal bar"
@@ -9515,6 +9699,26 @@ msgstr "Signed in <0/>"
 msgid "Silent"
 msgstr "Silent"
 
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Sit"
+msgstr "Sit"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "sit or stand up, or click a seat"
+msgstr "sit or stand up, or click a seat"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Skin"
+msgstr "Skin"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Sleepy"
+msgstr "Sleepy"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Slides"
+msgstr "Slides"
+
 #: components/app/interface/settings/ChannelSettings.tsx
 #: components/app/interface/settings/channel/Overview.tsx
 #: components/app/interface/settings/channel/Overview.tsx
@@ -9529,6 +9733,10 @@ msgstr "Slowmode is active"
 #: components/ui/components/features/messaging/composition/MessageBox.tsx
 msgid "Slowmode is enabled. You can send another message in {0} seconds."
 msgstr "Slowmode is enabled. You can send another message in {0} seconds."
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Sneakers"
+msgstr "Sneakers"
 
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "Soft"
@@ -9667,6 +9875,10 @@ msgstr "Spend"
 msgid "Spend {goal} minutes in voice"
 msgstr "Spend {goal} minutes in voice"
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Spiky"
+msgstr "Spiky"
+
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 msgid "Spin"
 msgstr "Spin"
@@ -9699,6 +9911,10 @@ msgstr "Squad up and play together"
 #: src/interface/Genesis.tsx
 msgid "Stand out everywhere"
 msgstr "Stand out everywhere"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Stand up"
+msgstr "Stand up"
 
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Standard"
@@ -9884,6 +10100,10 @@ msgstr "Study group"
 msgid "Study Room"
 msgstr "Study Room"
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Style"
+msgstr "Style"
+
 #: components/app/interface/settings/user/bots/ViewBot.tsx
 msgid "Submit"
 msgstr "Submit"
@@ -9919,6 +10139,14 @@ msgstr "Suggest a feature"
 #: components/app/interface/settings/server/Engagement.tsx
 msgid "Suggested channels"
 msgstr "Suggested channels"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Suit"
+msgstr "Suit"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Sunglasses"
+msgstr "Sunglasses"
 
 #: components/app/menus/MessageContextMenu.tsx
 msgid "Super react"
@@ -9956,9 +10184,17 @@ msgstr "Surface"
 msgid "Surprise me"
 msgstr "Surprise me"
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Surprised"
+msgstr "Surprised"
+
 #: src/interface/MessageRequests.tsx
 msgid "Suspicious links"
 msgstr "Suspicious links"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Sweater"
+msgstr "Sweater"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
 msgid "Switch to this channel"
@@ -10003,6 +10239,10 @@ msgstr "System"
 msgid "System messages"
 msgstr "System messages"
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "T-shirt"
+msgstr "T-shirt"
+
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 msgid "Tag"
 msgstr "Tag"
@@ -10030,6 +10270,10 @@ msgstr "Talking in servers and DMs earns coins every day."
 #: src/interface/GangCoins.tsx
 msgid "Talking in servers and DMs earns coins, up to {cap} a day."
 msgstr "Talking in servers and DMs earns coins, up to {cap} a day."
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Tank top"
+msgstr "Tank top"
 
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Tap again to confirm"
@@ -10144,6 +10388,10 @@ msgstr "That image couldn't be read"
 #: components/modal/modals/JoinServer.tsx
 msgid "That invite doesn't exist or has expired."
 msgstr "That invite doesn't exist or has expired."
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "The closer you are to someone, the louder they are."
+msgstr "The closer you are to someone, the louder they are."
 
 #: components/modal/modals/MFAEnableTOTP.tsx
 msgid "The code changes every 30 seconds."
@@ -10510,6 +10758,10 @@ msgstr "Tone: {0}"
 msgid "Tools that keep everyone safer"
 msgstr "Tools that keep everyone safer"
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Top"
+msgstr "Top"
+
 #: src/interface/channels/text/RecapCard.tsx
 msgid "Top reacted"
 msgstr "Top reacted"
@@ -10535,6 +10787,10 @@ msgstr "Translated Gangio into another language."
 #: components/ui/components/features/messaging/composition/picker/GifPicker.tsx
 msgid "Trending GIFs"
 msgstr "Trending GIFs"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Trousers"
+msgstr "Trousers"
 
 #: src/interface/channels/text/TextSearchSidebar.tsx
 msgid "Try a different word, or check the spelling."
@@ -10578,6 +10834,10 @@ msgstr "Turn on 2FA"
 #: src/interface/navigation/VoiceConnected.tsx
 msgid "Turn on camera"
 msgstr "Turn on camera"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Turn on hardware acceleration in your browser settings, or use the grid view."
+msgstr "Turn on hardware acceleration in your browser settings, or use the grid view."
 
 #: components/modal/modals/MFAEnableTOTP.tsx
 #: components/app/interface/settings/user/Account.tsx
@@ -11193,6 +11453,10 @@ msgstr "Watching together"
 msgid "Wave"
 msgstr "Wave"
 
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Wave (1)"
+msgstr "Wave (1)"
+
 #: src/interface/GangCoins.tsx
 msgid "Ways to earn"
 msgstr "Ways to earn"
@@ -11507,6 +11771,14 @@ msgstr "Who they messaged and how many messages they sent"
 #: components/modal/modals/CreateServer.tsx
 msgid "Who's it for?"
 msgstr "Who's it for?"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Wings"
+msgstr "Wings"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Wink"
+msgstr "Wink"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
 #~ msgid "With {0}"
@@ -12003,6 +12275,14 @@ msgstr "Your boosts"
 #: components/app/interface/settings/user/bots/MyBots.tsx
 msgid "Your bots"
 msgstr "Your bots"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Your browser can't show the 3D room"
+msgstr "Your browser can't show the 3D room"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Your character"
+msgstr "Your character"
 
 #: components/modal/modals/CreateServer.tsx
 msgid "Your city, your neighbours"

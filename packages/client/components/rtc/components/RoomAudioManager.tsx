@@ -8,6 +8,7 @@ import { RemoteTrackPublication, Track } from "livekit-client";
 import { useState } from "@revolt/state";
 
 import { useVoice } from "../state";
+import { roomGain } from "../room/gains";
 
 export function RoomAudioManager() {
   const voice = useVoice();
@@ -50,7 +51,9 @@ export function RoomAudioManager() {
             trackRef={track()}
             volume={
               state.voice.outputVolume *
-              state.voice.getUserVolume(track().participant.identity)
+              state.voice.getUserVolume(track().participant.identity) *
+              // closer is louder while you're in the voice room
+              (track().source === Track.Source.Microphone ? roomGain(track().participant.identity) : 1)
             }
             muted={
               state.voice.getUserMuted(track().participant.identity) ||

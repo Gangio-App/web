@@ -1,0 +1,66 @@
+/**
+ * Voice rooms: everyone in a voice channel walks around a small 3D room as a
+ * character. Shared types for the engine, the network and the UI.
+ */
+
+export type Anim = "idle" | "walk" | "run" | "sit" | "wave" | "dance" | "clap" | "cheer";
+
+/** Where a character is and what it's doing (metres, radians) */
+export interface Pose {
+  x: number;
+  z: number;
+  /** Facing, radians around +Y; 0 faces +Z */
+  yaw: number;
+  anim: Anim;
+  /** Seat id while sitting */
+  seat?: string;
+}
+
+/** What a character wears. Every field is a short id from `outfit.ts` */
+export interface Outfit {
+  skin: string;
+  hair: string;
+  hairColor: string;
+  top: string;
+  topColor: string;
+  bottomColor: string;
+  shoes: string;
+  hat: string;
+  face: string;
+  extra: string;
+}
+
+export type RoomTheme = "lounge" | "rooftop" | "campfire";
+
+/** A place to sit */
+export interface Seat {
+  id: string;
+  x: number;
+  z: number;
+  /** Seat height */
+  y: number;
+  /** Direction the sitter faces */
+  yaw: number;
+}
+
+/** Something you can't walk through: a circle on the floor */
+export interface Obstacle {
+  x: number;
+  z: number;
+  r: number;
+}
+
+export interface Bounds {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+}
+
+/** Packets on the LiveKit data channel (topic `gangio.room`) */
+export type RoomPacket =
+  | { t: "pose"; p: Pose; s: number }
+  | { t: "hello"; outfit: Outfit; p: Pose; theme?: RoomTheme }
+  | { t: "emote"; e: Anim }
+  | { t: "bubble"; text: string }
+  | { t: "theme"; theme: RoomTheme };

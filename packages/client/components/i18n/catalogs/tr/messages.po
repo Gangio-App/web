@@ -1609,6 +1609,14 @@ msgstr "Geri"
 msgid "Back to login"
 msgstr "Girişe dön"
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Back to the grid"
+msgstr "Izgaraya dön"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Backpack"
+msgstr "Sırt çantası"
+
 #: components/modal/modals/Badges.tsx
 msgid "Badge"
 msgstr "Rozet"
@@ -1672,6 +1680,10 @@ msgstr "Afiş"
 msgid "Bans"
 msgstr "Yasaklananlar"
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Beanie"
+msgstr "Bere"
+
 #: src/interface/channels/text/TextSearchSidebar.tsx
 msgid "Best match"
 msgstr "En uygun"
@@ -1725,6 +1737,14 @@ msgstr "Engellenen Kullanıcı"
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "Blur behind menus and panels. Turn off if things feel slow."
 msgstr "Menü ve panellerin arkasında bulanıklık. Yavaşlık hissedersen kapat."
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Bob"
+msgstr "Küt"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Body"
+msgstr "Vücut"
 
 #: src/interface/navigation/channels/ServerSidebar.tsx
 msgid "Boost"
@@ -1797,6 +1817,10 @@ msgstr "{length} süredir takviye ediyor · {since} tarihinden beri"
 #~ msgid "Boosts last 30 days and stack. Anyone in the server can boost it with Gang Coins."
 #~ msgstr "Boostlar 30 gün sürer ve birikir. Sunucudaki herkes Gang Coin ile boostlayabilir."
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Boots"
+msgstr "Bot"
+
 #: components/app/interface/channels/text/Message.tsx
 #~ msgid "Bot"
 #~ msgstr "Bot‎"
@@ -1858,6 +1882,10 @@ msgstr "Gangio'yu geliştiriyor."
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Built into your browser"
 msgstr "Tarayıcında yerleşik"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Bun"
+msgstr "Topuz"
 
 #: components/app/interface/settings/server/Insights.tsx
 msgid "Busiest channels this week"
@@ -1949,6 +1977,10 @@ msgstr "<0>{0}</0> aranıyor"
 msgid "Calling..."
 msgstr "Aranıyor..."
 
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Campfire"
+msgstr "Kamp ateşi"
+
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Can a guardian read my messages?"
 msgstr "Velim mesajlarımı okuyabilir mi?"
@@ -1961,6 +1993,7 @@ msgstr "İstediğim zaman iptal edebilir miyim?"
 msgid "Can we disconnect?"
 msgstr "Bağlantıyı kesebilir miyiz?"
 
+#: components/rtc/room/OutfitPanel.tsx
 #: components/modal/modals/TimeoutMember.tsx
 #: components/modal/modals/SignOutSessions.tsx
 #: components/modal/modals/ServerIdentity.tsx
@@ -2023,6 +2056,14 @@ msgstr "İsteği iptal et"
 msgid "Cannot edit this message."
 msgstr "Bu mesaj düzenlenemez."
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Cap"
+msgstr "Şapka"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Cape"
+msgstr "Pelerin"
+
 #: src/interface/Genesis.tsx
 msgid "Card details go straight to our payment partner, Polar. Gangio never sees them."
 msgstr "Kart bilgilerin doğrudan ödeme ortağımız Polar'a gider. Gangio onları asla görmez."
@@ -2039,6 +2080,10 @@ msgstr "Kart bilgilerin doğrudan ödeme ortağımız Polar'a gider. Gangio onla
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Careful, you have unsaved changes!"
 msgstr "Dikkat, kaydedilmemiş değişikliklerin var!"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Cat ears"
+msgstr "Kedi kulakları"
 
 #: components/app/interface/settings/user/ContentSocial.tsx
 msgid "Catch scam links and spam bots before they reach you."
@@ -2265,6 +2310,14 @@ msgstr "Ayarların kontrol ediliyor…"
 msgid "Checkout"
 msgstr "Ödeme"
 
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Cheer (3)"
+msgstr "Tezahürat (3)"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Chill"
+msgstr "Rahat"
+
 #: src/interface/GangCoins.tsx
 msgid "Chip in to a server's boost pool. Every {price} coins boosts it for {days} days and unlocks perks for everyone."
 msgstr "Bir sunucunun takviye havuzuna katkı yap. Her {price} jeton onu {days} gün takviye eder ve herkes için avantajların kilidini açar."
@@ -2321,6 +2374,10 @@ msgstr "Mağazada günde bir kez jeton al. Daha büyük ödüller için serini s
 #: components/app/interface/channels/text/GiftCard.tsx
 msgid "Claimed"
 msgstr "Alındı"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Clap (2)"
+msgstr "Alkış (2)"
 
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Cleans up your mic before anyone hears it."
@@ -2395,6 +2452,7 @@ msgstr "klipler-ve-anlar"
 #: src/interface/DownloadBar.tsx
 #: src/interface/channels/text/TextSearchSidebar.tsx
 #: src/interface/channels/text/PinnedSidebar.tsx
+#: components/rtc/room/OutfitPanel.tsx
 #: components/modal/modals/UserProfileRoles.tsx
 #: components/modal/modals/UserProfileMutualGroups.tsx
 #: components/modal/modals/UserProfileMutualFriends.tsx
@@ -2451,6 +2509,10 @@ msgstr "Kapatınca tepsiye küçült"
 #: components/modal/modals/EditPassword.tsx
 msgid "Closing this window shortly..."
 msgstr "Pencere kısa süre içinde kapatılıyor..."
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Clothes"
+msgstr "Kıyafetler"
 
 #: components/modal/modals/JoinServer.tsx
 #~ msgid "Code"
@@ -2522,6 +2584,7 @@ msgstr "Rozeti al"
 #~ msgstr "Koleksiyon"
 
 #: src/interface/Shop.tsx
+#: components/rtc/room/OutfitPanel.tsx
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Colour"
@@ -2724,9 +2787,18 @@ msgstr "İnsanların ne kadar hızlı yazabileceğini ve bu kanalı kimin göreb
 msgid "Control who can send you friend requests."
 msgstr "Sana kimlerin arkadaşlık isteği gönderebileceğini seç."
 
+#: components/rtc/room/VoiceRoom.tsx
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Controls"
+msgstr "Kontroller"
+
 #: src/interface/navigation/channels/HomeSidebar.tsx
 msgid "Conversations"
 msgstr "Aramalar"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Cool"
+msgstr "Havalı"
 
 #: src/interface/Genesis.tsx
 #: components/modal/modals/MFAEnableTOTP.tsx
@@ -3097,9 +3169,17 @@ msgstr "Bağlantı oluşturuluyor…"
 msgid "Creating your server…"
 msgstr "Sunucun oluşturuluyor…"
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Crown"
+msgstr "Taç"
+
 #: components/auth/src/AuthPage.tsx
 msgid "Crystal clear voice and screen sharing"
 msgstr "Kristal netliğinde ses ve ekran paylaşımı"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Curly"
+msgstr "Kıvırcık"
 
 #: components/modal/modals/EditUsername.tsx
 #: components/modal/modals/EditPassword.tsx
@@ -3176,6 +3256,10 @@ msgstr "Günün seçkileri"
 #: src/interface/Shop.tsx
 msgid "Daily quests"
 msgstr "Günlük görevler"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Dance (4)"
+msgstr "Dans (4)"
 
 #: components/app/interface/settings/user/bots/ViewBot.tsx
 msgid "Danger zone"
@@ -3884,6 +3968,10 @@ msgstr "Emoji stili"
 msgid "Emojis"
 msgstr "Emojiler"
 
+#: components/rtc/room/VoiceRoom.tsx
+msgid "emotes"
+msgstr "ifadeler"
+
 #: components/app/interface/settings/user/Account.tsx
 #~ msgid "Enable Authenticator"
 #~ msgstr "Kimlik Doğrulayıcıyı Etkinleştir"
@@ -4154,6 +4242,7 @@ msgstr "Harici bağlantılar tehlikeli olabilir!"
 msgid "Extortion or blackmail"
 msgstr "Gasp veya şantaj"
 
+#: components/rtc/room/OutfitPanel.tsx
 #: components/app/interface/settings/user/Native.tsx
 msgid "Extras"
 msgstr "Ekstralar"
@@ -4161,6 +4250,10 @@ msgstr "Ekstralar"
 #: components/modal/modals/ReportContent.tsx
 msgid "Extreme violence, gore or animal cruelty"
 msgstr "Aşırı şiddet, vahşet veya hayvan zulmü"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Face"
+msgstr "Yüz"
 
 #: components/i18n/errors.ts
 msgid "Failed to process the image you provided."
@@ -4850,6 +4943,10 @@ msgstr "Bir topluluğu takviye edenlere verilir. Ara vermeden takviye ettikçe y
 msgid "Glass effects"
 msgstr "Cam efektleri"
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Glasses"
+msgstr "Gözlük"
+
 #: src/interface/GangCoins.tsx
 msgid "Glowing effects, fonts and colours for your name."
 msgstr "Adın için parlayan efektler, yazı tipleri ve renkler."
@@ -4949,6 +5046,14 @@ msgstr "Grup adı"
 msgid "Guardians see who your teen messaged and how many messages they sent, servers they joined and friends they added in the last 7 days. They never see what anyone wrote. Either of you can disconnect at any time."
 msgstr "Veliler, gencin son 7 günde kime mesaj attığını ve kaç mesaj gönderdiğini, katıldığı sunucuları ve eklediği arkadaşları görür. Kimsenin ne yazdığını asla görmezler. İkinizden biri istediği zaman bağlantıyı kesebilir."
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Hair"
+msgstr "Saç"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Halo"
+msgstr "Hale"
+
 #: src/interface/GangCoins.tsx
 msgid "Hang out"
 msgstr "Takıl"
@@ -4978,6 +5083,10 @@ msgstr "Arkadaşlarınla takıl"
 #~ msgid "Hanging out in voice"
 #~ msgstr "Seste takılanlar"
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Happy"
+msgstr "Mutlu"
+
 #: components/modal/modals/ReportContent.tsx
 msgid "Harassment or cyberbullying"
 msgstr "Taciz veya siber zorbalık"
@@ -4990,6 +5099,10 @@ msgstr "Donanım hızlandırma"
 #~ msgid "Hardware Acceleration"
 #~ msgstr "Donanım Hızlandırma"
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Hats"
+msgstr "Şapkalar"
+
 #: components/modal/modals/CreateServer.tsx
 msgid "Have an invite already?"
 msgstr "Zaten bir davetin var mı?"
@@ -4997,6 +5110,10 @@ msgstr "Zaten bir davetin var mı?"
 #: src/interface/Genesis.tsx
 #~ msgid "HD screen share"
 #~ msgstr "HD ekran paylaşımı"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Headphones"
+msgstr "Kulaklık"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
@@ -5092,6 +5209,10 @@ msgstr "Ana Sayfa"
 #: components/modal/modals/CreateServer.tsx
 msgid "homework-help"
 msgstr "ödev-yardımı"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Hoodie"
+msgstr "Kapüşonlu"
 
 #: src/interface/GenesisShowcase.tsx
 msgid "How do the tiers work?"
@@ -5579,6 +5700,10 @@ msgstr "Şimdilik sessiz…"
 msgid "It's yours!"
 msgstr "Artık senin!"
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Jacket"
+msgstr "Ceket"
+
 #~ msgid "January"
 #~ msgstr "Ocak"
 
@@ -5619,6 +5744,10 @@ msgstr "Sunucuya katıl"
 #: components/ui/components/features/voice/VoiceChannelPreview.tsx
 msgid "Join stream"
 msgstr "Yayına katıl"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Join the call to walk in"
+msgstr "İçeri girmek için sesli sohbete katıl"
 
 #: src/interface/Home.tsx
 #: components/app/interface/settings/user/Feedback.tsx
@@ -6021,6 +6150,10 @@ msgstr "Diğer tüm oturumlardan çıkış yapın"
 #~ msgid "Logs you out of all sessions except this device."
 #~ msgstr "Bu cihaz dışındaki tüm oturumlardan çıkış yapmanızı sağlar."
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Long"
+msgstr "Uzun"
+
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Look at my new frame!"
 msgstr "Yeni çerçeveme bak!"
@@ -6029,6 +6162,7 @@ msgstr "Yeni çerçeveme bak!"
 msgid "looking-for-group"
 msgstr "takım-arayanlar"
 
+#: components/rtc/room/VoiceRoom.tsx
 #: components/modal/modals/CreateServer.tsx
 #: components/modal/modals/CreateServer.tsx
 #: components/modal/modals/CreateServer.tsx
@@ -6441,6 +6575,10 @@ msgstr "Yetki eksik"
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "Mode"
 msgstr "Mod"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Mohawk"
+msgstr "Mohikan"
 
 #: components/app/interface/settings/user/appearance/AppearanceMenuClassic.tsx
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
@@ -7062,6 +7200,7 @@ msgstr "Bu aramayla eşleşen kimse yok."
 msgid "Noise suppression"
 msgstr "Gürültü engelleme"
 
+#: components/rtc/room/OutfitPanel.tsx
 #: components/modal/modals/CreateChannel.tsx
 #: components/app/menus/ServerContextMenu.tsx
 #: components/app/menus/shared/NotificationContextMenu.tsx
@@ -7276,6 +7415,10 @@ msgstr "Açık. Girişte 6 haneli bir kod alırsın."
 msgid "Once it's deleted, there's no going back."
 msgstr "Bir kez silindikten sonra geri dönüşü olmayacaktır."
 
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Once you're in, you get your own character and can walk around, sit and hang out."
+msgstr "Katıldığında kendi karakterin olur; dolaşabilir, oturabilir ve takılabilirsin."
+
 #: components/app/interface/settings/user/Account.tsx
 msgid "One extra step at login keeps your account safe, even if someone learns your password. It takes about a minute."
 msgstr "Girişteki bir ekstra adım, biri şifreni öğrense bile hesabını güvende tutar. Yaklaşık bir dakika sürer."
@@ -7408,6 +7551,10 @@ msgstr "Ayarları aç"
 msgid "Open shop"
 msgstr "Mağazayı aç"
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Open the voice room"
+msgstr "Ses odasını aç"
+
 #: components/app/interface/channels/text/CapsuleCard.tsx
 msgid "Opening…"
 msgstr "Açılıyor…"
@@ -7429,8 +7576,16 @@ msgstr "Açılmasına"
 msgid "or"
 msgstr "veya"
 
+#: components/rtc/room/VoiceRoom.tsx
+msgid "or click the floor to walk"
+msgstr "ya da yürümek için zemine tıkla"
+
 #~ msgid "OR CONTINUE WITH"
 #~ msgstr "VEYA ŞUNUNLA DEVAM ET"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "or drag to turn the camera, scroll to zoom"
+msgstr "ya da kamerayı döndürmek için sürükle, yakınlaştırmak için kaydır"
 
 #: src/interface/Shortcuts.tsx
 msgid "or press Space"
@@ -7463,6 +7618,10 @@ msgstr "İnsanlarını bulmanın diğer yolları"
 #: components/modal/modals/ReportContent.tsx
 msgid "Our team will look into it. You can also block them so you don't see them again."
 msgstr "Ekibimiz inceleyecek. Bir daha görmemek için engelleyebilirsin de."
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Outfit"
+msgstr "Kıyafet"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 msgid "Output options"
@@ -7505,6 +7664,10 @@ msgstr "Zaten sahip"
 #: components/app/interface/settings/UserSettings.tsx
 msgid "parent guardian teen safety"
 msgstr "ebeveyn veli genç güvenlik aile"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Party hat"
+msgstr "Parti şapkası"
 
 #: components/modal/modals/MFAFlow.tsx
 #: components/modal/modals/MFAFlow.tsx
@@ -8533,6 +8696,10 @@ msgstr "Rol Adı"
 msgid "Roles"
 msgstr "Roller"
 
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Rooftop"
+msgstr "Çatı katı"
+
 #: src/interface/GenesisShowcase.tsx
 #: components/app/interface/GenesisIcon.tsx
 msgid "Ruby"
@@ -8541,6 +8708,10 @@ msgstr "Yakut"
 #: components/modal/modals/CreateServer.tsx
 msgid "rules"
 msgstr "kurallar"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "run"
+msgstr "koş"
 
 #: components/auth/src/AuthPage.tsx
 msgid "Safety"
@@ -8560,6 +8731,7 @@ msgstr "Safir"
 msgid "sarcasm"
 msgstr "iğneleme"
 
+#: components/rtc/room/OutfitPanel.tsx
 #: components/modal/modals/ServerIdentity.tsx
 #: components/modal/modals/CustomStatus.tsx
 #: components/app/interface/settings/server/Insights.tsx
@@ -8626,6 +8798,10 @@ msgstr "Dolandırıcılık veya sahtekarlık"
 #: components/modal/modals/MFAEnableTOTP.tsx
 msgid "Scan with your authenticator app"
 msgstr "Doğrulama uygulamanla tara"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Scarf"
+msgstr "Atkı"
 
 #: components/modal/modals/CreateServer.tsx
 msgid "School club"
@@ -9260,9 +9436,17 @@ msgstr "Dinlediğin şeyi paylaşıyor."
 msgid "Shift-click to pick more than one"
 msgstr "Birden fazla seçmek için Shift ile tıkla"
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Shoes"
+msgstr "Ayakkabılar"
+
 #: components/modal/modals/SendGift.tsx
 msgid "Shop items"
 msgstr "Mağaza ürünleri"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Short"
+msgstr "Kısa"
 
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "Show boost goal bar"
@@ -9382,6 +9566,26 @@ msgstr "Giriş yapıldı <0/>"
 msgid "Silent"
 msgstr "Sessiz"
 
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Sit"
+msgstr "Otur"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "sit or stand up, or click a seat"
+msgstr "otur ya da kalk, veya bir koltuğa tıkla"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Skin"
+msgstr "Ten"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Sleepy"
+msgstr "Uykulu"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Slides"
+msgstr "Terlik"
+
 #: components/app/interface/settings/ChannelSettings.tsx
 #: components/app/interface/settings/channel/Overview.tsx
 #: components/app/interface/settings/channel/Overview.tsx
@@ -9396,6 +9600,10 @@ msgstr "Yavaş mod aktif"
 #: components/ui/components/features/messaging/composition/MessageBox.tsx
 msgid "Slowmode is enabled. You can send another message in {0} seconds."
 msgstr "Yavaş mod etkin. {0} saniye içinde başka bir mesaj gönderebilirsiniz."
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Sneakers"
+msgstr "Spor ayakkabı"
 
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "Soft"
@@ -9534,6 +9742,10 @@ msgstr "Harca"
 msgid "Spend {goal} minutes in voice"
 msgstr "Seste {goal} dakika geçir"
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Spiky"
+msgstr "Dikenli"
+
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 msgid "Spin"
 msgstr "Dön"
@@ -9566,6 +9778,10 @@ msgstr "Ekibini topla, birlikte oyna"
 #: src/interface/Genesis.tsx
 msgid "Stand out everywhere"
 msgstr "Her yerde öne çık"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Stand up"
+msgstr "Kalk"
 
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Standard"
@@ -9771,6 +9987,10 @@ msgstr "Çalışma grubu"
 msgid "Study Room"
 msgstr "Çalışma Odası"
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Style"
+msgstr "Stil"
+
 #: components/app/interface/settings/user/bots/ViewBot.tsx
 msgid "Submit"
 msgstr "Gönder"
@@ -9811,6 +10031,14 @@ msgstr "Özellik öner"
 msgid "Suggested channels"
 msgstr "Önerilen kanallar"
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Suit"
+msgstr "Takım elbise"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Sunglasses"
+msgstr "Güneş gözlüğü"
+
 #: components/app/menus/MessageContextMenu.tsx
 msgid "Super react"
 msgstr "Süper tepki"
@@ -9843,9 +10071,17 @@ msgstr "Yüzey"
 msgid "Surprise me"
 msgstr "Beni şaşırt"
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Surprised"
+msgstr "Şaşkın"
+
 #: src/interface/MessageRequests.tsx
 msgid "Suspicious links"
 msgstr "Şüpheli bağlantılar"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Sweater"
+msgstr "Kazak"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
 msgid "Switch to this channel"
@@ -9890,6 +10126,10 @@ msgstr "Sistem"
 msgid "System messages"
 msgstr "Sistem mesajları"
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "T-shirt"
+msgstr "Tişört"
+
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 msgid "Tag"
 msgstr "Etiket"
@@ -9917,6 +10157,10 @@ msgstr "Sunucularda ve DM'lerde konuşmak her gün jeton kazandırır."
 #: src/interface/GangCoins.tsx
 msgid "Talking in servers and DMs earns coins, up to {cap} a day."
 msgstr "Sunucularda ve DM'lerde konuşmak günde {cap} jetona kadar kazandırır."
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Tank top"
+msgstr "Atlet"
 
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Tap again to confirm"
@@ -10031,6 +10275,10 @@ msgstr "Bu resim okunamadı"
 #: components/modal/modals/JoinServer.tsx
 msgid "That invite doesn't exist or has expired."
 msgstr "Bu davet yok ya da süresi dolmuş."
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "The closer you are to someone, the louder they are."
+msgstr "Birine ne kadar yakınsan sesi o kadar yüksek gelir."
 
 #: components/modal/modals/MFAEnableTOTP.tsx
 msgid "The code changes every 30 seconds."
@@ -10397,6 +10645,10 @@ msgstr "Ton: {0}"
 msgid "Tools that keep everyone safer"
 msgstr "Herkesi daha güvende tutan araçlar"
 
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Top"
+msgstr "Üst"
+
 #: src/interface/channels/text/RecapCard.tsx
 msgid "Top reacted"
 msgstr "En çok tepki alan"
@@ -10422,6 +10674,10 @@ msgstr "Gangio'yu başka bir dile çevirdi."
 #: components/ui/components/features/messaging/composition/picker/GifPicker.tsx
 msgid "Trending GIFs"
 msgstr "Trend GIF'ler"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Trousers"
+msgstr "Pantolon"
 
 #: src/interface/channels/text/TextSearchSidebar.tsx
 msgid "Try a different word, or check the spelling."
@@ -10465,6 +10721,10 @@ msgstr "2FA'yı aç"
 #: src/interface/navigation/VoiceConnected.tsx
 msgid "Turn on camera"
 msgstr "Kamerayı aç"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Turn on hardware acceleration in your browser settings, or use the grid view."
+msgstr "Tarayıcı ayarlarından donanım hızlandırmayı aç ya da ızgara görünümünü kullan."
 
 #: components/modal/modals/MFAEnableTOTP.tsx
 #: components/app/interface/settings/user/Account.tsx
@@ -11076,6 +11336,10 @@ msgstr "Birlikte izleniyor"
 msgid "Wave"
 msgstr "Dalga"
 
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Wave (1)"
+msgstr "El salla (1)"
+
 #: src/interface/GangCoins.tsx
 msgid "Ways to earn"
 msgstr "Kazanma yolları"
@@ -11386,6 +11650,14 @@ msgstr "Kime mesaj attıkları ve kaç mesaj gönderdikleri"
 #: components/modal/modals/CreateServer.tsx
 msgid "Who's it for?"
 msgstr "Kimin için?"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Wings"
+msgstr "Kanatlar"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Wink"
+msgstr "Göz kırpma"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
 #~ msgid "With {0}"
@@ -11883,6 +12155,14 @@ msgstr "Takviyelerin"
 #: components/app/interface/settings/user/bots/MyBots.tsx
 msgid "Your bots"
 msgstr "Botların"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Your browser can't show the 3D room"
+msgstr "Tarayıcın 3B odayı gösteremiyor"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Your character"
+msgstr "Karakterin"
 
 #: components/modal/modals/CreateServer.tsx
 msgid "Your city, your neighbours"

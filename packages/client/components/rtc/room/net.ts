@@ -1,0 +1,117 @@
+import { type Participant, type Room, RoomEvent } from "livekit-client";
+
+import { cleanOutfit } from "./outfit";
+import type { Anim, Outfit, Pose, RoomPacket, RoomTheme } from "./types";
+
+const TOPIC = "gangio.room";
+const ANIMS: Anim[] = ["idle", "walk", "run", "sit", "wave", "dance", "clap", "cheer"];
+const THEMES: RoomTheme[] = ["lounge", "rooftop", "campfire"];
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+
+export interface NetHandlers {
+  pose(id: string, pose: Pose, outfit?: Outfit): void;
+  emote(id: string, anim: Anim): void;
+  theme(id: string, theme: RoomTheme): void;
+  left(id: string): void;
+  /** Someone joined the call: introduce ourselves */
+  joined(id: string): void;
+}
+
+const num = (v: unknown, lim = 100) => (typeof v === "number" && Number.isFinite(v) ? Math.max(-lim, Math.min(lim, v)) : 0);
+
+function cleanPose(p: unknown): Pose | undefined {
+  if (!p || typeof p !== "object") return;
+  const o = p as Record<string, unknown>;
+  return {
+    x: num(o.x),
+    z: num(o.z),
+    yaw: num(o.yaw, 10),
+    anim: ANIMS.includes(o.anim as Anim) ? (o.anim as Anim) : "idle",
+    seat: typeof o.seat === "string" ? o.seat.slice(0, 32) : undefined,
+  };
+}
+
+/**
+ * Room packets over the call's LiveKit data channel: poses go "lossy" (a late
+ * one is useless anyway), hellos and emotes go reliable.
+ */
+export class RoomNet {
+  private seq = 0;
+  private off: () => void;
+
+  constructor(private room: Room, private h: NetHandlers) {
+    const onData = (payload: Uint8Array, participant?: Participant, _kind?: unknown, topic?: string) => {
+      if (topic !== TOPIC || !participant || participant.isLocal) return;
+      let msg: RoomPacket;
+      try {
+        msg = JSON.parse(dec.decode(payload));
+      } catch {
+        return;
+      }
+      const id = participant.identity;
+      switch (msg?.t) {
+        case "pose": {
+          const p = cleanPose(msg.p);
+          if (p) h.pose(id, p);
+          break;
+        }
+        case "hello": {
+          const p = cleanPose(msg.p);
+          if (p) h.pose(id, p, cleanOutfit(msg.outfit));
+          break;
+        }
+        case "emote":
+          if (ANIMS.includes(msg.e)) h.emote(id, msg.e);
+          break;
+        case "theme":
+          if (THEMES.includes(msg.theme)) h.theme(id, msg.theme);
+          break;
+      }
+    };
+    const onJoin = (p: Participant) => h.joined(p.identity);
+    const onLeave = (p: Participant) => h.left(p.identity);
+    room.on(RoomEvent.DataReceived, onData);
+    room.on(RoomEvent.ParticipantConnected, onJoin);
+    room.on(RoomEvent.ParticipantDisconnected, onLeave);
+    this.off = () => {
+      room.off(RoomEvent.DataReceived, onData);
+      room.off(RoomEvent.ParticipantConnected, onJoin);
+      room.off(RoomEvent.ParticipantDisconnected, onLeave);
+    };
+  }
+
+  private send(packet: RoomPacket, reliable: boolean, to?: string[]) {
+    if (this.room.state !== "connected") return;
+    void this.room.localParticipant
+      .publishData(enc.encode(JSON.stringify(packet)), { reliable, topic: TOPIC, destinationIdentities: to })
+      .catch(() => void 0);
+  }
+
+  pose(p: Pose) {
+    const r = (n: number) => Math.round(n * 100) / 100;
+    this.send({ t: "pose", p: { ...p, x: r(p.x), z: r(p.z), yaw: r(p.yaw) }, s: this.seq++ }, false);
+  }
+
+  hello(outfit: Outfit, p: Pose, to?: string[]) {
+    this.send({ t: "hello", outfit, p }, true, to);
+  }
+
+  emote(e: Anim) {
+    this.send({ t: "emote", e }, true);
+  }
+
+  theme(theme: RoomTheme) {
+    this.send({ t: "theme", theme }, true);
+  }
+
+  /** Voice level of a participant, 0..1 */
+  level(id: string, selfId: string) {
+    const p = id === selfId ? this.room.localParticipant : this.room.remoteParticipants.get(id);
+    return p?.isSpeaking ? Math.min(1, (p.audioLevel ?? 0) * 4 + 0.25) : 0;
+  }
+
+  dispose() {
+    this.off();
+  }
+}

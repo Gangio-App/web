@@ -1,4 +1,14 @@
-import { createEffect, Match, Show, Switch, createSignal, onCleanup, For } from "solid-js";
+import { createEffect, Match, Show, Switch, createSignal, onCleanup, For, lazy, Suspense } from "solid-js";
+
+/** The 3D voice room (three.js), loaded only when someone opens it */
+const VoiceRoom = lazy(() => import("@revolt/rtc/room/VoiceRoom"));
+
+/** Grid or room, remembered between calls */
+const [roomView, setRoomViewSignal] = createSignal(localStorage.getItem("gangio:voice-view") === "room");
+const setRoomView = (on: boolean) => {
+  setRoomViewSignal(on);
+  localStorage.setItem("gangio:voice-view", on ? "room" : "grid");
+};
 import { useLingui } from "@lingui-solid/solid/macro";
 import {
   isTrackReference,
@@ -64,6 +74,17 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
           </Show>
         </div>
         <div class="actions">
+        <Show when={channel()?.server}>
+          <ChatButton
+            type="button"
+            style={{ position: "relative", top: "auto", right: "auto" }}
+            data-open={roomView() ? "" : undefined}
+            title={roomView() ? t`Back to the grid` : t`Open the voice room`}
+            onClick={() => setRoomView(!roomView())}
+          >
+            <Symbol size={20}>{roomView() ? "grid_view" : "view_in_ar"}</Symbol>
+          </ChatButton>
+        </Show>
         <Show when={channel()}>
           <ChatButton
             type="button"
@@ -105,9 +126,20 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
       </Show>
 
       <Area>
-        <InRoom>
-          <Participants />
-        </InRoom>
+        <Show
+          when={roomView() && channel()?.server && channel()}
+          fallback={
+            <InRoom>
+              <Participants />
+            </InRoom>
+          }
+        >
+          {(c) => (
+            <Suspense>
+              <VoiceRoom channel={c()} />
+            </Suspense>
+          )}
+        </Show>
       </Area>
 
       <Controls>

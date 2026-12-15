@@ -556,6 +556,22 @@ async function socialCall<T>(path: string, token: string | undefined, body: Reco
   return data as T;
 }
 
+/** Voice room outfits by user id (raw, the room cleans them) */
+export async function roomOutfits(token: string | undefined, users: string[]) {
+  if (!users.length) return {} as Record<string, unknown>;
+  const r = await socialCall<{ outfits: Record<string, unknown> }>("room/outfits", token, { users });
+  return r.outfits;
+}
+/** Save our own voice room outfit */
+export const saveRoomOutfit = (token: string | undefined, outfit: object) => socialCall("room/outfit", token, { outfit });
+/** The room a voice channel uses */
+export async function roomTheme(token: string | undefined, channel: string) {
+  return (await socialCall<{ theme: string }>("room/get", token, { channel })).theme;
+}
+/** Change a voice channel's room (needs Manage Server) */
+export const setRoomTheme = (token: string | undefined, channel: string, theme: string) =>
+  socialCall("room/set", token, { channel, theme });
+
 /** AFK lengths a server can pick, in minutes */
 export const AFK_MINUTES = [1, 5, 15, 30, 60] as const;
 export interface AfkSettings {
