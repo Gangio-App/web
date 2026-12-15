@@ -13,7 +13,7 @@ import {
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 
-import { Character, G, shadowMaterial, toon } from "./character";
+import { Character, G, shadowMaterial } from "./character";
 import type { Anim, Outfit } from "./types";
 
 /**
@@ -147,8 +147,10 @@ class ChibiCharacter implements RoomCharacter {
         if (!tint) return mat;
         let next = made.get(base);
         if (!next) {
-          const std = mat as MeshStandardMaterial;
-          next = toon(tint(o), std.emissive ? { emissive: `#${std.emissive.getHexString()}` } : {});
+          // keep the modelled PBR look (fabric roughness, sheen); only the colour changes
+          const std = (mat as MeshStandardMaterial).clone();
+          std.color.set(tint(o));
+          next = std;
           next.userData.base = base;
           made.set(base, next);
           this.mats.push(next);
