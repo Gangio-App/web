@@ -197,6 +197,7 @@ render(
           <Route path="/friends" component={Friends} />
           <Route path="/message-requests" component={MessageRequests} />
           <Route path="/shop" component={Shop} />
+          <Route path="/shop/:bundle" component={Shop} />
           <Route path="/gang-coins" component={GangCoins} />
           <Route path="/genesis" component={Genesis} />
           <Route path="/family-center" component={FamilyCenterInfo} />

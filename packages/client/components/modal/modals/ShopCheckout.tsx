@@ -6,7 +6,7 @@ import { styled } from "styled-system/jsx";
 import { GangCoin } from "@revolt/app/interface/GangCoin";
 import { Nameplate } from "@revolt/app/interface/Nameplate";
 import { useClient } from "@revolt/client";
-import { type ShopItem, type ShopProfile, shopBuy } from "@revolt/common/lib/gangio";
+import { type ShopItem, type ShopProfile, shopBuy, shopBuyBundle } from "@revolt/common/lib/gangio";
 import { useModals } from "@revolt/modal";
 import { useNavigate } from "@revolt/routing";
 import { useState } from "@revolt/state";
@@ -448,7 +448,8 @@ export function ShopCheckoutModal(props: DialogProps & Modals & { type: "shop_ch
     setBusy(true);
     setError();
     try {
-      const next = await shopBuy(state.auth.getSession()?.token, props.item.id);
+      const token = state.auth.getSession()?.token;
+      const next = props.bundle ? await shopBuyBundle(token, props.bundle.id) : await shopBuy(token, props.item.id);
       setDone(next);
       props.onDone?.(next, props.item);
     } catch (e) {
@@ -485,7 +486,14 @@ export function ShopCheckoutModal(props: DialogProps & Modals & { type: "shop_ch
           </div>
           <div class="what">
             <strong>{props.item.name}</strong>
-            <span>{labels.kind(props.item)}</span>
+            <span>
+              <Show when={props.bundle} fallback={labels.kind(props.item)}>
+                {(b) => {
+                  const count = b().items.length;
+                  return t`Bundle · ${count} items`;
+                }}
+              </Show>
+            </span>
           </div>
           <span class="price">
             <GangCoin size={16} /> {props.item.price.toLocaleString()}
@@ -505,6 +513,9 @@ export function ShopCheckoutModal(props: DialogProps & Modals & { type: "shop_ch
               </strong>
               <span>
                 <Switch fallback={<Trans>It's on your name now.</Trans>}>
+                  <Match when={props.bundle}>
+                    <Trans>Every piece is yours, and you're wearing them now.</Trans>
+                  </Match>
                   <Match when={props.item.type === "frame"}>
                     <Trans>It's on your avatar now.</Trans>
                   </Match>
@@ -1080,7 +1091,8 @@ const Checkout = styled("div", {
       color: "#34d399",
       background: "rgba(16, 185, 129, 0.14)",
     },
-    "& .done .pay": { marginTop: "12px", width: "100%" },
+    // .pay is flex: 1 for the checkout row; in this column that squashed it flat
+    "& .done .pay": { flex: "none", marginTop: "14px", width: "100%" },
     "@media (prefers-reduced-motion: reduce)": { "& *, & > *": { animation: "none !important" } },
   },
 });

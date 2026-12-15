@@ -17,6 +17,7 @@ import { useClient } from "@revolt/client";
 import {
   NameStyle,
   Quest,
+  ShopBundle,
   ShopItem,
   ShopProfile,
   claimQuest,
@@ -39,11 +40,12 @@ import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { GangCoin as Coin } from "@revolt/app/interface/GangCoin";
 import { CoinsBanner, SHOP_HERO } from "@revolt/app/interface/ShopArt";
-import { useNavigate, useSearchParams } from "@revolt/routing";
+import { useNavigate, useParams, useSearchParams } from "@revolt/routing";
 
 import { HeaderIcon } from "./common/CommonHeader";
 import { tilt } from "./GenesisShowcase";
 import { ShopHero } from "./ShopHero";
+import { BundleBand, BundlePage, bundleItems, bundlePrice } from "./ShopBundles";
 import { CountryBand, PlatePreview } from "./ShopNameplates";
 import { VibeEmojis, VibeText } from "@revolt/app/interface/vibes/VibeEmojis";
 import { fetchMyVibe, rememberVibe, saveVibe } from "@revolt/common/lib/vibes";
@@ -111,6 +113,9 @@ export function Shop() {
   }
 
   const [params] = useSearchParams();
+  // /shop/<bundle> opens that set's page
+  const route = useParams<{ bundle?: string }>();
+  const openBundle = () => (route.bundle ? profile()?.bundles?.find((b) => b.id === route.bundle) : undefined);
   const [tab, setTab] = createSignal<Tab>(
     TABS.includes(params.tab as Tab) ? (params.tab as Tab) : "all",
   );
@@ -225,6 +230,19 @@ export function Shop() {
       balance: profile()?.balance ?? 0,
       onDone: (next) => run(item.id, async () => next),
     });
+  const buyBundle = (b: ShopBundle) => {
+    const p = profile();
+    if (!p) return;
+    const items = bundleItems(p, b);
+    const face = items.find((i) => i.type === "frame") ?? items[0];
+    openModal({
+      type: "shop_checkout",
+      item: { ...face, id: b.id, name: b.name, price: bundlePrice(p, b), rarity: "legendary" },
+      bundle: b,
+      balance: p.balance,
+      onDone: (next) => run("bundle:" + b.id, async () => next),
+    });
+  };
   const details = (item: ShopItem) => {
     const p = profile();
     if (!p) return;
@@ -558,6 +576,11 @@ export function Shop() {
                 onGenesis={() => navigate("/genesis")}
               />
               <Inner>
+              <Show
+                when={openBundle()}
+                keyed
+                fallback={
+                <>
 
                 {/* top bar: categories on the left, wallet and codes on the right */}
                 <TopBar>
@@ -684,6 +707,8 @@ export function Shop() {
                             </div>
                           </Daily>
                         </Show>
+
+                        <BundleBand p={p()} onOpen={(b) => navigate(`/shop/${b.id}`)} onBuy={buyBundle} />
 
                         <Show when={p().items.some((i) => i.collection === "countries")}>
                           <CountryBand
@@ -1171,6 +1196,17 @@ export function Shop() {
                   <Footnote><Trans>Coins from chatting and voice are added every few minutes.</Trans></Footnote>
                 </Show>
 
+                </>
+                }
+              >
+                {(b) => (
+                  <BundlePage p={p()} bundle={b} onBack={() => navigate("/shop")} onBuy={() => buyBundle(b)}>
+                    <Grid>
+                      <For each={bundleItems(p(), b)}>{(item, i) => <AnyCard p={p()} item={item} index={i()} />}</For>
+                    </Grid>
+                  </BundlePage>
+                )}
+              </Show>
                 <CoinsBanner onLearnMore={() => navigate("/gang-coins")} />
               </Inner>
               </>

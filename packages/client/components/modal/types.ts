@@ -1,4 +1,4 @@
-import type { ShopItem, ShopProfile } from "@revolt/common/lib/gangio";
+import type { ShopBundle, ShopItem, ShopProfile } from "@revolt/common/lib/gangio";
 import type { ChangelogPost } from "./modals/Changelog";
 import {
   API,
@@ -219,6 +219,8 @@ export type Modals =
   | {
       type: "shop_checkout";
       item: ShopItem;
+      /** Buying a whole bundle: item stands in for it (its name, the price to pay) */
+      bundle?: ShopBundle;
       balance: number;
       onDone?: (next: ShopProfile, item: ShopItem) => void;
     }

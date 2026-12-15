@@ -159,6 +159,11 @@ msgstr "{0} çevrimiçi"
 msgid "{0} is typing…"
 msgstr "{0} yazıyor…"
 
+#. placeholder {0}: count()
+#: src/interface/ShopBundles.tsx
+msgid "{0} items"
+msgstr "{0} öğe"
+
 #. placeholder {0}: (message.systemMessage as UserSystemMessage).user?.username
 #: components/client/NotificationsWorker.tsx
 msgid "{0} joined"
@@ -1990,6 +1995,18 @@ msgstr "Tarayıcında yerleşik"
 msgid "Bun"
 msgstr "Topuz"
 
+#: src/interface/ShopBundles.tsx
+msgid "Bundle"
+msgstr "Paketi"
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Bundle · {count} items"
+msgstr "Paket · {count} öğe"
+
+#: src/interface/ShopBundles.tsx
+msgid "Bundles"
+msgstr "Paketler"
+
 #: components/app/interface/settings/server/Insights.tsx
 msgid "Busiest channels this week"
 msgstr "Bu haftanın en hareketli kanalları"
@@ -2011,6 +2028,10 @@ msgstr "Tek seferlik bir kod al ve bir arkadaşına gönder. Hediye kodları asl
 #: src/interface/navigation/UserPanel.tsx
 #~ msgid "Buy a Shop item"
 #~ msgstr "Mağazadan bir ürün al"
+
+#: src/interface/ShopBundles.tsx
+msgid "Buy the bundle"
+msgstr "Paketi satın al"
 
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Buy with Gang Coins"
@@ -2762,9 +2783,9 @@ msgstr "Rozeti al"
 #~ msgid "Collect Badge & Dismiss"
 #~ msgstr ""
 
-#: components/gangio
-#~ msgid "Collection"
-#~ msgstr "Koleksiyon"
+#: src/interface/ShopBundles.tsx
+msgid "Collection"
+msgstr "Koleksiyon"
 
 #: src/interface/Shop.tsx
 #: components/rtc/room/OutfitPanel.tsx
@@ -2817,6 +2838,10 @@ msgstr "Sıradan"
 #: components/modal/modals/CreateServer.tsx
 #~ msgid "Community"
 #~ msgstr "Topluluk"
+
+#: src/interface/ShopBundles.tsx
+msgid "Complete the set"
+msgstr "Seti tamamla"
 
 #: components/app/interface/settings/user/Account.tsx
 #~ msgid "Configure a way to get back into your account in case your 2FA is lost"
@@ -4429,6 +4454,10 @@ msgstr "Her çerçeve, isim stili ve süsleme daha ucuz."
 msgid "Every perk is unlocked"
 msgstr "Tüm avantajlar açık"
 
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Every piece is yours, and you're wearing them now."
+msgstr "Tüm parçalar artık senin ve şu an üzerinde."
+
 #: components/rtc/chess/ChessStage.tsx
 #: components/app/interface/settings/user/DataPrivacy.tsx
 #: components/app/interface/settings/user/ContentSocial.tsx
@@ -5756,6 +5785,10 @@ msgstr "3D Odada"
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "In the member list"
 msgstr "Üye listesinde"
+
+#: src/interface/ShopBundles.tsx
+msgid "In this bundle"
+msgstr "Bu pakette"
 
 #: components/ui/components/floating/UserCard.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
@@ -8068,6 +8101,7 @@ msgstr "Sunucu izinlerini yalnızca bu kanal için geçersiz kıl. Ayarlamadığ
 msgid "Overview"
 msgstr "Genel Bakış"
 
+#: src/interface/ShopBundles.tsx
 #: src/interface/Shop.tsx
 #: src/interface/Shop.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
@@ -8569,6 +8603,7 @@ msgstr "Herkese açık"
 msgid "Pulse"
 msgstr "Nabız"
 
+#: src/interface/ShopBundles.tsx
 #: src/interface/Shop.tsx
 msgid "Purchase"
 msgstr "Satın al"
@@ -9942,6 +9977,10 @@ msgstr "Birden fazla seçmek için Shift ile tıkla"
 #: components/rtc/room/OutfitPanel.tsx
 msgid "Shoes"
 msgstr "Ayakkabılar"
+
+#: src/interface/ShopBundles.tsx
+msgid "Shop"
+msgstr "Mağaza"
 
 #: components/modal/modals/SendGift.tsx
 msgid "Shop items"
@@ -12316,6 +12355,10 @@ msgstr "Kime mesaj attıkları ve kaç mesaj gönderdikleri"
 #: components/modal/modals/CreateServer.tsx
 msgid "Who's it for?"
 msgstr "Kimin için?"
+
+#: src/interface/ShopBundles.tsx
+msgid "Whole sets for less than buying each piece"
+msgstr "Tek tek almaktan daha ucuza tüm setler"
 
 #: components/rtc/room/OutfitPanel.tsx
 msgid "Wings"

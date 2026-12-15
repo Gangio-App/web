@@ -126,6 +126,18 @@ export interface ShopItem {
   collection?: string | null;
 }
 
+/** A set of items sold together for less; full_price is what they cost one by one */
+export interface ShopBundle {
+  id: string;
+  name: string;
+  tagline: string | null;
+  accent: string | null;
+  art: string | null;
+  items: string[];
+  price: number;
+  full_price: number;
+}
+
 export interface ShopProfile {
   balance: number;
   streak: number;
@@ -148,6 +160,7 @@ export interface ShopProfile {
   name_style: { effect: string | null; font: string | null; color: string | null };
   owned: string[];
   items: ShopItem[];
+  bundles?: ShopBundle[];
   coins?: number;
   /** Genesis members' discount on purchases, e.g. 0.1 */
   genesis_discount?: number;
@@ -172,6 +185,8 @@ export const fetchShop = (token?: string) => shopCall("me", token);
 export const shopCheckin = (token?: string) => shopCall("checkin", token);
 export const shopBuy = (token: string | undefined, item: string) =>
   shopCall("buy", token, { item });
+export const shopBuyBundle = (token: string | undefined, bundle: string) =>
+  shopCall("buy_bundle", token, { bundle });
 export const shopEquip = (
   token: string | undefined,
   item: string | null,

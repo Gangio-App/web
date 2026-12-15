@@ -167,6 +167,11 @@ msgstr "{0} is online"
 msgid "{0} is typing…"
 msgstr "{0} is typing…"
 
+#. placeholder {0}: count()
+#: src/interface/ShopBundles.tsx
+msgid "{0} items"
+msgstr "{0} items"
+
 #. placeholder {0}: (message.systemMessage as UserSystemMessage).user?.username
 #: components/client/NotificationsWorker.tsx
 msgid "{0} joined"
@@ -2030,6 +2035,18 @@ msgstr "Built into your browser"
 msgid "Bun"
 msgstr "Bun"
 
+#: src/interface/ShopBundles.tsx
+msgid "Bundle"
+msgstr "Bundle"
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Bundle · {count} items"
+msgstr "Bundle · {count} items"
+
+#: src/interface/ShopBundles.tsx
+msgid "Bundles"
+msgstr "Bundles"
+
 #: components/app/interface/settings/server/Insights.tsx
 msgid "Busiest channels this week"
 msgstr "Busiest channels this week"
@@ -2051,6 +2068,10 @@ msgstr "Buy a one-time code and send it to a friend. Gift codes never renew."
 #: src/interface/navigation/UserPanel.tsx
 #~ msgid "Buy a Shop item"
 #~ msgstr "Buy a Shop item"
+
+#: src/interface/ShopBundles.tsx
+msgid "Buy the bundle"
+msgstr "Buy the bundle"
 
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Buy with Gang Coins"
@@ -2806,9 +2827,9 @@ msgstr "Collect badge"
 #~ msgid "Collect Badge & Dismiss"
 #~ msgstr "Collect Badge & Dismiss"
 
-#: src/interface/Shop.tsx
-#~ msgid "Collection"
-#~ msgstr "Collection"
+#: src/interface/ShopBundles.tsx
+msgid "Collection"
+msgstr "Collection"
 
 #: src/interface/Shop.tsx
 #: components/rtc/room/OutfitPanel.tsx
@@ -2862,6 +2883,10 @@ msgstr "Common"
 #: components/modal/modals/CreateServer.tsx
 #~ msgid "Community"
 #~ msgstr "Community"
+
+#: src/interface/ShopBundles.tsx
+msgid "Complete the set"
+msgstr "Complete the set"
 
 #: components/app/interface/settings/user/Account.tsx
 #~ msgid "Configure a way to get back into your account in case your 2FA is lost"
@@ -4484,6 +4509,10 @@ msgstr "Every frame, name style and decoration costs less."
 msgid "Every perk is unlocked"
 msgstr "Every perk is unlocked"
 
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Every piece is yours, and you're wearing them now."
+msgstr "Every piece is yours, and you're wearing them now."
+
 #: components/rtc/chess/ChessStage.tsx
 #: components/app/interface/settings/user/DataPrivacy.tsx
 #: components/app/interface/settings/user/ContentSocial.tsx
@@ -5863,6 +5892,10 @@ msgstr "In the 3D Room"
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "In the member list"
 msgstr "In the member list"
+
+#: src/interface/ShopBundles.tsx
+msgid "In this bundle"
+msgstr "In this bundle"
 
 #: components/ui/components/floating/UserCard.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
@@ -8199,6 +8232,7 @@ msgstr "Override server permissions just for this channel. Anything you don't se
 msgid "Overview"
 msgstr "Overview"
 
+#: src/interface/ShopBundles.tsx
 #: src/interface/Shop.tsx
 #: src/interface/Shop.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
@@ -8700,6 +8734,7 @@ msgstr "Public"
 msgid "Pulse"
 msgstr "Pulse"
 
+#: src/interface/ShopBundles.tsx
 #: src/interface/Shop.tsx
 msgid "Purchase"
 msgstr "Purchase"
@@ -10079,6 +10114,10 @@ msgstr "Shift-click to pick more than one"
 #: components/rtc/room/OutfitPanel.tsx
 msgid "Shoes"
 msgstr "Shoes"
+
+#: src/interface/ShopBundles.tsx
+msgid "Shop"
+msgstr "Shop"
 
 #: components/modal/modals/SendGift.tsx
 msgid "Shop items"
@@ -12437,6 +12476,10 @@ msgstr "Who they messaged and how many messages they sent"
 #: components/modal/modals/CreateServer.tsx
 msgid "Who's it for?"
 msgstr "Who's it for?"
+
+#: src/interface/ShopBundles.tsx
+msgid "Whole sets for less than buying each piece"
+msgstr "Whole sets for less than buying each piece"
 
 #: components/rtc/room/OutfitPanel.tsx
 msgid "Wings"
