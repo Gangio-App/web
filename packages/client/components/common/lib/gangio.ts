@@ -113,13 +113,15 @@ export const OFFICIAL_ACCOUNT_ID = "01M9AS91MM8RV0Y6VD9SNDQC4B";
 export interface ShopItem {
   id: string;
   name: string;
-  type: "frame" | "name_effect" | "name_font" | "name_color" | "vibe";
+  type: "frame" | "name_effect" | "name_font" | "name_color" | "vibe" | "nameplate";
   image: string | null;
   style: string | null;
   /** Vibe packs: the emojis and text the pack sets */
   preset?: { emojis: { u: string }[]; text: string } | null;
   price: number;
   rarity: "common" | "rare" | "epic" | "legendary";
+  /** Set the item belongs to, e.g. "countries" */
+  collection?: string | null;
 }
 
 export interface ShopProfile {
@@ -139,6 +141,7 @@ export interface ShopProfile {
     checkin_week_bonus: number;
   };
   equipped: string | null;
+  equipped_nameplate?: string | null;
   /** Equipped item ids (effect, font) and the chosen colour */
   name_style: { effect: string | null; font: string | null; color: string | null };
   owned: string[];
@@ -205,6 +208,38 @@ export async function refreshFrames() {
     if (!res.ok) return;
     const data = (await res.json()) as { frames: Record<string, string> };
     setFrames(data.frames ?? {});
+  } catch {
+    // ignore
+  }
+}
+
+const [plates, setPlates] = createSignal<Record<string, string>>({});
+
+/**
+ * Nameplate (animated strip behind the name) URL for a user, if they have one
+ * @param userId User ID
+ */
+export const plateFor = (userId?: string) => (userId ? plates()[userId] : undefined);
+
+/** Set a user's nameplate locally (instant feedback after equipping) */
+export function setLocalPlate(userId: string, url?: string) {
+  setPlates((map) => {
+    const next = { ...map };
+    if (url) next[userId] = url;
+    else delete next[userId];
+    return next;
+  });
+}
+
+/**
+ * Refresh everyone's equipped nameplates
+ */
+export async function refreshNameplates() {
+  try {
+    const res = await fetch("/api/shop/public/nameplates", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = (await res.json()) as { plates: Record<string, string> };
+    setPlates(data.plates ?? {});
   } catch {
     // ignore
   }

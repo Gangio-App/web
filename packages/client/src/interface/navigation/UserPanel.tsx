@@ -13,7 +13,8 @@ import { GenesisIcon } from "@revolt/app/interface/GenesisIcon";
 import { GangCoin } from "@revolt/app/interface/GangCoin";
 import { ServerTag, TagPill } from "@revolt/app/interface/ServerTag";
 import { useClient, useUser } from "@revolt/client";
-import { fetchShop, frameFor, tagFor, tagOptions, wearTag } from "@revolt/common/lib/gangio";
+import { Nameplate } from "@revolt/app/interface/Nameplate";
+import { fetchShop, frameFor, plateFor, tagFor, tagOptions, wearTag } from "@revolt/common/lib/gangio";
 import { Markdown } from "@revolt/markdown";
 import { useModals } from "@revolt/modal";
 import { useNavigate, useSmartParams } from "@revolt/routing";
@@ -69,11 +70,21 @@ export function UserPanel() {
           <Panel
             onContextMenu={(e) => e.preventDefault()}
             ref={panel}
-            data-plate={banner() ? "" : undefined}
+            data-plate={banner() && !plateFor(me().id) ? "" : undefined}
             data-joined={voice.channel() || playingNow() ? "" : undefined}
           >
-            <Show when={banner()}>
-              <div class="plate" style={{ "background-image": `url('${banner()}')` }} />
+            {/* a nameplate wins over the banner */}
+            <Show
+              when={plateFor(me().id)}
+              fallback={
+                <Show when={banner()}>
+                  <div class="plate" style={{ "background-image": `url('${banner()}')` }} />
+                </Show>
+              }
+            >
+              <div class="plate np">
+                <Nameplate userId={me().id} playing />
+              </div>
             </Show>
             <button
               class="me"
@@ -498,6 +509,7 @@ const Panel = styled("div", {
       zIndex: 0,
       borderRadius: "inherit",
     },
+    "& .plate.np": { opacity: 1, maskImage: "none", isolation: "isolate" },
     "&[data-plate]::after": {
       content: '""',
       position: "absolute",

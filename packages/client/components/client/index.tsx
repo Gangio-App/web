@@ -18,6 +18,7 @@ import { State as LifecycleState } from "./Controller";
 import {
   fetchChangelogPosts,
   refreshFrames,
+  refreshNameplates,
   refreshBoosters,
   refreshNames,
   refreshBoosts,
@@ -55,6 +56,7 @@ export function ClientContext(props: { state: State; children: JSXElement }) {
     const token = props.state.auth.getSession()?.token;
     refreshOfficialMessages(token);
     refreshFrames();
+    refreshNameplates();
     refreshNames();
     refreshBoosts();
     refreshTags();
@@ -63,6 +65,7 @@ export function ClientContext(props: { state: State; children: JSXElement }) {
     inboxTimer = setInterval(() => {
       refreshOfficialMessages(props.state.auth.getSession()?.token);
       refreshFrames();
+      refreshNameplates();
       refreshNames();
       refreshBoosts();
       refreshTags();

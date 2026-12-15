@@ -100,6 +100,11 @@ msgstr "{0} kanal açıklamasını değiştirdi"
 msgid "{0} changed the channel icon"
 msgstr "{0} kanal simgesini değiştirdi"
 
+#. placeholder {0}: price()
+#: src/interface/ShopNameplates.tsx
+msgid "{0} each"
+msgstr "Tanesi {0}"
+
 #: components/app/interface/settings/server/emojis/EmojiList.tsx
 #~ msgid "{0} emoji slots remaining"
 #~ msgstr "{0} emoji yuvası kaldı"
@@ -1328,6 +1333,10 @@ msgstr "Ametist"
 #: components/modal/modals/SendGift.tsx
 msgid "Amount"
 msgstr "Miktar"
+
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "An animated plate behind your name in the member list and on your user bar."
+msgstr "Üye listesinde ve kullanıcı çubuğunda isminin arkasında hareketli bir plaka."
 
 #: components/modal/modals/Error2.tsx
 msgid "An error occurred."
@@ -2790,6 +2799,10 @@ msgstr "İstek gönderilemedi. Tekrar dene."
 #: components/ui/components/features/messaging/elements/Reactions.tsx
 msgid "Couldn't super react"
 msgstr "Süper tepki verilemedi"
+
+#: src/interface/ShopNameplates.tsx
+msgid "Countries"
+msgstr "Ülkeler"
 
 #: components/modal/modals/CreateWebhook.tsx
 #: components/modal/modals/CreateRole.tsx
@@ -6466,6 +6479,20 @@ msgstr "İsim stilleri"
 msgid "Name, topic and icon shown in the channel list and header."
 msgstr "Kanal listesinde ve başlıkta görünen ad, konu ve simge."
 
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Nameplate"
+msgstr "İsim plakası"
+
+#: src/interface/Shop.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "Nameplates"
+msgstr "İsim plakaları"
+
+#: src/interface/Shop.tsx
+msgid "Nameplates play behind your name in the member list and on your user bar."
+msgstr "İsim plakaları üye listesinde ve kullanıcı çubuğunda isminin arkasında oynar."
+
 #: src/interface/Shortcuts.tsx
 msgid "Navigation"
 msgstr "Gezinme"
@@ -6514,6 +6541,10 @@ msgstr "Yeni hesap"
 #: components/modal/modals/CreateCategory.tsx
 msgid "New category"
 msgstr "Yeni kategori"
+
+#: src/interface/ShopNameplates.tsx
+msgid "New collection"
+msgstr "Yeni koleksiyon"
 
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "new friends"
@@ -6837,6 +6868,7 @@ msgstr "Gürültü engelleme"
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
 #: components/app/interface/settings/user/profile/EditProfile.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 #: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
@@ -7491,6 +7523,10 @@ msgstr "Oynuyor"
 msgid "Playing {app}"
 msgstr "{app} oynuyor"
 
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Plays behind your name in the member list and on your user bar."
+msgstr "Üye listesinde ve kullanıcı çubuğunda isminin arkasında oynar."
+
 #: components/auth/src/flows/FlowCreate.tsx
 msgid "Please agree to the Terms of Service and Privacy Policy."
 msgstr "Lütfen Hizmet Şartları'nı ve Gizlilik Politikası'nı kabul et."
@@ -7994,6 +8030,11 @@ msgstr "{0} tarihinde yenilenir. Genesis sayfasından istediğin zaman yönet ve
 #~ msgid "Rep Stoat using Discord rich presence."
 #~ msgstr "Discord zengin varlık özelliğini kullanarak Gangio temsil et."
 
+#. placeholder {0}: count()
+#: src/interface/ShopNameplates.tsx
+msgid "Rep your country behind your name in every member list. {0} nameplates to pick from."
+msgstr "Ülkeni her üye listesinde isminin arkasında taşı. Seçebileceğin {0} plaka var."
+
 #: components/app/menus/MessageContextMenu.tsx
 msgid "Reply"
 msgstr "Yanıtla"
@@ -8451,6 +8492,11 @@ msgstr "Aranıyor…"
 #: src/interface/Shop.tsx
 msgid "See all"
 msgstr "Tümünü gör"
+
+#. placeholder {0}: count()
+#: src/interface/ShopNameplates.tsx
+msgid "See all {0}"
+msgstr "{0} tanesinin hepsini gör"
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "See boosts"

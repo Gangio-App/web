@@ -4,6 +4,7 @@ import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
 import { GangCoin } from "@revolt/app/interface/GangCoin";
+import { Nameplate } from "@revolt/app/interface/Nameplate";
 import { SHOP_HERO } from "@revolt/app/interface/ShopArt";
 import { useClient } from "@revolt/client";
 import { type ShopItem, type ShopProfile, shopBuy } from "@revolt/common/lib/gangio";
@@ -27,6 +28,16 @@ function ItemArt(props: { item: ShopItem; size: number; nameSize?: number }) {
   const client = useClient();
   const me = () => client().user;
   return (
+    <Show
+      when={props.item.type !== "nameplate"}
+      fallback={
+        <PlateArt>
+          <Nameplate src={props.item.image ?? undefined} playing />
+          <Avatar size={36} src={me()?.animatedAvatarURL} fallback={me()?.displayName} />
+          <span>{me()?.displayName ?? "gangio"}</span>
+        </PlateArt>
+      }
+    >
     <Show
       when={props.item.type !== "vibe"}
       fallback={
@@ -68,28 +79,74 @@ function ItemArt(props: { item: ShopItem; size: number; nameSize?: number }) {
       />
     </Show>
     </Show>
+    </Show>
   );
 }
+
+const PlateArt = styled("span", {
+  base: {
+    position: "relative",
+    isolation: "isolate",
+    overflow: "hidden",
+    display: "flex",
+    alignItems: "center",
+    gap: "12px",
+    width: "290px",
+    maxWidth: "100%",
+    height: "56px",
+    padding: "0 14px",
+    borderRadius: "12px",
+    fontSize: "17px",
+    fontWeight: 800,
+    textShadow: "0 1px 5px rgba(0, 0, 0, 0.6)",
+    background: "var(--md-sys-color-surface-container)",
+    boxShadow: "0 16px 32px -14px rgba(0, 0, 0, 0.75)",
+  },
+});
 
 function useLabels() {
   const { t } = useLingui();
   return {
-    kind: (item: ShopItem) =>
-      ({
-        frame: t`Avatar frame`,
-        name_effect: t`Name effect`,
-        name_font: t`Name font`,
-        name_color: t`Name colour`,
-        vibe: t`Typing Vibe`,
-      })[item.type],
-    blurb: (item: ShopItem) =>
-      item.type === "frame"
-        ? t`Give your avatar a new look.`
-        : item.type === "vibe"
-          ? t`Everyone sees it while you type, with its own animation.`
-          : t`Make your name stand out.`,
-    rarity: (item: ShopItem) =>
-      ({ common: t`Common`, rare: t`Rare`, epic: t`Epic`, legendary: t`Legendary` })[item.rarity],
+    kind: (item: ShopItem) => {
+      switch (item.type) {
+        case "frame":
+          return t`Avatar frame`;
+        case "name_effect":
+          return t`Name effect`;
+        case "name_font":
+          return t`Name font`;
+        case "name_color":
+          return t`Name colour`;
+        case "vibe":
+          return t`Typing Vibe`;
+        case "nameplate":
+          return t`Nameplate`;
+      }
+    },
+    blurb: (item: ShopItem) => {
+      switch (item.type) {
+        case "frame":
+          return t`Give your avatar a new look.`;
+        case "vibe":
+          return t`Everyone sees it while you type, with its own animation.`;
+        case "nameplate":
+          return t`Plays behind your name in the member list and on your user bar.`;
+        default:
+          return t`Make your name stand out.`;
+      }
+    },
+    rarity: (item: ShopItem) => {
+      switch (item.rarity) {
+        case "common":
+          return t`Common`;
+        case "rare":
+          return t`Rare`;
+        case "epic":
+          return t`Epic`;
+        default:
+          return t`Legendary`;
+      }
+    },
   };
 }
 

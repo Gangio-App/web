@@ -5,6 +5,7 @@ import { useNavigate } from "@solidjs/router";
 import { styled } from "styled-system/jsx";
 
 import { GangCoin } from "@revolt/app/interface/GangCoin";
+import { Nameplate } from "@revolt/app/interface/Nameplate";
 import { TagPill } from "@revolt/app/interface/ServerTag";
 import { TypingVibeSettings } from "@revolt/app/interface/vibes/TypingVibeSettings";
 import { useClient } from "@revolt/client";
@@ -15,9 +16,11 @@ import {
   ShopProfile,
   fetchShop,
   refreshFrames,
+  refreshNameplates,
   refreshNames,
   setLocalFrame,
   setLocalNameStyle,
+  setLocalPlate,
   shopEquip,
   shopNameColor,
   tagOptions,
@@ -32,9 +35,9 @@ import { Dropdown } from "../../_layout/Dropdown";
 import { EmptyNote, SearchBox } from "../../_layout/Fields";
 import { RowButton, SettingsCard, SettingsRow } from "../../_layout/Rows";
 
-type Tab = "frames" | "names" | "tag" | "vibe";
+type Tab = "frames" | "plates" | "names" | "tag" | "vibe";
 type Filter = "all" | "owned" | "locked";
-type Kind = "frame" | "name_effect" | "name_font";
+type Kind = "frame" | "name_effect" | "name_font" | "nameplate";
 
 /**
  * Decorations: frames, name styles and typing vibes, with a live preview
@@ -62,7 +65,7 @@ export function Decorations(props: { tab?: Tab }) {
   /** Pin the preview to what you're wearing now, even while hovering */
   const [pinWorn, setPinWorn] = createSignal(false);
   const profile = createOwnProfileResource();
-  const [detail, setDetail] = createSignal<ShopItem | "none-frame" | "none-effect" | "none-font">();
+  const [detail, setDetail] = createSignal<ShopItem | "none-frame" | "none-effect" | "none-font" | "none-plate">();
   const [busy, setBusy] = createSignal(false);
   const [error, setError] = createSignal<string>();
   const [colour, setColour] = createSignal<string>();
@@ -85,7 +88,15 @@ export function Decorations(props: { tab?: Tab }) {
   const worn = (kind: Kind) => {
     const p = shop();
     if (!p) return null;
-    return (kind === "frame" ? p.equipped : kind === "name_effect" ? p.name_style?.effect : p.name_style?.font) ?? null;
+    return (
+      (kind === "frame"
+        ? p.equipped
+        : kind === "nameplate"
+          ? p.equipped_nameplate
+          : kind === "name_effect"
+            ? p.name_style?.effect
+            : p.name_style?.font) ?? null
+    );
   };
 
   /** name style as worn, with an optional item tried on top */
@@ -106,6 +117,11 @@ export function Decorations(props: { tab?: Tab }) {
     if (tried?.type === "frame") return tried.image ?? undefined;
     return shop()?.items.find((i) => i.id === shop()?.equipped)?.image ?? undefined;
   };
+  const previewPlate = () => {
+    const tried = pinWorn() ? undefined : trying();
+    if (tried?.type === "nameplate") return tried.image ?? undefined;
+    return shop()?.items.find((i) => i.id === shop()?.equipped_nameplate)?.image ?? undefined;
+  };
   const previewName = () => (shop() ? nameStyle(shop()!, pinWorn() ? undefined : trying()) : {});
   const timeNow = () => new Date().toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
 
@@ -118,7 +134,10 @@ export function Decorations(props: { tab?: Tab }) {
           ? await shopEquip(token(), item?.id ?? null)
           : await shopEquip(token(), null, kind);
       mutate(next);
-      if (kind === "frame") {
+      if (kind === "nameplate") {
+        setLocalPlate(user().id, item?.image ?? undefined);
+        refreshNameplates();
+      } else if (kind === "frame") {
         setLocalFrame(user().id, item?.image ?? undefined);
         refreshFrames();
       } else {
@@ -199,7 +218,7 @@ export function Decorations(props: { tab?: Tab }) {
     const d = detail();
     if (!d) return;
     if (typeof d === "object") return d.type as Kind;
-    return d === "none-frame" ? "frame" : d === "none-effect" ? "name_effect" : "name_font";
+    return d === "none-frame" ? "frame" : d === "none-plate" ? "nameplate" : d === "none-effect" ? "name_effect" : "name_font";
   };
   const detailWorn = () => {
     const kind = detailKind();
@@ -217,14 +236,22 @@ export function Decorations(props: { tab?: Tab }) {
       when={itemsOf(p.kind).length || !query()}
       fallback={<EmptyNote icon="search_off" title={<Trans>Nothing matches your search</Trans>} />}
     >
-      <Grid>
+      <Grid data-wide={p.kind === "nameplate" ? "" : undefined}>
         <Show when={filter() !== "locked" && !query()}>
           <Tile
             type="button"
             data-on={worn(p.kind) === null ? "" : undefined}
             onClick={() => {
               setTrying();
-              setDetail(p.kind === "frame" ? "none-frame" : p.kind === "name_effect" ? "none-effect" : "none-font");
+              setDetail(
+                p.kind === "frame"
+                  ? "none-frame"
+                  : p.kind === "nameplate"
+                    ? "none-plate"
+                    : p.kind === "name_effect"
+                      ? "none-effect"
+                      : "none-font",
+              );
             }}
           >
             <span class="art">
@@ -252,16 +279,24 @@ export function Decorations(props: { tab?: Tab }) {
               onClick={() => open(item)}
             >
               <span class="art">
-                <Show
-                  when={p.kind === "frame"}
+                <Switch
                   fallback={
                     <span class="sample">
                       <StyledName style={shop() ? nameStyle(shop()!, item) : {}}>{user().displayName}</StyledName>
                     </span>
                   }
                 >
-                  <Avatar size={64} src={user().animatedAvatarURL} fallback={user().displayName} frame={item.image ?? undefined} />
-                </Show>
+                  <Match when={p.kind === "frame"}>
+                    <Avatar size={64} src={user().animatedAvatarURL} fallback={user().displayName} frame={item.image ?? undefined} />
+                  </Match>
+                  <Match when={p.kind === "nameplate"}>
+                    <span class="platerow">
+                      <Nameplate src={item.image ?? undefined} hoverHost="button" />
+                      <Avatar size={26} src={user().animatedAvatarURL} fallback={user().displayName} />
+                      <span>{user().displayName}</span>
+                    </span>
+                  </Match>
+                </Switch>
               </span>
               <span class="name">{item.name}</span>
               <Show
@@ -296,6 +331,7 @@ export function Decorations(props: { tab?: Tab }) {
   );
 
   return (
+    <div style={{ container: "decorations / inline-size" }}>
     <Layout>
       <div class="main">
         <p class="lead">
@@ -329,6 +365,10 @@ export function Decorations(props: { tab?: Tab }) {
             <Symbol size={18}>account_circle</Symbol>
             <Trans>Frames</Trans>
           </button>
+          <button type="button" data-on={tab() === "plates" ? "" : undefined} onClick={() => setTab("plates")}>
+            <Symbol size={18}>badge</Symbol>
+            <Trans>Nameplates</Trans>
+          </button>
           <button type="button" data-on={tab() === "names" ? "" : undefined} onClick={() => setTab("names")}>
             <Symbol size={18}>format_color_text</Symbol>
             <Trans>Name style</Trans>
@@ -343,7 +383,7 @@ export function Decorations(props: { tab?: Tab }) {
           </button>
         </Tabs>
 
-        <Show when={tab() === "frames" || tab() === "names"}>
+        <Show when={tab() === "frames" || tab() === "plates" || tab() === "names"}>
           <Tools>
             <SearchBox value={query()} onInput={(e) => setQuery(e.currentTarget.value)} placeholder={t`Search decorations`} />
             <Dropdown value={filter()} options={filters()} onChange={setFilter} width="190px" />
@@ -365,6 +405,17 @@ export function Decorations(props: { tab?: Tab }) {
                   <Trans>A frame around your avatar, everywhere you show up.</Trans>
                 </p>
                 <Tiles kind="frame" noneLabel={t`None`} />
+              </Part>
+            </Match>
+            <Match when={tab() === "plates"}>
+              <Part>
+                <h3>
+                  <Trans>Nameplates</Trans>
+                </h3>
+                <p>
+                  <Trans>An animated plate behind your name in the member list and on your user bar.</Trans>
+                </p>
+                <Tiles kind="nameplate" noneLabel={t`None`} />
               </Part>
             </Match>
             <Match when={tab() === "names"}>
@@ -533,7 +584,8 @@ export function Decorations(props: { tab?: Tab }) {
           <Symbol size={15}>group</Symbol>
           <Trans>In the member list</Trans>
         </h4>
-        <Member>
+        <Member data-plated={previewPlate() ? "" : undefined}>
+          <Nameplate src={previewPlate()} playing />
           <span class="av">
             <Avatar size={34} src={user().animatedAvatarURL} fallback={user().displayName} frame={previewFrame()} />
             <span class="dot" />
@@ -583,21 +635,29 @@ export function Decorations(props: { tab?: Tab }) {
       >
         <Detail>
           <div class="stage">
-            <Show
-              when={detailKind() === "frame"}
+            <Switch
               fallback={
                 <span class="big">
                   <StyledName style={shop() ? nameStyle(shop()!, detailItem()) : {}}>{user().displayName}</StyledName>
                 </span>
               }
             >
-              <Avatar
-                size={112}
-                src={user().animatedAvatarURL}
-                fallback={user().displayName}
-                frame={detailItem()?.image ?? undefined}
-              />
-            </Show>
+              <Match when={detailKind() === "frame"}>
+                <Avatar
+                  size={112}
+                  src={user().animatedAvatarURL}
+                  fallback={user().displayName}
+                  frame={detailItem()?.image ?? undefined}
+                />
+              </Match>
+              <Match when={detailKind() === "nameplate"}>
+                <span class="platebig">
+                  <Nameplate src={detailItem()?.image ?? undefined} playing />
+                  <Avatar size={36} src={user().animatedAvatarURL} fallback={user().displayName} />
+                  <StyledName style={previewName()}>{user().displayName}</StyledName>
+                </span>
+              </Match>
+            </Switch>
           </div>
           <Show when={detailItem()}>
             {(item) => (
@@ -646,17 +706,19 @@ export function Decorations(props: { tab?: Tab }) {
         </Detail>
       </Dialog>
     </Layout>
+    </div>
   );
 }
 
 const Layout = styled("div", {
   base: {
     display: "grid",
-    gridTemplateColumns: "minmax(0, 1fr) 300px",
-    gap: "28px",
+    gridTemplateColumns: "minmax(0, 1fr) minmax(260px, 300px)",
+    gap: "24px",
     alignItems: "start",
     paddingBottom: "24px",
-    "@media (max-width: 1000px)": { gridTemplateColumns: "1fr", "& .side": { order: -1 } },
+    // the settings pane is narrower than the window: stack when it is
+    "@container decorations (max-width: 760px)": { gridTemplateColumns: "1fr", "& .side": { order: -1 } },
     "& .main": { display: "flex", flexDirection: "column", gap: "18px", minWidth: 0 },
     "& .lead": {
       display: "flex",
@@ -747,7 +809,8 @@ const Banner = styled("div", {
       borderRadius: "14px",
       background: "var(--md-sys-color-surface-container-highest)",
     },
-    "& .text": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "3px" },
+    flexWrap: "wrap",
+    "& .text": { flex: "1 1 240px", minWidth: 0, display: "flex", flexDirection: "column", gap: "3px" },
     "& strong": { fontSize: "15px", fontWeight: 900 },
     "& .text span": { fontSize: "13px", lineHeight: 1.45, color: "var(--md-sys-color-on-surface-variant)" },
     "& button": {
@@ -770,18 +833,21 @@ const Banner = styled("div", {
 const Tabs = styled("div", {
   base: {
     display: "flex",
-    flexWrap: "wrap",
-    gap: "6px",
+    gap: "4px",
+    overflowX: "auto",
+    scrollbarWidth: "none",
     paddingBottom: "12px",
     borderBottom: "1px solid var(--md-sys-color-outline-variant)",
     "& button": {
       display: "inline-flex",
       alignItems: "center",
       gap: "8px",
-      height: "40px",
-      padding: "0 16px",
+      flexShrink: 0,
+      height: "38px",
+      padding: "0 13px",
       border: "none",
-      borderRadius: "12px",
+      borderRadius: "11px",
+      whiteSpace: "nowrap",
       cursor: "pointer",
       font: "inherit",
       fontSize: "14px",
@@ -823,6 +889,24 @@ const Grid = styled("div", {
     display: "grid",
     gridTemplateColumns: "repeat(auto-fill, minmax(124px, 1fr))",
     gap: "10px",
+    "&[data-wide]": { gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))" },
+    "& .platerow": {
+      position: "relative",
+      isolation: "isolate",
+      overflow: "hidden",
+      display: "flex",
+      alignItems: "center",
+      gap: "8px",
+      width: "100%",
+      height: "42px",
+      padding: "0 10px",
+      borderRadius: "10px",
+      fontSize: "14px",
+      fontWeight: 700,
+      textShadow: "0 1px 4px rgba(0, 0, 0, 0.6)",
+      background: "var(--md-sys-color-surface-container)",
+    },
+    "& .platerow > span:last-child": { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
   },
 });
 
@@ -937,6 +1021,9 @@ const Card = styled("div", {
 
 const Member = styled("div", {
   base: {
+    position: "relative",
+    isolation: "isolate",
+    overflow: "hidden",
     display: "flex",
     alignItems: "center",
     gap: "10px",
@@ -1041,6 +1128,24 @@ const Detail = styled("div", {
     alignItems: "center",
     gap: "12px",
     textAlign: "center",
+    "& .platebig": {
+      position: "relative",
+      isolation: "isolate",
+      overflow: "hidden",
+      display: "flex",
+      alignItems: "center",
+      gap: "12px",
+      width: "300px",
+      maxWidth: "100%",
+      height: "58px",
+      padding: "0 14px",
+      borderRadius: "12px",
+      fontSize: "17px",
+      fontWeight: 800,
+      textAlign: "left",
+      background: "var(--md-sys-color-surface-container)",
+      boxShadow: "0 14px 30px -14px rgba(0, 0, 0, 0.7)",
+    },
     "& .stage": {
       display: "grid",
       placeItems: "center",

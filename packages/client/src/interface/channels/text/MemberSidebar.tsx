@@ -35,6 +35,7 @@ import { GenesisIcon } from "@revolt/app/interface/GenesisIcon";
 import { BotTag } from "@revolt/app/interface/BotTag";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import { activityFor, frameFor, watchActivity, liveFetch } from "@revolt/common/lib/gangio";
+import { Nameplate } from "@revolt/app/interface/Nameplate";
 import {
   canMoveMembers,
   draggedUser,
@@ -457,6 +458,9 @@ const NameStatusStack = styled("div", {
  */
 const MemberRow = styled("div", {
   base: {
+    position: "relative",
+    isolation: "isolate",
+    overflow: "hidden",
     display: "flex",
     alignItems: "center",
     gap: "12px",
@@ -786,6 +790,7 @@ function Member(props: { user?: User; member?: ServerMember }) {
       )}
     >
       <MemberRow data-offline={(props.user ?? props.member?.user)?.online ? undefined : ""}>
+        <Nameplate userId={(props.user ?? props.member?.user)?.id} />
         <Avatar
           src={user().avatar}
           frame={frameFor((props.user ?? props.member?.user)?.id)}

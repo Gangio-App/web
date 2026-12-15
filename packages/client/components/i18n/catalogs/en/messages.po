@@ -108,6 +108,11 @@ msgstr "{0} changed the channel icon"
 #~ msgid "{0} day streak"
 #~ msgstr "{0} day streak"
 
+#. placeholder {0}: price()
+#: src/interface/ShopNameplates.tsx
+msgid "{0} each"
+msgstr "{0} each"
+
 #: components/app/interface/settings/server/emojis/EmojiList.tsx
 #~ msgid "{0} emoji slots remaining"
 #~ msgstr "{0} emoji slots remaining"
@@ -1360,6 +1365,10 @@ msgstr "Amethyst"
 #: components/modal/modals/SendGift.tsx
 msgid "Amount"
 msgstr "Amount"
+
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "An animated plate behind your name in the member list and on your user bar."
+msgstr "An animated plate behind your name in the member list and on your user bar."
 
 #: components/modal/modals/Error2.tsx
 msgid "An error occurred."
@@ -2839,6 +2848,10 @@ msgstr "Couldn't send the request. Try again."
 #: components/ui/components/features/messaging/elements/Reactions.tsx
 msgid "Couldn't super react"
 msgstr "Couldn't super react"
+
+#: src/interface/ShopNameplates.tsx
+msgid "Countries"
+msgstr "Countries"
 
 #: components/modal/modals/CreateWebhook.tsx
 #: components/modal/modals/CreateRole.tsx
@@ -6580,6 +6593,20 @@ msgstr "Name styles"
 msgid "Name, topic and icon shown in the channel list and header."
 msgstr "Name, topic and icon shown in the channel list and header."
 
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Nameplate"
+msgstr "Nameplate"
+
+#: src/interface/Shop.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "Nameplates"
+msgstr "Nameplates"
+
+#: src/interface/Shop.tsx
+msgid "Nameplates play behind your name in the member list and on your user bar."
+msgstr "Nameplates play behind your name in the member list and on your user bar."
+
 #: src/interface/Shortcuts.tsx
 msgid "Navigation"
 msgstr "Navigation"
@@ -6628,6 +6655,10 @@ msgstr "New account"
 #: components/modal/modals/CreateCategory.tsx
 msgid "New category"
 msgstr "New category"
+
+#: src/interface/ShopNameplates.tsx
+msgid "New collection"
+msgstr "New collection"
 
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "new friends"
@@ -6955,6 +6986,7 @@ msgstr "Noise suppression"
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
 #: components/app/interface/settings/user/profile/EditProfile.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 #: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
@@ -7622,6 +7654,10 @@ msgstr "Playing"
 msgid "Playing {app}"
 msgstr "Playing {app}"
 
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Plays behind your name in the member list and on your user bar."
+msgstr "Plays behind your name in the member list and on your user bar."
+
 #: components/auth/src/flows/FlowCreate.tsx
 msgid "Please agree to the Terms of Service and Privacy Policy."
 msgstr "Please agree to the Terms of Service and Privacy Policy."
@@ -8125,6 +8161,11 @@ msgstr "Renews on {0}. Manage or cancel any time from the Genesis page."
 #~ msgid "Rep Gangio using Discord rich presence."
 #~ msgstr "Rep Gangio using Discord rich presence."
 
+#. placeholder {0}: count()
+#: src/interface/ShopNameplates.tsx
+msgid "Rep your country behind your name in every member list. {0} nameplates to pick from."
+msgstr "Rep your country behind your name in every member list. {0} nameplates to pick from."
+
 #: components/app/menus/MessageContextMenu.tsx
 msgid "Reply"
 msgstr "Reply"
@@ -8588,6 +8629,11 @@ msgstr "Searching…"
 #: src/interface/Shop.tsx
 msgid "See all"
 msgstr "See all"
+
+#. placeholder {0}: count()
+#: src/interface/ShopNameplates.tsx
+msgid "See all {0}"
+msgstr "See all {0}"
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "See boosts"

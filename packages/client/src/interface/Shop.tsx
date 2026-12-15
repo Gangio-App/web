@@ -25,6 +25,8 @@ import {
   refreshFrames,
   refreshNames,
   setLocalFrame,
+  setLocalPlate,
+  refreshNameplates,
   setLocalNameStyle,
   shopCheckin,
   shopEquip,
@@ -42,10 +44,11 @@ import { useNavigate, useSearchParams } from "@revolt/routing";
 import { HeaderIcon } from "./common/CommonHeader";
 import { tilt } from "./GenesisShowcase";
 import { ShopHero } from "./ShopHero";
+import { CountryBand, PlatePreview } from "./ShopNameplates";
 import { VibeEmojis, VibeText } from "@revolt/app/interface/vibes/VibeEmojis";
 import { fetchMyVibe, rememberVibe, saveVibe } from "@revolt/common/lib/vibes";
 
-type Tab = "all" | "frames" | "names" | "vibes" | "quests" | "challenges" | "earn";
+type Tab = "all" | "frames" | "plates" | "names" | "vibes" | "quests" | "challenges" | "earn";
 const TABS: Tab[] = ["all", "frames", "names", "vibes", "quests", "challenges", "earn"];
 
 /**
@@ -192,9 +195,11 @@ export function Shop() {
       if (me) {
         const item = next.items.find((i) => i.id === next.equipped);
         setLocalFrame(me, item?.image ?? undefined);
+        setLocalPlate(me, next.items.find((i) => i.id === next.equipped_nameplate)?.image ?? undefined);
         setLocalNameStyle(me, nameStyleOf(next));
       }
       refreshFrames();
+      refreshNameplates();
       refreshNames();
       setFlash(key);
       setTimeout(() => setFlash(undefined), 700);
@@ -253,8 +258,18 @@ export function Shop() {
         return list;
     }
   };
-  const rarityLabel = (r: ShopItem["rarity"]) =>
-    ({ common: t`Common`, rare: t`Rare`, epic: t`Epic`, legendary: t`Legendary` })[r];
+  const rarityLabel = (r: ShopItem["rarity"]) => {
+    switch (r) {
+      case "common":
+        return t`Common`;
+      case "rare":
+        return t`Rare`;
+      case "epic":
+        return t`Epic`;
+      default:
+        return t`Legendary`;
+    }
+  };
   const needText = (n: number) => {
     const missing = n.toLocaleString();
     return t`Need ${missing} more`;
@@ -336,6 +351,7 @@ export function Shop() {
     const discounted = () => priceOf(props.item) < props.item.price;
     return (
       <Card
+        data-card=""
         ref={tilt}
         data-tilt="6"
         class={glow({ r: props.item.rarity })}
@@ -447,6 +463,8 @@ export function Shop() {
               <StyledName style={nameStyleOf(props.p, { font: item.style as never })}>{myName()}</StyledName>
             </span>
           );
+        case "nameplate":
+          return <PlatePreview src={item.image ?? undefined} name={myName()} />;
         case "vibe":
           return (
             <span style={{ display: "flex", "flex-direction": "column", "align-items": "center", gap: "10px" }}>
@@ -477,7 +495,9 @@ export function Shop() {
             ? props.p.name_style.font === item.id
             : item.type === "vibe"
               ? vibeFromPack(item)
-              : false;
+              : item.type === "nameplate"
+                ? props.p.equipped_nameplate === item.id
+                : false;
     const equip = () =>
       item.type === "vibe"
         ? void useVibePack(item)
@@ -548,6 +568,9 @@ export function Shop() {
                     </button>
                     <button ref={(el) => (tabRefs.frames = el)} data-active={tab() === "frames" ? "" : undefined} onClick={() => setTab("frames")}>
                       <Trans>Frames</Trans>
+                    </button>
+                    <button ref={(el) => (tabRefs.plates = el)} data-active={tab() === "plates" ? "" : undefined} onClick={() => setTab("plates")}>
+                      <Trans>Nameplates</Trans>
                     </button>
                     <button ref={(el) => (tabRefs.names = el)} data-active={tab() === "names" ? "" : undefined} onClick={() => setTab("names")}>
                       <Trans>Name styles</Trans>
@@ -662,6 +685,16 @@ export function Shop() {
                           </Daily>
                         </Show>
 
+                        <Show when={p().items.some((i) => i.collection === "countries")}>
+                          <CountryBand
+                            items={p().items.filter((i) => i.collection === "countries")}
+                            owned={p().owned}
+                            onSeeAll={() => setTab("plates")}
+                          >
+                            {(item, i) => <AnyCard p={p()} item={item} index={i} />}
+                          </CountryBand>
+                        </Show>
+
                         <Show
                           when={p().genesis_discount}
                           fallback={
@@ -748,7 +781,7 @@ export function Shop() {
                 </Show>
 
                 {/* filter and sort for the item tabs */}
-                <Show when={tab() === "frames" || tab() === "names" || tab() === "vibes"}>
+                <Show when={tab() === "frames" || tab() === "plates" || tab() === "names" || tab() === "vibes"}>
                   <Toolbar>
                     <div class="chips">
                       <button data-on={show() === "all" ? "" : undefined} onClick={() => setShow("all")}>
@@ -808,6 +841,16 @@ export function Shop() {
                       </>
                     );
                   })()}
+                </Show>
+
+                {/* Nameplates */}
+                <Show when={tab() === "plates"}>
+                  <Footnote>
+                    <Trans>Nameplates play behind your name in the member list and on your user bar.</Trans>
+                  </Footnote>
+                  <Grid>
+                    <For each={ofType(p(), "nameplate")}>{(item, i) => <AnyCard p={p()} item={item} index={i()} />}</For>
+                  </Grid>
                 </Show>
 
                 {/* Typing Vibe packs */}
