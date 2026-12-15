@@ -159,10 +159,9 @@ msgstr "{0} çevrimiçi"
 msgid "{0} is typing…"
 msgstr "{0} yazıyor…"
 
-#. placeholder {0}: count()
 #: src/interface/ShopBundles.tsx
-msgid "{0} items"
-msgstr "{0} öğe"
+#~ msgid "{0} items"
+#~ msgstr "{0} öğe"
 
 #. placeholder {0}: (message.systemMessage as UserSystemMessage).user?.username
 #: components/client/NotificationsWorker.tsx
@@ -415,6 +414,10 @@ msgstr "Bu kanalda {count} sabitlenmiş"
 #: components/ui/components/features/messaging/elements/Reactions.tsx
 msgid "{count} super reactions"
 msgstr "{count} süper tepki"
+
+#: src/interface/ShopBundles.tsx
+msgid "{count}-piece {name}"
+msgstr "{count} parçalı {name}"
 
 #: src/interface/Shop.tsx
 msgid "{d} of {n} done"
@@ -1092,8 +1095,8 @@ msgid "A frame around your avatar, everywhere you show up."
 msgstr "Göründüğün her yerde avatarının etrafında bir çerçeve."
 
 #: src/interface/Shop.tsx
-msgid "A fresh set every day at midnight. Grab them before they rotate out."
-msgstr "Her gece yarısı yeni bir set. Değişmeden önce kap."
+#~ msgid "A fresh set every day at midnight. Grab them before they rotate out."
+#~ msgstr "Her gece yarısı yeni bir set. Değişmeden önce kap."
 
 #: src/interface/GenesisShowcase.tsx
 #: src/interface/Genesis.tsx
@@ -1692,6 +1695,7 @@ msgstr "Avatar çerçeveleri"
 msgid "Awesome"
 msgstr "Harika"
 
+#: src/interface/ShopBundles.tsx
 #: src/interface/Genesis.tsx
 #: src/interface/Genesis.tsx
 #: src/interface/channels/AgeGate.tsx
@@ -1996,16 +2000,16 @@ msgid "Bun"
 msgstr "Topuz"
 
 #: src/interface/ShopBundles.tsx
-msgid "Bundle"
-msgstr "Paketi"
+#~ msgid "Bundle"
+#~ msgstr "Paketi"
 
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Bundle · {count} items"
 msgstr "Paket · {count} öğe"
 
 #: src/interface/ShopBundles.tsx
-msgid "Bundles"
-msgstr "Paketler"
+#~ msgid "Bundles"
+#~ msgstr "Paketler"
 
 #: components/app/interface/settings/server/Insights.tsx
 msgid "Busiest channels this week"
@@ -2029,9 +2033,15 @@ msgstr "Tek seferlik bir kod al ve bir arkadaşına gönder. Hediye kodları asl
 #~ msgid "Buy a Shop item"
 #~ msgstr "Mağazadan bir ürün al"
 
+#. placeholder {0}: name()
 #: src/interface/ShopBundles.tsx
-msgid "Buy the bundle"
-msgstr "Paketi satın al"
+#: src/interface/ShopBundles.tsx
+msgid "Buy all: {0}"
+msgstr "Hepsini al: {0}"
+
+#: src/interface/ShopBundles.tsx
+#~ msgid "Buy the bundle"
+#~ msgstr "Paketi satın al"
 
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Buy with Gang Coins"
@@ -2784,8 +2794,8 @@ msgstr "Rozeti al"
 #~ msgstr ""
 
 #: src/interface/ShopBundles.tsx
-msgid "Collection"
-msgstr "Koleksiyon"
+#~ msgid "Collection"
+#~ msgstr "Koleksiyon"
 
 #: src/interface/Shop.tsx
 #: components/rtc/room/OutfitPanel.tsx
@@ -3466,8 +3476,8 @@ msgstr "Günlük giriş"
 #~ msgstr "Günlük giriş +{next}"
 
 #: src/interface/Shop.tsx
-msgid "Daily picks"
-msgstr "Günün seçkileri"
+#~ msgid "Daily picks"
+#~ msgstr "Günün seçkileri"
 
 #: src/interface/Shop.tsx
 msgid "Daily quests"
@@ -5787,8 +5797,12 @@ msgid "In the member list"
 msgstr "Üye listesinde"
 
 #: src/interface/ShopBundles.tsx
-msgid "In this bundle"
-msgstr "Bu pakette"
+#~ msgid "In this bundle"
+#~ msgstr "Bu pakette"
+
+#: src/interface/ShopBundles.tsx
+msgid "In this set"
+msgstr "Bu sette"
 
 #: components/ui/components/floating/UserCard.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
@@ -6988,6 +7002,7 @@ msgstr "Önce ay"
 msgid "Monthly"
 msgstr "Aylık"
 
+#: src/interface/ShopBundles.tsx
 #: src/interface/Friends.tsx
 #: src/interface/channels/text/DMProfilePanel.tsx
 #: src/interface/channels/text/Composition.tsx
@@ -7313,7 +7328,6 @@ msgid "New Password"
 msgstr "Yeni şifre"
 
 #: src/interface/ShopHero.tsx
-#: src/interface/Shop.tsx
 msgid "New picks in"
 msgstr "Yeni seçkilere"
 
@@ -8101,7 +8115,6 @@ msgstr "Sunucu izinlerini yalnızca bu kanal için geçersiz kıl. Ayarlamadığ
 msgid "Overview"
 msgstr "Genel Bakış"
 
-#: src/interface/ShopBundles.tsx
 #: src/interface/Shop.tsx
 #: src/interface/Shop.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
@@ -11239,8 +11252,8 @@ msgid "Today at 21:04"
 msgstr "Bugün 21:04"
 
 #: src/interface/Shop.tsx
-msgid "Today in the shop"
-msgstr "Bugün mağazada"
+#~ msgid "Today in the shop"
+#~ msgstr "Bugün mağazada"
 
 #: src/interface/Shop.tsx
 #~ msgid "Today: {chat} from chatting · {voice} from voice"
@@ -12357,8 +12370,8 @@ msgid "Who's it for?"
 msgstr "Kimin için?"
 
 #: src/interface/ShopBundles.tsx
-msgid "Whole sets for less than buying each piece"
-msgstr "Tek tek almaktan daha ucuza tüm setler"
+#~ msgid "Whole sets for less than buying each piece"
+#~ msgstr "Tek tek almaktan daha ucuza tüm setler"
 
 #: components/rtc/room/OutfitPanel.tsx
 msgid "Wings"
@@ -12672,6 +12685,10 @@ msgstr "Gangio'yu kullanmak için {MIN_AGE} yaşında veya daha büyük olmalıs
 #: components/auth/src/flows/AuthUI.tsx
 msgid "You need to be at least 13. This isn't shown on your profile."
 msgstr "En az 13 yaşında olmalısın. Bu bilgi profilinde gösterilmez."
+
+#: src/interface/ShopBundles.tsx
+msgid "You own the whole set"
+msgstr "Setin tamamı sende"
 
 #: components/modal/modals/ShopCheckout.tsx
 msgid "You own this"

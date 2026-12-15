@@ -1,4 +1,4 @@
-import { For, JSX, Show } from "solid-js";
+import { For, JSX, Show, createSignal, onCleanup, onMount } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
@@ -29,8 +29,8 @@ export const bundleSavings = (b: ShopBundle) =>
 const ownsAll = (p: ShopProfile, b: ShopBundle) => b.items.every((id) => p.owned.includes(id));
 
 /**
- * Everything in the bundle worn at once: your avatar in the frame over your
- * member row with the nameplate, on the set's art
+ * Everything in the bundle worn at once: your avatar in the frame beside your
+ * member row with the nameplate
  */
 export function BundleStage(props: { p: ShopProfile; bundle: ShopBundle; big?: boolean }) {
   const client = useClient();
@@ -39,122 +39,138 @@ export function BundleStage(props: { p: ShopProfile; bundle: ShopBundle; big?: b
   const plate = () => items().find((i) => i.type === "nameplate")?.image ?? undefined;
   const extras = () => items().filter((i) => i.type !== "frame" && i.type !== "nameplate");
   return (
-    <Stage
-      data-big={props.big ? "" : undefined}
-      style={{
-        "--accent": props.bundle.accent ?? "#8a0a1e",
-        "background-image": props.bundle.art ? `url("${props.bundle.art}")` : undefined,
-      }}
-    >
-      <div class="shade" />
+    <Stage data-big={props.big ? "" : undefined} style={{ "--accent": props.bundle.accent ?? "#7c5cff" }}>
       <Show when={frame()}>
         <div class="avatar">
           <Avatar
-            size={props.big ? 104 : 76}
+            size={props.big ? 132 : 104}
             src={client().user?.animatedAvatarURL}
             fallback={client().user?.displayName}
             frame={frame()}
           />
         </div>
       </Show>
-      <Show when={plate()}>
-        <div class="plate">
+      <div class="side">
+        <Show when={plate()}>
           <PlatePreview src={plate()} name={client().user?.displayName ?? "gangio"} />
-        </div>
-      </Show>
-      <Show when={extras().length}>
-        <div class="extras">
-          <For each={extras()}>{(i) => <span>{i.name}</span>}</For>
-        </div>
-      </Show>
+        </Show>
+        <Show when={extras().length}>
+          <div class="extras">
+            <For each={extras()}>{(i) => <span>{i.name}</span>}</For>
+          </div>
+        </Show>
+      </div>
     </Stage>
   );
 }
 
-/** Wide card for one bundle: the composed preview, name, price, savings and the buy button */
-export function BundleCard(props: {
-  p: ShopProfile;
-  bundle: ShopBundle;
-  big?: boolean;
-  busy?: boolean;
-  onOpen?: () => void;
-  onBuy: () => void;
-}) {
+/** The wide card for a bundle: everything on one stage, its price and saving, Purchase */
+export function BundleTile(props: { p: ShopProfile; bundle: ShopBundle; big?: boolean; onOpen?: () => void; onBuy: () => void }) {
   const { t } = useLingui();
-  const count = () => props.bundle.items.length;
   const savings = () => bundleSavings(props.bundle);
   const partial = () => !ownsAll(props.p, props.bundle) && props.bundle.items.some((id) => props.p.owned.includes(id));
+  const title = () => {
+    const count = props.bundle.items.length;
+    const name = props.bundle.name;
+    return t`${count}-piece ${name}`;
+  };
   return (
-    <Wide data-card="" data-big={props.big ? "" : undefined}>
-      <button
-        class="open"
-        disabled={!props.onOpen}
-        aria-label={props.bundle.name}
-        onClick={() => props.onOpen?.()}
-      >
+    <Tile data-card="" data-big={props.big ? "" : undefined}>
+      <button class="open" disabled={!props.onOpen} aria-label={props.bundle.name} onClick={() => props.onOpen?.()}>
         <BundleStage p={props.p} bundle={props.bundle} big={props.big} />
       </button>
       <div class="foot">
-        <div class="what">
-          <strong>
-            {props.bundle.name} <Trans>Bundle</Trans>
-          </strong>
-          <span>{t`${count()} items`}</span>
-        </div>
-        <Show
-          when={!ownsAll(props.p, props.bundle)}
-          fallback={
-            <span class="owned">
-              <Symbol size={16}>check_circle</Symbol>
-              <Trans>Owned</Trans>
-            </span>
-          }
-        >
-          <div class="price">
+        <strong>{title()}</strong>
+        <div class="price">
+          <Show
+            when={!ownsAll(props.p, props.bundle)}
+            fallback={
+              <span class="owned">
+                <Symbol size={16}>check_circle</Symbol>
+                <Trans>You own the whole set</Trans>
+              </span>
+            }
+          >
             <GangCoin size={16} />
             <b>{bundlePrice(props.p, props.bundle).toLocaleString()}</b>
-            <Show when={!partial() && props.bundle.full_price > props.bundle.price}>
+            <Show when={!partial() && savings()}>
               <s>{props.bundle.full_price.toLocaleString()}</s>
+              <em>(-{savings()}%)</em>
             </Show>
-            <Show when={savings()}>
-              <em>-{savings()}%</em>
-            </Show>
-          </div>
-          <button class="buy" disabled={props.busy} onClick={props.onBuy}>
+          </Show>
+        </div>
+        <Show when={!ownsAll(props.p, props.bundle)}>
+          <button class="purchase" onClick={props.onBuy}>
             <Show when={partial()} fallback={<Trans>Purchase</Trans>}>
               <Trans>Complete the set</Trans>
             </Show>
           </button>
         </Show>
       </div>
-    </Wide>
+    </Tile>
   );
 }
 
-/** The bundles row on the shop home */
-export function BundleBand(props: { p: ShopProfile; onOpen: (b: ShopBundle) => void; onBuy: (b: ShopBundle) => void }) {
+/**
+ * One set on the shop home: its name with Buy all, then a row with the bundle
+ * card first and every piece after it
+ */
+export function BundleSection(props: {
+  p: ShopProfile;
+  bundle: ShopBundle;
+  onOpen: () => void;
+  onBuy: () => void;
+  children: JSX.Element;
+}) {
+  const { t } = useLingui();
+  let rail!: HTMLDivElement;
+  const [edge, setEdge] = createSignal({ start: true, end: false });
+  const measure = () =>
+    setEdge({ start: rail.scrollLeft < 4, end: rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 4 });
+  onMount(() => {
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(rail);
+    onCleanup(() => ro.disconnect());
+  });
+  const step = (dir: number) => rail.scrollBy({ left: dir * rail.clientWidth * 0.8, behavior: "smooth" });
+  const name = () => props.bundle.name;
   return (
-    <Show when={props.p.bundles?.length}>
-      <Band>
-        <div class="head">
-          <h2>
-            <Trans>Bundles</Trans>
-          </h2>
-          <span>
-            <Trans>Whole sets for less than buying each piece</Trans>
-          </span>
+    <Section>
+      <div class="head">
+        <button class="title" onClick={props.onOpen}>
+          <h2>{props.bundle.name}</h2>
+          <Symbol size={22}>chevron_right</Symbol>
+        </button>
+        <Show when={!ownsAll(props.p, props.bundle)}>
+          <button class="all" onClick={props.onBuy}>
+            {t`Buy all: ${name()}`}
+          </button>
+        </Show>
+      </div>
+      <div class="wrap">
+        <div class="rail" ref={rail} onScroll={measure}>
+          <div class="cell wide">
+            <BundleTile p={props.p} bundle={props.bundle} onOpen={props.onOpen} onBuy={props.onBuy} />
+          </div>
+          {props.children}
         </div>
-        <div class="grid">
-          <For each={props.p.bundles}>
-            {(b) => <BundleCard p={props.p} bundle={b} onOpen={() => props.onOpen(b)} onBuy={() => props.onBuy(b)} />}
-          </For>
-        </div>
-      </Band>
-    </Show>
+        <Show when={!edge().start}>
+          <button class="arrow left" aria-label={t`Back`} onClick={() => step(-1)}>
+            <Symbol size={20}>arrow_back</Symbol>
+          </button>
+        </Show>
+        <Show when={!edge().end}>
+          <button class="arrow right" aria-label={t`More`} onClick={() => step(1)}>
+            <Symbol size={20}>arrow_forward</Symbol>
+          </button>
+        </Show>
+      </div>
+    </Section>
   );
 }
 
-/** A set's own page, /shop/<bundle>: breadcrumb, hero with Buy all, the bundle large and each piece */
+/** A set's own page, /shop/<bundle>: breadcrumb, title with Buy all, the bundle large and each piece */
 export function BundlePage(props: {
   p: ShopProfile;
   bundle: ShopBundle;
@@ -162,7 +178,8 @@ export function BundlePage(props: {
   onBuy: () => void;
   children: JSX.Element;
 }) {
-  const savings = () => bundleSavings(props.bundle);
+  const { t } = useLingui();
+  const name = () => props.bundle.name;
   return (
     <Page>
       <nav class="crumb">
@@ -173,31 +190,22 @@ export function BundlePage(props: {
         <span>/</span>
         <b>{props.bundle.name}</b>
       </nav>
-      <header style={{ "--accent": props.bundle.accent ?? "#8a0a1e" }}>
+      <header>
         <div class="txt">
-          <span class="eyebrow">
-            <Trans>Collection</Trans>
-          </span>
           <h1>{props.bundle.name}</h1>
           <Show when={props.bundle.tagline}>
             <p>{props.bundle.tagline}</p>
           </Show>
         </div>
         <Show when={!ownsAll(props.p, props.bundle)}>
-          <button class="buy" onClick={props.onBuy}>
-            <GangCoin size={16} />
-            {bundlePrice(props.p, props.bundle).toLocaleString()}
-            <span class="sep" />
-            <Trans>Buy the bundle</Trans>
-            <Show when={savings()}>
-              <em>-{savings()}%</em>
-            </Show>
+          <button class="all" onClick={props.onBuy}>
+            {t`Buy all: ${name()}`}
           </button>
         </Show>
       </header>
-      <BundleCard p={props.p} bundle={props.bundle} big onBuy={props.onBuy} />
+      <BundleTile p={props.p} bundle={props.bundle} big onBuy={props.onBuy} />
       <h3>
-        <Trans>In this bundle</Trans>
+        <Trans>In this set</Trans>
       </h3>
       {props.children}
     </Page>
@@ -206,57 +214,82 @@ export function BundlePage(props: {
 
 // ------------------------------------------------------------------ styles
 
+/** The solid violet button the Genesis plans use */
+const purchase = {
+  height: "44px",
+  padding: "0 18px",
+  border: "none",
+  borderRadius: "12px",
+  font: "inherit",
+  fontSize: "14.5px",
+  fontWeight: 800,
+  color: "#fff",
+  background: "#7C5CFF",
+  cursor: "pointer",
+  transition: "filter 0.15s, transform 0.12s cubic-bezier(.23, 1, .32, 1)",
+  "&:hover:not(:disabled)": { filter: "brightness(1.08)", transform: "translateY(-1px)" },
+  "&:active:not(:disabled)": { transform: "scale(0.97)" },
+  _disabled: { opacity: 0.5, cursor: "default" },
+} as const;
+
+/** The outlined secondary button beside a set's name */
+const outline = {
+  height: "40px",
+  padding: "0 16px",
+  border: "1px solid var(--gangio-divider)",
+  borderRadius: "12px",
+  font: "inherit",
+  fontSize: "14px",
+  fontWeight: 700,
+  color: "var(--md-sys-color-on-surface)",
+  background: "var(--md-sys-color-surface-container-high)",
+  cursor: "pointer",
+  whiteSpace: "nowrap",
+  transition: "background 0.15s",
+  "&:hover": { background: "var(--md-sys-color-surface-container-highest)" },
+} as const;
+
 const Stage = styled("div", {
   base: {
     position: "relative",
-    isolation: "isolate",
     display: "flex",
-    flexDirection: "column",
     alignItems: "center",
     justifyContent: "center",
-    gap: "14px",
-    height: "230px",
-    padding: "18px",
-    overflow: "hidden",
-    backgroundColor: "color-mix(in srgb, var(--accent) 22%, #0d0b10)",
-    backgroundSize: "cover",
-    backgroundPosition: "center",
-    // artwork backdrop: a soft pool of the set's colour behind the avatar
-    "& .shade": {
-      position: "absolute",
-      inset: 0,
-      zIndex: -1,
-      background: "radial-gradient(60% 70% at 50% 38%, color-mix(in srgb, var(--accent) 45%, transparent), transparent 70%)",
-    },
-    "& .avatar": { display: "grid", placeItems: "center", padding: "12px" },
-    "& .plate": { display: "flex", justifyContent: "center", width: "100%" },
-    "& .extras": { display: "flex", flexWrap: "wrap", gap: "6px", justifyContent: "center" },
+    gap: "28px",
+    height: "236px",
+    padding: "20px 24px",
+    // a soft pool of the set's colour under the pieces
+    background: "radial-gradient(70% 80% at 30% 45%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%)",
+    "& .avatar": { display: "grid", placeItems: "center", padding: "16px", flex: "none" },
+    "& .side": { display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "10px", minWidth: 0 },
+    "& .extras": { display: "flex", flexWrap: "wrap", gap: "6px" },
     "& .extras span": {
-      padding: "3px 9px",
+      padding: "4px 10px",
       borderRadius: "999px",
-      fontSize: "12px",
+      fontSize: "12.5px",
       fontWeight: 700,
-      color: "#fff",
-      background: "rgba(0, 0, 0, 0.35)",
+      color: "var(--md-sys-color-on-surface)",
+      background: "var(--md-sys-color-surface-container-high)",
     },
-    "&[data-big]": { height: "320px", gap: "22px" },
+    "&[data-big]": { height: "300px", gap: "40px" },
+    "@media (max-width: 640px)": { flexDirection: "column", height: "auto", gap: "12px" },
   },
 });
 
-const Wide = styled("div", {
+const Tile = styled("div", {
   base: {
     display: "flex",
     flexDirection: "column",
+    height: "100%",
     minWidth: 0,
     borderRadius: "20px",
     overflow: "hidden",
-    background: "var(--md-sys-color-surface-container)",
+    background: "color-mix(in srgb, var(--md-sys-color-surface-container-high) 70%, transparent)",
     boxShadow: "0 22px 44px -24px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(255, 255, 255, 0.06)",
     animation: "gangioFadeUp 0.35s cubic-bezier(.22,1,.36,1) backwards",
-    transition: "transform 0.25s cubic-bezier(.2,.8,.2,1)",
-    "&:hover": { transform: "translateY(-2px)" },
     "& .open": {
       display: "block",
+      flex: 1,
       padding: 0,
       border: "none",
       background: "none",
@@ -266,57 +299,67 @@ const Wide = styled("div", {
       textAlign: "inherit",
     },
     "& .open:disabled": { cursor: "default" },
-    "& .foot": { display: "flex", alignItems: "center", gap: "12px", padding: "14px 16px" },
-    "& .what": { display: "flex", flexDirection: "column", gap: "2px", flex: 1, minWidth: 0 },
-    "& .what strong": { fontSize: "16px", fontWeight: 800, color: "var(--md-sys-color-on-surface)" },
-    "& .what span": { fontSize: "12.5px", color: "var(--md-sys-color-on-surface-variant)" },
-    "& .price": { display: "flex", alignItems: "center", gap: "6px", fontSize: "15px", color: "var(--md-sys-color-on-surface)" },
+    "& .foot": { display: "flex", flexDirection: "column", gap: "4px", padding: "0 20px 20px" },
+    "& .foot strong": { fontSize: "19px", fontWeight: 800, color: "var(--md-sys-color-on-surface)" },
+    "& .price": { display: "flex", alignItems: "center", gap: "6px", fontSize: "15px", color: "var(--md-sys-color-on-surface)", marginBottom: "12px" },
     "& .price b": { fontWeight: 800 },
-    "& .price s": { fontSize: "12.5px", color: "var(--md-sys-color-on-surface-variant)" },
-    "& .price em": {
-      fontStyle: "normal",
-      fontSize: "11.5px",
-      fontWeight: 800,
-      padding: "2px 7px",
-      borderRadius: "999px",
-      color: "var(--md-sys-color-primary)",
-      background: "color-mix(in srgb, var(--md-sys-color-primary) 16%, transparent)",
-    },
-    "& .buy": {
-      height: "38px",
-      padding: "0 18px",
-      border: "none",
-      borderRadius: "12px",
-      font: "inherit",
-      fontSize: "14px",
-      fontWeight: 800,
-      color: "var(--md-sys-color-on-primary)",
-      background: "var(--md-sys-color-primary)",
-      cursor: "pointer",
-      transition: "filter 0.15s",
-      "&:hover": { filter: "brightness(1.08)" },
-      _disabled: { opacity: 0.5, cursor: "default" },
-    },
-    "& .owned": {
-      display: "inline-flex",
-      alignItems: "center",
-      gap: "6px",
-      fontSize: "13.5px",
-      fontWeight: 700,
-      color: "#10b981",
-    },
+    "& .price s": { fontSize: "13px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& .price em": { fontStyle: "normal", fontSize: "13.5px", fontWeight: 800, color: "#10b981" },
+    "& .owned": { display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "13.5px", fontWeight: 700, color: "#10b981" },
+    "& .purchase": { ...purchase, width: "100%" },
   },
 });
 
-const Band = styled("section", {
+const Section = styled("section", {
   base: {
     display: "flex",
     flexDirection: "column",
     gap: "14px",
-    "& .head": { display: "flex", alignItems: "baseline", gap: "12px", flexWrap: "wrap" },
-    "& .head h2": { margin: 0, fontSize: "20px", fontWeight: 900, color: "var(--md-sys-color-on-surface)" },
-    "& .head span": { fontSize: "13.5px", color: "var(--md-sys-color-on-surface-variant)" },
-    "& .grid": { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))", gap: "16px" },
+    "& .head": { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px" },
+    "& .title": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "2px",
+      padding: 0,
+      border: "none",
+      background: "none",
+      color: "var(--md-sys-color-on-surface)",
+      cursor: "pointer",
+      "& h2": { margin: 0, fontSize: "26px", fontWeight: 900, letterSpacing: "-0.01em" },
+      "& span": { opacity: 0.5, transition: "opacity 0.15s, transform 0.15s" },
+      "&:hover span": { opacity: 1, transform: "translateX(2px)" },
+    },
+    "& .all": outline,
+    "& .wrap": { position: "relative" },
+    "& .rail": {
+      display: "flex",
+      gap: "16px",
+      overflowX: "auto",
+      scrollSnapType: "x proximity",
+      scrollbarWidth: "none",
+      paddingBottom: "4px",
+      "&::-webkit-scrollbar": { display: "none" },
+    },
+    "& .rail > *": { flex: "0 0 300px", scrollSnapAlign: "start" },
+    "& .rail > .wide": { flex: "0 0 min(640px, 88%)" },
+    "& .arrow": {
+      position: "absolute",
+      top: "50%",
+      display: "grid",
+      placeItems: "center",
+      width: "40px",
+      height: "40px",
+      marginTop: "-20px",
+      border: "none",
+      borderRadius: "12px",
+      color: "var(--md-sys-color-on-surface)",
+      background: "color-mix(in srgb, var(--md-sys-color-surface-container-highest) 92%, transparent)",
+      boxShadow: "0 8px 20px -8px rgba(0, 0, 0, 0.7)",
+      cursor: "pointer",
+      "&:hover": { filter: "brightness(1.15)" },
+    },
+    "& .arrow.left": { left: "8px" },
+    "& .arrow.right": { right: "8px" },
   },
 });
 
@@ -341,40 +384,10 @@ const Page = styled("div", {
       "&:hover": { color: "var(--md-sys-color-on-surface)", background: "var(--md-sys-color-surface-container-high)" },
     },
     "& .crumb b": { color: "var(--md-sys-color-on-surface)" },
-    "& header": {
-      display: "flex",
-      alignItems: "flex-end",
-      justifyContent: "space-between",
-      gap: "16px",
-      flexWrap: "wrap",
-    },
-    "& .eyebrow": {
-      fontSize: "11.5px",
-      fontWeight: 800,
-      letterSpacing: "0.08em",
-      textTransform: "uppercase",
-      color: "var(--md-sys-color-primary)",
-    },
-    "& h1": { margin: "4px 0 0", fontSize: "34px", fontWeight: 900, color: "var(--md-sys-color-on-surface)" },
-    "& header p": { margin: "6px 0 0", maxWidth: "520px", fontSize: "14.5px", color: "var(--md-sys-color-on-surface-variant)" },
-    "& header .buy": {
-      display: "inline-flex",
-      alignItems: "center",
-      gap: "8px",
-      height: "44px",
-      padding: "0 18px",
-      border: "none",
-      borderRadius: "12px",
-      font: "inherit",
-      fontSize: "14.5px",
-      fontWeight: 800,
-      color: "var(--md-sys-color-on-primary)",
-      background: "var(--md-sys-color-primary)",
-      cursor: "pointer",
-      "&:hover": { filter: "brightness(1.08)" },
-    },
-    "& header .buy .sep": { width: "1px", height: "18px", background: "currentColor", opacity: 0.3 },
-    "& header .buy em": { fontStyle: "normal", fontSize: "12px", opacity: 0.85 },
-    "& h3": { margin: "8px 0 0", fontSize: "17px", fontWeight: 800, color: "var(--md-sys-color-on-surface)" },
+    "& header": { display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: "16px", flexWrap: "wrap" },
+    "& h1": { margin: 0, fontSize: "34px", fontWeight: 900, color: "var(--md-sys-color-on-surface)" },
+    "& header p": { margin: "6px 0 0", maxWidth: "560px", fontSize: "14.5px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& .all": outline,
+    "& h3": { margin: "8px 0 0", fontSize: "18px", fontWeight: 800, color: "var(--md-sys-color-on-surface)" },
   },
 });

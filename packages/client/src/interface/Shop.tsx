@@ -45,7 +45,7 @@ import { useNavigate, useParams, useSearchParams } from "@revolt/routing";
 import { HeaderIcon } from "./common/CommonHeader";
 import { tilt } from "./GenesisShowcase";
 import { ShopHero } from "./ShopHero";
-import { BundleBand, BundlePage, bundleItems, bundlePrice } from "./ShopBundles";
+import { BundlePage, BundleSection, bundleItems, bundlePrice } from "./ShopBundles";
 import { CountryBand, PlatePreview } from "./ShopNameplates";
 import { VibeEmojis, VibeText } from "@revolt/app/interface/vibes/VibeEmojis";
 import { fetchMyVibe, rememberVibe, saveVibe } from "@revolt/common/lib/vibes";
@@ -652,23 +652,9 @@ export function Shop() {
                   </CheckinStrip>
                 </Show>
 
-                {/* All: a featured collection, Genesis, then every category */}
+                {/* All: bundles, the featured collection, Genesis, then every category */}
                 <Show when={tab() === "all"}>
                   {(() => {
-                    // four picks that change at midnight, the same for everyone that day
-                    const picks = () => {
-                      const d = new Date();
-                      const seed = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-                      const hash = (s: string) => [...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) | 0, 7);
-                      const pool = p().items.filter((i) => i.type !== "name_color");
-                      return [...pool]
-                        .sort(
-                          (a, b) =>
-                            Number(p().owned.includes(a.id)) - Number(p().owned.includes(b.id)) ||
-                            hash(a.id + seed) - hash(b.id + seed),
-                        )
-                        .slice(0, 4);
-                    };
                     const sections = () =>
                       [
                         { tab: "frames" as Tab, title: t`Avatar frames`, items: ofType(p(), "frame") },
@@ -681,34 +667,15 @@ export function Shop() {
                       ].filter((x) => x.items.length);
                     return (
                       <>
-                        <Show when={picks().length}>
-                          <Daily>
-                            <div class="head">
-                              <div class="lead">
-                                <span class="eyebrow">
-                                  <Trans>Daily picks</Trans>
-                                </span>
-                                <h1>
-                                  <Trans>Today in the shop</Trans>
-                                </h1>
-                                <p>
-                                  <Trans>A fresh set every day at midnight. Grab them before they rotate out.</Trans>
-                                </p>
-                              </div>
-                              <div class="clock">
-                                <span class="lbl">
-                                  <Trans>New picks in</Trans>
-                                </span>
-                                <MidnightClock />
-                              </div>
-                            </div>
-                            <div class="row">
-                              <For each={picks()}>{(item, i) => <AnyCard p={p()} item={item} index={i()} />}</For>
-                            </div>
-                          </Daily>
-                        </Show>
 
-                        <BundleBand p={p()} onOpen={(b) => navigate(`/shop/${b.id}`)} onBuy={buyBundle} />
+
+                        <For each={p().bundles ?? []}>
+                          {(b) => (
+                            <BundleSection p={p()} bundle={b} onOpen={() => navigate(`/shop/${b.id}`)} onBuy={() => buyBundle(b)}>
+                              <For each={bundleItems(p(), b)}>{(item, i) => <AnyCard p={p()} item={item} index={i()} />}</For>
+                            </BundleSection>
+                          )}
+                        </For>
 
                         <Show when={p().items.some((i) => i.collection === "countries")}>
                           <CountryBand
@@ -1817,67 +1784,6 @@ function MidnightClock() {
     </span>
   );
 }
-
-/** Daily picks: a band over the shop art with a big countdown and its cards */
-const Daily = styled("section", {
-  base: {
-    position: "relative",
-    isolation: "isolate",
-    display: "flex",
-    flexDirection: "column",
-    gap: "22px",
-    padding: "28px",
-    borderRadius: "22px",
-    overflow: "hidden",
-    background:
-      "linear-gradient(180deg, color-mix(in srgb, #7C5CFF 9%, var(--md-sys-color-surface-container-high)), color-mix(in srgb, var(--md-sys-color-surface-container) 70%, transparent))",
-    backdropFilter: "blur(16px)",
-    boxShadow: "0 26px 50px -26px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 0 0 1px rgba(139, 108, 255, 0.18)",
-    animation: "gangioFadeUp 0.4s cubic-bezier(.22,1,.36,1) both",
-
-    "& .head": { display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "16px 32px" },
-    "& .lead": { display: "flex", flexDirection: "column", gap: "6px", maxWidth: "520px", color: "#fff" },
-    "& .eyebrow": {
-      fontSize: "11.5px",
-      fontWeight: 800,
-      letterSpacing: "0.12em",
-      textTransform: "uppercase",
-      color: "#a996ff",
-    },
-    "& h1": { margin: 0, fontSize: "38px", lineHeight: 1.05, fontWeight: 900, letterSpacing: "-0.02em" },
-    "& p": { margin: 0, fontSize: "14.5px", color: "rgba(255, 255, 255, 0.75)" },
-    "& .clock": { display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "2px", color: "#fff" },
-    "& .clock .lbl": {
-      fontSize: "11.5px",
-      fontWeight: 800,
-      letterSpacing: "0.1em",
-      textTransform: "uppercase",
-      color: "rgba(255, 255, 255, 0.6)",
-    },
-    "& .face": {
-      display: "flex",
-      alignItems: "baseline",
-      gap: "4px",
-      fontSize: "clamp(40px, 5vw, 64px)",
-      fontWeight: 900,
-      lineHeight: 1,
-      letterSpacing: "-0.03em",
-      fontVariantNumeric: "tabular-nums",
-    },
-    "& .face i": { fontStyle: "normal", opacity: 0.4 },
-    "& .row": {
-      display: "grid",
-      gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
-      gap: "18px",
-    },
-    "& .row > div": {
-      background: "rgba(8, 22, 18, 0.72)",
-      backdropFilter: "blur(12px)",
-      boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.08)",
-    },
-    "@media (max-width: 560px)": { padding: "18px", "& h1": { fontSize: "28px" } },
-  },
-});
 
 const glow = cva({
   base: {},

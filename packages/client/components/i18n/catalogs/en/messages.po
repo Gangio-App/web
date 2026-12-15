@@ -167,10 +167,9 @@ msgstr "{0} is online"
 msgid "{0} is typing…"
 msgstr "{0} is typing…"
 
-#. placeholder {0}: count()
 #: src/interface/ShopBundles.tsx
-msgid "{0} items"
-msgstr "{0} items"
+#~ msgid "{0} items"
+#~ msgstr "{0} items"
 
 #. placeholder {0}: (message.systemMessage as UserSystemMessage).user?.username
 #: components/client/NotificationsWorker.tsx
@@ -423,6 +422,10 @@ msgstr "{count} pinned in this channel"
 #: components/ui/components/features/messaging/elements/Reactions.tsx
 msgid "{count} super reactions"
 msgstr "{count} super reactions"
+
+#: src/interface/ShopBundles.tsx
+msgid "{count}-piece {name}"
+msgstr "{count}-piece {name}"
 
 #: src/interface/Shop.tsx
 msgid "{d} of {n} done"
@@ -1116,8 +1119,8 @@ msgid "A frame around your avatar, everywhere you show up."
 msgstr "A frame around your avatar, everywhere you show up."
 
 #: src/interface/Shop.tsx
-msgid "A fresh set every day at midnight. Grab them before they rotate out."
-msgstr "A fresh set every day at midnight. Grab them before they rotate out."
+#~ msgid "A fresh set every day at midnight. Grab them before they rotate out."
+#~ msgstr "A fresh set every day at midnight. Grab them before they rotate out."
 
 #: src/interface/GenesisShowcase.tsx
 #: src/interface/Genesis.tsx
@@ -1728,6 +1731,7 @@ msgstr "Avatar frames"
 msgid "Awesome"
 msgstr "Awesome"
 
+#: src/interface/ShopBundles.tsx
 #: src/interface/Genesis.tsx
 #: src/interface/Genesis.tsx
 #: src/interface/channels/AgeGate.tsx
@@ -2036,16 +2040,16 @@ msgid "Bun"
 msgstr "Bun"
 
 #: src/interface/ShopBundles.tsx
-msgid "Bundle"
-msgstr "Bundle"
+#~ msgid "Bundle"
+#~ msgstr "Bundle"
 
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Bundle · {count} items"
 msgstr "Bundle · {count} items"
 
 #: src/interface/ShopBundles.tsx
-msgid "Bundles"
-msgstr "Bundles"
+#~ msgid "Bundles"
+#~ msgstr "Bundles"
 
 #: components/app/interface/settings/server/Insights.tsx
 msgid "Busiest channels this week"
@@ -2069,9 +2073,15 @@ msgstr "Buy a one-time code and send it to a friend. Gift codes never renew."
 #~ msgid "Buy a Shop item"
 #~ msgstr "Buy a Shop item"
 
+#. placeholder {0}: name()
 #: src/interface/ShopBundles.tsx
-msgid "Buy the bundle"
-msgstr "Buy the bundle"
+#: src/interface/ShopBundles.tsx
+msgid "Buy all: {0}"
+msgstr "Buy all: {0}"
+
+#: src/interface/ShopBundles.tsx
+#~ msgid "Buy the bundle"
+#~ msgstr "Buy the bundle"
 
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Buy with Gang Coins"
@@ -2828,8 +2838,8 @@ msgstr "Collect badge"
 #~ msgstr "Collect Badge & Dismiss"
 
 #: src/interface/ShopBundles.tsx
-msgid "Collection"
-msgstr "Collection"
+#~ msgid "Collection"
+#~ msgstr "Collection"
 
 #: src/interface/Shop.tsx
 #: components/rtc/room/OutfitPanel.tsx
@@ -3515,8 +3525,8 @@ msgstr "Daily check-in"
 #~ msgstr "Daily check-in +{next}"
 
 #: src/interface/Shop.tsx
-msgid "Daily picks"
-msgstr "Daily picks"
+#~ msgid "Daily picks"
+#~ msgstr "Daily picks"
 
 #: src/interface/Shop.tsx
 msgid "Daily quests"
@@ -5894,8 +5904,12 @@ msgid "In the member list"
 msgstr "In the member list"
 
 #: src/interface/ShopBundles.tsx
-msgid "In this bundle"
-msgstr "In this bundle"
+#~ msgid "In this bundle"
+#~ msgstr "In this bundle"
+
+#: src/interface/ShopBundles.tsx
+msgid "In this set"
+msgstr "In this set"
 
 #: components/ui/components/floating/UserCard.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
@@ -7102,6 +7116,7 @@ msgstr "Month first"
 msgid "Monthly"
 msgstr "Monthly"
 
+#: src/interface/ShopBundles.tsx
 #: src/interface/Friends.tsx
 #: src/interface/channels/text/DMProfilePanel.tsx
 #: src/interface/channels/text/Composition.tsx
@@ -7427,7 +7442,6 @@ msgid "New Password"
 msgstr "New Password"
 
 #: src/interface/ShopHero.tsx
-#: src/interface/Shop.tsx
 msgid "New picks in"
 msgstr "New picks in"
 
@@ -8232,7 +8246,6 @@ msgstr "Override server permissions just for this channel. Anything you don't se
 msgid "Overview"
 msgstr "Overview"
 
-#: src/interface/ShopBundles.tsx
 #: src/interface/Shop.tsx
 #: src/interface/Shop.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
@@ -11352,8 +11365,8 @@ msgid "Today at 21:04"
 msgstr "Today at 21:04"
 
 #: src/interface/Shop.tsx
-msgid "Today in the shop"
-msgstr "Today in the shop"
+#~ msgid "Today in the shop"
+#~ msgstr "Today in the shop"
 
 #: src/interface/Shop.tsx
 #~ msgid "Today: {chat} from chatting · {voice} from voice"
@@ -12478,8 +12491,8 @@ msgid "Who's it for?"
 msgstr "Who's it for?"
 
 #: src/interface/ShopBundles.tsx
-msgid "Whole sets for less than buying each piece"
-msgstr "Whole sets for less than buying each piece"
+#~ msgid "Whole sets for less than buying each piece"
+#~ msgstr "Whole sets for less than buying each piece"
 
 #: components/rtc/room/OutfitPanel.tsx
 msgid "Wings"
@@ -12796,6 +12809,10 @@ msgstr "You need to be {MIN_AGE} or older to use Gangio, so this account has bee
 #: components/auth/src/flows/AuthUI.tsx
 msgid "You need to be at least 13. This isn't shown on your profile."
 msgstr "You need to be at least 13. This isn't shown on your profile."
+
+#: src/interface/ShopBundles.tsx
+msgid "You own the whole set"
+msgstr "You own the whole set"
 
 #: components/modal/modals/ShopCheckout.tsx
 msgid "You own this"
