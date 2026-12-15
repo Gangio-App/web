@@ -486,6 +486,8 @@ function PurchasePanel(props: {
   const [agree, setAgree] = createSignal(false);
   const [step, setStep] = createSignal<"review" | "pay" | "done">("review");
   const [url, setUrl] = createSignal<string>();
+  let win: Window | null = null;
+  let watch: number | undefined;
   const [loading, setLoading] = createSignal(false);
   const [error, setError] = createSignal<string>();
   const [leaving, setLeaving] = createSignal(false);
@@ -515,23 +517,65 @@ function PurchasePanel(props: {
   onCleanup(() => {
     document.removeEventListener("keydown", onKey);
     window.removeEventListener("message", onMessage);
+    clearInterval(watch);
   });
+
+  /** Polar won't run inside a frame, so its card form opens in a small window we keep an eye on */
+  function openWindow(href?: string) {
+    const w = 480;
+    const h = 760;
+    const left = Math.max(0, window.screenX + (window.outerWidth - w) / 2);
+    const top = Math.max(0, window.screenY + (window.outerHeight - h) / 2);
+    win = window.open(href ?? "about:blank", "gangio-pay", `popup,width=${w},height=${h},left=${left},top=${top}`);
+    return win;
+  }
+
+  function watchWindow() {
+    clearInterval(watch);
+    watch = window.setInterval(async () => {
+      if (!win) return;
+      let back = false;
+      try {
+        // Polar sends the window back to our own site once the payment goes through
+        back = win.location.origin === location.origin && win.location.search.includes("checkout");
+      } catch {
+        // still on Polar's site
+      }
+      if (back) {
+        clearInterval(watch);
+        win.close();
+        setStep("done");
+        return;
+      }
+      if (win.closed) {
+        clearInterval(watch);
+        // closed by hand: if the payment did land anyway, still say thanks
+        const me = await call<Me>("me", state.auth.getSession()?.token).catch(() => null);
+        if (kind() === "genesis" && me?.active) setStep("done");
+        else setStep("review");
+      }
+    }, 700);
+  }
 
   async function pay() {
     setError(undefined);
     setLoading(true);
+    // open the window straight from the click so it isn't blocked
+    const w = openWindow();
     try {
       const { url } = await call<{ url: string }>("checkout", state.auth.getSession()?.token, { product: key() });
-      const u = new URL(url);
-      u.searchParams.set("embed", "true");
-      u.searchParams.set("embed_origin", location.origin);
-      u.searchParams.set("theme", "dark");
-      setUrl(u.toString());
+      setUrl(url);
+      if (!w || w.closed) {
+        location.href = url;
+        return;
+      }
+      w.location.href = url;
       setStep("pay");
-      // if the frame never reports in, stop the spinner anyway
-      setTimeout(() => setLoading(false), 6000);
+      watchWindow();
     } catch (e) {
+      w?.close();
       setError((e as Error).message);
+    } finally {
       setLoading(false);
     }
   }
@@ -682,20 +726,39 @@ function PurchasePanel(props: {
 
             {/* 2: card details, Polar's form */}
             <Match when={step() === "pay"}>
-              <div class="frame">
-                <Show when={loading()}>
-                  <div class="loading">
-                    <span class="spin" />
-                  </div>
-                </Show>
-                <iframe src={url()} title={t`Payment`} allow="payment" />
+              <div class="body waiting">
+                <span class="spin big" />
+                <h3>
+                  <Trans>Finish paying in the secure window</Trans>
+                </h3>
+                <p>
+                  <Trans>
+                    Enter your card in the Polar window that just opened. This closes by itself once the payment goes
+                    through.
+                  </Trans>
+                </p>
+                <div class="summary">
+                  <span>{title()}</span>
+                  <strong>{trial() ? "$0.00" : plan().price}</strong>
+                </div>
+                <button class="reopen" onClick={() => (win && !win.closed ? win.focus() : openWindow(url()))}>
+                  <Symbol size={16}>open_in_new</Symbol>
+                  <Trans>Show the payment window</Trans>
+                </button>
               </div>
               <div class="foot slim">
                 <span class="secure">
                   <Symbol size={14}>lock</Symbol>
                   <Trans>Card details go straight to our payment partner, Polar. Gangio never sees them.</Trans>
                 </span>
-                <button class="back" onClick={() => setStep("review")}>
+                <button
+                  class="back"
+                  onClick={() => {
+                    clearInterval(watch);
+                    win?.close();
+                    setStep("review");
+                  }}
+                >
                   <Trans>Back</Trans>
                 </button>
               </div>
@@ -766,7 +829,7 @@ const Sheet = styled("div", {
     boxShadow: "0 24px 64px -16px rgba(0, 0, 0, 0.6), inset 0 0 0 1px var(--gangio-divider)",
     animation: "gangioMenuRise 0.26s cubic-bezier(.23, 1, .32, 1)",
     transition: "max-width 0.3s cubic-bezier(.23, 1, .32, 1)",
-    "&[data-step=pay]": { maxWidth: "520px", height: "min(720px, calc(100vh - 32px))" },
+
     "& button": { font: "inherit", cursor: "pointer" },
     "& .top": {
       display: "flex",
@@ -928,9 +991,35 @@ const Sheet = styled("div", {
       "&:active:not(:disabled)": { transform: "scale(0.97)" },
       "&:disabled": { opacity: 0.45, cursor: "default" },
     },
-    "& .frame": { position: "relative", flex: 1, minHeight: 0, background: "var(--md-sys-color-surface-container-low)" },
-    "& .frame iframe": { width: "100%", height: "100%", border: "none", display: "block" },
-    "& .loading": { position: "absolute", inset: 0, display: "grid", placeItems: "center" },
+    "& .waiting": { alignItems: "center", textAlign: "center", padding: "30px 26px 24px", gap: "10px" },
+    "& .waiting h3": { margin: "8px 0 0", fontSize: "19px", fontWeight: 800 },
+    "& .waiting p": { margin: 0, maxWidth: "340px", fontSize: "13.5px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& .spin.big": { width: "34px", height: "34px", borderWidth: "3px", color: "var(--md-sys-color-primary)" },
+    "& .summary": {
+      display: "flex",
+      justifyContent: "space-between",
+      alignSelf: "stretch",
+      marginTop: "8px",
+      padding: "12px 14px",
+      borderRadius: "10px",
+      fontSize: "14px",
+      fontWeight: 700,
+      background: "var(--md-sys-color-surface-container-high)",
+    },
+    "& .reopen": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "6px",
+      marginTop: "4px",
+      padding: "8px 12px",
+      border: "none",
+      borderRadius: "8px",
+      fontWeight: 700,
+      fontSize: "13px",
+      color: "var(--md-sys-color-on-surface)",
+      background: "transparent",
+      _hover: { background: "var(--md-sys-color-surface-container-high)" },
+    },
     "& .secure": {
       display: "flex",
       alignItems: "center",

@@ -34,7 +34,7 @@ import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import MdClose from "@material-design-icons/svg/outlined/close.svg?component-solid";
 
-import { SidebarBase } from "./common";
+import { SidebarBase, SidebarResize } from "./common";
 
 interface Props {
   /**
@@ -245,6 +245,7 @@ export const HomeSidebar = (props: Props) => {
           </Deferred>
         </List>
       </div>
+      <SidebarResize />
     </SidebarBase>
   );
 };
@@ -550,6 +551,6 @@ function Entry(
 const List = styled("div", {
   base: {
     paddingLeft: "var(--gap-md)",
-    width: "var(--layout-width-channel-sidebar)",
+    width: "var(--gangio-nav-width, var(--layout-width-channel-sidebar))",
   },
 });

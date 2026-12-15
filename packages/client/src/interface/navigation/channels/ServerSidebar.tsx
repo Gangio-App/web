@@ -10,6 +10,7 @@ import {
   createSignal,
   onCleanup,
 } from "solid-js";
+import { Portal } from "solid-js/web";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import type { API, Channel, Server, ServerFlags } from "stoat.js";
@@ -54,7 +55,7 @@ import MdChevronRight from "@material-design-icons/svg/filled/chevron_right.svg?
 
 import MdSettings from "@material-symbols/svg-400/outlined/settings-fill.svg?component-solid";
 
-import { SidebarBase } from "./common";
+import { SidebarBase, SidebarResize } from "./common";
 
 interface Props {
   /**
@@ -286,6 +287,7 @@ export const ServerSidebar = (props: Props) => {
           )}
         </Draggable>
       </div>
+      <SidebarResize />
     </SidebarBase>
   );
 };
@@ -301,20 +303,61 @@ function ServerInfo(
   const { t } = useLingui();
   const { openModal } = useModals();
 
+  // the header row opens a menu that drops down right under it
+  const [open, setOpen] = createSignal(false);
+  const [rect, setRect] = createSignal<DOMRect>();
+  let row!: HTMLDivElement;
+  let panel: HTMLDivElement | undefined;
+  const toggle = (e: MouseEvent) => {
+    e.stopPropagation();
+    const header = (row.closest("header") ?? row) as HTMLElement;
+    setRect(header.getBoundingClientRect());
+    setOpen(!open());
+  };
+  const onDown = (e: MouseEvent) => {
+    if (!open()) return;
+    const target = e.target as Node;
+    if (panel?.contains(target) || row.contains(target)) return;
+    setOpen(false);
+  };
+  const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+  document.addEventListener("mousedown", onDown);
+  document.addEventListener("keydown", onKey);
+  onCleanup(() => {
+    document.removeEventListener("mousedown", onDown);
+    document.removeEventListener("keydown", onKey);
+  });
+
   return (
-    <Row align grow minWidth={0}>
+    <Row align grow minWidth={0} ref={row}>
       <ServerBadge flags={props.server.flags} />
-      <ServerName onClick={props.openServerInfo}>
+      <ServerName onClick={toggle} title={props.server.name}>
         <TextWithEmoji content={props.server.name} />
       </ServerName>
       <ServerMenuButton
         type="button"
         aria-label={t`Server menu`}
+        aria-expanded={open()}
+        data-open={open() ? "" : undefined}
         data-banner={props.server.banner ? "" : undefined}
-        use:floating={{ ...props.menuGenerator(props.server), contextMenuHandler: "click" }}
+        onClick={toggle}
       >
         <Symbol size={20}>expand_more</Symbol>
       </ServerMenuButton>
+      <Show when={open() && rect()}>
+        {(r) => (
+          <Portal>
+            <HeaderMenu
+              ref={panel}
+              style={{ top: `${r().bottom + 6}px`, left: `${r().left + 8}px`, width: `${r().width - 16}px` }}
+              // a picked item does its thing, then the menu goes away
+              onClick={() => setTimeout(() => setOpen(false))}
+            >
+              {props.menuGenerator(props.server).contextMenu?.()}
+            </HeaderMenu>
+          </Portal>
+        )}
+      </Show>
       <Show when={!perksFor(props.server.id)?.progress_bar}>
       <BoostChip
         type="button"
@@ -448,6 +491,22 @@ const ServerMenuButton = styled("button", {
     _hover: { background: "color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent)" },
     _active: { transform: "scale(0.9)" },
     "&[data-banner]": { _hover: { background: "rgba(0, 0, 0, 0.35)" } },
+    "& span": { transition: "transform 0.22s cubic-bezier(.22,1,.36,1)" },
+    "&[data-open] span": { transform: "rotate(180deg)" },
+  },
+});
+
+/** The server menu, under the header and as wide as it */
+const HeaderMenu = styled("div", {
+  base: {
+    position: "fixed",
+    zIndex: 120,
+    maxHeight: "calc(100vh - 120px)",
+    overflowY: "auto",
+    transformOrigin: "top center",
+    animation: "gangioDrop 0.16s cubic-bezier(.22,1,.36,1)",
+    // the shared menu grows to the panel's width
+    "& > *": { width: "100% !important", minWidth: "0 !important", maxWidth: "none !important" },
   },
 });
 
@@ -455,6 +514,7 @@ const ServerName = styled("a", {
   base: {
     flexGrow: 1,
     minWidth: 0,
+    cursor: "pointer",
 
     overflow: "hidden",
     whiteSpace: "nowrap",

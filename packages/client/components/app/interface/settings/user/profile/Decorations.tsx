@@ -8,6 +8,7 @@ import { GangCoin } from "@revolt/app/interface/GangCoin";
 import { TagPill } from "@revolt/app/interface/ServerTag";
 import { TypingVibeSettings } from "@revolt/app/interface/vibes/TypingVibeSettings";
 import { useClient } from "@revolt/client";
+import { createOwnProfileResource } from "@revolt/client/resources";
 import {
   NameStyle,
   ShopItem,
@@ -58,6 +59,9 @@ export function Decorations(props: { tab?: Tab }) {
   const [query, setQuery] = createSignal("");
   const [filter, setFilter] = createSignal<Filter>("all");
   const [trying, setTrying] = createSignal<ShopItem>();
+  /** Pin the preview to what you're wearing now, even while hovering */
+  const [pinWorn, setPinWorn] = createSignal(false);
+  const profile = createOwnProfileResource();
   const [detail, setDetail] = createSignal<ShopItem | "none-frame" | "none-effect" | "none-font">();
   const [busy, setBusy] = createSignal(false);
   const [error, setError] = createSignal<string>();
@@ -98,11 +102,12 @@ export function Decorations(props: { tab?: Tab }) {
   };
 
   const previewFrame = () => {
-    const tried = trying();
+    const tried = pinWorn() ? undefined : trying();
     if (tried?.type === "frame") return tried.image ?? undefined;
     return shop()?.items.find((i) => i.id === shop()?.equipped)?.image ?? undefined;
   };
-  const previewName = () => (shop() ? nameStyle(shop()!, trying()) : {});
+  const previewName = () => (shop() ? nameStyle(shop()!, pinWorn() ? undefined : trying()) : {});
+  const timeNow = () => new Date().toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
 
   async function wear(kind: Kind, item: ShopItem | null) {
     setBusy(true);
@@ -239,7 +244,10 @@ export function Decorations(props: { tab?: Tab }) {
               type="button"
               data-on={worn(p.kind) === item.id ? "" : undefined}
               data-trying={trying()?.id === item.id ? "" : undefined}
-              onMouseEnter={() => setTrying(item)}
+              onMouseEnter={() => {
+                setPinWorn(false);
+                setTrying(item);
+              }}
               onMouseLeave={() => !detail() && setTrying()}
               onClick={() => open(item)}
             >
@@ -475,19 +483,37 @@ export function Decorations(props: { tab?: Tab }) {
       </div>
 
       <aside class="side">
-        <h3>
-          <Symbol size={20}>visibility</Symbol>
-          <Trans>Preview</Trans>
-          <Show when={trying()}>
-            <span class="trying">
-              <Trans>Trying on</Trans>
-            </span>
-          </Show>
-        </h3>
+        <div class="mode" role="radiogroup" aria-label={t`Preview`}>
+          <button
+            role="radio"
+            aria-checked={pinWorn() || !trying()}
+            data-on={pinWorn() || !trying() ? "" : undefined}
+            onClick={() => setPinWorn(true)}
+          >
+            <Trans>Worn</Trans>
+          </button>
+          <button
+            role="radio"
+            aria-checked={!pinWorn() && !!trying()}
+            data-on={!pinWorn() && trying() ? "" : undefined}
+            onClick={() => setPinWorn(false)}
+          >
+            <Trans>Trying on</Trans>
+            <Show when={!pinWorn() && trying()}>
+              <i class="live" />
+            </Show>
+          </button>
+        </div>
         <Card>
-          <div class="banner" />
+          <div
+            class="banner"
+            style={{
+              "background-image": profile.data?.animatedBannerURL ? `url('${profile.data.animatedBannerURL}')` : undefined,
+            }}
+          />
           <div class="avatar">
-            <Avatar size={80} src={user().animatedAvatarURL} fallback={user().displayName} frame={previewFrame()} />
+            <Avatar size={92} src={user().animatedAvatarURL} fallback={user().displayName} frame={previewFrame()} />
+            <span class="dot" />
           </div>
           <div class="who">
             <strong>
@@ -504,24 +530,46 @@ export function Decorations(props: { tab?: Tab }) {
           </div>
         </Card>
         <h4>
+          <Symbol size={15}>group</Symbol>
           <Trans>In the member list</Trans>
         </h4>
         <Member>
-          <Avatar size={36} src={user().animatedAvatarURL} fallback={user().displayName} frame={previewFrame()} />
+          <span class="av">
+            <Avatar size={34} src={user().animatedAvatarURL} fallback={user().displayName} frame={previewFrame()} />
+            <span class="dot" />
+          </span>
           <StyledName style={previewName()}>{user().displayName}</StyledName>
+          <Show when={wornTag()}>{(w) => <TagPill server={w().server} tag={w()} />}</Show>
         </Member>
         <h4>
+          <Symbol size={15}>chat_bubble</Symbol>
           <Trans>In chat</Trans>
         </h4>
-        <Member>
-          <Avatar size={36} src={user().animatedAvatarURL} fallback={user().displayName} frame={previewFrame()} />
+        <Member data-chat="">
+          <Avatar size={38} src={user().animatedAvatarURL} fallback={user().displayName} frame={previewFrame()} />
           <span class="msg">
-            <StyledName style={previewName()}>{user().displayName}</StyledName>
+            <span class="line">
+              <StyledName style={previewName()}>{user().displayName}</StyledName>
+              <time>{timeNow()}</time>
+            </span>
             <small>
               <Trans>gg, one more?</Trans>
             </small>
           </span>
         </Member>
+        <h4>
+          <Symbol size={15}>graphic_eq</Symbol>
+          <Trans>In voice</Trans>
+        </h4>
+        <Voice>
+          <span class="ring">
+            <Avatar size={58} src={user().animatedAvatarURL} fallback={user().displayName} frame={previewFrame()} />
+          </span>
+          <span class="label">
+            <Symbol size={13} fill>mic</Symbol>
+            <StyledName style={previewName()}>{user().displayName}</StyledName>
+          </span>
+        </Voice>
       </aside>
 
       <Dialog
@@ -604,7 +652,7 @@ export function Decorations(props: { tab?: Tab }) {
 const Layout = styled("div", {
   base: {
     display: "grid",
-    gridTemplateColumns: "minmax(0, 1fr) 260px",
+    gridTemplateColumns: "minmax(0, 1fr) 300px",
     gap: "28px",
     alignItems: "start",
     paddingBottom: "24px",
@@ -643,7 +691,34 @@ const Layout = styled("div", {
       color: "var(--md-sys-color-primary)",
       background: "color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent)",
     },
+    "& .side .mode": {
+      display: "flex",
+      padding: "3px",
+      borderRadius: "10px",
+      background: "var(--md-sys-color-surface-container)",
+      "& button": {
+        flex: 1,
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: "6px",
+        height: "30px",
+        border: "none",
+        borderRadius: "8px",
+        cursor: "pointer",
+        fontSize: "13px",
+        fontWeight: 700,
+        color: "var(--md-sys-color-on-surface-variant)",
+        background: "transparent",
+        transition: "background 0.15s, color 0.15s",
+        "&[data-on]": { color: "var(--md-sys-color-on-surface)", background: "var(--md-sys-color-surface-container-highest)" },
+      },
+      "& .live": { width: "6px", height: "6px", borderRadius: "50%", background: "#10b981" },
+    },
     "& .side h4": {
+      display: "flex",
+      alignItems: "center",
+      gap: "6px",
       margin: "8px 0 0",
       fontSize: "12px",
       fontWeight: 800,
@@ -832,12 +907,30 @@ const Card = styled("div", {
     background: "var(--md-sys-color-surface-container)",
     boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent)",
     "& .banner": {
-      height: "70px",
-      background: "color-mix(in srgb, var(--md-sys-color-primary) 30%, var(--md-sys-color-surface-container-high))",
+      height: "104px",
+      backgroundSize: "cover",
+      backgroundPosition: "center",
+      backgroundColor: "color-mix(in srgb, var(--md-sys-color-primary) 30%, var(--md-sys-color-surface-container-high))",
     },
-    "& .avatar": { margin: "-40px 0 0 16px", width: "fit-content", borderRadius: "50%" },
-    "& .who": { display: "flex", flexDirection: "column", gap: "2px", padding: "8px 16px 16px" },
-    "& .who strong": { display: "flex", alignItems: "center", gap: "8px", fontSize: "18px", fontWeight: 900 },
+    "& .avatar": {
+      position: "relative",
+      margin: "-48px 0 0 16px",
+      width: "fit-content",
+      borderRadius: "50%",
+      boxShadow: "0 0 0 5px var(--md-sys-color-surface-container)",
+    },
+    "& .dot": {
+      position: "absolute",
+      right: "4px",
+      bottom: "4px",
+      width: "18px",
+      height: "18px",
+      borderRadius: "50%",
+      background: "#10b981",
+      boxShadow: "0 0 0 4px var(--md-sys-color-surface-container)",
+    },
+    "& .who": { display: "flex", flexDirection: "column", gap: "2px", padding: "10px 16px 16px" },
+    "& .who strong": { display: "flex", alignItems: "center", gap: "8px", fontSize: "19px", fontWeight: 900 },
     "& .who span": { fontSize: "13px", color: "var(--md-sys-color-on-surface-variant)" },
   },
 });
@@ -853,8 +946,51 @@ const Member = styled("div", {
     fontWeight: 700,
     background: "var(--md-sys-color-surface-container)",
     boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent)",
-    "& .msg": { display: "flex", flexDirection: "column", gap: "1px", minWidth: 0 },
-    "& small": { fontSize: "13.5px", fontWeight: 400, color: "var(--md-sys-color-on-surface)" },
+    "& .av": { position: "relative", display: "grid" },
+    "& .av .dot": {
+      position: "absolute",
+      right: "-1px",
+      bottom: "-1px",
+      width: "11px",
+      height: "11px",
+      borderRadius: "50%",
+      background: "#10b981",
+      boxShadow: "0 0 0 3px var(--md-sys-color-surface-container)",
+    },
+    "&[data-chat]": { alignItems: "flex-start" },
+    "& .msg": { display: "flex", flexDirection: "column", gap: "2px", minWidth: 0 },
+    "& .line": { display: "flex", alignItems: "baseline", gap: "8px" },
+    "& time": { fontSize: "11.5px", fontWeight: 500, color: "var(--md-sys-color-outline)" },
+    "& small": { fontSize: "14px", fontWeight: 400, color: "var(--md-sys-color-on-surface)" },
+  },
+});
+
+/** A voice tile like the call grid: you, speaking */
+const Voice = styled("div", {
+  base: {
+    position: "relative",
+    display: "grid",
+    placeItems: "center",
+    aspectRatio: "16 / 9",
+    borderRadius: "14px",
+    background: "var(--md-sys-color-surface-container)",
+    boxShadow: "inset 0 0 0 2px #10b981",
+    "& .ring": { borderRadius: "50%", boxShadow: "0 0 0 3px #10b981", animation: "gangioBob 2.4s ease-in-out infinite" },
+    "& .label": {
+      position: "absolute",
+      left: "8px",
+      bottom: "8px",
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "4px",
+      maxWidth: "calc(100% - 16px)",
+      padding: "3px 8px",
+      borderRadius: "8px",
+      fontSize: "12.5px",
+      fontWeight: 700,
+      background: "rgba(0, 0, 0, 0.55)",
+      color: "#fff",
+    },
   },
 });
 

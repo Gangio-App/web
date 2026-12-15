@@ -105,23 +105,52 @@ interface Props {
 const Base = styled("div", {
   base: {
     flexGrow: 1,
-
-    paddingInlineEnd: "var(--gap-md)",
-    paddingBlock: "var(--gap-sm)",
-    borderStartRadius: "var(--borderRadius-xl)",
+    minWidth: 0,
+    minHeight: "52px",
 
     display: "flex",
+    alignItems: "flex-end",
+    gap: "2px",
+    paddingInline: "6px 8px",
+    paddingBlock: "6px",
+    borderRadius: "16px",
+
     background: "var(--md-sys-color-surface-container-high)",
     color: "var(--md-sys-color-on-surface)",
+    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent)",
+    transition: "box-shadow 0.18s, background 0.18s",
+
+    // typing: the edge picks up the accent
+    "&:focus-within": {
+      boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-primary) 55%, transparent)",
+    },
+
+    // icons sit quiet until you reach for them
+    "& button": {
+      color: "var(--md-sys-color-on-surface-variant)",
+      transition: "color 0.15s, background 0.15s, transform 0.12s",
+    },
+    "& button:hover": { color: "var(--md-sys-color-on-surface)" },
+    "& button:active": { transform: "scale(0.92)" },
+
+    // the attach button is a round one at the start
+    "& > div:first-child button": {
+      width: "32px",
+      height: "32px",
+      minWidth: "32px",
+      borderRadius: "50%",
+      color: "var(--md-sys-color-on-surface)",
+      background: "var(--md-sys-color-surface-container-highest)",
+    },
+    "& > div:first-child button:hover": {
+      color: "var(--md-sys-color-on-primary)",
+      background: "var(--md-sys-color-primary)",
+    },
   },
   variants: {
     hasActionsAppend: {
-      true: {
-        borderEndRadius: "var(--borderRadius-md)",
-      },
-      false: {
-        borderEndRadius: "var(--borderRadius-xl)",
-      },
+      true: {},
+      false: {},
     },
   },
   defaultVariants: {
@@ -135,9 +164,17 @@ const Parent = styled("div", {
     flexShrink: 0,
 
     display: "flex",
-    gap: "var(--gap-md)",
+    alignItems: "flex-end",
+    gap: "8px",
     margin: "0 0 var(--gap-md) 0",
     maxHeight: "var(--layout-height-message-box)",
+
+    // the send button matches the box
+    "& > :not(:first-child) button, & > button:not(:first-child)": {
+      width: "52px",
+      height: "52px",
+      borderRadius: "16px",
+    },
   },
 });
 
@@ -160,7 +197,9 @@ export const InlineIcon = styled("div", {
   base: {
     flexShrink: 0,
     display: "flex",
-    alignItems: "end",
+    // stays on the last line while a long message grows the box
+    alignItems: "flex-end",
+    alignSelf: "stretch",
     justifyContent: "center",
   },
   variants: {
@@ -169,10 +208,10 @@ export const InlineIcon = styled("div", {
         width: "14px",
       },
       normal: {
-        width: "42px",
+        width: "38px",
       },
       wide: {
-        width: "62px",
+        width: "46px",
       },
     },
   },

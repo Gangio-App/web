@@ -920,6 +920,10 @@ msgstr "a day, like today or 2026-12-14"
 msgid "A frame around your avatar, everywhere you show up."
 msgstr "A frame around your avatar, everywhere you show up."
 
+#: src/interface/Shop.tsx
+msgid "A fresh set every day at midnight. Grab them before they rotate out."
+msgstr "A fresh set every day at midnight. Grab them before they rotate out."
+
 #: src/interface/Genesis.tsx
 msgid "a month"
 msgstr "a month"
@@ -2347,8 +2351,8 @@ msgstr "Collect badge"
 #~ msgstr "Collect Badge & Dismiss"
 
 #: src/interface/Shop.tsx
-msgid "Collection"
-msgstr "Collection"
+#~ msgid "Collection"
+#~ msgstr "Collection"
 
 #: src/interface/Shop.tsx
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
@@ -2977,6 +2981,10 @@ msgstr "Daily check-in"
 #: src/interface/Shop.tsx
 #~ msgid "Daily check-in +{next}"
 #~ msgstr "Daily check-in +{next}"
+
+#: src/interface/Shop.tsx
+msgid "Daily picks"
+msgstr "Daily picks"
 
 #: src/interface/Shop.tsx
 msgid "Daily quests"
@@ -3806,6 +3814,10 @@ msgstr "Enter the code from the app"
 msgid "Enter the code your teen gave you."
 msgstr "Enter the code your teen gave you."
 
+#: src/interface/Genesis.tsx
+msgid "Enter your card in the Polar window that just opened. This closes by itself once the payment goes through."
+msgstr "Enter your card in the Polar window that just opened. This closes by itself once the payment goes through."
+
 #: components/auth/src/flows/Form.tsx
 msgid "Enter your current password."
 msgstr "Enter your current password."
@@ -3841,8 +3853,8 @@ msgid "Equip"
 msgstr "Equip"
 
 #: src/interface/Shop.tsx
-msgid "Equipped"
-msgstr "Equipped"
+#~ msgid "Equipped"
+#~ msgstr "Equipped"
 
 #: src/interface/Shop.tsx
 #~ msgid "Equipped · Remove"
@@ -3968,7 +3980,6 @@ msgid "Family Center"
 msgstr "Family Center"
 
 #: src/interface/Shop.tsx
-#: src/interface/Shop.tsx
 msgid "Featured"
 msgstr "Featured"
 
@@ -4010,6 +4021,10 @@ msgstr "Find servers"
 #: components/auth/src/flows/FlowHome.tsx
 #~ msgid "Find your com<0/>munity,<1/>connect with the world."
 #~ msgstr "Find your com<0/>munity,<1/>connect with the world."
+
+#: src/interface/Genesis.tsx
+msgid "Finish paying in the secure window"
+msgstr "Finish paying in the secure window"
 
 #: components/modal/modals/CreateServer.tsx
 msgid "Finishing up…"
@@ -4978,8 +4993,13 @@ msgid "In the member list"
 msgstr "In the member list"
 
 #: components/ui/components/floating/UserCard.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "In voice"
 msgstr "In voice"
+
+#: src/interface/Shop.tsx
+msgid "In your collection"
+msgstr "In your collection"
 
 #: src/interface/navigation/servers/ServerList.tsx
 #: components/modal/modals/Inbox.tsx
@@ -5476,7 +5496,6 @@ msgstr "Leave group"
 msgid "Leave server"
 msgstr "Leave server"
 
-#: src/interface/Shop.tsx
 #: src/interface/Shop.tsx
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Legendary"
@@ -6361,6 +6380,10 @@ msgstr "New messages since {0}"
 msgid "New Password"
 msgstr "New Password"
 
+#: src/interface/Shop.tsx
+msgid "New picks in"
+msgstr "New picks in"
+
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "New role"
 msgstr "New role"
@@ -7096,7 +7119,6 @@ msgid "Paw"
 msgstr "Paw"
 
 #: src/interface/Genesis.tsx
-#: src/interface/Genesis.tsx
 msgid "Payment"
 msgstr "Payment"
 
@@ -7333,7 +7355,6 @@ msgstr "Post poll"
 #~ msgid "Powered by RNNoise"
 #~ msgstr "Powered by RNNoise"
 
-#: src/interface/Shop.tsx
 #: components/modal/modals/CreateCategory.tsx
 #: components/app/interface/settings/user/Notifications.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
@@ -7516,8 +7537,8 @@ msgid "Rare"
 msgstr "Rare"
 
 #: src/interface/Shop.tsx
-msgid "Rarity"
-msgstr "Rarity"
+#~ msgid "Rarity"
+#~ msgstr "Rarity"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "React"
@@ -8283,8 +8304,6 @@ msgstr "Send a new code in {0}s"
 msgid "Send another code"
 msgstr "Send another code"
 
-#: src/interface/Shop.tsx
-#: src/interface/Shop.tsx
 #: components/modal/modals/ShopGift.tsx
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Send as a gift"
@@ -8732,6 +8751,10 @@ msgstr "Show send message button"
 #: components/app/interface/settings/user/Native.tsx
 msgid "Show that you're on Gangio in your Discord rich presence."
 msgstr "Show that you're on Gangio in your Discord rich presence."
+
+#: src/interface/Genesis.tsx
+msgid "Show the payment window"
+msgstr "Show the payment window"
 
 #: components/app/interface/settings/user/Notifications.tsx
 msgid "Show what the message says. Turn off if people can see your screen."
@@ -9416,8 +9439,8 @@ msgid "The password is too short."
 msgstr "The password is too short."
 
 #: src/interface/Shop.tsx
-msgid "The rarest frames and styles in Gangio."
-msgstr "The rarest frames and styles in Gangio."
+#~ msgid "The rarest frames and styles in Gangio."
+#~ msgstr "The rarest frames and styles in Gangio."
 
 #: components/app/interface/settings/user/DataPrivacy.tsx
 msgid "The rules for using Gangio."
@@ -9660,6 +9683,10 @@ msgstr "to move"
 #: components/modal/modals/CustomStatus.tsx
 msgid "Today"
 msgstr "Today"
+
+#: src/interface/Shop.tsx
+msgid "Today in the shop"
+msgstr "Today in the shop"
 
 #: src/interface/Shop.tsx
 #~ msgid "Today: {chat} from chatting · {voice} from voice"
@@ -10433,6 +10460,10 @@ msgstr "Wear a tag from one of your servers next to your name."
 msgid "Wear it and everyone sees it on your profile, in chat and in the member list."
 msgstr "Wear it and everyone sees it on your profile, in chat and in the member list."
 
+#: src/interface/Shop.tsx
+msgid "Wearing"
+msgstr "Wearing"
+
 #: components/app/interface/settings/channel/webhooks/ViewWebhook.tsx
 #: components/app/interface/channels/text/Message.tsx
 msgid "Webhook"
@@ -10645,6 +10676,10 @@ msgstr "With overrides"
 #: components/app/interface/TwoFactorReminder.tsx
 msgid "Works with any authenticator app"
 msgstr "Works with any authenticator app"
+
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "Worn"
+msgstr "Worn"
 
 #: components/modal/modals/CreateGroupOrServer.tsx
 msgid "Would you like to create a new group or server?"

@@ -341,14 +341,13 @@ export function Shop() {
         style={{ "animation-delay": `${Math.min(props.index, 12) * 35}ms` }}
       >
         <button class="stage" onClick={() => details(props.item)} aria-label={props.item.name}>
-          {props.preview}
-          <span class="rarity">
-            <i />
-            {rarityLabel(props.item.rarity)}
-          </span>
-          <Show when={props.equipped}>
-            <span class="tick">
-              <Symbol size={14} fill>check</Symbol>
+          <span class="art">{props.preview}</span>
+          <Show when={owned()}>
+            <span class="chip">
+              <Show when={props.equipped} fallback={<Trans>Owned</Trans>}>
+                <Symbol size={13} fill>check_circle</Symbol>
+                <Trans>Wearing</Trans>
+              </Show>
             </span>
           </Show>
         </button>
@@ -359,9 +358,7 @@ export function Shop() {
               when={!owned()}
               fallback={
                 <span class="state">
-                  <Show when={props.equipped} fallback={<Trans>Owned</Trans>}>
-                    <Trans>Equipped</Trans>
-                  </Show>
+                  <Trans>In your collection</Trans>
                 </span>
               }
             >
@@ -428,7 +425,7 @@ export function Shop() {
         case "frame":
           return (
             <Avatar
-              size={props.wide ? 112 : 84}
+              size={104}
               src={client().user?.animatedAvatarURL}
               fallback={client().user?.displayName}
               frame={item.image ?? undefined}
@@ -451,10 +448,10 @@ export function Shop() {
             <span style={{ display: "flex", "flex-direction": "column", "align-items": "center", gap: "10px" }}>
               <VibeEmojis
                 vibe={{ emojis: item.preset?.emojis ?? [], animation: item.style ?? "none", text: "" }}
-                size={30}
-                style={{ gap: "8px" }}
+                size={34}
+                style={{ gap: "10px" }}
               />
-              <span style={{ "font-size": "12.5px", "font-weight": 600, color: "var(--md-sys-color-on-surface-variant)" }}>
+              <span style={{ "font-size": "13px", "font-weight": 600, color: "var(--md-sys-color-on-surface-variant)" }}>
                 <VibeText vibe={{ emojis: [], animation: item.style ?? "none", text: item.preset?.text ?? "" }} />
               </span>
             </span>
@@ -601,11 +598,20 @@ export function Shop() {
                 {/* All: a featured collection, Genesis, then every category */}
                 <Show when={tab() === "all"}>
                   {(() => {
-                    const legendary = () =>
-                      [...p().items]
-                        .filter((i) => i.rarity === "legendary")
-                        .sort((a, b) => Number(p().owned.includes(a.id)) - Number(p().owned.includes(b.id)) || b.price - a.price)
-                        .slice(0, 3);
+                    // four picks that change at midnight, the same for everyone that day
+                    const picks = () => {
+                      const d = new Date();
+                      const seed = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+                      const hash = (s: string) => [...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) | 0, 7);
+                      const pool = p().items.filter((i) => i.type !== "name_color");
+                      return [...pool]
+                        .sort(
+                          (a, b) =>
+                            Number(p().owned.includes(a.id)) - Number(p().owned.includes(b.id)) ||
+                            hash(a.id + seed) - hash(b.id + seed),
+                        )
+                        .slice(0, 4);
+                    };
                     const sections = () =>
                       [
                         { tab: "frames" as Tab, title: t`Avatar frames`, items: ofType(p(), "frame") },
@@ -618,27 +624,31 @@ export function Shop() {
                       ].filter((x) => x.items.length);
                     return (
                       <>
-                        <Show when={legendary().length}>
-                          <Collection>
-                            <div class="banner" style={{ "background-image": `url('${SHOP_HERO}')` }}>
-                              <div class="text">
+                        <Show when={picks().length}>
+                          <Daily style={{ "background-image": `url('${SHOP_HERO}')` }}>
+                            <div class="head">
+                              <div class="lead">
                                 <span class="eyebrow">
-                                  <Trans>Collection</Trans>
+                                  <Trans>Daily picks</Trans>
                                 </span>
                                 <h1>
-                                  <Trans>Legendary</Trans>
+                                  <Trans>Today in the shop</Trans>
                                 </h1>
                                 <p>
-                                  <Trans>The rarest frames and styles in Gangio.</Trans>
+                                  <Trans>A fresh set every day at midnight. Grab them before they rotate out.</Trans>
                                 </p>
+                              </div>
+                              <div class="clock">
+                                <span class="lbl">
+                                  <Trans>New picks in</Trans>
+                                </span>
+                                <MidnightClock />
                               </div>
                             </div>
                             <div class="row">
-                              <For each={legendary()}>
-                                {(item, i) => <AnyCard p={p()} item={item} index={i()} wide={i() === 0} />}
-                              </For>
+                              <For each={picks()}>{(item, i) => <AnyCard p={p()} item={item} index={i()} />}</For>
                             </div>
-                          </Collection>
+                          </Daily>
                         </Show>
 
                         <GenesisStrip>
@@ -719,7 +729,6 @@ export function Shop() {
                         <option value="featured">{t`Featured`}</option>
                         <option value="low">{t`Price: low to high`}</option>
                         <option value="high">{t`Price: high to low`}</option>
-                        <option value="rarity">{t`Rarity`}</option>
                       </select>
                     </label>
                   </Toolbar>
@@ -736,7 +745,7 @@ export function Shop() {
                           equipped={p().equipped === item.id}
                           preview={
                             <Avatar
-                              size={76}
+                              size={104}
                               src={client().user?.animatedAvatarURL}
                               fallback={client().user?.displayName}
                               frame={item.image ?? undefined}
@@ -747,87 +756,11 @@ export function Shop() {
                           onRemove={() => run(item.id, () => shopEquip(token(), null), () => t`Frame removed`)}
                         />
                     );
-                    // the priciest frame you don't own yet leads the page
-                    const featured = () =>
-                      show() === "all" && sort() === "featured"
-                        ? [...ofType(p(), "frame")]
-                            .filter((f) => !p().owned.includes(f.id))
-                            .sort((a, b) => RANK[b.rarity] - RANK[a.rarity] || b.price - a.price)[0]
-                        : undefined;
-                    const sections = () =>
-                      sort() === "featured"
-                        ? (["legendary", "epic", "rare", "common"] as const)
-                            .map((r) => ({ r, items: ofType(p(), "frame").filter((f) => f.rarity === r) }))
-                            .filter((g) => g.items.length)
-                        : [{ r: undefined, items: ofType(p(), "frame") }];
                     return (
                       <>
-                        <Show when={featured()}>
-                          {(f) => (
-                            <Featured class={glow({ r: f().rarity })}>
-                              <div class="art">
-                                <Avatar
-                                  size={112}
-                                  src={client().user?.animatedAvatarURL}
-                                  fallback={client().user?.displayName}
-                                  frame={f().image ?? undefined}
-                                />
-                              </div>
-                              <div class="info">
-                                <span class="eyebrow">
-                                  <Symbol size={14} fill>star</Symbol>
-                                  <Trans>Featured</Trans>
-                                </span>
-                                <h2>{f().name}</h2>
-                                <span class="rarity">
-                                  <i />
-                                  {rarityLabel(f().rarity)}
-                                </span>
-                                <div class="buy">
-                                  <Action
-                                    data-kind={p().balance >= priceOf(f()) ? "buy" : "locked"}
-                                    disabled={p().balance < priceOf(f()) || busy() === f().id}
-                                    onClick={() => checkout(f())}
-                                  >
-                                    <Show when={priceOf(f()) < f().price}>
-                                      <s>{f().price.toLocaleString()}</s>
-                                    </Show>
-                                    <Coin size={15} />
-                                    {priceOf(f()).toLocaleString()}
-                                  </Action>
-                                  <Gift
-                                    aria-label={t`Send as a gift`}
-                                    title={t`Send as a gift`}
-                                    onClick={() =>
-                                      openModal({ type: "shop_gift", item: f(), balance: p().balance, onSent: () => refetch() })
-                                    }
-                                  >
-                                    <Symbol size={18} fill>redeem</Symbol>
-                                  </Gift>
-                                  <button class="peek" onClick={() => details(f())}>
-                                    <Trans>Preview</Trans>
-                                  </button>
-                                </div>
-                              </div>
-                            </Featured>
-                          )}
-                        </Show>
-                        <For each={sections()}>
-                          {(g) => (
-                            <>
-                              <Show when={g.r}>
-                                <SubTitle class={glow({ r: g.r! })} data-rarity="">
-                                  <i />
-                                  {rarityLabel(g.r!)}
-                                  <span class="count">{g.items.length}</span>
-                                </SubTitle>
-                              </Show>
-                              <Grid>
-                                <For each={g.items}>{(item, i) => frameCard(item, i())}</For>
-                              </Grid>
-                            </>
-                          )}
-                        </For>
+                        <Grid>
+                          <For each={ofType(p(), "frame")}>{(item, i) => frameCard(item, i())}</For>
+                        </Grid>
                       </>
                     );
                   })()}
@@ -853,8 +786,8 @@ export function Shop() {
                             <span style={{ display: "flex", "flex-direction": "column", "align-items": "center", gap: "10px" }}>
                               <VibeEmojis
                                 vibe={{ emojis: item.preset?.emojis ?? [], animation: item.style ?? "none", text: "" }}
-                                size={30}
-                                style={{ gap: "8px" }}
+                                size={34}
+                                style={{ gap: "10px" }}
                               />
                               <span style={{ "font-size": "12.5px", "font-weight": 600, color: "var(--md-sys-color-on-surface-variant)" }}>
                                 <VibeText vibe={{ emojis: [], animation: item.style ?? "none", text: item.preset?.text ?? "" }} />
@@ -1194,12 +1127,12 @@ const Scroll = styled("div", {
 const Inner = styled("div", {
   base: {
     position: "relative",
-    maxWidth: "980px",
+    maxWidth: "1264px",
     width: "100%",
     margin: "0 auto",
     display: "flex",
     flexDirection: "column",
-    gap: "16px",
+    gap: "20px",
   },
 });
 
@@ -1712,7 +1645,103 @@ const SubTitle = styled("h3", {
 });
 
 const Grid = styled("div", {
-  base: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: "12px" },
+  base: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fill, minmax(220px, 244px))",
+    gap: "22px",
+    "@media (max-width: 560px)": { gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))", gap: "12px" },
+  },
+});
+
+/** Hours, minutes and seconds until the daily picks change */
+function MidnightClock() {
+  const left = () => {
+    const now = new Date();
+    const next = new Date(now);
+    next.setHours(24, 0, 0, 0);
+    return Math.max(0, Math.floor((next.getTime() - now.getTime()) / 1000));
+  };
+  const [secs, setSecs] = createSignal(left());
+  const timer = setInterval(() => setSecs(left()), 1000);
+  onCleanup(() => clearInterval(timer));
+  const two = (n: number) => String(n).padStart(2, "0");
+  return (
+    <span class="face">
+      <span>{two(Math.floor(secs() / 3600))}</span>
+      <i>:</i>
+      <span>{two(Math.floor((secs() % 3600) / 60))}</span>
+      <i>:</i>
+      <span>{two(secs() % 60)}</span>
+    </span>
+  );
+}
+
+/** Daily picks: a band over the shop art with a big countdown and its cards */
+const Daily = styled("section", {
+  base: {
+    position: "relative",
+    isolation: "isolate",
+    display: "flex",
+    flexDirection: "column",
+    gap: "22px",
+    padding: "28px",
+    borderRadius: "22px",
+    overflow: "hidden",
+    backgroundColor: "#06291f",
+    backgroundSize: "cover",
+    backgroundPosition: "70% 30%",
+    boxShadow: "inset 0 0 0 1px rgba(110, 231, 183, 0.16)",
+    animation: "gangioFadeUp 0.4s cubic-bezier(.22,1,.36,1) both",
+    // darken the art so text and cards read
+    "&::before": {
+      content: '""',
+      position: "absolute",
+      inset: 0,
+      zIndex: -1,
+      background: "linear-gradient(180deg, rgba(3, 16, 12, 0.55), rgba(3, 14, 11, 0.92) 70%)",
+    },
+    "& .head": { display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "16px 32px" },
+    "& .lead": { display: "flex", flexDirection: "column", gap: "6px", maxWidth: "520px", color: "#fff" },
+    "& .eyebrow": {
+      fontSize: "11.5px",
+      fontWeight: 800,
+      letterSpacing: "0.12em",
+      textTransform: "uppercase",
+      color: "#6ee7b7",
+    },
+    "& h1": { margin: 0, fontSize: "38px", lineHeight: 1.05, fontWeight: 900, letterSpacing: "-0.02em" },
+    "& p": { margin: 0, fontSize: "14.5px", color: "rgba(255, 255, 255, 0.75)" },
+    "& .clock": { display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "2px", color: "#fff" },
+    "& .clock .lbl": {
+      fontSize: "11.5px",
+      fontWeight: 800,
+      letterSpacing: "0.1em",
+      textTransform: "uppercase",
+      color: "rgba(255, 255, 255, 0.6)",
+    },
+    "& .face": {
+      display: "flex",
+      alignItems: "baseline",
+      gap: "4px",
+      fontSize: "clamp(40px, 5vw, 64px)",
+      fontWeight: 900,
+      lineHeight: 1,
+      letterSpacing: "-0.03em",
+      fontVariantNumeric: "tabular-nums",
+    },
+    "& .face i": { fontStyle: "normal", opacity: 0.4 },
+    "& .row": {
+      display: "grid",
+      gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
+      gap: "18px",
+    },
+    "& .row > div": {
+      background: "rgba(8, 22, 18, 0.72)",
+      backdropFilter: "blur(12px)",
+      boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.08)",
+    },
+    "@media (max-width: 560px)": { padding: "18px", "& h1": { fontSize: "28px" } },
+  },
 });
 
 const glow = cva({
@@ -1732,15 +1761,17 @@ const Card = styled("div", {
     position: "relative",
     display: "flex",
     flexDirection: "column",
+    minWidth: 0,
     borderRadius: "18px",
     overflow: "hidden",
     background: "var(--md-sys-color-surface-container-low)",
-    boxShadow: "inset 0 0 0 1px var(--gangio-divider), 0 10px 30px -18px rgba(0, 0, 0, 0.6)",
+    boxShadow: "inset 0 0 0 1px var(--gangio-divider), 0 20px 40px -26px rgba(0, 0, 0, 0.8)",
     animation: "gangioFadeUp 0.35s cubic-bezier(.22,1,.36,1) backwards",
-    transition: "transform 0.22s cubic-bezier(.22,1,.36,1), box-shadow 0.22s",
+    transition: "transform 0.18s cubic-bezier(.23,1,.32,1), box-shadow 0.18s, background 0.15s",
+    // the item stands in a soft light rising from the card's floor
     "& .stage": {
       position: "relative",
-      height: "170px",
+      height: "196px",
       display: "grid",
       placeItems: "center",
       padding: 0,
@@ -1748,44 +1779,56 @@ const Card = styled("div", {
       cursor: "pointer",
       color: "inherit",
       font: "inherit",
-      background:
-        "radial-gradient(60% 70% at 50% 55%, rgba(var(--rc), 0.16), transparent 72%), var(--md-sys-color-surface-container)",
+      background: "transparent",
+      "&::before": {
+        content: '""',
+        position: "absolute",
+        inset: 0,
+        background:
+          "radial-gradient(34% 10% at 50% 82%, color-mix(in srgb, var(--md-sys-color-primary) 38%, transparent), transparent)," +
+          "radial-gradient(60% 58% at 50% 48%, color-mix(in srgb, var(--md-sys-color-primary) 20%, transparent), transparent 72%)",
+        opacity: 0.85,
+        transition: "opacity 0.2s",
+      },
     },
-    "&[data-wide] .stage": { height: "200px" },
-    "& .stage > :first-child": { transition: "transform 0.35s cubic-bezier(.34,1.56,.64,1)" },
-    "& .nameprev": { fontSize: "20px", lineHeight: 1.5, padding: "0 12px", maxWidth: "100%", textAlign: "center" },
-    "& .rarity": {
-      position: "absolute",
-      top: "10px",
-      left: "10px",
-      display: "inline-flex",
-      alignItems: "center",
-      gap: "5px",
-      padding: "3px 8px",
-      borderRadius: "999px",
-      fontSize: "11px",
-      fontWeight: 700,
-      color: "var(--md-sys-color-on-surface)",
-      background: "color-mix(in srgb, var(--md-sys-color-surface-container-lowest, #000) 72%, transparent)",
-    },
-    "& .rarity i": { width: "6px", height: "6px", borderRadius: "50%", background: "rgb(var(--rc))" },
-    "& .tick": {
-      position: "absolute",
-      top: "10px",
-      right: "10px",
+    "& .art": {
+      position: "relative",
       display: "grid",
       placeItems: "center",
-      width: "24px",
-      height: "24px",
-      borderRadius: "50%",
-      color: "#fff",
-      background: ACCENT,
-      animation: "gangioPop 0.4s ease-out",
+      maxWidth: "100%",
+      transition: "transform 0.35s cubic-bezier(.34,1.56,.64,1)",
     },
-    "& .body": { display: "flex", flexDirection: "column", gap: "2px", padding: "12px 14px 14px" },
-    "& .name": {
-      fontSize: "15.5px",
+    "& .nameprev": {
+      fontSize: "26px",
+      fontWeight: 700,
+      lineHeight: 1.4,
+      padding: "0 14px",
+      maxWidth: "100%",
+      textAlign: "center",
+      overflowWrap: "anywhere",
+    },
+    "& .chip": {
+      position: "absolute",
+      top: "12px",
+      left: "12px",
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "4px",
+      height: "22px",
+      padding: "0 9px",
+      borderRadius: "999px",
+      fontSize: "11.5px",
       fontWeight: 800,
+      color: "var(--md-sys-color-surface)",
+      background: "var(--md-sys-color-on-surface)",
+    },
+    "&[data-equipped] .chip": { color: "#fff", background: ACCENT },
+    "& .body": { position: "relative", display: "flex", flexDirection: "column", gap: "2px", padding: "4px 16px 16px" },
+    "& .name": {
+      fontSize: "18px",
+      fontWeight: 800,
+      lineHeight: 1.25,
+      letterSpacing: "-0.01em",
       color: "var(--md-sys-color-on-surface)",
       whiteSpace: "nowrap",
       overflow: "hidden",
@@ -1796,22 +1839,24 @@ const Card = styled("div", {
       alignItems: "center",
       gap: "5px",
       minHeight: "22px",
-      fontSize: "14px",
+      fontSize: "14.5px",
       fontWeight: 700,
       fontVariantNumeric: "tabular-nums",
+      color: "var(--md-sys-color-on-surface-variant)",
     },
     "& .price s": { fontWeight: 600, color: "var(--md-sys-color-outline)" },
     "& .price .off": { fontSize: "12.5px", fontWeight: 800, color: ACCENT },
-    "& .state": { fontSize: "13px", fontWeight: 700, color: "var(--md-sys-color-outline)" },
-    "&[data-equipped] .state": { color: ACCENT },
-    "& .buttons": { display: "flex", gap: "8px", marginTop: "10px" },
+    "& .state": { fontSize: "13.5px", fontWeight: 600, color: "var(--md-sys-color-outline)" },
+    "& .buttons": { display: "flex", gap: "8px", marginTop: "12px" },
     "& .buttons > :first-child": { flex: 1, minWidth: 0 },
-    _hover: {
+    "&:hover": {
       transform: "translateY(-3px)",
-      boxShadow: "inset 0 0 0 1px rgba(var(--rc), 0.4), 0 16px 34px -18px rgba(0, 0, 0, 0.7)",
-      "& .stage > :first-child": { transform: "scale(1.06) translateY(-4px)" },
+      background: "var(--md-sys-color-surface-container)",
+      "& .stage::before": { opacity: 1 },
+      "& .art": { transform: "scale(1.06) translateY(-3px)" },
     },
-    "&[data-equipped]": { boxShadow: `inset 0 0 0 1.5px ${ACCENT}` },
+    "&:has(.stage:active)": { transform: "scale(0.98)" },
+    "&[data-equipped]": { boxShadow: `inset 0 0 0 1.5px ${ACCENT}, 0 20px 40px -26px rgba(0, 0, 0, 0.8)` },
     "&[data-flash]": { animation: "gangioPop 0.45s ease-out" },
   },
 });

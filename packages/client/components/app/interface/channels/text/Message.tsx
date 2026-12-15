@@ -154,7 +154,7 @@ export function Message(props: Props) {
           <Show when={toneOf(props.message.content)}>
             {(tone) => (
               <span class={toneChip} style={{ "--tone": tone().colour }}>
-                {tone().emoji} {toneLabel(tone().key)}
+                <span class="label">{toneLabel(tone().key)}</span>
               </span>
             )}
           </Show>
@@ -555,16 +555,39 @@ function isInviteEmbed(embed: unknown): boolean {
   }
 }
 
-/** Tone chip next to the name: shows on hover, the coloured edge is always there */
+/** Tone next to the name: a small dot, the label slides out on hover (takes no room otherwise) */
 const toneChip = css({
-  fontSize: "11px",
-  fontWeight: 800,
-  padding: "1px 7px",
-  borderRadius: "999px",
+  display: "inline-flex",
+  alignItems: "center",
+  gap: "5px",
+  height: "18px",
+  paddingInline: "5px",
+  marginInline: "-2px",
+  borderRadius: "6px",
   whiteSpace: "nowrap",
+  fontSize: "10.5px",
+  fontWeight: 700,
+  letterSpacing: "0.04em",
+  textTransform: "uppercase",
   color: "var(--tone)",
-  background: "color-mix(in srgb, var(--tone) 16%, transparent)",
-  opacity: 0,
-  transition: "opacity 0.15s",
-  ".group:hover &": { opacity: 1 },
+  transition: "background 0.18s",
+  "&::before": {
+    content: '""',
+    flexShrink: 0,
+    width: "6px",
+    height: "6px",
+    borderRadius: "50%",
+    background: "var(--tone)",
+  },
+  "& .label": {
+    maxWidth: 0,
+    overflow: "hidden",
+    opacity: 0,
+    transition: "max-width 0.22s ease, opacity 0.18s",
+  },
+  ".group:hover &": {
+    background: "color-mix(in srgb, var(--tone) 12%, transparent)",
+    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--tone) 28%, transparent)",
+    "& .label": { maxWidth: "90px", opacity: 1 },
+  },
 });

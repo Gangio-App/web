@@ -141,7 +141,11 @@ const CloseAction = styled("div", {
   base: {
     flexGrow: 1,
     flexShrink: 0,
-    padding: "28px 16px",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "flex-end",
+    alignSelf: "flex-start",
+    padding: "20px 24px",
     visibility: "visible",
     position: "sticky",
     top: 0,
