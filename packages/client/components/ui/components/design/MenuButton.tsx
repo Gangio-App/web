@@ -107,7 +107,8 @@ const base = cva({
     alignItems: "center",
     margin: "0 var(--gap-md)",
     padding: "0 var(--gap-md)",
-    borderRadius: "var(--borderRadius-xl)",
+    // same corner as the server channel rows
+    borderRadius: "10px",
 
     color: "var(--color)",
     fill: "var(--color)",

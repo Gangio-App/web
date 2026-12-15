@@ -237,7 +237,8 @@ function Floating(props: FloatingElement & { mouseX: number; mouseY: number }) {
           position: position.strategy,
           top: `${position.y ?? 0}px`,
           left: `${position.x ?? 0}px`,
-          "z-index": (999 - (props.show()?.userCard ? 1 : 0)).toString(),
+          // tooltips go above everything, popovers (Genesis card at 1000) included
+          "z-index": (props.show()?.tooltip ? 2000 : 999 - (props.show()?.userCard ? 1 : 0)).toString(),
         }}
       >
         <div class={props.show()?.tooltip ? tipPop : pop} style={{ "transform-origin": origin() }}>

@@ -566,7 +566,7 @@ const List = styled("div", {
 const highlight = css({
   position: "relative",
   display: "block",
-  borderRadius: "var(--borderRadius-xl)",
+  borderRadius: "10px",
   overflow: "hidden",
   background: "color-mix(in srgb, #7C5CFF 8%, transparent)",
   transition: "background 0.15s",
