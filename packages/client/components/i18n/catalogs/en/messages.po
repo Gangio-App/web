@@ -171,6 +171,12 @@ msgstr "{0} months"
 msgid "{0} more to unlock this badge"
 msgstr "{0} more to unlock this badge"
 
+#. placeholder {0}: props.count
+#. placeholder {1}: since()
+#: components/ui/components/features/messaging/bars/NewMessages.tsx
+msgid "{0} new messages since {1}"
+msgstr "{0} new messages since {1}"
+
 #. placeholder {0}: online().toLocaleString()
 #: src/interface/navigation/servers/ServerList.tsx
 msgid "{0} online"
@@ -4388,6 +4394,10 @@ msgstr "Genesis gift · 1 month"
 msgid "Genesis gift · 1 year"
 msgstr "Genesis gift · 1 year"
 
+#: components/app/interface/GenesisIcon.tsx
+msgid "Genesis member"
+msgstr "Genesis member"
+
 #: src/interface/Genesis.tsx
 msgid "Genesis name styles"
 msgstr "Genesis name styles"
@@ -5360,8 +5370,8 @@ msgid "Jump to present"
 msgstr "Jump to present"
 
 #: components/ui/components/features/messaging/bars/NewMessages.tsx
-msgid "Jump to the beginning"
-msgstr "Jump to the beginning"
+#~ msgid "Jump to the beginning"
+#~ msgstr "Jump to the beginning"
 
 #~ msgid "June"
 #~ msgstr "June"
@@ -5779,6 +5789,7 @@ msgstr "Mark as mature"
 #~ msgid "Mark as Mature"
 #~ msgstr "Mark as Mature"
 
+#: components/ui/components/features/messaging/bars/NewMessages.tsx
 #: components/modal/modals/Inbox.tsx
 #: components/modal/modals/Inbox.tsx
 #: components/app/menus/ServerContextMenu.tsx
@@ -6370,7 +6381,7 @@ msgstr "new messages"
 msgid "New messages"
 msgstr "New messages"
 
-#. placeholder {0}: dayjs(decodeTime(props.lastId()!)).fromNow()
+#. placeholder {0}: since()
 #: components/ui/components/features/messaging/bars/NewMessages.tsx
 msgid "New messages since {0}"
 msgstr "New messages since {0}"

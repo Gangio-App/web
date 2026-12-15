@@ -9,7 +9,7 @@ import { useQuery } from "@tanstack/solid-query";
 import type { API } from "stoat.js";
 import { styled } from "styled-system/jsx";
 
-import { BoosterIcon } from "@revolt/app/interface/BoosterIcon";
+import { GenesisIcon } from "@revolt/app/interface/GenesisIcon";
 import { GangCoin } from "@revolt/app/interface/GangCoin";
 import { ServerTag, TagPill } from "@revolt/app/interface/ServerTag";
 import { useClient, useUser } from "@revolt/client";
@@ -333,7 +333,7 @@ function SelfPopout(props: { anchor: HTMLDivElement; banner?: string; bio?: stri
                 <div class="handle">
                   <span>{me().username}</span>
                   <ServerTag userId={me().id} />
-                  <BoosterIcon userId={me().id} size={14} />
+                  <GenesisIcon userId={me().id} size={14} />
                 </div>
                 <div class="badges">
                   <Profile.Badges user={me()} compact />

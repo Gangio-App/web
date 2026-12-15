@@ -88,6 +88,35 @@ const SCREEN_SHARE_BITRATES: Record<ScreenShareResolution, number> = {
   "4k": 12_000_000,
 };
 
+/**
+ * Whether this device encodes H.264 on the graphics card. Like micup, we send
+ * shares and camera as H.264 when it does: a hardware encoder keeps 1080p60
+ * smooth where VP9 in software drops frames and heats the CPU.
+ */
+let hardwareH264 = false;
+(async () => {
+  try {
+    const probe = (width: number, height: number, framerate: number) =>
+      navigator.mediaCapabilities?.encodingInfo({
+        type: "webrtc",
+        video: { contentType: "video/h264", width, height, bitrate: 6_000_000, framerate },
+      } as MediaEncodingConfiguration);
+    const info = await probe(1920, 1080, 60);
+    hardwareH264 = !!info?.supported && !!info.powerEfficient;
+  } catch {
+    hardwareH264 = false;
+  }
+})();
+
+/** The codec to send video with, and the one to fall back on */
+export function pickVideoCodec(motion: boolean) {
+  if (hardwareH264) return { videoCodec: "h264" as const, backupCodec: { codec: "vp8" as const } };
+  // no hardware encoder: VP8 is the cheapest to encode for fast motion, VP9 keeps text sharp at low bitrates
+  return motion
+    ? { videoCodec: "vp8" as const, backupCodec: false as const }
+    : { videoCodec: "vp9" as const, backupCodec: { codec: "vp8" as const } };
+}
+
 /** Clamp any stored framerate to a valid option; fall back to 30. */
 export function resolveFrameRate(fps: number): ScreenShareFrameRate {
   if (fps === 15 || fps === 24 || fps === 60) return fps;
@@ -132,9 +161,8 @@ export function buildScreenShareOptions(
       maxBitrate: Math.max(preset.encoding.maxBitrate ?? 0, bitrate),
       maxFramerate: frameRate,
     },
-    videoCodec: "vp9" as const,
-    // anyone whose device can't decode VP9 gets VP8 instead of a black screen
-    backupCodec: { codec: "vp8" as const },
+    // hardware H.264 when there is one, so 60 fps stays smooth (see pickVideoCodec)
+    ...pickVideoCodec(motion),
     degradationPreference: motion ? ("maintain-framerate" as const) : ("maintain-resolution" as const),
     // shared tab/system audio: full-band stereo, no silence cutting
     audioPreset: AudioPresets.musicHighQualityStereo,
@@ -295,8 +323,7 @@ class Voice {
         dtx: true,
         // camera: VP9 with layers so slow connections get a lower layer
         // instead of freezing, VP8 for devices without VP9
-        videoCodec: "vp9",
-        backupCodec: { codec: "vp8" },
+        ...pickVideoCodec(true),
         videoEncoding: { maxBitrate: 2_500_000, maxFramerate: 30, priority: "high" },
         videoSimulcastLayers: [VideoPresets.h180, VideoPresets.h360],
         screenShareEncoding: {

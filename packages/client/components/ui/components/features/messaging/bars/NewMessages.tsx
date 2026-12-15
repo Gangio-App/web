@@ -19,6 +19,11 @@ interface Props {
   lastId: Accessor<string | undefined>;
 
   /**
+   * How many new messages there are (0 when unknown)
+   */
+  count?: number;
+
+  /**
    * Jump back to the last message
    */
   jumpBack: () => void;
@@ -37,6 +42,12 @@ export function NewMessages(props: Props) {
 
   const dayjs = useTime();
 
+  /** A fixed time ("14:32", or "Dec 14, 14:32" on another day) so the bar never changes while you read */
+  const since = () => {
+    const at = dayjs(decodeTime(props.lastId()!));
+    return at.isSame(dayjs(), "day") ? at.format("HH:mm") : at.format("MMM D, HH:mm");
+  };
+
   /**
    * Remove the message
    */
@@ -50,15 +61,20 @@ export function NewMessages(props: Props) {
       <FloatingIndicator position="top" onClick={props.jumpBack}>
         <span class="dot" />
         <span class={css({ flexGrow: 1 })}>
-          <Trans>
-            New messages since {dayjs(decodeTime(props.lastId()!)).fromNow()}
-          </Trans>
+          <Show
+            when={props.count}
+            fallback={<Trans>New messages since {since()}</Trans>}
+          >
+            <Trans>
+              {props.count} new messages since {since()}
+            </Trans>
+          </Show>
         </span>
-        <span class="action">
-          <Trans>Jump to the beginning</Trans>
-        </span>
-        <CancelIcon onClick={onCancel} aria-label="Dismiss">
-          <MdClose {...iconSize(16)} />
+        <CancelIcon onClick={onCancel} aria-label="Mark as read">
+          <span class="action">
+            <Trans>Mark as read</Trans>
+          </span>
+          <MdClose {...iconSize(14)} />
         </CancelIcon>
       </FloatingIndicator>
     </Show>
@@ -70,8 +86,9 @@ const CancelIcon = styled("div", {
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    width: "26px",
+    gap: "4px",
     height: "26px",
+    padding: "0 6px 0 8px",
     borderRadius: "8px",
     flexShrink: 0,
     "&:hover": {

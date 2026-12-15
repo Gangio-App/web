@@ -7,7 +7,7 @@ import { css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
 import { UserContextMenu } from "@revolt/app";
-import { BoosterIcon } from "@revolt/app/interface/BoosterIcon";
+import { GenesisIcon } from "@revolt/app/interface/GenesisIcon";
 import { ServerTag } from "@revolt/app/interface/ServerTag";
 import { frameFor } from "@revolt/common/lib/gangio";
 import { Markdown } from "@revolt/markdown";
@@ -114,7 +114,7 @@ export function DMProfilePanel(props: { user: User }) {
         <div class="handle">
           <span>@{props.user.username}</span>
           <ServerTag userId={props.user.id} />
-          <BoosterIcon userId={props.user.id} size={14} />
+          <GenesisIcon userId={props.user.id} size={14} />
         </div>
         <div class="badges">
           <Profile.Badges user={props.user} compact />

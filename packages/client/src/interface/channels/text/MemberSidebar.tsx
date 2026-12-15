@@ -31,7 +31,7 @@ import {
   typography,
 } from "@revolt/ui";
 import { ServerTag } from "@revolt/app/interface/ServerTag";
-import { BoosterIcon } from "@revolt/app/interface/BoosterIcon";
+import { GenesisIcon } from "@revolt/app/interface/GenesisIcon";
 import { BotTag } from "@revolt/app/interface/BotTag";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import { activityFor, frameFor, watchActivity, liveFetch } from "@revolt/common/lib/gangio";
@@ -390,9 +390,8 @@ export function GroupMemberSidebar(props: Props) {
  */
 const Container = styled("div", {
   base: {
-    paddingRight: "var(--gap-md)",
     paddingBottom: "12px",
-    width: "var(--layout-width-channel-sidebar)",
+    width: "var(--gangio-members-width, 296px)",
   },
 });
 
@@ -462,7 +461,7 @@ const MemberRow = styled("div", {
     alignItems: "center",
     gap: "12px",
     height: "46px",
-    margin: "1px 8px",
+    margin: "1px 6px",
     padding: "0 8px",
     borderRadius: "10px",
     cursor: "pointer",
@@ -808,7 +807,7 @@ function Member(props: { user?: User; member?: ServerMember }) {
               <BotTag />
             </Show>
             <ServerTag userId={(props.user ?? props.member?.user)?.id} />
-            <BoosterIcon userId={(props.user ?? props.member?.user)?.id} size={14} />
+            <GenesisIcon userId={(props.user ?? props.member?.user)?.id} size={14} />
           </div>
           <Show when={status()}>
             <Tooltip

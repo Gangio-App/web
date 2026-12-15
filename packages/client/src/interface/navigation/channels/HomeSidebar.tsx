@@ -11,7 +11,7 @@ import { useClient } from "@revolt/client";
 import { OFFICIAL_ACCOUNT_ID, frameFor } from "@revolt/common/lib/gangio";
 import { messageRequests } from "@revolt/common/lib/messageRequests";
 import { GangCoin } from "@revolt/app/interface/GangCoin";
-import { BoosterIcon } from "@revolt/app/interface/BoosterIcon";
+import { GenesisIcon } from "@revolt/app/interface/GenesisIcon";
 import { OfficialTag } from "@revolt/app/interface/OfficialTag";
 import { ServerTag } from "@revolt/app/interface/ServerTag";
 import { TextWithEmoji } from "@revolt/markdown";
@@ -507,7 +507,7 @@ function Entry(
                   fallback={
                     <>
                       <ServerTag userId={local.channel?.recipient?.id} />
-                      <BoosterIcon userId={local.channel?.recipient?.id} size={14} />
+                      <GenesisIcon userId={local.channel?.recipient?.id} size={14} />
                     </>
                   }
                 >

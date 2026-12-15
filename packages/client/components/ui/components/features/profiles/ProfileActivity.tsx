@@ -10,6 +10,7 @@ type SteamActivity = {
   iconUrl?: string | null;
   logoUrl?: string | null;
   profileUrl?: string;
+  startedAt?: string;
 };
 
 type SpotifyActivity = {
@@ -45,7 +46,19 @@ function steamIcon(appid?: string, iconUrl?: string | null): string {
   return "/assets/socials/steam.svg";
 }
 
+/** "12 min", "1 h 5 min" since the game started */
+function played(startedAt: string, now: number) {
+  const mins = Math.max(1, Math.floor((now - new Date(startedAt).getTime()) / 60000));
+  if (mins < 60) return `${mins} min`;
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return m ? `${h} h ${m} min` : `${h} h`;
+}
+
 export function ProfileActivity(props: { userId: string }) {
+  const [tick, setTick] = createSignal(Date.now());
+  const ticker = setInterval(() => setTick(Date.now()), 30000);
+  onCleanup(() => clearInterval(ticker));
   const [steam, setSteam] = createSignal<SteamActivity | null>(null);
   const [spotify, setSpotify] = createSignal<SpotifyActivity | null>(null);
   const [anime, setAnime] = createSignal<AnimeActivity | null>(null);
@@ -131,69 +144,30 @@ export function ProfileActivity(props: { userId: string }) {
   return (
     <Show when={status() === "steam" || status() === "anime" || status() === "spotify"}>
       <Column gap="xs" style={{ padding: "0 4px" }}>
-        <SectionTitle>Activity</SectionTitle>
+        <Show when={status() !== "steam"}>
+          <SectionTitle>Activity</SectionTitle>
+        </Show>
 
         <div style={{ overflow: "hidden" }}>
           <Switch>
             <Match when={status() === "steam" && steam()}>
               {(a) => (
-                <a
+                <Game
                   href={a().appid ? `https://store.steampowered.com/app/${a().appid}` : a().profileUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  style={{
-                    display: "flex",
-                    gap: "12px",
-                    padding: "12px",
-                    "border-radius": "12px",
-                    background: "rgba(102,192,244,0.06)",
-                    border: "1px solid rgba(102,192,244,0.15)",
-                    "text-decoration": "none",
-                  }}
                 >
-                  <div style={{ position: "relative", "flex-shrink": "0" }}>
-                    <img
-                      src={steamIcon(a().appid, a().iconUrl)}
-                      alt=""
-                      style={{
-                        display: "block",
-                        width: "54px",
-                        height: "54px",
-                        "border-radius": "8px",
-                        "object-fit": "cover",
-                      }}
-                    />
-                    <div
-                      style={{
-                        position: "absolute",
-                        bottom: "-2px",
-                        right: "-2px",
-                        width: "18px",
-                        height: "18px",
-                        "border-radius": "50%",
-                        background: "#1a9fff",
-                        border: "2px solid var(--md-sys-color-surface-container-low)",
-                        display: "flex",
-                        "align-items": "center",
-                        "justify-content": "center",
-                      }}
-                    >
-                      <img src="/assets/socials/steam.svg" width={9} height={9} />
-                    </div>
+                  <img class="icon" src={steamIcon(a().appid, a().iconUrl)} alt="" />
+                  <div class="details">
+                    <span class="name">{a().game}</span>
+                    <span class="meta">
+                      <span>Playing now</span>
+                      <Show when={a().startedAt}>
+                        {(at) => <span class="time">{played(at(), tick())}</span>}
+                      </Show>
+                    </span>
                   </div>
-
-                  <div style={{ flex: "1", "min-width": "0", display: "flex", "flex-direction": "column", "justify-content": "center" }}>
-                    <div style={{ "font-size": "10px", "font-weight": "800", color: "#66c0f4", "text-transform": "uppercase", "margin-bottom": "2px" }}>
-                      Steam
-                    </div>
-                    <div style={{ "font-size": "14px", "font-weight": "800", "line-height": "1.2", color: "var(--md-sys-color-on-surface)", overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap" }}>
-                      {a().game}
-                    </div>
-                    <div style={{ "font-size": "12px", color: "var(--md-sys-color-on-surface-variant)", opacity: "0.8" }}>
-                      Playing now
-                    </div>
-                  </div>
-                </a>
+                </Game>
               )}
             </Match>
 
@@ -355,6 +329,47 @@ export function ProfileActivity(props: { userId: string }) {
     </Show>
   );
 }
+
+/** A game being played: icon, name, "Playing now · 50 min" */
+const Game = styled("a", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "12px",
+    padding: "10px 12px",
+    borderRadius: "10px",
+    textDecoration: "none",
+    color: "var(--md-sys-color-on-surface)",
+    background: "color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent)",
+    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 4%, transparent)",
+    transition: "background 0.15s",
+    _hover: { background: "color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent)" },
+    "& .icon": { flexShrink: 0, width: "40px", height: "40px", borderRadius: "8px", objectFit: "cover" },
+    "& .details": { display: "flex", flexDirection: "column", gap: "1px", minWidth: 0 },
+    "& .name": {
+      fontSize: "14.5px",
+      fontWeight: 700,
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap",
+    },
+    "& .meta": {
+      display: "flex",
+      alignItems: "center",
+      gap: "6px",
+      fontSize: "12.5px",
+      color: "var(--md-sys-color-on-surface-variant)",
+    },
+    "& .time": { display: "inline-flex", alignItems: "center", gap: "5px", fontVariantNumeric: "tabular-nums" },
+    "& .time::before": {
+      content: '""',
+      width: "6px",
+      height: "6px",
+      borderRadius: "50%",
+      background: "#10b981",
+    },
+  },
+});
 
 const Column = styled("div", {
   base: {

@@ -11113,3 +11113,9 @@ msgstr "Yazma havan artık {0}"
 #: components/i18n/errors.ts
 msgid "Your user has already been created? Try logging in again or refreshing the app."
 msgstr "Zaten üye oldunuz mu? Tekrar giriş yapın veya sayfayı yenileyin."
+
+msgid "{0} new messages since {1}"
+msgstr "{1} saatinden beri {0} yeni mesaj"
+
+msgid "Genesis member"
+msgstr "Genesis üyesi"

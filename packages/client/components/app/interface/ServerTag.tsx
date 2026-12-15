@@ -34,8 +34,11 @@ export function ServerTag(props: { userId?: string }) {
               tabIndex={0}
               style={{ cursor: "pointer", display: "inline-flex" }}
               on:mousedown={(e) => e.stopPropagation()}
-              onClick={(e) => {
+              // native listener: the name around us opens the profile on click, and
+              // Solid's delegated onClick would run only after that already happened
+              on:click={(e) => {
                 e.stopPropagation();
+                e.preventDefault();
                 const server = s().server;
                 setOpenCard((cur) =>
                   cur?.server === server ? undefined : { server, rect: e.currentTarget.getBoundingClientRect() },

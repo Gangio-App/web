@@ -152,9 +152,10 @@ export function TextChannel(props: ChannelPageProps) {
     ),
   );
 
-  // The "new messages since" bar is only useful while there is something you
-  // haven't seen. Once the channel is read and you're at the bottom, drop it,
-  // unless the marker was left while the window was in the background.
+  // Like micup's "sticky unread": the channel gets marked read on the server as
+  // soon as you look at it, but the line and the bar stay where your unread
+  // messages began for the whole visit. They only go when you leave the
+  // channel or press "Mark as read", so nothing jumps around while you read.
   let markerFromBackground = false;
   createEffect(
     on(
@@ -162,21 +163,16 @@ export function TextChannel(props: ChannelPageProps) {
       () => (markerFromBackground = false),
     ),
   );
-  createEffect(
-    on(
-      () => props.channel.unread,
-      (unread) => {
-        if (!unread && lastId() && !markerFromBackground) {
-          queueMicrotask(() => {
-            if (!props.channel.unread && (atEndRef ? atEndRef() : true)) {
-              setLastId(undefined);
-            }
-          });
-        }
-      },
-      { defer: true },
-    ),
-  );
+
+  /** Messages after the marker that are loaded here (at least this many are new) */
+  const newCount = () => {
+    const from = lastId();
+    if (!from) return 0;
+    const me = client().user?.id;
+    return client().messages.filter(
+      (m) => m.channelId === props.channel.id && m.id > from && m.authorId !== me,
+    ).length;
+  };
 
   // Mark channel as read whenever it is marked as unread
   createEffect(
@@ -291,8 +287,12 @@ export function TextChannel(props: ChannelPageProps) {
                 <div>
                   <NewMessages
                     lastId={lastId}
+                    count={newCount()}
                     jumpBack={() => navigate(lastId()!)}
-                    dismiss={() => setLastId()}
+                    dismiss={() => {
+                      setLastId();
+                      props.channel.ack();
+                    }}
                   />
                 </div>
                 <Show when={recapFrom()} keyed>
@@ -486,7 +486,7 @@ const Content = styled("div", {
 const sidebar = cva({
   base: {
     flexShrink: 0,
-    width: "var(--layout-width-channel-sidebar)",
+    width: "var(--gangio-members-width, 296px)",
     borderInlineStart: "1px solid var(--gangio-divider)",
     // color: "var(--colours-sidebar-channels-foreground)",
     // background: "var(--colours-sidebar-channels-background)",
