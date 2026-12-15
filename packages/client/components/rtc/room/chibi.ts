@@ -33,7 +33,9 @@ export interface RoomCharacter {
 }
 
 /** Height of the model, feet to the top of the head (metres in the room) */
-const HEIGHT = 1.3;
+const HEIGHT = 1.6;
+/** The body+head box misses the hair and the feet's rest pose; checked against the 1.6 m floor lamp */
+const BOX_TO_HEIGHT = 0.64;
 /** Hip height the "sit" clip was keyed for, before scaling */
 const SIT_SEAT = 0.45;
 
@@ -56,9 +58,15 @@ export function loadChibi() {
   loading ??= new GLTFLoader()
     .loadAsync("/rooms/chibi.glb")
     .then((gltf) => {
-      const box = new Box3().setFromObject(gltf.scene);
+      // measure the bare body: hats, halos and wings would shrink everyone
+      const box = new Box3();
+      gltf.scene.updateMatrixWorld(true);
+      gltf.scene.traverse((o) => {
+        if (o.name === "body" || o.name === "head") box.expandByObject(o);
+      });
+      if (box.isEmpty()) box.setFromObject(gltf.scene);
       const h = box.max.y - box.min.y;
-      template = { scene: gltf.scene, clips: gltf.animations, scale: h > 0 ? HEIGHT / h : 1 };
+      template = { scene: gltf.scene, clips: gltf.animations, scale: h > 0 ? (HEIGHT * BOX_TO_HEIGHT) / h : 1 };
     })
     .catch((err) => console.warn("[room] character model failed, using simple characters", err));
   return loading;
