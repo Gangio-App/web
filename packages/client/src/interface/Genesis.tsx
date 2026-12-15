@@ -1,15 +1,19 @@
-import { For, Match, Show, Switch, createResource, createSignal, onCleanup, onMount } from "solid-js";
+import { For, Match, Show, Switch, createEffect, createResource, createSignal, onCleanup, onMount } from "solid-js";
 import { Portal } from "solid-js/web";
+
+import { useNavigate } from "@revolt/routing";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
 import { GangCoin } from "@revolt/app/interface/GangCoin";
+import { markGenesis } from "@revolt/app/interface/GenesisIcon";
 import { useClient } from "@revolt/client";
 import { useState } from "@revolt/state";
 import { Header, main } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
+import { GenesisWelcome } from "./GenesisWelcome";
 import { HeaderIcon } from "./common/CommonHeader";
 
 type Plan = {
@@ -55,6 +59,32 @@ async function call<T>(path: string, token: string | undefined, body: Record<str
 
 const GENESIS_BADGE = "/assets/badges/genesis.svg";
 
+type PolarCheckout = { addEventListener: (ev: string, fn: (e: Event) => void) => void; close: () => void };
+type PolarEmbed = {
+  create: (url: string, opts: { theme?: "light" | "dark"; onLoaded?: () => void }) => Promise<PolarCheckout>;
+};
+
+/** Polar's embed script, pinned, loaded once on first use */
+let polarEmbed: Promise<PolarEmbed> | undefined;
+function loadPolarEmbed() {
+  polarEmbed ??= new Promise<PolarEmbed>((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/@polar-sh/checkout@0.6.1/dist/embed.global.js";
+    s.async = true;
+    s.onload = () => {
+      const E = (window as unknown as { Polar?: { EmbedCheckout?: PolarEmbed } }).Polar?.EmbedCheckout;
+      if (E) resolve(E);
+      else reject(new Error("Polar embed missing"));
+    };
+    s.onerror = () => {
+      polarEmbed = undefined;
+      reject(new Error("Couldn't load Polar"));
+    };
+    document.head.appendChild(s);
+  });
+  return polarEmbed;
+}
+
 /**
  * Genesis: the paid membership, plus coin packs, gifts and codes
  */
@@ -78,10 +108,46 @@ export function Genesis() {
   const [pick, setPick] = createSignal<string>();
   const trial = () => !!me()?.trial_eligible;
 
-  // back from checkout: the webhook may land a moment later, so look again shortly
+  const navigate = useNavigate();
+  /** The welcome screen after buying Genesis */
+  const [celebrate, setCelebrate] = createSignal(false);
+
+  /**
+   * Payment went through: the webhook can land a few seconds later, so ask
+   * every 1.5 s until the membership shows up, and update the page the moment
+   * it does. `show` opens the welcome screen straight away.
+   */
+  let polling: number | undefined;
+  function waitForGenesis(show: boolean) {
+    if (show) {
+      setCelebrate(true);
+      const id = client().user?.id;
+      if (id) markGenesis(id);
+    }
+    clearInterval(polling);
+    let tries = 0;
+    polling = setInterval(async () => {
+      tries++;
+      const next = await call<Me>("me", token()).catch(() => null);
+      if (next) mutate(next);
+      if (next?.active || tries > 40) {
+        clearInterval(polling);
+        if (next?.active) {
+          const id = client().user?.id;
+          if (id) markGenesis(id);
+          // came back from a full-page checkout: celebrate a membership that just started
+          if (!show && next.since && Date.now() - new Date(next.since).getTime() < 15 * 60 * 1000) {
+            setCelebrate(true);
+          }
+        }
+      }
+    }, 1500) as unknown as number;
+  }
+  onCleanup(() => clearInterval(polling));
+
+  // back from a full-page checkout (popup was blocked)
   if (new URLSearchParams(location.search).has("checkout")) {
-    setTimeout(() => refetch(), 2500);
-    setTimeout(() => refetch(), 8000);
+    waitForGenesis(false);
   }
 
   async function buy(product: string) {
@@ -235,7 +301,7 @@ export function Genesis() {
               </Show>
             </Card>
 
-            <Section>
+            <Section id="genesis-boosts">
               <h2>
                 <Trans>Your boosts</Trans>
               </h2>
@@ -363,6 +429,10 @@ export function Genesis() {
                 plans={catalog()!.plans}
                 trial={trial()}
                 onClose={() => setPick(undefined)}
+                onGenesis={() => {
+                  setPick(undefined);
+                  waitForGenesis(true);
+                }}
                 onPaid={() => {
                   setPick(undefined);
                   refetch();
@@ -442,6 +512,31 @@ export function Genesis() {
         </Page>
         </Scroll>
       </main>
+      <Show when={celebrate()}>
+        <GenesisWelcome
+          info={{
+            trialing: me()?.trialing ?? trial(),
+            until: me()?.until ?? null,
+            monthlyCoins: catalog()?.monthly_coins ?? 1000,
+            boostSlots: catalog()?.boost_slots ?? 2,
+          }}
+          onClose={() => setCelebrate(false)}
+          onBoost={() => {
+            setCelebrate(false);
+            // the boosts section appears once the membership has loaded
+            const go = (n = 0) => {
+              const el = document.getElementById("genesis-boosts");
+              if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+              else if (n < 20) setTimeout(() => go(n + 1), 300);
+            };
+            go();
+          }}
+          onShop={() => {
+            setCelebrate(false);
+            navigate("/shop");
+          }}
+        />
+      </Show>
     </Base>
   );
 }
@@ -479,6 +574,7 @@ function PurchasePanel(props: {
   trial: boolean;
   onClose: () => void;
   onPaid: () => void;
+  onGenesis: () => void;
 }) {
   const { t } = useLingui();
   const state = useState();
@@ -488,6 +584,7 @@ function PurchasePanel(props: {
   const [url, setUrl] = createSignal<string>();
   let win: Window | null = null;
   let watch: number | undefined;
+  let embedded: PolarCheckout | undefined;
   const [loading, setLoading] = createSignal(false);
   const [error, setError] = createSignal<string>();
   const [leaving, setLeaving] = createSignal(false);
@@ -495,6 +592,11 @@ function PurchasePanel(props: {
   const plan = () => props.plans[key()];
   const kind = () => plan().kind;
   const trial = () => props.trial && kind() === "genesis";
+
+  // Genesis gets the full welcome screen instead of the small thank-you
+  createEffect(() => {
+    if (step() === "done" && kind() === "genesis") props.onGenesis();
+  });
 
   const close = () => {
     setLeaving(true);
@@ -518,6 +620,7 @@ function PurchasePanel(props: {
     document.removeEventListener("keydown", onKey);
     window.removeEventListener("message", onMessage);
     clearInterval(watch);
+    embedded?.close();
   });
 
   /** Polar won't run inside a frame, so its card form opens in a small window we keep an eye on */
@@ -557,23 +660,63 @@ function PurchasePanel(props: {
     }, 700);
   }
 
+  /**
+   * Polar's embedded checkout: the card form opens as an overlay inside
+   * Gangio itself, so it also works in the desktop app, where pop-ups and
+   * leaving the site are blocked. Resolves false if it can't load (for
+   * example when our domain isn't allowed under Polar's Embedding settings).
+   */
+  async function payEmbedded(url: string) {
+    try {
+      const Embed = await loadPolarEmbed();
+      let ready = false;
+      const opened = Embed.create(url, {
+        theme: document.documentElement.dataset.theme === "light" ? "light" : "dark",
+        onLoaded: () => (ready = true),
+      });
+      const checkout = await Promise.race([
+        opened,
+        new Promise<null>((r) => setTimeout(() => r(null), 12000)),
+      ]);
+      if (!checkout && !ready) {
+        opened.then((c) => c.close()).catch(() => {});
+        return false;
+      }
+      const c = checkout ?? (await opened);
+      embedded = c;
+      c.addEventListener("success", (e: Event) => {
+        // stay in the app instead of following Polar's redirect
+        e.preventDefault();
+        c.close();
+        setStep("done");
+      });
+      c.addEventListener("close", () => {
+        embedded = undefined;
+        if (step() === "pay") setStep("review");
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async function pay() {
     setError(undefined);
     setLoading(true);
-    // open the window straight from the click so it isn't blocked
-    const w = openWindow();
     try {
       const { url } = await call<{ url: string }>("checkout", state.auth.getSession()?.token, { product: key() });
       setUrl(url);
+      setStep("pay");
+      if (await payEmbedded(url)) return;
+      // no embed: a small window we keep an eye on, or the whole page as a last resort
+      const w = openWindow(url);
       if (!w || w.closed) {
         location.href = url;
         return;
       }
-      w.location.href = url;
-      setStep("pay");
       watchWindow();
     } catch (e) {
-      w?.close();
+      setStep("review");
       setError((e as Error).message);
     } finally {
       setLoading(false);
@@ -741,7 +884,11 @@ function PurchasePanel(props: {
                   <span>{title()}</span>
                   <strong>{trial() ? "$0.00" : plan().price}</strong>
                 </div>
-                <button class="reopen" onClick={() => (win && !win.closed ? win.focus() : openWindow(url()))}>
+                <button class="reopen" onClick={() =>
+                    win && !win.closed
+                      ? win.focus()
+                      : payEmbedded(url()!).then((ok) => ok || openWindow(url()))
+                  }>
                   <Symbol size={16}>open_in_new</Symbol>
                   <Trans>Show the payment window</Trans>
                 </button>

@@ -20,6 +20,12 @@ function loadBit() {
     .catch(() => (asked = false));
 }
 
+/** People we know just joined (your own purchase), before their badge reaches the client */
+const [fresh, setFresh] = createSignal<string[]>([]);
+export function markGenesis(userId: string) {
+  setFresh((list) => (list.includes(userId) ? list : [...list, userId]));
+}
+
 /**
  * Genesis mark next to a member's name (in chat, the member list and DMs)
  */
@@ -29,6 +35,7 @@ export function GenesisIcon(props: { userId?: string; size?: number }) {
   loadBit();
 
   const member = () => {
+    if (props.userId && fresh().includes(props.userId)) return true;
     const bit = genesisBit();
     if (!bit || !props.userId) return false;
     const user = client().users.get(props.userId);

@@ -114,6 +114,33 @@ export default defineConfig({
         gangioFade: {
           from: { opacity: 0 },
         },
+        // Genesis welcome: badge pop, light rays, rings, cards rising, ticks drawing
+        gangioBadgePop: {
+          "0%": { opacity: 0, transform: "scale(0.2) rotate(-25deg)" },
+          "60%": { opacity: 1, transform: "scale(1.12) rotate(4deg)" },
+          "80%": { transform: "scale(0.96) rotate(-1deg)" },
+          "100%": { opacity: 1, transform: "scale(1) rotate(0)" },
+        },
+        gangioRays: {
+          from: { transform: "rotate(0deg)" },
+          to: { transform: "rotate(360deg)" },
+        },
+        gangioRing: {
+          "0%": { opacity: 0.7, transform: "scale(0.6)" },
+          "100%": { opacity: 0, transform: "scale(2.4)" },
+        },
+        gangioRise: {
+          "0%": { opacity: 0, transform: "translateY(18px) scale(0.97)" },
+          "100%": { opacity: 1, transform: "translateY(0) scale(1)" },
+        },
+        gangioTick: {
+          from: { strokeDashoffset: 24 },
+          to: { strokeDashoffset: 0 },
+        },
+        gangioFloat: {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-6px)" },
+        },
         gangioSpin: {
           to: { transform: "rotate(360deg)" },
         },

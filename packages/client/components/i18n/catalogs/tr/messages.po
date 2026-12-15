@@ -11167,3 +11167,63 @@ msgstr "Webhook'lar GitHub veya bir oyun sunucusu gibi başka uygulamalardan kan
 
 msgid "your-name"
 msgstr "sunucu-adin"
+
+msgid "{0} Gang Coins every month"
+msgstr "Her ay {0} Gang Coin"
+
+msgid "{0} server boosts"
+msgstr "{0} sunucu takviyesi"
+
+msgid "1440p 60 fps screen share"
+msgstr "1440p 60 fps ekran paylaşımı"
+
+msgid "500 MB uploads"
+msgstr "500 MB yükleme"
+
+msgid "Boost a server"
+msgstr "Bir sunucuyu takviye et"
+
+msgid "Coming soon for members"
+msgstr "Üyeler için yakında"
+
+msgid "Every frame, name style and decoration costs less, starting now."
+msgstr "Her çerçeve, isim stili ve süs artık daha ucuz."
+
+msgid "Free month started"
+msgstr "Ücretsiz ay başladı"
+
+msgid "Free until {0}. Cancel before then and you won't be charged."
+msgstr "{0} tarihine kadar ücretsiz. Öncesinde iptal edersen ücret alınmaz."
+
+msgid "Let's go"
+msgstr "Hadi başlayalım"
+
+msgid "Membership active"
+msgstr "Üyelik aktif"
+
+msgid "Next to your name in chat, the member list and your profile."
+msgstr "Sohbette, üye listesinde ve profilinde adının yanında."
+
+msgid "Renews on {0}. Manage or cancel any time from the Genesis page."
+msgstr "{0} tarihinde yenilenir. Genesis sayfasından istediğin zaman yönet veya iptal et."
+
+msgid "Thank you for backing Gangio. Here's everything you just unlocked, ready to use right now."
+msgstr "Gangio'yu desteklediğin için teşekkürler. İşte az önce açtığın her şey, hemen kullanıma hazır."
+
+msgid "They start with your first payment, after the free month."
+msgstr "Ücretsiz aydan sonra, ilk ödemenle başlar."
+
+msgid "This is how you look to everyone now"
+msgstr "Artık herkes seni böyle görüyor"
+
+msgid "Use them"
+msgstr "Kullan"
+
+msgid "Welcome to Genesis, {0}!"
+msgstr "Genesis'e hoş geldin, {0}!"
+
+msgid "Your first coins are on their way to your wallet."
+msgstr "İlk coinlerin cüzdanına geliyor."
+
+msgid "Your membership is active."
+msgstr "Üyeliğin aktif."

@@ -6,6 +6,7 @@ import { css, cva } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
 import { UserContextMenu } from "@revolt/app";
+import { GenesisIcon } from "@revolt/app/interface/GenesisIcon";
 import { ServerTag as GangServerTag } from "@revolt/app/interface/ServerTag";
 import { frameFor, privateProfileFor } from "@revolt/common/lib/gangio";
 import { useClient } from "@revolt/client";
@@ -200,11 +201,13 @@ export function UserCard(
           fallback={
             <div class="name" style={{ color: info().colour ?? "var(--md-sys-color-on-surface)" }} onClick={openFull}>
               <NameGlow userId={props.user.id}>{info().username}</NameGlow>
+              <GenesisIcon userId={props.user.id} size={18} />
             </div>
           }
         >
           <div class="name" onClick={openFull}>
             <ColouredText colour={info().colour!}>{info().username}</ColouredText>
+            <GenesisIcon userId={props.user.id} size={18} />
           </div>
         </Show>
         <div class="handle">
@@ -436,6 +439,9 @@ const Identity = styled("div", {
     gap: "3px",
     padding: "10px 18px 12px",
     "& .name": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "6px",
       width: "fit-content",
       maxWidth: "100%",
       fontSize: "21px",
