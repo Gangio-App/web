@@ -227,6 +227,7 @@ export type Modals =
   | {
       type: "shop_gift";
       item: ShopItem;
+      bundle?: ShopBundle;
       balance: number;
       onSent?: () => void;
     }

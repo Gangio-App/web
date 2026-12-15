@@ -4,6 +4,7 @@ import {
   JSX,
   Match,
   Setter,
+  For,
   Show,
   Switch,
   createMemo,
@@ -56,6 +57,7 @@ import MdChevronRight from "@material-design-icons/svg/filled/chevron_right.svg?
 import MdSettings from "@material-symbols/svg-400/outlined/settings-fill.svg?component-solid";
 
 import { SidebarBase, SidebarResize } from "./common";
+import { isThread, threadInfo, threadsOf } from "@revolt/common/lib/threads";
 
 interface Props {
   /**
@@ -697,10 +699,12 @@ function Category(
   const channels = createMemo(() =>
     props.category.channels.filter(
       (channel) =>
-        props.category.id === "default" ||
+        !isThread(channel) &&
+        (props.category.id === "default" ||
         isOpen() ||
         channel.unread ||
-        channel.id === props.channelId,
+        channel.id === props.channelId ||
+        threadInfo(channel.server?.channels.find((c) => c.id === props.channelId))?.parent === channel.id),
     ),
   );
 
@@ -769,6 +773,7 @@ function Category(
           <Entry
             channel={entry.item}
             active={entry.item.id === props.channelId}
+            currentId={props.channelId}
             menuGenerator={props.menuGenerator}
           />
         )}
@@ -879,7 +884,7 @@ const CategoryBase = styled("div", {
  * Server channel entry
  */
 function Entry(
-  props: { channel: Channel; active: boolean } & Pick<Props, "menuGenerator">,
+  props: { channel: Channel; active: boolean; currentId?: string } & Pick<Props, "menuGenerator">,
 ) {
   const state = useState();
   const voice = useVoice();
@@ -1084,6 +1089,9 @@ function Entry(
         <VoiceChannelPreview channel={props.channel} />
       </div>
     </a>
+      <Show when={props.channel.type === "TextChannel"}>
+        <ThreadRows parent={props.channel} currentId={props.currentId} />
+      </Show>
       <Show when={note()}>
         <div class="note">{note()}</div>
       </Show>
@@ -1237,4 +1245,73 @@ const ChannelIcon = styled("img", {
     height: "16px",
     objectFit: "contain",
   },
+});
+
+/**
+ * Open threads under their channel, hooked on with a little corner line
+ */
+function ThreadRows(props: { parent: Channel; currentId?: string }) {
+  const threads = createMemo(() =>
+    threadsOf(props.parent, true).filter((c) => !threadInfo(c)!.closed || c.id === props.currentId),
+  );
+  return (
+    <Show when={threads().length}>
+      <div class={threadList}>
+        <For each={threads()}>
+          {(thread) => (
+            <a
+              href={`/server/${thread.serverId}/channel/${thread.id}`}
+              class="thread"
+              data-active={thread.id === props.currentId ? "" : undefined}
+              data-unread={thread.unread && thread.id !== props.currentId ? "" : undefined}
+            >
+              <span class="hook" />
+              <span class="name">{thread.name}</span>
+            </a>
+          )}
+        </For>
+      </div>
+    </Show>
+  );
+}
+
+const threadList = css({
+  display: "flex",
+  flexDirection: "column",
+  gap: "2px",
+  margin: "0 8px 2px 26px",
+  "& .thread": {
+    position: "relative",
+    display: "flex",
+    alignItems: "center",
+    height: "32px",
+    paddingLeft: "22px",
+    paddingRight: "8px",
+    borderRadius: "10px",
+    fontSize: "14px",
+    fontWeight: 500,
+    textDecoration: "none",
+    color: "var(--md-sys-color-on-surface-variant)",
+    transition: "background 0.12s, color 0.12s",
+    _hover: { color: "var(--md-sys-color-on-surface)", background: "var(--md-sys-color-surface-container-high)" },
+  },
+  "& .thread[data-active]": {
+    color: "var(--md-sys-color-on-surface)",
+    fontWeight: 700,
+    background: "var(--md-sys-color-surface-container-highest)",
+  },
+  "& .thread[data-unread]": { color: "var(--md-sys-color-on-surface)", fontWeight: 700 },
+  // the corner that hooks each thread onto its channel
+  "& .hook": {
+    position: "absolute",
+    left: "4px",
+    top: "-6px",
+    width: "12px",
+    height: "22px",
+    borderLeft: "1.5px solid color-mix(in srgb, var(--md-sys-color-on-surface) 30%, transparent)",
+    borderBottom: "1.5px solid color-mix(in srgb, var(--md-sys-color-on-surface) 30%, transparent)",
+    borderBottomLeftRadius: "6px",
+    pointerEvents: "none",
+  },
+  "& .name": { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
 });

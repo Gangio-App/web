@@ -243,6 +243,19 @@ export function Shop() {
       onDone: (next) => run("bundle:" + b.id, async () => next),
     });
   };
+  const giftBundle = (b: ShopBundle) => {
+    const p = profile();
+    if (!p) return;
+    const items = bundleItems(p, b);
+    const face = items.find((i) => i.type === "frame") ?? items[0];
+    openModal({
+      type: "shop_gift",
+      item: { ...face, id: b.id, name: b.name, price: b.price, rarity: "legendary" },
+      bundle: b,
+      balance: p.balance,
+      onSent: () => refetch(),
+    });
+  };
   const details = (item: ShopItem) => {
     const p = profile();
     if (!p) return;
@@ -671,7 +684,7 @@ export function Shop() {
 
                         <For each={p().bundles ?? []}>
                           {(b) => (
-                            <BundleSection p={p()} bundle={b} onOpen={() => navigate(`/shop/${b.id}`)} onBuy={() => buyBundle(b)}>
+                            <BundleSection p={p()} bundle={b} onOpen={() => navigate(`/shop/${b.id}`)} onBuy={() => buyBundle(b)} onGift={() => giftBundle(b)}>
                               <For each={bundleItems(p(), b)}>{(item, i) => <AnyCard p={p()} item={item} index={i()} />}</For>
                             </BundleSection>
                           )}
@@ -1167,7 +1180,7 @@ export function Shop() {
                 }
               >
                 {(b) => (
-                  <BundlePage p={p()} bundle={b} onBack={() => navigate("/shop")} onBuy={() => buyBundle(b)}>
+                  <BundlePage p={p()} bundle={b} onBack={() => navigate("/shop")} onBuy={() => buyBundle(b)} onGift={() => giftBundle(b)}>
                     <Grid>
                       <For each={bundleItems(p(), b)}>{(item, i) => <AnyCard p={p()} item={item} index={i()} />}</For>
                     </Grid>

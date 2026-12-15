@@ -21,6 +21,7 @@ import { Row, Column } from "../../../layout";
 import { iconSize } from "../../../utils";
 import { useModals } from "@revolt/modal";
 import { useClient } from "@revolt/client";
+import { threadInfo } from "@revolt/common/lib/threads";
 
 /**
  * Mark the beginning of a conversation
@@ -40,6 +41,9 @@ export function ConversationStart(props: Props) {
         <Switch
           fallback={<Trans>This is the start of your conversation.</Trans>}
         >
+          <Match when={threadInfo(props.channel)}>
+            <Trans>Started by {client().users.get(threadInfo(props.channel)!.creator)?.displayName ?? "…"}</Trans>
+          </Match>
           <Match when={props.channel.type === "SavedMessages"}>
             <Trans>This is the start of your notes.</Trans>
           </Match>

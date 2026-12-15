@@ -188,6 +188,11 @@ msgstr "{0} üye"
 #~ msgid "{0} members online"
 #~ msgstr "{0} üye çevrimiçi"
 
+#. placeholder {0}: s()!.count
+#: src/interface/channels/Threads.tsx
+msgid "{0} messages"
+msgstr "{0} mesaj"
+
 #. placeholder {0}: b.months
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "{0} months"
@@ -766,6 +771,10 @@ msgstr "1 saat"
 msgid "1 member wears this tag"
 msgstr "1 üye bu etiketi taşıyor"
 
+#: src/interface/channels/Threads.tsx
+msgid "1 message"
+msgstr "1 mesaj"
+
 #: components/app/interface/settings/server/Overview.tsx
 msgid "1 minute"
 msgstr "1 dakika"
@@ -1243,6 +1252,10 @@ msgstr "Hesap durumu"
 msgid "Acknowledge"
 msgstr "Anladım"
 
+#: src/interface/channels/Threads.tsx
+msgid "Active"
+msgstr "Aktif"
+
 #: src/interface/navigation/UserPanel.tsx
 #~ msgid "Active challenge"
 #~ msgstr "Aktif görev"
@@ -1708,6 +1721,7 @@ msgstr "Harika"
 #: src/interface/ShopBundles.tsx
 #: src/interface/Genesis.tsx
 #: src/interface/Genesis.tsx
+#: src/interface/channels/Threads.tsx
 #: src/interface/channels/AgeGate.tsx
 #: src/interface/channels/AgeGate.tsx
 #: components/ui/components/features/messaging/composition/picker/GifPicker.tsx
@@ -2636,6 +2650,10 @@ msgstr "Tonu temizle"
 msgid "Clears at {time}"
 msgstr "{time} saatinde temizlenir"
 
+#: src/interface/channels/Threads.tsx
+msgid "Click again to delete"
+msgstr "Silmek için tekrar tıkla"
+
 #: components/modal/modals/PolicyChange.tsx
 msgid "Click on the items below to learn more about different changes!"
 msgstr "Aşağıdaki öğelere tıklayarak farklı değişiklikler hakkında daha fazla bilgi edinin!"
@@ -2730,9 +2748,17 @@ msgstr "{0} ile olan Arama kapatılsın mı?"
 msgid "Close popup or window"
 msgstr "Açılır pencereyi kapat"
 
+#: src/interface/channels/Threads.tsx
+msgid "Close thread"
+msgstr "Alt başlığı kapat"
+
 #: components/app/interface/settings/user/Native.tsx
 msgid "Close to tray"
 msgstr "Kapatınca tepsiye küçült"
+
+#: src/interface/channels/Threads.tsx
+msgid "Closed"
+msgstr "Kapalı"
 
 #: components/modal/modals/EditPassword.tsx
 msgid "Closing this window shortly..."
@@ -3083,6 +3109,7 @@ msgstr "Şuradan kopyala"
 msgid "Copy key"
 msgstr "Anahtarı kopyala"
 
+#: src/interface/channels/Threads.tsx
 #: components/app/menus/MessageContextMenu.tsx
 #: components/app/menus/MessageContextMenu.tsx
 #: components/app/menus/ChannelContextMenu.tsx
@@ -3377,6 +3404,12 @@ msgstr "Sunucu oluştur"
 msgid "Create server emoji"
 msgstr "Sunucu emoji'si oluşturun"
 
+#: src/interface/channels/Threads.tsx
+#: src/interface/channels/Threads.tsx
+#: src/interface/channels/text/Composition.tsx
+msgid "Create thread"
+msgstr "Alt başlık oluştur"
+
 #: components/app/interface/settings/channel/webhooks/WebhooksList.tsx
 msgid "Create webhook"
 msgstr "Webhook oluştur"
@@ -3408,6 +3441,10 @@ msgstr "Bağlantı oluşturuluyor…"
 #: components/modal/modals/CreateServer.tsx
 msgid "Creating your server…"
 msgstr "Sunucun oluşturuluyor…"
+
+#: src/interface/channels/Threads.tsx
+msgid "Creating…"
+msgstr "Oluşturuluyor…"
 
 #: components/rtc/room/OutfitPanel.tsx
 msgid "Crown"
@@ -3727,6 +3764,10 @@ msgstr "Rolü sil"
 #: components/app/interface/settings/ServerSettings.tsx
 msgid "Delete Server"
 msgstr "Sunucuyu Sil"
+
+#: src/interface/channels/Threads.tsx
+msgid "Delete thread"
+msgstr "Alt başlığı sil"
 
 #: components/app/interface/settings/channel/webhooks/ViewWebhook.tsx
 msgid "Delete webhook"
@@ -4173,6 +4214,10 @@ msgstr "Sunucu profilini düzenle"
 msgid "Edit the server's information and settings"
 msgstr "Sunucunun bilgilerini ve ayarlarını düzenle"
 
+#: src/interface/channels/Threads.tsx
+msgid "Edit thread"
+msgstr "Alt başlığı düzenle"
+
 #: components/app/menus/UserContextMenu.tsx
 #: components/app/menus/ServerContextMenu.tsx
 msgid "Edit your identity"
@@ -4347,6 +4392,10 @@ msgstr "Gelişmiş"
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Enhanced role styles"
 msgstr "Gelişmiş rol stilleri"
+
+#: src/interface/channels/Threads.tsx
+msgid "Enter a message to start the conversation!"
+msgstr "Sohbeti başlatmak için bir mesaj yaz!"
 
 #: components/modal/modals/RenameSession.tsx
 msgid "Enter a new name for this session"
@@ -4665,6 +4714,10 @@ msgstr "İlk 1K kullanıcı hoş geldin bonusu"
 #: components/modal/modals/Badges.tsx
 msgid "First day"
 msgstr "İlk gün"
+
+#: src/interface/channels/Threads.tsx
+msgid "First message"
+msgstr "İlk mesaj"
 
 #: components/rtc/room/VoiceRoom.tsx
 msgid "first or third person; in first person the mouse looks around"
@@ -5219,6 +5272,8 @@ msgstr "gg, bir tane daha?"
 msgid "GIFs"
 msgstr "GIF'ler"
 
+#: src/interface/ShopBundles.tsx
+#: src/interface/ShopBundles.tsx
 #: src/interface/Shop.tsx
 #: src/interface/Shop.tsx
 msgid "Gift"
@@ -5236,6 +5291,11 @@ msgstr "Bir arkadaşına Genesis hediye et"
 #: components/modal/modals/ShopGift.tsx
 msgid "Gift sent!"
 msgstr "Hediye gönderildi!"
+
+#: src/interface/ShopBundles.tsx
+#: src/interface/ShopBundles.tsx
+msgid "Gift this set"
+msgstr "Bu seti hediye et"
 
 #: components/app/interface/channels/text/GiftCard.tsx
 msgid "Gift unavailable"
@@ -6183,6 +6243,7 @@ msgid "Join your friends on Gangio. It's free."
 msgstr "Gangio'da arkadaşlarına katıl. Ücretsiz."
 
 #: src/interface/ActivityFeed.tsx
+#: src/interface/channels/Threads.tsx
 #: components/ui/components/features/messaging/elements/Invite.tsx
 #: components/modal/modals/JoinServer.tsx
 msgid "Joined"
@@ -6523,6 +6584,10 @@ msgstr "Lobi"
 #: components/modal/modals/CreateServer.tsx
 msgid "Local community"
 msgstr "Yerel topluluk"
+
+#: src/interface/channels/Threads.tsx
+msgid "Lock thread"
+msgstr "Alt başlığı kilitle"
 
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 msgid "Locked animations come with vibe packs in the Gang Shop."
@@ -7376,6 +7441,11 @@ msgstr "Yeni rol"
 msgid "new tag just dropped"
 msgstr "yeni etiket geldi"
 
+#: src/interface/channels/Threads.tsx
+#: src/interface/channels/Threads.tsx
+msgid "New thread"
+msgstr "Yeni alt başlık"
+
 #: components/app/interface/channels/text/Message.tsx
 #~ msgid "New to 'Stoat"
 #~ msgstr "Gangio'da yeni"
@@ -7467,6 +7537,10 @@ msgstr "Henüz bot yok"
 #: components/app/interface/settings/CategorySettings.tsx
 msgid "No channels here yet"
 msgstr "Burada henüz kanal yok"
+
+#: src/interface/channels/Threads.tsx
+msgid "No closed threads"
+msgstr "Kapalı alt başlık yok"
 
 #: components/modal/modals/MFARecovery.tsx
 msgid "No codes left? Get a new set. The old ones stop working right away."
@@ -7623,6 +7697,10 @@ msgstr "Sunucu bulunamadı."
 #: src/interface/MessageRequests.tsx
 msgid "No spam. Nice."
 msgstr "Spam yok. Harika."
+
+#: src/interface/channels/Threads.tsx
+msgid "No threads yet"
+msgstr "Henüz alt başlık yok"
 
 #: components/rtc/chess/ChessStage.tsx
 msgid "No tournament right now. People who can manage this server can start one."
@@ -8123,6 +8201,10 @@ msgstr "Diğer"
 #: components/app/interface/settings/user/Sessions.tsx
 msgid "Other devices"
 msgstr "Diğer cihazlar"
+
+#: src/interface/channels/Threads.tsx
+msgid "Other threads"
+msgstr "Diğer alt başlıklar"
 
 #: src/interface/Friends.tsx
 msgid "Other ways to find your people"
@@ -8992,6 +9074,10 @@ msgstr "{0} tarihinde yenilenir"
 msgid "Renews on {0}. Manage or cancel any time from the Genesis page."
 msgstr "{0} tarihinde yenilenir. Genesis sayfasından istediğin zaman yönet veya iptal et."
 
+#: src/interface/channels/Threads.tsx
+msgid "Reopen thread"
+msgstr "Alt başlığı yeniden aç"
+
 #: components/app/interface/settings/user/Native.tsx
 #~ msgid "Rep Gangio using Discord rich presence."
 #~ msgstr "Discord zengin varlık özelliğini kullanarak Gangio'yu temsil et."
@@ -9325,6 +9411,7 @@ msgstr "Safir"
 msgid "sarcasm"
 msgstr "iğneleme"
 
+#: src/interface/channels/Threads.tsx
 #: components/rtc/room/OutfitPanel.tsx
 #: components/modal/modals/ServerIdentity.tsx
 #: components/modal/modals/CustomStatus.tsx
@@ -9533,6 +9620,10 @@ msgstr "Kayıtlı medyada ara"
 #: components/app/interface/settings/_layout/Sidebar.tsx
 msgid "Search settings"
 msgstr "Ayarlarda ara"
+
+#: src/interface/channels/Threads.tsx
+msgid "Search threads"
+msgstr "Alt başlıklarda ara"
 
 #: src/interface/channels/text/TextSearchSidebar.tsx
 msgid "Searching…"
@@ -10546,6 +10637,11 @@ msgstr "Kendi yerini kur veya bir davetle birine katıl."
 #~ msgid "Started a voice call."
 #~ msgstr "Arama başlattı."
 
+#. placeholder {0}: client().users.get(threadInfo(props.channel)!.creator)?.displayName ?? "…"
+#: components/ui/components/features/messaging/elements/ConversationStart.tsx
+msgid "Started by {0}"
+msgstr "Başlatan: {0}"
+
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Started Gangio."
 msgstr "Gangio'yu başlattı."
@@ -11258,6 +11354,25 @@ msgstr "Bu hafta"
 msgid "This will invalidate the current token and stop any existing instances of the bot from running."
 msgstr "Bu işlem mevcut belirteci geçersiz kılacak ve botun çalışan tüm mevcut örneklerini durduracaktır."
 
+#: src/interface/channels/Threads.tsx
+msgid "Thread name"
+msgstr "Alt başlık adı"
+
+#: src/interface/channels/Threads.tsx
+#: src/interface/channels/Threads.tsx
+msgid "Thread options"
+msgstr "Alt başlık seçenekleri"
+
+#: src/interface/channels/Threads.tsx
+#: src/interface/channels/Threads.tsx
+#: src/interface/channels/Threads.tsx
+msgid "Threads"
+msgstr "Alt başlıklar"
+
+#: src/interface/channels/Threads.tsx
+msgid "Threads keep side conversations tidy, without burying the channel."
+msgstr "Alt başlıklar yan sohbetleri kanalı boğmadan düzenli tutar."
+
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Tick the box above first"
 msgstr "Önce yukarıdaki kutuyu işaretle"
@@ -11580,6 +11695,10 @@ msgstr "Gang Shop'ta Özel Renk kilidini aç"
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Unlock custom colour in the Gang Shop."
 msgstr "Özel rengi Gang Mağazası'nda aç."
+
+#: src/interface/channels/Threads.tsx
+msgid "Unlock thread"
+msgstr "Kilidi aç"
 
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 #: components/app/interface/settings/server/BoostPerks.tsx

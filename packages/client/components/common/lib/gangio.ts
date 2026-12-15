@@ -400,6 +400,8 @@ export interface GiftInfo {
   to: string;
   coins: number | null;
   item: ShopItem | null;
+  /** set when the gift is a whole bundle; item is then its face piece */
+  bundle?: { id: string; name: string; items: ShopItem[] } | null;
   status: "pending" | "claimed" | "refunded";
   mine: boolean;
   expires: string;
@@ -421,7 +423,7 @@ export const giftOptions = (token: string | undefined, to: string) =>
 export const sendGift = (
   token: string | undefined,
   to: string,
-  gift: { coins: number } | { item: string },
+  gift: { coins: number } | { item: string } | { bundle: string },
 ) => giftCall<{ id: string }>("send", token, { to, ...gift });
 export const giftInfo = (token: string | undefined, id: string) =>
   giftCall<GiftInfo>("info", token, { id });

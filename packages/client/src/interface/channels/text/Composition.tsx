@@ -36,6 +36,8 @@ import { useSearchSpace } from "@revolt/ui/components/utils/autoComplete";
 import { TONES, ToneKey, withTone } from "@revolt/common/lib/tones";
 
 import { PlusMenu, type PlusItem, VoiceRecorder, composerButtons } from "./ComposerExtras";
+import { NEW_THREAD_EVENT } from "../Threads";
+import { isThread } from "@revolt/common/lib/threads";
 
 interface Props {
   /**
@@ -423,6 +425,9 @@ export function MessageComposition(props: Props) {
     if (canUpload()) {
       items.push({ icon: "attach_file", label: t`Upload file`, onSelect: addFile });
       items.push({ icon: "mic", label: t`Send voice message`, keys: ["Ctrl", "Alt", "V"], onSelect: () => setRecording(true) });
+    }
+    if (props.channel.type === "TextChannel" && props.channel.serverId && !isThread(props.channel)) {
+      items.push({ icon: "forum", label: t`Create thread`, onSelect: () => window.dispatchEvent(new Event(NEW_THREAD_EVENT)) });
     }
     if (props.channel.type !== "SavedMessages") {
       items.push({ icon: "ballot", label: t`Create a poll`, onSelect: () => openModal({ type: "create_poll", channel: props.channel }) });

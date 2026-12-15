@@ -150,15 +150,15 @@ const Base = styled("div", {
     "& button:active": { transform: "scale(0.92)" },
 
     // icons on the right: quiet squares that light up under the pointer
-    "& :is(button)": {
+    "& :is(button):not([role=menuitem], [role=menu] *)": {
       borderRadius: "10px",
     },
-    "& button:hover:not(:disabled)": {
+    "& button:not([role=menuitem], [role=menu] *):hover:not(:disabled)": {
       background: "var(--md-sys-color-surface-container-highest)",
     },
 
     // the + at the start is a soft square
-    "& .plus button": {
+    "& .plus > button": {
       width: "36px",
       height: "36px",
       minWidth: "36px",
@@ -166,7 +166,7 @@ const Base = styled("div", {
       color: "var(--md-sys-color-on-surface)",
       background: "var(--md-sys-color-surface-container-highest)",
     },
-    "& .plus button:hover": {
+    "& .plus > button:hover": {
       background: "color-mix(in srgb, var(--md-sys-color-on-surface) 14%, var(--md-sys-color-surface-container-highest))",
     },
 

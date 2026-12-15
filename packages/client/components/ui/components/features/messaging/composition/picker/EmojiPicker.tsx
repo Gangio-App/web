@@ -393,6 +393,8 @@ const Rail = styled("div", {
 
 const Stack = styled("div", {
   base: {
+    // fill the picker so the grid keeps its height when a search finds nothing
+    flex: 1,
     minHeight: 0,
     display: "flex",
     flexDirection: "column",

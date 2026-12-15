@@ -57,9 +57,23 @@ export function ShopGiftModal(props: DialogProps & Modals & { type: "shop_gift" 
     () => to()?.id,
     (id) => giftOptions(token(), id).catch(() => null),
   );
-  const alreadyOwns = () => !!to() && !!options()?.recipient_owned.includes(props.item.id);
+  const alreadyOwns = () =>
+    !!to() &&
+    (props.bundle
+      ? props.bundle.items.every((id) => options()?.recipient_owned.includes(id))
+      : !!options()?.recipient_owned.includes(props.item.id));
+  /** a bundle costs only the pieces they still need */
+  const price = () => {
+    const b = props.bundle;
+    const o = options();
+    if (!b || !o || !to()) return props.item.price;
+    const val = (id: string) => o.items.find((i) => i.id === id)?.price ?? 0;
+    const full = b.items.reduce((n, id) => n + val(id), 0) || 1;
+    const part = b.items.filter((id) => !o.recipient_owned.includes(id)).reduce((n, id) => n + val(id), 0);
+    return Math.max(1, Math.round((b.price * part) / full));
+  };
   const balance = () => options()?.balance ?? props.balance;
-  const short = () => Math.max(0, props.item.price - balance());
+  const short = () => Math.max(0, price() - balance());
   const canSend = () => !!to() && !options.loading && !alreadyOwns() && short() === 0 && !sending();
 
   async function send() {
@@ -69,7 +83,7 @@ export function ShopGiftModal(props: DialogProps & Modals & { type: "shop_gift" 
     setError();
     try {
       const dm = await user.openDM();
-      const { id } = await sendGift(token(), user.id, { item: props.item.id });
+      const { id } = await sendGift(token(), user.id, props.bundle ? { bundle: props.bundle.id } : { item: props.item.id });
       await dm.sendMessage({ content: `gangio:gift/${id}` });
       setSentChannel(dm.id);
       props.onSent?.();
@@ -151,7 +165,7 @@ export function ShopGiftModal(props: DialogProps & Modals & { type: "shop_gift" 
             </span>
             <h2>{props.item.name}</h2>
             <span class="price">
-              <GangCoin size={16} /> {props.item.price.toLocaleString()}
+              <GangCoin size={16} /> {price().toLocaleString()}
             </span>
           </div>
 

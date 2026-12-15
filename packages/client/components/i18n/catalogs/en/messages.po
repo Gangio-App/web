@@ -196,6 +196,11 @@ msgstr "{0} members"
 #~ msgid "{0} members online"
 #~ msgstr "{0} members online"
 
+#. placeholder {0}: s()!.count
+#: src/interface/channels/Threads.tsx
+msgid "{0} messages"
+msgstr "{0} messages"
+
 #. placeholder {0}: b.months
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "{0} months"
@@ -790,6 +795,10 @@ msgstr "1 hour"
 msgid "1 member wears this tag"
 msgstr "1 member wears this tag"
 
+#: src/interface/channels/Threads.tsx
+msgid "1 message"
+msgstr "1 message"
+
 #: components/app/interface/settings/server/Overview.tsx
 msgid "1 minute"
 msgstr "1 minute"
@@ -1266,6 +1275,10 @@ msgstr "Account status"
 #: components/modal/modals/PolicyChange.tsx
 msgid "Acknowledge"
 msgstr "Acknowledge"
+
+#: src/interface/channels/Threads.tsx
+msgid "Active"
+msgstr "Active"
 
 #: src/interface/navigation/UserPanel.tsx
 #~ msgid "Active challenge"
@@ -1744,6 +1757,7 @@ msgstr "Awesome"
 #: src/interface/ShopBundles.tsx
 #: src/interface/Genesis.tsx
 #: src/interface/Genesis.tsx
+#: src/interface/channels/Threads.tsx
 #: src/interface/channels/AgeGate.tsx
 #: src/interface/channels/AgeGate.tsx
 #: components/ui/components/features/messaging/composition/picker/GifPicker.tsx
@@ -2676,6 +2690,10 @@ msgstr "Clear tone"
 msgid "Clears at {time}"
 msgstr "Clears at {time}"
 
+#: src/interface/channels/Threads.tsx
+msgid "Click again to delete"
+msgstr "Click again to delete"
+
 #: components/modal/modals/PolicyChange.tsx
 msgid "Click on the items below to learn more about different changes!"
 msgstr "Click on the items below to learn more about different changes!"
@@ -2774,9 +2792,17 @@ msgstr "Close conversation with {0}?"
 msgid "Close popup or window"
 msgstr "Close popup or window"
 
+#: src/interface/channels/Threads.tsx
+msgid "Close thread"
+msgstr "Close thread"
+
 #: components/app/interface/settings/user/Native.tsx
 msgid "Close to tray"
 msgstr "Close to tray"
+
+#: src/interface/channels/Threads.tsx
+msgid "Closed"
+msgstr "Closed"
 
 #: components/modal/modals/EditPassword.tsx
 msgid "Closing this window shortly..."
@@ -3128,6 +3154,7 @@ msgstr "Copy from"
 msgid "Copy key"
 msgstr "Copy key"
 
+#: src/interface/channels/Threads.tsx
 #: components/app/menus/MessageContextMenu.tsx
 #: components/app/menus/MessageContextMenu.tsx
 #: components/app/menus/ChannelContextMenu.tsx
@@ -3426,6 +3453,12 @@ msgstr "Create server"
 msgid "Create server emoji"
 msgstr "Create server emoji"
 
+#: src/interface/channels/Threads.tsx
+#: src/interface/channels/Threads.tsx
+#: src/interface/channels/text/Composition.tsx
+msgid "Create thread"
+msgstr "Create thread"
+
 #: components/app/interface/settings/channel/webhooks/WebhooksList.tsx
 msgid "Create webhook"
 msgstr "Create webhook"
@@ -3457,6 +3490,10 @@ msgstr "Creating link…"
 #: components/modal/modals/CreateServer.tsx
 msgid "Creating your server…"
 msgstr "Creating your server…"
+
+#: src/interface/channels/Threads.tsx
+msgid "Creating…"
+msgstr "Creating…"
 
 #: components/rtc/room/OutfitPanel.tsx
 msgid "Crown"
@@ -3776,6 +3813,10 @@ msgstr "Delete role"
 #: components/app/interface/settings/ServerSettings.tsx
 msgid "Delete Server"
 msgstr "Delete Server"
+
+#: src/interface/channels/Threads.tsx
+msgid "Delete thread"
+msgstr "Delete thread"
 
 #: components/app/interface/settings/channel/webhooks/ViewWebhook.tsx
 msgid "Delete webhook"
@@ -4228,6 +4269,10 @@ msgstr "Edit server profile"
 msgid "Edit the server's information and settings"
 msgstr "Edit the server's information and settings"
 
+#: src/interface/channels/Threads.tsx
+msgid "Edit thread"
+msgstr "Edit thread"
+
 #: components/app/menus/UserContextMenu.tsx
 #: components/app/menus/ServerContextMenu.tsx
 msgid "Edit your identity"
@@ -4402,6 +4447,10 @@ msgstr "Enhanced"
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Enhanced role styles"
 msgstr "Enhanced role styles"
+
+#: src/interface/channels/Threads.tsx
+msgid "Enter a message to start the conversation!"
+msgstr "Enter a message to start the conversation!"
 
 #: components/modal/modals/RenameSession.tsx
 msgid "Enter a new name for this session"
@@ -4724,6 +4773,10 @@ msgstr "First 1K users welcome bonus"
 #: components/modal/modals/Badges.tsx
 msgid "First day"
 msgstr "First day"
+
+#: src/interface/channels/Threads.tsx
+msgid "First message"
+msgstr "First message"
 
 #: components/rtc/room/VoiceRoom.tsx
 msgid "first or third person; in first person the mouse looks around"
@@ -5307,6 +5360,8 @@ msgstr "gg, one more?"
 msgid "GIFs"
 msgstr "GIFs"
 
+#: src/interface/ShopBundles.tsx
+#: src/interface/ShopBundles.tsx
 #: src/interface/Shop.tsx
 #: src/interface/Shop.tsx
 msgid "Gift"
@@ -5324,6 +5379,11 @@ msgstr "Gift Genesis to a friend"
 #: components/modal/modals/ShopGift.tsx
 msgid "Gift sent!"
 msgstr "Gift sent!"
+
+#: src/interface/ShopBundles.tsx
+#: src/interface/ShopBundles.tsx
+msgid "Gift this set"
+msgstr "Gift this set"
 
 #: components/app/interface/channels/text/GiftCard.tsx
 msgid "Gift unavailable"
@@ -6292,6 +6352,7 @@ msgid "Join your friends on Gangio. It's free."
 msgstr "Join your friends on Gangio. It's free."
 
 #: src/interface/ActivityFeed.tsx
+#: src/interface/channels/Threads.tsx
 #: components/ui/components/features/messaging/elements/Invite.tsx
 #: components/modal/modals/JoinServer.tsx
 msgid "Joined"
@@ -6633,6 +6694,10 @@ msgstr "Lobby"
 #: components/modal/modals/CreateServer.tsx
 msgid "Local community"
 msgstr "Local community"
+
+#: src/interface/channels/Threads.tsx
+msgid "Lock thread"
+msgstr "Lock thread"
 
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 msgid "Locked animations come with vibe packs in the Gang Shop."
@@ -7490,6 +7555,11 @@ msgstr "New role"
 msgid "new tag just dropped"
 msgstr "new tag just dropped"
 
+#: src/interface/channels/Threads.tsx
+#: src/interface/channels/Threads.tsx
+msgid "New thread"
+msgstr "New thread"
+
 #: components/app/interface/channels/text/Message.tsx
 msgid "New to Gangio"
 msgstr "New to Gangio"
@@ -7577,6 +7647,10 @@ msgstr "No bots yet"
 #: components/app/interface/settings/CategorySettings.tsx
 msgid "No channels here yet"
 msgstr "No channels here yet"
+
+#: src/interface/channels/Threads.tsx
+msgid "No closed threads"
+msgstr "No closed threads"
 
 #: components/modal/modals/MFARecovery.tsx
 msgid "No codes left? Get a new set. The old ones stop working right away."
@@ -7737,6 +7811,10 @@ msgstr "No servers found."
 #: src/interface/MessageRequests.tsx
 msgid "No spam. Nice."
 msgstr "No spam. Nice."
+
+#: src/interface/channels/Threads.tsx
+msgid "No threads yet"
+msgstr "No threads yet"
 
 #: components/rtc/chess/ChessStage.tsx
 msgid "No tournament right now. People who can manage this server can start one."
@@ -8254,6 +8332,10 @@ msgstr "Other"
 #: components/app/interface/settings/user/Sessions.tsx
 msgid "Other devices"
 msgstr "Other devices"
+
+#: src/interface/channels/Threads.tsx
+msgid "Other threads"
+msgstr "Other threads"
 
 #: src/interface/Friends.tsx
 msgid "Other ways to find your people"
@@ -9127,6 +9209,10 @@ msgstr "Renews on {0}"
 msgid "Renews on {0}. Manage or cancel any time from the Genesis page."
 msgstr "Renews on {0}. Manage or cancel any time from the Genesis page."
 
+#: src/interface/channels/Threads.tsx
+msgid "Reopen thread"
+msgstr "Reopen thread"
+
 #: components/app/interface/settings/user/Native.tsx
 #~ msgid "Rep Gangio using Discord rich presence."
 #~ msgstr "Rep Gangio using Discord rich presence."
@@ -9456,6 +9542,7 @@ msgstr "Sapphire"
 msgid "sarcasm"
 msgstr "sarcasm"
 
+#: src/interface/channels/Threads.tsx
 #: components/rtc/room/OutfitPanel.tsx
 #: components/modal/modals/ServerIdentity.tsx
 #: components/modal/modals/CustomStatus.tsx
@@ -9670,6 +9757,10 @@ msgstr "Search saved media"
 #: components/app/interface/settings/_layout/Sidebar.tsx
 msgid "Search settings"
 msgstr "Search settings"
+
+#: src/interface/channels/Threads.tsx
+msgid "Search threads"
+msgstr "Search threads"
 
 #: src/interface/channels/text/TextSearchSidebar.tsx
 msgid "Searching…"
@@ -10679,6 +10770,11 @@ msgstr "Start your own place, or join one with an invite."
 #~ msgid "Started a voice call."
 #~ msgstr "Started a voice call."
 
+#. placeholder {0}: client().users.get(threadInfo(props.channel)!.creator)?.displayName ?? "…"
+#: components/ui/components/features/messaging/elements/ConversationStart.tsx
+msgid "Started by {0}"
+msgstr "Started by {0}"
+
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Started Gangio."
 msgstr "Started Gangio."
@@ -11371,6 +11467,25 @@ msgstr "This week"
 msgid "This will invalidate the current token and stop any existing instances of the bot from running."
 msgstr "This will invalidate the current token and stop any existing instances of the bot from running."
 
+#: src/interface/channels/Threads.tsx
+msgid "Thread name"
+msgstr "Thread name"
+
+#: src/interface/channels/Threads.tsx
+#: src/interface/channels/Threads.tsx
+msgid "Thread options"
+msgstr "Thread options"
+
+#: src/interface/channels/Threads.tsx
+#: src/interface/channels/Threads.tsx
+#: src/interface/channels/Threads.tsx
+msgid "Threads"
+msgstr "Threads"
+
+#: src/interface/channels/Threads.tsx
+msgid "Threads keep side conversations tidy, without burying the channel."
+msgstr "Threads keep side conversations tidy, without burying the channel."
+
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Tick the box above first"
 msgstr "Tick the box above first"
@@ -11693,6 +11808,10 @@ msgstr "Unlock Custom Colour in the Gang Shop"
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Unlock custom colour in the Gang Shop."
 msgstr "Unlock custom colour in the Gang Shop."
+
+#: src/interface/channels/Threads.tsx
+msgid "Unlock thread"
+msgstr "Unlock thread"
 
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 #: components/app/interface/settings/server/BoostPerks.tsx

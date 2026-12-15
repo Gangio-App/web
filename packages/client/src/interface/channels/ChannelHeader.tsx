@@ -43,6 +43,9 @@ import MdKeep from "../../svg/keep.svg?component-solid";
 import { HeaderIcon } from "../common/CommonHeader";
 
 import { SidebarState } from "./text/TextChannel";
+import { isThread } from "@revolt/common/lib/threads";
+
+import { ThreadMenuButton, ThreadTitle, ThreadsButton } from "./Threads";
 
 interface Props {
   /**
@@ -135,6 +138,9 @@ export function ChannelHeader(props: Props) {
   return (
     <>
       <Switch>
+        <Match when={isThread(props.channel)}>
+          <ThreadTitle channel={props.channel} />
+        </Match>
         <Match
           when={
             props.channel.type === "TextChannel" ||
@@ -358,6 +364,13 @@ export function ChannelHeader(props: Props) {
             </div>
           </Show>
         </div>
+      </Show>
+
+      <Show when={props.channel.type === "TextChannel" && props.channel.serverId}>
+        <ThreadsButton channel={props.channel} />
+      </Show>
+      <Show when={isThread(props.channel)}>
+        <ThreadMenuButton channel={props.channel} />
       </Show>
 
       <Show when={props.sidebarState}>
