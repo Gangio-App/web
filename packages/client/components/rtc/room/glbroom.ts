@@ -77,7 +77,7 @@ export function glbRoom(file: string, look: GlbRoomLook): RoomBuild {
     },
   };
 
-  const base = `/assets/rooms/${file}`;
+  const base = `/rooms/${file}`;
   build.ready = Promise.all([
     new GLTFLoader().loadAsync(`${base}.glb`),
     new TextureLoader().loadAsync(`${base}.webp`),
