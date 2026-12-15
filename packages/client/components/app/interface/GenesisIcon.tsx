@@ -14,6 +14,25 @@ export const GENESIS_TIERS = [
   { tier: 5, months: 12, colour: "#E8A317" },
 ] as const;
 
+/** Name of a Genesis tier (1 to 5) */
+export function useGenesisTierName() {
+  const { t } = useLingui();
+  return (tier: number) => {
+    switch (tier) {
+      case 5:
+        return t`Gold`;
+      case 4:
+        return t`Ruby`;
+      case 3:
+        return t`Amethyst`;
+      case 2:
+        return t`Sapphire`;
+      default:
+        return t`Genesis`;
+    }
+  };
+}
+
 /** The mark for a tier (1 to 5) */
 export const genesisTierIcon = (tier: number) =>
   `/assets/badges/genesis-tier-${Math.min(5, Math.max(1, tier || 1))}.svg`;

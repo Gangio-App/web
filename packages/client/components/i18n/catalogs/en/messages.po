@@ -276,6 +276,7 @@ msgstr "{0}'s badges"
 
 #. placeholder {0}: props.owner
 #: components/modal/modals/Badges.tsx
+#: components/modal/modals/Badges.tsx
 msgid "{0}'s progress"
 msgstr "{0}'s progress"
 
@@ -404,6 +405,7 @@ msgstr "{left} slots left"
 #~ msgstr "{level} boosts"
 
 #: src/interface/GenesisShowcase.tsx
+#: components/modal/modals/Badges.tsx
 msgid "{m} months"
 msgstr "{m} months"
 
@@ -747,6 +749,7 @@ msgid "1 week"
 msgstr "1 week"
 
 #: components/modal/modals/CreateCapsule.tsx
+#: components/modal/modals/Badges.tsx
 #: components/modal/modals/Badges.tsx
 msgid "1 year"
 msgstr "1 year"
@@ -1359,6 +1362,7 @@ msgstr "Already listed in Discover."
 #~ msgstr "American (MM/DD/YYYY)"
 
 #: src/interface/GenesisShowcase.tsx
+#: components/app/interface/GenesisIcon.tsx
 msgid "Amethyst"
 msgstr "Amethyst"
 
@@ -3066,6 +3070,10 @@ msgstr "Current Password"
 #~ msgid "Current Session"
 #~ msgstr "Current Session"
 
+#: components/modal/modals/Badges.tsx
+msgid "Current tier"
+msgstr "Current tier"
+
 #: components/app/interface/settings/user/DataPrivacy.tsx
 #: components/app/interface/settings/user/DataPrivacy.tsx
 #~ msgid "Current:"
@@ -3659,6 +3667,7 @@ msgstr "Early adopter"
 #~ msgstr "Earn badges"
 
 #: src/interface/Shop.tsx
+#: components/modal/modals/ShopCheckout.tsx
 msgid "Earn coins"
 msgstr "Earn coins"
 
@@ -3677,6 +3686,10 @@ msgstr "Earn Gang Coins and style your profile"
 #: src/interface/Friends.tsx
 msgid "Earn Gang Coins when they join"
 msgstr "Earn Gang Coins when they join"
+
+#: components/modal/modals/Badges.tsx
+msgid "Earned"
+msgstr "Earned"
 
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Echo cancellation"
@@ -4428,6 +4441,10 @@ msgstr "from $3.33 a month · cancel any time"
 msgid "From a direct message"
 msgstr "From a direct message"
 
+#: components/modal/modals/Badges.tsx
+msgid "From day one"
+msgstr "From day one"
+
 #: components/modal/modals/Inbox.tsx
 msgid "From Gangio"
 msgstr "From Gangio"
@@ -4569,6 +4586,7 @@ msgstr "Generate a new token if it gets lost or leaked."
 
 #: src/interface/GenesisShowcase.tsx
 #: src/interface/Genesis.tsx
+#: components/app/interface/GenesisIcon.tsx
 msgid "Genesis"
 msgstr "Genesis"
 
@@ -4604,6 +4622,11 @@ msgstr "Genesis mark next to your name"
 #: components/app/interface/GenesisIcon.tsx
 msgid "Genesis member"
 msgstr "Genesis member"
+
+#. placeholder {0}: tierName(genesis)
+#: components/ui/components/features/profiles/ProfileBadges.tsx
+msgid "Genesis member · {0}"
+msgstr "Genesis member · {0}"
 
 #: components/app/interface/GenesisIcon.tsx
 msgid "Genesis member · 12+ months"
@@ -4673,6 +4696,10 @@ msgstr "Get Genesis"
 #: src/interface/Genesis.tsx
 msgid "Get Genesis {0}"
 msgstr "Get Genesis {0}"
+
+#: components/modal/modals/Badges.tsx
+msgid "Get Genesis and wear this too"
+msgstr "Get Genesis and wear this too"
 
 #: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
 msgid "Get more frames"
@@ -4773,6 +4800,10 @@ msgid "Give your server an easy link to share, like gangio.chromemt2.fun/invite/
 msgstr "Give your server an easy link to share, like gangio.chromemt2.fun/invite/your-name."
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
+msgid "Given to Genesis members. Its colour deepens the longer they stay without a break."
+msgstr "Given to Genesis members. Its colour deepens the longer they stay without a break."
+
+#: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Given to people who boost a community. It climbs while they keep boosting without a break."
 msgstr "Given to people who boost a community. It climbs while they keep boosting without a break."
 
@@ -4834,8 +4865,13 @@ msgid "Going live? Hide things you don't want on stream."
 msgstr "Going live? Hide things you don't want on stream."
 
 #: src/interface/GenesisShowcase.tsx
+#: components/app/interface/GenesisIcon.tsx
 msgid "Gold"
 msgstr "Gold"
+
+#: components/modal/modals/Badges.tsx
+msgid "Gold, the top tier. A year or more of Genesis without a break."
+msgstr "Gold, the top tier. A year or more of Genesis without a break."
 
 #: components/modal/modals/Onboarding.tsx
 msgid "Good"
@@ -5054,6 +5090,7 @@ msgstr "How Gangio gets your attention."
 msgid "How Gangio uses your data"
 msgstr "How Gangio uses your data"
 
+#: components/modal/modals/Badges.tsx
 #: components/modal/modals/Badges.tsx
 msgid "How it climbs"
 msgstr "How it climbs"
@@ -5482,6 +5519,12 @@ msgstr "ISO"
 #: src/interface/Genesis.tsx
 msgid "It can take a few seconds to show up. Thanks for supporting Gangio."
 msgstr "It can take a few seconds to show up. Thanks for supporting Gangio."
+
+#. placeholder {0}: tierName(gNext()!.tier)
+#. placeholder {1}: monthsLabel(gNext()!.months)
+#: components/modal/modals/Badges.tsx
+msgid "It changes colour the longer someone stays a Genesis member without a break. Next: {0} at {1}."
+msgstr "It changes colour the longer someone stays a Genesis member without a break. Next: {0} at {1}."
 
 #. placeholder {0}: tierLabel(next()!)
 #: components/modal/modals/Badges.tsx
@@ -7007,8 +7050,12 @@ msgid "Not enough coins"
 msgstr "Not enough coins"
 
 #: components/modal/modals/ShopCheckout.tsx
-msgid "Not enough Gang Coins"
-msgstr "Not enough Gang Coins"
+#~ msgid "Not enough Gang Coins"
+#~ msgstr "Not enough Gang Coins"
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Not enough Gang Coins yet"
+msgstr "Not enough Gang Coins yet"
 
 #: components/app/interface/settings/user/Language.tsx
 msgid "Not fully translated yet"
@@ -8416,6 +8463,7 @@ msgid "Roles"
 msgstr "Roles"
 
 #: src/interface/GenesisShowcase.tsx
+#: components/app/interface/GenesisIcon.tsx
 msgid "Ruby"
 msgstr "Ruby"
 
@@ -8432,6 +8480,7 @@ msgid "Same as the server"
 msgstr "Same as the server"
 
 #: src/interface/GenesisShowcase.tsx
+#: components/app/interface/GenesisIcon.tsx
 msgid "Sapphire"
 msgstr "Sapphire"
 
@@ -10094,6 +10143,10 @@ msgstr "This week"
 msgid "This will invalidate the current token and stop any existing instances of the bot from running."
 msgstr "This will invalidate the current token and stop any existing instances of the bot from running."
 
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Tick the box above first"
+msgstr "Tick the box above first"
+
 #: src/interface/channels/text/Composition.tsx
 #: components/modal/modals/CreateCapsule.tsx
 #: components/app/interface/channels/text/CapsuleCard.tsx
@@ -10363,6 +10416,11 @@ msgstr "Unlocked"
 #: components/app/interface/BoostGoal.tsx
 msgid "Unlocked at Level {0}"
 msgstr "Unlocked at Level {0}"
+
+#. placeholder {0}: monthsLabel(tier.months)
+#: components/modal/modals/Badges.tsx
+msgid "Unlocks at {0}"
+msgstr "Unlocks at {0}"
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Unlocks at boost Level 3"
@@ -10953,6 +11011,10 @@ msgstr "Wear a tag from one of your servers next to your name."
 msgid "Wear it and everyone sees it on your profile, in chat and in the member list."
 msgstr "Wear it and everyone sees it on your profile, in chat and in the member list."
 
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Wear it from Decorations or the shop."
+msgstr "Wear it from Decorations or the shop."
+
 #: src/interface/Shop.tsx
 msgid "Wearing"
 msgstr "Wearing"
@@ -11451,6 +11513,11 @@ msgstr "You haven't blocked anyone."
 msgid "You muted this user."
 msgstr "You muted this user."
 
+#. placeholder {0}: short().toLocaleString()
+#: components/modal/modals/ShopCheckout.tsx
+msgid "You need {0} more"
+msgstr "You need {0} more"
+
 #: components/modal/modals/ShopGift.tsx
 msgid "You need {n} more coins"
 msgstr "You need {n} more coins"
@@ -11530,6 +11597,10 @@ msgstr "You'll come right back to this invite after signing in."
 #: src/interface/GenesisShowcase.tsx
 msgid "You're {0} · {1} months"
 msgstr "You're {0} · {1} months"
+
+#: components/modal/modals/Badges.tsx
+msgid "You're a Genesis member"
+msgstr "You're a Genesis member"
 
 #: components/modal/modals/Inbox.tsx
 msgid "You're all caught up!"

@@ -8,6 +8,7 @@ import { Nameplate } from "@revolt/app/interface/Nameplate";
 import { useClient } from "@revolt/client";
 import { type ShopItem, type ShopProfile, shopBuy } from "@revolt/common/lib/gangio";
 import { useModals } from "@revolt/modal";
+import { useNavigate } from "@revolt/routing";
 import { useState } from "@revolt/state";
 import { Avatar, Dialog, DialogProps, StyledName } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
@@ -433,7 +434,14 @@ export function ShopCheckoutModal(props: DialogProps & Modals & { type: "shop_ch
   const [error, setError] = createSignal<string>();
   const [done, setDone] = createSignal<ShopProfile>();
 
+  const navigate = useNavigate();
   const after = () => props.balance - props.item.price;
+  const blocker = () =>
+    props.item.price > props.balance
+      ? t`Not enough Gang Coins yet`
+      : !agree()
+        ? t`Tick the box above first`
+        : undefined;
   const short = () => Math.max(0, props.item.price - props.balance);
 
   async function buy() {
@@ -471,7 +479,7 @@ export function ShopCheckoutModal(props: DialogProps & Modals & { type: "shop_ch
           </button>
         </header>
 
-        <div class="item">
+        <div class="item" data-plate={props.item.type === "nameplate" ? "" : undefined}>
           <div class="thumb">
             <ItemArt item={props.item} size={52} nameSize={14} />
           </div>
@@ -488,15 +496,22 @@ export function ShopCheckoutModal(props: DialogProps & Modals & { type: "shop_ch
           <Match when={done()}>
             <div class="done">
               <span class="check">
-                <Symbol size={26} fill>check</Symbol>
+                <i class="ring" />
+                <i class="ring two" />
+                <Symbol size={28} fill>check</Symbol>
               </span>
               <strong>
                 <Trans>It's yours!</Trans>
               </strong>
               <span>
-                <Show when={props.item.type === "frame"} fallback={<Trans>It's on your name now.</Trans>}>
-                  <Trans>It's on your avatar now.</Trans>
-                </Show>
+                <Switch fallback={<Trans>It's on your name now.</Trans>}>
+                  <Match when={props.item.type === "frame"}>
+                    <Trans>It's on your avatar now.</Trans>
+                  </Match>
+                  <Match when={props.item.type === "nameplate"}>
+                    <Trans>Wear it from Decorations or the shop.</Trans>
+                  </Match>
+                </Switch>
               </span>
               <Show when={done()?.challenge_bonus}>
                 <span class="bonus">
@@ -512,23 +527,40 @@ export function ShopCheckoutModal(props: DialogProps & Modals & { type: "shop_ch
             <h3>
               <Trans>Payment method</Trans>
             </h3>
-            <div class="method">
-              <span>
+            <div class="method" data-short={short() ? "" : undefined}>
+              <span class="radio">
+                <i />
+              </span>
+              <span class="coin">
+                <GangCoin size={22} />
+              </span>
+              <span class="label">
                 <Trans>Gang Coins balance</Trans>
               </span>
-              <strong>
-                <GangCoin size={16} /> {props.balance.toLocaleString()}
-              </strong>
+              <strong>{props.balance.toLocaleString()}</strong>
+            </div>
+            {/* how much of your balance this uses */}
+            <div class="meter" data-short={short() ? "" : undefined}>
+              <span style={{ width: `${Math.min(100, (props.item.price / Math.max(1, props.balance)) * 100)}%` }} />
             </div>
             <div class="after" data-short={short() ? "" : undefined}>
               <Show
                 when={short() === 0}
                 fallback={
                   <>
-                    <Trans>Not enough Gang Coins</Trans>
-                    <span>
-                      <GangCoin size={13} /> {(-after()).toLocaleString()}
+                    <span class="need">
+                      <Trans>You need {short().toLocaleString()} more</Trans>
                     </span>
+                    <button
+                      class="earn"
+                      onClick={() => {
+                        props.onClose();
+                        navigate("/shop?tab=earn");
+                      }}
+                    >
+                      <Symbol size={16}>bolt</Symbol>
+                      <Trans>Earn coins</Trans>
+                    </button>
                   </>
                 }
               >
@@ -545,8 +577,13 @@ export function ShopCheckoutModal(props: DialogProps & Modals & { type: "shop_ch
                 it's delivered, this purchase can't be cancelled or refunded.
               </Trans>
             </p>
-            <label class="agree">
+            <label class="agree" data-on={agree() ? "" : undefined}>
               <input type="checkbox" checked={agree()} onChange={(e) => setAgree(e.currentTarget.checked)} />
+              <span class="box">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <path d="M5 12.5l4.5 4.5L19 7.5" />
+                </svg>
+              </span>
               <Trans>I agree to the immediate delivery</Trans>
             </label>
             <p class="fine">
@@ -561,9 +598,22 @@ export function ShopCheckoutModal(props: DialogProps & Modals & { type: "shop_ch
             </Show>
 
             <div class="actions">
-              <button class="pay" disabled={!agree() || short() > 0 || busy()} onClick={buy}>
-                {busy() ? t`Buying…` : t`Buy with Gang Coins`}
-              </button>
+              {/* a disabled button gets no hover, so the wrapper carries the reason */}
+              <span
+                class="paywrap"
+                use:floating={{
+                  tooltip: blocker()
+                    ? { placement: "top", content: blocker()! }
+                    : undefined,
+                }}
+              >
+                <button class="pay" disabled={!!blocker() || busy()} onClick={buy}>
+                  <Show when={!busy()} fallback={<span class="spin" />}>
+                    <GangCoin size={18} />
+                  </Show>
+                  {busy() ? t`Buying…` : t`Buy with Gang Coins`}
+                </button>
+              </span>
             </div>
           </Match>
         </Switch>
@@ -750,6 +800,7 @@ const Details = styled("div", {
 
 const Checkout = styled("div", {
   base: {
+    position: "relative",
     width: "min(480px, 94vw)",
     display: "flex",
     flexDirection: "column",
@@ -758,9 +809,18 @@ const Checkout = styled("div", {
     borderRadius: "28px",
     color: "var(--md-sys-color-on-surface)",
     background: "var(--md-sys-color-surface-container)",
+    boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.06)",
+    // each block rises in, one after another
+    "& > *": { animation: "gangioRise 0.4s cubic-bezier(.2,.8,.2,1) backwards" },
+    "& > :nth-child(2)": { animationDelay: "40ms" },
+    "& > :nth-child(3)": { animationDelay: "80ms" },
+    "& > :nth-child(4)": { animationDelay: "120ms" },
+    "& > :nth-child(5)": { animationDelay: "160ms" },
+    "& > :nth-child(6)": { animationDelay: "200ms" },
+    "& > :nth-child(n+7)": { animationDelay: "240ms" },
     "& header": { display: "flex", alignItems: "center", justifyContent: "space-between" },
     "& h2": { margin: 0, fontSize: "22px", fontWeight: 900 },
-    "& h3": { margin: "4px 0 -4px", fontSize: "14px", fontWeight: 800 },
+    "& h3": { margin: "4px 0 -4px", fontSize: "12px", fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: "var(--md-sys-color-on-surface-variant)" },
     "& .close": {
       display: "grid",
       placeItems: "center",
@@ -771,9 +831,20 @@ const Checkout = styled("div", {
       cursor: "pointer",
       color: "var(--md-sys-color-on-surface-variant)",
       background: "transparent",
-      _hover: { background: "var(--md-sys-color-surface-container-high)" },
+      transition: "background 0.15s, transform 0.25s cubic-bezier(.34,1.56,.64,1)",
+      _hover: { background: "var(--md-sys-color-surface-container-high)", transform: "rotate(90deg)" },
     },
-    "& .item": { display: "flex", alignItems: "center", gap: "14px" },
+
+    // the item: thumb, name, price
+    "& .item": {
+      display: "flex",
+      alignItems: "center",
+      gap: "14px",
+      padding: "12px",
+      borderRadius: "18px",
+      background: "var(--md-sys-color-surface-container-high)",
+      boxShadow: "inset 0 0 0 1px rgba(var(--rc), 0.25)",
+    },
     "& .thumb": {
       display: "grid",
       placeItems: "center",
@@ -781,32 +852,142 @@ const Checkout = styled("div", {
       height: "72px",
       flexShrink: 0,
       overflow: "hidden",
-      borderRadius: "16px",
-      background: "radial-gradient(70% 70% at 50% 50%, rgba(var(--rc), 0.3), transparent 75%), var(--md-sys-color-surface-container-high)",
+      borderRadius: "14px",
+      background: "radial-gradient(70% 70% at 50% 50%, rgba(var(--rc), 0.3), transparent 75%), var(--md-sys-color-surface-container-highest)",
     },
+    // a nameplate is wide: it gets the whole top row
+    "& .item[data-plate]": { flexWrap: "wrap" },
+    "& .item[data-plate] .thumb": { width: "100%", height: "auto", background: "none", overflow: "visible" },
+    "& .item[data-plate] .thumb > *": { width: "100%" },
     "& .what": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column" },
-    "& .what strong": { fontSize: "16px" },
+    "& .what strong": { fontSize: "17px", fontWeight: 900 },
     "& .what span": { fontSize: "13px", color: "var(--md-sys-color-on-surface-variant)" },
-    "& .price, & .method strong": { display: "inline-flex", alignItems: "center", gap: "5px", fontWeight: 800, fontVariantNumeric: "tabular-nums" },
+    "& .price": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "6px",
+      padding: "6px 12px",
+      borderRadius: "999px",
+      fontSize: "16px",
+      fontWeight: 900,
+      fontVariantNumeric: "tabular-nums",
+      background: "var(--md-sys-color-surface-container-highest)",
+    },
+
+    // payment method: a selected radio card
     "& .method": {
       display: "flex",
       alignItems: "center",
-      justifyContent: "space-between",
-      padding: "14px 16px",
-      borderRadius: "14px",
+      gap: "12px",
+      padding: "12px 16px",
+      borderRadius: "16px",
       fontSize: "14px",
-      fontWeight: 600,
-      background: "var(--md-sys-color-surface-container-high)",
-      boxShadow: "inset 0 0 0 1px rgba(16, 185, 129, 0.35)",
+      fontWeight: 700,
+      background: "color-mix(in srgb, #10b981 7%, var(--md-sys-color-surface-container-high))",
+      boxShadow: "inset 0 0 0 1.5px #10b981",
     },
-    "& .after": { display: "flex", justifyContent: "space-between", fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)", marginTop: "-6px", padding: "0 4px" },
-    "& .after span": { display: "inline-flex", alignItems: "center", gap: "4px", fontWeight: 700 },
-    "& .after[data-short]": { color: "#fbbf24" },
+    "& .method[data-short]": {
+      background: "color-mix(in srgb, #f59e0b 7%, var(--md-sys-color-surface-container-high))",
+      boxShadow: "inset 0 0 0 1.5px #f59e0b",
+    },
+    "& .radio": {
+      display: "grid",
+      placeItems: "center",
+      width: "18px",
+      height: "18px",
+      borderRadius: "50%",
+      boxShadow: "inset 0 0 0 2px #10b981",
+    },
+    "& .method[data-short] .radio": { boxShadow: "inset 0 0 0 2px #f59e0b" },
+    "& .radio i": { width: "8px", height: "8px", borderRadius: "50%", background: "#10b981", animation: "gangioPop 0.35s ease-out" },
+    "& .method[data-short] .radio i": { background: "#f59e0b" },
+    "& .method .coin": { display: "grid", placeItems: "center", animation: "gangioFloat 3s ease-in-out infinite" },
+    "& .method .label": { flex: 1 },
+    "& .method strong": { fontSize: "18px", fontWeight: 900, fontVariantNumeric: "tabular-nums" },
+    "& .meter": { height: "6px", marginTop: "-4px", borderRadius: "999px", overflow: "hidden", background: "var(--md-sys-color-surface-container-highest)" },
+    "& .meter span": {
+      display: "block",
+      height: "100%",
+      borderRadius: "inherit",
+      background: "#10b981",
+      transformOrigin: "left",
+      animation: "gangioFill 0.8s 0.2s cubic-bezier(.2,.8,.2,1) backwards",
+    },
+    "& .meter[data-short] span": { background: "#f59e0b" },
+    "& .after": {
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: "10px",
+      minHeight: "30px",
+      fontSize: "12.5px",
+      fontWeight: 600,
+      color: "var(--md-sys-color-on-surface-variant)",
+      marginTop: "-6px",
+      padding: "0 2px",
+    },
+    "& .after > span:not(.need)": { display: "inline-flex", alignItems: "center", gap: "4px", fontWeight: 800 },
+    "& .after[data-short] .need": { color: "#fbbf24", fontWeight: 800 },
+    "& .earn": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "4px",
+      height: "30px",
+      padding: "0 12px",
+      border: "none",
+      borderRadius: "999px",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "12.5px",
+      fontWeight: 800,
+      color: "#1a1206",
+      background: "#fbbf24",
+      transition: "transform 0.15s cubic-bezier(.34,1.56,.64,1)",
+      _hover: { transform: "translateY(-1px) scale(1.03)" },
+    },
     "& .legal, & .fine": { margin: 0, fontSize: "12px", lineHeight: 1.5, color: "var(--md-sys-color-on-surface-variant)" },
     "& .fine": { color: "var(--md-sys-color-outline)" },
-    "& .fine a": { color: "var(--md-sys-color-primary)", fontWeight: 700, textDecoration: "none" },
-    "& .agree": { display: "flex", alignItems: "center", gap: "10px", fontSize: "14px", fontWeight: 600, cursor: "pointer" },
-    "& .agree input": { width: "18px", height: "18px", accentColor: "#10b981", cursor: "pointer" },
+    "& .fine a": { color: "var(--md-sys-color-primary)", fontWeight: 700, textDecoration: "none", _hover: { textDecoration: "underline" } },
+
+    // our own checkbox with a drawn tick
+    "& .agree": {
+      position: "relative",
+      display: "flex",
+      alignItems: "center",
+      gap: "10px",
+      padding: "10px 12px",
+      borderRadius: "12px",
+      fontSize: "14px",
+      fontWeight: 700,
+      cursor: "pointer",
+      transition: "background 0.15s",
+      _hover: { background: "var(--md-sys-color-surface-container-high)" },
+    },
+    "& .agree input": { position: "absolute", opacity: 0, pointerEvents: "none" },
+    "& .agree .box": {
+      display: "grid",
+      placeItems: "center",
+      width: "22px",
+      height: "22px",
+      flexShrink: 0,
+      borderRadius: "7px",
+      boxShadow: "inset 0 0 0 2px var(--md-sys-color-outline)",
+      transition: "background 0.18s, box-shadow 0.18s, transform 0.25s cubic-bezier(.34,1.56,.64,1)",
+    },
+    "& .agree .box path": {
+      fill: "none",
+      stroke: "#fff",
+      strokeWidth: 3,
+      strokeLinecap: "round",
+      strokeLinejoin: "round",
+      strokeDasharray: 24,
+      strokeDashoffset: 24,
+      transition: "stroke-dashoffset 0.3s 0.05s ease-out",
+    },
+    "& .agree[data-on] .box": { background: "#10b981", boxShadow: "inset 0 0 0 2px #10b981", transform: "scale(1.08)" },
+    "& .agree[data-on] .box path": { strokeDashoffset: 0 },
+    "& .agree input:focus-visible + .box": { outline: "2px solid var(--md-sys-color-primary)", outlineOffset: "2px" },
+
     "& .error": {
       padding: "10px 12px",
       borderRadius: "12px",
@@ -815,35 +996,78 @@ const Checkout = styled("div", {
       color: "var(--md-sys-color-error)",
       background: "color-mix(in srgb, var(--md-sys-color-error) 12%, transparent)",
     },
-    "& .actions": { display: "flex", justifyContent: "flex-end" },
+    "& .actions": { display: "flex" },
+    "& .paywrap": { display: "flex", flex: 1 },
+
+    // the buy button: full width, a light sweeps across on hover, presses in
     "& .pay": {
-      height: "44px",
+      position: "relative",
+      overflow: "hidden",
+      flex: 1,
+      display: "inline-flex",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: "10px",
+      height: "50px",
       padding: "0 22px",
       border: "none",
-      borderRadius: "12px",
+      borderRadius: "14px",
       cursor: "pointer",
       font: "inherit",
-      fontSize: "15px",
-      fontWeight: 800,
+      fontSize: "15.5px",
+      fontWeight: 900,
       color: "#fff",
       background: "#10b981",
-      transition: "filter 0.15s, opacity 0.15s",
-      _hover: { filter: "brightness(1.1)" },
-      _disabled: { cursor: "not-allowed", opacity: 0.45, filter: "none" },
+      boxShadow: "0 12px 26px -12px rgba(16, 185, 129, 0.9)",
+      transition: "filter 0.15s, opacity 0.2s, transform 0.15s cubic-bezier(.34,1.56,.64,1), box-shadow 0.2s",
+      "&::after": {
+        content: '""',
+        position: "absolute",
+        top: 0,
+        bottom: 0,
+        left: "-60%",
+        width: "45%",
+        background: "linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent)",
+        transform: "skewX(-20deg)",
+        opacity: 0,
+      },
+      "&:hover:not(:disabled)": { filter: "brightness(1.06)", transform: "translateY(-1px)" },
+      "&:hover:not(:disabled)::after": { animation: "gangioSweep 0.9s cubic-bezier(.4,0,.2,1)" },
+      "&:active:not(:disabled)": { transform: "scale(0.97)" },
+      _disabled: { cursor: "not-allowed", opacity: 0.45, filter: "saturate(0.6)", boxShadow: "none" },
     },
+    "& .spin": {
+      width: "18px",
+      height: "18px",
+      borderRadius: "50%",
+      border: "2.5px solid rgba(255, 255, 255, 0.35)",
+      borderTopColor: "#fff",
+      animation: "spin 0.7s linear infinite",
+    },
+
+    // done: the tick pops with two rings going out
     "& .done": { display: "flex", flexDirection: "column", alignItems: "center", gap: "6px", padding: "8px 0 0", textAlign: "center", fontSize: "14px", color: "var(--md-sys-color-on-surface-variant)" },
-    "& .done strong": { fontSize: "18px", color: "var(--md-sys-color-on-surface)" },
+    "& .done strong": { fontSize: "20px", fontWeight: 900, color: "var(--md-sys-color-on-surface)" },
     "& .done .check": {
+      position: "relative",
       display: "grid",
       placeItems: "center",
-      width: "52px",
-      height: "52px",
+      width: "60px",
+      height: "60px",
+      marginBottom: "6px",
       borderRadius: "50%",
       color: "#fff",
       background: "#10b981",
-      boxShadow: "0 0 24px rgba(16, 185, 129, 0.6)",
-      animation: "gangioPop 0.45s ease-out",
+      animation: "gangioBadgePop 0.6s cubic-bezier(.2,.9,.3,1.3) both",
     },
+    "& .done .ring": {
+      position: "absolute",
+      inset: 0,
+      borderRadius: "50%",
+      border: "2px solid #10b981",
+      animation: "gangioRing 1.2s ease-out 0.2s both",
+    },
+    "& .done .ring.two": { animationDelay: "0.45s" },
     "& .done .bonus": {
       display: "inline-flex",
       alignItems: "center",
@@ -857,5 +1081,6 @@ const Checkout = styled("div", {
       background: "rgba(16, 185, 129, 0.14)",
     },
     "& .done .pay": { marginTop: "12px", width: "100%" },
+    "@media (prefers-reduced-motion: reduce)": { "& *, & > *": { animation: "none !important" } },
   },
 });

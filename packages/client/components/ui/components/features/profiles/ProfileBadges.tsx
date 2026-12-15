@@ -18,6 +18,7 @@ import badgeRaccoon from "../../../../../public/assets/badges/raccoon.svg";
 import badgeSupporter from "../../../../../public/assets/badges/supporter.svg";
 import badgeTranslator from "../../../../../public/assets/badges/translator.svg";
 import { boosterFilter, boosterFor } from "@revolt/common/lib/gangio";
+import { genesisTierIcon, useGenesisTier, useGenesisTierName } from "@revolt/app/interface/GenesisIcon";
 
 import { useModals } from "@revolt/modal";
 import type { BadgeInfo } from "@revolt/modal/modals/Badges";
@@ -34,6 +35,9 @@ interface Badge {
   icon_name?: string | null;
   referral_threshold?: number | null;
 }
+
+/** The Genesis Member badge bit; drawn from the tier instead */
+const GENESIS_BIT = 33554432;
 
 async function fetchBadges(): Promise<Badge[]> {
   try {
@@ -73,6 +77,8 @@ export function ProfileBadges(props: { user: User; compact?: boolean; onOpen?: (
   };
 
   const { openModal } = useModals();
+  const tierOf = useGenesisTier();
+  const tierName = useGenesisTierName();
 
   /** Every badge in display order, with what the badge dialog needs */
   const items = createMemo<BadgeInfo[]>(() => {
@@ -118,8 +124,21 @@ export function ProfileBadges(props: { user: User; compact?: boolean; onOpen?: (
     if (props.user.id === "01EX2NCWQ0CHS3QJF0FEQS1GR4") {
       list.push({ key: "raccoon", src: badgeRaccoon, name: "🦝", label: "🦝", about: "🦝" });
     }
+    // Genesis: the tier mark, first in the row, with its own ladder in the dialog
+    const genesis = tierOf(props.user.id);
+    if (genesis) {
+      list.unshift({
+        key: "genesis",
+        src: genesisTierIcon(genesis),
+        name: "Genesis",
+        label: t`Genesis member · ${tierName(genesis)}`,
+        about: t`Given to Genesis members. Its colour deepens the longer they stay without a break.`,
+        genesisTier: genesis,
+      });
+    }
     for (const badge of dynamicBadges() ?? []) {
       if (!(bits & Number(badge.bit)) || !badge.icon_name) continue;
+      if (Number(badge.bit) === GENESIS_BIT) continue;
       const known = fixed.find(([bit]) => bit === Number(badge.bit));
       const mobile = Number(badge.bit) === 16777216;
       list.push({

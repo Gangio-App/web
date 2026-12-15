@@ -268,6 +268,7 @@ msgstr "{0} adlı kullanıcının rozetleri"
 
 #. placeholder {0}: props.owner
 #: components/modal/modals/Badges.tsx
+#: components/modal/modals/Badges.tsx
 msgid "{0}'s progress"
 msgstr "{0} adlı kullanıcının ilerlemesi"
 
@@ -396,6 +397,7 @@ msgstr "{left} yuva kaldı"
 #~ msgstr "{level} boost"
 
 #: src/interface/GenesisShowcase.tsx
+#: components/modal/modals/Badges.tsx
 msgid "{m} months"
 msgstr "{m} ay"
 
@@ -723,6 +725,7 @@ msgid "1 week"
 msgstr "1 hafta"
 
 #: components/modal/modals/CreateCapsule.tsx
+#: components/modal/modals/Badges.tsx
 #: components/modal/modals/Badges.tsx
 msgid "1 year"
 msgstr "1 yıl"
@@ -1327,6 +1330,7 @@ msgstr "Zaten Keşfet'te listeleniyor."
 #~ msgstr "Amerikan (AA/GG/YYYY)"
 
 #: src/interface/GenesisShowcase.tsx
+#: components/app/interface/GenesisIcon.tsx
 msgid "Amethyst"
 msgstr "Ametist"
 
@@ -3017,6 +3021,10 @@ msgstr "Mevcut Şifre"
 #~ msgid "Current Session"
 #~ msgstr "Mevcut Oturum"
 
+#: components/modal/modals/Badges.tsx
+msgid "Current tier"
+msgstr "Mevcut seviye"
+
 #: components/app/interface/settings/user/DataPrivacy.tsx
 #: components/app/interface/settings/user/DataPrivacy.tsx
 #~ msgid "Current:"
@@ -3604,6 +3612,7 @@ msgstr "İlk kullanıcı"
 #~ msgstr "Kazan"
 
 #: src/interface/Shop.tsx
+#: components/modal/modals/ShopCheckout.tsx
 msgid "Earn coins"
 msgstr "Coin kazan"
 
@@ -3622,6 +3631,10 @@ msgstr "Gang Coin kazan, profilini süsle"
 #: src/interface/Friends.tsx
 msgid "Earn Gang Coins when they join"
 msgstr "Katıldıklarında Gang Coin kazan"
+
+#: components/modal/modals/Badges.tsx
+msgid "Earned"
+msgstr "Kazanıldı"
 
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Echo cancellation"
@@ -4357,6 +4370,10 @@ msgstr "ayda 3,33 $'dan · istediğin zaman iptal et"
 msgid "From a direct message"
 msgstr "Özel mesajdan"
 
+#: components/modal/modals/Badges.tsx
+msgid "From day one"
+msgstr "İlk günden"
+
 #: components/modal/modals/Inbox.tsx
 msgid "From Gangio"
 msgstr "Gangio'dan"
@@ -4485,6 +4502,7 @@ msgstr "Kaybolursa veya sızarsa yeni bir token oluştur."
 
 #: src/interface/GenesisShowcase.tsx
 #: src/interface/Genesis.tsx
+#: components/app/interface/GenesisIcon.tsx
 msgid "Genesis"
 msgstr "Genesis"
 
@@ -4520,6 +4538,11 @@ msgstr "Adının yanında Genesis işareti"
 #: components/app/interface/GenesisIcon.tsx
 msgid "Genesis member"
 msgstr "Genesis üyesi"
+
+#. placeholder {0}: tierName(genesis)
+#: components/ui/components/features/profiles/ProfileBadges.tsx
+msgid "Genesis member · {0}"
+msgstr "Genesis üyesi · {0}"
 
 #: components/app/interface/GenesisIcon.tsx
 msgid "Genesis member · 12+ months"
@@ -4585,6 +4608,10 @@ msgstr "Genesis al"
 #: src/interface/Genesis.tsx
 msgid "Get Genesis {0}"
 msgstr "Genesis al · {0}"
+
+#: components/modal/modals/Badges.tsx
+msgid "Get Genesis and wear this too"
+msgstr "Genesis al, bunu sen de tak"
 
 #: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
 msgid "Get more frames"
@@ -4689,6 +4716,10 @@ msgid "Give your server an easy link to share, like gangio.chromemt2.fun/invite/
 msgstr "Sunucuna paylaşması kolay bir bağlantı ver, örneğin gangio.chromemt2.fun/invite/sunucu-adin."
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
+msgid "Given to Genesis members. Its colour deepens the longer they stay without a break."
+msgstr "Genesis üyelerine verilir. Ara vermeden üye kaldıkça rengi koyulaşır."
+
+#: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Given to people who boost a community. It climbs while they keep boosting without a break."
 msgstr "Bir topluluğu takviye edenlere verilir. Ara vermeden takviye ettikçe yükselir."
 
@@ -4751,8 +4782,13 @@ msgid "Going live? Hide things you don't want on stream."
 msgstr "Yayına mı giriyorsun? Yayında görünmesini istemediğin şeyleri gizle."
 
 #: src/interface/GenesisShowcase.tsx
+#: components/app/interface/GenesisIcon.tsx
 msgid "Gold"
 msgstr "Altın"
+
+#: components/modal/modals/Badges.tsx
+msgid "Gold, the top tier. A year or more of Genesis without a break."
+msgstr "Altın, en üst seviye. Ara vermeden bir yıl veya daha uzun Genesis."
 
 #: components/modal/modals/Onboarding.tsx
 msgid "Good"
@@ -4947,6 +4983,7 @@ msgstr "Gangio dikkatini nasıl çeksin."
 msgid "How Gangio uses your data"
 msgstr "Gangio verilerini nasıl kullanır"
 
+#: components/modal/modals/Badges.tsx
 #: components/modal/modals/Badges.tsx
 msgid "How it climbs"
 msgstr "Nasıl yükselir"
@@ -5371,6 +5408,12 @@ msgstr "ISO"
 #: src/interface/Genesis.tsx
 msgid "It can take a few seconds to show up. Thanks for supporting Gangio."
 msgstr "Görünmesi birkaç saniye sürebilir. Gangio'yu desteklediğin için teşekkürler."
+
+#. placeholder {0}: tierName(gNext()!.tier)
+#. placeholder {1}: monthsLabel(gNext()!.months)
+#: components/modal/modals/Badges.tsx
+msgid "It changes colour the longer someone stays a Genesis member without a break. Next: {0} at {1}."
+msgstr "Ara vermeden Genesis üyesi kaldıkça rengi değişir. Sıradaki: {1} sonra {0}."
 
 #. placeholder {0}: tierLabel(next()!)
 #: components/modal/modals/Badges.tsx
@@ -6889,8 +6932,12 @@ msgid "Not enough coins"
 msgstr "Yetersiz coin"
 
 #: components/modal/modals/ShopCheckout.tsx
-msgid "Not enough Gang Coins"
-msgstr "Yeterli Gang Coin yok"
+#~ msgid "Not enough Gang Coins"
+#~ msgstr "Yeterli Gang Coin yok"
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Not enough Gang Coins yet"
+msgstr "Henüz yeterli Gang Coin yok"
 
 #: components/app/interface/settings/user/Language.tsx
 msgid "Not fully translated yet"
@@ -8285,6 +8332,7 @@ msgid "Roles"
 msgstr "Roller"
 
 #: src/interface/GenesisShowcase.tsx
+#: components/app/interface/GenesisIcon.tsx
 msgid "Ruby"
 msgstr "Yakut"
 
@@ -8301,6 +8349,7 @@ msgid "Same as the server"
 msgstr "Sunucuyla aynı"
 
 #: src/interface/GenesisShowcase.tsx
+#: components/app/interface/GenesisIcon.tsx
 msgid "Sapphire"
 msgstr "Safir"
 
@@ -9981,6 +10030,10 @@ msgstr "Bu hafta"
 msgid "This will invalidate the current token and stop any existing instances of the bot from running."
 msgstr "Bu işlem mevcut belirteci geçersiz kılacak ve botun çalışan tüm mevcut örneklerini durduracaktır."
 
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Tick the box above first"
+msgstr "Önce yukarıdaki kutuyu işaretle"
+
 #: src/interface/channels/text/Composition.tsx
 #: components/modal/modals/CreateCapsule.tsx
 #: components/app/interface/channels/text/CapsuleCard.tsx
@@ -10250,6 +10303,11 @@ msgstr "Açıldı"
 #: components/app/interface/BoostGoal.tsx
 msgid "Unlocked at Level {0}"
 msgstr "Seviye {0}'da açıldı"
+
+#. placeholder {0}: monthsLabel(tier.months)
+#: components/modal/modals/Badges.tsx
+msgid "Unlocks at {0}"
+msgstr "{0} sonra açılır"
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Unlocks at boost Level 3"
@@ -10836,6 +10894,10 @@ msgstr "Sunucularından birinin etiketini adının yanında tak."
 msgid "Wear it and everyone sees it on your profile, in chat and in the member list."
 msgstr "Taktığında herkes profilinde, sohbette ve üye listesinde görür."
 
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Wear it from Decorations or the shop."
+msgstr "Süslemeler veya mağazadan takabilirsin."
+
 #: src/interface/Shop.tsx
 msgid "Wearing"
 msgstr "Takılı"
@@ -11327,6 +11389,11 @@ msgstr "Kimseyi engellemedin."
 msgid "You muted this user."
 msgstr "Bu kullanıcıyı susturdunuz."
 
+#. placeholder {0}: short().toLocaleString()
+#: components/modal/modals/ShopCheckout.tsx
+msgid "You need {0} more"
+msgstr "{0} daha lazım"
+
 #: components/modal/modals/ShopGift.tsx
 msgid "You need {n} more coins"
 msgstr "{n} coin daha gerekiyor"
@@ -11406,6 +11473,10 @@ msgstr "Giriş yaptıktan sonra doğrudan bu davete döneceksin."
 #: src/interface/GenesisShowcase.tsx
 msgid "You're {0} · {1} months"
 msgstr "{0} seviyesindesin · {1} ay"
+
+#: components/modal/modals/Badges.tsx
+msgid "You're a Genesis member"
+msgstr "Genesis üyesisin"
 
 #: components/modal/modals/Inbox.tsx
 msgid "You're all caught up!"
