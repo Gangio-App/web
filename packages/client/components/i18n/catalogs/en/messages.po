@@ -94,6 +94,16 @@ msgstr "{0} and {1} are typing…"
 #~ msgid "{0} boosts to Level 1"
 #~ msgstr "{0} boosts to Level 1"
 
+#. placeholder {0}: name(g.challenger)
+#: components/rtc/chess/ChessStage.tsx
+msgid "{0} challenged you"
+msgstr "{0} challenged you"
+
+#. placeholder {0}: chessName(g().challenger)
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "{0} challenged you to chess"
+msgstr "{0} challenged you to chess"
+
 #. placeholder {0}: (message.systemMessage as ChannelEditSystemMessage).by?.username
 #: components/client/NotificationsWorker.tsx
 msgid "{0} changed the channel description"
@@ -197,11 +207,21 @@ msgstr "{0} more months to {1}."
 msgid "{0} more to unlock this badge"
 msgstr "{0} more to unlock this badge"
 
+#. placeholder {0}: g.moves.length
+#: components/rtc/chess/ChessStage.tsx
+msgid "{0} moves"
+msgstr "{0} moves"
+
 #. placeholder {0}: props.count
 #. placeholder {1}: since()
 #: components/ui/components/features/messaging/bars/NewMessages.tsx
 msgid "{0} new messages since {1}"
 msgstr "{0} new messages since {1}"
+
+#. placeholder {0}: name(g().draw_offer)
+#: components/rtc/chess/ChessStage.tsx
+msgid "{0} offers a draw"
+msgstr "{0} offers a draw"
 
 #. placeholder {0}: online().toLocaleString()
 #: src/interface/navigation/servers/ServerList.tsx
@@ -228,6 +248,12 @@ msgstr "{0} referrals"
 msgid "{0} renamed the channel"
 msgstr "{0} renamed the channel"
 
+#. placeholder {0}: name(winner === g.white ? g.black : g.white)
+#. placeholder {1}: name(winner)
+#: components/rtc/chess/ChessStage.tsx
+msgid "{0} resigned. {1} wins"
+msgstr "{0} resigned. {1} wins"
+
 #. placeholder {0}: user.displayName ?? user.username
 #: components/client/NotificationsWorker.tsx
 msgid "{0} sent you a friend request"
@@ -249,6 +275,12 @@ msgstr "{0} unpinned a message"
 #: components/client/NotificationsWorker.tsx
 msgid "{0} updated their profile"
 msgstr "{0} updated their profile"
+
+#. placeholder {0}: name(g.challenger)
+#. placeholder {1}: name(g.opponent)
+#: components/rtc/chess/ChessStage.tsx
+msgid "{0} vs {1}"
+msgstr "{0} vs {1}"
 
 #. placeholder {0}: (message.systemMessage as UserModeratedSystemMessage).user?.username
 #. placeholder {1}: (message.systemMessage as UserModeratedSystemMessage).by?.username
@@ -272,6 +304,11 @@ msgstr "{0} was kicked"
 msgid "{0} was removed by {1}"
 msgstr "{0} was removed by {1}"
 
+#. placeholder {0}: props.name(tour().winner)
+#: components/rtc/chess/ChessStage.tsx
+msgid "{0} won the tournament"
+msgstr "{0} won the tournament"
+
 #. placeholder {0}: page() * itemsPerPage() + 1
 #. placeholder {1}: Math.min( props.itemCount!, page() * itemsPerPage() + itemsPerPage(), )
 #. placeholder {2}: props.itemCount
@@ -294,6 +331,13 @@ msgstr "{0}'s progress"
 #: components/modal/modals/UserProfileRoles.tsx
 msgid "{0}'s roles"
 msgstr "{0}'s roles"
+
+#. placeholder {0}: r.wins
+#. placeholder {1}: r.draws
+#. placeholder {2}: r.losses
+#: components/rtc/chess/ChessStage.tsx
+msgid "{0}W {1}D {2}L"
+msgstr "{0}W {1}D {2}L"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsOverview.tsx
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsOverview.tsx
@@ -495,6 +539,10 @@ msgstr "{n} members wear this tag"
 #: components/app/interface/BoostGoal.tsx
 msgid "{n} more boosts to Level {l}"
 msgstr "{n} more boosts to Level {l}"
+
+#: components/rtc/chess/ChessStage.tsx
+msgid "{n} players"
+msgstr "{n} players"
 
 #: components/app/interface/channels/text/PollCard.tsx
 msgid "{n} votes"
@@ -1147,6 +1195,10 @@ msgstr "Accent colour"
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Accept"
 msgstr "Accept"
+
+#: components/rtc/chess/ChessStage.tsx
+msgid "Accept draw"
+msgstr "Accept draw"
 
 #: components/ui/components/features/profiles/ProfileActions.tsx
 #: components/app/menus/UserContextMenu.tsx
@@ -1989,6 +2041,10 @@ msgstr "By creating this bot, you agree to the <0>Acceptable Use Policy</0>."
 #~ msgid "By creating this server, you agree to the <0>Acceptable Use Policy</0>."
 #~ msgstr "By creating this server, you agree to the <0>Acceptable Use Policy</0>."
 
+#: components/rtc/chess/ChessStage.tsx
+msgid "Bye"
+msgstr "Bye"
+
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Bypass the channel slow mode restriction"
 msgstr "Bypass the channel slow mode restriction"
@@ -2088,6 +2144,10 @@ msgstr "Cancel message"
 msgid "Cancel request"
 msgstr "Cancel request"
 
+#: components/rtc/chess/ChessStage.tsx
+msgid "Cancel the tournament"
+msgstr "Cancel the tournament"
+
 #: components/app/interface/settings/user/Account.tsx
 #~ msgid "Cannot delete account until servers are deleted or transferred"
 #~ msgstr "Cannot delete account until servers are deleted or transferred"
@@ -2152,6 +2212,10 @@ msgstr "Category permissions"
 msgid "Celebrate when someone boosts the server."
 msgstr "Celebrate when someone boosts the server."
 
+#: components/rtc/chess/ChessStage.tsx
+msgid "Challenge"
+msgstr "Challenge"
+
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Challenge complete: +{bonus} Gang Coins for your first purchase!"
 msgstr "Challenge complete: +{bonus} Gang Coins for your first purchase!"
@@ -2160,9 +2224,18 @@ msgstr "Challenge complete: +{bonus} Gang Coins for your first purchase!"
 msgid "Challenge complete! +{bonus} Gang Coins for your first purchase."
 msgstr "Challenge complete! +{bonus} Gang Coins for your first purchase."
 
+#: components/rtc/chess/ChessStage.tsx
+msgid "Challenge someone in the call"
+msgstr "Challenge someone in the call"
+
+#: components/rtc/chess/ChessStage.tsx
+msgid "Challenge someone in the call to start playing."
+msgstr "Challenge someone in the call to start playing."
+
 #: src/interface/Shop.tsx
 #: src/interface/Shop.tsx
 #: src/interface/navigation/UserPanel.tsx
+#: components/rtc/chess/ChessStage.tsx
 msgid "Challenges"
 msgstr "Challenges"
 
@@ -2345,6 +2418,11 @@ msgstr "Check your mail!"
 msgid "Checking your settings…"
 msgstr "Checking your settings…"
 
+#. placeholder {0}: name(winner)
+#: components/rtc/chess/ChessStage.tsx
+msgid "Checkmate. {0} wins"
+msgstr "Checkmate. {0} wins"
+
 #: src/interface/Genesis.tsx
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Checkout"
@@ -2353,6 +2431,10 @@ msgstr "Checkout"
 #: components/rtc/room/VoiceRoom.tsx
 msgid "Cheer (3)"
 msgstr "Cheer (3)"
+
+#: components/rtc/chess/ChessStage.tsx
+msgid "Chess tournament"
+msgstr "Chess tournament"
 
 #: components/rtc/room/OutfitPanel.tsx
 msgid "Chill"
@@ -2536,6 +2618,10 @@ msgstr "Close"
 #: components/app/menus/UserContextMenu.tsx
 msgid "Close chat"
 msgstr "Close chat"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Close chess"
+msgstr "Close chess"
 
 #. placeholder {0}: props.channel.recipient?.displayName
 #: components/modal/modals/DeleteChannel.tsx
@@ -3391,6 +3477,7 @@ msgstr "Decide who can slide into your DMs."
 
 #: src/interface/Friends.tsx
 #: src/interface/channels/text/DMProfilePanel.tsx
+#: components/rtc/chess/ChessStage.tsx
 #: components/modal/modals/IncomingCall.tsx
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Decline"
@@ -3792,6 +3879,26 @@ msgstr "Download the app"
 #: src/interface/Downloads.tsx
 msgid "Download the native app for Windows or macOS."
 msgstr "Download the native app for Windows or macOS."
+
+#: components/rtc/chess/ChessStage.tsx
+msgid "Draw agreed"
+msgstr "Draw agreed"
+
+#: components/rtc/chess/ChessStage.tsx
+msgid "Draw by repetition"
+msgstr "Draw by repetition"
+
+#: components/rtc/chess/ChessStage.tsx
+msgid "Draw by the 50-move rule"
+msgstr "Draw by the 50-move rule"
+
+#: components/rtc/chess/ChessStage.tsx
+msgid "Draw offered"
+msgstr "Draw offered"
+
+#: components/rtc/chess/ChessStage.tsx
+msgid "Draw, not enough pieces to mate"
+msgstr "Draw, not enough pieces to mate"
 
 #: components/app/interface/ShopArt.tsx
 msgid "Dress up your profile with frames and name styles, send super reactions, gift your friends or boost your favourite servers."
@@ -4242,6 +4349,7 @@ msgstr "Every frame, name style and decoration costs less."
 msgid "Every perk is unlocked"
 msgstr "Every perk is unlocked"
 
+#: components/rtc/chess/ChessStage.tsx
 #: components/app/interface/settings/user/DataPrivacy.tsx
 #: components/app/interface/settings/user/ContentSocial.tsx
 #: components/app/interface/settings/user/ContentSocial.tsx
@@ -4356,6 +4464,10 @@ msgstr "Filter messages from non-friends"
 msgid "Filter suspected spam"
 msgstr "Filter suspected spam"
 
+#: components/rtc/chess/ChessStage.tsx
+msgid "Final"
+msgstr "Final"
+
 #: src/interface/Home.tsx
 msgid "Find a community based on your hobbies or interests."
 msgstr "Find a community based on your hobbies or interests."
@@ -4387,6 +4499,10 @@ msgstr "Find the perfect emoji"
 #: src/interface/Genesis.tsx
 msgid "Finish paying in the secure window"
 msgstr "Finish paying in the secure window"
+
+#: components/rtc/chess/ChessStage.tsx
+msgid "Finished"
+msgstr "Finished"
 
 #: components/modal/modals/CreateServer.tsx
 msgid "Finishing up…"
@@ -4571,6 +4687,10 @@ msgstr "Free trial"
 msgid "Free until {0}. Cancel before then and you won't be charged."
 msgstr "Free until {0}. Cancel before then and you won't be charged."
 
+#: components/rtc/chess/ChessStage.tsx
+msgid "Friday night knockout"
+msgstr "Friday night knockout"
+
 #: src/interface/Friends.tsx
 msgid "Friend request sent to {username}!"
 msgstr "Friend request sent to {username}!"
@@ -4648,6 +4768,14 @@ msgstr "Fruit Salad"
 #: components/ui/components/features/messaging/elements/MediaPlayer.tsx
 msgid "Full screen"
 msgstr "Full screen"
+
+#: components/rtc/chess/ChessStage.tsx
+msgid "Game over"
+msgstr "Game over"
+
+#: components/rtc/chess/ChessStage.tsx
+msgid "Games here"
+msgstr "Games here"
 
 #: components/modal/modals/CreateServer.tsx
 #: components/modal/modals/CreateServer.tsx
@@ -5534,6 +5662,11 @@ msgstr "In chat"
 #~ msgid "In no event shall Gangio, nor its directors, employees, partners, agents, suppliers, or affiliates, be liable for any indirect, incidental, special, consequential or punitive damages, including without limitation, loss of profits, data, use, goodwill, or other intangible losses, resulting from your access to or use of or inability to access or use the service."
 #~ msgstr "In no event shall Gangio, nor its directors, employees, partners, agents, suppliers, or affiliates, be liable for any indirect, incidental, special, consequential or punitive damages, including without limitation, loss of profits, data, use, goodwill, or other intangible losses, resulting from your access to or use of or inability to access or use the service."
 
+#. placeholder {0}: tour().players.length
+#: components/rtc/chess/ChessStage.tsx
+msgid "In progress · {0} players"
+msgstr "In progress · {0} players"
+
 #: src/interface/FamilyCenterInfo.tsx
 msgid "In Settings → Family Center, your teen taps \"I'm a teen\" and gets a code."
 msgstr "In Settings → Family Center, your teen taps \"I'm a teen\" and gets a code."
@@ -5826,6 +5959,7 @@ msgstr "Jacket"
 #: src/interface/ActivityFeed.tsx
 #: components/ui/components/floating/UserCard.tsx
 #: components/ui/components/features/messaging/elements/Invite.tsx
+#: components/rtc/chess/ChessStage.tsx
 #: components/modal/modals/JoinServer.tsx
 #: components/modal/modals/Inbox.tsx
 #: components/modal/modals/Inbox.tsx
@@ -5943,6 +6077,10 @@ msgstr "Jump to present"
 msgid "Keep as is"
 msgstr "Keep as is"
 
+#: components/rtc/chess/ChessStage.tsx
+msgid "Keep playing"
+msgstr "Keep playing"
+
 #: components/modal/modals/MFARecovery.tsx
 msgid "Keep these somewhere safe and offline. Each code works one time."
 msgstr "Keep these somewhere safe and offline. Each code works one time."
@@ -5992,6 +6130,10 @@ msgstr "Kick Member"
 msgid "Kick Members"
 msgstr "Kick Members"
 
+#: components/rtc/chess/ChessStage.tsx
+msgid "Knockout: winners go through, draws are replayed with colours swapped. Everyone plays here in the call."
+msgstr "Knockout: winners go through, draws are replayed with colours swapped. Everyone plays here in the call."
+
 #: components/app/interface/settings/UserSettings.tsx
 #: components/app/interface/settings/user/Sync.tsx
 #: components/app/interface/settings/user/Language.tsx
@@ -6019,6 +6161,10 @@ msgstr "latest, oldest or relevance"
 msgid "Launch Gangio when you log into your computer."
 msgstr "Launch Gangio when you log into your computer."
 
+#: components/rtc/chess/ChessStage.tsx
+msgid "Leaderboard"
+msgstr "Leaderboard"
+
 #: components/app/interface/settings/user/bots/MyBots.tsx
 msgid "Learn"
 msgstr "Learn"
@@ -6043,6 +6189,7 @@ msgstr "Learn more about Family Center"
 msgid "Learn more about how to create bots on Gangio."
 msgstr "Learn more about how to create bots on Gangio."
 
+#: components/rtc/chess/ChessStage.tsx
 #: components/modal/modals/LeaveServer.tsx
 #: components/modal/modals/DeleteChannel.tsx
 msgid "Leave"
@@ -7056,6 +7203,10 @@ msgstr "New to Gangio"
 msgid "New to the server"
 msgstr "New to the server"
 
+#: components/rtc/chess/ChessStage.tsx
+msgid "New tournament"
+msgstr "New tournament"
+
 #: components/modal/modals/CreateChannel.tsx
 msgid "new-channel"
 msgstr "new-channel"
@@ -7181,6 +7332,10 @@ msgstr "No friends match that."
 msgid "No friends yet."
 msgstr "No friends yet."
 
+#: components/rtc/chess/ChessStage.tsx
+msgid "No games yet"
+msgstr "No games yet"
+
 #: components/ui/components/features/messaging/composition/picker/GifPicker.tsx
 msgid "No GIFs found"
 msgstr "No GIFs found"
@@ -7276,6 +7431,10 @@ msgstr "No servers found."
 msgid "No spam. Nice."
 msgstr "No spam. Nice."
 
+#: components/rtc/chess/ChessStage.tsx
+msgid "No tournament right now. People who can manage this server can start one."
+msgstr "No tournament right now. People who can manage this server can start one."
+
 #: components/modal/modals/Changelog.tsx
 msgid "No updates yet."
 msgstr "No updates yet."
@@ -7298,9 +7457,21 @@ msgstr "No. Family Center only shows counts and names, never what was written."
 msgid "Nobody else can start a DM"
 msgstr "Nobody else can start a DM"
 
+#: components/rtc/chess/ChessStage.tsx
+msgid "Nobody else is here yet."
+msgstr "Nobody else is here yet."
+
 #: components/app/interface/settings/server/bans/ListBans.tsx
 msgid "Nobody has been banned from this server."
 msgstr "Nobody has been banned from this server."
+
+#: components/rtc/chess/ChessStage.tsx
+msgid "Nobody has finished a game yet."
+msgstr "Nobody has finished a game yet."
+
+#: components/rtc/chess/ChessStage.tsx
+msgid "Nobody has joined yet."
+msgstr "Nobody has joined yet."
 
 #: src/interface/Friends.tsx
 #~ msgid "Nobody here right now!"
@@ -7462,6 +7633,10 @@ msgstr "off-topic"
 #: components/app/interface/settings/user/Account.tsx
 msgid "Off. Turn it on to be the only one who can log in to your account."
 msgstr "Off. Turn it on to be the only one who can log in to your account."
+
+#: components/rtc/chess/ChessStage.tsx
+msgid "Offer a draw"
+msgstr "Offer a draw"
 
 #: components/modal/modals/Inbox.tsx
 #~ msgid "Official"
@@ -7672,6 +7847,14 @@ msgstr "Open settings"
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Open shop"
 msgstr "Open shop"
+
+#: components/rtc/chess/ChessStage.tsx
+msgid "Open sign-ups"
+msgstr "Open sign-ups"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Open the board"
+msgstr "Open the board"
 
 #: src/interface/navigation/VoiceConnected.tsx
 #: src/interface/navigation/VoiceConnected.tsx
@@ -8020,12 +8203,18 @@ msgstr "Platform Moderator"
 #: components/ui/components/features/messaging/elements/MediaPlayer.tsx
 #: components/ui/components/features/messaging/elements/MediaPlayer.tsx
 #: components/ui/components/features/messaging/elements/MediaPlayer.tsx
+#: components/rtc/chess/ChessStage.tsx
+#: components/rtc/chess/ChessStage.tsx
 msgid "Play"
 msgstr "Play"
 
 #: src/interface/Shortcuts.tsx
 msgid "Play again"
 msgstr "Play again"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Play chess"
+msgstr "Play chess"
 
 #: components/modal/modals/CreateServer.tsx
 #~ msgid "Play games with your friends"
@@ -8264,6 +8453,10 @@ msgstr "Put it on a server to help it level up."
 msgid "Put them on any servers you're in and move them whenever you like."
 msgstr "Put them on any servers you're in and move them whenever you like."
 
+#: components/rtc/chess/ChessStage.tsx
+msgid "Quarter-finals"
+msgstr "Quarter-finals"
+
 #: src/interface/Shop.tsx
 msgid "Quest complete! +{coins} Gang Coins"
 msgstr "Quest complete! +{coins} Gang Coins"
@@ -8301,6 +8494,10 @@ msgstr "Quicker to open and always one click away."
 #: components/modal/modals/ReportContent.tsx
 msgid "Raid or spam attack"
 msgstr "Raid or spam attack"
+
+#: components/rtc/chess/ChessStage.tsx
+msgid "Rank"
+msgstr "Rank"
 
 #: src/interface/Shop.tsx
 #: components/modal/modals/ShopCheckout.tsx
@@ -8728,6 +8925,10 @@ msgstr "Resets in {hours}h {minutes}m"
 msgid "Resets in {minutes}m"
 msgstr "Resets in {minutes}m"
 
+#: components/rtc/chess/ChessStage.tsx
+msgid "Resign"
+msgstr "Resign"
+
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 msgid "Resolution"
 msgstr "Resolution"
@@ -8830,6 +9031,11 @@ msgstr "Roles"
 #: components/rtc/room/VoiceRoom.tsx
 msgid "Rooftop"
 msgstr "Rooftop"
+
+#. placeholder {0}: i + 1
+#: components/rtc/chess/ChessStage.tsx
+msgid "Round {0}"
+msgstr "Round {0}"
 
 #: src/interface/GenesisShowcase.tsx
 #: components/app/interface/GenesisIcon.tsx
@@ -9128,6 +9334,10 @@ msgstr "Select members to add"
 msgid "Select…"
 msgstr "Select…"
 
+#: components/rtc/chess/ChessStage.tsx
+msgid "Semi-finals"
+msgstr "Semi-finals"
+
 #: components/ui/components/floating/UserCard.tsx
 #: components/modal/modals/ForwardMessage.tsx
 msgid "Send"
@@ -9237,6 +9447,7 @@ msgstr "Sending…"
 #: components/ui/components/features/messaging/elements/Container.tsx
 #: components/ui/components/features/messaging/elements/Container.tsx
 #: components/ui/components/features/messaging/elements/Container.tsx
+#: components/rtc/chess/ChessStage.tsx
 #: components/modal/modals/CreateInvite.tsx
 msgid "Sent"
 msgstr "Sent"
@@ -9695,6 +9906,12 @@ msgstr "Sign Up"
 msgid "Signed in <0/>"
 msgstr "Signed in <0/>"
 
+#. placeholder {0}: tour().players.length
+#. placeholder {1}: tour().size
+#: components/rtc/chess/ChessStage.tsx
+msgid "Signing up · {0}/{1} players"
+msgstr "Signing up · {0}/{1} players"
+
 #: components/app/interface/channels/text/Message.tsx
 msgid "Silent"
 msgstr "Silent"
@@ -9789,6 +10006,7 @@ msgstr "Something cool about me..."
 #~ msgstr "Something is wrong with your request, {0}."
 
 #: components/ui/components/features/voice/WatchTogether.tsx
+#: components/rtc/chess/ChessStage.tsx
 msgid "Something went wrong"
 msgstr "Something went wrong"
 
@@ -9908,6 +10126,10 @@ msgstr "Spotlight this person"
 msgid "Squad up and play together"
 msgstr "Squad up and play together"
 
+#: components/rtc/chess/ChessStage.tsx
+msgid "Stalemate, it's a draw"
+msgstr "Stalemate, it's a draw"
+
 #: src/interface/Genesis.tsx
 msgid "Stand out everywhere"
 msgstr "Stand out everywhere"
@@ -9919,6 +10141,10 @@ msgstr "Stand up"
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Standard"
 msgstr "Standard"
+
+#: components/rtc/chess/ChessStage.tsx
+msgid "Start"
+msgstr "Start"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 msgid "Start Camera"
@@ -10597,6 +10823,10 @@ msgstr "This password has previously appeared in security leaks, please use anot
 msgid "This poll isn't available"
 msgstr "This poll isn't available"
 
+#: components/rtc/chess/ChessStage.tsx
+msgid "This server"
+msgstr "This server"
+
 #: components/app/interface/settings/server/Insights.tsx
 msgid "This server has no text channel to invite people to."
 msgstr "This server has no text channel to invite people to."
@@ -10704,6 +10934,10 @@ msgstr "Timeout Members"
 msgid "to move"
 msgstr "to move"
 
+#: components/rtc/chess/ChessStage.tsx
+msgid "To move"
+msgstr "To move"
+
 #: src/interface/Privacy.tsx
 #~ msgid "To provide, maintain, and improve our services."
 #~ msgstr "To provide, maintain, and improve our services."
@@ -10773,6 +11007,15 @@ msgstr "Top tier reached. Thank you for boosting!"
 #: src/interface/Genesis.tsx
 msgid "Top up your wallet for frames, name styles, gifts and server boosts."
 msgstr "Top up your wallet for frames, name styles, gifts and server boosts."
+
+#: components/rtc/chess/ChessStage.tsx
+msgid "Tournament"
+msgstr "Tournament"
+
+#. placeholder {0}: (g().round ?? 0) + 1
+#: components/rtc/chess/ChessStage.tsx
+msgid "Tournament game, round {0}"
+msgstr "Tournament game, round {0}"
 
 #: components/app/interface/settings/user/Language.tsx
 #: components/app/interface/settings/user/Language.tsx
@@ -11400,6 +11643,10 @@ msgstr "Voice, video and screen share"
 msgid "Volume"
 msgstr "Volume"
 
+#: components/rtc/chess/ChessStage.tsx
+msgid "W/D/L"
+msgstr "W/D/L"
+
 #: components/auth/src/flows/Form.tsx
 msgid "Wait! Are you human?"
 msgstr "Wait! Are you human?"
@@ -11407,6 +11654,11 @@ msgstr "Wait! Are you human?"
 #: components/app/interface/channels/text/GiftCard.tsx
 msgid "Waiting"
 msgstr "Waiting"
+
+#. placeholder {0}: name(g.opponent)
+#: components/rtc/chess/ChessStage.tsx
+msgid "Waiting for {0}"
+msgstr "Waiting for {0}"
 
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Waiting for them to accept"
@@ -11423,6 +11675,10 @@ msgstr "Wants to be your friend"
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "wants to connect as your parent or guardian."
 msgstr "wants to connect as your parent or guardian."
+
+#: components/rtc/chess/ChessStage.tsx
+msgid "Watch"
+msgstr "Watch"
 
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Watch me type…"
@@ -11742,6 +11998,10 @@ msgstr "Whether other users can edit these settings"
 #: src/interface/channels/text/RecapCard.tsx
 msgid "While you were gone"
 msgstr "While you were gone"
+
+#: components/rtc/chess/ChessStage.tsx
+msgid "White moves first."
+msgstr "White moves first."
 
 #: src/interface/FamilyCenterInfo.tsx
 #: components/app/interface/settings/user/ContentSocial.tsx
@@ -12068,6 +12328,10 @@ msgstr "You need {0} more"
 msgid "You need {n} more coins"
 msgstr "You need {n} more coins"
 
+#: components/rtc/chess/ChessStage.tsx
+msgid "You need at least 3 players"
+msgstr "You need at least 3 players"
+
 #: components/app/interface/BirthdayGate.tsx
 msgid "You need to be {MIN_AGE} or older to use Gangio, so this account has been disabled. If you entered your birthday by mistake, contact our support team."
 msgstr "You need to be {MIN_AGE} or older to use Gangio, so this account has been disabled. If you entered your birthday by mistake, contact our support team."
@@ -12384,6 +12648,10 @@ msgstr "Your parent or guardian enters this in Settings → Family Center. You'l
 #: src/interface/navigation/UserPanel.tsx
 msgid "Your profile and status"
 msgstr "Your profile and status"
+
+#: components/rtc/chess/ChessStage.tsx
+msgid "Your rating"
+msgstr "Your rating"
 
 #: components/modal/modals/MFARecovery.tsx
 msgid "Your recovery codes"

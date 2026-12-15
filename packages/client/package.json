@@ -92,6 +92,7 @@
     "@tanstack/solid-query": "^5.76.0",
     "@tauri-apps/api": "^2.5.0",
     "@thisbeyond/solid-dnd": "^0.7.5",
+    "chess.js": "^1.4.0",
     "color-rgba": "^3.0.0",
     "comma-separated-tokens": "^2.0.3",
     "dayjs": "^1.11.13",

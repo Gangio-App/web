@@ -1241,3 +1241,73 @@ export const fetchNote = (token: string | undefined, target: string) =>
 
 export const saveNote = (token: string | undefined, target: string, text: string) =>
   socialCall<{ ok: boolean }>("note/set", token, { target, text });
+
+// ---------- chess in voice channels ----------
+
+export type ChessGame = {
+  id: string;
+  channel: string;
+  white: string | null;
+  black: string | null;
+  challenger: string;
+  opponent: string | null;
+  status: "pending" | "active" | "done" | "cancelled";
+  fen: string;
+  moves: string[];
+  result: "1-0" | "0-1" | "1/2-1/2" | null;
+  reason: string | null;
+  draw_offer: string | null;
+  elo_change: { white: number; black: number } | null;
+  tournament: string | null;
+  round: number | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ChessMatch = { a: string; b: string | null; winner: string | null; game: string | null };
+
+export type ChessTournament = {
+  id: string;
+  channel: string;
+  name: string;
+  host: string;
+  size: number;
+  players: string[];
+  status: "open" | "running" | "done" | "cancelled";
+  rounds: ChessMatch[][];
+  winner: string | null;
+};
+
+export type ChessStanding = { id: string; elo: number; games: number; wins: number; losses: number; draws: number; name: string; avatar: string | null };
+export type ChessMe = { elo: number; games: number; wins: number; losses: number; draws: number; rank: number | null };
+
+type GameRes = { game: ChessGame };
+type TourRes = { tournament: ChessTournament };
+
+export const chessList = async (token: string | undefined, channel: string) =>
+  (await socialCall<{ games: ChessGame[] }>("chess/list", token, { channel })).games;
+export const chessChallenge = async (token: string | undefined, channel: string, opponent: string) =>
+  (await socialCall<GameRes>("chess/challenge", token, { channel, opponent })).game;
+export const chessAnswer = async (token: string | undefined, game: string, accept: boolean) =>
+  (await socialCall<GameRes>("chess/answer", token, { game, accept })).game;
+export const chessMove = async (token: string | undefined, game: string, from: string, to: string, promotion?: string) =>
+  (await socialCall<GameRes>("chess/move", token, { game, from, to, promotion })).game;
+export const chessResign = async (token: string | undefined, game: string) =>
+  (await socialCall<GameRes>("chess/resign", token, { game })).game;
+/** Offer a draw (accept undefined), accept the other player's offer (true) or turn it down (false) */
+export const chessDraw = async (token: string | undefined, game: string, accept?: boolean) =>
+  (await socialCall<GameRes>("chess/draw", token, { game, accept })).game;
+export const chessLeaderboard = (token: string | undefined, server?: string) =>
+  socialCall<{ top: ChessStanding[]; me: ChessMe }>("chess/leaderboard", token, { server });
+export const chessRatings = async (token: string | undefined, users: string[]) =>
+  (await socialCall<{ ratings: Record<string, number> }>("chess/ratings", token, { users })).ratings;
+export const chessTournaments = async (token: string | undefined, channel: string) =>
+  (await socialCall<{ tournaments: ChessTournament[] }>("chess/tournament/list", token, { channel })).tournaments;
+export const chessTournamentCreate = async (token: string | undefined, channel: string, name: string, size: number) =>
+  (await socialCall<TourRes>("chess/tournament/create", token, { channel, name, size })).tournament;
+export const chessTournamentJoin = async (token: string | undefined, tournament: string, leave = false) =>
+  (await socialCall<TourRes>("chess/tournament/join", token, { tournament, leave })).tournament;
+export const chessTournamentStart = async (token: string | undefined, tournament: string) =>
+  (await socialCall<TourRes>("chess/tournament/start", token, { tournament })).tournament;
+export const chessTournamentCancel = async (token: string | undefined, tournament: string) =>
+  (await socialCall<TourRes>("chess/tournament/cancel", token, { tournament })).tournament;

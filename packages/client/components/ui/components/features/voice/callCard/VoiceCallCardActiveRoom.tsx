@@ -1,7 +1,9 @@
-import { createEffect, Match, Show, Switch, createSignal, onCleanup, For, lazy, Suspense } from "solid-js";
+import { createEffect, createMemo, Match, Show, Switch, createSignal, onCleanup, For, lazy, Suspense } from "solid-js";
 
 /** The 3D voice room (three.js), loaded only when someone opens it */
 const VoiceRoom = lazy(() => import("@revolt/rtc/room/VoiceRoom"));
+/** Chess in the call (chess.js), loaded when someone opens the board */
+const ChessStage = lazy(() => import("@revolt/rtc/chess/ChessStage"));
 
 /** Grid or room, remembered between calls */
 const [roomView, setRoomViewSignal] = createSignal(localStorage.getItem("gangio:voice-view") === "room");
@@ -32,6 +34,8 @@ import { styled } from "styled-system/jsx";
 import { UserContextMenu } from "@revolt/app";
 import { frameFor } from "@revolt/common/lib/gangio";
 import { useClient } from "@revolt/client";
+import { chessLive } from "@revolt/rtc/chess/live";
+import { useState } from "@revolt/state";
 import { Markdown } from "@revolt/markdown";
 import { useUser } from "@revolt/markdown/users";
 import { InRoom, useVoice } from "@revolt/rtc";
@@ -59,6 +63,34 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
   const channel = () => props.channel ?? voice.channel();
   const count = () => channel()?.voiceParticipants.size ?? 0;
   const [watchOpen, setWatchOpen] = createSignal(false);
+  const [chessOpen, setChessOpen] = createSignal(false);
+  const client = useClient();
+  const state = useState();
+  const selfId = () => client().user?.id;
+
+  // chess games of this channel, followed for the whole call so challenges arrive
+  const chess = createMemo(() => {
+    const id = channel()?.id;
+    if (!id) return;
+    const live = chessLive(id, () => state.auth.getSession()?.token);
+    onCleanup(() => live.close());
+    return live;
+  });
+  const challenges = () =>
+    Object.values(chess()?.games() ?? {}).filter((g) => g.status === "pending" && g.opponent === selfId());
+  const myTurn = () =>
+    Object.values(chess()?.games() ?? {}).some((g) => {
+      if (g.status !== "active") return false;
+      const turn = g.fen.split(" ")[1] === "w" ? g.white : g.black;
+      return turn === selfId();
+    });
+  const chessName = (id: string | null) => {
+    if (!id) return "…";
+    const server = channel()?.server;
+    const member = server ? client().serverMembers.getByKey({ server: server.id, user: id }) : undefined;
+    const user = client().users.get(id);
+    return member?.displayName ?? user?.displayName ?? user?.username ?? "…";
+  };
 
   return (
     <Room>
@@ -83,6 +115,20 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
             onClick={() => setRoomView(!roomView())}
           >
             <Symbol size={20}>{roomView() ? "grid_view" : "view_in_ar"}</Symbol>
+          </ChatButton>
+        </Show>
+        <Show when={channel()}>
+          <ChatButton
+            type="button"
+            style={{ position: "relative", top: "auto", right: "auto" }}
+            data-open={chessOpen() ? "" : undefined}
+            title={chessOpen() ? t`Close chess` : t`Play chess`}
+            onClick={() => setChessOpen(!chessOpen())}
+          >
+            <Symbol size={20}>chess</Symbol>
+            <Show when={!chessOpen() && (challenges().length || myTurn())}>
+              <span class="dot" />
+            </Show>
           </ChatButton>
         </Show>
         <Show when={channel()}>
@@ -126,6 +172,20 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
       </Show>
 
       <Area>
+        <Show when={!chessOpen() && challenges()[0]}>
+          {(g) => (
+            <ChessInvite>
+              <Symbol size={20}>chess</Symbol>
+              <span>{t`${chessName(g().challenger)} challenged you to chess`}</span>
+              <button type="button" onClick={() => setChessOpen(true)}>
+                {t`Open the board`}
+              </button>
+            </ChessInvite>
+          )}
+        </Show>
+        <Show
+          when={chessOpen() && channel() && chess()}
+          fallback={
         <Show
           when={roomView() && channel()?.server && channel()}
           fallback={
@@ -137,6 +197,14 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
           {(c) => (
             <Suspense>
               <VoiceRoom channel={c()} />
+            </Suspense>
+          )}
+        </Show>
+          }
+        >
+          {(live) => (
+            <Suspense>
+              <ChessStage channel={channel()!} live={live()} />
             </Suspense>
           )}
         </Show>
@@ -201,6 +269,40 @@ const TopBar = styled("div", {
       borderRadius: "var(--borderRadius-full)",
       fontSize: "12px",
       background: "var(--md-sys-color-surface-container-high)",
+    },
+  },
+});
+
+const ChessInvite = styled("div", {
+  base: {
+    position: "absolute",
+    top: "8px",
+    left: "50%",
+    transform: "translateX(-50%)",
+    zIndex: 5,
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
+    padding: "6px 6px 6px 14px",
+    borderRadius: "999px",
+    fontSize: "13.5px",
+    fontWeight: 700,
+    whiteSpace: "nowrap",
+    color: "var(--md-sys-color-on-surface)",
+    background: "var(--md-sys-color-surface-container-high)",
+    boxShadow: "0 10px 30px -10px rgba(0, 0, 0, 0.5)",
+    animation: "gangioPopIn 0.3s cubic-bezier(.34,1.56,.64,1)",
+    "& > .material-symbols-outlined": { color: "var(--md-sys-color-primary)" },
+    "& button": {
+      height: "30px",
+      padding: "0 14px",
+      border: "none",
+      borderRadius: "999px",
+      cursor: "pointer",
+      font: "inherit",
+      fontWeight: 800,
+      color: "var(--md-sys-color-on-primary)",
+      background: "var(--md-sys-color-primary)",
     },
   },
 });
