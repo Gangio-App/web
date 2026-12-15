@@ -1120,6 +1120,10 @@ msgstr "A mark that grows with you"
 msgid "a month"
 msgstr "a month"
 
+#: components/app/interface/settings/channel/VoiceRoom.tsx
+msgid "A penthouse living room: big TV, deep sofas, a bar, an arcade corner and the city at night"
+msgstr "A penthouse living room: big TV, deep sofas, a bar, an arcade corner and the city at night"
+
 #: components/modal/modals/CreateServer.tsx
 #~ msgid "A place for everyone to hang out"
 #~ msgstr "A place for everyone to hang out"
@@ -1132,13 +1136,17 @@ msgstr "A prediction, a promise, a surprise…"
 msgid "A private profile hides your bio and banner. Others see a Private Profile label instead."
 msgstr "A private profile hides your bio and banner. Others see a Private Profile label instead."
 
+#: components/app/interface/settings/channel/VoiceRoom.tsx
+msgid "A screening room with tiered seats and a stage. Whoever stands on the stage is heard by everyone."
+msgstr "A screening room with tiered seats and a stage. Whoever stands on the stage is heard by everyone."
+
 #: src/interface/FamilyCenterInfo.tsx
 msgid "A simple way for parents and guardians to know how their teen uses Gangio: who they talk to, which servers they join and who they add. Built on trust, so teens choose to connect and messages stay private."
 msgstr "A simple way for parents and guardians to know how their teen uses Gangio: who they talk to, which servers they join and who they add. Built on trust, so teens choose to connect and messages stay private."
 
 #: components/app/interface/settings/channel/VoiceRoom.tsx
-msgid "A small living room with sofas and a TV"
-msgstr "A small living room with sofas and a TV"
+#~ msgid "A small living room with sofas and a TV"
+#~ msgstr "A small living room with sofas and a TV"
 
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "A small tag from one of your servers, shown next to your name everywhere."
@@ -1812,8 +1820,8 @@ msgid "Best match"
 msgstr "Best match"
 
 #: components/app/interface/settings/channel/VoiceRoom.tsx
-msgid "Big screen, couches, an arcade corner and the city at night"
-msgstr "Big screen, couches, an arcade corner and the city at night"
+#~ msgid "Big screen, couches, an arcade corner and the city at night"
+#~ msgstr "Big screen, couches, an arcade corner and the city at night"
 
 #: src/interface/Shop.tsx
 msgid "Bigger every day you keep your streak, +{bonus} bonus every 7th day"
@@ -2539,6 +2547,10 @@ msgstr "Choose username"
 #~ msgid "Choose who can see the About me part of your profile."
 #~ msgstr "Choose who can see the About me part of your profile."
 
+#: components/app/interface/settings/channel/VoiceRoom.tsx
+msgid "Cinema"
+msgstr "Cinema"
+
 #: components/app/interface/channels/text/GiftCard.tsx
 msgid "Claim"
 msgstr "Claim"
@@ -2616,6 +2628,10 @@ msgstr "Click on the items below to learn more about different changes!"
 #: components/ui/components/features/profiles/ProfileNote.tsx
 msgid "Click to add a note"
 msgstr "Click to add a note"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Click to look around"
+msgstr "Click to look around"
 
 #: src/interface/channels/ChannelHeader.tsx
 msgid "Click to show full description"
@@ -4407,6 +4423,10 @@ msgstr "Equip"
 #~ msgid "Equipped · Remove"
 #~ msgstr "Equipped · Remove"
 
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Esc frees the mouse"
+msgstr "Esc frees the mouse"
+
 #: components/app/interface/ServerTagCard.tsx
 msgid "Est. {date}"
 msgstr "Est. {date}"
@@ -4623,6 +4643,18 @@ msgstr "First 1K users welcome bonus"
 #: components/modal/modals/Badges.tsx
 msgid "First day"
 msgstr "First day"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "first or third person; in first person the mouse looks around"
+msgstr "first or third person; in first person the mouse looks around"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "First person"
+msgstr "First person"
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "First-person or third-person view"
+msgstr "First-person or third-person view"
 
 #: src/interface/MessageRequests.tsx
 msgid "Flagged account"
@@ -9903,6 +9935,10 @@ msgstr "Set your status"
 msgid "Setting up channels…"
 msgstr "Setting up channels…"
 
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Setting up the room…"
+msgstr "Setting up the room…"
+
 #: src/interface/navigation/servers/ServerList.tsx
 #: components/modal/modals/ServerInfo.tsx
 msgid "Settings"
@@ -10167,8 +10203,8 @@ msgid "Skin"
 msgstr "Skin"
 
 #: components/app/interface/settings/channel/VoiceRoom.tsx
-msgid "Skyline Loft"
-msgstr "Skyline Loft"
+#~ msgid "Skyline Loft"
+#~ msgstr "Skyline Loft"
 
 #: components/rtc/room/OutfitPanel.tsx
 msgid "Sleepy"
@@ -10673,6 +10709,14 @@ msgstr "Suspicious links"
 msgid "Sweater"
 msgstr "Sweater"
 
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Switch to first person"
+msgstr "Switch to first person"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Switch to third person"
+msgstr "Switch to third person"
+
 #: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
 msgid "Switch to this channel"
 msgstr "Switch to this channel"
@@ -10964,6 +11008,10 @@ msgstr "They come off the servers when your membership ends. Put them back on an
 #: src/interface/GenesisWelcome.tsx
 msgid "They start with your first payment, after the free month."
 msgstr "They start with your first payment, after the free month."
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Third person"
+msgstr "Third person"
 
 #: components/app/interface/BotTag.tsx
 msgid "This account is a bot"
@@ -12767,6 +12815,10 @@ msgstr "You're connected."
 #: components/ui/components/floating/UserCard.tsx
 msgid "You're friends"
 msgstr "You're friends"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "You're on stage. Everyone in the room hears you."
+msgstr "You're on stage. Everyone in the room hears you."
 
 #: components/modal/modals/Inbox.tsx
 msgid "You're one of our first 1000 users and got the Early Adopter badge."

@@ -1096,6 +1096,10 @@ msgstr "Seninle büyüyen bir işaret"
 msgid "a month"
 msgstr "aylık"
 
+#: components/app/interface/settings/channel/VoiceRoom.tsx
+msgid "A penthouse living room: big TV, deep sofas, a bar, an arcade corner and the city at night"
+msgstr "Çatı katı oturma odası: büyük TV, rahat koltuklar, bar, oyun köşesi ve gece şehir manzarası"
+
 #: components/modal/modals/CreateServer.tsx
 #~ msgid "A place for everyone to hang out"
 #~ msgstr "Herkesin takılabileceği bir yer"
@@ -1108,13 +1112,17 @@ msgstr "Bir tahmin, bir söz, bir sürpriz…"
 msgid "A private profile hides your bio and banner. Others see a Private Profile label instead."
 msgstr "Gizli profil, biyografini ve afişini gizler. Diğerleri bunun yerine Gizli Profil etiketi görür."
 
+#: components/app/interface/settings/channel/VoiceRoom.tsx
+msgid "A screening room with tiered seats and a stage. Whoever stands on the stage is heard by everyone."
+msgstr "Basamaklı koltukları ve sahnesi olan bir gösterim salonu. Sahnede duran herkes tarafından duyulur."
+
 #: src/interface/FamilyCenterInfo.tsx
 msgid "A simple way for parents and guardians to know how their teen uses Gangio: who they talk to, which servers they join and who they add. Built on trust, so teens choose to connect and messages stay private."
 msgstr "Ebeveyn ve velilerin, gençlerinin Gangio'yu nasıl kullandığını bilmesinin basit bir yolu: kiminle konuştukları, hangi sunuculara katıldıkları ve kimi ekledikleri. Güvene dayalıdır; bağlanmayı gençler seçer ve mesajlar gizli kalır."
 
 #: components/app/interface/settings/channel/VoiceRoom.tsx
-msgid "A small living room with sofas and a TV"
-msgstr "Kanepeleri ve televizyonu olan küçük bir oturma odası"
+#~ msgid "A small living room with sofas and a TV"
+#~ msgstr "Kanepeleri ve televizyonu olan küçük bir oturma odası"
 
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "A small tag from one of your servers, shown next to your name everywhere."
@@ -1772,8 +1780,8 @@ msgid "Best match"
 msgstr "En uygun"
 
 #: components/app/interface/settings/channel/VoiceRoom.tsx
-msgid "Big screen, couches, an arcade corner and the city at night"
-msgstr "Dev ekran, kanepeler, oyun köşesi ve gece şehir manzarası"
+#~ msgid "Big screen, couches, an arcade corner and the city at night"
+#~ msgstr "Dev ekran, kanepeler, oyun köşesi ve gece şehir manzarası"
 
 #: src/interface/Shop.tsx
 msgid "Bigger every day you keep your streak, +{bonus} bonus every 7th day"
@@ -2499,6 +2507,10 @@ msgstr "Kullanıcı adı seçin"
 #~ msgid "Choose who can see the About me part of your profile."
 #~ msgstr "Profilindeki Hakkımda kısmını kimlerin görebileceğini seç."
 
+#: components/app/interface/settings/channel/VoiceRoom.tsx
+msgid "Cinema"
+msgstr "Sinema"
+
 #: components/app/interface/channels/text/GiftCard.tsx
 msgid "Claim"
 msgstr "Al"
@@ -2576,6 +2588,10 @@ msgstr "Aşağıdaki öğelere tıklayarak farklı değişiklikler hakkında dah
 #: components/ui/components/features/profiles/ProfileNote.tsx
 msgid "Click to add a note"
 msgstr "Not eklemek için tıkla"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Click to look around"
+msgstr "Etrafa bakmak için tıkla"
 
 #: src/interface/channels/ChannelHeader.tsx
 msgid "Click to show full description"
@@ -4352,6 +4368,10 @@ msgstr "Tak"
 #~ msgid "Equipped · Remove"
 #~ msgstr "Takılı · Çıkar"
 
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Esc frees the mouse"
+msgstr "Esc fareyi bırakır"
+
 #: components/app/interface/ServerTagCard.tsx
 msgid "Est. {date}"
 msgstr "Kuruluş: {date}"
@@ -4564,6 +4584,18 @@ msgstr "İlk 1K kullanıcı hoş geldin bonusu"
 #: components/modal/modals/Badges.tsx
 msgid "First day"
 msgstr "İlk gün"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "first or third person; in first person the mouse looks around"
+msgstr "birinci veya üçüncü şahıs; birinci şahısta fare ile etrafa bakılır"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "First person"
+msgstr "Birinci şahıs"
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "First-person or third-person view"
+msgstr "Birinci veya üçüncü şahıs görünümü"
 
 #: src/interface/MessageRequests.tsx
 msgid "Flagged account"
@@ -9766,6 +9798,10 @@ msgstr "Durumunu ayarla"
 msgid "Setting up channels…"
 msgstr "Kanallar hazırlanıyor…"
 
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Setting up the room…"
+msgstr "Oda hazırlanıyor…"
+
 #: src/interface/navigation/servers/ServerList.tsx
 #: components/modal/modals/ServerInfo.tsx
 msgid "Settings"
@@ -10034,8 +10070,8 @@ msgid "Skin"
 msgstr "Ten"
 
 #: components/app/interface/settings/channel/VoiceRoom.tsx
-msgid "Skyline Loft"
-msgstr "Skyline Loft"
+#~ msgid "Skyline Loft"
+#~ msgstr "Skyline Loft"
 
 #: components/rtc/room/OutfitPanel.tsx
 msgid "Sleepy"
@@ -10560,6 +10596,14 @@ msgstr "Şüpheli bağlantılar"
 msgid "Sweater"
 msgstr "Kazak"
 
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Switch to first person"
+msgstr "Birinci şahsa geç"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Switch to third person"
+msgstr "Üçüncü şahsa geç"
+
 #: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
 msgid "Switch to this channel"
 msgstr "Bu kanala geç"
@@ -10851,6 +10895,10 @@ msgstr "Üyeliğin bittiğinde sunuculardan kalkar. Yeniden katıldığında ist
 #: src/interface/GenesisWelcome.tsx
 msgid "They start with your first payment, after the free month."
 msgstr "Ücretsiz aydan sonra, ilk ödemenle başlar."
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Third person"
+msgstr "Üçüncü şahıs"
 
 #: components/app/interface/BotTag.tsx
 msgid "This account is a bot"
@@ -12643,6 +12691,10 @@ msgstr "Bağlandınız."
 #: components/ui/components/floating/UserCard.tsx
 msgid "You're friends"
 msgstr "Arkadaşsınız"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "You're on stage. Everyone in the room hears you."
+msgstr "Sahnedesin. Odadaki herkes seni duyuyor."
 
 #: components/modal/modals/Inbox.tsx
 msgid "You're one of our first 1000 users and got the Early Adopter badge."

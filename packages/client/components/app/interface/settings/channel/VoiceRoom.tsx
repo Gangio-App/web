@@ -48,14 +48,14 @@ export default function VoiceRoomSettings(props: ChannelSettingsProps) {
 
   function info(th: RoomTheme) {
     switch (th) {
-      case "loft":
-        return { name: t`Skyline Loft`, text: t`Big screen, couches, an arcade corner and the city at night`, icon: "apartment" };
+      case "cinema":
+        return { name: t`Cinema`, text: t`A screening room with tiered seats and a stage. Whoever stands on the stage is heard by everyone.`, icon: "theaters" };
       case "rooftop":
         return { name: t`Rooftop`, text: t`String lights and benches under the open sky`, icon: "location_city" };
       case "campfire":
         return { name: t`Campfire`, text: t`Logs around a fire in a quiet forest clearing`, icon: "local_fire_department" };
       default:
-        return { name: t`Lounge`, text: t`A small living room with sofas and a TV`, icon: "weekend" };
+        return { name: t`Lounge`, text: t`A penthouse living room: big TV, deep sofas, a bar, an arcade corner and the city at night`, icon: "weekend" };
     }
   }
 
@@ -154,6 +154,7 @@ const Grid = styled("div", {
     "& .preview[data-room=rooftop]": { background: "#1b2236" },
     "& .preview[data-room=campfire]": { background: "#16201a" },
     "& .preview[data-room=lounge]": { background: "#2a2030" },
+    "& .preview[data-room=cinema]": { background: "#2a1418" },
     "& .preview img": { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" },
     "& .text": { display: "flex", flexDirection: "column", gap: "3px", padding: "12px 14px 14px" },
     "& .text strong": { fontSize: "14px", fontWeight: 800 },

@@ -30,7 +30,7 @@ export interface Outfit {
   extra: string;
 }
 
-export type RoomTheme = "loft" | "lounge" | "rooftop" | "campfire";
+export type RoomTheme = "lounge" | "cinema" | "rooftop" | "campfire";
 
 /** A place to sit */
 export interface Seat {

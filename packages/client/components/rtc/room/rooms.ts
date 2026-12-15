@@ -32,6 +32,7 @@ import {
 } from "three";
 
 import { toon } from "./character";
+import { glbRoom } from "./glbroom";
 import type { Bounds, Obstacle, RoomTheme, Seat } from "./types";
 
 /** Everything the engine needs from a room */
@@ -47,6 +48,16 @@ export interface RoomBuild {
   screen?: { x: number; y: number; z: number; w: number; h: number; yaw: number };
   /** Write the room's name on its sign (rooms without one ignore it) */
   setSign?(text: string): void;
+  /** Where the sign hangs (GLB rooms) */
+  sign?: { x: number; y: number; z: number; w: number; h: number; yaw: number };
+  /** Stand inside and everyone in the room hears you at full volume */
+  stage?: { x: number; z: number; r: number };
+  /** Walls and ceiling the third-person camera may look through */
+  walls?: { mesh: Object3D; kind: "wall" | "ceil"; normal: [number, number, number] }[];
+  /** Floor height here (stepped cinema rows, stages); 0 when missing */
+  heightAt?(x: number, z: number): number;
+  /** GLB rooms load in the background; seats, screen and sign fill in then */
+  ready?: Promise<void>;
   /** Ambient animation: fire, lights, fireflies */
   update(dt: number, t: number): void;
   dispose(): void;
@@ -60,10 +71,26 @@ export function buildRoom(theme: RoomTheme): RoomBuild {
       return rooftop();
     case "campfire":
       return campfire();
+    case "cinema":
+      return glbRoom("cinema", {
+        background: "#08060c",
+        hemi: ["#b8a8ff", "#2a1418", 0.9],
+        key: { color: "#ffe2c0", intensity: 1.4, from: [3, 9, 6] },
+      });
+    case "lounge":
+      return glbRoom("lounge", {
+        background: "#0b0c1a",
+        hemi: ["#a9b4ff", "#3a2618", 1.0],
+        key: { color: "#ffd9b0", intensity: 1.6, from: [4, 9, 5] },
+        sky: "city",
+      });
     default:
       return lounge();
   }
 }
+
+/** The hand-built lounge, if the baked one can't load */
+export const fallbackRoom = () => lounge();
 
 // ---------- helpers ----------
 

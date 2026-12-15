@@ -14,7 +14,7 @@ import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { useVoice } from "../state";
 import { OutfitPanel } from "./OutfitPanel";
-import { type RoomHint, RoomEngine } from "./engine";
+import { type RoomHint, type RoomView, RoomEngine } from "./engine";
 import { clearRoomGains, setRoomGains } from "./gains";
 import { RoomNet } from "./net";
 import { cleanOutfit, starterOutfit } from "./outfit";
@@ -51,6 +51,10 @@ export default function VoiceRoom(props: {
   const [sitting, setSitting] = createSignal(false);
   // the "E Sit" / "E Stand up" prompt, and a first-visit note on how to move
   const [hint, setHint] = createSignal<RoomHint>(null);
+  const [view, setView] = createSignal<RoomView>("third");
+  const [locked, setLocked] = createSignal(false);
+  const [onStage, setOnStage] = createSignal(false);
+  const [loading, setLoading] = createSignal(false);
   const [newcomer, setNewcomer] = createSignal(localStorage.getItem(MOVED_KEY) !== "1");
   const [bubbles, setBubbles] = createSignal<Record<string, { text: string; key: number }>>({});
   let net: RoomNet | undefined;
@@ -114,6 +118,11 @@ export default function VoiceRoom(props: {
             gains: (g) => setRoomGains(g),
             level: (id) => net?.level(id, selfId()) ?? 0,
             hint: setHint,
+            view: (v) => {
+              setView(v);
+              setLocked(engine()?.lookLocked ?? false);
+            },
+            loading: setLoading,
             pick: (id) => {
               const user = client().users.get(id);
               if (user) openModal({ type: "user_profile", user });
@@ -140,6 +149,7 @@ export default function VoiceRoom(props: {
         const sitTimer = setInterval(() => {
           const anim = e.currentPose().anim;
           setSitting(anim === "sit");
+          setOnStage(e.onStage);
           if (newcomer() && anim !== "idle") {
             localStorage.setItem(MOVED_KEY, "1");
             setNewcomer(false);
@@ -300,6 +310,22 @@ export default function VoiceRoom(props: {
           </For>
         </Labels>
 
+        <Show when={view() === "first" && locked()}>
+          <Crosshair />
+        </Show>
+        <Show when={onStage()}>
+          <StageBadge>
+            <Symbol size={18}>mic</Symbol>
+            <Trans>You're on stage. Everyone in the room hears you.</Trans>
+          </StageBadge>
+        </Show>
+        <Show when={loading()}>
+          <Loading>
+            <span class="spin" />
+            <Trans>Setting up the room…</Trans>
+          </Loading>
+        </Show>
+
         <Prompt>
           <Switch>
             <Match when={hint() === "sit"}>
@@ -313,6 +339,13 @@ export default function VoiceRoom(props: {
                 <Keys id="room_sit" />
                 <Trans>Stand up</Trans>
               </button>
+            </Match>
+            <Match when={view() === "first" && !locked()}>
+              <div class="pill quiet">
+                <Trans>Click to look around</Trans>
+                <span class="dot" />
+                <Trans>Esc frees the mouse</Trans>
+              </div>
             </Match>
             <Match when={newcomer()}>
               <div class="pill quiet">
@@ -356,6 +389,17 @@ export default function VoiceRoom(props: {
             </button>
           </div>
           <div class="group">
+            <button
+              type="button"
+              data-on={view() === "first" ? "" : undefined}
+              title={view() === "first" ? t`Switch to third person` : t`Switch to first person`}
+              onClick={() => engine()?.toggleView()}
+            >
+              <Symbol size={18}>{view() === "first" ? "visibility" : "person_pin_circle"}</Symbol>
+              <span>{view() === "first" ? t`First person` : t`Third person`}</span>
+            </button>
+          </div>
+          <div class="group">
             <button type="button" data-on={help() ? "" : undefined} title={t`Controls`} onClick={() => setHelp(!help())}>
               <Symbol size={18}>keyboard</Symbol>
             </button>
@@ -384,6 +428,9 @@ export default function VoiceRoom(props: {
               <Keys id="room_clap" />
               <Keys id="room_cheer" />
               <Keys id="room_dance" /> <Trans>emotes</Trans>
+            </span>
+            <span>
+              <Keys id="room_view" /> <Trans>first or third person; in first person the mouse looks around</Trans>
             </span>
             <span>
               <Keys id="room_turn_left" />
@@ -542,6 +589,72 @@ const Dock = styled("div", {
     "& button[data-on]": { color: "#fff", background: "var(--md-sys-color-primary)" },
     "& .emoji": { fontSize: "18px", lineHeight: 1 },
     "@media (max-width: 640px)": { "& button span:not(.emoji)": { display: "none" } },
+  },
+});
+
+/** Aim dot in first person */
+const Crosshair = styled("div", {
+  base: {
+    position: "absolute",
+    left: "50%",
+    top: "50%",
+    width: "6px",
+    height: "6px",
+    marginLeft: "-3px",
+    marginTop: "-3px",
+    borderRadius: "50%",
+    background: "rgba(255,255,255,0.9)",
+    boxShadow: "0 0 0 2px rgba(0,0,0,0.35)",
+    pointerEvents: "none",
+  },
+});
+
+/** "You're on stage" note, top centre */
+const StageBadge = styled("div", {
+  base: {
+    position: "absolute",
+    left: "50%",
+    top: "12px",
+    transform: "translateX(-50%)",
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "8px",
+    padding: "7px 14px 7px 10px",
+    borderRadius: "999px",
+    fontSize: "13px",
+    fontWeight: 700,
+    color: "#fff",
+    background: "rgba(14, 12, 22, 0.86)",
+    backdropFilter: "blur(10px)",
+    boxShadow: "inset 0 0 0 1px rgba(16,185,129,0.55)",
+    pointerEvents: "none",
+    animation: "gangioPopIn 0.18s ease-out",
+    "& span:first-child": { color: "#10b981" },
+  },
+});
+
+/** Shown while a room's model downloads */
+const Loading = styled("div", {
+  base: {
+    position: "absolute",
+    inset: 0,
+    display: "grid",
+    placeContent: "center",
+    justifyItems: "center",
+    gap: "12px",
+    fontSize: "13px",
+    fontWeight: 600,
+    color: "rgba(255,255,255,0.8)",
+    background: "rgba(8, 7, 14, 0.82)",
+    pointerEvents: "none",
+    "& .spin": {
+      width: "28px",
+      height: "28px",
+      borderRadius: "50%",
+      border: "3px solid rgba(255,255,255,0.15)",
+      borderTopColor: "var(--md-sys-color-primary)",
+      animation: "vibeSpin 0.8s linear infinite",
+    },
   },
 });
 

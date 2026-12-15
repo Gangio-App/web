@@ -26,7 +26,7 @@ import { type KeybindId, isKeybindKey } from "@revolt/common/lib/keybinds";
 import { Character } from "./character";
 import { outfitKey, starterOutfit } from "./outfit";
 import { PositionBuffer, SEND_HZ, STALE_MS, gainForDistance } from "./positions";
-import { type RoomBuild, buildRoom } from "./rooms";
+import { type RoomBuild, buildRoom, fallbackRoom } from "./rooms";
 import type { Anim, Outfit, Pose, RoomTheme, Seat } from "./types";
 
 const WALK_SPEED = 2.6; // m/s
@@ -56,7 +56,14 @@ export interface EngineEvents {
   pick?(id: string): void;
   /** What the E key would do right now, for the on-screen prompt */
   hint?(h: RoomHint): void;
+  /** Camera switched between first and third person */
+  view?(v: RoomView): void;
+  /** The room's model is downloading (GLB rooms), then done */
+  loading?(on: boolean): void;
 }
+
+/** Third person orbits behind you; first person looks out of your eyes */
+export type RoomView = "third" | "first";
 
 /** The interaction prompt under the room: sit on a close free seat, or get up */
 export type RoomHint = "sit" | "stand" | null;
@@ -95,6 +102,9 @@ export class RoomEngine {
   private seatRings = new Map<string, Mesh>();
   private ringGeo = new RingGeometry(0.16, 0.24, 40);
   private localEmote?: { anim: Anim; until: number };
+  private view: RoomView = "third";
+  /** First-person look up/down, radians, positive looks down */
+  private fpPitch = 0.05;
   private resize: ResizeObserver;
   private time = 0;
 
@@ -164,13 +174,41 @@ export class RoomEngine {
       this.room.dispose();
       this.seatRings.forEach((r) => (r.material as MeshBasicMaterial).dispose());
     }
-    this.room = buildRoom(theme);
+    this.useRoom(buildRoom(theme));
+  }
+
+  private useRoom(room: RoomBuild) {
+    this.room = room;
     this.scene.background = this.room.background;
     this.scene.fog = this.room.fog ?? null;
     this.scene.add(this.room.group, this.marker, this.me.char.root);
     for (const a of this.others.values()) this.scene.add(a.char.root);
+    this.placeRoom();
+    this.events.loading?.(!!room.ready);
+    room.ready?.then(
+      () => {
+        if (this.room !== room || !this.running) return;
+        this.placeRoom();
+        this.events.loading?.(false);
+      },
+      (err) => {
+        console.warn("[room] model failed to load, using the simple room", err);
+        if (this.room !== room || !this.running) return;
+        this.scene.remove(room.group);
+        room.dispose();
+        this.useRoom(fallbackRoom());
+      },
+    );
+  }
+
+  /** Sign, seat rings, spawn spot and TV: again once a GLB room has loaded */
+  private placeRoom() {
     this.room.setSign?.(this.signText);
     // seat rings live in the room group, so they go with it
+    this.seatRings.forEach((r) => {
+      r.removeFromParent();
+      (r.material as MeshBasicMaterial).dispose();
+    });
     this.seatRings.clear();
     for (const seat of this.room.seats) {
       const ring = new Mesh(
@@ -178,7 +216,7 @@ export class RoomEngine {
         new MeshBasicMaterial({ color: "#b9a7ff", transparent: true, opacity: 0.5, depthWrite: false, side: DoubleSide }),
       );
       ring.rotation.x = -Math.PI / 2;
-      ring.position.set(seat.x, seat.y + 0.04, seat.z);
+      ring.position.set(seat.x, this.floorY(seat.x, seat.z) + seat.y + 0.04, seat.z);
       ring.renderOrder = 2;
       this.room.group.add(ring);
       this.seatRings.set(seat.id, ring);
@@ -192,6 +230,42 @@ export class RoomEngine {
     this.camFocus.set(this.me.pose.x, 1, this.me.pose.z);
     this.lastSentPose = "";
     this.buildTv();
+  }
+
+  /** Switch between first and third person */
+  setView(v: RoomView) {
+    if (this.view === v) return;
+    this.view = v;
+    this.camera.fov = v === "first" ? 74 : 42;
+    this.camera.updateProjectionMatrix();
+    if (v === "first") {
+      this.fpPitch = 0.05;
+      // look where the character faces
+      if (this.me.pose.anim !== "sit") this.yaw = this.me.pose.yaw - Math.PI;
+      this.target = undefined;
+      this.marker.visible = false;
+    } else if (document.pointerLockElement === this.renderer.domElement) document.exitPointerLock();
+    this.me.char.root.visible = v === "third";
+    this.events.view?.(v);
+  }
+
+  toggleView() {
+    this.setView(this.view === "first" ? "third" : "first");
+  }
+
+  get currentView() {
+    return this.view;
+  }
+
+  /** Whether the mouse is captured for first-person looking */
+  get lookLocked() {
+    return document.pointerLockElement === this.renderer.domElement;
+  }
+
+  /** Standing on the room's stage: everyone hears you at full volume */
+  get onStage() {
+    const st = this.room.stage;
+    return !!st && Math.hypot(this.me.pose.x - st.x, this.me.pose.z - st.z) < st.r;
   }
 
   /** The text on the room's sign: the channel name */
@@ -495,6 +569,7 @@ export class RoomEngine {
         }
       if (document.activeElement !== canvas || e.repeat) return;
       if (isKeybindKey(e, "room_sit")) this.toggleSit();
+      if (isKeybindKey(e, "room_view")) this.toggleView();
       if (isKeybindKey(e, "room_turn_left")) this.yaw += 0.35;
       if (isKeybindKey(e, "room_turn_right")) this.yaw -= 0.35;
       const emotes: [KeybindId, Anim][] = [["room_wave", "wave"], ["room_clap", "clap"], ["room_cheer", "cheer"], ["room_dance", "dance"]];
@@ -512,6 +587,15 @@ export class RoomEngine {
 
     const pointerDown = (e: PointerEvent) => {
       canvas.focus();
+      if (this.view === "first") {
+        if (document.pointerLockElement !== canvas) {
+          void canvas.requestPointerLock?.();
+          return;
+        }
+        // locked: a click picks whoever is in the middle of the view
+        if (e.button === 0) this.pickAt(new Vector2(0, 0));
+        return;
+      }
       this.drag = { x: e.clientX, y: e.clientY, moved: false, button: e.button };
       canvas.setPointerCapture(e.pointerId);
     };
@@ -532,8 +616,17 @@ export class RoomEngine {
       if (!d || d.moved || d.button !== 0) return;
       this.click(e);
     };
+    const look = (e: MouseEvent) => {
+      if (document.pointerLockElement !== canvas) return;
+      this.yaw -= e.movementX * 0.0022;
+      this.fpPitch = Math.min(1.35, Math.max(-1.35, this.fpPitch + e.movementY * 0.0022));
+    };
+    const lockChange = () => this.events.view?.(this.view);
+    document.addEventListener("mousemove", look);
+    document.addEventListener("pointerlockchange", lockChange);
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
+      if (this.view === "first") return;
       this.distance = Math.min(18, Math.max(3.5, this.distance * (1 + Math.sign(e.deltaY) * 0.1)));
     };
     canvas.addEventListener("pointerdown", pointerDown);
@@ -546,23 +639,30 @@ export class RoomEngine {
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
       window.removeEventListener("blur", blur);
+      document.removeEventListener("mousemove", look);
+      document.removeEventListener("pointerlockchange", lockChange);
+      if (document.pointerLockElement === canvas) document.exitPointerLock();
     };
   }
   private unbind = () => {};
 
-  private click(e: PointerEvent) {
-    const rect = this.renderer.domElement.getBoundingClientRect();
-    const ndc = new Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+  /** Open the profile of whoever is under this point of the view */
+  private pickAt(ndc: Vector2) {
     this.raycaster.setFromCamera(ndc, this.camera);
-
-    // a character?
     let hit: { id: string; d: number } | undefined;
     for (const [id, a] of this.others) {
       const head = new Vector3(a.char.root.position.x, 0.8, a.char.root.position.z);
       const d = this.raycaster.ray.distanceToPoint(head);
       if (d < 0.55 && (!hit || d < hit.d)) hit = { id, d };
     }
-    if (hit) return this.events.pick?.(hit.id);
+    if (hit) this.events.pick?.(hit.id);
+    return !!hit;
+  }
+
+  private click(e: PointerEvent) {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const ndc = new Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+    if (this.pickAt(ndc)) return;
 
     const p = new Vector3();
     if (!this.raycaster.ray.intersectPlane(this.floorPlane, p)) return;
@@ -604,7 +704,8 @@ export class RoomEngine {
       const speed = run ? RUN_SPEED : WALK_SPEED;
       p.x += wx * speed * dt;
       p.z += wz * speed * dt;
-      p.yaw = turnTo(p.yaw, Math.atan2(wx, wz), dt * 12);
+      // first person: the body faces where you look, strafing included
+      p.yaw = turnTo(p.yaw, this.view === "first" ? this.yaw + Math.PI : Math.atan2(wx, wz), dt * 12);
       p.anim = run ? "run" : "walk";
       this.collide(p);
       return;
@@ -619,6 +720,11 @@ export class RoomEngine {
         this.marker.visible = false;
         if (seat && !this.taken(seat)) {
           Object.assign(p, { x: seat.x, z: seat.z, yaw: seat.yaw, anim: "sit", seat: seat.id });
+          // first person: look out from the seat
+          if (this.view === "first") {
+            this.yaw = seat.yaw - Math.PI;
+            this.fpPitch = 0.05;
+          }
           this.sendNow();
           return;
         }
@@ -641,6 +747,8 @@ export class RoomEngine {
       return;
     }
     if (p.anim === "walk" || p.anim === "run") p.anim = "idle";
+    // standing still in first person: turn with the view so others see where you look
+    if (this.view === "first" && p.anim !== "sit") p.yaw = turnTo(p.yaw, this.yaw + Math.PI, dt * 10);
   }
 
   private loop = () => {
@@ -659,7 +767,7 @@ export class RoomEngine {
       else anim = this.localEmote.anim;
     }
     const mySeat = p.seat ? this.room.seats.find((s) => s.id === p.seat) : undefined;
-    this.me.char.root.position.set(p.x, 0, p.z);
+    this.me.char.root.position.set(p.x, this.easeY(this.me.char.root.position.y, p.x, p.z, dt), p.z);
     this.me.char.root.rotation.y = p.yaw;
     this.me.char.update(dt, anim, this.events.level(this.selfId), mySeat?.y);
 
@@ -690,20 +798,35 @@ export class RoomEngine {
       const far = Math.hypot(s.x - pos.x, s.z - pos.z) > 2.5 || s.anim === "sit";
       const f = far ? 1 : 1 - Math.exp(-dt * 18);
       pos.set(pos.x + (s.x - pos.x) * f, 0, pos.z + (s.z - pos.z) * f);
+      pos.y = this.easeY(far ? this.floorY(pos.x, pos.z) : pos.y, pos.x, pos.z, dt);
       a.char.root.rotation.y = far ? s.yaw : turnTo(a.char.root.rotation.y, s.yaw, f);
       a.char.root.visible = a.parked || now - a.buffer.lastAt < STALE_MS * 4;
       a.char.update(dt, anim, this.events.level(id), seat?.y);
     }
 
     // camera follows us
-    this.camFocus.lerp(new Vector3(p.x, 0.9, p.z), Math.min(1, dt * 6));
-    const cd = this.distance;
-    this.camera.position.set(
-      this.camFocus.x + Math.sin(this.yaw) * Math.cos(this.pitch) * cd,
-      this.camFocus.y + Math.sin(this.pitch) * cd,
-      this.camFocus.z + Math.cos(this.yaw) * Math.cos(this.pitch) * cd,
-    );
-    this.camera.lookAt(this.camFocus);
+    this.camFocus.lerp(new Vector3(p.x, this.me.char.root.position.y + 0.9, p.z), Math.min(1, dt * 6));
+    if (this.view === "first") {
+      const eye = this.me.char.root.position.y + this.me.char.headTop - 0.14;
+      const fx = -Math.sin(this.yaw);
+      const fz = -Math.cos(this.yaw);
+      this.camera.position.set(p.x + fx * 0.1, eye, p.z + fz * 0.1);
+      const cp = Math.cos(this.fpPitch);
+      this.camera.lookAt(
+        this.camera.position.x + fx * cp,
+        eye - Math.sin(this.fpPitch),
+        this.camera.position.z + fz * cp,
+      );
+    } else {
+      const cd = this.distance;
+      this.camera.position.set(
+        this.camFocus.x + Math.sin(this.yaw) * Math.cos(this.pitch) * cd,
+        this.camFocus.y + Math.sin(this.pitch) * cd,
+        this.camFocus.z + Math.cos(this.yaw) * Math.cos(this.pitch) * cd,
+      );
+      this.camera.lookAt(this.camFocus);
+    }
+    this.cutaway();
 
     this.room.update(dt, this.time);
     if (this.marker.visible) this.marker.scale.setScalar(1 + Math.sin(this.time * 6) * 0.08);
@@ -718,7 +841,7 @@ export class RoomEngine {
     const place = (a: Avatar, id: string) => {
       const label = this.labels.get(id);
       if (!label) return;
-      v.set(a.char.root.position.x, a.char.headTop, a.char.root.position.z).project(this.camera);
+      v.set(a.char.root.position.x, a.char.root.position.y + a.char.headTop, a.char.root.position.z).project(this.camera);
       const visible = v.z < 1 && Math.abs(v.x) < 1.2 && Math.abs(v.y) < 1.2 && a.char.root.visible;
       label.style.opacity = visible ? "1" : "0";
       label.style.transform = `translate(-50%, -100%) translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px)`;
@@ -734,10 +857,51 @@ export class RoomEngine {
     if (now - this.lastGains > 200) {
       this.lastGains = now;
       const g = new Map<string, number>();
-      for (const [id, a] of this.others) g.set(id, gainForDistance(Math.hypot(a.pose.x - p.x, a.pose.z - p.z)));
+      const st = this.room.stage;
+      for (const [id, a] of this.others) {
+        // whoever stands on the stage is heard everywhere
+        const onStage = st && Math.hypot(a.pose.x - st.x, a.pose.z - st.z) < st.r;
+        g.set(id, onStage ? 1 : gainForDistance(Math.hypot(a.pose.x - p.x, a.pose.z - p.z)));
+      }
       this.events.gains(g);
     }
   };
+
+  /** Floor height under a point (cinema steps, stages) */
+  private floorY(x: number, z: number) {
+    return this.room.heightAt?.(x, z) ?? 0;
+  }
+
+  /** Step up and down smoothly instead of popping */
+  private easeY(y: number, x: number, z: number, dt: number) {
+    const to = this.floorY(x, z);
+    return Math.abs(to - y) < 0.002 ? to : y + (to - y) * Math.min(1, dt * 14);
+  }
+
+  /** Hide the walls (and ceiling) between the third-person camera and us */
+  private cutaway() {
+    const walls = this.room.walls;
+    if (!walls?.length) return;
+    const c = this.camera.position;
+    for (const w of walls) {
+      if (this.view === "first") {
+        w.mesh.visible = true;
+        continue;
+      }
+      const centre = (w.mesh.userData.centre ??= (() => {
+        const m = w.mesh as Mesh;
+        m.updateWorldMatrix(true, false);
+        m.geometry.computeBoundingBox();
+        return m.geometry.boundingBox!.getCenter(new Vector3()).applyMatrix4(m.matrixWorld);
+      })()) as Vector3;
+      if (w.kind === "ceil") w.mesh.visible = c.y < centre.y - 0.05;
+      else {
+        const [nx, , nz] = w.normal;
+        // outside the wall's plane, looking in: hide it
+        w.mesh.visible = c.x * nx + c.z * nz < centre.x * nx + centre.z * nz - 0.05;
+      }
+    }
+  }
 
   dispose() {
     this.running = false;
