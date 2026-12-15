@@ -1,3 +1,4 @@
+import { matchesKeybind } from "@revolt/common/lib/keybinds";
 import { For, Show, createEffect, createMemo, createSignal, on, onCleanup, onMount } from "solid-js";
 import { Portal } from "solid-js/web";
 
@@ -79,8 +80,7 @@ export function QuickSwitcher() {
   );
 
   function onKey(e: KeyboardEvent) {
-    const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? e.metaKey : e.ctrlKey;
-    if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k") {
+    if (matchesKeybind(e, "quick_switcher")) {
       e.preventDefault();
       e.stopPropagation();
       setOpen(!open());

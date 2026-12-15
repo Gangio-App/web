@@ -45,12 +45,14 @@ export interface RoomBuild {
   fog?: Fog;
   /** Where the TV sits, for screen shares (optional) */
   screen?: { x: number; y: number; z: number; w: number; h: number; yaw: number };
+  /** Write the room's name on its sign (rooms without one ignore it) */
+  setSign?(text: string): void;
   /** Ambient animation: fire, lights, fireflies */
   update(dt: number, t: number): void;
   dispose(): void;
 }
 
-export const ROOM_THEMES: RoomTheme[] = ["lounge", "rooftop", "campfire"];
+export { ROOM_THEMES } from "./themes";
 
 export function buildRoom(theme: RoomTheme): RoomBuild {
   switch (theme) {
@@ -260,20 +262,31 @@ function lounge(): RoomBuild {
   kit.box("#14111f", 5.4, 0.12, 0.16, 1.2, 2.94, -D / 2 + 0.16);
   for (const x of [-1.45, 1.2, 3.85]) kit.box("#14111f", 0.1, 2.2, 0.16, x, 1.85, -D / 2 + 0.16);
 
-  // neon sign
-  const neon = kit.track(
-    canvasTexture(512, 128, (c) => {
-      c.clearRect(0, 0, 512, 128);
-      c.font = "bold 86px system-ui, sans-serif";
-      c.textAlign = "center";
-      c.textBaseline = "middle";
-      c.shadowColor = "#b9a7ff";
-      c.shadowBlur = 18;
-      c.fillStyle = "#e9e3ff";
-      c.fillText("gangio", 256, 66);
-    }),
-  );
-  const sign = new Mesh(kit.track(new PlaneGeometry(2.6, 0.65)), kit.track(new MeshBasicMaterial({ map: neon, transparent: true })));
+  // neon sign with the channel name
+  const neonCanvas = document.createElement("canvas");
+  neonCanvas.width = 1024;
+  neonCanvas.height = 192;
+  const neon = kit.track(new CanvasTexture(neonCanvas));
+  neon.colorSpace = SRGBColorSpace;
+  const drawSign = (text: string) => {
+    const c = neonCanvas.getContext("2d")!;
+    c.clearRect(0, 0, 1024, 192);
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    let size = 120;
+    c.font = `bold ${size}px system-ui, sans-serif`;
+    while (size > 40 && c.measureText(text).width > 960) {
+      size -= 6;
+      c.font = `bold ${size}px system-ui, sans-serif`;
+    }
+    c.shadowColor = "#b9a7ff";
+    c.shadowBlur = 26;
+    c.fillStyle = "#e9e3ff";
+    c.fillText(text, 512, 100);
+    neon.needsUpdate = true;
+  };
+  drawSign("gangio");
+  const sign = new Mesh(kit.track(new PlaneGeometry(3.2, 0.6)), kit.track(new MeshBasicMaterial({ map: neon, transparent: true })));
   sign.rotation.y = Math.PI / 2;
   sign.position.set(-W / 2 + 0.12, 2.45, -1.6);
   g.add(sign);
@@ -393,6 +406,7 @@ function lounge(): RoomBuild {
     spawn: { x: 1.5, z: 2.5 },
     background: new Color("#17131f"),
     screen: { x: -W / 2 + 0.22, y: 1.7, z: 3.0, w: 3.2, h: 1.8, yaw: Math.PI / 2 },
+    setSign: drawSign,
     update(_dt, t) {
       neonGlow.intensity = 6 + Math.sin(t * 3) * 0.6 + (Math.random() < 0.01 ? -4 : 0);
       (scr.material as never as { emissiveIntensity: number }).emissiveIntensity = 0.6 + Math.sin(t * 5) * 0.2;

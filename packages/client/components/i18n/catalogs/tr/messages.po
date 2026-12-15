@@ -984,6 +984,13 @@ msgstr "30 dakika"
 #~ msgid "30s"
 #~ msgstr "30sn"
 
+#: components/app/interface/settings/UserSettings.tsx
+#: components/app/interface/settings/ChannelSettings.tsx
+#: components/app/interface/settings/user/Keybinds.tsx
+#: components/app/interface/settings/channel/VoiceRoom.tsx
+msgid "3D room"
+msgstr "3B oda"
+
 #: components/modal/modals/CustomStatus.tsx
 msgid "4 hours"
 msgstr "4 saat"
@@ -1104,6 +1111,10 @@ msgstr "Gizli profil, biyografini ve afişini gizler. Diğerleri bunun yerine Gi
 #: src/interface/FamilyCenterInfo.tsx
 msgid "A simple way for parents and guardians to know how their teen uses Gangio: who they talk to, which servers they join and who they add. Built on trust, so teens choose to connect and messages stay private."
 msgstr "Ebeveyn ve velilerin, gençlerinin Gangio'yu nasıl kullandığını bilmesinin basit bir yolu: kiminle konuştukları, hangi sunuculara katıldıkları ve kimi ekledikleri. Güvene dayalıdır; bağlanmayı gençler seçer ve mesajlar gizli kalır."
+
+#: components/app/interface/settings/channel/VoiceRoom.tsx
+msgid "A small living room with sofas and a TV"
+msgstr "Kanepeleri ve televizyonu olan küçük bir oturma odası"
 
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "A small tag from one of your servers, shown next to your name everywhere."
@@ -1440,6 +1451,11 @@ msgstr "Zaten hesabın var mı?"
 msgid "Already listed in Discover."
 msgstr "Zaten Keşfet'te listeleniyor."
 
+#. placeholder {0}: conflicts().map(label).join(", ")
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Also used for {0}"
+msgstr "{0} için de kullanılıyor"
+
 #: components/app/interface/settings/user/Language.tsx
 #: components/app/interface/settings/user/Language.tsx
 #~ msgid "American (MM/DD/YYYY)"
@@ -1549,6 +1565,11 @@ msgstr "Başka bir şey var mı? (isteğe bağlı)"
 #: components/app/interface/settings/channel/webhooks/ViewWebhook.tsx
 msgid "Anything using this URL stops working."
 msgstr "Bu URL'yi kullanan her şey çalışmayı bırakır."
+
+#: components/app/interface/settings/UserSettings.tsx
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "App"
+msgstr "Uygulama"
 
 #: components/app/interface/BotTag.tsx
 msgid "APP"
@@ -1662,14 +1683,18 @@ msgstr "Harika"
 msgid "Back"
 msgstr "Geri"
 
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Back to default"
+msgstr "Varsayılana dön"
+
 #: components/auth/src/flows/MfaStep.tsx
 #: components/auth/src/flows/FlowLogin.tsx
 msgid "Back to login"
 msgstr "Girişe dön"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
-msgid "Back to the grid"
-msgstr "Izgaraya dön"
+#~ msgid "Back to the grid"
+#~ msgstr "Izgaraya dön"
 
 #: components/rtc/room/OutfitPanel.tsx
 msgid "Backpack"
@@ -1745,6 +1770,10 @@ msgstr "Bere"
 #: src/interface/channels/text/TextSearchSidebar.tsx
 msgid "Best match"
 msgstr "En uygun"
+
+#: components/app/interface/settings/channel/VoiceRoom.tsx
+msgid "Big screen, couches, an arcade corner and the city at night"
+msgstr "Dev ekran, kanepeler, oyun köşesi ve gece şehir manzarası"
 
 #: src/interface/Shop.tsx
 msgid "Bigger every day you keep your streak, +{bonus} bonus every 7th day"
@@ -2027,6 +2056,10 @@ msgstr "Arama sona erdi"
 msgid "Call in progress"
 msgstr "Arama devam ediyor"
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Call view"
+msgstr "Arama görünümü"
+
 #. placeholder {0}: recipientName()
 #: components/modal/modals/OutgoingCall.tsx
 msgid "Calling <0>{0}</0>"
@@ -2039,7 +2072,7 @@ msgstr "<0>{0}</0> aranıyor"
 msgid "Calling..."
 msgstr "Aranıyor..."
 
-#: components/rtc/room/VoiceRoom.tsx
+#: components/app/interface/settings/channel/VoiceRoom.tsx
 msgid "Campfire"
 msgstr "Kamp ateşi"
 
@@ -2272,6 +2305,10 @@ msgstr "Kendi kullanıcı adını değiştir"
 msgid "Change server avatar"
 msgstr "Sunucu avatarını değiştir"
 
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Change these in Settings, Keybinds."
+msgstr "Bunları Ayarlar, Tuş atamaları bölümünden değiştirebilirsin."
+
 #: components/app/menus/UserContextMenu.tsx
 msgid "Change timeout"
 msgstr "Zaman aşımını değiştir"
@@ -2406,6 +2443,10 @@ msgstr "Şah mat. {0} kazandı"
 msgid "Checkout"
 msgstr "Ödeme"
 
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Cheer"
+msgstr "Sevin"
+
 #: components/rtc/room/VoiceRoom.tsx
 msgid "Cheer (3)"
 msgstr "Tezahürat (3)"
@@ -2479,6 +2520,10 @@ msgstr "Mağazada günde bir kez jeton al. Daha büyük ödüller için serini s
 msgid "Claimed"
 msgstr "Alındı"
 
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Clap"
+msgstr "Alkışla"
+
 #: components/rtc/room/VoiceRoom.tsx
 msgid "Clap (2)"
 msgstr "Alkış (2)"
@@ -2539,6 +2584,10 @@ msgstr "Tam açıklamayı göstermek için tıklayın"
 #: components/ui/components/utils/Spoiler.tsx
 msgid "Click to show spoiler"
 msgstr "Spoiler'ı göstermek için tıklayın"
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Click, then press the new keys"
+msgstr "Tıkla, sonra yeni tuşlara bas"
 
 #: components/app/interface/settings/UserSettings.tsx
 #~ msgid "Client Settings"
@@ -3018,6 +3067,10 @@ msgstr "İstediğiniz bulunamadı."
 #~ msgid "Could not load referral data. Please try again later."
 #~ msgstr "Davet bilgileri yüklenemedi. Lütfen daha sonra tekrar dene."
 
+#: components/app/interface/settings/channel/VoiceRoom.tsx
+msgid "Couldn't change the room"
+msgstr "Oda değiştirilemedi"
+
 #: components/modal/modals/JoinServer.tsx
 msgid "Couldn't join this server. Try again in a moment."
 msgstr "Sunucuya katılınamadı. Birazdan tekrar dene."
@@ -3369,6 +3422,10 @@ msgstr "Günün seçkileri"
 msgid "Daily quests"
 msgstr "Günlük görevler"
 
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Dance"
+msgstr "Dans et"
+
 #: components/rtc/room/VoiceRoom.tsx
 msgid "Dance (4)"
 msgstr "Dans (4)"
@@ -3436,6 +3493,10 @@ msgstr "Sesli görüşmede düşük rütbeli üyeleri sustur"
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Deafen Members"
 msgstr "Üyeleri Sağırlaştır"
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Deafen or undeafen"
+msgstr "Sağırlaştır veya sesi aç"
 
 #: components/app/interface/settings/user/Notifications.tsx
 #~ msgid "Deafen/Undeafen"
@@ -3854,6 +3915,10 @@ msgstr "Uygulamayı indir"
 #: src/interface/Downloads.tsx
 msgid "Download the native app for Windows or macOS."
 msgstr "Windows veya macOS için yerel uygulamayı indirin."
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "drag to look, click the floor to go there"
+msgstr "bakmak için sürükle, gitmek için zemine tıkla"
 
 #: components/rtc/chess/ChessStage.tsx
 msgid "Draw agreed"
@@ -4344,6 +4409,10 @@ msgstr "Herkes geri sayımlı kilitli bir kart görür. Mesaj seçtiğin zamanda
 msgid "Everyone sees it while you type, with its own animation."
 msgstr "Sen yazarken herkes kendi animasyonuyla görür."
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Everyone's video"
+msgstr "Herkesin görüntüsü"
+
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Everything"
 msgstr "Her şey"
@@ -4440,6 +4509,7 @@ msgid "Final"
 msgstr "Final"
 
 #: src/interface/Shortcuts.tsx
+#: components/app/interface/settings/user/Keybinds.tsx
 msgid "Find a channel, person or server"
 msgstr "Kanal, kişi veya sunucu bul"
 
@@ -5206,6 +5276,10 @@ msgstr "Gradyan"
 #: components/app/interface/settings/server/Engagement.tsx
 msgid "Greet new members with a short message and point them to the right channels. They see it once, the first time they open the server."
 msgstr "Yeni üyeleri kısa bir mesajla karşıla ve doğru kanallara yönlendir. Sunucuyu ilk açtıklarında bir kez görürler."
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Grid"
+msgstr "Izgara"
 
 #. placeholder {0}: props.server.name
 #: components/modal/modals/CreateCategory.tsx
@@ -6041,6 +6115,10 @@ msgstr "İki adımlı doğrulamayla hesabını güvende tut."
 msgid "Keeps Gangio safe for everyone."
 msgstr "Gangio'yu herkes için güvenli tutuyor."
 
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Keybinds"
+msgstr "Tuş atamaları"
+
 #: src/interface/Shortcuts.tsx
 #: src/interface/Shortcuts.tsx
 msgid "Keyboard shortcuts"
@@ -6348,6 +6426,10 @@ msgstr "Diğer tüm oturumlardan çıkış yapın"
 #~ msgid "Login with Steam"
 #~ msgstr "Steam ile Giriş Yap"
 
+#: components/app/interface/settings/channel/VoiceRoom.tsx
+msgid "Logs around a fire in a quiet forest clearing"
+msgstr "Sessiz bir orman açıklığında ateş başında kütükler"
+
 #: components/app/interface/settings/user/Sessions.tsx
 #~ msgid "Logs you out of all sessions except this device."
 #~ msgstr "Bu cihaz dışındaki tüm oturumlardan çıkış yapmanızı sağlar."
@@ -6364,12 +6446,12 @@ msgstr "Yeni çerçeveme bak!"
 msgid "looking-for-group"
 msgstr "takım-arayanlar"
 
-#: components/rtc/room/VoiceRoom.tsx
 #: components/modal/modals/CreateServer.tsx
 #: components/modal/modals/CreateServer.tsx
 #: components/modal/modals/CreateServer.tsx
 #: components/modal/modals/CreateServer.tsx
 #: components/modal/modals/CreateChannel.tsx
+#: components/app/interface/settings/channel/VoiceRoom.tsx
 msgid "Lounge"
 msgstr "Lounge"
 
@@ -6913,6 +6995,10 @@ msgstr "Sesli görüşmede düşük rütbeli üyeleri sessize al"
 msgid "Mute Members"
 msgstr "Üyeleri Sustur"
 
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Mute or unmute"
+msgstr "Mikrofonu kapat veya aç"
+
 #: components/app/menus/ServerContextMenu.tsx
 msgid "Mute Server"
 msgstr "Sunucuyu sessize al"
@@ -7168,6 +7254,10 @@ msgstr "En yeni"
 msgid "Next"
 msgstr "İleri"
 
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Next channel"
+msgstr "Sonraki kanal"
+
 #: components/app/interface/settings/user/Referrals.tsx
 #~ msgid "Next milestone"
 #~ msgstr "Sonraki hedef"
@@ -7183,6 +7273,10 @@ msgstr "Sohbette, üye listesinde ve profilinde adının yanında."
 #: src/interface/Genesis.tsx
 #~ msgid "Next to your name on your profile, for everyone to see."
 #~ msgstr "Profilinde adının yanında, herkesin görebileceği şekilde."
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Next unread channel"
+msgstr "Sonraki okunmamış kanal"
 
 #: components/app/interface/settings/user/Referrals.tsx
 msgid "Next:"
@@ -7495,6 +7589,10 @@ msgstr "Henüz sahip değilsin"
 #~ msgid "Not requested"
 #~ msgstr "İstenmedi"
 
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Not set"
+msgstr "Atanmadı"
+
 #: components/app/interface/settings/user/Account.tsx
 msgid "Not set up. Codes get you back in if your app is gone."
 msgstr "Ayarlanmadı. Uygulaman giderse kodlar seni tekrar içeri alır."
@@ -7709,6 +7807,10 @@ msgstr "Sadece ben"
 msgid "Only mentions will notify you"
 msgstr "Sadece bahsetmelerde bildirim alacaksınız"
 
+#: components/app/interface/settings/channel/VoiceRoom.tsx
+msgid "Only people with Manage Server can change the room."
+msgstr "Odayı yalnızca Sunucuyu Yönet yetkisi olanlar değiştirebilir."
+
 #: src/interface/channels/ChannelHeader.tsx
 msgid "only pinned messages"
 msgstr "yalnızca sabitlenmiş mesajlar"
@@ -7769,6 +7871,7 @@ msgid "Open in Steam"
 msgstr "Steam'de aç"
 
 #: src/interface/Shortcuts.tsx
+#: components/app/interface/settings/user/Keybinds.tsx
 msgid "Open inbox"
 msgstr "Gelen kutusunu aç"
 
@@ -7782,6 +7885,7 @@ msgstr "Sunucu ayarlarını aç"
 
 #: src/interface/Shortcuts.tsx
 #: src/interface/Home.tsx
+#: components/app/interface/settings/user/Keybinds.tsx
 msgid "Open settings"
 msgstr "Ayarları aç"
 
@@ -7803,8 +7907,8 @@ msgid "Open the email, approve the login, then come back here. The link works fo
 msgstr "E-postayı aç, girişi onayla, sonra buraya dön. Bağlantı bir saat geçerli."
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
-msgid "Open the voice room"
-msgstr "Ses odasını aç"
+#~ msgid "Open the voice room"
+#~ msgstr "Ses odasını aç"
 
 #: components/app/interface/channels/text/CapsuleCard.tsx
 msgid "Opening…"
@@ -8254,6 +8358,10 @@ msgstr "Anketi paylaş"
 #~ msgid "Powered by RNNoise"
 #~ msgstr "RNNoise tarafından desteklenir"
 
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Press keys… (Esc cancels, Backspace clears)"
+msgstr "Tuşlara bas… (Esc iptal eder, Backspace temizler)"
+
 #: components/modal/modals/ServerIdentity.tsx
 #: components/modal/modals/CreateCategory.tsx
 #: components/app/interface/settings/user/Notifications.tsx
@@ -8297,9 +8405,17 @@ msgstr "Önceki / sonraki sunucu"
 msgid "Previous / next unread channel"
 msgstr "Önceki / sonraki okunmamış kanal"
 
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Previous channel"
+msgstr "Önceki kanal"
+
 #: src/interface/QuickSwitcher.tsx
 msgid "Previous channels"
 msgstr "Önceki kanallar"
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Previous unread channel"
+msgstr "Önceki okunmamış kanal"
 
 #: src/interface/Shop.tsx
 msgid "Price: high to low"
@@ -8394,6 +8510,10 @@ msgstr "Satın al"
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Purchase complete"
 msgstr "Satın alma tamamlandı"
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Push to talk (hold)"
+msgstr "Bas konuş (basılı tut)"
 
 #: src/interface/GenesisShowcase.tsx
 msgid "Put it on a server to help it level up."
@@ -8842,6 +8962,10 @@ msgstr "Sıfırla"
 msgid "Reset {0}'s token?"
 msgstr "{0} kullanıcısının jetonu sıfırlansın mı?"
 
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Reset all to defaults"
+msgstr "Hepsini varsayılana sıfırla"
+
 #: components/app/interface/settings/user/Language.tsx
 #~ msgid "Reset date format"
 #~ msgstr "Tarih biçimini sıfırla"
@@ -8982,9 +9106,13 @@ msgstr "Rol Adı"
 msgid "Roles"
 msgstr "Roller"
 
-#: components/rtc/room/VoiceRoom.tsx
+#: components/app/interface/settings/channel/VoiceRoom.tsx
 msgid "Rooftop"
 msgstr "Çatı katı"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Room"
+msgstr "Oda"
 
 #. placeholder {0}: i + 1
 #: components/rtc/chess/ChessStage.tsx
@@ -9003,6 +9131,10 @@ msgstr "kurallar"
 #: components/rtc/room/VoiceRoom.tsx
 msgid "run"
 msgstr "koş"
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Run (hold)"
+msgstr "Koş (basılı tut)"
 
 #: components/auth/src/AuthPage.tsx
 msgid "Safety"
@@ -9773,6 +9905,10 @@ msgstr "Ne oynadığını ve dinlediğini arkadaşlarına profilinde ve Şu an a
 msgid "Show in Discover"
 msgstr "Keşfet'te göster"
 
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Show keyboard shortcuts"
+msgstr "Klavye kısayollarını göster"
+
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Show members with this role in their own group in the member list."
 msgstr "Bu role sahip üyeleri üye listesinde ayrı bir grupta göster."
@@ -9876,9 +10012,18 @@ msgstr "Kayıt açık · {0}/{1} oyuncu"
 msgid "Silent"
 msgstr "Sessiz"
 
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Single keys, used while the 3D room has focus. The arrow keys always walk too."
+msgstr "Tek tuşlar, 3B oda odaktayken çalışır. Ok tuşlarıyla da her zaman yürüyebilirsin."
+
+#: components/rtc/room/VoiceRoom.tsx
 #: components/rtc/room/VoiceRoom.tsx
 msgid "Sit"
 msgstr "Otur"
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Sit or stand up"
+msgstr "Otur veya kalk"
 
 #: components/rtc/room/VoiceRoom.tsx
 msgid "sit or stand up, or click a seat"
@@ -9887,6 +10032,10 @@ msgstr "otur ya da kalk, veya bir koltuğa tıkla"
 #: components/rtc/room/OutfitPanel.tsx
 msgid "Skin"
 msgstr "Ten"
+
+#: components/app/interface/settings/channel/VoiceRoom.tsx
+msgid "Skyline Loft"
+msgstr "Skyline Loft"
 
 #: components/rtc/room/OutfitPanel.tsx
 msgid "Sleepy"
@@ -10095,6 +10244,7 @@ msgid "Stand out everywhere"
 msgstr "Her yerde öne çık"
 
 #: components/rtc/room/VoiceRoom.tsx
+#: components/rtc/room/VoiceRoom.tsx
 msgid "Stand up"
 msgstr "Kalk"
 
@@ -10289,6 +10439,10 @@ msgstr "Yayında"
 #: components/ui/components/features/voice/VoiceChannelPreview.tsx
 msgid "Streaming {app}"
 msgstr "{app} yayınlıyor"
+
+#: components/app/interface/settings/channel/VoiceRoom.tsx
+msgid "String lights and benches under the open sky"
+msgstr "Açık gökyüzü altında ışık zincirleri ve banklar"
 
 #: components/modal/modals/EditPassword.tsx
 msgid "Strong"
@@ -10639,6 +10793,10 @@ msgstr "Gönderdiği mesajlarda görünen ad ve resim."
 #: components/i18n/errors.ts
 msgid "The password is too short."
 msgstr "Şifre çok kısa."
+
+#: components/app/interface/settings/channel/VoiceRoom.tsx
+msgid "The place people walk around in when they open the room view of this call. Everyone sees the same room."
+msgstr "Bu aramanın oda görünümünü açanların dolaştığı yer. Herkes aynı odayı görür."
 
 #: components/gangio
 #~ msgid "The rarest frames and styles in Gangio."
@@ -11091,6 +11249,14 @@ msgstr "İki adımlı doğrulamayı aç"
 msgid "Turn on two-factor authentication. Even if someone gets your password, they can't log in without your phone."
 msgstr "İki faktörlü doğrulamayı aç. Biri şifreni ele geçirse bile telefonun olmadan giriş yapamaz."
 
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Turn the camera left"
+msgstr "Kamerayı sola çevir"
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Turn the camera right"
+msgstr "Kamerayı sağa çevir"
+
 #: src/interface/MessageRequests.tsx
 msgid "Turn them on"
 msgstr "Aç"
@@ -11281,6 +11447,7 @@ msgid "Upload"
 msgstr "Yükle"
 
 #: src/interface/Shortcuts.tsx
+#: components/app/interface/settings/user/Keybinds.tsx
 msgid "Upload a file"
 msgstr "Dosya yükle"
 
@@ -11589,6 +11756,8 @@ msgstr "Eski mesajları görüntülüyorsun"
 #: src/interface/Shortcuts.tsx
 #: components/modal/modals/CreateChannel.tsx
 #: components/app/interface/settings/UserSettings.tsx
+#: components/app/interface/settings/UserSettings.tsx
+#: components/app/interface/settings/user/Keybinds.tsx
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Voice"
 msgstr "Ses"
@@ -11660,6 +11829,30 @@ msgstr "{0} bekleniyor"
 msgid "Waiting for them to accept"
 msgstr "Kabul etmeleri bekleniyor"
 
+#: components/rtc/room/VoiceRoom.tsx
+msgid "walk"
+msgstr "yürü"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Walk around the 3D room"
+msgstr "3B odada dolaş"
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Walk back"
+msgstr "Geri yürü"
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Walk forward"
+msgstr "İleri yürü"
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Walk left"
+msgstr "Sola yürü"
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Walk right"
+msgstr "Sağa yürü"
+
 #: components/app/interface/settings/user/profile/UserProfileEditor.tsx
 #~ msgid "Want to change username?"
 #~ msgstr ""
@@ -11706,6 +11899,7 @@ msgid "Watching together"
 msgstr "Birlikte izleniyor"
 
 #: components/app/interface/vibes/TypingVibeSettings.tsx
+#: components/app/interface/settings/user/Keybinds.tsx
 msgid "Wave"
 msgstr "Dalga"
 
@@ -12051,6 +12245,14 @@ msgstr "Geçersiz kılmalı"
 #: src/interface/Privacy.tsx
 #~ msgid "With your active and explicit consent."
 #~ msgstr "Aktif ve açık rızanızla."
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Work anywhere in Gangio, except while typing where they'd clash."
+msgstr "Gangio'nun her yerinde çalışır, çakışacağı yazma alanları hariç."
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Work while you're in a call. Push to talk unmutes you only while the key is held."
+msgstr "Aramadayken çalışır. Bas konuş, mikrofonunu yalnızca tuş basılıyken açar."
 
 #: components/app/interface/TwoFactorReminder.tsx
 msgid "Works with any authenticator app"

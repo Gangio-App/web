@@ -6,10 +6,13 @@ import type { Pose } from "./types";
 /** Poses are sent this often while moving */
 export const SEND_HZ = 10;
 const PACKET_MS = 1000 / SEND_HZ;
-/** Draw others a little in the past so there's always a sample to blend to */
-const DELAY_MS = Math.round(1.2 * PACKET_MS);
+/**
+ * Draw others a little in the past so there's always a sample to blend to.
+ * Two packets of slack hides a lost packet and normal network jitter.
+ */
+const DELAY_MS = Math.round(2.2 * PACKET_MS);
 /** Never guess further ahead than this when packets are late */
-const PREDICT_MS = Math.round(3 * PACKET_MS);
+const PREDICT_MS = Math.round(2 * PACKET_MS);
 /** No packet for this long: the person is gone or frozen */
 export const STALE_MS = 6000;
 const TURN = Math.PI * 2;
@@ -30,13 +33,32 @@ function blend(a: Pose, b: Pose, f: number): Pose {
 /** Last few poses of one person, sampled smoothly between packets */
 export class PositionBuffer {
   private samples: { at: number; pose: Pose }[] = [];
+  /** Our clock minus the sender's, from the quickest packet lately */
+  private offset?: number;
+  private offsetAt = 0;
+
+  /**
+   * A pose arrived. With the sender's timestamp the timeline follows *their*
+   * clock, so packets that arrive bunched up or late still play back evenly.
+   */
+  receive(pose: Pose, now: number, sentAt?: number) {
+    if (sentAt === undefined) return this.push(pose, now);
+    const off = now - sentAt;
+    // the smallest offset is the least delayed packet; let it drift up slowly
+    // in case the other clock runs a little faster than ours
+    if (this.offset === undefined || off < this.offset || now - this.offsetAt > 4000) {
+      this.offset = this.offset === undefined || off < this.offset ? off : this.offset + Math.min(off - this.offset, 20);
+      this.offsetAt = now;
+    }
+    this.push(pose, sentAt + this.offset);
+  }
 
   push(pose: Pose, at: number) {
     const newest = this.samples[this.samples.length - 1];
     if (newest && at <= newest.at) return;
     if (newest && at - newest.at > STALE_MS) this.samples = [];
     this.samples.push({ at, pose });
-    if (this.samples.length > 4) this.samples.shift();
+    if (this.samples.length > 8) this.samples.shift();
   }
 
   get last(): Pose | undefined {

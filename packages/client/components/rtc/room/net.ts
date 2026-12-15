@@ -1,16 +1,17 @@
 import { type Participant, type Room, RoomEvent } from "livekit-client";
 
 import { cleanOutfit } from "./outfit";
+import { isRoomTheme } from "./themes";
 import type { Anim, Outfit, Pose, RoomPacket, RoomTheme } from "./types";
 
 const TOPIC = "gangio.room";
 const ANIMS: Anim[] = ["idle", "walk", "run", "sit", "wave", "dance", "clap", "cheer"];
-const THEMES: RoomTheme[] = ["lounge", "rooftop", "campfire"];
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 
 export interface NetHandlers {
-  pose(id: string, pose: Pose, outfit?: Outfit): void;
+  /** `ts`: the sender's clock when it sent the pose, in ms */
+  pose(id: string, pose: Pose, outfit?: Outfit, ts?: number): void;
   emote(id: string, anim: Anim): void;
   theme(id: string, theme: RoomTheme): void;
   left(id: string): void;
@@ -53,7 +54,7 @@ export class RoomNet {
       switch (msg?.t) {
         case "pose": {
           const p = cleanPose(msg.p);
-          if (p) h.pose(id, p);
+          if (p) h.pose(id, p, undefined, typeof msg.ts === "number" && Number.isFinite(msg.ts) ? msg.ts : undefined);
           break;
         }
         case "hello": {
@@ -65,7 +66,7 @@ export class RoomNet {
           if (ANIMS.includes(msg.e)) h.emote(id, msg.e);
           break;
         case "theme":
-          if (THEMES.includes(msg.theme)) h.theme(id, msg.theme);
+          if (isRoomTheme(msg.theme)) h.theme(id, msg.theme);
           break;
       }
     };
@@ -90,7 +91,7 @@ export class RoomNet {
 
   pose(p: Pose) {
     const r = (n: number) => Math.round(n * 100) / 100;
-    this.send({ t: "pose", p: { ...p, x: r(p.x), z: r(p.z), yaw: r(p.yaw) }, s: this.seq++ }, false);
+    this.send({ t: "pose", p: { ...p, x: r(p.x), z: r(p.z), yaw: r(p.yaw) }, s: this.seq++, ts: Math.round(performance.now()) }, false);
   }
 
   hello(outfit: Outfit, p: Pose, to?: string[]) {

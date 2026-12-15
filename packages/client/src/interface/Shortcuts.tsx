@@ -4,6 +4,7 @@ import { useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
 import { useModals } from "@revolt/modal";
+import { isKeybindKey, keybind, matchesKeybind } from "@revolt/common/lib/keybinds";
 import { useVoice } from "@revolt/rtc";
 import { Dialog } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
@@ -64,52 +65,77 @@ export function Shortcuts() {
       } else setProgress(key === KONAMI[0] ? 1 : 0);
     }
 
-    if (mod && !e.altKey && !e.shiftKey && (key === "/" || e.code === "Slash")) {
+    if (matchesKeybind(e, "shortcuts_sheet") || (mod && !e.altKey && !e.shiftKey && e.code === "Slash" && keybind("shortcuts_sheet") === "Mod+/")) {
       e.preventDefault();
       setSheet((v) => !v);
       return;
     }
-
-    if (mod && !e.altKey && !e.shiftKey && key === ",") {
+    if (matchesKeybind(e, "open_settings")) {
       e.preventDefault();
       openModal({ type: "settings", config: "user" });
       return;
     }
-
-    if (mod && !e.altKey && !e.shiftKey && key === "i") {
+    if (matchesKeybind(e, "open_inbox")) {
       e.preventDefault();
       openModal({ type: "inbox" });
       return;
     }
-
-    if (mod && e.shiftKey && !e.altKey) {
-      if (key === "m") {
-        e.preventDefault();
+    if (matchesKeybind(e, "toggle_mute")) {
+      e.preventDefault();
+      if (!e.repeat) void voice.toggleMute();
+      return;
+    }
+    if (matchesKeybind(e, "toggle_deafen")) {
+      e.preventDefault();
+      if (!e.repeat) void voice.toggleDeafen();
+      return;
+    }
+    if (matchesKeybind(e, "upload_file")) {
+      e.preventDefault();
+      window.dispatchEvent(new CustomEvent("gangio:upload"));
+      return;
+    }
+    // push to talk: hold to speak while muted
+    if (isKeybindKey(e, "push_to_talk") && !typing(e.target)) {
+      if (!e.repeat && voice.state() === "CONNECTED" && !voice.microphone()) {
+        pttHeld = true;
         void voice.toggleMute();
-        return;
       }
-      if (key === "d") {
-        e.preventDefault();
-        void voice.toggleDeafen();
-        return;
-      }
-      if (key === "u") {
-        e.preventDefault();
-        window.dispatchEvent(new CustomEvent("gangio:upload"));
-        return;
-      }
+      return;
     }
 
-    // Alt+↑/↓ channels, Alt+Shift+↑/↓ unread channels
-    if (e.altKey && !mod && (key === "ArrowUp" || key === "ArrowDown")) {
+    const nav = (offset: number, unread: boolean) => {
       e.preventDefault();
-      window.dispatchEvent(
-        new CustomEvent("gangio:channel-nav", {
-          detail: { offset: key === "ArrowUp" ? -1 : 1, unread: e.shiftKey },
-        }),
-      );
+      window.dispatchEvent(new CustomEvent("gangio:channel-nav", { detail: { offset, unread } }));
+    };
+    if (matchesKeybind(e, "channel_prev")) return nav(-1, false);
+    if (matchesKeybind(e, "channel_next")) return nav(1, false);
+    if (matchesKeybind(e, "unread_prev")) return nav(-1, true);
+    if (matchesKeybind(e, "unread_next")) return nav(1, true);
+  }
+
+  // let go of push to talk: back to muted
+  let pttHeld = false;
+  function onKeyUp(e: KeyboardEvent) {
+    if (pttHeld && isKeybindKey(e, "push_to_talk")) {
+      pttHeld = false;
+      if (voice.microphone()) void voice.toggleMute();
     }
   }
+  const onBlur = () => {
+    if (pttHeld) {
+      pttHeld = false;
+      if (voice.microphone()) void voice.toggleMute();
+    }
+  };
+  onMount(() => {
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", onBlur);
+  });
+  onCleanup(() => {
+    window.removeEventListener("keyup", onKeyUp);
+    window.removeEventListener("blur", onBlur);
+  });
 
   onMount(() => window.addEventListener("keydown", onKey));
   onCleanup(() => window.removeEventListener("keydown", onKey));

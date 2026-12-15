@@ -13,9 +13,11 @@ import { useClient } from "@revolt/client";
 import { TextWithEmoji } from "@revolt/markdown";
 import { useModals } from "@revolt/modal";
 import { ColouredText } from "@revolt/ui";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { SettingsConfiguration } from ".";
 import ChannelOverview from "./channel/Overview";
+import VoiceRoomSettings from "./channel/VoiceRoom";
 import { ChannelPermissionsEditor } from "./channel/permissions/ChannelPermissionsEditor";
 import { ChannelPermissionsOverview } from "./channel/permissions/ChannelPermissionsOverview";
 import { ViewWebhook } from "./channel/webhooks/ViewWebhook";
@@ -90,6 +92,8 @@ const Config: SettingsConfiguration<Channel> = {
         }
       case "webhooks":
         return <WebhooksList channel={channel} />;
+      case "voice_room":
+        return <VoiceRoomSettings channel={channel} />;
       default:
         return null;
     }
@@ -118,6 +122,12 @@ const Config: SettingsConfiguration<Channel> = {
               id: "slowmode",
               icon: <BiSolidTimer size={20} />,
               title: <Trans>Slowmode</Trans>,
+            },
+            {
+              hidden: !(channel.isVoice && channel.server),
+              id: "voice_room",
+              icon: <Symbol size={20}>view_in_ar</Symbol>,
+              title: <Trans>3D room</Trans>,
             },
             {
               hidden:

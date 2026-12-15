@@ -30,7 +30,7 @@ export interface Outfit {
   extra: string;
 }
 
-export type RoomTheme = "lounge" | "rooftop" | "campfire";
+export type RoomTheme = "loft" | "lounge" | "rooftop" | "campfire";
 
 /** A place to sit */
 export interface Seat {
@@ -59,7 +59,7 @@ export interface Bounds {
 
 /** Packets on the LiveKit data channel (topic `gangio.room`) */
 export type RoomPacket =
-  | { t: "pose"; p: Pose; s: number }
+  | { t: "pose"; p: Pose; s: number; ts?: number }
   | { t: "hello"; outfit: Outfit; p: Pose; theme?: RoomTheme }
   | { t: "emote"; e: Anim }
   | { t: "bubble"; text: string }

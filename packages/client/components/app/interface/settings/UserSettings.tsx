@@ -40,6 +40,7 @@ import { Feedback } from "./user/Feedback";
 import { Referrals } from "./user/Referrals";
 import { LanguageSettings } from "./user/Language";
 import Native from "./user/Native";
+import KeybindSettings from "./user/Keybinds";
 import Notifications from "./user/Notifications";
 import { Sessions } from "./user/Sessions";
 import { AccountCard } from "./user/_AccountCard";
@@ -116,6 +117,8 @@ const Config: SettingsConfiguration<{ server: Server }> = {
         return <EditSubscription />;
       case "native":
         return <Native />;
+      case "keybinds":
+        return <KeybindSettings />;
       case "voice":
         return <VoiceSettings />;
       case "notifications":
@@ -342,11 +345,16 @@ const Config: SettingsConfiguration<{ server: Server }> = {
                 { id: "sounds", title: <Trans>Sounds</Trans> },
               ],
             },
-            // {
-            //   id: "keybinds",
-            //   icon: <MdKeybinds {...iconSize(20)} />,
-            //   title: t("app.settings.pages.keybinds.title"),
-            // },
+            {
+              id: "keybinds",
+              icon: <Symbol size={20}>keyboard</Symbol>,
+              title: <Trans>Keybinds</Trans>,
+              sections: [
+                { id: "keybinds_app", title: <Trans>App</Trans> },
+                { id: "keybinds_voice", title: <Trans>Voice</Trans> },
+                { id: "keybinds_room", title: <Trans>3D room</Trans> },
+              ],
+            },
             {
               id: "language",
               icon: <MdLanguage {...iconSize(20)} />,

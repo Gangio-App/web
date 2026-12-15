@@ -1008,6 +1008,13 @@ msgstr "30 minutes"
 #~ msgid "30s"
 #~ msgstr "30s"
 
+#: components/app/interface/settings/UserSettings.tsx
+#: components/app/interface/settings/ChannelSettings.tsx
+#: components/app/interface/settings/user/Keybinds.tsx
+#: components/app/interface/settings/channel/VoiceRoom.tsx
+msgid "3D room"
+msgstr "3D room"
+
 #: components/modal/modals/CustomStatus.tsx
 msgid "4 hours"
 msgstr "4 hours"
@@ -1128,6 +1135,10 @@ msgstr "A private profile hides your bio and banner. Others see a Private Profil
 #: src/interface/FamilyCenterInfo.tsx
 msgid "A simple way for parents and guardians to know how their teen uses Gangio: who they talk to, which servers they join and who they add. Built on trust, so teens choose to connect and messages stay private."
 msgstr "A simple way for parents and guardians to know how their teen uses Gangio: who they talk to, which servers they join and who they add. Built on trust, so teens choose to connect and messages stay private."
+
+#: components/app/interface/settings/channel/VoiceRoom.tsx
+msgid "A small living room with sofas and a TV"
+msgstr "A small living room with sofas and a TV"
 
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "A small tag from one of your servers, shown next to your name everywhere."
@@ -1472,6 +1483,11 @@ msgstr "Already have an account?"
 msgid "Already listed in Discover."
 msgstr "Already listed in Discover."
 
+#. placeholder {0}: conflicts().map(label).join(", ")
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Also used for {0}"
+msgstr "Also used for {0}"
+
 #: components/app/interface/settings/user/Language.tsx
 #: components/app/interface/settings/user/Language.tsx
 #~ msgid "American (MM/DD/YYYY)"
@@ -1581,6 +1597,11 @@ msgstr "Anything else? (optional)"
 #: components/app/interface/settings/channel/webhooks/ViewWebhook.tsx
 msgid "Anything using this URL stops working."
 msgstr "Anything using this URL stops working."
+
+#: components/app/interface/settings/UserSettings.tsx
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "App"
+msgstr "App"
 
 #: components/app/interface/BotTag.tsx
 msgid "APP"
@@ -1698,14 +1719,18 @@ msgstr "Awesome"
 msgid "Back"
 msgstr "Back"
 
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Back to default"
+msgstr "Back to default"
+
 #: components/auth/src/flows/MfaStep.tsx
 #: components/auth/src/flows/FlowLogin.tsx
 msgid "Back to login"
 msgstr "Back to login"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
-msgid "Back to the grid"
-msgstr "Back to the grid"
+#~ msgid "Back to the grid"
+#~ msgstr "Back to the grid"
 
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 #~ msgid "Back to the normal typing indicator."
@@ -1785,6 +1810,10 @@ msgstr "Beanie"
 #: src/interface/channels/text/TextSearchSidebar.tsx
 msgid "Best match"
 msgstr "Best match"
+
+#: components/app/interface/settings/channel/VoiceRoom.tsx
+msgid "Big screen, couches, an arcade corner and the city at night"
+msgstr "Big screen, couches, an arcade corner and the city at night"
 
 #: src/interface/Shop.tsx
 msgid "Bigger every day you keep your streak, +{bonus} bonus every 7th day"
@@ -2067,6 +2096,10 @@ msgstr "Call ended"
 msgid "Call in progress"
 msgstr "Call in progress"
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Call view"
+msgstr "Call view"
+
 #. placeholder {0}: recipientName()
 #: components/modal/modals/OutgoingCall.tsx
 msgid "Calling <0>{0}</0>"
@@ -2079,7 +2112,7 @@ msgstr "Calling <0>{0}</0>"
 msgid "Calling..."
 msgstr "Calling..."
 
-#: components/rtc/room/VoiceRoom.tsx
+#: components/app/interface/settings/channel/VoiceRoom.tsx
 msgid "Campfire"
 msgstr "Campfire"
 
@@ -2312,6 +2345,10 @@ msgstr "Change own nickname"
 msgid "Change server avatar"
 msgstr "Change server avatar"
 
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Change these in Settings, Keybinds."
+msgstr "Change these in Settings, Keybinds."
+
 #: components/app/menus/UserContextMenu.tsx
 msgid "Change timeout"
 msgstr "Change timeout"
@@ -2446,6 +2483,10 @@ msgstr "Checkmate. {0} wins"
 msgid "Checkout"
 msgstr "Checkout"
 
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Cheer"
+msgstr "Cheer"
+
 #: components/rtc/room/VoiceRoom.tsx
 msgid "Cheer (3)"
 msgstr "Cheer (3)"
@@ -2519,6 +2560,10 @@ msgstr "Claim coins once a day in the shop. Keep your streak going for bigger re
 msgid "Claimed"
 msgstr "Claimed"
 
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Clap"
+msgstr "Clap"
+
 #: components/rtc/room/VoiceRoom.tsx
 msgid "Clap (2)"
 msgstr "Clap (2)"
@@ -2579,6 +2624,10 @@ msgstr "Click to show full description"
 #: components/ui/components/utils/Spoiler.tsx
 msgid "Click to show spoiler"
 msgstr "Click to show spoiler"
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Click, then press the new keys"
+msgstr "Click, then press the new keys"
 
 #: components/app/interface/settings/UserSettings.tsx
 #~ msgid "Client Settings"
@@ -3067,6 +3116,10 @@ msgstr "Could not find what you requested."
 #~ msgid "Could not load referral data. Please try again later."
 #~ msgstr "Could not load referral data. Please try again later."
 
+#: components/app/interface/settings/channel/VoiceRoom.tsx
+msgid "Couldn't change the room"
+msgstr "Couldn't change the room"
+
 #: components/modal/modals/JoinServer.tsx
 msgid "Couldn't join this server. Try again in a moment."
 msgstr "Couldn't join this server. Try again in a moment."
@@ -3418,6 +3471,10 @@ msgstr "Daily picks"
 msgid "Daily quests"
 msgstr "Daily quests"
 
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Dance"
+msgstr "Dance"
+
 #: components/rtc/room/VoiceRoom.tsx
 msgid "Dance (4)"
 msgstr "Dance (4)"
@@ -3485,6 +3542,10 @@ msgstr "Deafen lower-ranking members in voice call"
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Deafen Members"
 msgstr "Deafen Members"
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Deafen or undeafen"
+msgstr "Deafen or undeafen"
 
 #: components/app/interface/settings/user/Notifications.tsx
 #~ msgid "Deafen/Undeafen"
@@ -3905,6 +3966,10 @@ msgstr "Download the app"
 #: src/interface/Downloads.tsx
 msgid "Download the native app for Windows or macOS."
 msgstr "Download the native app for Windows or macOS."
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "drag to look, click the floor to go there"
+msgstr "drag to look, click the floor to go there"
 
 #: components/rtc/chess/ChessStage.tsx
 msgid "Draw agreed"
@@ -4403,6 +4468,10 @@ msgstr "Everyone sees it while you type, with its own animation."
 #~ msgid "Everyone's offline"
 #~ msgstr "Everyone's offline"
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Everyone's video"
+msgstr "Everyone's video"
+
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Everything"
 msgstr "Everything"
@@ -4499,6 +4568,7 @@ msgid "Final"
 msgstr "Final"
 
 #: src/interface/Shortcuts.tsx
+#: components/app/interface/settings/user/Keybinds.tsx
 msgid "Find a channel, person or server"
 msgstr "Find a channel, person or server"
 
@@ -5301,6 +5371,10 @@ msgstr "Gradient"
 #: components/app/interface/settings/server/Engagement.tsx
 msgid "Greet new members with a short message and point them to the right channels. They see it once, the first time they open the server."
 msgstr "Greet new members with a short message and point them to the right channels. They see it once, the first time they open the server."
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Grid"
+msgstr "Grid"
 
 #: src/interface/Home.tsx
 #~ msgid "Group"
@@ -6155,6 +6229,10 @@ msgstr "Keep your account safe with two-factor authentication."
 msgid "Keeps Gangio safe for everyone."
 msgstr "Keeps Gangio safe for everyone."
 
+#: components/app/interface/settings/UserSettings.tsx
+msgid "Keybinds"
+msgstr "Keybinds"
+
 #: src/interface/Shortcuts.tsx
 #: src/interface/Shortcuts.tsx
 msgid "Keyboard shortcuts"
@@ -6458,6 +6536,10 @@ msgstr "Log out of all other sessions"
 #~ msgid "Login with Steam"
 #~ msgstr "Login with Steam"
 
+#: components/app/interface/settings/channel/VoiceRoom.tsx
+msgid "Logs around a fire in a quiet forest clearing"
+msgstr "Logs around a fire in a quiet forest clearing"
+
 #: components/app/interface/settings/user/Sessions.tsx
 #~ msgid "Logs you out of all sessions except this device."
 #~ msgstr "Logs you out of all sessions except this device."
@@ -6474,12 +6556,12 @@ msgstr "Look at my new frame!"
 msgid "looking-for-group"
 msgstr "looking-for-group"
 
-#: components/rtc/room/VoiceRoom.tsx
 #: components/modal/modals/CreateServer.tsx
 #: components/modal/modals/CreateServer.tsx
 #: components/modal/modals/CreateServer.tsx
 #: components/modal/modals/CreateServer.tsx
 #: components/modal/modals/CreateChannel.tsx
+#: components/app/interface/settings/channel/VoiceRoom.tsx
 msgid "Lounge"
 msgstr "Lounge"
 
@@ -7027,6 +7109,10 @@ msgstr "Mute lower-ranking members in voice call"
 msgid "Mute Members"
 msgstr "Mute Members"
 
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Mute or unmute"
+msgstr "Mute or unmute"
+
 #: components/app/menus/ServerContextMenu.tsx
 msgid "Mute Server"
 msgstr "Mute Server"
@@ -7278,6 +7364,10 @@ msgstr "Newest"
 msgid "Next"
 msgstr "Next"
 
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Next channel"
+msgstr "Next channel"
+
 #: components/app/interface/settings/user/Referrals.tsx
 #~ msgid "Next milestone"
 #~ msgstr "Next milestone"
@@ -7293,6 +7383,10 @@ msgstr "Next to your name in chat, the member list and your profile."
 #: src/interface/Genesis.tsx
 #~ msgid "Next to your name on your profile, for everyone to see."
 #~ msgstr "Next to your name on your profile, for everyone to see."
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Next unread channel"
+msgstr "Next unread channel"
 
 #: components/app/interface/settings/user/Referrals.tsx
 msgid "Next:"
@@ -7613,6 +7707,10 @@ msgstr "Not owned yet"
 #~ msgid "Not requested"
 #~ msgstr "Not requested"
 
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Not set"
+msgstr "Not set"
+
 #: components/app/interface/settings/user/Account.tsx
 msgid "Not set up. Codes get you back in if your app is gone."
 msgstr "Not set up. Codes get you back in if your app is gone."
@@ -7831,6 +7929,10 @@ msgstr "Only me"
 msgid "Only mentions will notify you"
 msgstr "Only mentions will notify you"
 
+#: components/app/interface/settings/channel/VoiceRoom.tsx
+msgid "Only people with Manage Server can change the room."
+msgstr "Only people with Manage Server can change the room."
+
 #: src/interface/channels/ChannelHeader.tsx
 msgid "only pinned messages"
 msgstr "only pinned messages"
@@ -7891,6 +7993,7 @@ msgid "Open in Steam"
 msgstr "Open in Steam"
 
 #: src/interface/Shortcuts.tsx
+#: components/app/interface/settings/user/Keybinds.tsx
 msgid "Open inbox"
 msgstr "Open inbox"
 
@@ -7904,6 +8007,7 @@ msgstr "Open server settings"
 
 #: src/interface/Shortcuts.tsx
 #: src/interface/Home.tsx
+#: components/app/interface/settings/user/Keybinds.tsx
 msgid "Open settings"
 msgstr "Open settings"
 
@@ -7930,8 +8034,8 @@ msgstr "Open the email, approve the login, then come back here. The link works f
 #~ msgstr "Open the room"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
-msgid "Open the voice room"
-msgstr "Open the voice room"
+#~ msgid "Open the voice room"
+#~ msgstr "Open the voice room"
 
 #: src/interface/Genesis.tsx
 #~ msgid "Opening checkout…"
@@ -8385,6 +8489,10 @@ msgstr "Post poll"
 #~ msgid "Powered by RNNoise"
 #~ msgstr "Powered by RNNoise"
 
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Press keys… (Esc cancels, Backspace clears)"
+msgstr "Press keys… (Esc cancels, Backspace clears)"
+
 #: components/modal/modals/ServerIdentity.tsx
 #: components/modal/modals/CreateCategory.tsx
 #: components/app/interface/settings/user/Notifications.tsx
@@ -8428,9 +8536,17 @@ msgstr "Previous / next server"
 msgid "Previous / next unread channel"
 msgstr "Previous / next unread channel"
 
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Previous channel"
+msgstr "Previous channel"
+
 #: src/interface/QuickSwitcher.tsx
 msgid "Previous channels"
 msgstr "Previous channels"
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Previous unread channel"
+msgstr "Previous unread channel"
 
 #: src/interface/Shop.tsx
 msgid "Price: high to low"
@@ -8525,6 +8641,10 @@ msgstr "Purchase"
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Purchase complete"
 msgstr "Purchase complete"
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Push to talk (hold)"
+msgstr "Push to talk (hold)"
 
 #: src/interface/GenesisShowcase.tsx
 msgid "Put it on a server to help it level up."
@@ -8973,6 +9093,10 @@ msgstr "Reset"
 msgid "Reset {0}'s token?"
 msgstr "Reset {0}'s token?"
 
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Reset all to defaults"
+msgstr "Reset all to defaults"
+
 #: components/app/interface/settings/user/Language.tsx
 #~ msgid "Reset date format"
 #~ msgstr "Reset date format"
@@ -9113,9 +9237,13 @@ msgstr "Role Name"
 msgid "Roles"
 msgstr "Roles"
 
-#: components/rtc/room/VoiceRoom.tsx
+#: components/app/interface/settings/channel/VoiceRoom.tsx
 msgid "Rooftop"
 msgstr "Rooftop"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Room"
+msgstr "Room"
 
 #. placeholder {0}: i + 1
 #: components/rtc/chess/ChessStage.tsx
@@ -9134,6 +9262,10 @@ msgstr "rules"
 #: components/rtc/room/VoiceRoom.tsx
 msgid "run"
 msgstr "run"
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Run (hold)"
+msgstr "Run (hold)"
 
 #: components/auth/src/AuthPage.tsx
 msgid "Safety"
@@ -9910,6 +10042,10 @@ msgstr "Show friends what you're playing and listening to, on your profile and i
 msgid "Show in Discover"
 msgstr "Show in Discover"
 
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Show keyboard shortcuts"
+msgstr "Show keyboard shortcuts"
+
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Show members with this role in their own group in the member list."
 msgstr "Show members with this role in their own group in the member list."
@@ -10009,9 +10145,18 @@ msgstr "Signing up · {0}/{1} players"
 msgid "Silent"
 msgstr "Silent"
 
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Single keys, used while the 3D room has focus. The arrow keys always walk too."
+msgstr "Single keys, used while the 3D room has focus. The arrow keys always walk too."
+
+#: components/rtc/room/VoiceRoom.tsx
 #: components/rtc/room/VoiceRoom.tsx
 msgid "Sit"
 msgstr "Sit"
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Sit or stand up"
+msgstr "Sit or stand up"
 
 #: components/rtc/room/VoiceRoom.tsx
 msgid "sit or stand up, or click a seat"
@@ -10020,6 +10165,10 @@ msgstr "sit or stand up, or click a seat"
 #: components/rtc/room/OutfitPanel.tsx
 msgid "Skin"
 msgstr "Skin"
+
+#: components/app/interface/settings/channel/VoiceRoom.tsx
+msgid "Skyline Loft"
+msgstr "Skyline Loft"
 
 #: components/rtc/room/OutfitPanel.tsx
 msgid "Sleepy"
@@ -10228,6 +10377,7 @@ msgid "Stand out everywhere"
 msgstr "Stand out everywhere"
 
 #: components/rtc/room/VoiceRoom.tsx
+#: components/rtc/room/VoiceRoom.tsx
 msgid "Stand up"
 msgstr "Stand up"
 
@@ -10402,6 +10552,10 @@ msgstr "Streaming"
 #: components/ui/components/features/voice/VoiceChannelPreview.tsx
 msgid "Streaming {app}"
 msgstr "Streaming {app}"
+
+#: components/app/interface/settings/channel/VoiceRoom.tsx
+msgid "String lights and benches under the open sky"
+msgstr "String lights and benches under the open sky"
 
 #: components/modal/modals/EditPassword.tsx
 msgid "Strong"
@@ -10752,6 +10906,10 @@ msgstr "The name and picture shown on messages it posts."
 #: components/i18n/errors.ts
 msgid "The password is too short."
 msgstr "The password is too short."
+
+#: components/app/interface/settings/channel/VoiceRoom.tsx
+msgid "The place people walk around in when they open the room view of this call. Everyone sees the same room."
+msgstr "The place people walk around in when they open the room view of this call. Everyone sees the same room."
 
 #: src/interface/Shop.tsx
 #~ msgid "The rarest frames and styles in Gangio."
@@ -11204,6 +11362,14 @@ msgstr "Turn on two-factor authentication"
 msgid "Turn on two-factor authentication. Even if someone gets your password, they can't log in without your phone."
 msgstr "Turn on two-factor authentication. Even if someone gets your password, they can't log in without your phone."
 
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Turn the camera left"
+msgstr "Turn the camera left"
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Turn the camera right"
+msgstr "Turn the camera right"
+
 #: src/interface/MessageRequests.tsx
 msgid "Turn them on"
 msgstr "Turn them on"
@@ -11398,6 +11564,7 @@ msgid "Upload"
 msgstr "Upload"
 
 #: src/interface/Shortcuts.tsx
+#: components/app/interface/settings/user/Keybinds.tsx
 msgid "Upload a file"
 msgstr "Upload a file"
 
@@ -11706,6 +11873,8 @@ msgstr "Viewing older messages"
 #: src/interface/Shortcuts.tsx
 #: components/modal/modals/CreateChannel.tsx
 #: components/app/interface/settings/UserSettings.tsx
+#: components/app/interface/settings/UserSettings.tsx
+#: components/app/interface/settings/user/Keybinds.tsx
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Voice"
 msgstr "Voice"
@@ -11777,6 +11946,30 @@ msgstr "Waiting for {0}"
 msgid "Waiting for them to accept"
 msgstr "Waiting for them to accept"
 
+#: components/rtc/room/VoiceRoom.tsx
+msgid "walk"
+msgstr "walk"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Walk around the 3D room"
+msgstr "Walk around the 3D room"
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Walk back"
+msgstr "Walk back"
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Walk forward"
+msgstr "Walk forward"
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Walk left"
+msgstr "Walk left"
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Walk right"
+msgstr "Walk right"
+
 #: components/app/interface/settings/user/profile/UserProfileEditor.tsx
 #~ msgid "Want to change username?"
 #~ msgstr "Want to change username?"
@@ -11823,6 +12016,7 @@ msgid "Watching together"
 msgstr "Watching together"
 
 #: components/app/interface/vibes/TypingVibeSettings.tsx
+#: components/app/interface/settings/user/Keybinds.tsx
 msgid "Wave"
 msgstr "Wave"
 
@@ -12172,6 +12366,14 @@ msgstr "With overrides"
 #: src/interface/Privacy.tsx
 #~ msgid "With your active and explicit consent."
 #~ msgstr "With your active and explicit consent."
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Work anywhere in Gangio, except while typing where they'd clash."
+msgstr "Work anywhere in Gangio, except while typing where they'd clash."
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "Work while you're in a call. Push to talk unmutes you only while the key is held."
+msgstr "Work while you're in a call. Push to talk unmutes you only while the key is held."
 
 #: components/app/interface/TwoFactorReminder.tsx
 msgid "Works with any authenticator app"

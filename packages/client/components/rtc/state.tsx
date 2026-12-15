@@ -83,8 +83,8 @@ const SCREEN_SHARE_DIMENSIONS: Record<
 const SCREEN_SHARE_BITRATES: Record<ScreenShareResolution, number> = {
   low: 600_000,
   medium: 2_200_000,
-  high: 4_500_000,
-  ultra: 7_500_000,
+  high: 6_000_000,
+  ultra: 9_000_000,
   "4k": 12_000_000,
 };
 
@@ -333,7 +333,11 @@ class Voice {
         degradationPreference: "balanced",
       },
       dynacast: true,
-      adaptiveStream: true,
+      // Like micup: no adaptive stream. It stepped shares between layers on
+      // every tile resize and paused video in background tabs, and each step
+      // waits for a keyframe, so the picture blinked. Shares are pinned to the
+      // top layer below instead.
+      adaptiveStream: false,
       e2ee: encryption ? { keyProvider: encryption.keyProvider, worker: new E2EEWorker() } : undefined,
     });
 

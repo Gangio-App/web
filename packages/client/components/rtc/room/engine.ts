@@ -13,7 +13,15 @@ import {
   Vector2,
   Vector3,
   WebGLRenderer,
+  PlaneGeometry,
+  VideoTexture,
+  NoBlending,
+  Color,
+  DoubleSide,
 } from "three";
+import { CSS3DObject, CSS3DRenderer } from "three/examples/jsm/renderers/CSS3DRenderer.js";
+
+import { type KeybindId, isKeybindKey } from "@revolt/common/lib/keybinds";
 
 import { Character } from "./character";
 import { outfitKey, starterOutfit } from "./outfit";
@@ -46,7 +54,16 @@ export interface EngineEvents {
   level(id: string): number;
   /** Someone clicked a character */
   pick?(id: string): void;
+  /** What the E key would do right now, for the on-screen prompt */
+  hint?(h: RoomHint): void;
 }
+
+/** The interaction prompt under the room: sit on a close free seat, or get up */
+export type RoomHint = "sit" | "stand" | null;
+
+/** How close a free seat must be for the "E Sit" prompt (metres) */
+export const SIT_HINT_DISTANCE = 1.6;
+
 
 /**
  * The 3D voice room: draws the room and everyone in it, moves your own
@@ -71,9 +88,23 @@ export class RoomEngine {
   private lastSent = 0;
   private lastSentPose = "";
   private lastGains = 0;
+  private lastHintCheck = 0;
+  private hintNow: RoomHint = null;
+  private signText = "gangio";
+  /** Rings floating over free seats; the close one glows */
+  private seatRings = new Map<string, Mesh>();
+  private ringGeo = new RingGeometry(0.16, 0.24, 40);
   private localEmote?: { anim: Anim; until: number };
   private resize: ResizeObserver;
   private time = 0;
+
+  // the room's TV: a screen share as a video texture, or a "hole" that shows
+  // a page element (the YouTube player) placed right behind the canvas
+  private css = new CSS3DRenderer();
+  private cssScene = new Scene();
+  private tv?: { mesh: Mesh; frame: CSS3DObject; slot: HTMLDivElement };
+  private tvVideo?: { el: HTMLVideoElement; tex: VideoTexture };
+  private tvMode: "off" | "video" | "page" = "off";
 
   // camera orbit
   private yaw = Math.PI * 0.18;
@@ -89,7 +120,7 @@ export class RoomEngine {
     theme: RoomTheme,
     private events: EngineEvents,
   ) {
-    this.renderer = new WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    this.renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = PCFSoftShadowMap;
@@ -102,7 +133,14 @@ export class RoomEngine {
     canvas.style.height = "100%";
     canvas.style.outline = "none";
     canvas.tabIndex = 0;
+    canvas.style.position = "relative";
     host.prepend(canvas);
+    // page layer for the TV, under the canvas
+    const cssEl = this.css.domElement;
+    cssEl.style.position = "absolute";
+    cssEl.style.inset = "0";
+    cssEl.style.pointerEvents = "none";
+    host.prepend(cssEl);
 
     this.marker = new Mesh(new RingGeometry(0.22, 0.32, 32), new MeshBasicMaterial({ color: "#b9a7ff", transparent: true, opacity: 0.9 }));
     this.marker.rotation.x = -Math.PI / 2;
@@ -124,12 +162,27 @@ export class RoomEngine {
     if (this.room) {
       this.scene.remove(this.room.group);
       this.room.dispose();
+      this.seatRings.forEach((r) => (r.material as MeshBasicMaterial).dispose());
     }
     this.room = buildRoom(theme);
     this.scene.background = this.room.background;
     this.scene.fog = this.room.fog ?? null;
     this.scene.add(this.room.group, this.marker, this.me.char.root);
     for (const a of this.others.values()) this.scene.add(a.char.root);
+    this.room.setSign?.(this.signText);
+    // seat rings live in the room group, so they go with it
+    this.seatRings.clear();
+    for (const seat of this.room.seats) {
+      const ring = new Mesh(
+        this.ringGeo,
+        new MeshBasicMaterial({ color: "#b9a7ff", transparent: true, opacity: 0.5, depthWrite: false, side: DoubleSide }),
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(seat.x, seat.y + 0.04, seat.z);
+      ring.renderOrder = 2;
+      this.room.group.add(ring);
+      this.seatRings.set(seat.id, ring);
+    }
     // a free spot near the door
     const { x, z } = this.room.spawn;
     const spread = () => (Math.random() - 0.5) * 2;
@@ -138,6 +191,127 @@ export class RoomEngine {
     this.target = undefined;
     this.camFocus.set(this.me.pose.x, 1, this.me.pose.z);
     this.lastSentPose = "";
+    this.buildTv();
+  }
+
+  /** The text on the room's sign: the channel name */
+  setSign(text: string) {
+    this.signText = text || "gangio";
+    this.room.setSign?.(this.signText);
+  }
+
+  /** Free seat closest to me within the prompt distance */
+  private closeSeat() {
+    const p = this.me.pose;
+    if (p.anim === "sit") return undefined;
+    return this.nearestSeat(p.x, p.z, SIT_HINT_DISTANCE);
+  }
+
+  private updateSeatRings(now: number) {
+    const sitting = this.me.pose.anim === "sit";
+    const close = this.closeSeat();
+    const pulse = 0.5 + 0.5 * Math.sin(now / 320);
+    for (const seat of this.room.seats) {
+      const ring = this.seatRings.get(seat.id);
+      if (!ring) continue;
+      ring.visible = !sitting && !this.taken(seat);
+      if (!ring.visible) continue;
+      const hot = close?.id === seat.id;
+      const mat = ring.material as MeshBasicMaterial;
+      mat.opacity = hot ? 0.75 + 0.25 * pulse : 0.22 + 0.12 * pulse;
+      ring.scale.setScalar(hot ? 1.25 + 0.08 * pulse : 1);
+    }
+    if (now - this.lastHintCheck < 150) return;
+    this.lastHintCheck = now;
+    const hint: RoomHint = sitting ? "stand" : close ? "sit" : null;
+    if (hint !== this.hintNow) {
+      this.hintNow = hint;
+      this.events.hint?.(hint);
+    }
+  }
+
+  // ---------- TV ----------
+
+  /** Page element shown on the TV in "page" mode (sized 1280×720 css px) */
+  get screenSlot(): HTMLDivElement | undefined {
+    return this.tv?.slot;
+  }
+
+  private buildTv() {
+    const keepSlot = this.tv?.slot;
+    if (this.tv) {
+      this.scene.remove(this.tv.mesh);
+      this.tv.mesh.geometry.dispose();
+      this.cssScene.remove(this.tv.frame);
+      this.tv = undefined;
+    }
+    const s = this.room.screen;
+    if (!s) return;
+    const mesh = new Mesh(new PlaneGeometry(s.w, s.h), new MeshBasicMaterial({ color: "#07060b" }));
+    mesh.position.set(s.x, s.y, s.z);
+    mesh.rotation.y = s.yaw;
+    const slot = keepSlot ?? document.createElement("div");
+    slot.style.width = "1280px";
+    slot.style.height = "720px";
+    slot.style.background = "#000";
+    slot.style.overflow = "hidden";
+    const frame = new CSS3DObject(slot);
+    frame.position.copy(mesh.position);
+    frame.rotation.y = s.yaw;
+    frame.scale.setScalar(s.w / 1280);
+    // a video fills the screen's height or width, whichever fits
+    this.scene.add(mesh);
+    this.cssScene.add(frame);
+    this.tv = { mesh, frame, slot };
+    this.applyTv();
+  }
+
+  /** Show a screen share on the TV (undefined to turn it off) */
+  setScreenVideo(video: HTMLVideoElement | undefined) {
+    if (this.tvVideo?.el === video) return;
+    this.tvVideo?.tex.dispose();
+    this.tvVideo = video ? { el: video, tex: new VideoTexture(video) } : undefined;
+    if (this.tvVideo) this.tvVideo.tex.colorSpace = SRGBColorSpace;
+    this.applyTv();
+  }
+
+  /** Show the page element in `screenSlot` on the TV */
+  setScreenPage(on: boolean) {
+    this.tvPage = on;
+    this.applyTv();
+  }
+  private tvPage = false;
+
+  private applyTv() {
+    const tv = this.tv;
+    if (!tv) return;
+    const old = tv.mesh.material as MeshBasicMaterial;
+    tv.mesh.scale.set(1, 1, 1);
+    if (this.tvVideo) {
+      this.tvMode = "video";
+      tv.mesh.material = new MeshBasicMaterial({ map: this.tvVideo.tex, toneMapped: false });
+    } else if (this.tvPage) {
+      this.tvMode = "page";
+      // writes transparent pixels, so the page element behind the canvas shows,
+      // while people walking in front of the TV still cover it
+      tv.mesh.material = new MeshBasicMaterial({ color: new Color(0, 0, 0), opacity: 0, blending: NoBlending, side: DoubleSide });
+    } else {
+      this.tvMode = "off";
+      tv.mesh.material = new MeshBasicMaterial({ color: "#07060b" });
+    }
+    old.dispose();
+    tv.slot.style.visibility = this.tvMode === "page" ? "visible" : "hidden";
+  }
+
+  /** Keep a screen share's picture in proportion inside the TV frame */
+  private fitTvVideo() {
+    const v = this.tvVideo?.el;
+    const tv = this.tv;
+    if (!v || !tv || !v.videoWidth || !v.videoHeight) return;
+    const s = this.room.screen!;
+    const a = v.videoWidth / v.videoHeight;
+    const frame = s.w / s.h;
+    tv.mesh.scale.set(a < frame ? a / frame : 1, a > frame ? frame / a : 1, 1);
   }
 
   get seats() {
@@ -152,7 +326,7 @@ export class RoomEngine {
   }
 
   /** Someone's pose arrived */
-  receive(id: string, pose: Pose, outfit?: Outfit) {
+  receive(id: string, pose: Pose, outfit?: Outfit, sentAt?: number) {
     let a = this.others.get(id);
     if (!a) {
       a = { char: new Character(outfit ?? starterOutfit(id)), buffer: new PositionBuffer(), pose };
@@ -161,7 +335,7 @@ export class RoomEngine {
       this.scene.add(a.char.root);
     } else if (outfit && outfitKey(outfit) !== outfitKey(a.char.outfit)) a.char.setOutfit(outfit);
     a.parked = false;
-    a.buffer.push(pose, performance.now());
+    a.buffer.receive(pose, performance.now(), sentAt);
   }
 
   /**
@@ -227,7 +401,10 @@ export class RoomEngine {
   toggleSit() {
     if (this.me.pose.anim === "sit") return this.standUp();
     const seat = this.nearestSeat(this.me.pose.x, this.me.pose.z, 6);
-    if (seat) this.target = { x: seat.x, z: seat.z, seat };
+    if (!seat) return;
+    this.target = { x: seat.x, z: seat.z, seat };
+    this.marker.position.set(seat.x, 0.02, seat.z);
+    this.marker.visible = true;
   }
 
   currentPose() {
@@ -288,6 +465,7 @@ export class RoomEngine {
     const w = Math.max(1, this.host.clientWidth);
     const h = Math.max(1, this.host.clientHeight);
     this.renderer.setSize(w, h, false);
+    this.css.setSize(w, h);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
   }
@@ -298,24 +476,35 @@ export class RoomEngine {
   }
 
   private bindInput(canvas: HTMLCanvasElement) {
+    // movement is tracked by action, so rebinding (Settings > Keybinds) just works
+    const MOVES = ["room_forward", "room_back", "room_left", "room_right", "room_run"] as const;
+    const ARROWS: Record<string, string> = { arrowup: "room_forward", arrowdown: "room_back", arrowleft: "room_left", arrowright: "room_right" };
     const down = (e: KeyboardEvent) => {
       if (this.typing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
       if (!this.host.isConnected) return;
-      const k = e.key.toLowerCase();
-      if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "shift"].includes(k)) {
-        // only steal arrows when the room has focus, so chat keeps working
-        if (k.startsWith("arrow") && document.activeElement !== canvas) return;
-        this.keys.add(k);
-        if (k !== "shift") e.preventDefault();
+      const arrow = ARROWS[e.key.toLowerCase()];
+      // only steal arrows when the room has focus, so chat keeps working
+      if (arrow && document.activeElement === canvas) {
+        this.keys.add(arrow);
+        e.preventDefault();
       }
-      if (document.activeElement !== canvas) return;
-      if (k === "e") this.toggleSit();
-      if (k === "q") this.yaw += 0.35;
-      if (k === "r") this.yaw -= 0.35;
-      const emote = ({ "1": "wave", "2": "clap", "3": "cheer", "4": "dance" } as Record<string, Anim>)[k];
-      if (emote) this.playEmote(emote);
+      for (const id of MOVES)
+        if (isKeybindKey(e, id)) {
+          this.keys.add(id);
+          if (id !== "room_run") e.preventDefault();
+        }
+      if (document.activeElement !== canvas || e.repeat) return;
+      if (isKeybindKey(e, "room_sit")) this.toggleSit();
+      if (isKeybindKey(e, "room_turn_left")) this.yaw += 0.35;
+      if (isKeybindKey(e, "room_turn_right")) this.yaw -= 0.35;
+      const emotes: [KeybindId, Anim][] = [["room_wave", "wave"], ["room_clap", "clap"], ["room_cheer", "cheer"], ["room_dance", "dance"]];
+      for (const [id, anim] of emotes) if (isKeybindKey(e, id)) this.playEmote(anim);
     };
-    const up = (e: KeyboardEvent) => this.keys.delete(e.key.toLowerCase());
+    const up = (e: KeyboardEvent) => {
+      const arrow = ARROWS[e.key.toLowerCase()];
+      if (arrow) this.keys.delete(arrow);
+      for (const id of MOVES) if (isKeybindKey(e, id)) this.keys.delete(id);
+    };
     const blur = () => this.keys.clear();
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
@@ -396,9 +585,9 @@ export class RoomEngine {
   private moveLocal(dt: number) {
     const p = this.me.pose;
     const k = this.keys;
-    let mx = (k.has("d") || k.has("arrowright") ? 1 : 0) - (k.has("a") || k.has("arrowleft") ? 1 : 0);
-    let mz = (k.has("s") || k.has("arrowdown") ? 1 : 0) - (k.has("w") || k.has("arrowup") ? 1 : 0);
-    const run = k.has("shift");
+    let mx = (k.has("room_right") ? 1 : 0) - (k.has("room_left") ? 1 : 0);
+    let mz = (k.has("room_back") ? 1 : 0) - (k.has("room_forward") ? 1 : 0);
+    const run = k.has("room_run");
     if (mx || mz) {
       // keys move relative to the camera
       const len = Math.hypot(mx, mz);
@@ -462,6 +651,7 @@ export class RoomEngine {
     const now = performance.now();
 
     this.moveLocal(dt);
+    this.updateSeatRings(now);
     const p = this.me.pose;
     let anim: Anim = p.anim;
     if (this.localEmote) {
@@ -494,8 +684,13 @@ export class RoomEngine {
         else anim = a.emote.anim;
       }
       const seat = s.seat ? this.room.seats.find((x) => x.id === s.seat) : undefined;
-      a.char.root.position.set(s.x, 0, s.z);
-      a.char.root.rotation.y = s.yaw;
+      // follow the sample with a little damping: corrections glide instead of
+      // snapping, and a big jump (a seat, a new room) is taken at once
+      const pos = a.char.root.position;
+      const far = Math.hypot(s.x - pos.x, s.z - pos.z) > 2.5 || s.anim === "sit";
+      const f = far ? 1 : 1 - Math.exp(-dt * 18);
+      pos.set(pos.x + (s.x - pos.x) * f, 0, pos.z + (s.z - pos.z) * f);
+      a.char.root.rotation.y = far ? s.yaw : turnTo(a.char.root.rotation.y, s.yaw, f);
       a.char.root.visible = a.parked || now - a.buffer.lastAt < STALE_MS * 4;
       a.char.update(dt, anim, this.events.level(id), seat?.y);
     }
@@ -512,7 +707,9 @@ export class RoomEngine {
 
     this.room.update(dt, this.time);
     if (this.marker.visible) this.marker.scale.setScalar(1 + Math.sin(this.time * 6) * 0.08);
+    if (this.tvMode === "video") this.fitTvVideo();
     this.renderer.render(this.scene, this.camera);
+    if (this.tvMode === "page") this.css.render(this.cssScene, this.camera);
 
     // name tags follow heads
     const w = this.host.clientWidth;
@@ -550,8 +747,12 @@ export class RoomEngine {
     this.me.char.dispose();
     this.others.forEach((a) => a.char.dispose());
     this.room.dispose();
+    this.seatRings.forEach((r) => (r.material as MeshBasicMaterial).dispose());
+    this.ringGeo.dispose();
+    this.tvVideo?.tex.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();
+    this.css.domElement.remove();
   }
 }
 

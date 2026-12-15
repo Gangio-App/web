@@ -5,12 +5,12 @@ const VoiceRoom = lazy(() => import("@revolt/rtc/room/VoiceRoom"));
 /** Chess in the call (chess.js), loaded when someone opens the board */
 const ChessStage = lazy(() => import("@revolt/rtc/chess/ChessStage"));
 
-/** Grid or room, remembered between calls */
-const [roomView, setRoomViewSignal] = createSignal(localStorage.getItem("gangio:voice-view") === "room");
-const setRoomView = (on: boolean) => {
-  setRoomViewSignal(on);
-  localStorage.setItem("gangio:voice-view", on ? "room" : "grid");
-};
+/**
+ * Grid or room. Every call starts on the grid; the room only opens when you
+ * ask for it, and stays open while you're in this call.
+ */
+const [roomView, setRoomView] = createSignal(false);
+let roomViewCall: string | undefined;
 import { useLingui } from "@lingui-solid/solid/macro";
 import {
   isTrackReference,
@@ -49,7 +49,6 @@ import { WatchTogether } from "../WatchTogether";
 
 import { VoiceCallCardActions } from "./VoiceCallCardActions";
 import { VoiceCallCardStatus } from "./VoiceCallCardStatus";
-import { ChatButton } from "./VoiceCallCardPreview";
 import type { StageChat } from "./VoiceCallCard";
 
 import { Channel, Message as MessageInterface } from "stoat.js";
@@ -61,9 +60,18 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
   const voice = useVoice();
   const { t } = useLingui();
   const channel = () => props.channel ?? voice.channel();
-  const count = () => channel()?.voiceParticipants.size ?? 0;
   const [watchOpen, setWatchOpen] = createSignal(false);
   const [chessOpen, setChessOpen] = createSignal(false);
+  const [watching, setWatching] = createSignal(false);
+  const [roomScreen, setRoomScreen] = createSignal<HTMLElement>();
+  // a new call starts on the grid
+  createEffect(() => {
+    const id = voice.channel()?.id;
+    if (id !== roomViewCall) {
+      roomViewCall = id;
+      setRoomView(false);
+    }
+  });
   const client = useClient();
   const state = useState();
   const selfId = () => client().user?.id;
@@ -95,45 +103,46 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
   return (
     <Room>
       <TopBar>
-        <div class="title">
-          <Symbol size={20}>volume_up</Symbol>
-          <span class="name">{channel()?.name}</span>
-          <Show when={count()}>
-            <span class="count">
-              <Symbol size={16}>group</Symbol>
-              {count()}
-            </span>
-          </Show>
-        </div>
-        <div class="actions">
         <Show when={channel()?.server}>
-          <ChatButton
-            type="button"
-            style={{ position: "relative", top: "auto", right: "auto" }}
-            data-open={roomView() ? "" : undefined}
-            title={roomView() ? t`Back to the grid` : t`Open the voice room`}
-            onClick={() => setRoomView(!roomView())}
-          >
-            <Symbol size={20}>{roomView() ? "grid_view" : "view_in_ar"}</Symbol>
-          </ChatButton>
+          <Segmented role="tablist" aria-label={t`Call view`}>
+            <span class="thumb" data-at={roomView() ? "1" : "0"} />
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!roomView()}
+              title={t`Everyone's video`}
+              onClick={() => setRoomView(false)}
+            >
+              <Symbol size={18}>grid_view</Symbol>
+              <span>{t`Grid`}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={roomView()}
+              title={t`Walk around the 3D room`}
+              onClick={() => setRoomView(true)}
+            >
+              <Symbol size={18}>view_in_ar</Symbol>
+              <span>{t`Room`}</span>
+            </button>
+          </Segmented>
         </Show>
         <Show when={props.chat}>
           {(chat) => (
-            <ChatButton
+            <PillButton
               type="button"
-              style={{ position: "relative", top: "auto", right: "auto" }}
-              data-open={chat().open() ? "" : undefined}
+              data-on={chat().open() ? "" : undefined}
               title={chat().open() ? t`Hide chat` : t`Show chat`}
               onClick={() => chat().toggle()}
             >
-              <Symbol size={20}>chat</Symbol>
+              <Symbol size={18}>{chat().open() ? "right_panel_close" : "chat"}</Symbol>
               <Show when={chat().unread?.()}>
                 <span class="dot" />
               </Show>
-            </ChatButton>
+            </PillButton>
           )}
         </Show>
-        </div>
       </TopBar>
 
       <Show when={channel()}>
@@ -142,6 +151,8 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
             channelId={c().id}
             open={watchOpen()}
             onClose={() => setWatchOpen(false)}
+            target={roomView() && !chessOpen() ? roomScreen() : undefined}
+            onActive={setWatching}
           />
         )}
       </Show>
@@ -171,7 +182,7 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
         >
           {(c) => (
             <Suspense>
-              <VoiceRoom channel={c()} />
+              <VoiceRoom channel={c()} watching={watching()} onScreen={setRoomScreen} />
             </Suspense>
           )}
         </Show>
@@ -222,41 +233,82 @@ const TopBar = styled("div", {
     flexShrink: 0,
     display: "flex",
     alignItems: "center",
-    justifyContent: "space-between",
-    gap: "var(--gap-md)",
-    minHeight: "40px",
+    justifyContent: "flex-end",
+    gap: "8px",
+    minHeight: "36px",
+  },
+});
 
-    "& .title": {
-      minWidth: 0,
-      display: "flex",
-      alignItems: "center",
-      gap: "8px",
-      fontWeight: 700,
-      fontSize: "15px",
-      color: "var(--md-sys-color-on-surface-variant)",
+/** Grid / Room switch: one pill, a sliding thumb under the active side */
+const Segmented = styled("div", {
+  base: {
+    position: "relative",
+    display: "grid",
+    gridTemplateColumns: "1fr 1fr",
+    padding: "3px",
+    borderRadius: "999px",
+    background: "var(--md-sys-color-surface-container-high)",
+
+    "& .thumb": {
+      position: "absolute",
+      top: "3px",
+      bottom: "3px",
+      left: "3px",
+      width: "calc(50% - 3px)",
+      borderRadius: "999px",
+      background: "var(--md-sys-color-primary)",
+      transition: "transform 0.25s cubic-bezier(.2,.8,.2,1)",
     },
+    "& .thumb[data-at='1']": { transform: "translateX(100%)" },
 
-    "& .name": {
-      overflow: "hidden",
-      textOverflow: "ellipsis",
-      whiteSpace: "nowrap",
-      color: "var(--md-sys-color-on-surface)",
-    },
-
-    "& .actions": {
-      display: "flex",
-      alignItems: "center",
-      gap: "var(--gap-sm)",
-    },
-
-    "& .count": {
+    "& button": {
+      position: "relative",
       display: "inline-flex",
       alignItems: "center",
-      gap: "4px",
-      padding: "2px 8px",
-      borderRadius: "var(--borderRadius-full)",
-      fontSize: "12px",
-      background: "var(--md-sys-color-surface-container-high)",
+      justifyContent: "center",
+      gap: "6px",
+      height: "30px",
+      padding: "0 14px",
+      border: "none",
+      borderRadius: "999px",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "13px",
+      fontWeight: 700,
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "transparent",
+      transition: "color 0.2s",
+      _hover: { color: "var(--md-sys-color-on-surface)" },
+    },
+    "& button[aria-selected=true]": { color: "var(--md-sys-color-on-primary)" },
+    "@media (max-width: 560px)": { "& button span": { display: "none" }, "& button": { padding: "0 12px" } },
+  },
+});
+
+const PillButton = styled("button", {
+  base: {
+    position: "relative",
+    display: "grid",
+    placeItems: "center",
+    width: "36px",
+    height: "36px",
+    border: "none",
+    borderRadius: "999px",
+    cursor: "pointer",
+    color: "var(--md-sys-color-on-surface-variant)",
+    background: "var(--md-sys-color-surface-container-high)",
+    transition: "background 0.15s, color 0.15s",
+    _hover: { color: "var(--md-sys-color-on-surface)", background: "var(--md-sys-color-surface-container-highest)" },
+    "&[data-on]": { color: "var(--md-sys-color-on-primary)", background: "var(--md-sys-color-primary)" },
+    "& .dot": {
+      position: "absolute",
+      top: "5px",
+      right: "5px",
+      width: "8px",
+      height: "8px",
+      borderRadius: "50%",
+      background: "#e5484d",
+      boxShadow: "0 0 0 2px var(--md-sys-color-surface-container-high)",
     },
   },
 });
@@ -476,6 +528,11 @@ function trackKey(ref: { participant: { identity: string }; source: Track.Source
   return `${ref.participant.identity}:${ref.source}`;
 }
 
+/** Same participant, source and published track (a restarted share is a new track) */
+function sameTrack(a: TrackReferenceOrPlaceholder, b: TrackReferenceOrPlaceholder) {
+  return trackKey(a) === trackKey(b) && a.publication?.trackSid === b.publication?.trackSid;
+}
+
 let stageKeyNow: string | undefined;
 
 /**
@@ -547,12 +604,20 @@ function Participants() {
     return share ? trackKey(share) : undefined;
   };
 
-  const staged = () => {
-    const key = stageKey();
-    return key
-      ? tracks().find((ref: TrackReferenceOrPlaceholder) => trackKey(ref) === key)
-      : undefined;
-  };
+  // useTracks hands out new ref objects on every room event (speaking, connection
+  // quality, mute), so the stage keeps the same ref while it is the same track.
+  // A new ref object would rebuild the stage and its <video>, which shows as the
+  // picture blinking every few seconds.
+  const staged = createMemo<TrackReferenceOrPlaceholder | undefined>(
+    () => {
+      const key = stageKey();
+      return key
+        ? tracks().find((ref: TrackReferenceOrPlaceholder) => trackKey(ref) === key)
+        : undefined;
+    },
+    undefined,
+    { equals: (a, b) => (!a && !b) || (!!a && !!b && sameTrack(a, b)) },
+  );
 
   const others = () => {
     const key = stageKey();

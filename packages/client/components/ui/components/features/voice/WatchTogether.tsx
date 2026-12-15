@@ -69,6 +69,10 @@ export function WatchTogether(props: {
   /** Show the link box (opened from the call's Watch together button) */
   open?: boolean;
   onClose?: () => void;
+  /** Play inside this element instead (the 3D room's TV) */
+  target?: HTMLElement;
+  /** Whether something is playing */
+  onActive?: (active: boolean) => void;
 }) {
   const { t } = useLingui();
   const state = useState();
@@ -80,7 +84,11 @@ export function WatchTogether(props: {
   const [link, setLink] = createSignal("");
   const [error, setError] = createSignal<string>();
 
-  let host: HTMLDivElement | undefined;
+  // the player lives in this element, which moves between our frame and the
+  // room's TV; moving an iframe reloads it, so the player is rebuilt then
+  const host = document.createElement("div");
+  host.style.width = "100%";
+  host.style.height = "100%";
   let player: any;
   let playerVideo: string | undefined;
   let applying = 0; // ignore player events until this time (we caused them)
@@ -135,18 +143,35 @@ export function WatchTogether(props: {
     if (!s.playing && ps === 1) player.pauseVideo();
   }
 
+  createEffect(() => props.onActive?.(!!session()));
+  onCleanup(() => props.onActive?.(false));
+
+  const [slot, setSlot] = createSignal<HTMLElement>();
+  const [moved, setMoved] = createSignal(0);
+  createEffect(() => {
+    const parent = props.target ?? slot();
+    if (!parent || host.parentElement === parent) return;
+    player?.destroy?.();
+    player = undefined;
+    playerVideo = undefined;
+    parent.appendChild(host);
+    setMoved((n) => n + 1);
+  });
+
   createEffect(() => {
     const s = session();
+    moved();
     if (!s) {
       player?.destroy?.();
       player = undefined;
       playerVideo = undefined;
       return;
     }
+    if (!host.parentElement) return;
     if (player && playerVideo === s.video) return apply(s);
 
     loadYouTube().then((YT) => {
-      if (!host || session()?.video !== s.video) return;
+      if (!host.parentElement || session()?.video !== s.video) return;
       if (player && playerVideo !== s.video) {
         playerVideo = s.video;
         applying = Date.now() + 1500;
@@ -191,6 +216,7 @@ export function WatchTogether(props: {
   onCleanup(() => {
     clearInterval(timer);
     player?.destroy?.();
+    host.remove();
   });
 
   return (
@@ -227,7 +253,10 @@ export function WatchTogether(props: {
       }
     >
       <Stage>
-        <Frame ref={host} />
+        <Frame
+          ref={setSlot}
+          data-away={props.target ? "" : undefined}
+        />
         <Bar>
           <span class="live">
             <i />
@@ -322,6 +351,8 @@ const Frame = styled("div", {
     background: "#000",
     boxShadow: "0 12px 40px -12px rgba(0, 0, 0, 0.6)",
     "& iframe": { width: "100%", height: "100%", border: 0, display: "block" },
+    // playing on the room's TV instead
+    "&[data-away]": { display: "none" },
   },
 });
 

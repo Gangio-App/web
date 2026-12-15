@@ -1,22 +1,24 @@
-import { For, Show, createEffect, createSignal, on, onCleanup, onMount } from "solid-js";
+import { For, Match, Show, Switch, createEffect, createSignal, on, onCleanup, onMount } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
+import { RoomEvent, Track } from "livekit-client";
 import { Channel, Message } from "stoat.js";
 import { styled } from "styled-system/jsx";
 
 import { useClient } from "@revolt/client";
-import { roomOutfits, roomTheme, saveRoomOutfit, setRoomTheme } from "@revolt/common/lib/gangio";
+import { roomOutfits, roomTheme, saveRoomOutfit } from "@revolt/common/lib/gangio";
+import { type KeybindId, keybind, keybindParts } from "@revolt/common/lib/keybinds";
 import { useModals } from "@revolt/modal";
 import { useState } from "@revolt/state";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { useVoice } from "../state";
 import { OutfitPanel } from "./OutfitPanel";
-import { RoomEngine } from "./engine";
+import { type RoomHint, RoomEngine } from "./engine";
 import { clearRoomGains, setRoomGains } from "./gains";
 import { RoomNet } from "./net";
 import { cleanOutfit, starterOutfit } from "./outfit";
-import { ROOM_THEMES } from "./rooms";
+import { DEFAULT_ROOM, isRoomTheme } from "./themes";
 import type { Anim, Outfit, RoomTheme } from "./types";
 
 /**
@@ -24,7 +26,13 @@ import type { Anim, Outfit, RoomTheme } from "./types";
  * Walk with WASD or by clicking, sit on anything you can sit on, emote, and
  * hear people louder the closer they are.
  */
-export default function VoiceRoom(props: { channel: Channel }) {
+export default function VoiceRoom(props: {
+  channel: Channel;
+  /** Watch together is playing: show its player on the TV */
+  watching?: boolean;
+  /** Where the watch-together player should go while the room is open */
+  onScreen?: (el: HTMLElement | undefined) => void;
+}) {
   const { t } = useLingui();
   const voice = useVoice();
   const client = useClient();
@@ -35,25 +43,46 @@ export default function VoiceRoom(props: { channel: Channel }) {
 
   let host!: HTMLDivElement;
   const [engine, setEngine] = createSignal<RoomEngine>();
-  const [theme, setTheme] = createSignal<RoomTheme>("lounge");
+  const [theme, setTheme] = createSignal<RoomTheme>(DEFAULT_ROOM);
   const [outfits, setOutfits] = createSignal<Record<string, Outfit>>({});
   const [failed, setFailed] = createSignal(false);
   const [dressing, setDressing] = createSignal(false);
   const [help, setHelp] = createSignal(false);
   const [sitting, setSitting] = createSignal(false);
+  // the "E Sit" / "E Stand up" prompt, and a first-visit note on how to move
+  const [hint, setHint] = createSignal<RoomHint>(null);
+  const [newcomer, setNewcomer] = createSignal(localStorage.getItem(MOVED_KEY) !== "1");
   const [bubbles, setBubbles] = createSignal<Record<string, { text: string; key: number }>>({});
   let net: RoomNet | undefined;
 
   const inCall = () => voice.channel()?.id === props.channel.id && voice.state() === "CONNECTED";
   const people = () => [...props.channel.voiceParticipants.keys()];
-  const canPickRoom = () => !!props.channel.server?.havePermission("ManageServer");
   const outfitOf = (id: string) => outfits()[id] ?? starterOutfit(id);
 
   // the channel's room and everyone's outfits
+  // admins pick it in the channel's settings; a change reaches everyone here
+  const applyTheme = (th: RoomTheme) => {
+    if (th === theme()) return;
+    setTheme(th);
+    const e = engine();
+    if (!e) return;
+    e.setTheme(th);
+    net?.hello(outfitOf(selfId()), e.currentPose());
+  };
   onMount(() => {
     void roomTheme(token(), props.channel.id)
-      .then((th) => ROOM_THEMES.includes(th as RoomTheme) && setTheme(th as RoomTheme))
+      .then((th) => isRoomTheme(th) && applyTheme(th))
       .catch(() => void 0);
+    const source = new EventSource(`/api/social/public/stream/${props.channel.id}`);
+    source.onmessage = (m) => {
+      try {
+        const ev = JSON.parse(m.data);
+        if (ev?.type === "room_theme" && isRoomTheme(ev.theme)) applyTheme(ev.theme);
+      } catch {
+        // not ours
+      }
+    };
+    onCleanup(() => source.close());
   });
   createEffect(
     on(
@@ -84,6 +113,7 @@ export default function VoiceRoom(props: { channel: Channel }) {
             pose: (p) => net?.pose(p),
             gains: (g) => setRoomGains(g),
             level: (id) => net?.level(id, selfId()) ?? 0,
+            hint: setHint,
             pick: (id) => {
               const user = client().users.get(id);
               if (user) openModal({ type: "user_profile", user });
@@ -95,23 +125,29 @@ export default function VoiceRoom(props: { channel: Channel }) {
           return;
         }
         net = new RoomNet(lk, {
-          pose: (id, p, o) => e.receive(id, p, o),
+          pose: (id, p, o, ts) => e.receive(id, p, o, ts),
           emote: (id, a) => e.emote(id, a),
-          theme: (_id, th) => {
-            setTheme(th);
-            e.setTheme(th);
-            sayHello();
-          },
+          // rooms come from the channel settings now; old clients may still send these
+          theme: () => void 0,
           left: (id) => e.remove(id),
           joined: (id) => sayHello([id]),
         });
         const sayHello = (to?: string[]) => net?.hello(outfitOf(selfId()), e.currentPose(), to);
         setEngine(e);
+        props.onScreen?.(e.screenSlot);
         sayHello();
         // poll whether we're sitting, for the dock button
-        const sitTimer = setInterval(() => setSitting(e.currentPose().anim === "sit"), 250);
+        const sitTimer = setInterval(() => {
+          const anim = e.currentPose().anim;
+          setSitting(anim === "sit");
+          if (newcomer() && anim !== "idle") {
+            localStorage.setItem(MOVED_KEY, "1");
+            setNewcomer(false);
+          }
+        }, 250);
 
         onCleanup(() => {
+          props.onScreen?.(undefined);
           clearInterval(sitTimer);
           net?.dispose();
           net = undefined;
@@ -123,6 +159,9 @@ export default function VoiceRoom(props: { channel: Channel }) {
     ),
   );
 
+  // the channel name on the room's sign
+  createEffect(() => engine()?.setSign(props.channel.name ?? ""));
+
   // people in the call who aren't looking at the room still get a spot
   createEffect(() => {
     const e = engine();
@@ -132,6 +171,50 @@ export default function VoiceRoom(props: { channel: Channel }) {
     for (const id of ids) if (id !== selfId()) e.park(id, all[id] ?? starterOutfit(id));
     // gone from the call
     for (const id of e.ids()) if (!ids.includes(id)) e.remove(id);
+  });
+
+  // the TV: someone's screen share first, else the watch-together player
+  const [shares, setShares] = createSignal<{ id: string; track: Track }[]>([]);
+  createEffect(() => {
+    const lk = voice.room();
+    if (!lk) return;
+    const scan = () => {
+      const list: { id: string; track: Track }[] = [];
+      const all = [lk.localParticipant, ...lk.remoteParticipants.values()];
+      for (const p of all)
+        for (const pub of p.trackPublications.values())
+          if (pub.source === Track.Source.ScreenShare && pub.track && !pub.isMuted)
+            list.push({ id: p.identity, track: pub.track });
+      setShares(list);
+    };
+    const events = [
+      RoomEvent.TrackSubscribed,
+      RoomEvent.TrackUnsubscribed,
+      RoomEvent.TrackPublished,
+      RoomEvent.TrackUnpublished,
+      RoomEvent.LocalTrackPublished,
+      RoomEvent.LocalTrackUnpublished,
+      RoomEvent.TrackMuted,
+      RoomEvent.TrackUnmuted,
+    ] as const;
+    for (const ev of events) lk.on(ev, scan);
+    scan();
+    onCleanup(() => {
+      for (const ev of events) lk.off(ev, scan);
+    });
+  });
+  // a real, on-page video element so LiveKit keeps sending good quality
+  let shareVideo!: HTMLVideoElement;
+  createEffect(() => {
+    const e = engine();
+    const share = shares()[0];
+    if (!e) return;
+    if (share) {
+      share.track.attach(shareVideo);
+      e.setScreenVideo(shareVideo);
+      onCleanup(() => share.track.detach(shareVideo));
+    } else e.setScreenVideo(undefined);
+    e.setScreenPage(!share && !!props.watching);
   });
 
   // chat bubbles from the voice channel's text chat
@@ -153,19 +236,6 @@ export default function VoiceRoom(props: { channel: Channel }) {
     net?.emote(a);
   }
 
-  async function pickTheme(th: RoomTheme) {
-    if (th === theme()) return;
-    try {
-      await setRoomTheme(token(), props.channel.id, th);
-      setTheme(th);
-      engine()?.setTheme(th);
-      net?.theme(th);
-      net?.hello(outfitOf(selfId()), engine()!.currentPose());
-    } catch (err) {
-      console.error(err);
-    }
-  }
-
   async function saveOutfit(o: Outfit) {
     await saveRoomOutfit(token(), o);
     setOutfits({ ...outfits(), [selfId()]: o });
@@ -180,19 +250,9 @@ export default function VoiceRoom(props: { channel: Channel }) {
     return member?.displayName ?? user?.displayName ?? user?.username ?? "…";
   };
 
-  function themeLabel(th: RoomTheme) {
-    switch (th) {
-      case "rooftop":
-        return t`Rooftop`;
-      case "campfire":
-        return t`Campfire`;
-      default:
-        return t`Lounge`;
-    }
-  }
-
   return (
     <Stage ref={host} data-dressing={dressing() ? "" : undefined}>
+      <video ref={shareVideo} class="share" muted playsinline autoplay />
       <Show when={failed()}>
         <Empty>
           <Symbol size={36}>view_in_ar_off</Symbol>
@@ -240,6 +300,34 @@ export default function VoiceRoom(props: { channel: Channel }) {
           </For>
         </Labels>
 
+        <Prompt>
+          <Switch>
+            <Match when={hint() === "sit"}>
+              <button type="button" class="pill" onClick={() => engine()?.toggleSit()}>
+                <Keys id="room_sit" />
+                <Trans>Sit</Trans>
+              </button>
+            </Match>
+            <Match when={hint() === "stand"}>
+              <button type="button" class="pill" onClick={() => engine()?.toggleSit()}>
+                <Keys id="room_sit" />
+                <Trans>Stand up</Trans>
+              </button>
+            </Match>
+            <Match when={newcomer()}>
+              <div class="pill quiet">
+                <Keys id="room_forward" />
+                <Keys id="room_left" />
+                <Keys id="room_back" />
+                <Keys id="room_right" />
+                <Trans>walk</Trans>
+                <span class="dot" />
+                <Trans>drag to look, click the floor to go there</Trans>
+              </div>
+            </Match>
+          </Switch>
+        </Prompt>
+
         <Dock>
           <div class="group">
             <button type="button" title={t`Wave (1)`} onClick={() => emote("wave")}>
@@ -267,18 +355,6 @@ export default function VoiceRoom(props: { channel: Channel }) {
               </span>
             </button>
           </div>
-          <Show when={canPickRoom()}>
-            <div class="group rooms">
-              <For each={ROOM_THEMES}>
-                {(th) => (
-                  <button type="button" data-on={theme() === th ? "" : undefined} onClick={() => pickTheme(th)}>
-                    <Symbol size={18}>{th === "rooftop" ? "location_city" : th === "campfire" ? "local_fire_department" : "weekend"}</Symbol>
-                    <span>{themeLabel(th)}</span>
-                  </button>
-                )}
-              </For>
-            </div>
-          </Show>
           <div class="group">
             <button type="button" data-on={help() ? "" : undefined} title={t`Controls`} onClick={() => setHelp(!help())}>
               <Symbol size={18}>keyboard</Symbol>
@@ -292,23 +368,29 @@ export default function VoiceRoom(props: { channel: Channel }) {
               <Trans>Controls</Trans>
             </strong>
             <span>
-              <kbd>W</kbd>
-              <kbd>A</kbd>
-              <kbd>S</kbd>
-              <kbd>D</kbd> <Trans>or click the floor to walk</Trans>
+              <Keys id="room_forward" />
+              <Keys id="room_left" />
+              <Keys id="room_back" />
+              <Keys id="room_right" /> <Trans>or click the floor to walk</Trans>
             </span>
             <span>
-              <kbd>Shift</kbd> <Trans>run</Trans>
+              <Keys id="room_run" /> <Trans>run</Trans>
             </span>
             <span>
-              <kbd>E</kbd> <Trans>sit or stand up, or click a seat</Trans>
+              <Keys id="room_sit" /> <Trans>sit or stand up, or click a seat</Trans>
             </span>
             <span>
-              <kbd>1</kbd>–<kbd>4</kbd> <Trans>emotes</Trans>
+              <Keys id="room_wave" />
+              <Keys id="room_clap" />
+              <Keys id="room_cheer" />
+              <Keys id="room_dance" /> <Trans>emotes</Trans>
             </span>
             <span>
-              <kbd>Q</kbd>
-              <kbd>R</kbd> <Trans>or drag to turn the camera, scroll to zoom</Trans>
+              <Keys id="room_turn_left" />
+              <Keys id="room_turn_right" /> <Trans>or drag to turn the camera, scroll to zoom</Trans>
+            </span>
+            <span class="muted">
+              <Trans>Change these in Settings, Keybinds.</Trans>
             </span>
             <span>
               <Trans>The closer you are to someone, the louder they are.</Trans>
@@ -324,6 +406,13 @@ export default function VoiceRoom(props: { channel: Channel }) {
   );
 }
 
+const MOVED_KEY = "gangio:room-moved";
+
+/** Key caps for a binding */
+function Keys(props: { id: KeybindId }) {
+  return <For each={keybindParts(keybind(props.id))}>{(k) => <kbd>{k}</kbd>}</For>;
+}
+
 const Stage = styled("div", {
   base: {
     position: "absolute",
@@ -333,6 +422,8 @@ const Stage = styled("div", {
     background: "#17131f",
     userSelect: "none",
     "& canvas": { cursor: "pointer" },
+    // kept on screen (under the canvas) so the share is sent at full quality
+    "& video.share": { position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0, pointerEvents: "none" },
   },
 });
 
@@ -454,6 +545,66 @@ const Dock = styled("div", {
   },
 });
 
+/** Interaction prompt, bottom centre above the dock */
+const Prompt = styled("div", {
+  base: {
+    position: "absolute",
+    left: "50%",
+    bottom: "64px",
+    transform: "translateX(-50%)",
+    display: "flex",
+    justifyContent: "center",
+    maxWidth: "calc(100% - 24px)",
+    pointerEvents: "none",
+    "& .pill": {
+      pointerEvents: "auto",
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "8px",
+      padding: "6px 14px 6px 8px",
+      border: "none",
+      borderRadius: "999px",
+      font: "inherit",
+      fontSize: "14px",
+      fontWeight: 700,
+      color: "#fff",
+      background: "rgba(14, 12, 22, 0.86)",
+      backdropFilter: "blur(10px)",
+      boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.1), 0 8px 24px rgba(0,0,0,0.35)",
+      cursor: "pointer",
+      whiteSpace: "nowrap",
+      animation: "gangioPopIn 0.18s ease-out",
+      transition: "transform 0.15s cubic-bezier(.34,1.56,.64,1)",
+      _hover: { transform: "translateY(-1px)" },
+      "&:active": { transform: "scale(0.96)" },
+    },
+    "& .pill.quiet": {
+      cursor: "default",
+      padding: "6px 14px",
+      fontSize: "12.5px",
+      fontWeight: 600,
+      color: "rgba(255,255,255,0.8)",
+      _hover: { transform: "none" },
+    },
+    "& .dot": { width: "3px", height: "3px", borderRadius: "50%", background: "rgba(255,255,255,0.4)" },
+    "& kbd": {
+      display: "inline-grid",
+      placeItems: "center",
+      minWidth: "24px",
+      height: "24px",
+      padding: "0 6px",
+      borderRadius: "6px",
+      border: "1px solid rgba(255,255,255,0.35)",
+      borderBottomWidth: "3px",
+      fontFamily: "inherit",
+      fontSize: "12px",
+      fontWeight: 800,
+    },
+    "& .quiet kbd": { minWidth: "20px", height: "20px", fontSize: "11px", padding: "0 4px" },
+    "@media (hover: none)": { "& .quiet": { display: "none" } },
+  },
+});
+
 const Help = styled("div", {
   base: {
     position: "absolute",
@@ -470,6 +621,7 @@ const Help = styled("div", {
     backdropFilter: "blur(10px)",
     animation: "gangioPopIn 0.2s ease-out",
     "& strong": { fontSize: "13px", color: "#fff" },
+    "& .muted": { color: "rgba(255,255,255,0.55)" },
     "& kbd": {
       display: "inline-block",
       minWidth: "20px",
