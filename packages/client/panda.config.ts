@@ -158,6 +158,10 @@ export default defineConfig({
           "15%": { opacity: 1 },
           "100%": { transform: "translateY(150px) rotate(240deg)", opacity: 0 },
         },
+        gangioSweep: {
+          "0%": { opacity: 1, transform: "translateX(0) skewX(-20deg)" },
+          "100%": { opacity: 1, transform: "translateX(420%) skewX(-20deg)" },
+        },
         gangioShine: {
           "0%, 70%": { transform: "translateX(-160%) skewX(-20deg)" },
           "100%": { transform: "translateX(260%) skewX(-20deg)" },

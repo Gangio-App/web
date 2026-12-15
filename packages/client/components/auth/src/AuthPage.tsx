@@ -1,10 +1,11 @@
 import { BiLogosGithub } from "solid-icons/bi";
-import { JSX } from "solid-js";
+import { JSX, createSignal, on, createEffect, onCleanup, onMount } from "solid-js";
 
 import { Trans } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
 import { Titlebar } from "@revolt/app/interface/desktop/Titlebar";
+import { useLocation } from "@revolt/routing";
 import { useState } from "@revolt/state";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
@@ -71,7 +72,9 @@ export function AuthPage(props: { children: JSX.Element }) {
               </ul>
             </div>
           </Showcase>
-          <FlowBase>{props.children}</FlowBase>
+          <FlowBase>
+            <FlowStage>{props.children}</FlowStage>
+          </FlowBase>
         </Shell>
 
         <Foot>
@@ -95,6 +98,74 @@ export function AuthPage(props: { children: JSX.Element }) {
     </div>
   );
 }
+
+/** Rough order of the auth screens, so moving "forward" slides one way and back the other */
+const ORDER = ["/login", "/login/auth", "/login/create", "/login/check", "/login/resend", "/login/reset", "/login/verify"];
+const rank = (path: string) => {
+  let found = 0;
+  ORDER.forEach((p, i) => {
+    if (path === p || path.startsWith(p + "/")) found = i;
+  });
+  return found;
+};
+
+/**
+ * Holds the current form. Its height springs to the new form's height, and a
+ * new form swings in from the side in 3D, out of a blur
+ */
+function FlowStage(props: { children: JSX.Element }) {
+  const location = useLocation();
+  const [height, setHeight] = createSignal<number>();
+  let inner!: HTMLDivElement;
+  const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  onMount(() => {
+    const ro = new ResizeObserver(() => setHeight(inner.offsetHeight));
+    ro.observe(inner);
+    onCleanup(() => ro.disconnect());
+  });
+
+  createEffect(
+    on(
+      () => location.pathname,
+      (path, before) => {
+        if (before === undefined || path === before || still()) return;
+        const dir = rank(path) >= rank(before) ? 1 : -1;
+        inner.animate(
+          [
+            {
+              opacity: 0,
+              filter: "blur(8px)",
+              transform: `perspective(900px) translateX(${dir * 36}px) rotateY(${dir * -14}deg) scale(0.97)`,
+            },
+            { opacity: 1, filter: "blur(0)", transform: "perspective(900px) translateX(0) rotateY(0) scale(1)" },
+          ],
+          { duration: 520, easing: "cubic-bezier(.2, .9, .25, 1.12)" },
+        );
+      },
+      { defer: false },
+    ),
+  );
+
+  return (
+    <Stage style={{ height: height() ? `${height()}px` : undefined }}>
+      <div ref={inner} class="inner">
+        {props.children}
+      </div>
+    </Stage>
+  );
+}
+
+const Stage = styled("div", {
+  base: {
+    // room for focus rings, which would be clipped at the edge
+    margin: "-6px",
+    overflow: "hidden",
+    transition: "height 0.5s cubic-bezier(.3, 1.25, .5, 1)",
+    "& .inner": { padding: "6px", transformOrigin: "50% 50%" },
+    "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+  },
+});
 
 const Base = styled("div", {
   base: {

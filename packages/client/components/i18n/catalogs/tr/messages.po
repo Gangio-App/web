@@ -4880,6 +4880,10 @@ msgstr "Sohbeti gizle"
 msgid "Hide every channel in here from @everyone. Give roles View Channel to let them in."
 msgstr "Buradaki tüm kanalları @everyone'dan gizle. İçeri almak için rollere Kanalı Görüntüle izni ver."
 
+#: components/auth/src/flows/Form.tsx
+msgid "Hide password"
+msgstr "Şifreyi gizle"
+
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Hide the About me from people who aren't friends."
 msgstr "Hakkımda kısmını arkadaşın olmayanlardan gizle."
@@ -8978,6 +8982,10 @@ msgstr "Mesaj önizlemelerini göster"
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "Show off your boosts and make your server's invites stand out. Every perk here comes from boosting."
 msgstr "Takviyelerini göster ve sunucunun davetlerini öne çıkar. Buradaki her avantaj takviyeden gelir."
+
+#: components/auth/src/flows/Form.tsx
+msgid "Show password"
+msgstr "Şifreyi göster"
 
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "Show send button"

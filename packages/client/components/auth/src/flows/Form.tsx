@@ -8,7 +8,7 @@ import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { CONFIGURATION } from "@revolt/common";
 import { useError } from "@revolt/i18n";
-import { Checkbox2, Column, TextField } from "@revolt/ui";
+import { Checkbox2, Column } from "@revolt/ui";
 
 /**
  * Available field types
@@ -97,28 +97,166 @@ export function Fields(props: FieldProps) {
           field = { field: field };
         }
         return (
-          <label>
+          <>
             {field.field === "log-out" ? (
               <Checkbox2 name={field.field}>
                 {fieldConfiguration[field.field].name()}
               </Checkbox2>
             ) : (
-              <TextField
-                required
-                {...fieldConfiguration[field.field]}
-                name={field.field}
-                label={fieldConfiguration[field.field].name()}
-                placeholder={fieldConfiguration[field.field].placeholder()}
+              <AuthField
+                field={field.field}
+                config={fieldConfiguration[field.field] as FieldConfig}
                 disabled={field.disabled}
                 value={field.value}
               />
             )}
-          </label>
+          </>
         );
       }}
     </For>
   );
 }
+
+type FieldConfig = {
+  type?: "email" | "password" | "text";
+  minLength?: number;
+  autocomplete?: string;
+  name: () => string;
+  placeholder: () => string;
+};
+
+const FIELD_ICON: Record<string, string> = {
+  email: "mail",
+  password: "lock",
+  "new-password": "lock",
+  username: "alternate_email",
+  invite: "confirmation_number",
+};
+
+/**
+ * One auth input: label above, icon inside, a soft ring while focused and a
+ * show/hide eye on passwords
+ */
+function AuthField(props: { field: string; config: FieldConfig; disabled?: boolean; value?: string }) {
+  const { t } = useLingui();
+  const [shown, setShown] = createSignal(false);
+  const [touched, setTouched] = createSignal(false);
+  const password = () => props.config.type === "password";
+  return (
+    <FieldBox data-touched={touched() ? "" : undefined}>
+      <span class="label">{props.config.name()}</span>
+      <span class="box">
+        <span class="ic">
+          <Symbol size={20}>{FIELD_ICON[props.field] ?? "edit"}</Symbol>
+        </span>
+        <input
+          required
+          name={props.field}
+          type={password() && shown() ? "text" : props.config.type}
+          minLength={props.config.minLength}
+          autocomplete={props.config.autocomplete}
+          placeholder={props.config.placeholder()}
+          disabled={props.disabled}
+          value={props.value ?? ""}
+          onBlur={() => setTouched(true)}
+        />
+        <Show when={password()}>
+          <button
+            type="button"
+            class="eye"
+            aria-label={shown() ? t`Hide password` : t`Show password`}
+            onClick={() => setShown(!shown())}
+          >
+            <Symbol size={20}>{shown() ? "visibility_off" : "visibility"}</Symbol>
+          </button>
+        </Show>
+      </span>
+    </FieldBox>
+  );
+}
+
+const FieldBox = styled("label", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "7px",
+    "& .label": {
+      fontSize: "12px",
+      fontWeight: 800,
+      letterSpacing: "0.04em",
+      textTransform: "uppercase",
+      color: "var(--md-sys-color-on-surface-variant)",
+      transition: "color 0.15s",
+    },
+    "&:focus-within .label": { color: "var(--md-sys-color-primary)" },
+    "& .box": {
+      display: "flex",
+      alignItems: "center",
+      height: "48px",
+      borderRadius: "13px",
+      background: "color-mix(in srgb, var(--md-sys-color-surface-container-highest) 70%, transparent)",
+      boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 9%, transparent)",
+      transition: "box-shadow 0.18s cubic-bezier(.23,1,.32,1), background 0.18s",
+    },
+    "& .box:hover": {
+      boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 20%, transparent)",
+    },
+    "& .box:focus-within": {
+      background: "var(--md-sys-color-surface-container-highest)",
+      boxShadow:
+        "inset 0 0 0 1.5px var(--md-sys-color-primary), 0 0 0 4px color-mix(in srgb, var(--md-sys-color-primary) 20%, transparent)",
+    },
+    "&[data-touched] .box:has(input:invalid:not(:placeholder-shown))": {
+      boxShadow: "inset 0 0 0 1.5px var(--md-sys-color-error)",
+    },
+    "& .ic": {
+      display: "grid",
+      placeItems: "center",
+      width: "44px",
+      flexShrink: 0,
+      color: "var(--md-sys-color-outline)",
+      transition: "color 0.15s, transform 0.25s cubic-bezier(.34,1.56,.64,1)",
+    },
+    "& .box:focus-within .ic": { color: "var(--md-sys-color-primary)", transform: "scale(1.08)" },
+    "& input": {
+      flex: 1,
+      minWidth: 0,
+      height: "100%",
+      padding: "0 14px 0 0",
+      border: "none",
+      outline: "none",
+      background: "transparent",
+      font: "inherit",
+      fontSize: "15px",
+      color: "var(--md-sys-color-on-surface)",
+      userSelect: "text",
+    },
+    "& input::placeholder": { color: "var(--md-sys-color-outline)", opacity: 0.8 },
+    "& input:disabled": { opacity: 0.5, cursor: "not-allowed" },
+    // keep browser autofill from painting the field yellow
+    "& input:-webkit-autofill": {
+      WebkitTextFillColor: "var(--md-sys-color-on-surface)",
+      transition: "background-color 9999s",
+    },
+    "& .eye": {
+      display: "grid",
+      placeItems: "center",
+      width: "36px",
+      height: "36px",
+      marginRight: "6px",
+      border: "none",
+      borderRadius: "9px",
+      cursor: "pointer",
+      color: "var(--md-sys-color-outline)",
+      background: "transparent",
+      transition: "background 0.15s, color 0.15s",
+      _hover: {
+        color: "var(--md-sys-color-on-surface)",
+        background: "color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
+      },
+    },
+  },
+});
 
 interface Props {
   /**

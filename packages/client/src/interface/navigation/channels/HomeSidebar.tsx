@@ -10,6 +10,7 @@ import { ChannelContextMenu, UserContextMenu } from "@revolt/app";
 import { useClient } from "@revolt/client";
 import { OFFICIAL_ACCOUNT_ID, frameFor } from "@revolt/common/lib/gangio";
 import { messageRequests } from "@revolt/common/lib/messageRequests";
+import { GangCoin } from "@revolt/app/interface/GangCoin";
 import { GenesisIcon } from "@revolt/app/interface/GenesisIcon";
 import { OfficialTag } from "@revolt/app/interface/OfficialTag";
 import { ServerTag } from "@revolt/app/interface/ServerTag";
@@ -134,11 +135,11 @@ export const HomeSidebar = (props: Props) => {
 
           <div style={{ height: "5px" }} />
 
-          {/* paid things stand out a little: their own colour on icon and label */}
-          <a href="/genesis" class={highlight} style={{ "--hl": "#8B6CFF" }}>
+          {/* paid things stand out a little: a faint violet wash behind the row */}
+          <a href="/genesis" class={highlight} data-shine="">
             <MenuButton
               size="normal"
-              icon={<Symbol fill>diamond</Symbol>}
+              icon={<img class="hl-icon" src="/assets/web/genesis-icon.svg" alt="" width={22} height={22} />}
               attention={location.pathname === "/genesis" ? "selected" : "normal"}
             >
               <ButtonTitle>Genesis</ButtonTitle>
@@ -147,10 +148,10 @@ export const HomeSidebar = (props: Props) => {
 
           <div style={{ height: "5px" }} />
 
-          <a href="/shop" class={highlight} style={{ "--hl": "#10b981" }}>
+          <a href="/shop" class={highlight}>
             <MenuButton
               size="normal"
-              icon={<Symbol fill>storefront</Symbol>}
+              icon={<span class="hl-icon"><GangCoin size={22} /></span>}
               attention={location.pathname === "/shop" ? "selected" : "normal"}
             >
               <ButtonTitle>
@@ -559,11 +560,48 @@ const List = styled("div", {
   },
 });
 
-/** Colours a sidebar entry's icon and label with --hl */
+/**
+ * Genesis and the shop stand out a little: a faint violet wash behind the
+ * row that brightens on hover; Genesis also gets a soft light sweeping across
+ */
 const highlight = css({
+  position: "relative",
+  isolation: "isolate",
   display: "block",
-  "& .material-symbols-outlined": { color: "var(--hl) !important" },
-  "& span, & div": { color: "var(--hl)" },
-  "& *": { fontWeight: 700 },
+  borderRadius: "var(--borderRadius-xl)",
+  overflow: "hidden",
+  "&::before": {
+    content: '""',
+    position: "absolute",
+    inset: 0,
+    zIndex: -1,
+    borderRadius: "inherit",
+    background:
+      "linear-gradient(100deg, color-mix(in srgb, #7C5CFF 20%, transparent), color-mix(in srgb, #B9A6FF 6%, transparent))",
+    boxShadow: "inset 0 0 0 1px color-mix(in srgb, #8B6CFF 22%, transparent)",
+    opacity: 0.7,
+    transition: "opacity 0.2s",
+    pointerEvents: "none",
+  },
+  "&:hover::before": { opacity: 1 },
+  "& .hl-icon": {
+    display: "grid",
+    placeItems: "center",
+    transition: "transform 0.3s cubic-bezier(.34, 1.56, .64, 1)",
+  },
+  "&:hover .hl-icon": { transform: "scale(1.12) rotate(-6deg)" },
+  "&[data-shine]::after": {
+    content: '""',
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    left: "-60%",
+    width: "45%",
+    zIndex: 1,
+    background: "linear-gradient(100deg, transparent, rgba(200, 185, 255, 0.22), transparent)",
+    transform: "skewX(-20deg)",
+    opacity: 0,
+    pointerEvents: "none",
+  },
+  "&[data-shine]:hover::after": { animation: "gangioSweep 0.85s cubic-bezier(.4, 0, .2, 1)" },
 });
-
