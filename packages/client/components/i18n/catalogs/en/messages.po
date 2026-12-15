@@ -12041,6 +12041,10 @@ msgstr "Upload your first one above."
 msgid "Upload your own"
 msgstr "Upload your own"
 
+#: src/interface/channels/text/Composition.tsx
+msgid "Upload, voice message and more"
+msgstr "Upload, voice message and more"
+
 #: components/modal/modals/CreateServer.tsx
 msgid "Uploading your icon…"
 msgstr "Uploading your icon…"

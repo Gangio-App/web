@@ -580,7 +580,11 @@ export function MessageComposition(props: Props) {
           setContent={setContent}
           actionsStart={
             <MessageBox.InlineIcon size="wide">
-              <span class="plus" style={{ position: "relative", display: "inline-flex" }}>
+              <span
+                class="plus"
+                style={{ position: "relative", display: "inline-flex" }}
+                use:floating={{ tooltip: plusMenu() ? undefined : { placement: "top", content: t`Upload, voice message and more` } }}
+              >
                 <IconButton aria-label={t`More options`} onPress={() => setPlusMenu((v) => !v)}>
                   <Symbol>add</Symbol>
                 </IconButton>

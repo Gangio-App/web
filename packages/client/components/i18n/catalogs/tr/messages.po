@@ -11924,6 +11924,10 @@ msgstr "İlkini yukarıdan yükle."
 msgid "Upload your own"
 msgstr "Kendin yükle"
 
+#: src/interface/channels/text/Composition.tsx
+msgid "Upload, voice message and more"
+msgstr "Yükleme, sesli mesaj ve daha fazlası"
+
 #: components/modal/modals/CreateServer.tsx
 msgid "Uploading your icon…"
 msgstr "Simgen yükleniyor…"
