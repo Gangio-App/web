@@ -51,7 +51,7 @@ ENV VITE_CFG_ENABLE_VIDEO=__VITE_CFG_ENABLE_VIDEO__
 ENV BASE_PATH=/
 
 RUN pnpm --filter @lingui-solid/babel-plugin-extract-messages build && pnpm --filter @lingui-solid/babel-plugin-lingui-macro build && cd packages/client && npx lingui compile && rm -rf public/assets && node scripts/copyAssets.mjs && for f in components/i18n/catalogs/*/messages.js; do sed -i 's/^\/\*eslint-disable\*\/module\.exports={messages:\(.*\)};$/export const messages = \1;/' "$f"; done
-RUN NODE_OPTIONS="--max-old-space-size=4096" pnpm --filter client exec vite build
+RUN NODE_OPTIONS="--max-old-space-size=6144" pnpm --filter client exec vite build
 
 # ============================================
 # Stage 2: Minimal runtime image
