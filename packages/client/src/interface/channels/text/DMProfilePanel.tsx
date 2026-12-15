@@ -7,6 +7,7 @@ import { css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
 import { UserContextMenu } from "@revolt/app";
+import { BotTag } from "@revolt/app/interface/BotTag";
 import { GenesisIcon } from "@revolt/app/interface/GenesisIcon";
 import { ServerTag } from "@revolt/app/interface/ServerTag";
 import { frameFor } from "@revolt/common/lib/gangio";
@@ -113,6 +114,9 @@ export function DMProfilePanel(props: { user: User }) {
         </div>
         <div class="handle">
           <span>@{props.user.username}</span>
+          <Show when={props.user.bot}>
+            <BotTag userId={props.user.id} />
+          </Show>
           <ServerTag userId={props.user.id} />
           <GenesisIcon userId={props.user.id} size={14} />
         </div>
