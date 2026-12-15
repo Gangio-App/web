@@ -476,6 +476,11 @@ const MemberRow = styled("div", {
       background: "color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent)",
     },
     "& ._status": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
+    "&:has(> [data-nameplate])": {
+      color: "#fff",
+      "--md-sys-color-on-surface": "#fff",
+      "--md-sys-color-on-surface-variant": "rgba(255, 255, 255, 0.78)",
+    },
     // offline people fade back, like they're not in the room
     "&[data-offline]": { opacity: 0.45 },
     "&[data-offline]:hover": { opacity: 1 },
@@ -790,7 +795,7 @@ function Member(props: { user?: User; member?: ServerMember }) {
       )}
     >
       <MemberRow data-offline={(props.user ?? props.member?.user)?.online ? undefined : ""}>
-        <Nameplate userId={(props.user ?? props.member?.user)?.id} />
+        <Nameplate userId={(props.user ?? props.member?.user)?.id} dim />
         <Avatar
           src={user().avatar}
           frame={frameFor((props.user ?? props.member?.user)?.id)}

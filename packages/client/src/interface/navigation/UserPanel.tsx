@@ -71,6 +71,7 @@ export function UserPanel() {
             onContextMenu={(e) => e.preventDefault()}
             ref={panel}
             data-plate={banner() && !plateFor(me().id) ? "" : undefined}
+            data-np={plateFor(me().id) ? "" : undefined}
             data-joined={voice.channel() || playingNow() ? "" : undefined}
           >
             {/* a nameplate wins over the banner */}
@@ -83,7 +84,7 @@ export function UserPanel() {
               }
             >
               <div class="plate np">
-                <Nameplate userId={me().id} playing />
+                <Nameplate userId={me().id} playing dim="strong" />
               </div>
             </Show>
             <button
@@ -510,6 +511,8 @@ const Panel = styled("div", {
       borderRadius: "inherit",
     },
     "& .plate.np": { opacity: 1, maskImage: "none", isolation: "isolate" },
+    // light text and icons over the darkened nameplate, in any theme
+    "&[data-np]": { color: "#fff", "--md-sys-color-on-surface": "#fff", "--md-sys-color-on-surface-variant": "rgba(255, 255, 255, 0.78)" },
     "&[data-plate]::after": {
       content: '""',
       position: "absolute",

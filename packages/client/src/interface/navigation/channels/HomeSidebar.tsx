@@ -11,6 +11,7 @@ import { useClient } from "@revolt/client";
 import { OFFICIAL_ACCOUNT_ID, frameFor } from "@revolt/common/lib/gangio";
 import { messageRequests } from "@revolt/common/lib/messageRequests";
 import { GangCoin } from "@revolt/app/interface/GangCoin";
+import { Nameplate } from "@revolt/app/interface/Nameplate";
 import { GenesisIcon } from "@revolt/app/interface/GenesisIcon";
 import { OfficialTag } from "@revolt/app/interface/OfficialTag";
 import { ServerTag } from "@revolt/app/interface/ServerTag";
@@ -139,7 +140,7 @@ export const HomeSidebar = (props: Props) => {
           <a href="/genesis" class={highlight} data-shine="">
             <MenuButton
               size="normal"
-              icon={<img class="hl-icon" src="/assets/web/genesis-icon.svg" alt="" width={22} height={22} />}
+              icon={<span class="hl-icon"><img src="/assets/web/genesis-icon.svg" alt="" width={20} height={20} /></span>}
               attention={location.pathname === "/genesis" ? "selected" : "normal"}
             >
               <ButtonTitle>Genesis</ButtonTitle>
@@ -151,7 +152,7 @@ export const HomeSidebar = (props: Props) => {
           <a href="/shop" class={highlight}>
             <MenuButton
               size="normal"
-              icon={<span class="hl-icon"><GangCoin size={22} /></span>}
+              icon={<span class="hl-icon"><GangCoin size={20} /></span>}
               attention={location.pathname === "/shop" ? "selected" : "normal"}
             >
               <ButtonTitle>
@@ -413,7 +414,7 @@ function Entry(
   };
 
   return (
-    <a {...remote} href={`/channel/${local.channel.id}`}>
+    <a {...remote} href={`/channel/${local.channel.id}`} class={plated}>
       <MenuButton
         size="normal"
         alert={
@@ -483,6 +484,9 @@ function Entry(
             ),
         }}
       >
+        <Show when={local.channel.type === "DirectMessage"}>
+          <Nameplate userId={local.channel.recipient?.id} dim hoverHost="a" />
+        </Show>
         <NameStatusStack>
           <Switch>
             <Match when={local.channel.type === "Group"}>
@@ -561,35 +565,29 @@ const List = styled("div", {
 });
 
 /**
- * Genesis and the shop stand out a little: a faint violet wash behind the
- * row that brightens on hover; Genesis also gets a soft light sweeping across
+ * Genesis and the shop stand out a little, like micup: a faint violet wash on
+ * the row and the icon in a violet chip. The selected row keeps the normal
+ * selected look. Genesis also gets a soft light sweeping across on hover.
  */
 const highlight = css({
   position: "relative",
-  isolation: "isolate",
   display: "block",
   borderRadius: "var(--borderRadius-xl)",
   overflow: "hidden",
-  "&::before": {
-    content: '""',
-    position: "absolute",
-    inset: 0,
-    zIndex: -1,
-    borderRadius: "inherit",
-    background:
-      "linear-gradient(100deg, color-mix(in srgb, #7C5CFF 20%, transparent), color-mix(in srgb, #B9A6FF 6%, transparent))",
-    boxShadow: "inset 0 0 0 1px color-mix(in srgb, #8B6CFF 22%, transparent)",
-    opacity: 0.7,
-    transition: "opacity 0.2s",
-    pointerEvents: "none",
-  },
-  "&:hover::before": { opacity: 1 },
+  background: "color-mix(in srgb, #7C5CFF 8%, transparent)",
+  transition: "background 0.15s",
+  "&:hover": { background: "color-mix(in srgb, #7C5CFF 13%, transparent)" },
   "& .hl-icon": {
     display: "grid",
     placeItems: "center",
+    width: "28px",
+    height: "28px",
+    borderRadius: "9px",
+    background: "color-mix(in srgb, #7C5CFF 22%, transparent)",
     transition: "transform 0.3s cubic-bezier(.34, 1.56, .64, 1)",
   },
-  "&:hover .hl-icon": { transform: "scale(1.12) rotate(-6deg)" },
+  "& .hl-icon img, & .hl-icon > *": { width: "20px !important", height: "20px !important" },
+  "&:hover .hl-icon": { transform: "scale(1.08) rotate(-6deg)" },
   "&[data-shine]::after": {
     content: '""',
     position: "absolute",
@@ -598,10 +596,22 @@ const highlight = css({
     left: "-60%",
     width: "45%",
     zIndex: 1,
-    background: "linear-gradient(100deg, transparent, rgba(200, 185, 255, 0.22), transparent)",
+    background: "linear-gradient(100deg, transparent, rgba(200, 185, 255, 0.18), transparent)",
     transform: "skewX(-20deg)",
     opacity: 0,
     pointerEvents: "none",
   },
   "&[data-shine]:hover::after": { animation: "gangioSweep 0.85s cubic-bezier(.4, 0, .2, 1)" },
+});
+
+/** DM rows can carry the other person's nameplate behind them */
+const plated = css({
+  display: "block",
+  "& > div": { isolation: "isolate", overflow: "hidden" },
+  "& > div:has([data-nameplate])": {
+    "--color": "#fff",
+    color: "#fff",
+    "--md-sys-color-on-surface": "#fff",
+    "--md-sys-color-on-surface-variant": "rgba(255, 255, 255, 0.78)",
+  },
 });

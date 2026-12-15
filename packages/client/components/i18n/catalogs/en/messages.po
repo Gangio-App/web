@@ -7222,6 +7222,8 @@ msgstr "One-time rewards for setting things up"
 #: src/interface/channels/text/MemberSidebar.tsx
 #: src/interface/channels/text/MemberSidebar.tsx
 #: components/ui/components/features/profiles/ProfileStatus.tsx
+#: components/modal/modals/ShopCheckout.tsx
+#: components/modal/modals/ShopCheckout.tsx
 msgid "Online"
 msgstr "Online"
 

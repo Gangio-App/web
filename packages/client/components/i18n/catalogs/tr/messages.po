@@ -7100,6 +7100,8 @@ msgstr "Hesabını kurarken alacağın tek seferlik ödüller"
 #: src/interface/channels/text/MemberSidebar.tsx
 #: src/interface/channels/text/MemberSidebar.tsx
 #: components/ui/components/features/profiles/ProfileStatus.tsx
+#: components/modal/modals/ShopCheckout.tsx
+#: components/modal/modals/ShopCheckout.tsx
 msgid "Online"
 msgstr "Çevrim içi"
 

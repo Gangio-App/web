@@ -5,7 +5,6 @@ import { styled } from "styled-system/jsx";
 
 import { GangCoin } from "@revolt/app/interface/GangCoin";
 import { Nameplate } from "@revolt/app/interface/Nameplate";
-import { SHOP_HERO } from "@revolt/app/interface/ShopArt";
 import { useClient } from "@revolt/client";
 import { type ShopItem, type ShopProfile, shopBuy } from "@revolt/common/lib/gangio";
 import { useModals } from "@revolt/modal";
@@ -82,6 +81,135 @@ function ItemArt(props: { item: ShopItem; size: number; nameSize?: number }) {
     </Show>
   );
 }
+
+/**
+ * Nameplate preview: a member list where you stand out with the plate, and
+ * your user bar wearing it
+ */
+function PlateScene(props: { item: ShopItem }) {
+  const client = useClient();
+  const me = () => client().user;
+  const others = [
+    { n: "nova", c: "#f59e0b" },
+    { n: "pixel", c: "#22d3ee" },
+    { n: "mira", c: "#f472b6" },
+    { n: "ozzy", c: "#a3e635" },
+  ];
+  const Other = (o: { n: string; c: string }) => (
+    <div class="row">
+      <span class="ph" style={{ background: o.c }}>
+        {o.n.slice(0, 1).toUpperCase()}
+      </span>
+      <span class="nm">{o.n}</span>
+    </div>
+  );
+  return (
+    <Plates>
+      <div class="list">
+        <span class="cat">
+          <Trans>Online</Trans> — 5
+        </span>
+        <Other {...others[0]} />
+        <Other {...others[1]} />
+        <div class="row me">
+          <Nameplate src={props.item.image ?? undefined} playing dim />
+          <Avatar size={32} src={me()?.animatedAvatarURL} fallback={me()?.displayName} />
+          <span class="nm">{me()?.displayName ?? "gangio"}</span>
+        </div>
+        <Other {...others[2]} />
+        <Other {...others[3]} />
+      </div>
+      <div class="bar">
+        <Nameplate src={props.item.image ?? undefined} playing dim="strong" />
+        <Avatar size={34} src={me()?.animatedAvatarURL} fallback={me()?.displayName} />
+        <span class="who">
+          <strong>{me()?.displayName ?? "gangio"}</strong>
+          <small>
+            <Trans>Online</Trans>
+          </small>
+        </span>
+        <Symbol size={18}>mic</Symbol>
+        <Symbol size={18}>headphones</Symbol>
+        <Symbol size={18}>settings</Symbol>
+      </div>
+    </Plates>
+  );
+}
+
+const Plates = styled("div", {
+  base: {
+    position: "relative",
+    display: "flex",
+    flexDirection: "column",
+    gap: "14px",
+    width: "300px",
+    animation: "gangioRise 0.5s cubic-bezier(.2,.8,.2,1) both",
+    "& .list": {
+      display: "flex",
+      flexDirection: "column",
+      gap: "2px",
+      padding: "12px 8px",
+      borderRadius: "18px",
+      background: "color-mix(in srgb, var(--md-sys-color-surface-container) 92%, transparent)",
+      backdropFilter: "blur(14px)",
+      boxShadow: "0 24px 50px -20px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.06)",
+    },
+    "& .cat": {
+      padding: "2px 8px 8px",
+      fontSize: "11.5px",
+      fontWeight: 800,
+      letterSpacing: "0.05em",
+      textTransform: "uppercase",
+      color: "var(--md-sys-color-on-surface-variant)",
+    },
+    "& .row": {
+      position: "relative",
+      isolation: "isolate",
+      overflow: "hidden",
+      display: "flex",
+      alignItems: "center",
+      gap: "10px",
+      height: "44px",
+      padding: "0 8px",
+      borderRadius: "10px",
+      opacity: 0.55,
+    },
+    "& .row.me": {
+      opacity: 1,
+      color: "#fff",
+      transform: "scale(1.04)",
+      boxShadow: "0 12px 28px -12px rgba(0, 0, 0, 0.8)",
+    },
+    "& .ph": {
+      display: "grid",
+      placeItems: "center",
+      width: "32px",
+      height: "32px",
+      borderRadius: "50%",
+      fontSize: "13px",
+      fontWeight: 900,
+      color: "#111",
+    },
+    "& .nm": { fontSize: "15px", fontWeight: 700 },
+    "& .bar": {
+      position: "relative",
+      isolation: "isolate",
+      overflow: "hidden",
+      display: "flex",
+      alignItems: "center",
+      gap: "10px",
+      height: "54px",
+      padding: "0 12px 0 10px",
+      borderRadius: "16px",
+      color: "#fff",
+      background: "var(--md-sys-color-surface-container-high)",
+      boxShadow: "0 18px 40px -16px rgba(0, 0, 0, 0.75)",
+    },
+    "& .bar .who": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", lineHeight: 1.2 },
+    "& .bar strong": { fontSize: "14px", fontWeight: 800 },
+    "& .bar small": { fontSize: "12px", opacity: 0.75 },
+  },
+});
 
 const PlateArt = styled("span", {
   base: {
@@ -229,10 +357,11 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
           </div>
         </div>
 
-        <div class="scene" style={{ "--hero": `url('${SHOP_HERO}')` }}>
+        <div class="scene" style={{ "--hero": "url('/assets/web/genesis_page/genesis_page_header_bg.webp')" }}>
           <button class="close" aria-label={t`Close`} onClick={props.onClose}>
             <Symbol size={18}>close</Symbol>
           </button>
+          <Show when={props.item.type === "nameplate"} fallback={<>
           <div class="card">
             <div class="banner" />
             <div class="avatar">
@@ -283,6 +412,9 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
               <Symbol size={18}>sentiment_satisfied</Symbol>
             </div>
           </div>
+          </>}>
+            <PlateScene item={props.item} />
+          </Show>
         </div>
       </Details>
     </Dialog>
