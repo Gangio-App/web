@@ -229,7 +229,7 @@ function Floating(props: FloatingElement & { mouseX: number; mouseY: number }) {
     <Motion
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.1, easing: [0.87, 0, 0.13, 1] }}
+      transition={{ duration: 0.06, easing: "ease-out" }}
     >
       <div
         ref={setFloating}
@@ -240,7 +240,7 @@ function Floating(props: FloatingElement & { mouseX: number; mouseY: number }) {
           "z-index": (999 - (props.show()?.userCard ? 1 : 0)).toString(),
         }}
       >
-        <div class={pop} style={{ "transform-origin": origin() }}>
+        <div class={props.show()?.tooltip ? tipPop : pop} style={{ "transform-origin": origin() }}>
         <Switch>
           <Match when={props.show()?.tooltip}>
             <TooltipBase>
@@ -277,6 +277,12 @@ function Floating(props: FloatingElement & { mouseX: number; mouseY: number }) {
 const noScrollbar = css({
   scrollbarWidth: "none",
   "&::-webkit-scrollbar": { display: "none" },
+});
+
+// tooltips: a quick springy pop out of the side the arrow points from
+const tipPop = css({
+  animation: "gangioTipPop 0.2s cubic-bezier(.2, .9, .3, 1) both",
+  "@media (prefers-reduced-motion: reduce)": { animation: "none" },
 });
 
 // grow from 96% and settle, out of the side that faces the trigger

@@ -1702,6 +1702,7 @@ msgid "Boost pool"
 msgstr "Boost pool"
 
 #: src/interface/navigation/channels/ServerSidebar.tsx
+#: src/interface/navigation/channels/ServerSidebar.tsx
 msgid "Boost this server"
 msgstr "Boost this server"
 
@@ -2726,6 +2727,7 @@ msgstr "Copy one channel's permissions (@everyone and every role) to all the oth
 msgid "Copy role ID"
 msgstr "Copy role ID"
 
+#: src/interface/navigation/channels/ServerSidebar.tsx
 #: components/app/menus/ServerContextMenu.tsx
 msgid "Copy server ID"
 msgstr "Copy server ID"
@@ -2911,6 +2913,7 @@ msgstr "Create bot"
 #~ msgid "Create Bot"
 #~ msgstr "Create Bot"
 
+#: src/interface/navigation/channels/ServerSidebar.tsx
 #: components/app/menus/ServerSidebarContextMenu.tsx
 #: components/app/menus/CategoryContextMenu.tsx
 msgid "Create category"
@@ -2920,6 +2923,7 @@ msgstr "Create category"
 msgid "Create Category"
 msgstr "Create Category"
 
+#: src/interface/navigation/channels/ServerSidebar.tsx
 #: src/interface/navigation/channels/ServerSidebar.tsx
 #: src/interface/navigation/channels/ServerSidebar.tsx
 #: components/app/menus/ServerSidebarContextMenu.tsx
@@ -3705,6 +3709,10 @@ msgstr "Edit Profile"
 #: components/app/menus/UserContextMenu.tsx
 msgid "Edit roles"
 msgstr "Edit roles"
+
+#: src/interface/navigation/channels/ServerSidebar.tsx
+msgid "Edit server profile"
+msgstr "Edit server profile"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Edit the server's information and settings"
@@ -5357,6 +5365,10 @@ msgstr "Invite only"
 msgid "Invite Others"
 msgstr "Invite Others"
 
+#: src/interface/navigation/channels/ServerSidebar.tsx
+msgid "Invite people"
+msgstr "Invite people"
+
 #: src/interface/navigation/VoiceConnected.tsx
 #: src/interface/navigation/VoiceConnected.tsx
 msgid "Invite to voice"
@@ -5685,6 +5697,7 @@ msgstr "Leave Call"
 msgid "Leave group"
 msgstr "Leave group"
 
+#: src/interface/navigation/channels/ServerSidebar.tsx
 #: components/app/menus/ServerContextMenu.tsx
 msgid "Leave server"
 msgstr "Leave server"
@@ -5982,6 +5995,7 @@ msgstr "Mark as mature"
 #~ msgid "Mark as Mature"
 #~ msgstr "Mark as Mature"
 
+#: src/interface/navigation/channels/ServerSidebar.tsx
 #: components/ui/components/features/messaging/bars/NewMessages.tsx
 #: components/modal/modals/Inbox.tsx
 #: components/modal/modals/Inbox.tsx
@@ -8064,6 +8078,7 @@ msgstr "Report issues and discuss improvements with us directly."
 msgid "Report message"
 msgstr "Report message"
 
+#: src/interface/navigation/channels/ServerSidebar.tsx
 #: components/app/menus/ServerContextMenu.tsx
 msgid "Report server"
 msgstr "Report server"
@@ -8809,6 +8824,10 @@ msgstr "Server profiles"
 #: components/app/interface/settings/server/roles/ServerRoleOverview.tsx
 #~ msgid "Server Roles"
 #~ msgstr "Server Roles"
+
+#: src/interface/navigation/channels/ServerSidebar.tsx
+msgid "Server settings"
+msgstr "Server settings"
 
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
 #: components/app/interface/settings/user/profile/EditProfile.tsx

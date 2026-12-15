@@ -92,6 +92,7 @@ export function UserPanel() {
                   <FitText>
                     <NameGlow userId={me().id}>{me().displayName}</NameGlow>
                   </FitText>
+                  <GenesisIcon userId={me().id} size={15} />
                 </span>
                 <span class="sub">
                   <span class="status">{me().status?.text || presenceLabel()}</span>
@@ -527,7 +528,8 @@ const Panel = styled("div", {
     },
     "& .me[data-open]": { background: "rgba(255, 255, 255, 0.1)" },
     "& .who": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", lineHeight: 1.25 },
-    "& .name": { display: "block", minWidth: 0, fontSize: "14px", fontWeight: 700 },
+    "& .name": { display: "flex", alignItems: "center", gap: "5px", minWidth: 0, fontSize: "14px", fontWeight: 700 },
+    "& .name > :first-child": { minWidth: 0 },
     "& .sub": { position: "relative", height: "16px", overflow: "hidden", fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
     "& .sub > span": {
       position: "absolute",

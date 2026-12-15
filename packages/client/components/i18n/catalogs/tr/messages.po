@@ -11395,3 +11395,12 @@ msgstr "İşaretin üst üste 3, 6, 9 ve 12 ay Genesis'ten sonra renk değiştir
 
 msgid "Your mark shows next to your name in chat, the member list and on your profile."
 msgstr "İşaretin sohbette, üye listesinde ve profilinde adının yanında görünür."
+
+msgid "Edit server profile"
+msgstr "Sunucu profilini düzenle"
+
+msgid "Invite people"
+msgstr "Kişileri davet et"
+
+msgid "Server settings"
+msgstr "Sunucu ayarları"

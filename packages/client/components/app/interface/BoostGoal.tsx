@@ -181,7 +181,7 @@ const HoverCard = styled("div", {
     color: "var(--md-sys-color-on-surface)",
     background: "var(--md-sys-color-surface-container-high)",
     boxShadow: "0 16px 40px -12px rgba(0, 0, 0, 0.6), inset 0 0 0 1px var(--gangio-divider)",
-    animation: "gangioMenuRise 0.18s cubic-bezier(.23, 1, .32, 1)",
+    animation: "gangioTipPopCentered 0.22s cubic-bezier(.2, .9, .3, 1) both",
     transformOrigin: "top center",
     "& .head": { display: "flex", alignItems: "center", gap: "10px" },
     "& .head img": { width: "28px", height: "28px" },

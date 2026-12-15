@@ -353,7 +353,7 @@ function ServerInfo(
               // a picked item does its thing, then the menu goes away
               onClick={() => setTimeout(() => setOpen(false))}
             >
-              {props.menuGenerator(props.server).contextMenu?.()}
+              <ServerHeaderMenu server={props.server} canManageServer={props.canManageServer} />
             </HeaderMenu>
           </Portal>
         )}
@@ -497,16 +497,148 @@ const ServerMenuButton = styled("button", {
 });
 
 /** The server menu, under the header and as wide as it */
+/**
+ * Everything you can do with a server, under its name (like micup and Discord)
+ */
+function ServerHeaderMenu(props: { server: Server; canManageServer: boolean }) {
+  const { openModal } = useModals();
+  const client = useClient();
+  const owner = () => props.server.ownerId === client().user?.id;
+  const inviteChannel = () => props.server.channels.find((c) => c.havePermission("InviteOthers"));
+  const can = (p: Parameters<Server["havePermission"]>[0]) => props.server.havePermission(p);
+  const unread = () => props.server.channels.some((c) => c.unread);
+
+  const Item = (p: { icon: string; label: JSX.Element; onClick: () => void; tone?: "boost" | "accent" | "danger" }) => (
+    <button class="item" data-tone={p.tone} onClick={p.onClick}>
+      <span>{p.label}</span>
+      <Symbol size={20}>{p.icon}</Symbol>
+    </button>
+  );
+
+  return (
+    <div class="menu">
+      <Item
+        tone="boost"
+        icon="rocket_launch"
+        label={<Trans>Boost this server</Trans>}
+        onClick={() => openModal({ type: "server_boost", server: props.server })}
+      />
+      <Show when={inviteChannel()}>
+        <Item
+          tone="accent"
+          icon="person_add"
+          label={<Trans>Invite people</Trans>}
+          onClick={() => openModal({ type: "create_invite", channel: inviteChannel()! })}
+        />
+      </Show>
+      <Show when={props.canManageServer || can("ManageRole") || can("ManageCustomisation") || can("BanMembers")}>
+        <Item
+          icon="settings"
+          label={<Trans>Server settings</Trans>}
+          onClick={() => openModal({ type: "settings", config: "server", context: props.server })}
+        />
+      </Show>
+      <Show when={can("ManageChannel")}>
+        <Item
+          icon="add_circle"
+          label={<Trans>Create channel</Trans>}
+          onClick={() => openModal({ type: "create_channel", server: props.server })}
+        />
+        <Item
+          icon="create_new_folder"
+          label={<Trans>Create category</Trans>}
+          onClick={() => openModal({ type: "create_category", server: props.server })}
+        />
+      </Show>
+      <i class="sep" />
+      <Show when={unread()}>
+        <Item icon="mark_chat_read" label={<Trans>Mark as read</Trans>} onClick={() => props.server.ack()} />
+      </Show>
+      <Show when={props.server.member}>
+        <Item
+          icon="account_circle"
+          label={<Trans>Edit server profile</Trans>}
+          onClick={() => openModal({ type: "server_identity", member: props.server.member! })}
+        />
+      </Show>
+      <Item
+        icon="badge"
+        label={<Trans>Copy server ID</Trans>}
+        onClick={() => navigator.clipboard.writeText(props.server.id)}
+      />
+      <Show when={!owner()}>
+        <i class="sep" />
+        <Item
+          tone="danger"
+          icon="flag"
+          label={<Trans>Report server</Trans>}
+          onClick={() => openModal({ type: "report_content", target: props.server, client: client() })}
+        />
+        <Item
+          tone="danger"
+          icon="logout"
+          label={<Trans>Leave server</Trans>}
+          onClick={() => openModal({ type: "leave_server", server: props.server })}
+        />
+      </Show>
+    </div>
+  );
+}
+
 const HeaderMenu = styled("div", {
   base: {
     position: "fixed",
     zIndex: 120,
     maxHeight: "calc(100vh - 120px)",
     overflowY: "auto",
+    padding: "6px",
+    borderRadius: "14px",
+    background: "var(--md-sys-color-surface-container-high)",
+    boxShadow: "0 18px 44px -14px rgba(0, 0, 0, 0.65), inset 0 0 0 1px var(--gangio-divider)",
     transformOrigin: "top center",
-    animation: "gangioDrop 0.16s cubic-bezier(.22,1,.36,1)",
-    // the shared menu grows to the panel's width
-    "& > *": { width: "100% !important", minWidth: "0 !important", maxWidth: "none !important" },
+    animation: "gangioTipPop 0.2s cubic-bezier(.2, .9, .3, 1) both",
+    "& .menu": { display: "flex", flexDirection: "column", gap: "1px" },
+    "& .item": {
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: "12px",
+      width: "100%",
+      height: "38px",
+      padding: "0 10px 0 12px",
+      border: "none",
+      borderRadius: "9px",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "14px",
+      fontWeight: 600,
+      textAlign: "left",
+      color: "var(--md-sys-color-on-surface)",
+      background: "transparent",
+      opacity: 0,
+      animation: "gangioFadeUp 0.2s cubic-bezier(.2, .8, .2, 1) forwards",
+      transition: "background 0.1s, color 0.1s",
+      "& svg, & .material-symbols-outlined": { color: "var(--md-sys-color-on-surface-variant)", transition: "color 0.1s" },
+      _hover: { color: "var(--md-sys-color-on-primary)", background: "var(--md-sys-color-primary)" },
+      "&:hover svg, &:hover .material-symbols-outlined": { color: "inherit" },
+    },
+    // items drop in one after another
+    "& .item:nth-child(2)": { animationDelay: "0.02s" },
+    "& .item:nth-child(3)": { animationDelay: "0.04s" },
+    "& .item:nth-child(4)": { animationDelay: "0.06s" },
+    "& .item:nth-child(5)": { animationDelay: "0.08s" },
+    "& .item:nth-child(n+6)": { animationDelay: "0.1s" },
+    "& .item[data-tone=boost]": { color: "#10b981" },
+    "& .item[data-tone=boost] svg, & .item[data-tone=boost] .material-symbols-outlined": { color: "#10b981" },
+    "& .item[data-tone=boost]:hover": { color: "#fff", background: "#10b981" },
+    "& .item[data-tone=accent]": { color: "var(--md-sys-color-primary)" },
+    "& .item[data-tone=accent] svg, & .item[data-tone=accent] .material-symbols-outlined": { color: "var(--md-sys-color-primary)" },
+    "& .item[data-tone=accent]:hover": { color: "var(--md-sys-color-on-primary)" },
+    "& .item[data-tone=danger]": { color: "var(--md-sys-color-error)" },
+    "& .item[data-tone=danger] svg, & .item[data-tone=danger] .material-symbols-outlined": { color: "var(--md-sys-color-error)" },
+    "& .item[data-tone=danger]:hover": { color: "#fff", background: "var(--md-sys-color-error)" },
+    "& .item:hover svg, & .item:hover .material-symbols-outlined": { color: "inherit !important" },
+    "& .sep": { display: "block", height: "1px", margin: "4px 8px", background: "var(--gangio-divider)" },
   },
 });
 

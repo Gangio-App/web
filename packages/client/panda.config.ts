@@ -218,6 +218,18 @@ export default defineConfig({
           "0%": { opacity: 0, transform: "translateX(16px)" },
           "100%": { opacity: 1, transform: "translateX(0)" },
         },
+        // tooltips and hover cards: quick pop with a touch of spring
+        gangioTipPop: {
+          "0%": { opacity: 0, transform: "scale(0.88)" },
+          "55%": { opacity: 1, transform: "scale(1.025)" },
+          "100%": { opacity: 1, transform: "scale(1)" },
+        },
+        // same, for cards centred with translateX(-50%)
+        gangioTipPopCentered: {
+          "0%": { opacity: 0, transform: "translateX(-50%) translateY(-4px) scale(0.9)" },
+          "55%": { opacity: 1, transform: "translateX(-50%) translateY(0) scale(1.02)" },
+          "100%": { opacity: 1, transform: "translateX(-50%) translateY(0) scale(1)" },
+        },
         gangioSettleIn: {
           "0%": { opacity: 0, transform: "scale(0.96)" },
           "100%": { opacity: 1, transform: "scale(1)" },
