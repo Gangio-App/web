@@ -117,6 +117,21 @@ export function MessageComposition(props: Props) {
   );
   
   const [slowModeCooldown, setSlowModeCooldown] = createSignal(0);
+
+  /**
+   * When our timeout in this server ends. Time isn't reactive, so tick once a
+   * second while it runs: the message box comes back by itself when it ends.
+   */
+  const [clock, setClock] = createSignal(Date.now());
+  const clockTimer = setInterval(() => {
+    const at = props.channel.server?.member?.timeout;
+    if (at && at.getTime() > Date.now() - 2000) setClock(Date.now());
+  }, 1000);
+  onCleanup(() => clearInterval(clockTimer));
+  const timedOutUntil = () => {
+    const at = props.channel.server?.member?.timeout;
+    return at && at.getTime() > clock() ? at : undefined;
+  };
   /** Tone for the next message (joke, serious, …) */
   const [tone, setTone] = createSignal<ToneKey>();
   const [toneMenu, setToneMenu] = createSignal(false);
@@ -668,7 +683,8 @@ export function MessageComposition(props: Props) {
                 ? t`Message ${props.channel.recipient?.username}`
                 : t`Message ${props.channel.name}`
           }
-          sendingAllowed={props.channel.havePermission("SendMessage")}
+          sendingAllowed={(clock(), props.channel.havePermission("SendMessage"))}
+          timedOutUntil={timedOutUntil()}
           slowMode={getSlowModeSeconds()}
           slowModeCooldown={slowModeCooldown()}
           autoCompleteSearchSpace={searchSpace}

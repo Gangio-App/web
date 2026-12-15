@@ -32,7 +32,7 @@ import { VoiceNoticeHost, showVoiceNotice } from "./components/VoiceNotice";
 import { CallEncryption, callEncryptionSupported } from "./e2ee";
 import { nodeUrl, pickVoiceNode } from "./nodes";
 import { playSound } from "../common/lib/sounds";
-import { activityFromTitle, pingStreaming, setMyActivity, setStreamThumb, snapshotTrack } from "../common/lib/gangio";
+import { activityFromTitle, afkSettings, pingStreaming, setMyActivity, setStreamThumb, snapshotTrack } from "../common/lib/gangio";
 
 /** Title of the window picked in the desktop share picker */
 let lastShareTitle: string | undefined;
@@ -646,6 +646,77 @@ export function VoiceContext(props: { children: JSX.Element }) {
     c.on("voiceMove", onMove);
     onCleanup(() => c.removeListener("voiceMove", onMove));
   });
+
+  /**
+   * AFK: in a server with an AFK channel, someone who hasn't talked (or had
+   * their camera or screen share on) for the server's idle time is moved to
+   * it, through the normal join so everyone sees the move. In the AFK channel
+   * itself the mic stays off.
+   */
+  createEffect(
+    on(
+      () => [voice.room(), voice.channel()] as const,
+      ([room, channel]) => {
+        const server = channel?.server;
+        if (!room || !channel || !server) return;
+
+        let last = Date.now();
+        let settings: { channel: string | null; minutes: number } | undefined;
+        let moving = false;
+        const inAfk = () => settings?.channel === channel.id;
+
+        const muteForAfk = () => {
+          if (inAfk() && room.localParticipant.isMicrophoneEnabled) {
+            void voice.toggleMute();
+            showVoiceNotice("bedtime", t`This is the AFK channel, so your mic stays off here`);
+          }
+        };
+        const onSpeakers = (speakers: { isLocal: boolean }[]) => {
+          if (speakers.some((p) => p.isLocal)) last = Date.now();
+        };
+        const onLocalMic = (pub: { source?: Track.Source }, participant?: { isLocal: boolean }) => {
+          if (participant && !participant.isLocal) return;
+          if (pub.source === Track.Source.Microphone) muteForAfk();
+        };
+        room.on(RoomEvent.ActiveSpeakersChanged, onSpeakers);
+        room.on(RoomEvent.LocalTrackPublished, onLocalMic as never);
+        room.on(RoomEvent.TrackUnmuted, onLocalMic as never);
+
+        void afkSettings(state.auth.getSession()?.token, server.id).then((s) => {
+          settings = s;
+          muteForAfk();
+        });
+
+        const timer = setInterval(async () => {
+          if (moving || !settings?.channel || inAfk() || voice.state() !== "CONNECTED") return;
+          const me = room.localParticipant;
+          if (me.isCameraEnabled || me.isScreenShareEnabled) last = Date.now();
+          if (Date.now() - last < settings.minutes * 60_000) return;
+
+          const target = client()?.channels.get(settings.channel);
+          if (!target) return;
+          moving = true;
+          const viewing = location.pathname.includes(channel.id);
+          try {
+            await voice.connect(target);
+            if (viewing) navigate(target.path);
+            const name = target.name ?? "";
+            showVoiceNotice("bedtime", t`You were quiet for a while, so you were moved to ${name}`);
+          } catch (e) {
+            console.warn("[afk] could not move", e);
+            moving = false;
+          }
+        }, 15_000);
+
+        onCleanup(() => {
+          clearInterval(timer);
+          room.off(RoomEvent.ActiveSpeakersChanged, onSpeakers);
+          room.off(RoomEvent.LocalTrackPublished, onLocalMic as never);
+          room.off(RoomEvent.TrackUnmuted, onLocalMic as never);
+        });
+      },
+    ),
+  );
 
   // While sharing, upload a small preview frame for the voice list hover card
   let thumbTimer: ReturnType<typeof setInterval> | undefined;

@@ -6,7 +6,15 @@ import type { API } from "stoat.js";
 
 import { useClient } from "@revolt/client";
 import { CONFIGURATION } from "@revolt/common";
-import { boostFor, boostStatus, serverBoostLevel, setBoostAnnounce } from "@revolt/common/lib/gangio";
+import {
+  AFK_MINUTES,
+  afkSettings,
+  boostFor,
+  boostStatus,
+  serverBoostLevel,
+  setAfkSettings,
+  setBoostAnnounce,
+} from "@revolt/common/lib/gangio";
 import { useState } from "@revolt/state";
 import { useModals } from "@revolt/modal";
 import { CircularProgress, Form2 } from "@revolt/ui";
@@ -306,7 +314,35 @@ export default function ServerOverview(props: ServerSettingsProps) {
       });
   });
 
+  // AFK channel and idle time also live in the Gangio service
+  const [afkChannel, setAfkChannel] = createSignal<string | null>(null);
+  const [afkMinutes, setAfkMinutes] = createSignal(5);
+  const [afkSaved, setAfkSaved] = createSignal<string>();
+  const afkKey = () => `${afkChannel() ?? ""}:${afkMinutes()}`;
+  const afkDirty = () => afkSaved() !== undefined && afkKey() !== afkSaved();
+  onMount(() => {
+    afkSettings(state.auth.getSession()?.token, props.server.id, true).then((a) => {
+      setAfkChannel(a.channel);
+      setAfkMinutes(a.minutes);
+      setAfkSaved(`${a.channel ?? ""}:${a.minutes}`);
+    });
+  });
+
   async function saveAll(e: Event) {
+    if (afkDirty()) {
+      setBoostSaving(true);
+      try {
+        await setAfkSettings(state.auth.getSession()?.token, props.server.id, {
+          channel: afkChannel(),
+          minutes: afkMinutes(),
+        });
+        setAfkSaved(afkKey());
+      } catch (err) {
+        showError(err);
+      } finally {
+        setBoostSaving(false);
+      }
+    }
     if (boostDirty()) {
       setBoostSaving(true);
       try {
@@ -329,6 +365,17 @@ export default function ServerOverview(props: ServerSettingsProps) {
   ];
 
   const textChannels = () => props.server.channels.filter((c) => c.type === "TextChannel");
+  const voiceChannels = () => props.server.channels.filter((c) => c.isVoice);
+  function minutesLabel(m: number) {
+    switch (m) {
+      case 1:
+        return t`1 minute`;
+      case 60:
+        return t`1 hour`;
+      default:
+        return t`${m} minutes`;
+    }
+  }
 
   return (
     <Page>
@@ -472,7 +519,49 @@ export default function ServerOverview(props: ServerSettingsProps) {
         </SettingsCard>
       </SettingsSection>
 
-      <Show when={editGroup.isDirty || boostDirty()}>
+      <SettingsSection
+        id="idle"
+        title={<Trans>Idle settings</Trans>}
+        description={<Trans>Move people who stopped talking to a quiet channel, so the busy ones stay tidy.</Trans>}
+      >
+        <SettingsCard>
+          <SettingsRow
+            icon="bedtime"
+            title={<Trans>AFK channel</Trans>}
+            description={<Trans>People are moved here when idle. They're muted while they're in it.</Trans>}
+            control={
+              <Dropdown
+                width="240px"
+                label={t`AFK channel`}
+                value={afkChannel() ?? "none"}
+                disabled={!canManageServer() || afkSaved() === undefined}
+                options={[
+                  { value: "none", label: t`No AFK channel`, icon: "block" },
+                  ...voiceChannels().map((c) => ({ value: c.id, label: c.name, icon: "volume_up" })),
+                ]}
+                onChange={(v) => setAfkChannel(v === "none" ? null : v)}
+              />
+            }
+          />
+          <SettingsRow
+            icon="timer"
+            title={<Trans>AFK timeout</Trans>}
+            description={<Trans>How long someone can be quiet (no talking, camera or screen share) before they're moved.</Trans>}
+            control={
+              <Dropdown
+                width="240px"
+                label={t`AFK timeout`}
+                value={String(afkMinutes())}
+                disabled={!canManageServer() || !afkChannel()}
+                options={AFK_MINUTES.map((m) => ({ value: String(m), label: minutesLabel(m), icon: "schedule" }))}
+                onChange={(v) => setAfkMinutes(Number(v))}
+              />
+            }
+          />
+        </SettingsCard>
+      </SettingsSection>
+
+      <Show when={editGroup.isDirty || boostDirty() || afkDirty()}>
         <SaveBar>
           <span>
             <Show when={editGroup.errors?.error} fallback={<Trans>Careful, you have unsaved changes!</Trans>}>
@@ -488,6 +577,9 @@ export default function ServerOverview(props: ServerSettingsProps) {
             onClick={() => {
               onReset();
               setBoostChannel(boostSaved());
+              const [c, m] = (afkSaved() ?? ":5").split(":");
+              setAfkChannel(c || null);
+              setAfkMinutes(Number(m) || 5);
             }}
           >
             <Trans>Reset</Trans>

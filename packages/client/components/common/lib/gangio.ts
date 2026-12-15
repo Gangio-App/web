@@ -556,6 +556,29 @@ async function socialCall<T>(path: string, token: string | undefined, body: Reco
   return data as T;
 }
 
+/** AFK lengths a server can pick, in minutes */
+export const AFK_MINUTES = [1, 5, 15, 30, 60] as const;
+export interface AfkSettings {
+  /** Voice channel idle people are moved to, null when the server has none */
+  channel: string | null;
+  /** Minutes without talking before they're moved */
+  minutes: number;
+}
+const afkCache = new Map<string, { at: number; value: Promise<AfkSettings> }>();
+/** A server's AFK settings (members can read them), cached for a few minutes */
+export function afkSettings(token: string | undefined, server: string, fresh = false) {
+  const hit = afkCache.get(server);
+  if (!fresh && hit && Date.now() - hit.at < 5 * 60_000) return hit.value;
+  const value = socialCall<AfkSettings>("afk/get", token, { server }).catch(() => ({ channel: null, minutes: 5 }));
+  afkCache.set(server, { at: Date.now(), value });
+  return value;
+}
+/** Change a server's AFK settings (needs Manage Server) */
+export async function setAfkSettings(token: string | undefined, server: string, value: AfkSettings) {
+  await socialCall("afk/set", token, { server, ...value });
+  afkCache.set(server, { at: Date.now(), value: Promise.resolve(value) });
+}
+
 /** Poll message marker */
 export const POLL_MESSAGE = /^gangio:poll\/([a-f0-9]{16})$/;
 /** Forwarded message marker */

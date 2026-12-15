@@ -32,6 +32,7 @@ import MdFace from "@material-design-icons/svg/outlined/face.svg?component-solid
 import MdMicOff from "@material-design-icons/svg/outlined/mic_off.svg?component-solid";
 import MdPersonAddAlt from "@material-design-icons/svg/outlined/person_add_alt.svg?component-solid";
 import MdPersonRemove from "@material-design-icons/svg/outlined/person_remove.svg?component-solid";
+import MdTimer from "@material-design-icons/svg/outlined/timer.svg?component-solid";
 import MdReport from "@material-design-icons/svg/outlined/report.svg?component-solid";
 
 import MdChecked from "@material-symbols/svg-400/outlined/check_box.svg?component-solid";
@@ -171,6 +172,13 @@ export function UserContextMenu(props: {
   /**
    * Ban the member
    */
+  function timeoutMember() {
+    openModal({
+      type: "timeout_member",
+      member: props.member!,
+    });
+  }
+
   function banMember() {
     openModal({
       type: "ban_member",
@@ -441,7 +449,23 @@ export function UserContextMenu(props: {
             <Trans>Edit roles</Trans>
           </ContextMenuButton>
         </Show>
-        {/** TODO: #287 timeout users */}
+        <Show
+          when={
+            !props.user.self &&
+            !props.user.bot &&
+            props.member?.server?.havePermission("TimeoutMembers") &&
+            props.member.inferiorTo(props.member.server.member!)
+          }
+        >
+          <ContextMenuButton icon={MdTimer} onClick={timeoutMember} destructive>
+            <Show
+              when={(props.member?.timeout?.getTime() ?? 0) > Date.now()}
+              fallback={<Trans>Time out member</Trans>}
+            >
+              <Trans>Change timeout</Trans>
+            </Show>
+          </ContextMenuButton>
+        </Show>
         <Show
           when={
             !props.user.self &&

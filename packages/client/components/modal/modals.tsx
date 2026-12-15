@@ -42,6 +42,7 @@ import { InviteModal } from "./modals/Invite";
 import { InboxModal } from "./modals/Inbox";
 import { JoinServerModal } from "./modals/JoinServer";
 import { KickMemberModal } from "./modals/KickMember";
+import { TimeoutMemberModal } from "./modals/TimeoutMember";
 import { SendGiftModal } from "./modals/SendGift";
 import { ShopCheckoutModal, ShopItemModal } from "./modals/ShopCheckout";
 import { ShopGiftModal } from "./modals/ShopGift";
@@ -164,6 +165,8 @@ export function RenderModal(props: ActiveModal & { onClose: () => void }) {
       return <JoinServerModal {...modalProps} />;
     case "kick_member":
       return <KickMemberModal {...modalProps} />;
+    case "timeout_member":
+      return <TimeoutMemberModal {...modalProps} />;
     case "create_poll":
       return <CreatePollModal {...modalProps} />;
     case "create_capsule":

@@ -77,6 +77,11 @@ interface Props {
   sendingAllowed: boolean;
 
   /**
+   * Set while we're timed out in this server
+   */
+  timedOutUntil?: Date;
+
+  /**
    * Auto complete config
    */
   autoCompleteSearchSpace?: Accessor<AutoCompleteSearchSpace>;
@@ -264,6 +269,14 @@ export function MessageBox(props: Props) {
             </>
           }
         >
+          <Match when={props.timedOutUntil}>
+            <Blocked align>
+              <Trans>
+                You're timed out. You can talk again at{" "}
+                {props.timedOutUntil!.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}.
+              </Trans>
+            </Blocked>
+          </Match>
           <Match when={!props.sendingAllowed}>
             <Blocked align>
               <Trans>

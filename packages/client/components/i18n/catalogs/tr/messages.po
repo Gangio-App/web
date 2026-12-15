@@ -100,6 +100,11 @@ msgstr "{0} kanal açıklamasını değiştirdi"
 msgid "{0} changed the channel icon"
 msgstr "{0} kanal simgesini değiştirdi"
 
+#. placeholder {0}: Math.round(h / 24)
+#: components/modal/modals/TimeoutMember.tsx
+msgid "{0} days left"
+msgstr "{0} gün kaldı"
+
 #. placeholder {0}: price()
 #: src/interface/ShopNameplates.tsx
 msgid "{0} each"
@@ -377,6 +382,10 @@ msgstr "{days} gün kaldı"
 msgid "{emoji} emoji slots"
 msgstr "{emoji} emoji yeri"
 
+#: components/modal/modals/TimeoutMember.tsx
+msgid "{h} h left"
+msgstr "{h} sa kaldı"
+
 #: components/app/interface/channels/text/CapsuleCard.tsx
 msgid "{h}h {m}m {sec}s"
 msgstr "{h}sa {m}dk {sec}sn"
@@ -400,6 +409,14 @@ msgstr "{left} yuva kaldı"
 #: components/app/interface/settings/server/Boost.tsx
 #~ msgid "{level} boosts"
 #~ msgstr "{level} boost"
+
+#: components/modal/modals/TimeoutMember.tsx
+msgid "{m} min left"
+msgstr "{m} dk kaldı"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "{m} minutes"
+msgstr "{m} dakika"
 
 #: src/interface/GenesisShowcase.tsx
 #: components/modal/modals/Badges.tsx
@@ -671,19 +688,26 @@ msgstr "1 boost"
 #~ msgid "1 coin per active minute, up to {cap} a day"
 #~ msgstr "Aktif dakika başına 1 coin, günde en fazla {cap}"
 
+#: components/modal/modals/TimeoutMember.tsx
 #: components/modal/modals/CreatePoll.tsx
 msgid "1 day"
 msgstr "1 gün"
 
+#: components/modal/modals/TimeoutMember.tsx
 #: components/modal/modals/CustomStatus.tsx
 #: components/modal/modals/CreatePoll.tsx
 #: components/modal/modals/CreateCapsule.tsx
+#: components/app/interface/settings/server/Overview.tsx
 msgid "1 hour"
 msgstr "1 saat"
 
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 msgid "1 member wears this tag"
 msgstr "1 üye bu etiketi taşıyor"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "1 minute"
+msgstr "1 dakika"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 #: components/modal/modals/CreateCapsule.tsx
@@ -728,6 +752,7 @@ msgstr "1 süper tepki"
 msgid "1 vote"
 msgstr "1 oy"
 
+#: components/modal/modals/TimeoutMember.tsx
 #: components/modal/modals/CreatePoll.tsx
 #: components/modal/modals/CreateCapsule.tsx
 msgid "1 week"
@@ -767,6 +792,10 @@ msgstr "Ayda 1.000 coin"
 #: src/interface/Terms.tsx
 #~ msgid "1. Use License"
 #~ msgstr ""
+
+#: components/modal/modals/TimeoutMember.tsx
+msgid "10 minutes"
+msgstr "10 dakika"
 
 #: src/interface/Shop.tsx
 msgid "10% off applied"
@@ -914,6 +943,10 @@ msgstr "4 saat"
 #~ msgid "4. User-Generated Content"
 #~ msgstr "4. Kullanıcı Tarafından Oluşturulan İçerik"
 
+#: components/modal/modals/TimeoutMember.tsx
+msgid "5 minutes"
+msgstr "5 dakika"
+
 #: src/interface/Terms.tsx
 #~ msgid "5. Termination"
 #~ msgstr "5. Fesih"
@@ -949,6 +982,10 @@ msgstr "6 haneli kod"
 #: src/interface/Terms.tsx
 #~ msgid "6. Disclaimer of Warranties"
 #~ msgstr "6. Garanti Feragatnamesi"
+
+#: components/modal/modals/TimeoutMember.tsx
+msgid "60 seconds"
+msgstr "60 saniye"
 
 #~ msgid "6h"
 #~ msgstr "6sa"
@@ -1266,6 +1303,16 @@ msgstr "Gelişmiş"
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsOverview.tsx
 #~ msgid "Affects all roles and users"
 #~ msgstr "Tüm rolleri ve kullanıcıları etkiler"
+
+#: components/app/interface/settings/server/Overview.tsx
+#: components/app/interface/settings/server/Overview.tsx
+msgid "AFK channel"
+msgstr "AFK kanalı"
+
+#: components/app/interface/settings/server/Overview.tsx
+#: components/app/interface/settings/server/Overview.tsx
+msgid "AFK timeout"
+msgstr "AFK süresi"
 
 #: components/app/interface/settings/channel/Overview.tsx
 msgid "Age-restricted channel"
@@ -1914,6 +1961,7 @@ msgstr "İstediğim zaman iptal edebilir miyim?"
 msgid "Can we disconnect?"
 msgstr "Bağlantıyı kesebilir miyiz?"
 
+#: components/modal/modals/TimeoutMember.tsx
 #: components/modal/modals/SignOutSessions.tsx
 #: components/modal/modals/ServerIdentity.tsx
 #: components/modal/modals/SendGift.tsx
@@ -2063,6 +2111,10 @@ msgstr "Afişi değiştir"
 msgid "Change image"
 msgstr "Görseli değiştir"
 
+#: components/modal/modals/TimeoutMember.tsx
+msgid "Change it to"
+msgstr "Şununla değiştir"
+
 #: components/modal/modals/EditEmail.tsx
 msgid "Change login email"
 msgstr "Giriş e-postasını değiştir"
@@ -2091,6 +2143,10 @@ msgstr "Kendi kullanıcı adını değiştir"
 #: components/modal/modals/ServerIdentity.tsx
 msgid "Change server avatar"
 msgstr "Sunucu avatarını değiştir"
+
+#: components/app/menus/UserContextMenu.tsx
+msgid "Change timeout"
+msgstr "Zaman aşımını değiştir"
 
 #: components/modal/modals/EditUsername.tsx
 #: components/app/interface/settings/user/profile/UserProfileEditor.tsx
@@ -5059,6 +5115,14 @@ msgstr "Gangio verilerini nasıl kullanır"
 msgid "How it climbs"
 msgstr "Nasıl yükselir"
 
+#: components/app/interface/settings/server/Overview.tsx
+msgid "How long someone can be quiet (no talking, camera or screen share) before they're moved."
+msgstr "Birinin taşınmadan önce ne kadar sessiz kalabileceği (konuşma, kamera ya da ekran paylaşımı yok)."
+
+#: components/modal/modals/TimeoutMember.tsx
+msgid "How long?"
+msgstr "Ne kadar süre?"
+
 #: src/interface/FamilyCenterInfo.tsx
 msgid "How many guardians can connect?"
 msgstr "Kaç veli bağlanabilir?"
@@ -5158,6 +5222,10 @@ msgstr "fikirler"
 #: components/ui/components/features/profiles/ProfileStatus.tsx
 msgid "Idle"
 msgstr "Boşta"
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Idle settings"
+msgstr "Boşta kalma ayarları"
 
 #: src/interface/Privacy.tsx
 #~ msgid "If you have any questions about this Privacy Policy, please contact our support team."
@@ -6451,6 +6519,10 @@ msgstr "Üyeleri TaşıMute\" and \"Permission\" actions. I've maintained the co
 msgid "Move members between voice channels"
 msgstr "Üyeleri ses kanalları arasında taşı"
 
+#: components/app/interface/settings/server/Overview.tsx
+msgid "Move people who stopped talking to a quiet channel, so the busy ones stay tidy."
+msgstr "Konuşmayı bırakanları sessiz bir kanala taşı, kalabalık kanallar derli toplu kalsın."
+
 #: components/app/menus/UserContextMenu.tsx
 msgid "Move to"
 msgstr "Şuraya taşı"
@@ -6775,6 +6847,10 @@ msgstr "Takma Ad"
 #: components/app/interface/settings/user/DataPrivacy.tsx
 msgid "No ads. We don't sell your data."
 msgstr "Reklam yok. Verilerini satmıyoruz."
+
+#: components/app/interface/settings/server/Overview.tsx
+msgid "No AFK channel"
+msgstr "AFK kanalı yok"
 
 #: components/app/interface/settings/server/bans/ListBans.tsx
 msgid "No bans"
@@ -7514,6 +7590,10 @@ msgstr "Bekleyen istekler"
 #~ msgid "People"
 #~ msgstr "Kişiler"
 
+#: components/app/interface/settings/server/Overview.tsx
+msgid "People are moved here when idle. They're muted while they're in it."
+msgstr "Boşta kalanlar buraya taşınır. Buradayken mikrofonları kapalı olur."
+
 #: components/app/interface/settings/server/bans/ListBans.tsx
 msgid "People banned from this server can't rejoin until you lift the ban."
 msgstr "Bu sunucudan yasaklananlar, yasağı kaldırana kadar tekrar katılamaz."
@@ -8141,6 +8221,10 @@ msgstr "Tepkiyi kaldır"
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 msgid "Remove tag"
 msgstr "Etiketi kaldır"
+
+#: components/modal/modals/TimeoutMember.tsx
+msgid "Remove timeout"
+msgstr "Zaman aşımını kaldır"
 
 #: src/interface/Shop.tsx
 msgid "Removed"
@@ -10019,6 +10103,10 @@ msgstr "Tema"
 msgid "They already own everything in the shop."
 msgstr "Mağazadaki her şeye zaten sahip."
 
+#: components/modal/modals/TimeoutMember.tsx
+msgid "They can still read, but can't send messages, react or talk in voice until it ends."
+msgstr "Okuyabilirler, ama bitene kadar mesaj gönderemez, tepki veremez ve seste konuşamazlar."
+
 #: src/interface/GenesisShowcase.tsx
 msgid "They come off the servers when your membership ends. Put them back on any time after you rejoin."
 msgstr "Üyeliğin bittiğinde sunuculardan kalkar. Yeniden katıldığında istediğin zaman geri koy."
@@ -10116,6 +10204,10 @@ msgstr "Artık herkes seni böyle görüyor"
 msgid "This is how your chat looks. Changes apply as you make them."
 msgstr "Sohbetin böyle görünüyor. Değişiklikler anında uygulanır."
 
+#: components/rtc/state.tsx
+msgid "This is the AFK channel, so your mic stays off here"
+msgstr "Burası AFK kanalı, mikrofonun burada kapalı kalır"
+
 #: src/interface/channels/text/TextChannel.tsx
 msgid "This is the official Gangio account. You can't reply here. Need help? Ask in #help on the Official Server."
 msgstr "Bu resmi Gangio hesabıdır. Buradan yanıt veremezsin. Yardım mı lazım? Resmi Sunucudaki #help kanalına yaz."
@@ -10207,9 +10299,26 @@ msgstr "Ses kanallarında geçen süre her gün jeton kazandırır."
 msgid "Time in voice channels earns coins, up to {cap} a day."
 msgstr "Ses kanallarında geçen süre günde {cap} jetona kadar kazandırır."
 
+#: components/modal/modals/TimeoutMember.tsx
+msgid "Time out"
+msgstr "Zaman aşımı ver"
+
+#. placeholder {0}: name()
+#: components/modal/modals/TimeoutMember.tsx
+msgid "Time out {0}"
+msgstr "{0} için zaman aşımı"
+
+#: components/app/menus/UserContextMenu.tsx
+msgid "Time out member"
+msgstr "Üyeye zaman aşımı ver"
+
 #: src/interface/Shortcuts.tsx
 msgid "Time's up!"
 msgstr "Süre doldu!"
+
+#: components/modal/modals/TimeoutMember.tsx
+msgid "Timeout length"
+msgstr "Zaman aşımı süresi"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Timeout Members"
@@ -11607,6 +11716,10 @@ msgstr "Oturumunuz kapatıldı!"
 msgid "You were moved to {name}"
 msgstr "{name} kanalına taşındın"
 
+#: components/rtc/state.tsx
+msgid "You were quiet for a while, so you were moved to {name}"
+msgstr "Bir süredir sessizdin, bu yüzden {name} kanalına taşındın"
+
 #: src/interface/navigation/UserPanel.tsx
 msgid "You will appear offline"
 msgstr "Çevrimdışı görüneceksin"
@@ -11704,6 +11817,11 @@ msgstr "Yinelenen bir aboneliğin ücretsiz denemesini başlatıyorsun. {0} tari
 #: components/app/interface/BoosterCelebration.tsx
 msgid "You're still a booster"
 msgstr "Hâlâ takviyecisin"
+
+#. placeholder {0}: props.timedOutUntil!.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })
+#: components/ui/components/features/messaging/composition/MessageBox.tsx
+msgid "You're timed out. You can talk again at {0}."
+msgstr "Zaman aşımındasın. {0} itibarıyla tekrar konuşabilirsin."
 
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "You're wearing this right now."
