@@ -20,6 +20,7 @@ import {
 import MdArrowBack from "@material-design-icons/svg/filled/arrow_back.svg?component-solid";
 
 import { useState } from "@revolt/state";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import { FlowTitle } from "./Flow";
 import { Fields, Form } from "./Form";
 import { AltLink, Primary, SteamLogin, openSteamLogin } from "./AuthUI";
@@ -38,6 +39,9 @@ export default function FlowLogin() {
 
   // Set while the account asks for a second factor
   const [mfa, setMfa] = createSignal<MfaRequest>();
+  // Set when the login came from a new place and has to be approved by email
+  const [ipCheck, setIpCheck] = createSignal<FormData>();
+  const [retrying, setRetrying] = createSignal(false);
 
   /**
    * Listen for Steam login messages
@@ -87,6 +91,10 @@ export default function FlowLogin() {
     } catch (err) {
       // "Back to login" from the 2FA step is not an error
       if (err === "Cancelled") return;
+      if ((err as { type?: string } | undefined)?.type === "IpAuthorizationRequired") {
+        setIpCheck(data);
+        return;
+      }
       throw err;
     } finally {
       setMfa(undefined);
@@ -161,6 +169,45 @@ export default function FlowLogin() {
           </>
         }
       >
+        <Match when={ipCheck() && !mfa() && !isLoggedIn() && lifecycle.state() !== State.LoggingIn}>
+          <IpCheck>
+            <span class="mark">
+              <Symbol size={34}>mark_email_unread</Symbol>
+            </span>
+            <FlowTitle>
+              <Trans>Check your email</Trans>
+            </FlowTitle>
+            <p>
+              <Trans>
+                This login is from a place we haven't seen before. To keep your account safe, we emailed you a link to approve it.
+              </Trans>
+            </p>
+            <p class="small">
+              <Trans>Open the email, approve the login, then come back here. The link works for an hour.</Trans>
+            </p>
+            <Primary
+              type="button"
+              disabled={retrying()}
+              onClick={async () => {
+                const data = ipCheck()!;
+                setRetrying(true);
+                setIpCheck(undefined);
+                try {
+                  await performLogin(data);
+                } catch {
+                  setIpCheck(data);
+                } finally {
+                  setRetrying(false);
+                }
+              }}
+            >
+              <Trans>I approved it, log in</Trans>
+            </Primary>
+            <button type="button" class="back" onClick={() => setIpCheck(undefined)}>
+              <Trans>Back to login</Trans>
+            </button>
+          </IpCheck>
+        </Match>
         <Match when={mfa()} keyed>
           {(request) => <MfaStep request={request} />}
         </Match>
@@ -210,6 +257,38 @@ export default function FlowLogin() {
     </>
   );
 }
+
+const IpCheck = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: "12px",
+    textAlign: "center",
+    animation: "gangioFadeUp 0.4s cubic-bezier(.22,1,.36,1) both",
+    "& .mark": {
+      width: "68px",
+      height: "68px",
+      borderRadius: "50%",
+      display: "grid",
+      placeItems: "center",
+      color: "var(--md-sys-color-primary)",
+      background: "color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent)",
+    },
+    "& p": { margin: 0, lineHeight: 1.5, color: "var(--md-sys-color-on-surface-variant)" },
+    "& .small": { fontSize: "13px" },
+    "& > button[type=button]:not(.back)": { width: "100%", marginTop: "6px" },
+    "& .back": {
+      border: "none",
+      background: "none",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "13px",
+      fontWeight: 700,
+      color: "var(--md-sys-color-primary)",
+    },
+  },
+});
 
 const CenteredProgress = styled("div", {
   base: {

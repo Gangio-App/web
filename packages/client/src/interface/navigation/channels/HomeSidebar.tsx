@@ -80,6 +80,14 @@ export const HomeSidebar = (props: Props) => {
     <SidebarBase>
       <div ref={scrollTargetElement} use:invisibleScrollable>
         <List>
+          <FindButton type="button" onClick={() => window.dispatchEvent(new Event("gangio:quick-switcher"))}>
+            <Symbol size={18}>search</Symbol>
+            <span class="text">
+              <Trans>Find or start a conversation</Trans>
+            </span>
+            <kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl"}</kbd>
+            <kbd>K</kbd>
+          </FindButton>
           <SidebarTitle>
             <Trans>Conversations</Trans>
           </SidebarTitle>
@@ -607,5 +615,40 @@ const plated = css({
     color: "#fff",
     "--md-sys-color-on-surface": "#fff",
     "--md-sys-color-on-surface-variant": "rgba(255, 255, 255, 0.78)",
+  },
+});
+
+const FindButton = styled("button", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "8px",
+    width: "100%",
+    height: "36px",
+    margin: "8px 0 4px",
+    padding: "0 8px 0 10px",
+    border: "none",
+    borderRadius: "10px",
+    cursor: "pointer",
+    font: "inherit",
+    fontSize: "13.5px",
+    textAlign: "left",
+    color: "var(--md-sys-color-on-surface-variant)",
+    background: "var(--md-sys-color-surface-container-high)",
+    transition: "color 0.15s, background 0.15s",
+    _hover: { color: "var(--md-sys-color-on-surface)", background: "var(--md-sys-color-surface-container-highest)" },
+    "& .text": { flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+    "& kbd": {
+      height: "20px",
+      minWidth: "20px",
+      padding: "0 5px",
+      display: "inline-grid",
+      placeItems: "center",
+      borderRadius: "5px",
+      fontFamily: "inherit",
+      fontSize: "11px",
+      fontWeight: 700,
+      background: "var(--md-sys-color-surface-container-lowest)",
+    },
   },
 });

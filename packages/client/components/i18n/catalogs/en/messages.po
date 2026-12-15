@@ -152,6 +152,11 @@ msgstr "{0} Gang Coins every month"
 msgid "{0} has Genesis"
 msgstr "{0} has Genesis"
 
+#. placeholder {0}: confirmEmailAddress()!
+#: components/modal/modals/ConfirmEmail.tsx
+msgid "{0} is confirmed. Thanks!"
+msgstr "{0} is confirmed. Thanks!"
+
 #. placeholder {0}: user.displayName ?? user.username
 #: components/client/NotificationsWorker.tsx
 msgid "{0} is online"
@@ -1694,6 +1699,7 @@ msgid "Back"
 msgstr "Back"
 
 #: components/auth/src/flows/MfaStep.tsx
+#: components/auth/src/flows/FlowLogin.tsx
 msgid "Back to login"
 msgstr "Back to login"
 
@@ -2381,6 +2387,10 @@ msgstr "Channels"
 msgid "Channels in this category. Drag them in the sidebar to change the order."
 msgstr "Channels in this category. Drag them in the sidebar to change the order."
 
+#: src/interface/QuickSwitcher.tsx
+msgid "Channels you visit will show up here."
+msgstr "Channels you visit will show up here."
+
 #: src/interface/Shortcuts.tsx
 #: components/app/interface/settings/UserSettings.tsx
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
@@ -2408,6 +2418,10 @@ msgstr "Chat, join voice and check in daily."
 #: src/interface/Shop.tsx
 msgid "Check in on {goal} days this week"
 msgstr "Check in on {goal} days this week"
+
+#: components/auth/src/flows/FlowLogin.tsx
+msgid "Check your email"
+msgstr "Check your email"
 
 #: components/auth/src/flows/FlowCheck.tsx
 msgid "Check your mail!"
@@ -3288,6 +3302,10 @@ msgstr "Create webhook"
 msgid "Create your first server"
 msgstr "Create your first server"
 
+#: components/modal/modals/ConfirmEmail.tsx
+msgid "Create your own communities"
+msgstr "Create your own communities"
+
 #: components/modal/modals/CreateServer.tsx
 msgid "Create your server"
 msgstr "Create your server"
@@ -4053,6 +4071,10 @@ msgstr "Edit your identity"
 msgid "Edit your last message"
 msgstr "Edit your last message"
 
+#: components/modal/modals/ConfirmEmail.tsx
+msgid "Edit your profile, avatar and banner"
+msgstr "Edit your profile, avatar and banner"
+
 #: components/ui/components/features/messaging/elements/Container.tsx
 #: components/ui/components/features/messaging/elements/Container.tsx
 msgid "Edited"
@@ -4468,6 +4490,10 @@ msgstr "Filter suspected spam"
 msgid "Final"
 msgstr "Final"
 
+#: src/interface/Shortcuts.tsx
+msgid "Find a channel, person or server"
+msgstr "Find a channel, person or server"
+
 #: src/interface/Home.tsx
 msgid "Find a community based on your hobbies or interests."
 msgstr "Find a community based on your hobbies or interests."
@@ -4483,6 +4509,10 @@ msgstr "Find bots"
 #: src/interface/navigation/servers/ServerList.tsx
 msgid "Find new servers to join"
 msgstr "Find new servers to join"
+
+#: src/interface/navigation/channels/HomeSidebar.tsx
+msgid "Find or start a conversation"
+msgstr "Find or start a conversation"
 
 #: src/interface/Discover.tsx
 msgid "Find servers"
@@ -5006,6 +5036,10 @@ msgstr "Get a copy of the personal data on your account."
 #~ msgid "Get active recovery codes"
 #~ msgstr "Get active recovery codes"
 
+#: components/modal/modals/ConfirmEmail.tsx
+msgid "Get back into your account by email if you lose access"
+msgstr "Get back into your account by email if you lose access"
+
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Get code"
 msgstr "Get code"
@@ -5527,6 +5561,10 @@ msgstr "I agree to these terms"
 #: src/interface/PublicInvite.tsx
 msgid "I already have an account"
 msgstr "I already have an account"
+
+#: components/auth/src/flows/FlowLogin.tsx
+msgid "I approved it, log in"
+msgstr "I approved it, log in"
 
 #: src/interface/channels/AgeGate.tsx
 msgid "I confirm that I am at least 18 years old."
@@ -6247,6 +6285,7 @@ msgid "Let's check"
 msgstr "Let's check"
 
 #: src/interface/GenesisWelcome.tsx
+#: components/modal/modals/ConfirmEmail.tsx
 msgid "Let's go"
 msgstr "Let's go"
 
@@ -7147,6 +7186,10 @@ msgstr "New friends"
 msgid "New line"
 msgstr "New line"
 
+#: components/i18n/errors.ts
+msgid "New login location. Check your email to approve it."
+msgstr "New login location. Check your email to approve it."
+
 #: components/app/interface/settings/server/Insights.tsx
 msgid "New members per day"
 msgstr "New members per day"
@@ -7575,6 +7618,10 @@ msgstr "Nothing"
 msgid "Nothing found"
 msgstr "Nothing found"
 
+#: src/interface/QuickSwitcher.tsx
+msgid "Nothing found. Try another name."
+msgstr "Nothing found. Try another name."
+
 #: src/interface/MessageRequests.tsx
 msgid "Nothing ignored."
 msgstr "Nothing ignored."
@@ -7856,6 +7903,10 @@ msgstr "Open sign-ups"
 msgid "Open the board"
 msgstr "Open the board"
 
+#: components/auth/src/flows/FlowLogin.tsx
+msgid "Open the email, approve the login, then come back here. The link works for an hour."
+msgstr "Open the email, approve the login, then come back here. The link works for an hour."
+
 #: src/interface/navigation/VoiceConnected.tsx
 #: src/interface/navigation/VoiceConnected.tsx
 #~ msgid "Open the room"
@@ -8113,6 +8164,11 @@ msgstr "Perks"
 msgid "Permissions"
 msgstr "Permissions"
 
+#: src/interface/QuickSwitcher.tsx
+#: src/interface/QuickSwitcher.tsx
+msgid "Personal notes"
+msgstr "Personal notes"
+
 #: components/modal/modals/CreateServer.tsx
 msgid "photos"
 msgstr "photos"
@@ -8351,6 +8407,10 @@ msgstr "Previous / next server"
 msgid "Previous / next unread channel"
 msgstr "Previous / next unread channel"
 
+#: src/interface/QuickSwitcher.tsx
+msgid "Previous channels"
+msgstr "Previous channels"
+
 #: src/interface/Shop.tsx
 msgid "Price: high to low"
 msgstr "Price: high to low"
@@ -8486,6 +8546,10 @@ msgstr "Quests are taking a break. Check back soon!"
 #: src/interface/Home.tsx
 #~ msgid "Quick actions"
 #~ msgstr "Quick actions"
+
+#: src/interface/QuickSwitcher.tsx
+msgid "Quick switcher"
+msgstr "Quick switcher"
 
 #: src/interface/DownloadBar.tsx
 msgid "Quicker to open and always one click away."
@@ -9209,6 +9273,10 @@ msgstr "Search emojis"
 #: src/interface/channels/ChannelHeader.tsx
 msgid "Search filters"
 msgstr "Search filters"
+
+#: src/interface/QuickSwitcher.tsx
+msgid "Search for channels, people, or servers"
+msgstr "Search for channels, people, or servers"
 
 #: components/modal/modals/CreateInvite.tsx
 msgid "Search for friends"
@@ -10175,6 +10243,10 @@ msgstr "Start in the tray"
 #~ msgid "Start Minimised to Tray"
 #~ msgstr "Start Minimised to Tray"
 
+#: src/interface/QuickSwitcher.tsx
+msgid "Start searches with"
+msgstr "Start searches with"
+
 #: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
 #~ msgid "Start the call"
 #~ msgstr "Start the call"
@@ -10485,6 +10557,10 @@ msgstr "Take off"
 msgid "Takes about a minute"
 msgstr "Takes about a minute"
 
+#: components/modal/modals/ConfirmEmail.tsx
+msgid "Talk in every community you've joined"
+msgstr "Talk in every community you've joined"
+
 #: components/app/interface/settings/user/Feedback.tsx
 msgid "Talk to us"
 msgstr "Talk to us"
@@ -10589,6 +10665,10 @@ msgstr "Thanks for boosting {server}!"
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Thanks for chipping in!"
 msgstr "Thanks for chipping in!"
+
+#: components/modal/modals/ConfirmEmail.tsx
+msgid "Thanks for confirming your email."
+msgstr "Thanks for confirming your email."
 
 #: components/modal/modals/ReportContent.tsx
 msgid "Thanks, we got it"
@@ -10807,6 +10887,10 @@ msgstr "This is the start of your conversation."
 msgid "This is the start of your notes."
 msgstr "This is the start of your notes."
 
+#: components/auth/src/flows/FlowLogin.tsx
+msgid "This login is from a place we haven't seen before. To keep your account safe, we emailed you a link to approve it."
+msgstr "This login is from a place we haven't seen before. To keep your account safe, we emailed you a link to approve it."
+
 #: components/i18n/errors.ts
 msgid "This message is already pinned."
 msgstr "This message is already pinned."
@@ -10937,6 +11021,10 @@ msgstr "to move"
 #: components/rtc/chess/ChessStage.tsx
 msgid "To move"
 msgstr "To move"
+
+#: src/interface/QuickSwitcher.tsx
+msgid "to narrow down results."
+msgstr "to narrow down results."
 
 #: src/interface/Privacy.tsx
 #~ msgid "To provide, maintain, and improve our services."
@@ -12531,6 +12619,10 @@ msgstr "Your account and all of your data (including your messages and friends l
 #: components/auth/src/flows/FlowVerify.tsx
 msgid "Your account has been verified!"
 msgstr "Your account has been verified!"
+
+#: components/modal/modals/ConfirmEmail.tsx
+msgid "Your account is verified"
+msgstr "Your account is verified"
 
 #: src/interface/Genesis.tsx
 msgid "Your boosts"

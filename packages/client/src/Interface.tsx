@@ -30,6 +30,7 @@ import { DownloadBar } from "./interface/DownloadBar";
 import { Landing } from "./interface/Landing";
 import { Sidebar } from "./interface/Sidebar";
 import { MobileNavbar } from "./interface/navigation/MobileNavbar";
+import { QuickSwitcher } from "./interface/QuickSwitcher";
 import { Shortcuts } from "./interface/Shortcuts";
 import { decodeTime } from "ulid";
 
@@ -344,6 +345,7 @@ const Interface = (props: { children: JSX.Element }) => {
 
         <NotificationsWorker />
         <Shortcuts />
+        <QuickSwitcher />
       </div>
     </MessageCache>
   );

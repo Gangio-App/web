@@ -143,6 +143,7 @@ function Sheet(props: { progress: number; onClose: () => void }) {
     {
       title: t`Navigation`,
       items: [
+        { label: t`Find a channel, person or server`, keys: [MOD, "K"] },
         { label: t`Previous / next channel`, keys: ["Alt", "↑ ↓"] },
         { label: t`Previous / next unread channel`, keys: ["Alt", "Shift", "↑ ↓"] },
         { label: t`Previous / next server`, keys: [MOD, "Alt", "↑ ↓"] },

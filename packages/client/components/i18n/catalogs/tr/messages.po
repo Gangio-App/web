@@ -144,6 +144,11 @@ msgstr "Her ay {0} Gang Coin"
 msgid "{0} has Genesis"
 msgstr "{0} Genesis üyesi"
 
+#. placeholder {0}: confirmEmailAddress()!
+#: components/modal/modals/ConfirmEmail.tsx
+msgid "{0} is confirmed. Thanks!"
+msgstr "{0} onaylandı. Teşekkürler!"
+
 #. placeholder {0}: user.displayName ?? user.username
 #: components/client/NotificationsWorker.tsx
 msgid "{0} is online"
@@ -1658,6 +1663,7 @@ msgid "Back"
 msgstr "Geri"
 
 #: components/auth/src/flows/MfaStep.tsx
+#: components/auth/src/flows/FlowLogin.tsx
 msgid "Back to login"
 msgstr "Girişe dön"
 
@@ -2341,6 +2347,10 @@ msgstr "Kanallar"
 msgid "Channels in this category. Drag them in the sidebar to change the order."
 msgstr "Bu kategorideki kanallar. Sırayı değiştirmek için kenar çubuğunda sürükle."
 
+#: src/interface/QuickSwitcher.tsx
+msgid "Channels you visit will show up here."
+msgstr "Ziyaret ettiğin kanallar burada görünür."
+
 #: src/interface/Shortcuts.tsx
 #: components/app/interface/settings/UserSettings.tsx
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
@@ -2368,6 +2378,10 @@ msgstr "Sohbet et, sese katıl ve her gün giriş yap."
 #: src/interface/Shop.tsx
 msgid "Check in on {goal} days this week"
 msgstr "Bu hafta {goal} gün giriş yap"
+
+#: components/auth/src/flows/FlowLogin.tsx
+msgid "Check your email"
+msgstr "E-postanı kontrol et"
 
 #: components/auth/src/flows/FlowCheck.tsx
 msgid "Check your mail!"
@@ -3239,6 +3253,10 @@ msgstr "Webhook oluştur"
 msgid "Create your first server"
 msgstr "İlk sunucunu oluştur"
 
+#: components/modal/modals/ConfirmEmail.tsx
+msgid "Create your own communities"
+msgstr "Kendi topluluklarını kur"
+
 #: components/modal/modals/CreateServer.tsx
 msgid "Create your server"
 msgstr "Sunucunu oluştur"
@@ -3998,6 +4016,10 @@ msgstr "Kimliğini düzenle"
 msgid "Edit your last message"
 msgstr "Son mesajını düzenle"
 
+#: components/modal/modals/ConfirmEmail.tsx
+msgid "Edit your profile, avatar and banner"
+msgstr "Profilini, avatarını ve afişini düzenle"
+
 #: components/ui/components/features/messaging/elements/Container.tsx
 #: components/ui/components/features/messaging/elements/Container.tsx
 msgid "Edited"
@@ -4409,6 +4431,10 @@ msgstr "Şüpheli spamı filtrele"
 msgid "Final"
 msgstr "Final"
 
+#: src/interface/Shortcuts.tsx
+msgid "Find a channel, person or server"
+msgstr "Kanal, kişi veya sunucu bul"
+
 #: src/interface/Home.tsx
 msgid "Find a community based on your hobbies or interests."
 msgstr "Hobi ya da ilgi alanlarınıza göre bir topluluk bulun."
@@ -4424,6 +4450,10 @@ msgstr "Botları bul"
 #: src/interface/navigation/servers/ServerList.tsx
 msgid "Find new servers to join"
 msgstr "Katılmak için yeni sunucular bul"
+
+#: src/interface/navigation/channels/HomeSidebar.tsx
+msgid "Find or start a conversation"
+msgstr "Bir sohbet bul ya da başlat"
 
 #: src/interface/Discover.tsx
 msgid "Find servers"
@@ -4921,6 +4951,10 @@ msgstr "Hesabındaki kişisel verilerin bir kopyasını al."
 #: components/app/interface/settings/user/Account.tsx
 #~ msgid "Get active recovery codes"
 #~ msgstr "Aktif kurtarma kodlarını al"
+
+#: components/modal/modals/ConfirmEmail.tsx
+msgid "Get back into your account by email if you lose access"
+msgstr "Erişimini kaybedersen hesabına e-postayla geri dön"
 
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Get code"
@@ -5420,6 +5454,10 @@ msgstr "Bu koşulları kabul ediyorum"
 #: src/interface/PublicInvite.tsx
 msgid "I already have an account"
 msgstr "Zaten bir hesabım var"
+
+#: components/auth/src/flows/FlowLogin.tsx
+msgid "I approved it, log in"
+msgstr "Onayladım, giriş yap"
 
 #: src/interface/channels/AgeGate.tsx
 msgid "I confirm that I am at least 18 years old."
@@ -6145,6 +6183,7 @@ msgid "Let's check"
 msgstr "Kontrol edelim"
 
 #: src/interface/GenesisWelcome.tsx
+#: components/modal/modals/ConfirmEmail.tsx
 msgid "Let's go"
 msgstr "Hadi başlayalım"
 
@@ -7033,6 +7072,10 @@ msgstr "Yeni arkadaşlar"
 msgid "New line"
 msgstr "Yeni satır"
 
+#: components/i18n/errors.ts
+msgid "New login location. Check your email to approve it."
+msgstr "Yeni giriş konumu. Onaylamak için e-postanı kontrol et."
+
 #: components/app/interface/settings/server/Insights.tsx
 msgid "New members per day"
 msgstr "Günlük yeni üyeler"
@@ -7457,6 +7500,10 @@ msgstr "Hiçbir şey"
 msgid "Nothing found"
 msgstr "Hiçbir şey bulunamadı"
 
+#: src/interface/QuickSwitcher.tsx
+msgid "Nothing found. Try another name."
+msgstr "Bir şey bulunamadı. Başka bir ad dene."
+
 #: src/interface/MessageRequests.tsx
 msgid "Nothing ignored."
 msgstr "Yok sayılan bir şey yok."
@@ -7734,6 +7781,10 @@ msgstr "Kayıtları aç"
 msgid "Open the board"
 msgstr "Tahtayı aç"
 
+#: components/auth/src/flows/FlowLogin.tsx
+msgid "Open the email, approve the login, then come back here. The link works for an hour."
+msgstr "E-postayı aç, girişi onayla, sonra buraya dön. Bağlantı bir saat geçerli."
+
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
 msgid "Open the voice room"
 msgstr "Ses odasını aç"
@@ -7982,6 +8033,11 @@ msgstr "Ayrıcalıklar"
 msgid "Permissions"
 msgstr "İzinler"
 
+#: src/interface/QuickSwitcher.tsx
+#: src/interface/QuickSwitcher.tsx
+msgid "Personal notes"
+msgstr "Kişisel notlar"
+
 #: components/modal/modals/CreateServer.tsx
 msgid "photos"
 msgstr "fotoğraflar"
@@ -8220,6 +8276,10 @@ msgstr "Önceki / sonraki sunucu"
 msgid "Previous / next unread channel"
 msgstr "Önceki / sonraki okunmamış kanal"
 
+#: src/interface/QuickSwitcher.tsx
+msgid "Previous channels"
+msgstr "Önceki kanallar"
+
 #: src/interface/Shop.tsx
 msgid "Price: high to low"
 msgstr "Fiyat: yüksekten düşüğe"
@@ -8351,6 +8411,10 @@ msgstr "Görevler"
 #: src/interface/Shop.tsx
 msgid "Quests are taking a break. Check back soon!"
 msgstr "Görevler mola verdi. Yakında tekrar bak!"
+
+#: src/interface/QuickSwitcher.tsx
+msgid "Quick switcher"
+msgstr "Hızlı geçiş"
 
 #: src/interface/DownloadBar.tsx
 msgid "Quicker to open and always one click away."
@@ -9072,6 +9136,10 @@ msgstr "Emoji ara"
 #: src/interface/channels/ChannelHeader.tsx
 msgid "Search filters"
 msgstr "Arama filtreleri"
+
+#: src/interface/QuickSwitcher.tsx
+msgid "Search for channels, people, or servers"
+msgstr "Kanal, kişi veya sunucu ara"
 
 #: components/modal/modals/CreateInvite.tsx
 msgid "Search for friends"
@@ -10042,6 +10110,10 @@ msgstr "Tepside başlat"
 #~ msgid "Start Minimised to Tray"
 #~ msgstr "Sistem tepsisinde küçültülmüş olarak başlat"
 
+#: src/interface/QuickSwitcher.tsx
+msgid "Start searches with"
+msgstr "Aramaya şununla başla:"
+
 #: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
 #~ msgid "Start the call"
 #~ msgstr "Aramayı başlat"
@@ -10372,6 +10444,10 @@ msgstr "Çıkar"
 msgid "Takes about a minute"
 msgstr "Yaklaşık bir dakika sürer"
 
+#: components/modal/modals/ConfirmEmail.tsx
+msgid "Talk in every community you've joined"
+msgstr "Katıldığın her toplulukta konuş"
+
 #: components/app/interface/settings/user/Feedback.tsx
 msgid "Talk to us"
 msgstr "Bizimle konuş"
@@ -10476,6 +10552,10 @@ msgstr "{server} sunucusunu takviye ettiğin için teşekkürler!"
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Thanks for chipping in!"
 msgstr "Katkın için teşekkürler!"
+
+#: components/modal/modals/ConfirmEmail.tsx
+msgid "Thanks for confirming your email."
+msgstr "E-postanı onayladığın için teşekkürler."
 
 #: components/modal/modals/ReportContent.tsx
 msgid "Thanks, we got it"
@@ -10694,6 +10774,10 @@ msgstr "Bu, Aramanızın başlangıcıdır."
 msgid "This is the start of your notes."
 msgstr "Bu, notlarınızın başlangıcıdır."
 
+#: components/auth/src/flows/FlowLogin.tsx
+msgid "This login is from a place we haven't seen before. To keep your account safe, we emailed you a link to approve it."
+msgstr "Bu giriş daha önce görmediğimiz bir yerden. Hesabını korumak için onaylaman için sana bir bağlantı gönderdik."
+
 #: components/i18n/errors.ts
 msgid "This message is already pinned."
 msgstr "Bu mesaj zaten sabitlenmiş."
@@ -10824,6 +10908,10 @@ msgstr "ile hareket et"
 #: components/rtc/chess/ChessStage.tsx
 msgid "To move"
 msgstr "Sırada"
+
+#: src/interface/QuickSwitcher.tsx
+msgid "to narrow down results."
+msgstr "sonuçları daraltmak için."
 
 #: src/interface/Privacy.tsx
 #~ msgid "To provide, maintain, and improve our services."
@@ -12411,6 +12499,10 @@ msgstr "Hesabınız ve tüm verileriniz (mesajlarınız ve arkadaş listesi dahi
 #: components/auth/src/flows/FlowVerify.tsx
 msgid "Your account has been verified!"
 msgstr "Hesabınız doğrulandı!"
+
+#: components/modal/modals/ConfirmEmail.tsx
+msgid "Your account is verified"
+msgstr "Hesabın doğrulandı"
 
 #: src/interface/Genesis.tsx
 msgid "Your boosts"

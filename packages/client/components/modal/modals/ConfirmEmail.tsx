@@ -25,6 +25,7 @@ export function ConfirmEmailModal(props: DialogProps & Modals & { type: "confirm
   const [error, setError] = createSignal<string>();
   const [cooldown, setCooldown] = createSignal(0);
   const [sent, setSent] = createSignal(false);
+  const [done, setDone] = createSignal(false);
   const inputs: HTMLInputElement[] = [];
 
   const timer = setInterval(() => setCooldown((c) => Math.max(0, c - 1)), 1000);
@@ -49,7 +50,7 @@ export function ConfirmEmailModal(props: DialogProps & Modals & { type: "confirm
     setError(undefined);
     try {
       await confirmEmailCode(token(), code);
-      props.onClose();
+      setDone(true);
     } catch (e) {
       setError((e as Error).message);
       setDigits(Array(LENGTH).fill(""));
@@ -75,6 +76,46 @@ export function ConfirmEmailModal(props: DialogProps & Modals & { type: "confirm
   }
 
   return (
+    <Show
+      when={!done()}
+      fallback={
+        <Dialog show={props.show} onClose={props.onClose} actions={[{ text: <Trans>Let's go</Trans> }]}>
+          <Done>
+            <span class="check">
+              <Symbol size={40} fill>
+                verified
+              </Symbol>
+            </span>
+            <h2>
+              <Trans>Your account is verified</Trans>
+            </h2>
+            <p>
+              <Show when={confirmEmailAddress()} fallback={<Trans>Thanks for confirming your email.</Trans>}>
+                {t`${confirmEmailAddress()!} is confirmed. Thanks!`}
+              </Show>
+            </p>
+            <ul>
+              <li>
+                <Symbol size={20}>forum</Symbol>
+                <Trans>Talk in every community you've joined</Trans>
+              </li>
+              <li>
+                <Symbol size={20}>add_circle</Symbol>
+                <Trans>Create your own communities</Trans>
+              </li>
+              <li>
+                <Symbol size={20}>badge</Symbol>
+                <Trans>Edit your profile, avatar and banner</Trans>
+              </li>
+              <li>
+                <Symbol size={20}>lock_reset</Symbol>
+                <Trans>Get back into your account by email if you lose access</Trans>
+              </li>
+            </ul>
+          </Done>
+        </Dialog>
+      }
+    >
     <Dialog
       show={props.show}
       onClose={props.onClose}
@@ -135,8 +176,58 @@ export function ConfirmEmailModal(props: DialogProps & Modals & { type: "confirm
         </button>
       </Body>
     </Dialog>
+    </Show>
   );
 }
+
+const Done = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: "10px",
+    textAlign: "center",
+    minWidth: "min(380px, 80vw)",
+    "& .check": {
+      width: "72px",
+      height: "72px",
+      borderRadius: "50%",
+      display: "grid",
+      placeItems: "center",
+      color: "#10b981",
+      background: "color-mix(in srgb, #10b981 14%, transparent)",
+      animation: "gangioBadgePop 0.5s cubic-bezier(.34,1.56,.64,1)",
+    },
+    "& h2": { margin: "6px 0 0", fontSize: "20px", fontWeight: 800, color: "var(--md-sys-color-on-surface)" },
+    "& p": { margin: 0, color: "var(--md-sys-color-on-surface-variant)" },
+    "& ul": {
+      listStyle: "none",
+      margin: "8px 0 0",
+      padding: 0,
+      width: "100%",
+      display: "flex",
+      flexDirection: "column",
+      gap: "6px",
+      textAlign: "left",
+    },
+    "& li": {
+      display: "flex",
+      alignItems: "center",
+      gap: "10px",
+      padding: "10px 12px",
+      borderRadius: "12px",
+      fontSize: "14px",
+      fontWeight: 600,
+      color: "var(--md-sys-color-on-surface)",
+      background: "var(--md-sys-color-surface-container-high)",
+      animation: "gangioFadeUp 0.4s ease both",
+    },
+    "& li:nth-child(2)": { animationDelay: "0.06s" },
+    "& li:nth-child(3)": { animationDelay: "0.12s" },
+    "& li:nth-child(4)": { animationDelay: "0.18s" },
+    "& li .material-symbols-outlined": { color: "#10b981" },
+  },
+});
 
 const Body = styled("div", {
   base: {

@@ -25,6 +25,9 @@ export function useError() {
           >;
 
       switch (err.type) {
+        // Gangio: login from a new place, approved by email (ipauth.js)
+        case "IpAuthorizationRequired" as never:
+          return t`New login location. Check your email to approve it.`;
         case "AlreadyFriends":
           return t`Already friends with this user.`;
         case "AlreadyInGroup":
