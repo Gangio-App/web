@@ -2198,6 +2198,10 @@ msgstr "Sesli sohbetten birine meydan oku"
 msgid "Challenge someone in the call to start playing."
 msgstr "Oynamaya başlamak için sesli sohbetten birine meydan oku."
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Challenge someone, climb the leaderboard, run tournaments"
+msgstr "Birine meydan oku, lider tablosunda yüksel, turnuva düzenle"
+
 #: src/interface/Shop.tsx
 #: src/interface/Shop.tsx
 #: src/interface/navigation/UserPanel.tsx
@@ -2406,6 +2410,10 @@ msgstr "Ödeme"
 msgid "Cheer (3)"
 msgstr "Tezahürat (3)"
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Chess"
+msgstr "Satranç"
+
 #: components/rtc/chess/ChessStage.tsx
 msgid "Chess tournament"
 msgstr "Satranç turnuvası"
@@ -2590,8 +2598,8 @@ msgid "Close chat"
 msgstr "Sohbeti kapat"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
-msgid "Close chess"
-msgstr "Satrancı kapat"
+#~ msgid "Close chess"
+#~ msgstr "Satrancı kapat"
 
 #. placeholder {0}: props.channel.recipient?.displayName
 #: components/modal/modals/DeleteChannel.tsx
@@ -4732,6 +4740,10 @@ msgstr "Tam ekran"
 msgid "Game over"
 msgstr "Oyun bitti"
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Games and activities"
+msgstr "Oyunlar ve etkinlikler"
+
 #: components/rtc/chess/ChessStage.tsx
 msgid "Games here"
 msgstr "Buradaki oyunlar"
@@ -5342,6 +5354,10 @@ msgstr "Şifreyi gizle"
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Hide the About me from people who aren't friends."
 msgstr "Hakkımda kısmını arkadaşın olmayanlardan gizle."
+
+#: components/rtc/chess/ChessStage.tsx
+msgid "Hide the chess panel"
+msgstr "Satranç panelini gizle"
 
 #: components/app/interface/settings/user/DataPrivacy.tsx
 #~ msgid "Hides personal information and disables certain UI features while streaming."
@@ -7713,6 +7729,7 @@ msgstr "Bunları yalnızca bu sunucu görür. Başka her yerde kendin kalırsın
 msgid "Only you can see this until then:"
 msgstr "O zamana kadar bunu yalnızca sen görebilirsin:"
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
 #: components/modal/modals/Invite.tsx
 msgid "Open"
 msgstr "Aç"
@@ -8138,12 +8155,16 @@ msgid "Play again"
 msgstr "Tekrar oyna"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
-msgid "Play chess"
-msgstr "Satranç oyna"
+#~ msgid "Play chess"
+#~ msgstr "Satranç oyna"
 
 #: components/modal/modals/CreateServer.tsx
 #~ msgid "Play games with your friends"
 #~ msgstr "Arkadaşlarınla oyun oyna"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Play together"
+msgstr "Birlikte oyna"
 
 #: src/interface/ActivityFeed.tsx
 #: src/interface/navigation/GameNow.tsx
@@ -9780,6 +9801,10 @@ msgstr "Mesaj gönder butonunu göster"
 #: components/app/interface/settings/user/Native.tsx
 msgid "Show that you're on Gangio in your Discord rich presence."
 msgstr "Discord zengin durumunda Gangio'da olduğunu göster."
+
+#: components/rtc/chess/ChessStage.tsx
+msgid "Show the chess panel"
+msgstr "Satranç panelini göster"
 
 #: src/interface/Genesis.tsx
 msgid "Show the payment window"
@@ -11650,6 +11675,10 @@ msgstr "ebeveynin veya velin olarak bağlanmak istiyor."
 #: components/rtc/chess/ChessStage.tsx
 msgid "Watch"
 msgstr "İzle"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Watch a YouTube video in sync with everyone"
+msgstr "Herkesle aynı anda YouTube videosu izle"
 
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Watch me type…"

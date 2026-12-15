@@ -2238,6 +2238,10 @@ msgstr "Challenge someone in the call"
 msgid "Challenge someone in the call to start playing."
 msgstr "Challenge someone in the call to start playing."
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Challenge someone, climb the leaderboard, run tournaments"
+msgstr "Challenge someone, climb the leaderboard, run tournaments"
+
 #: src/interface/Shop.tsx
 #: src/interface/Shop.tsx
 #: src/interface/navigation/UserPanel.tsx
@@ -2446,6 +2450,10 @@ msgstr "Checkout"
 msgid "Cheer (3)"
 msgstr "Cheer (3)"
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Chess"
+msgstr "Chess"
+
 #: components/rtc/chess/ChessStage.tsx
 msgid "Chess tournament"
 msgstr "Chess tournament"
@@ -2634,8 +2642,8 @@ msgid "Close chat"
 msgstr "Close chat"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
-msgid "Close chess"
-msgstr "Close chess"
+#~ msgid "Close chess"
+#~ msgstr "Close chess"
 
 #. placeholder {0}: props.channel.recipient?.displayName
 #: components/modal/modals/DeleteChannel.tsx
@@ -4803,6 +4811,10 @@ msgstr "Full screen"
 msgid "Game over"
 msgstr "Game over"
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Games and activities"
+msgstr "Games and activities"
+
 #: components/rtc/chess/ChessStage.tsx
 msgid "Games here"
 msgstr "Games here"
@@ -5449,6 +5461,10 @@ msgstr "Hide password"
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Hide the About me from people who aren't friends."
 msgstr "Hide the About me from people who aren't friends."
+
+#: components/rtc/chess/ChessStage.tsx
+msgid "Hide the chess panel"
+msgstr "Hide the chess panel"
 
 #: components/app/interface/settings/user/DataPrivacy.tsx
 #~ msgid "Hides personal information and disables certain UI features while streaming."
@@ -7835,6 +7851,7 @@ msgstr "Only this server sees these. Everywhere else you stay you."
 msgid "Only you can see this until then:"
 msgstr "Only you can see this until then:"
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
 #: components/modal/modals/Invite.tsx
 msgid "Open"
 msgstr "Open"
@@ -8269,12 +8286,16 @@ msgid "Play again"
 msgstr "Play again"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
-msgid "Play chess"
-msgstr "Play chess"
+#~ msgid "Play chess"
+#~ msgstr "Play chess"
 
 #: components/modal/modals/CreateServer.tsx
 #~ msgid "Play games with your friends"
 #~ msgstr "Play games with your friends"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Play together"
+msgstr "Play together"
 
 #: src/interface/ActivityFeed.tsx
 #: src/interface/navigation/GameNow.tsx
@@ -9917,6 +9938,10 @@ msgstr "Show send message button"
 #: components/app/interface/settings/user/Native.tsx
 msgid "Show that you're on Gangio in your Discord rich presence."
 msgstr "Show that you're on Gangio in your Discord rich presence."
+
+#: components/rtc/chess/ChessStage.tsx
+msgid "Show the chess panel"
+msgstr "Show the chess panel"
 
 #: src/interface/Genesis.tsx
 msgid "Show the payment window"
@@ -11767,6 +11792,10 @@ msgstr "wants to connect as your parent or guardian."
 #: components/rtc/chess/ChessStage.tsx
 msgid "Watch"
 msgstr "Watch"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Watch a YouTube video in sync with everyone"
+msgstr "Watch a YouTube video in sync with everyone"
 
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Watch me type…"

@@ -1,4 +1,5 @@
 import { Show, For } from "solid-js";
+import type { JSX } from "solid-js";
 
 import { useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
@@ -36,7 +37,7 @@ function MenuChevron(props: { label: string }) {
   );
 }
 
-export function VoiceCallCardActions(props: { size: "xs" | "sm" }) {
+export function VoiceCallCardActions(props: { size: "xs" | "sm"; /** More buttons before Leave (the call stage adds Games) */ extra?: JSX.Element }) {
   const voice = useVoice();
   const { t } = useLingui();
 
@@ -151,6 +152,7 @@ export function VoiceCallCardActions(props: { size: "xs" | "sm" }) {
         </IconButton>
         <MenuChevron label={t`Screen share options`} />
       </SplitAction>
+      {props.extra}
       <div class="leave">
         <Button
           size={props.size}

@@ -1,4 +1,4 @@
-import { For, Match, Show, Switch, createEffect, createMemo, createResource, createSignal, on } from "solid-js";
+import { For, Match, Show, Switch, createEffect, createMemo, createSignal, on } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { Chess } from "chess.js";
@@ -25,6 +25,7 @@ import { useState } from "@revolt/state";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { Board, Piece } from "./Board";
+import { confetti, sounds } from "./effects";
 import type { ChessLive } from "./live";
 
 type Tab = "play" | "leaderboard" | "tournament";
@@ -93,11 +94,48 @@ export default function ChessStage(props: { channel: Channel; live: ChessLive })
   const canMove = () => (game()?.status === "active" && myColor() === turn() ? myColor() : undefined);
 
   const players = createMemo(() => [...new Set(games().flatMap((g) => [g.white, g.black, g.challenger, g.opponent]).filter(Boolean) as string[])]);
-  const [ratings, { refetch: refetchRatings }] = createResource(
-    () => players().join(","),
-    (ids) => (ids ? chessRatings(token(), ids.split(",")) : Promise.resolve({} as Record<string, number>)),
+  // plain signals, not resources: a resource would suspend and blank the board
+  const [ratingMap, setRatingMap] = createSignal<Record<string, number>>({});
+  const ratings = ratingMap;
+  const loadRatings = (ids: string) => {
+    if (!ids) return;
+    chessRatings(token(), ids.split(","))
+      .then((r) => setRatingMap((old) => ({ ...old, ...r })))
+      .catch(() => {});
+  };
+  createEffect(on(() => players().join(","), loadRatings));
+  createEffect(on(() => finished().length, () => loadRatings(players().join(",")), { defer: true }));
+
+  const [panelOpen, setPanelOpen] = createSignal(localStorage.getItem("gangio:chess-panel") !== "closed");
+  const togglePanel = () => {
+    const next = !panelOpen();
+    setPanelOpen(next);
+    localStorage.setItem("gangio:chess-panel", next ? "open" : "closed");
+  };
+  let boardBox: HTMLDivElement | undefined;
+
+  // a game starting or ending on the board we watch
+  createEffect(
+    on(
+      () => [game()?.id, game()?.status] as const,
+      ([id, status], prev) => {
+        if (!prev || prev[0] !== id) return;
+        const g = game();
+        if (!g) return;
+        if (prev[1] === "pending" && status === "active") sounds.start();
+        if (prev[1] === "active" && status === "done") {
+          const won = (g.result === "1-0" && g.white === selfId()) || (g.result === "0-1" && g.black === selfId());
+          const lost = (g.result === "1-0" && g.black === selfId()) || (g.result === "0-1" && g.white === selfId());
+          if (g.result === "1/2-1/2") sounds.draw();
+          else if (lost) sounds.lose();
+          else {
+            sounds.win();
+            if (boardBox && (won || !plays(g))) confetti(boardBox);
+          }
+        }
+      },
+    ),
   );
-  createEffect(on(() => finished().length, () => void refetchRatings(), { defer: true }));
 
   const name = (id: string | null | undefined) => {
     if (!id) return "…";
@@ -228,7 +266,7 @@ export default function ChessStage(props: { channel: Channel; live: ChessLive })
           {(g) => (
             <div class="column">
               <PlayerBar color={top()} />
-              <div class="board">
+              <div class="board" ref={boardBox}>
                 <Board fen={g().fen} orientation={myColor() ?? "w"} canMove={canMove()} lastMove={lastMove()} onMove={move} />
                 <Show when={g().status === "done"}>
                   <div class="over">
@@ -243,7 +281,20 @@ export default function ChessStage(props: { channel: Channel; live: ChessLive })
         </Show>
       </div>
 
-      <Side>
+      <button
+        type="button"
+        class="panelToggle"
+        data-open={panelOpen() ? "" : undefined}
+        aria-label={panelOpen() ? t`Hide the chess panel` : t`Show the chess panel`}
+        onClick={togglePanel}
+      >
+        <Symbol size={20}>{panelOpen() ? "right_panel_close" : "right_panel_open"}</Symbol>
+        <Show when={!panelOpen() && pending().some((g) => g.opponent === selfId())}>
+          <span class="dot" />
+        </Show>
+      </button>
+
+      <Side data-open={panelOpen() ? "" : undefined}>
         <nav>
           <button type="button" data-on={tab() === "play" ? "" : undefined} onClick={() => setTab("play")}>
             <Symbol size={18}>chess</Symbol>
@@ -504,7 +555,14 @@ function Leaderboard(props: {
   avatar: (id: string) => string | undefined;
 }) {
   const [scope, setScope] = createSignal<"server" | "all">(props.serverId ? "server" : "all");
-  const [data] = createResource(scope, (s) => chessLeaderboard(props.token, s === "server" ? props.serverId : undefined));
+  const [data, setData] = createSignal<Awaited<ReturnType<typeof chessLeaderboard>>>();
+  createEffect(
+    on(scope, (s) => {
+      chessLeaderboard(props.token, s === "server" ? props.serverId : undefined)
+        .then(setData)
+        .catch(() => {});
+    }),
+  );
   return (
     <section>
       <Show when={props.serverId}>
@@ -767,6 +825,32 @@ const Wrap = styled("div", {
     inset: 0,
     display: "flex",
     gap: "var(--gap-md)",
+    containerType: "inline-size",
+    "& .panelToggle": {
+      position: "absolute",
+      top: "6px",
+      right: "6px",
+      zIndex: 3,
+      display: "grid",
+      placeItems: "center",
+      width: "34px",
+      height: "34px",
+      border: "none",
+      borderRadius: "10px",
+      cursor: "pointer",
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "var(--md-sys-color-surface-container-high)",
+      _hover: { color: "var(--md-sys-color-on-surface)" },
+    },
+    "& .panelToggle .dot": {
+      position: "absolute",
+      top: "5px",
+      right: "5px",
+      width: "8px",
+      height: "8px",
+      borderRadius: "50%",
+      background: "#e5484d",
+    },
     "& .boardSide": {
       flex: 1,
       minWidth: 0,
@@ -857,16 +941,25 @@ const Bar = styled("div", {
 const Side = styled("div", {
   base: {
     flexShrink: 0,
-    width: "300px",
-    display: "flex",
+    width: "280px",
+    display: "none",
+    "&[data-open]": { display: "flex" },
+    // narrow call: the panel floats over the board instead of squeezing it
+    "@container (max-width: 640px)": {
+      position: "absolute",
+      top: 0,
+      right: 0,
+      bottom: 0,
+      zIndex: 2,
+      boxShadow: "-12px 0 32px -12px rgba(0, 0, 0, 0.6)",
+    },
     flexDirection: "column",
     borderRadius: "16px",
     overflow: "hidden",
     color: "var(--md-sys-color-on-surface)",
     background: "var(--md-sys-color-surface-container)",
-    "@media (max-width: 900px)": { display: "none" },
 
-    "& nav": { display: "flex", gap: "2px", padding: "8px" },
+    "& nav": { display: "flex", gap: "2px", padding: "8px 48px 8px 8px" },
     "& nav button": {
       flex: 1,
       display: "flex",

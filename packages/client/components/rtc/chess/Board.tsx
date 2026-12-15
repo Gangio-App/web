@@ -1,4 +1,4 @@
-import { For, Show, createMemo, createSignal } from "solid-js";
+import { For, Show, createEffect, createMemo, createSignal, on } from "solid-js";
 import { Dynamic } from "solid-js/web";
 
 import { Chess, type Square } from "chess.js";
@@ -11,13 +11,15 @@ import Pawn from "@material-symbols/svg-400/outlined/chess_pawn-fill.svg?compone
 import Queen from "@material-symbols/svg-400/outlined/chess_queen-fill.svg?component-solid";
 import Rook from "@material-symbols/svg-400/outlined/chess_rook-fill.svg?component-solid";
 
+import { burst, ring, sounds } from "./effects";
+
 export const PIECES = { p: Pawn, n: Knight, b: Bishop, r: Rook, q: Queen, k: King } as const;
 const FILES = "abcdefgh";
 
 /** One chess piece drawn from Material Symbols, white or black */
 export function Piece(props: { type: keyof typeof PIECES; color: "w" | "b"; class?: string }) {
   return (
-    <PieceIcon data-color={props.color} class={props.class}>
+    <PieceIcon data-color={props.color} class={`piece ${props.class ?? ""}`}>
       <Dynamic component={PIECES[props.type]} />
     </PieceIcon>
   );
@@ -40,6 +42,9 @@ export function Board(props: {
   const [drag, setDrag] = createSignal<{ from: Square; x: number; y: number }>();
   const [promo, setPromo] = createSignal<{ from: Square; to: Square }>();
   let board!: HTMLDivElement;
+  // the square a dragged piece was dropped on: it's already there, no slide
+  let dropped: string | undefined;
+  let prevFen = props.fen;
 
   const squares = createMemo(() => {
     const list: Square[] = [];
@@ -51,6 +56,71 @@ export function Board(props: {
       }
     return list;
   });
+
+  /** Middle of a square in board pixels */
+  const centre = (sq: string) => {
+    const i = squares().indexOf(sq as Square);
+    const size = board.clientWidth / 8;
+    return { x: (i % 8) * size + size / 2, y: Math.floor(i / 8) * size + size / 2, size };
+  };
+
+  function slide(from: string, to: string) {
+    const el = board.querySelector<HTMLElement>(`[data-sq="${to}"] .piece`);
+    if (!el) return;
+    const a = centre(from);
+    const b = centre(to);
+    el.style.zIndex = "2";
+    el.animate([{ transform: `translate(${a.x - b.x}px, ${a.y - b.y}px)` }, { transform: "translate(0, 0)" }], {
+      duration: 210,
+      easing: "cubic-bezier(.3,.75,.3,1)",
+    }).onfinish = () => (el.style.zIndex = "");
+  }
+
+  // a new position: slide the piece that moved, then burst, ring and sound
+  createEffect(
+    on(
+      () => props.fen,
+      (fen) => {
+        const before = new Chess(prevFen);
+        prevFen = fen;
+        const m = props.lastMove;
+        if (!m) return;
+        let move;
+        try {
+          move = before.move({ from: m.from, to: m.to, promotion: "q" });
+        } catch {
+          return;
+        }
+        // only when this really is the move from the last position (not another game)
+        if (before.fen().split(" ")[0] !== fen.split(" ")[0] && !move.promotion) return;
+        const skip = dropped === m.to;
+        dropped = undefined;
+        const after = new Chess(fen);
+        requestAnimationFrame(() => {
+          if (!skip) slide(m.from, m.to);
+          if (move.isKingsideCastle() || move.isQueensideCastle()) {
+            const rank = m.to[1];
+            const rook = move.isKingsideCastle() ? [`h${rank}`, `f${rank}`] : [`a${rank}`, `d${rank}`];
+            slide(rook[0], rook[1]);
+          }
+          if (move.captured) {
+            const c = centre(m.to);
+            burst(board, c.x, c.y, move.color === "w" ? "#2a2433" : "#fbf9ff", 14);
+          }
+          if (after.inCheck()) {
+            const k = checked();
+            if (k) {
+              const c = centre(k);
+              ring(board, c.x, c.y, c.size, "#e5484d");
+            }
+            sounds.check();
+          } else if (move.captured) sounds.capture();
+          else sounds.move();
+        });
+      },
+      { defer: true },
+    ),
+  );
 
   const targets = createMemo(() => {
     const from = drag()?.from ?? selected();
@@ -119,6 +189,7 @@ export function Board(props: {
       setSelected(selected() === d.from ? undefined : d.from);
       return;
     }
+    dropped = to;
     attempt(d.from, to);
   }
 
@@ -143,6 +214,7 @@ export function Board(props: {
           return (
             <div
               class="sq"
+              data-sq={sq}
               data-dark={dark() ? "" : undefined}
               data-last={props.lastMove?.from === sq || props.lastMove?.to === sq ? "" : undefined}
               data-selected={selected() === sq || drag()?.from === sq ? "" : undefined}
