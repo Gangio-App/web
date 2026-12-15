@@ -33,6 +33,13 @@ export function useGenesisTierName() {
   };
 }
 
+/**
+ * Which Genesis card is open, and where. The card lives in GenesisCard.tsx,
+ * mounted once at the app root.
+ */
+const [openGenesis, setOpenGenesis] = createSignal<{ userId: string; rect: DOMRect }>();
+export { openGenesis, setOpenGenesis };
+
 /** The mark for a tier (1 to 5) */
 export const genesisTierIcon = (tier: number) =>
   `/assets/badges/genesis-tier-${Math.min(5, Math.max(1, tier || 1))}.svg`;
@@ -119,12 +126,30 @@ export function GenesisIcon(props: { userId?: string; size?: number }) {
   return (
     <Show when={tier()}>
       <img
-        class={mark}
+        class={`${mark} gangio-genesis-button`}
         src={genesisTierIcon(tier())}
-        alt=""
+        alt={label()}
+        role="button"
+        tabIndex={0}
         draggable={false}
         use:floating={{ tooltip: { placement: "top", content: label() } }}
         style={{ width: `${props.size ?? 16}px`, height: `${props.size ?? 16}px` }}
+        on:mousedown={(e) => e.stopPropagation()}
+        // native listener: the name around us opens the profile on click, and
+        // Solid's delegated onClick would run only after that already happened
+        on:click={(e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          const userId = props.userId!;
+          const rect = e.currentTarget.getBoundingClientRect();
+          setOpenGenesis((cur) => (cur?.userId === userId ? undefined : { userId, rect }));
+        }}
+        on:keydown={(e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          e.preventDefault();
+          e.stopPropagation();
+          setOpenGenesis({ userId: props.userId!, rect: e.currentTarget.getBoundingClientRect() });
+        }}
       />
     </Show>
   );
@@ -136,4 +161,8 @@ const mark = css({
   verticalAlign: "middle",
   userSelect: "none",
   borderRadius: "25%",
+  cursor: "pointer",
+  transition: "transform 0.2s cubic-bezier(.34,1.56,.64,1), filter 0.2s",
+  _hover: { transform: "scale(1.18) rotate(-6deg)", filter: "brightness(1.12)" },
+  _active: { transform: "scale(0.92)" },
 });

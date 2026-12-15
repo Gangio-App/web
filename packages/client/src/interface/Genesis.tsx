@@ -161,6 +161,24 @@ export function Genesis() {
     waitForGenesis(false);
   }
 
+  // deep links from the Genesis card: ?plan=genesis_3m opens that plan, ?gift=1 the gift code
+  {
+    const q = new URLSearchParams(location.search);
+    const want = q.has("gift") ? "gift_genesis_1m" : q.get("plan");
+    if (want) {
+      let done = false;
+      createEffect(() => {
+        if (done || !catalog() || me.loading) return;
+        done = true;
+        history.replaceState(null, "", location.pathname);
+        // a member asking for a plan just sees the page; gifts work for everyone
+        if (want.startsWith("genesis_") && me()?.active && me()?.plan !== "code") return;
+        if (catalog()!.ready && catalog()!.plans?.[want]?.available) setPick(want);
+        else document.getElementById("genesis-plans")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+  }
+
   async function buy(product: string) {
     setError(undefined);
     setBusy(product);

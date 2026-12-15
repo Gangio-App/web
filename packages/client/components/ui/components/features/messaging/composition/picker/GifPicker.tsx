@@ -1,248 +1,268 @@
 import {
+  For,
   Match,
-  Suspense,
+  Show,
   Switch,
-  createContext,
   createMemo,
   createSignal,
+  onCleanup,
   useContext,
 } from "solid-js";
 
-import { Trans } from "@lingui-solid/solid/macro";
-import { VirtualContainer } from "@minht11/solid-virtual-container";
+import { useLingui } from "@lingui-solid/solid/macro";
 import { useQuery } from "@tanstack/solid-query";
 import { styled } from "styled-system/jsx";
 
-import { useClient } from "@revolt/client";
-import env from "@revolt/common/lib/env";
-import {
-  CircularProgress,
-  TextField,
-  typography,
-} from "@revolt/ui/components/design";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
-import { CompositionMediaPickerContext } from "./CompositionMediaPicker";
+import { CompositionMediaPickerContext, PickerSearch } from "./CompositionMediaPicker";
 
 type GifCategory = { title: string; image: string };
 
 type GifResult = {
   url: string;
+  title?: string;
   images: {
     original: { url: string };
     fixed_height_small: { webp: string };
+    fixed_width?: { webp: string; width: string; height: string };
   };
 };
 
 const GIPHY_API_KEY = "3FZme1a1eGFbp5ziEXNqoP508pRVeza9";
 
-const FilterContext = createContext<(value: string) => void>();
-
 export function GifPicker() {
-  const [filter, setFilter] = createSignal("");
+  const { t } = useLingui();
+  /** What's in the box, and what we search for (a moment after typing stops) */
+  const [text, setText] = createSignal("");
+  const [query, setQuery] = createSignal("");
+  let timer: number | undefined;
+  onCleanup(() => clearTimeout(timer));
 
-  const fliterLowercase = () => filter().toLowerCase();
+  const type = (v: string) => {
+    setText(v);
+    clearTimeout(timer);
+    timer = setTimeout(() => setQuery(v.trim().toLowerCase()), v ? 350 : 0) as unknown as number;
+  };
+  const open = (v: string) => {
+    setText(v === "trending" ? "" : v);
+    setQuery(v);
+  };
 
   return (
     <Stack>
-      <TextField
-        autoFocus
-        variant="filled"
-        placeholder="Search for GIFs..."
-        value={filter()}
-        onMouseDown={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          e.stopImmediatePropagation();
-        }}
-        onChange={(e) => setFilter(e.currentTarget.value)}
+      <PickerSearch
+        placeholder={query() === "trending" ? t`Trending GIFs` : t`Search for GIFs`}
+        value={text()}
+        onInput={type}
+        lead={
+          query() ? (
+            <button class={back} aria-label={t`Back`} onClick={() => open("")}>
+              <Symbol size={20}>arrow_back</Symbol>
+            </button>
+          ) : undefined
+        }
       />
-      <Suspense fallback={<CircularProgress />}>
-        <Switch
-          fallback={
-            <FilterContext.Provider value={setFilter}>
-              <Categories />
-            </FilterContext.Provider>
-          }
-        >
-          <Match when={fliterLowercase()}>
-            <GifSearch query={fliterLowercase()} />
-          </Match>
-        </Switch>
-      </Suspense>
+      <Switch fallback={<Categories open={open} />}>
+        <Match when={query()}>
+          <GifSearch query={query()} />
+        </Match>
+      </Switch>
     </Stack>
   );
 }
 
+const back = "gangio-gif-back";
+
 const Stack = styled("div", {
   base: {
+    flex: 1,
     minHeight: 0,
     display: "flex",
     flexDirection: "column",
+    gap: "10px",
+    "& .gangio-gif-back": {
+      display: "grid",
+      placeItems: "center",
+      width: "28px",
+      height: "28px",
+      marginLeft: "-6px",
+      border: "none",
+      borderRadius: "8px",
+      cursor: "pointer",
+      color: "var(--md-sys-color-on-surface)",
+      background: "none",
+      animation: "gangioPopIn 0.2s ease-out",
+      transition: "background 0.15s, transform 0.2s cubic-bezier(.34,1.56,.64,1)",
+      _hover: { background: "color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent)", transform: "translateX(-2px)" },
+    },
   },
 });
 
-type CategoryItem =
-  | {
-      /**
-       * Category entry
-       */
-      t: 0;
-      category: GifCategory;
-    }
-  | {
-      /**
-       * Trending entry
-       */
-      t: 1;
-      gif: GifResult | null;
-    };
+/** Scrolling area under the search box */
+const Scroller = styled("div", {
+  base: {
+    flex: 1,
+    minHeight: 0,
+    overflowY: "auto",
+    padding: "0 10px 10px",
+    scrollbarWidth: "thin",
+  },
+});
 
-function Categories() {
-  let targetElement!: HTMLDivElement;
+function Categories(props: { open: (q: string) => void }) {
+  const { t } = useLingui();
 
-  const client = useClient();
-
-  const trendingCategories = useQuery<GifCategory[]>(() => ({
+  const categories = useQuery<GifCategory[]>(() => ({
     queryKey: ["trendingGifCategories"],
-    queryFn: () => {
-      return fetch(
-        `https://api.giphy.com/v1/gifs/categories?api_key=${GIPHY_API_KEY}`
-      )
+    queryFn: () =>
+      fetch(`https://api.giphy.com/v1/gifs/categories?api_key=${GIPHY_API_KEY}`)
         .then((r) => r.json())
         .then((resp) =>
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           resp.data.map((cat: any) => ({
             title: cat.name,
             image: cat.gif.images.fixed_height_still.url,
-          }))
-        );
-    },
+          })),
+        ),
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,
   }));
 
-  const trendingGif = useQuery<GifResult | null>(() => ({
+  const trending = useQuery<GifResult | null>(() => ({
     queryKey: ["trendingGif1"],
-    queryFn: () => {
-      return fetch(
-        `https://api.giphy.com/v1/gifs/trending?api_key=${GIPHY_API_KEY}&limit=1`
-      )
+    queryFn: () =>
+      fetch(`https://api.giphy.com/v1/gifs/trending?api_key=${GIPHY_API_KEY}&limit=1`)
         .then((r) => r.json())
-        .then((resp) => resp.data[0]);
-    },
+        .then((resp) => resp.data[0]),
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,
     initialData: null,
   }));
 
-  const items = createMemo(() => {
-    return [
-      {
-        t: 1,
-        gif: trendingGif.data,
-      },
-      ...(trendingCategories.data?.map((category) => ({ t: 0, category })) ??
-        []),
-    ] as CategoryItem[];
-  });
-
   return (
-    <div
-      ref={targetElement}
-      style={{
-        "flex-grow": 1,
-        "overflow-y": "auto",
-        "min-height": 0,
-        display: "grid",
-        "grid-template-columns": "1fr 1fr",
-        gap: "8px",
-        padding: "8px",
-      }}
-    >
-      <For each={items()}>
-        {(item, index) => (
-          <CategoryItem
-            item={item}
-            style={{}}
-            tabIndex={index()}
-          />
-        )}
-      </For>
-    </div>
+    <Scroller>
+      <Tiles>
+        <Tile data-trending="" onClick={() => props.open("trending")} style={{ "animation-delay": "0ms" }}>
+          <Show when={trending.data}>
+            <img src={trending.data!.images.fixed_height_small.webp} alt="" loading="lazy" />
+          </Show>
+          <span class="veil" />
+          <span class="title">
+            <Symbol size={20}>trending_up</Symbol>
+            {t`Trending GIFs`}
+          </span>
+        </Tile>
+        <Show when={categories.data} fallback={<Skeleton count={7} />}>
+          <For each={categories.data}>
+            {(cat, i) => (
+              <Tile onClick={() => props.open(cat.title)} style={{ "animation-delay": `${Math.min(i() + 1, 12) * 25}ms` }}>
+                <img src={cat.image} alt="" loading="lazy" />
+                <span class="veil" />
+                <span class="title">{cat.title}</span>
+              </Tile>
+            )}
+          </For>
+        </Show>
+      </Tiles>
+    </Scroller>
   );
 }
 
-const CategoryItem = (props: {
-  style: unknown;
-  tabIndex: number;
-  item: CategoryItem;
-}) => {
-  const setFilter = useContext(FilterContext);
-
-  const backgroundImage = () =>
-    props.item.t === 0
-      ? props.item.category.image
-      : props.item.gif?.images.fixed_height_small.webp;
-
+/** Grey shimmering blocks while GIFs load */
+function Skeleton(props: { count: number; tall?: boolean }) {
   return (
-    <Category
-      style={{
-        ...(props.style as object),
-        "background-image": `linear-gradient(to right, #0006, #0006), url("${backgroundImage()}")`,
-      }}
-      tabIndex={props.tabIndex}
-      role="listitem"
-      onClick={() =>
-        setFilter!(props.item.t === 0 ? props.item.category.title : "trending")
-      }
-      onMouseDown={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        e.stopImmediatePropagation();
-      }}
-    >
-      <Switch fallback={<Trans>Trending GIFs</Trans>}>
-        <Match when={props.item.t === 0}>
-          {(props.item as CategoryItem & { t: 0 }).category.title}
-        </Match>
-      </Switch>
-    </Category>
+    <For each={Array.from({ length: props.count })}>
+      {(_, i) => (
+        <span
+          class="gangio-gif-skel"
+          style={{
+            height: props.tall ? `${[120, 90, 150, 105, 135, 95][i() % 6]}px` : "100px",
+            "animation-delay": `${i() * 80}ms`,
+          }}
+        />
+      )}
+    </For>
   );
-};
+}
 
-const Category = styled("div", {
+
+const Tiles = styled("div", {
   base: {
-    ...typography.raw({ class: "title", size: "small" }),
+    display: "grid",
+    gridTemplateColumns: "1fr 1fr",
+    gap: "8px",
+    "& .gangio-gif-skel": {
+      display: "block",
+      breakInside: "avoid",
+      marginBottom: 0,
+      borderRadius: "12px",
+      background: "var(--md-sys-color-surface-container-high)",
+      animation: "gangioBlink 1.2s ease-in-out infinite",
+    },
+  },
+});
 
-    width: "100%",
-    height: "120px",
-    backgroundSize: "cover",
-    backgroundPosition: "center",
-
-    color: "white",
-    display: "flex",
-    padding: "var(--gap-md)",
-
-    alignItems: "end",
-    justifyContent: "end",
-
+const Tile = styled("button", {
+  base: {
+    position: "relative",
+    overflow: "hidden",
+    height: "100px",
+    padding: 0,
+    border: "none",
+    borderRadius: "12px",
     cursor: "pointer",
-    borderRadius: "8px",
+    isolation: "isolate",
+    background: "var(--md-sys-color-surface-container-high)",
+    animation: "gangioPopIn 0.35s cubic-bezier(.2,.9,.3,1.1) backwards",
+    transition: "transform 0.2s cubic-bezier(.34,1.56,.64,1), box-shadow 0.15s",
+    "& img": {
+      position: "absolute",
+      inset: 0,
+      width: "100%",
+      height: "100%",
+      objectFit: "cover",
+      transition: "transform 0.4s cubic-bezier(.2,.8,.2,1)",
+    },
+    "& .veil": {
+      position: "absolute",
+      inset: 0,
+      background: "rgba(0, 0, 0, 0.6)",
+      transition: "background 0.15s",
+    },
+    "& .title": {
+      position: "absolute",
+      inset: 0,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: "6px",
+      padding: "0 8px",
+      fontSize: "14.5px",
+      fontWeight: 800,
+      textAlign: "center",
+      color: "#fff",
+      textShadow: "0 1px 3px rgba(0,0,0,0.5)",
+    },
+    _hover: { transform: "translateY(-2px)", boxShadow: "inset 0 0 0 2px var(--md-sys-color-primary)" },
+    "&:hover img": { transform: "scale(1.08)" },
+    "&:hover .veil": { background: "rgba(0, 0, 0, 0.42)" },
+    "&:active": { transform: "scale(0.97)" },
+    "&:focus-visible": { outline: "2px solid var(--md-sys-color-primary)", outlineOffset: "2px" },
+    "&[data-trending] .veil": { background: "color-mix(in srgb, var(--md-sys-color-primary) 62%, transparent)" },
+    "&[data-trending]:hover .veil": { background: "color-mix(in srgb, var(--md-sys-color-primary) 45%, transparent)" },
   },
 });
 
 function GifSearch(props: { query: string }) {
-  let targetElement!: HTMLDivElement;
-
+  const { t } = useLingui();
   const search = useQuery<GifResult[]>(() => ({
     queryKey: ["gifs", props.query],
     queryFn: () => {
       const endpoint =
         props.query === "trending"
-          ? `https://api.giphy.com/v1/gifs/trending?api_key=${GIPHY_API_KEY}&limit=25`
-          : `https://api.giphy.com/v1/gifs/search?api_key=${GIPHY_API_KEY}&q=${encodeURIComponent(
-              props.query
-            )}&limit=25`;
-
+          ? `https://api.giphy.com/v1/gifs/trending?api_key=${GIPHY_API_KEY}&limit=30`
+          : `https://api.giphy.com/v1/gifs/search?api_key=${GIPHY_API_KEY}&q=${encodeURIComponent(props.query)}&limit=30`;
       return fetch(endpoint)
         .then((r) => r.json())
         .then((resp) => resp.data);
@@ -251,54 +271,125 @@ function GifSearch(props: { query: string }) {
     refetchOnWindowFocus: false,
   }));
 
+  const list = createMemo(() => search.data ?? []);
+
   return (
-    <div
-      ref={targetElement}
-      style={{
-        "flex-grow": 1,
-        "overflow-y": "auto",
-        "min-height": 0,
-        display: "grid",
-        "grid-template-columns": "1fr 1fr",
-        gap: "8px",
-        padding: "8px",
-      }}
-    >
-      <Show when={search.data}>
-        <For each={search.data}>
-          {(item) => <GifItem item={item} style={{}} tabIndex={0} />}
-        </For>
+    <Scroller>
+      <Show
+        when={!search.isLoading}
+        fallback={
+          <Masonry>
+            <Skeleton count={8} tall />
+          </Masonry>
+        }
+      >
+        <Show
+          when={list().length}
+          fallback={
+            <None>
+              <Symbol size={40}>search_off</Symbol>
+              <strong>{t`No GIFs found`}</strong>
+              <span>{t`Try another word.`}</span>
+            </None>
+          }
+        >
+          <Masonry>
+            <For each={list()}>{(item, i) => <GifItem item={item} index={i()} />}</For>
+          </Masonry>
+        </Show>
       </Show>
-    </div>
+    </Scroller>
   );
 }
 
-const GifItem = (props: {
-  style: unknown;
-  tabIndex: number;
-  item: GifResult;
-}) => {
-  const { onMessage } = useContext(CompositionMediaPickerContext);
+const Masonry = styled("div", {
+  base: {
+    columnCount: 2,
+    columnGap: "8px",
+    "& .gangio-gif-skel": {
+      display: "block",
+      breakInside: "avoid",
+      marginBottom: "8px",
+      borderRadius: "12px",
+      background: "var(--md-sys-color-surface-container-high)",
+      animation: "gangioBlink 1.2s ease-in-out infinite",
+    },
+  },
+});
+
+const None = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: "4px",
+    padding: "56px 0",
+    fontSize: "13px",
+    color: "var(--md-sys-color-on-surface-variant)",
+    animation: "gangioPopIn 0.3s ease-out",
+    "& strong": { fontSize: "15px", color: "var(--md-sys-color-on-surface)" },
+  },
+});
+
+const GifItem = (props: { item: GifResult; index: number }) => {
+  const { t } = useLingui();
+  const { onMessage, close } = useContext(CompositionMediaPickerContext);
+  const ratio = () => {
+    const w = Number(props.item.images.fixed_width?.width);
+    const h = Number(props.item.images.fixed_width?.height);
+    return w && h ? `${w} / ${h}` : "4 / 3";
+  };
 
   return (
     <Gif
-      role="listitem"
-      style={props.style as string}
-      tabIndex={props.tabIndex}
-      src={props.item.images.fixed_height_small.webp}
-      onClick={() => onMessage(`![](${props.item.images.original.url})`)}
-      alt=""
-      loading="lazy"
-    />
+      style={{ "aspect-ratio": ratio(), "animation-delay": `${Math.min(props.index, 12) * 30}ms` }}
+      aria-label={props.item.title || t`Send GIF`}
+      onClick={() => {
+        onMessage(`![](${props.item.images.original.url})`);
+        close();
+      }}
+    >
+      <img src={props.item.images.fixed_width?.webp ?? props.item.images.fixed_height_small.webp} alt="" loading="lazy" />
+      <span class="send">
+        <Symbol size={16}>send</Symbol>
+      </span>
+    </Gif>
   );
 };
 
-const Gif = styled("img", {
+const Gif = styled("button", {
   base: {
+    position: "relative",
+    display: "block",
     width: "100%",
-    height: "120px",
+    marginBottom: "8px",
+    padding: 0,
+    overflow: "hidden",
+    breakInside: "avoid",
+    border: "none",
+    borderRadius: "12px",
     cursor: "pointer",
-    objectFit: "cover",
-    borderRadius: "8px",
+    background: "var(--md-sys-color-surface-container-high)",
+    animation: "gangioPopIn 0.35s cubic-bezier(.2,.9,.3,1.1) backwards",
+    transition: "transform 0.2s cubic-bezier(.34,1.56,.64,1), box-shadow 0.15s",
+    "& img": { display: "block", width: "100%", height: "100%", objectFit: "cover" },
+    "& .send": {
+      position: "absolute",
+      right: "6px",
+      bottom: "6px",
+      display: "grid",
+      placeItems: "center",
+      width: "28px",
+      height: "28px",
+      borderRadius: "50%",
+      color: "#fff",
+      background: "var(--md-sys-color-primary)",
+      opacity: 0,
+      transform: "scale(0.6)",
+      transition: "opacity 0.15s, transform 0.25s cubic-bezier(.34,1.56,.64,1)",
+    },
+    _hover: { transform: "translateY(-2px)", boxShadow: "0 0 0 2px var(--md-sys-color-primary)" },
+    "&:hover .send": { opacity: 1, transform: "scale(1)" },
+    "&:active": { transform: "scale(0.97)" },
   },
 });

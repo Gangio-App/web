@@ -16,11 +16,11 @@ import { Portal } from "solid-js/web";
 import { Motion, Presence } from "solid-motionone";
 
 import { flip, offset, shift } from "@floating-ui/dom";
+import { useLingui } from "@lingui-solid/solid/macro";
 import { cva } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
-import { Button } from "@revolt/ui/components/design";
-import { Row } from "@revolt/ui/components/layout";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { EmojiPicker } from "./EmojiPicker";
 import { GifPicker } from "./GifPicker";
@@ -49,15 +49,24 @@ interface Props {
 }
 
 export const CompositionMediaPickerContext = createContext(
-  null as unknown as Pick<Props, "onMessage" | "onTextReplacement">,
+  null as unknown as Pick<Props, "onMessage" | "onTextReplacement"> & {
+    /** Close the picker */
+    close: () => void;
+  },
 );
 
 export function CompositionMediaPicker(props: Props) {
   const [anchor, setAnchor] = createSignal<HTMLElement>();
   const [show, setShow] = createSignal<"gif" | "emoji">();
 
+  const context = {
+    onMessage: (content: string) => props.onMessage(content),
+    onTextReplacement: (node: string) => props.onTextReplacement(node),
+    close: () => setShow(),
+  };
+
   return (
-    <CompositionMediaPickerContext.Provider value={props}>
+    <CompositionMediaPickerContext.Provider value={context}>
       {props.children({
         ref: setAnchor,
         onClickGif: () =>
@@ -69,10 +78,11 @@ export function CompositionMediaPicker(props: Props) {
         <Presence>
           <Show when={show()}>
             <Motion
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2, easing: [0.87, 0, 0.13, 1] }}
+              initial={{ opacity: 0, y: 10, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 6, scale: 0.98 }}
+              transition={{ duration: 0.22, easing: [0.2, 0.9, 0.3, 1.1] }}
+              style={{ "transform-origin": "bottom right" }}
             >
               <Picker
                 anchor={anchor}
@@ -103,6 +113,8 @@ function Picker(
     middleware: [offset(5), flip(), shift()],
   });
 
+  const { t } = useLingui();
+
   function onMouseDown() {
     props.setShow();
   }
@@ -118,26 +130,33 @@ function Picker(
         top: `${position.y ?? 0}px`,
         left: `${position.x ?? 0}px`,
       }}
+      // clicks inside the picker don't close it (pickers close themselves when you choose)
+      on:mousedown={(e) => e.stopPropagation()}
     >
       <Container>
-        <Row justify class="CompositionButton">
-          <Button
-            groupActive={props.show() === "gif"}
-            onPress={() => props.setShow("gif")}
-            group="connected-start"
+        <Tabs role="tablist" data-at={props.show()}>
+          <i class="pill" />
+          <button
+            role="tab"
+            aria-selected={props.show() === "gif"}
+            data-on={props.show() === "gif" ? "" : undefined}
+            onClick={() => props.setShow("gif")}
           >
-            GIFs
-          </Button>
-          <Button
-            groupActive={props.show() === "emoji"}
-            onPress={() => props.setShow("emoji")}
-            group="connected-end"
+            <Symbol size={18}>gif_box</Symbol>
+            {t`GIFs`}
+          </button>
+          <button
+            role="tab"
+            aria-selected={props.show() === "emoji"}
+            data-on={props.show() === "emoji" ? "" : undefined}
+            onClick={() => props.setShow("emoji")}
           >
-            Emoji
-          </Button>
-        </Row>
+            <Symbol size={18}>mood</Symbol>
+            {t`Emoji`}
+          </button>
+        </Tabs>
 
-        <Switch fallback={<span>Not available yet.</span>}>
+        <Switch>
           <Match when={props.show() === "gif"}>
             <GifPicker />
           </Match>
@@ -151,13 +170,158 @@ function Picker(
 }
 
 /**
+ * Search box shared by the emoji and GIF pickers
+ */
+export function PickerSearch(props: {
+  value: string;
+  placeholder: string;
+  onInput: (value: string) => void;
+  /** Shown instead of the magnifier, e.g. a back button */
+  lead?: JSX.Element;
+}) {
+  const { t } = useLingui();
+  let input!: HTMLInputElement;
+  onMount(() => setTimeout(() => input?.focus(), 30));
+
+  return (
+    <Search data-filled={props.value ? "" : undefined}>
+      <Show when={props.lead} fallback={<Symbol size={20}>search</Symbol>}>
+        {props.lead}
+      </Show>
+      <input
+        ref={input}
+        value={props.value}
+        placeholder={props.placeholder}
+        spellcheck={false}
+        onInput={(e) => props.onInput(e.currentTarget.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Escape" && props.value) {
+            e.stopPropagation();
+            props.onInput("");
+          }
+        }}
+      />
+      <Show when={props.value}>
+        <button
+          class="clear"
+          aria-label={t`Clear search`}
+          onClick={() => {
+            props.onInput("");
+            input.focus();
+          }}
+        >
+          <Symbol size={16}>close</Symbol>
+        </button>
+      </Show>
+    </Search>
+  );
+}
+
+const Tabs = styled("div", {
+  base: {
+    position: "relative",
+    display: "grid",
+    gridTemplateColumns: "1fr 1fr",
+    flexShrink: 0,
+    margin: "0 10px",
+    padding: "4px",
+    borderRadius: "12px",
+    background: "var(--md-sys-color-surface-container-high)",
+    // the highlight slides between the two tabs
+    "& .pill": {
+      position: "absolute",
+      top: "4px",
+      bottom: "4px",
+      left: "4px",
+      width: "calc(50% - 4px)",
+      borderRadius: "9px",
+      background: "var(--md-sys-color-surface-container-highest)",
+      boxShadow: "0 2px 8px -2px rgba(0,0,0,0.35), inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
+      transition: "transform 0.32s cubic-bezier(.3,1.3,.5,1)",
+    },
+    "&[data-at=emoji] .pill": { transform: "translateX(100%)" },
+    "& button": {
+      position: "relative",
+      display: "inline-flex",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: "6px",
+      height: "32px",
+      border: "none",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "13.5px",
+      fontWeight: 800,
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "none",
+      transition: "color 0.15s",
+      _hover: { color: "var(--md-sys-color-on-surface)" },
+      "&:active": { transform: "scale(0.97)" },
+    },
+    "& button[data-on]": { color: "var(--md-sys-color-on-surface)" },
+    "& button[data-on] > :first-child": { color: "var(--md-sys-color-primary)" },
+  },
+});
+
+const Search = styled("label", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "8px",
+    flexShrink: 0,
+    height: "40px",
+    margin: "0 10px",
+    padding: "0 8px 0 12px",
+    borderRadius: "12px",
+    cursor: "text",
+    color: "var(--md-sys-color-on-surface-variant)",
+    background: "var(--md-sys-color-surface-container-high)",
+    boxShadow: "inset 0 0 0 1px transparent",
+    transition: "box-shadow 0.15s, background 0.15s",
+    _hover: { boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 14%, transparent)" },
+    "&:focus-within": {
+      background: "var(--md-sys-color-surface-container-highest)",
+      boxShadow: "inset 0 0 0 1.5px var(--md-sys-color-primary), 0 0 0 3px color-mix(in srgb, var(--md-sys-color-primary) 18%, transparent)",
+    },
+    "& input": {
+      flex: 1,
+      minWidth: 0,
+      height: "100%",
+      border: "none",
+      outline: "none",
+      font: "inherit",
+      fontSize: "14px",
+      fontWeight: 600,
+      color: "var(--md-sys-color-on-surface)",
+      background: "none",
+      "&::placeholder": { color: "var(--md-sys-color-outline)", fontWeight: 500 },
+    },
+    "& .clear": {
+      display: "grid",
+      placeItems: "center",
+      width: "24px",
+      height: "24px",
+      border: "none",
+      borderRadius: "50%",
+      cursor: "pointer",
+      color: "var(--md-sys-color-on-surface)",
+      background: "color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent)",
+      animation: "gangioPopIn 0.2s ease-out",
+      transition: "transform 0.2s cubic-bezier(.34,1.56,.64,1)",
+      _hover: { transform: "rotate(90deg)" },
+    },
+  },
+});
+
+/**
  * Base element
  */
 const Base = styled("div", {
   base: {
-    width: "400px",
-    height: "400px",
-    // paddingInlineEnd: "5px",
+    width: "428px",
+    height: "460px",
+    maxWidth: "calc(100vw - 16px)",
+    maxHeight: "calc(100vh - 80px)",
   },
 });
 
@@ -173,17 +337,17 @@ const Container = styled("div", {
 
     display: "flex",
     flexDirection: "column",
-    gap: "var(--gap-md)",
+    gap: "10px",
 
     alignItems: "stretch",
 
     overflow: "hidden",
-    padding: "var(--gap-md) 0",
+    padding: "10px 0 0",
 
-    borderRadius: "var(--borderRadius-lg)",
+    borderRadius: "18px",
     color: "var(--md-sys-color-on-surface)",
     fill: "var(--md-sys-color-on-surface)",
-    boxShadow: "0 0 3px var(--md-sys-color-shadow)",
+    boxShadow: "0 24px 60px -16px rgba(0,0,0,0.55), inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 9%, transparent)",
     background: "var(--md-sys-color-surface-container)",
   },
 });

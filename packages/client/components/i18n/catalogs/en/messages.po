@@ -132,6 +132,11 @@ msgstr "{0} Gang Coins"
 msgid "{0} Gang Coins every month"
 msgstr "{0} Gang Coins every month"
 
+#. placeholder {0}: name()
+#: components/app/interface/GenesisCard.tsx
+msgid "{0} has Genesis"
+msgstr "{0} has Genesis"
+
 #. placeholder {0}: user.displayName ?? user.username
 #: components/client/NotificationsWorker.tsx
 msgid "{0} is online"
@@ -408,6 +413,10 @@ msgstr "{left} slots left"
 #: components/modal/modals/Badges.tsx
 msgid "{m} months"
 msgstr "{m} months"
+
+#: components/app/interface/GenesisCard.tsx
+msgid "{m}+ months"
+msgstr "{m}+ months"
 
 #: components/app/interface/channels/text/CapsuleCard.tsx
 msgid "{m}m {sec}s"
@@ -800,6 +809,7 @@ msgid "10% off is already taken off every price in the shop, and your monthly co
 msgstr "10% off is already taken off every price in the shop, and your monthly coins keep coming."
 
 #: src/interface/GenesisShowcase.tsx
+#: components/app/interface/GenesisCard.tsx
 msgid "10% off the Gang Shop"
 msgstr "10% off the Gang Shop"
 
@@ -818,6 +828,7 @@ msgid "12 hours"
 msgstr "12 hours"
 
 #: src/interface/GenesisShowcase.tsx
+#: components/app/interface/GenesisCard.tsx
 msgid "12+ months"
 msgstr "12+ months"
 
@@ -1004,6 +1015,7 @@ msgstr "A fresh set every day at midnight. Grab them before they rotate out."
 
 #: src/interface/GenesisShowcase.tsx
 #: src/interface/Genesis.tsx
+#: components/app/interface/GenesisCard.tsx
 msgid "A mark that grows with you"
 msgstr "A mark that grows with you"
 
@@ -1566,6 +1578,7 @@ msgstr "Awesome"
 #: src/interface/Genesis.tsx
 #: src/interface/channels/AgeGate.tsx
 #: src/interface/channels/AgeGate.tsx
+#: components/ui/components/features/messaging/composition/picker/GifPicker.tsx
 #: components/modal/modals/Inbox.tsx
 #: components/modal/modals/CreateServer.tsx
 #: components/modal/modals/CreateServer.tsx
@@ -2303,6 +2316,7 @@ msgid "Clear overrides"
 msgstr "Clear overrides"
 
 #: src/interface/channels/ChannelHeader.tsx
+#: components/ui/components/features/messaging/composition/picker/CompositionMediaPicker.tsx
 msgid "Clear search"
 msgstr "Clear search"
 
@@ -2381,6 +2395,7 @@ msgstr "clips-and-highlights"
 #: components/modal/modals/AddMembersToGroup.tsx
 #: components/modal/modals/AddFriend.tsx
 #: components/auth/src/flows/Form.tsx
+#: components/app/interface/GenesisCard.tsx
 #: components/app/interface/FeatureCallout.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Close"
@@ -2424,6 +2439,7 @@ msgid "Codes work for 24 hours. Only share it with your parent or guardian."
 msgstr "Codes work for 24 hours. Only share it with your parent or guardian."
 
 #: src/interface/GenesisShowcase.tsx
+#: components/app/interface/GenesisCard.tsx
 msgid "Coins every month"
 msgstr "Coins every month"
 
@@ -3809,6 +3825,9 @@ msgstr "email password username two-factor 2fa mfa delete disable"
 
 #: src/interface/channels/text/Composition.tsx
 #: src/interface/channels/text/Composition.tsx
+#: components/ui/components/features/messaging/composition/picker/EmojiPicker.tsx
+#: components/ui/components/features/messaging/composition/picker/EmojiPicker.tsx
+#: components/ui/components/features/messaging/composition/picker/CompositionMediaPicker.tsx
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/server/Engagement.tsx
 msgid "Emoji"
@@ -4189,6 +4208,10 @@ msgstr "Find new servers to join"
 msgid "Find servers"
 msgstr "Find servers"
 
+#: components/ui/components/features/messaging/composition/picker/EmojiPicker.tsx
+msgid "Find the perfect emoji"
+msgstr "Find the perfect emoji"
+
 #: components/auth/src/flows/FlowHome.tsx
 #~ msgid "Find your com<0/>munity,<1/>connect with the world."
 #~ msgstr "Find your com<0/>munity,<1/>connect with the world."
@@ -4442,6 +4465,7 @@ msgid "From a direct message"
 msgstr "From a direct message"
 
 #: components/modal/modals/Badges.tsx
+#: components/app/interface/GenesisCard.tsx
 msgid "From day one"
 msgstr "From day one"
 
@@ -4587,6 +4611,7 @@ msgstr "Generate a new token if it gets lost or leaked."
 #: src/interface/GenesisShowcase.tsx
 #: src/interface/Genesis.tsx
 #: components/app/interface/GenesisIcon.tsx
+#: components/app/interface/GenesisCard.tsx
 msgid "Genesis"
 msgstr "Genesis"
 
@@ -4644,6 +4669,14 @@ msgstr "Genesis member · 6+ months"
 msgid "Genesis member · 9+ months"
 msgstr "Genesis member · 9+ months"
 
+#: components/app/interface/GenesisCard.tsx
+msgid "Genesis members wear this mark next to their name. It changes colour the longer they stay without a break."
+msgstr "Genesis members wear this mark next to their name. It changes colour the longer they stay without a break."
+
+#: components/app/interface/GenesisCard.tsx
+msgid "Genesis membership"
+msgstr "Genesis membership"
+
 #: src/interface/GenesisWelcome.tsx
 #: src/interface/GenesisShowcase.tsx
 msgid "Genesis name styles"
@@ -4689,6 +4722,7 @@ msgstr "Get Gangio on Desktop"
 #: src/interface/GenesisShowcase.tsx
 #: src/interface/GenesisShowcase.tsx
 #: src/interface/Genesis.tsx
+#: components/app/interface/GenesisCard.tsx
 msgid "Get Genesis"
 msgstr "Get Genesis"
 
@@ -4735,6 +4769,7 @@ msgstr "gg, one more?"
 
 #: src/interface/channels/text/Composition.tsx
 #: src/interface/channels/text/Composition.tsx
+#: components/ui/components/features/messaging/composition/picker/CompositionMediaPicker.tsx
 msgid "GIFs"
 msgstr "GIFs"
 
@@ -4744,8 +4779,13 @@ msgid "Gift"
 msgstr "Gift"
 
 #: src/interface/Genesis.tsx
+#: components/app/interface/GenesisCard.tsx
 msgid "Gift Genesis"
 msgstr "Gift Genesis"
+
+#: components/app/interface/GenesisCard.tsx
+msgid "Gift Genesis to a friend"
+msgstr "Gift Genesis to a friend"
 
 #: components/modal/modals/ShopGift.tsx
 msgid "Gift sent!"
@@ -6055,6 +6095,10 @@ msgstr "Manage Customisation"
 msgid "Manage friends and the people you've blocked."
 msgstr "Manage friends and the people you've blocked."
 
+#: components/app/interface/GenesisCard.tsx
+msgid "Manage Genesis"
+msgstr "Manage Genesis"
+
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Manage Messages"
 msgstr "Manage Messages"
@@ -6856,6 +6900,10 @@ msgstr "No effect"
 msgid "No emoji"
 msgstr "No emoji"
 
+#: components/ui/components/features/messaging/composition/picker/EmojiPicker.tsx
+msgid "No emoji found"
+msgstr "No emoji found"
+
 #: components/app/interface/settings/server/emojis/EmojiList.tsx
 msgid "No emoji slots left"
 msgstr "No emoji slots left"
@@ -6887,6 +6935,10 @@ msgstr "No friends match that."
 #: src/interface/Friends.tsx
 msgid "No friends yet."
 msgstr "No friends yet."
+
+#: components/ui/components/features/messaging/composition/picker/GifPicker.tsx
+msgid "No GIFs found"
+msgstr "No GIFs found"
 
 #: components/app/interface/settings/server/invites/ListServerInvites.tsx
 msgid "No invites match"
@@ -7784,6 +7836,7 @@ msgstr "Post poll"
 #: components/modal/modals/CreateCategory.tsx
 #: components/app/interface/settings/user/Notifications.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 #: components/app/interface/settings/server/Engagement.tsx
 msgid "Preview"
@@ -8019,6 +8072,11 @@ msgstr "Reason for report"
 #: components/app/interface/settings/user/Notifications.tsx
 #~ msgid "Receive notifications while the app is open and in the background."
 #~ msgstr "Receive notifications while the app is open and in the background."
+
+#: components/ui/components/features/messaging/composition/picker/EmojiPicker.tsx
+#: components/ui/components/features/messaging/composition/picker/EmojiPicker.tsx
+msgid "Recently used"
+msgstr "Recently used"
 
 #: components/modal/modals/CreateServer.tsx
 msgid "recommendations"
@@ -8630,6 +8688,10 @@ msgstr "Search filters"
 msgid "Search for friends"
 msgstr "Search for friends"
 
+#: components/ui/components/features/messaging/composition/picker/GifPicker.tsx
+msgid "Search for GIFs"
+msgstr "Search for GIFs"
+
 #: components/modal/modals/AddBot.tsx
 msgid "Search for groups..."
 msgstr "Search for groups..."
@@ -8689,6 +8751,10 @@ msgstr "See all {0}"
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "See boosts"
 msgstr "See boosts"
+
+#: components/app/interface/GenesisCard.tsx
+msgid "See everything Genesis gives you"
+msgstr "See everything Genesis gives you"
 
 #: components/app/interface/settings/user/profile/EditProfile.tsx
 msgid "See everything with a live preview."
@@ -8800,6 +8866,10 @@ msgstr "Send Embeds"
 #: src/interface/Genesis.tsx
 #~ msgid "Send files up to 500 MB anywhere."
 #~ msgstr "Send files up to 500 MB anywhere."
+
+#: components/ui/components/features/messaging/composition/picker/GifPicker.tsx
+msgid "Send GIF"
+msgstr "Send GIF"
 
 #: components/modal/modals/SendGift.tsx
 msgid "Send gift"
@@ -8919,6 +8989,10 @@ msgstr "Server booster since {since}"
 #: src/interface/GangCoins.tsx
 msgid "Server boosts"
 msgstr "Server boosts"
+
+#: components/app/interface/GenesisCard.tsx
+msgid "Server boosts included"
+msgstr "Server boosts included"
 
 #: components/app/menus/shared/NotificationContextMenu.tsx
 msgid "Server Default"
@@ -9174,6 +9248,10 @@ msgstr "Sharing the games you play."
 #: components/app/interface/settings/user/Integrations.tsx
 msgid "Sharing what you're listening to."
 msgstr "Sharing what you're listening to."
+
+#: components/ui/components/features/messaging/composition/picker/EmojiPicker.tsx
+msgid "Shift-click to pick more than one"
+msgstr "Shift-click to pick more than one"
 
 #: components/modal/modals/SendGift.tsx
 msgid "Shop items"
@@ -10273,6 +10351,7 @@ msgid "Translated Gangio into another language."
 msgstr "Translated Gangio into another language."
 
 #: components/ui/components/features/messaging/composition/picker/GifPicker.tsx
+#: components/ui/components/features/messaging/composition/picker/GifPicker.tsx
 msgid "Trending GIFs"
 msgstr "Trending GIFs"
 
@@ -10283,6 +10362,11 @@ msgstr "Try a different word, or check the spelling."
 #: components/app/interface/settings/user/Referrals.tsx
 msgid "Try again"
 msgstr "Try again"
+
+#: components/ui/components/features/messaging/composition/picker/GifPicker.tsx
+#: components/ui/components/features/messaging/composition/picker/EmojiPicker.tsx
+msgid "Try another word."
+msgstr "Try another word."
 
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Trying on"
@@ -11602,6 +11686,10 @@ msgstr "You're {0} · {1} months"
 msgid "You're a Genesis member"
 msgstr "You're a Genesis member"
 
+#: components/app/interface/GenesisCard.tsx
+msgid "You're a Genesis member too"
+msgstr "You're a Genesis member too"
+
 #: components/modal/modals/Inbox.tsx
 msgid "You're all caught up!"
 msgstr "You're all caught up!"
@@ -11756,6 +11844,10 @@ msgstr "Your Gang Coins"
 #: components/app/interface/BoosterCelebration.tsx
 msgid "Your gem shows next to your name in chat and the member list."
 msgstr "Your gem shows next to your name in chat and the member list."
+
+#: components/app/interface/GenesisCard.tsx
+msgid "Your Genesis"
+msgstr "Your Genesis"
 
 #: src/interface/Genesis.tsx
 msgid "Your gift code is on its way"

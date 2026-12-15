@@ -534,6 +534,10 @@ export function Decorations(props: { tab?: Tab }) {
       </div>
 
       <aside class="side">
+        <h3 class="pv-title">
+          <Symbol size={18}>visibility</Symbol>
+          <Trans>Preview</Trans>
+        </h3>
         <div class="mode" role="radiogroup" aria-label={t`Preview`}>
           <button
             role="radio"
@@ -713,12 +717,31 @@ export function Decorations(props: { tab?: Tab }) {
 const Layout = styled("div", {
   base: {
     display: "grid",
-    gridTemplateColumns: "minmax(0, 1fr) minmax(260px, 300px)",
-    gap: "24px",
+    // narrow: the pickers, then the preview under them
+    gridTemplateColumns: "minmax(0, 1fr)",
+    gap: "28px",
     alignItems: "start",
     paddingBottom: "24px",
-    // the settings pane is narrower than the window: stack when it is
-    "@container decorations (max-width: 760px)": { gridTemplateColumns: "1fr", "& .side": { order: -1 } },
+    // wide enough: the preview gets its own sticky column behind a rule
+    "@container decorations (min-width: 640px)": {
+      gridTemplateColumns: "minmax(0, 1fr) 280px",
+      "& .side": {
+        position: "sticky",
+        top: "12px",
+        paddingLeft: "22px",
+        borderLeft: "1px solid color-mix(in srgb, var(--md-sys-color-on-surface) 9%, transparent)",
+      },
+    },
+    "@container decorations (min-width: 960px)": { gridTemplateColumns: "minmax(0, 1fr) 304px" },
+    // stacked: a readable width, behind a rule
+    "@container decorations (max-width: 639px)": {
+      "& .side": {
+        width: "100%",
+        maxWidth: "460px",
+        paddingTop: "20px",
+        borderTop: "1px solid color-mix(in srgb, var(--md-sys-color-on-surface) 9%, transparent)",
+      },
+    },
     "& .main": { display: "flex", flexDirection: "column", gap: "18px", minWidth: 0 },
     "& .lead": {
       display: "flex",
@@ -730,8 +753,7 @@ const Layout = styled("div", {
       "& svg, & span:first-child": { color: "var(--md-sys-color-primary)" },
     },
     "& .side": {
-      position: "sticky",
-      top: "0",
+      minWidth: 0,
       display: "flex",
       flexDirection: "column",
       gap: "10px",
@@ -1058,7 +1080,7 @@ const Voice = styled("div", {
     position: "relative",
     display: "grid",
     placeItems: "center",
-    aspectRatio: "16 / 9",
+    height: "132px",
     borderRadius: "14px",
     background: "var(--md-sys-color-surface-container)",
     boxShadow: "inset 0 0 0 2px #10b981",
