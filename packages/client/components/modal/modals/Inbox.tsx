@@ -542,7 +542,6 @@ const Panel = styled("div", {
       flexDirection: "column",
       gap: "10px",
       padding: "12px",
-      scrollbarWidth: "thin",
     },
   },
 });

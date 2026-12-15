@@ -216,7 +216,8 @@ export function UserCard(
           </span>
           <GangServerTag userId={props.user.id} />
           <Show when={props.user.bot}>
-            <span class="bot">BOT</span>
+            {/* Gennie, Gangio's own app, is an APP, not a bot */}
+            <span class="bot">{props.user.id === "01M9WWT7CGJCYDVE3KT4ZEVSHK" ? "✓ APP" : "BOT"}</span>
           </Show>
         </div>
         <Badges>

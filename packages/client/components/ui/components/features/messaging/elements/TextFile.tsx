@@ -22,7 +22,6 @@ const Container = styled("pre", {
   base: {
     display: "flex",
     overflow: "auto",
-    scrollbarWidth: "thin",
     flexDirection: "column",
   },
 });

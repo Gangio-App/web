@@ -291,7 +291,6 @@ const Panel = styled("div", {
       gap: "1px",
       minHeight: 0,
       overflowY: "auto",
-      scrollbarWidth: "thin",
       scrollbarColor: "color-mix(in srgb, var(--md-sys-color-on-surface) 20%, transparent) transparent",
     },
     "& [data-row]": {

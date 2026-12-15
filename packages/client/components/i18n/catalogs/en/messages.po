@@ -1478,6 +1478,10 @@ msgstr "Anything else? (optional)"
 msgid "Anything using this URL stops working."
 msgstr "Anything using this URL stops working."
 
+#: components/app/interface/BotTag.tsx
+msgid "APP"
+msgstr "APP"
+
 #: components/app/interface/settings/UserSettings.tsx
 msgid "App Settings"
 msgstr "App Settings"
@@ -4700,6 +4704,14 @@ msgstr "Genesis name styles"
 #: src/interface/Shop.tsx
 msgid "Genesis: 10% off everything"
 msgstr "Genesis: 10% off everything"
+
+#: components/app/interface/BotTag.tsx
+msgid "Gennie is Gangio's built-in app"
+msgstr "Gennie is Gangio's built-in app"
+
+#: src/interface/channels/text/TextChannel.tsx
+msgid "Gennie is Gangio's built-in app. It only sends updates, so you can't reply here. Need help? Ask in #help on the Official Server."
+msgstr "Gennie is Gangio's built-in app. It only sends updates, so you can't reply here. Need help? Ask in #help on the Official Server."
 
 #: src/interface/GangCoins.tsx
 msgid "Get {reward} coins for every friend who joins with your link and verifies their email."

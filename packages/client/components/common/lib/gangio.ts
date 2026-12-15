@@ -107,6 +107,8 @@ export async function fetchChangelogPosts(): Promise<RemoteChangelogPost[]> {
  * "Official" tag instead of the usual bot tag.
  */
 export const OFFICIAL_ACCOUNT_ID = "01M9AS91MM8RV0Y6VD9SNDQC4B";
+/** Gennie, Gangio's built-in app (report updates, support, voice AFK): tagged APP, not BOT */
+export const GENNIE_ID = "01M9WWT7CGJCYDVE3KT4ZEVSHK";
 
 // ==================== GANG SHOP ====================
 

@@ -211,7 +211,6 @@ const scrollArea = css({
   overscrollBehavior: "contain",
   paddingInlineEnd: "8px",
   // thin accent scrollbar like the rest of the app, no grey track or arrows
-  scrollbarWidth: "thin",
   scrollbarColor: "color-mix(in srgb, var(--md-sys-color-primary) 70%, transparent) transparent",
   wordBreak: "break-word",
   "& pre": { whiteSpace: "pre-wrap" },

@@ -197,7 +197,6 @@ const Base = styled("div", {
     minHeight: 0,
     height: "100%",
     overflowY: "auto",
-    scrollbarWidth: "thin",
     paddingLeft: "12px",
     justifyContent: "flex-end",
     background: "var(--md-sys-color-surface-container-highest)",

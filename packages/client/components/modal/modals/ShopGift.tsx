@@ -390,7 +390,6 @@ const Friends = styled("div", {
     maxHeight: "220px",
     overflowY: "auto",
     overscrollBehavior: "contain",
-    scrollbarWidth: "thin",
     scrollbarColor: "var(--md-sys-color-outline-variant) transparent",
     "& .empty": { padding: "22px 8px", textAlign: "center", fontSize: "13px", color: "var(--md-sys-color-outline)" },
     "& .friend": {

@@ -18,7 +18,7 @@ import { emailConfirmed } from "@revolt/common/lib/emailConfirm";
 import { setSpotlight, spotlight } from "@revolt/common/lib/spotlight";
 import { DraftMessages, Messages } from "@revolt/app";
 import { useClient } from "@revolt/client";
-import { OFFICIAL_ACCOUNT_ID, watchChannelSocial } from "@revolt/common/lib/gangio";
+import { GENNIE_ID, OFFICIAL_ACCOUNT_ID, watchChannelSocial } from "@revolt/common/lib/gangio";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import { Keybind, KeybindAction, createKeybind } from "@revolt/keybinds";
 import { useNavigate, useSmartParams } from "@revolt/routing";
@@ -93,8 +93,11 @@ export function TextChannel(props: ChannelPageProps) {
   /** DM with the official Gangio account: read-only */
   const isOfficialDM = () =>
     props.channel.type === "DirectMessage" &&
-    props.channel.recipientIds.has(OFFICIAL_ACCOUNT_ID) &&
-    client().user?.id !== OFFICIAL_ACCOUNT_ID;
+    (props.channel.recipientIds.has(OFFICIAL_ACCOUNT_ID) || props.channel.recipientIds.has(GENNIE_ID)) &&
+    client().user?.id !== OFFICIAL_ACCOUNT_ID &&
+    client().user?.id !== GENNIE_ID;
+  /** Gennie's DM gets its own read-only note */
+  const isGennieDM = () => props.channel.recipientIds.has(GENNIE_ID);
 
   const voiceRoom = () =>
     props.channel.isVoice &&
@@ -366,9 +369,18 @@ export function TextChannel(props: ChannelPageProps) {
               <OfficialNotice>
                 <Symbol size={20}>verified</Symbol>
                 <span>
-                  <Trans>
-                    This is the official Gangio account. You can't reply here. Need help? Ask in #help on the Official Server.
-                  </Trans>
+                  <Show
+                    when={isGennieDM()}
+                    fallback={
+                      <Trans>
+                        This is the official Gangio account. You can't reply here. Need help? Ask in #help on the Official Server.
+                      </Trans>
+                    }
+                  >
+                    <Trans>
+                      Gennie is Gangio's built-in app. It only sends updates, so you can't reply here. Need help? Ask in #help on the Official Server.
+                    </Trans>
+                  </Show>
                 </span>
               </OfficialNotice>
             }

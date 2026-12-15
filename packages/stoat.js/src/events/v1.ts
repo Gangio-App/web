@@ -368,6 +368,12 @@ export async function handleEvent(
             event._id,
           );
 
+          // a new message brings a closed DM back into the list (the server
+          // reopens it too, but sends no ChannelUpdate for that)
+          if (channel.type === "DirectMessage" && !channel.active) {
+            client.channels.updateUnderlyingObject(channel.id, "active", true);
+          }
+
           if (
             event.mentions?.includes(client.user!.id) &&
             client.options.syncUnreads

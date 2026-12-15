@@ -1446,6 +1446,10 @@ msgstr "Başka bir şey var mı? (isteğe bağlı)"
 msgid "Anything using this URL stops working."
 msgstr "Bu URL'yi kullanan her şey çalışmayı bırakır."
 
+#: components/app/interface/BotTag.tsx
+msgid "APP"
+msgstr "UYGULAMA"
+
 #: components/app/interface/settings/UserSettings.tsx
 msgid "App Settings"
 msgstr "Uygulama Ayarları"
@@ -4616,6 +4620,14 @@ msgstr "Genesis isim stilleri"
 #: src/interface/Shop.tsx
 msgid "Genesis: 10% off everything"
 msgstr "Genesis: her şeyde %10 indirim"
+
+#: components/app/interface/BotTag.tsx
+msgid "Gennie is Gangio's built-in app"
+msgstr "Gennie, Gangio'nun yerleşik uygulamasıdır"
+
+#: src/interface/channels/text/TextChannel.tsx
+msgid "Gennie is Gangio's built-in app. It only sends updates, so you can't reply here. Need help? Ask in #help on the Official Server."
+msgstr "Gennie, Gangio'nun yerleşik uygulamasıdır. Yalnızca bildirim gönderir, bu yüzden buradan yanıt veremezsin. Yardım mı lazım? Resmi Sunucu'daki #help kanalına sor."
 
 #: src/interface/GangCoins.tsx
 msgid "Get {reward} coins for every friend who joins with your link and verifies their email."

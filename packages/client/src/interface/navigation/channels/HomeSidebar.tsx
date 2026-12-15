@@ -1,18 +1,18 @@
-import { Match, Show, Switch, createMemo, splitProps } from "solid-js";
+import { For, Match, Show, Switch, createMemo, splitProps } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
-import { VirtualContainer } from "@minht11/solid-virtual-container";
 import { Channel } from "stoat.js";
 import { css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
 import { ChannelContextMenu, UserContextMenu } from "@revolt/app";
 import { useClient } from "@revolt/client";
-import { OFFICIAL_ACCOUNT_ID, frameFor } from "@revolt/common/lib/gangio";
+import { GENNIE_ID, OFFICIAL_ACCOUNT_ID, frameFor } from "@revolt/common/lib/gangio";
 import { messageRequests } from "@revolt/common/lib/messageRequests";
 import { GangCoin } from "@revolt/app/interface/GangCoin";
 import { Nameplate } from "@revolt/app/interface/Nameplate";
 import { GenesisIcon } from "@revolt/app/interface/GenesisIcon";
+import { BotTag } from "@revolt/app/interface/BotTag";
 import { OfficialTag } from "@revolt/app/interface/OfficialTag";
 import { ServerTag } from "@revolt/app/interface/ServerTag";
 import { TextWithEmoji } from "@revolt/markdown";
@@ -224,30 +224,21 @@ export const HomeSidebar = (props: Props) => {
           </Category>
 
           <Deferred>
-            <VirtualContainer
-              items={props.conversations()}
-              scrollTarget={scrollTargetElement}
-              itemSize={{ height: 48 }}
-            >
-              {(item) => (
-                <div
-                  style={{
-                    ...item.style,
-                    width: "100%",
-                    "padding-block": "3px",
-                  }}
-                >
+            {/* a plain list: the virtual one measured its place in the sidebar once,
+                so when rows above it appeared later (requests, Genesis, Shop) it
+                stopped drawing the DMs further down and they looked gone */}
+            <For each={props.conversations()}>
+              {(channel) => (
+                <div style={{ width: "100%", "padding-block": "3px" }}>
                   <Entry
                     // @ts-expect-error missing type on Entry
                     role="listitem"
-                    tabIndex={item.tabIndex}
-                    style={item.style}
-                    channel={item.item}
-                    active={item.item.id === props.channelId}
+                    channel={channel}
+                    active={channel.id === props.channelId}
                   />
                 </div>
               )}
-            </VirtualContainer>
+            </For>
           </Deferred>
         </List>
       </div>
@@ -515,6 +506,9 @@ function Entry(
                   when={local.channel?.recipient?.id === OFFICIAL_ACCOUNT_ID}
                   fallback={
                     <>
+                      <Show when={local.channel?.recipient?.id === GENNIE_ID}>
+                        <BotTag userId={GENNIE_ID} />
+                      </Show>
                       <ServerTag userId={local.channel?.recipient?.id} />
                       <GenesisIcon userId={local.channel?.recipient?.id} size={14} />
                     </>

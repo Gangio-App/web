@@ -237,7 +237,7 @@ export function Message(props: Props) {
             </Tooltip>
           </Match>
           <Match when={props.message.author?.bot}>
-            <BotTag />
+            <BotTag userId={props.message.authorId} />
           </Match>
           <Match when={props.message.webhook}>
             <Tooltip content={t`Webhook`} placement="top">

@@ -235,7 +235,6 @@ const Friends = styled("div", {
     padding: "4px",
     borderRadius: "18px",
     background: "var(--md-sys-color-surface-container-low)",
-    scrollbarWidth: "thin",
     boxShadow:
       "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 5%, transparent)",
     "& .row": {

@@ -384,7 +384,6 @@ const Shell = styled("div", {
     width: "min(560px, calc(100vw - 32px))",
     maxHeight: "calc(100vh - 48px)",
     overflowY: "auto",
-    scrollbarWidth: "thin",
     padding: "28px 28px 20px",
     color: "var(--md-sys-color-on-surface)",
     "& .close": {

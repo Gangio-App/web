@@ -301,7 +301,6 @@ const Reasons = styled("div", {
     maxHeight: "220px",
     overflowY: "auto",
     padding: "2px",
-    scrollbarWidth: "thin",
     "& button": {
       display: "flex",
       alignItems: "center",

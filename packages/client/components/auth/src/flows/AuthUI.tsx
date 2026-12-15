@@ -295,7 +295,6 @@ const PickList = styled("div", {
     color: "var(--md-sys-color-on-surface)",
     background: "var(--md-sys-color-surface-container-high)",
     boxShadow: "0 18px 40px -12px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.06)",
-    scrollbarWidth: "thin",
     scrollbarColor: "color-mix(in srgb, var(--md-sys-color-primary) 60%, transparent) transparent",
     animation: "gangioFadeUp 0.16s ease-out both",
     "& [role=option]": {

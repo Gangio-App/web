@@ -21,8 +21,8 @@ body {
    scrollbar-color would switch Chrome to native bars with arrows and undo
    the places that hide their bar. */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 12px;
+  height: 12px;
 }
 
 ::-webkit-scrollbar-button {
@@ -34,13 +34,34 @@ body {
   background: transparent;
 }
 
+/* Gangio's bar: a pill floating inside the gutter (the transparent border
+   pads it), quiet until you're over the area, accent when you grab it */
 ::-webkit-scrollbar-thumb {
-  border-radius: 6px;
-  background: transparent;
+  min-height: 40px;
+  border: 4px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+  background-color: transparent;
 }
 
 *:hover::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--md-sys-color-on-surface) 20%, transparent);
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 18%, transparent);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  border-width: 3px;
+  background-color: color-mix(in srgb, var(--md-sys-color-primary) 55%, var(--md-sys-color-on-surface) 10%);
+}
+
+::-webkit-scrollbar-thumb:active {
+  border-width: 3px;
+  background-color: var(--md-sys-color-primary);
+}
+
+/* the track shows faintly while hovering the bar itself */
+*:hover::-webkit-scrollbar-track:hover {
+  background: color-mix(in srgb, var(--md-sys-color-on-surface) 5%, transparent);
+  border-radius: 999px;
 }
 
 /* Reduce motion: the app setting or the system setting */

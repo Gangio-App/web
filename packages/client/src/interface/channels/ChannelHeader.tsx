@@ -11,7 +11,7 @@ import {
   onCleanup,
 } from "solid-js";
 
-import { OFFICIAL_ACCOUNT_ID } from "@revolt/common/lib/gangio";
+import { GENNIE_ID, OFFICIAL_ACCOUNT_ID } from "@revolt/common/lib/gangio";
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { Channel } from "stoat.js";
 import { css } from "styled-system/css";
@@ -251,7 +251,8 @@ export function ChannelHeader(props: Props) {
       <Show
         when={
           props.channel.type === "DirectMessage" &&
-          !props.channel.recipientIds.has(OFFICIAL_ACCOUNT_ID)
+          !props.channel.recipientIds.has(OFFICIAL_ACCOUNT_ID) &&
+          !props.channel.recipientIds.has(GENNIE_ID)
         }
       >
         <div
@@ -485,7 +486,7 @@ export function ChannelHeader(props: Props) {
                     <button type="button" style={{ "animation-delay": `${i() * 18}ms` }} onClick={() => addFilter(f.key)}>
                       <code>{f.label ?? f.key}</code>
                       <span class="hint">{f.hint}</span>
-                      <Symbol size={18} class="plus">add</Symbol>
+                      <span class="plus"><Symbol size={18}>add</Symbol></span>
                     </button>
                   )}
                 </For>
@@ -596,6 +597,7 @@ const SearchHints = styled("div", {
       },
       "& .hint": { flex: 1, minWidth: 0, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" },
       "& .plus": {
+        display: "inline-flex",
         opacity: 0.45,
         transition: "opacity var(--transitions-fast), transform var(--transitions-fast)",
       },

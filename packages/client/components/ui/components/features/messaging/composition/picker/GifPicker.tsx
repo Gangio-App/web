@@ -106,7 +106,6 @@ const Scroller = styled("div", {
     minHeight: 0,
     overflowY: "auto",
     padding: "0 10px 10px",
-    scrollbarWidth: "thin",
   },
 });
 
