@@ -4381,6 +4381,10 @@ msgstr "Friends update their profile"
 msgid "from $3.33 a month"
 msgstr "from $3.33 a month"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "from $3.33 a month · cancel any time"
+msgstr "from $3.33 a month · cancel any time"
+
 #: components/app/interface/channels/text/ForwardCard.tsx
 msgid "From a direct message"
 msgstr "From a direct message"
@@ -4480,8 +4484,8 @@ msgid "Gangio member"
 msgstr "Gangio member"
 
 #: src/interface/GenesisShowcase.tsx
-msgid "Gangio membership"
-msgstr "Gangio membership"
+#~ msgid "Gangio membership"
+#~ msgstr "Gangio membership"
 
 #: components/app/interface/settings/user/Native.tsx
 msgid "Gangio opens quietly in the system tray."
@@ -4611,6 +4615,7 @@ msgid "Get Gangio on Desktop"
 msgstr "Get Gangio on Desktop"
 
 #: src/interface/Shop.tsx
+#: src/interface/GenesisShowcase.tsx
 #: src/interface/GenesisShowcase.tsx
 #: src/interface/Genesis.tsx
 msgid "Get Genesis"
@@ -9357,6 +9362,7 @@ msgstr "Start Voice Call"
 msgid "Start with your computer"
 msgstr "Start with your computer"
 
+#: src/interface/GenesisShowcase.tsx
 #: src/interface/GenesisShowcase.tsx
 msgid "Start your free month"
 msgstr "Start your free month"

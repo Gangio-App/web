@@ -52,17 +52,39 @@ export function reveal(el: HTMLElement) {
   onCleanup(() => io.disconnect());
 }
 
-// fixed star field, so it doesn't jump between renders
-const STARS = Array.from({ length: 34 }, (_, i) => ({
-  x: (i * 37.7) % 100,
-  y: (i * 61.3 + 13) % 100,
-  s: 1.5 + ((i * 7) % 3),
-  d: (i * 0.37) % 4,
-}));
+/**
+ * Tilts an element toward the pointer in 3D. Put `ref={tilt}` on it.
+ */
+export function tilt(el: HTMLElement) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const max = Number(el.dataset.tilt || 8);
+  const move = (e: PointerEvent) => {
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    el.style.setProperty("--rx", `${(-y * max).toFixed(2)}deg`);
+    el.style.setProperty("--ry", `${(x * max).toFixed(2)}deg`);
+    el.style.setProperty("--gx", `${((x + 0.5) * 100).toFixed(1)}%`);
+    el.style.setProperty("--gy", `${((y + 0.5) * 100).toFixed(1)}%`);
+  };
+  const leave = () => {
+    el.style.setProperty("--rx", "0deg");
+    el.style.setProperty("--ry", "0deg");
+  };
+  el.addEventListener("pointermove", move);
+  el.addEventListener("pointerleave", leave);
+  onCleanup(() => {
+    el.removeEventListener("pointermove", move);
+    el.removeEventListener("pointerleave", leave);
+  });
+}
+
+const HERO_ART = "/assets/web/genesis_page/genesis_page_header_bg.webp";
 
 /**
- * The top of the page: the Genesis mark floating in light, the other tiers
- * circling it, and the main buttons.
+ * The top of the page: the silk artwork edge to edge, the Genesis mark
+ * floating in 3D and following the pointer, and the main button in a moving
+ * halo. Fades into the page below.
  */
 export function GenesisHero(props: {
   tier: number;
@@ -70,45 +92,55 @@ export function GenesisHero(props: {
   monthsHeld: number;
   trial: boolean;
   onCta: () => void;
+  /** Whether the main button is on screen (for the floating buy bar) */
+  onCtaVisible?: (visible: boolean) => void;
   children?: JSX.Element;
 }) {
   const name = useTierNames();
-  const centre = () => (props.active ? props.tier || 1 : 1);
-  const orbit = () => GENESIS_TIERS.filter((x) => x.tier !== centre());
+  const mark = () => (props.active ? props.tier || 1 : 1);
+  const colour = () => GENESIS_TIERS[mark() - 1].colour;
+
+  let stage!: HTMLDivElement;
+  let cta: HTMLButtonElement | undefined;
+  onMount(() => {
+    // the art and the mark drift a little with the pointer
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const move = (e: PointerEvent) => {
+        const r = stage.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        stage.style.setProperty("--px", x.toFixed(3));
+        stage.style.setProperty("--py", y.toFixed(3));
+      };
+      stage.addEventListener("pointermove", move);
+      onCleanup(() => stage.removeEventListener("pointermove", move));
+    }
+    if (cta && props.onCtaVisible) {
+      const io = new IntersectionObserver(([e]) => props.onCtaVisible!(e.isIntersecting), { threshold: 0 });
+      io.observe(cta);
+      onCleanup(() => io.disconnect());
+    }
+  });
 
   return (
-    <HeroStage>
-      {/* artwork */}
+    <HeroStage ref={stage} style={{ "--tier": colour() } as JSX.CSSProperties}>
       <div class="art" aria-hidden="true">
-        <span class="blob" style={{ background: "#7C5CFF", left: "8%", top: "10%" }} />
-        <span class="blob" style={{ background: "#F0407F", right: "6%", top: "30%", "animation-delay": "-6s" }} />
-        <span class="blob" style={{ background: "#4F6BFF", left: "40%", bottom: "-20%", "animation-delay": "-12s" }} />
-        <For each={STARS}>
-          {(s) => (
-            <i
-              class="star"
-              style={{
-                left: `${s.x}%`,
-                top: `${s.y}%`,
-                width: `${s.s}px`,
-                height: `${s.s}px`,
-                "animation-delay": `${s.d}s`,
-              }}
-            />
-          )}
-        </For>
+        <img src={HERO_ART} alt="" draggable={false} />
+        <span class="vignette" />
+      </div>
+
+      <div class="scene" aria-hidden="true">
+        <span class="floor" />
+        <div class="mark">
+          <img src={genesisTierIcon(mark())} alt="" draggable={false} />
+          <span class="glare" />
+          <span class="edge" />
+        </div>
       </div>
 
       <div class="copy">
-        <Show
-          when={props.active}
-          fallback={
-            <span class="eyebrow">
-              <Trans>Gangio membership</Trans>
-            </span>
-          }
-        >
-          <span class="eyebrow on">
+        <Show when={props.active}>
+          <span class="eyebrow">
             <i />
             <Trans>
               You're {name(props.tier)} · {props.monthsHeld} months
@@ -116,12 +148,25 @@ export function GenesisHero(props: {
           </span>
         </Show>
         <h1>Genesis</h1>
-        <p>
+        <p class="lead">
           <Trans>
             Wear a mark that grows with you, boost the servers you love, and get coins every month. All while keeping
             Gangio free for everyone.
           </Trans>
         </p>
+        <Show when={!props.active}>
+          <span class="halo">
+            <span class="glow" aria-hidden="true" />
+            <button class="cta" ref={cta} onClick={props.onCta}>
+              <Show when={props.trial} fallback={<Trans>Get Genesis</Trans>}>
+                <Trans>Start your free month</Trans>
+              </Show>
+            </button>
+          </span>
+          <span class="fine">
+            <Trans>from $3.33 a month · cancel any time</Trans>
+          </span>
+        </Show>
         <div class="chips">
           <span>
             <Symbol size={16}>rocket_launch</Symbol>
@@ -136,41 +181,31 @@ export function GenesisHero(props: {
             <Trans>10% off the shop</Trans>
           </span>
         </div>
-        <Show when={!props.active}>
-          <div class="ctas">
-            <button class="cta" onClick={props.onCta}>
-              <span class="shine" />
-              <Show when={props.trial} fallback={<Trans>Get Genesis</Trans>}>
-                <Trans>Start your free month</Trans>
-              </Show>
-            </button>
-            <span class="from">
-              <Trans>from $3.33 a month</Trans>
-            </span>
-          </div>
-        </Show>
         {props.children}
       </div>
-
-      <div class="mark">
-        <div class="ring">
-          <For each={orbit()}>
-            {(x, i) => (
-              <span class="sat" style={{ transform: `rotate(${i() * 90 + 45}deg) translateY(-150px)` }}>
-                <span class="up" style={{ transform: `rotate(${-(i() * 90 + 45)}deg)` }}>
-                  <img src={genesisTierIcon(x.tier)} alt="" draggable={false} />
-                </span>
-              </span>
-            )}
-          </For>
-        </div>
-        <span class="track" />
-        <div class="main">
-          <img src={genesisTierIcon(centre())} alt="" draggable={false} />
-          <span class="gleam" />
-        </div>
-      </div>
     </HeroStage>
+  );
+}
+
+/**
+ * A slim bar that stays at the bottom once the main button has scrolled away
+ */
+export function FloatingBuy(props: { show: boolean; trial: boolean; onClick: () => void }) {
+  return (
+    <FloatBar data-show={props.show ? "" : undefined} aria-hidden={!props.show}>
+      <img src={genesisTierIcon(1)} alt="" />
+      <div class="t">
+        <strong>Genesis</strong>
+        <span>
+          <Trans>from $3.33 a month</Trans>
+        </span>
+      </div>
+      <button tabIndex={props.show ? 0 : -1} onClick={props.onClick}>
+        <Show when={props.trial} fallback={<Trans>Get Genesis</Trans>}>
+          <Trans>Start your free month</Trans>
+        </Show>
+      </button>
+    </FloatBar>
   );
 }
 
@@ -185,7 +220,7 @@ export function LookPreview(props: { tier: number }) {
 
   return (
     <LookGrid ref={reveal}>
-      <div class="tile chat">
+      <div class="tile chat" ref={tilt}>
         <span class="label">
           <Trans>In chat</Trans>
         </span>
@@ -205,7 +240,7 @@ export function LookPreview(props: { tier: number }) {
           </div>
         </div>
       </div>
-      <div class="tile list">
+      <div class="tile list" ref={tilt}>
         <span class="label">
           <Trans>In the member list</Trans>
         </span>
@@ -223,7 +258,7 @@ export function LookPreview(props: { tier: number }) {
           <span class="bar" style={{ width: "34%" }} />
         </div>
       </div>
-      <div class="tile card">
+      <div class="tile card" ref={tilt}>
         <span class="label">
           <Trans>On your profile</Trans>
         </span>
@@ -300,7 +335,7 @@ export function PerkShowcase(props: { monthlyCoins: number; boostSlots: number }
 
   return (
     <Bento ref={reveal}>
-      <div class="tile big badge">
+      <div class="tile big badge" ref={tilt} data-tilt="5">
         <div class="visual">
           <For each={GENESIS_TIERS}>
             {(x) => (
@@ -326,7 +361,7 @@ export function PerkShowcase(props: { monthlyCoins: number; boostSlots: number }
         </div>
       </div>
 
-      <div class="tile boosts">
+      <div class="tile boosts" ref={tilt} data-tilt="5">
         <div class="visual">
           <img src="/assets/web/boosted.webp" alt="" />
           <span class="count">×{props.boostSlots}</span>
@@ -341,7 +376,7 @@ export function PerkShowcase(props: { monthlyCoins: number; boostSlots: number }
         </div>
       </div>
 
-      <div class="tile coins">
+      <div class="tile coins" ref={tilt} data-tilt="5">
         <div class="visual">
           <For each={[0, 1, 2, 3, 4, 5]}>
             {(n) => (
@@ -365,7 +400,7 @@ export function PerkShowcase(props: { monthlyCoins: number; boostSlots: number }
         </div>
       </div>
 
-      <div class="tile shop">
+      <div class="tile shop" ref={tilt} data-tilt="5">
         <div class="visual">
           <span class="off">−10%</span>
         </div>
@@ -379,7 +414,7 @@ export function PerkShowcase(props: { monthlyCoins: number; boostSlots: number }
         </div>
       </div>
 
-      <div class="tile soon">
+      <div class="tile soon" ref={tilt} data-tilt="5">
         <div class="list">
           <span>
             <Symbol size={18}>upload_file</Symbol>
@@ -424,9 +459,11 @@ export function CompareTable() {
   ];
   const cell = (v: string | boolean) =>
     v === true ? (
-      <Symbol size={20} class="yes">
-        check_circle
-      </Symbol>
+      <span class="yes">
+        <Symbol size={20} fill>
+          check_circle
+        </Symbol>
+      </span>
     ) : v === false ? (
       <span class="no">—</span>
     ) : (
@@ -494,163 +531,249 @@ export function GenesisFaq() {
 
 const HeroStage = styled("div", {
   base: {
+    "--px": "0",
+    "--py": "0",
     position: "relative",
-    display: "grid",
-    gridTemplateColumns: "1.15fr 1fr",
+    isolation: "isolate",
+    display: "flex",
+    flexDirection: "column",
     alignItems: "center",
-    gap: "12px",
-    minHeight: "400px",
-    padding: "44px 44px 40px",
-    overflow: "hidden",
-    borderRadius: "24px",
-    background: "var(--md-sys-color-surface-container-low)",
-    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent)",
-    "@media (max-width: 760px)": { gridTemplateColumns: "1fr", padding: "32px 22px", textAlign: "center" },
+    padding: "56px 24px 40px",
+    textAlign: "center",
+    color: "#fff",
 
-    // artwork layer
-    "& .art": { position: "absolute", inset: 0, pointerEvents: "none" },
-    "& .blob": {
+    // the artwork, edge to edge, fading into the page
+    "& .art": {
       position: "absolute",
-      width: "340px",
-      height: "340px",
-      borderRadius: "50%",
-      opacity: 0.22,
-      filter: "blur(70px)",
-      animation: "gangioBlob 18s ease-in-out infinite",
+      inset: "0 0 -80px 0",
+      zIndex: -1,
+      overflow: "hidden",
+      maskImage: "linear-gradient(180deg, #000 55%, transparent 100%)",
+      pointerEvents: "none",
     },
-    "& .star": {
+    "& .art img": {
+      width: "100%",
+      height: "100%",
+      objectFit: "cover",
+      objectPosition: "50% 35%",
+      transform: "translate(calc(var(--px) * -18px), calc(var(--py) * -12px)) scale(1.08)",
+      transition: "transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1)",
+      animation: "gangioHeroBreath 22s ease-in-out infinite alternate",
+    },
+    "& .vignette": {
       position: "absolute",
+      inset: 0,
+      background:
+        "radial-gradient(ellipse 60% 70% at 50% 40%, transparent 30%, rgba(5, 4, 20, 0.55) 100%)",
+    },
+
+    // the mark in 3D
+    "& .scene": {
+      position: "relative",
+      display: "grid",
+      placeItems: "center",
+      width: "220px",
+      height: "200px",
+      perspective: "700px",
+      marginBottom: "4px",
+    },
+    "& .floor": {
+      position: "absolute",
+      bottom: "10px",
+      width: "150px",
+      height: "26px",
       borderRadius: "50%",
-      background: "#fff",
-      animation: "gangioTwinkle 3.2s ease-in-out infinite",
+      background: "var(--tier)",
+      opacity: 0.55,
+      filter: "blur(22px)",
+      animation: "gangioShadowBreath 5s ease-in-out infinite",
+    },
+    "& .mark": {
+      position: "relative",
+      width: "136px",
+      height: "136px",
+      borderRadius: "34px",
+      transformStyle: "preserve-3d",
+      transform:
+        "rotateX(calc(var(--py) * -22deg + 8deg)) rotateY(calc(var(--px) * 26deg - 10deg)) translateZ(0)",
+      transition: "transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1)",
+      boxShadow: "0 30px 60px -18px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08)",
+      animation: "gangioBadgePop 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.1s both",
+    },
+    "& .mark img": { width: "100%", height: "100%", display: "block", borderRadius: "inherit" },
+    // light that slides over the face as it turns
+    "& .glare": {
+      position: "absolute",
+      inset: 0,
+      borderRadius: "inherit",
+      background:
+        "radial-gradient(circle at calc(30% + var(--px) * 60%) calc(20% + var(--py) * 50%), rgba(255,255,255,0.45), transparent 55%)",
+      mixBlendMode: "soft-light",
+      pointerEvents: "none",
+    },
+    // a thin lit rim on the top edge
+    "& .edge": {
+      position: "absolute",
+      inset: 0,
+      borderRadius: "inherit",
+      boxShadow: "inset 0 1.5px 0 rgba(255, 255, 255, 0.45), inset 0 -10px 24px rgba(0, 0, 0, 0.18)",
+      pointerEvents: "none",
     },
 
     "& .copy": {
       position: "relative",
       display: "flex",
       flexDirection: "column",
-      alignItems: "flex-start",
+      alignItems: "center",
       gap: "14px",
-      animation: "gangioRise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both",
-      "@media (max-width: 760px)": { alignItems: "center", order: 2 },
+      maxWidth: "640px",
+      filter: "drop-shadow(0 2px 10px rgba(5, 4, 20, 0.6))",
     },
+    "& .copy > *": { animation: "gangioRise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards" },
+    "& .copy > :nth-child(2)": { animationDelay: "0.08s" },
+    "& .copy > :nth-child(3)": { animationDelay: "0.16s" },
+    "& .copy > :nth-child(4)": { animationDelay: "0.24s" },
+    "& .copy > :nth-child(5)": { animationDelay: "0.32s" },
+    "& .copy > :nth-child(n+6)": { animationDelay: "0.4s" },
+
     "& .eyebrow": {
       display: "inline-flex",
       alignItems: "center",
       gap: "8px",
-      padding: "5px 12px",
+      padding: "6px 14px",
       borderRadius: "999px",
       fontSize: "12px",
       fontWeight: 800,
       letterSpacing: "0.06em",
       textTransform: "uppercase",
-      color: "var(--md-sys-color-on-surface-variant)",
-      background: "color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
+      background: "rgba(255, 255, 255, 0.1)",
+      backdropFilter: "blur(12px)",
+      boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.14)",
     },
-    "& .eyebrow.on": { color: "#10b981", background: "color-mix(in srgb, #10b981 14%, transparent)" },
     "& .eyebrow i": { width: "7px", height: "7px", borderRadius: "50%", background: "#10b981" },
     "& h1": {
       margin: 0,
-      fontSize: "64px",
+      fontSize: "clamp(44px, 7vw, 76px)",
       fontWeight: 900,
       lineHeight: 0.95,
-      letterSpacing: "-0.04em",
-      "@media (max-width: 760px)": { fontSize: "48px" },
+      letterSpacing: "0.02em",
+      textTransform: "uppercase",
     },
-    "& p": { margin: 0, maxWidth: "440px", fontSize: "15.5px", lineHeight: 1.55, color: "var(--md-sys-color-on-surface-variant)" },
-    "& .chips": { display: "flex", flexWrap: "wrap", gap: "8px", "@media (max-width: 760px)": { justifyContent: "center" } },
+    "& .lead": { margin: 0, maxWidth: "520px", fontSize: "16px", lineHeight: 1.55, color: "rgba(255, 255, 255, 0.82)" },
+
+    // white button in a slowly moving coloured halo (blurred strips behind it)
+    "& .halo": { position: "relative", isolation: "isolate", display: "inline-flex", marginTop: "8px", borderRadius: "14px" },
+    "& .glow": {
+      position: "absolute",
+      inset: "-10px -18px",
+      zIndex: -1,
+      overflow: "hidden",
+      borderRadius: "inherit",
+      opacity: 0.75,
+      filter: "blur(18px)",
+      pointerEvents: "none",
+      transition: "opacity 0.2s, transform 0.2s",
+    },
+    "& .glow::before, & .glow::after": {
+      content: '""',
+      position: "absolute",
+      left: 0,
+      width: "200%",
+      height: "50%",
+    },
+    "& .glow::before": {
+      top: 0,
+      background:
+        "repeating-linear-gradient(90deg, #7C5CFF, #4F6BFF 10%, #A63BF0 20%, #F0407F 30%, #E8A317 40%, #7C5CFF 50%)",
+      animation: "gangioHaloLeft 9s linear infinite",
+    },
+    "& .glow::after": {
+      bottom: 0,
+      background:
+        "repeating-linear-gradient(90deg, #F0407F, #7C5CFF 10%, #10b981 20%, #4F6BFF 30%, #A63BF0 40%, #F0407F 50%)",
+      transform: "translateX(-50%)",
+      animation: "gangioHaloRight 9s linear infinite",
+    },
+    "& .halo:hover .glow": { opacity: 0.95, transform: "scale(1.06)" },
+    "& .cta": {
+      height: "54px",
+      padding: "0 32px",
+      border: "none",
+      borderRadius: "14px",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "16.5px",
+      fontWeight: 800,
+      color: "#140f2e",
+      background: "#fff",
+      boxShadow: "0 10px 28px -8px rgba(5, 4, 20, 0.8)",
+      transition: "transform 0.15s, background 0.15s",
+      _hover: { transform: "translateY(-1px)", background: "#f3f0ff" },
+      _active: { transform: "scale(0.97)" },
+    },
+    "& .fine": { fontSize: "13px", fontWeight: 600, color: "rgba(255, 255, 255, 0.7)" },
+    "& .chips": { display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "8px", marginTop: "10px" },
     "& .chips span": {
       display: "inline-flex",
       alignItems: "center",
-      gap: "6px",
-      padding: "7px 12px",
-      borderRadius: "10px",
+      gap: "7px",
+      padding: "8px 14px",
+      borderRadius: "999px",
       fontSize: "13px",
       fontWeight: 700,
-      background: "color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent)",
+      background: "rgba(255, 255, 255, 0.08)",
+      backdropFilter: "blur(14px)",
+      boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.12)",
     },
-    "& .ctas": { display: "flex", alignItems: "center", gap: "14px", marginTop: "6px" },
-    "& .cta": {
-      position: "relative",
-      overflow: "hidden",
-      height: "52px",
-      padding: "0 26px",
-      border: "none",
-      borderRadius: "14px",
-      fontSize: "16px",
-      fontWeight: 800,
-      color: "#fff",
-      background: "#7C5CFF",
-      transition: "transform 0.15s, filter 0.15s",
-      _hover: { filter: "brightness(1.1)", transform: "translateY(-2px)" },
-      _active: { transform: "scale(0.97)" },
-    },
-    "& .cta .shine": {
-      position: "absolute",
-      top: 0,
-      bottom: 0,
-      left: 0,
-      width: "40%",
-      background: "rgba(255,255,255,0.28)",
-      animation: "gangioShine 3.5s ease-in-out infinite",
-    },
-    "& .from": { fontSize: "13px", fontWeight: 600, color: "var(--md-sys-color-on-surface-variant)" },
-
-    // the mark and its orbit
-    "& .mark": {
-      position: "relative",
-      justifySelf: "center",
-      width: "340px",
-      height: "340px",
-      display: "grid",
-      placeItems: "center",
-      "@media (max-width: 760px)": { order: 1, transform: "scale(0.8)", margin: "-30px 0" },
-    },
-    "& .track": {
-      position: "absolute",
-      width: "300px",
-      height: "300px",
-      borderRadius: "50%",
-      border: "1px dashed color-mix(in srgb, var(--md-sys-color-on-surface) 14%, transparent)",
-    },
-    "& .ring": {
-      position: "absolute",
-      inset: 0,
-      animation: "gangioOrbit 40s linear infinite",
-    },
-    "& .sat": { position: "absolute", left: "50%", top: "50%", width: 0, height: 0 },
-    "& .up": { position: "absolute", left: 0, top: 0, width: 0, height: 0 },
-    "& .sat img": {
-      position: "absolute",
-      width: "46px",
-      height: "46px",
-      borderRadius: "12px",
-      boxShadow: "0 8px 20px rgba(0,0,0,0.35)",
-      animation: "gangioCounter 40s linear infinite",
-    },
-    "& .main": {
-      position: "relative",
-      width: "150px",
-      height: "150px",
-      overflow: "hidden",
-      borderRadius: "38px",
-      boxShadow: "0 24px 60px rgba(0,0,0,0.45)",
-      animation:
-        "gangioBadgePop 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.1s both, gangioFloat 5s ease-in-out 1s infinite",
-    },
-    "& .main img": { width: "100%", height: "100%", display: "block" },
-    "& .gleam": {
-      position: "absolute",
-      top: 0,
-      bottom: 0,
-      left: 0,
-      width: "35%",
-      background: "rgba(255,255,255,0.22)",
-      animation: "gangioShine 5s ease-in-out 1.5s infinite",
+    "& .pill": {
+      alignSelf: "center !important",
+      color: "rgba(255, 255, 255, 0.75) !important",
+      background: "rgba(255, 255, 255, 0.08) !important",
     },
 
     "@media (prefers-reduced-motion: reduce)": {
       "& *": { animation: "none !important" },
+    },
+  },
+});
+
+const FloatBar = styled("div", {
+  base: {
+    position: "sticky",
+    bottom: "18px",
+    zIndex: 5,
+    alignSelf: "center",
+    display: "flex",
+    alignItems: "center",
+    gap: "12px",
+    padding: "8px 8px 8px 10px",
+    borderRadius: "18px",
+    background: "color-mix(in srgb, var(--md-sys-color-surface-container-high) 78%, transparent)",
+    backdropFilter: "blur(18px) saturate(1.4)",
+    boxShadow: "0 18px 40px -12px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.08)",
+    opacity: 0,
+    transform: "translateY(24px) scale(0.96)",
+    pointerEvents: "none",
+    transition: "opacity 0.25s, transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2)",
+    "&[data-show]": { opacity: 1, transform: "none", pointerEvents: "auto" },
+    "& img": { width: "36px", height: "36px", borderRadius: "10px" },
+    "& .t": { display: "flex", flexDirection: "column", textAlign: "left", marginRight: "8px" },
+    "& .t strong": { fontSize: "14px", fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.03em" },
+    "& .t span": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& button": {
+      height: "40px",
+      padding: "0 18px",
+      border: "none",
+      borderRadius: "12px",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "14px",
+      fontWeight: 800,
+      color: "#fff",
+      background: "#7C5CFF",
+      transition: "filter 0.15s, transform 0.15s",
+      _hover: { filter: "brightness(1.1)" },
+      _active: { transform: "scale(0.97)" },
     },
   },
 });
@@ -675,9 +798,11 @@ const LookGrid = styled("div", {
       padding: "16px",
       overflow: "hidden",
       borderRadius: "18px",
-      background: "var(--md-sys-color-surface-container)",
-      transition: "transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)",
-      _hover: { transform: "translateY(-3px)" },
+      background: "linear-gradient(180deg, color-mix(in srgb, var(--md-sys-color-surface-container-high) 92%, transparent), color-mix(in srgb, var(--md-sys-color-surface-container) 70%, transparent))",
+      backdropFilter: "blur(16px)",
+      boxShadow: "0 22px 44px -22px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 0 0 1px rgba(255, 255, 255, 0.05)",
+      transform: "perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))",
+      transition: "transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s",
     },
     "& .label": {
       fontSize: "11.5px",
@@ -725,7 +850,9 @@ const Ladder = styled("div", {
     gap: "6px",
     padding: "26px 18px 22px",
     borderRadius: "20px",
-    background: "var(--md-sys-color-surface-container)",
+    background: "linear-gradient(180deg, color-mix(in srgb, var(--md-sys-color-surface-container-high) 90%, transparent), color-mix(in srgb, var(--md-sys-color-surface-container) 65%, transparent))",
+    backdropFilter: "blur(16px)",
+    boxShadow: "0 22px 44px -22px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.07)",
     "& .line": {
       position: "absolute",
       top: "56px",
@@ -810,12 +937,23 @@ const Bento = styled("div", {
       padding: "18px",
       overflow: "hidden",
       borderRadius: "20px",
-      background: "var(--md-sys-color-surface-container)",
-      transition: "transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s",
-      _hover: {
-        transform: "translateY(-4px)",
-        boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent)",
+      background: "linear-gradient(180deg, color-mix(in srgb, var(--md-sys-color-surface-container-high) 92%, transparent), color-mix(in srgb, var(--md-sys-color-surface-container) 70%, transparent))",
+      backdropFilter: "blur(16px)",
+      boxShadow: "0 22px 44px -22px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 0 0 1px rgba(255, 255, 255, 0.05)",
+      transform: "perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))",
+      transition: "transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s",
+      // a soft light that follows the pointer
+      "&::before": {
+        content: '""',
+        position: "absolute",
+        inset: 0,
+        borderRadius: "inherit",
+        background: "radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.08), transparent 55%)",
+        opacity: 0,
+        transition: "opacity 0.25s",
+        pointerEvents: "none",
       },
+      "&:hover::before": { opacity: 1 },
     },
     "& .big": { gridColumn: "span 2", "@media (max-width: 760px)": { gridColumn: "auto" } },
     "& .visual": { position: "relative", flex: 1, display: "grid", placeItems: "center", minHeight: "110px" },
@@ -884,7 +1022,9 @@ const Table = styled("div", {
     "&[data-in]": { opacity: 1, transform: "none" },
     overflow: "hidden",
     borderRadius: "20px",
-    background: "var(--md-sys-color-surface-container)",
+    background: "color-mix(in srgb, var(--md-sys-color-surface-container) 80%, transparent)",
+    backdropFilter: "blur(16px)",
+    boxShadow: "0 22px 44px -22px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.07)",
     "& .head, & .row": { display: "grid", gridTemplateColumns: "1.6fr 1fr 1fr", alignItems: "center" },
     "& .head": { padding: "14px 18px", fontSize: "13px", fontWeight: 800, color: "var(--md-sys-color-on-surface-variant)" },
     "& .head .g": { display: "inline-flex", alignItems: "center", gap: "8px", color: "var(--md-sys-color-on-surface)" },
@@ -898,7 +1038,7 @@ const Table = styled("div", {
     },
     "& .label": { fontWeight: 600 },
     "& .g": { fontWeight: 700 },
-    "& .yes": { color: "#10b981" },
+    "& .yes": { display: "inline-flex", color: "#10b981" },
     "& .no": { color: "var(--md-sys-color-outline)" },
   },
 });
@@ -914,7 +1054,15 @@ const Faq = styled("div", {
     display: "flex",
     flexDirection: "column",
     gap: "8px",
-    "& .item": { overflow: "hidden", borderRadius: "14px", background: "var(--md-sys-color-surface-container)" },
+    "& .item": {
+      overflow: "hidden",
+      borderRadius: "14px",
+      background: "color-mix(in srgb, var(--md-sys-color-surface-container) 80%, transparent)",
+      backdropFilter: "blur(14px)",
+      boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.05)",
+      transition: "background 0.2s",
+    },
+    "& .item[data-open]": { background: "color-mix(in srgb, var(--md-sys-color-surface-container-high) 90%, transparent)" },
     "& button": {
       display: "flex",
       alignItems: "center",

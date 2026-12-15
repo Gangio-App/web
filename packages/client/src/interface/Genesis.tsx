@@ -13,7 +13,7 @@ import { useState } from "@revolt/state";
 import { Header, main } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
-import { CompareTable, GenesisFaq, GenesisHero, LookPreview, PerkShowcase, TierLadder, useTierNames } from "./GenesisShowcase";
+import { CompareTable, FloatingBuy, GenesisFaq, GenesisHero, LookPreview, PerkShowcase, TierLadder, useTierNames } from "./GenesisShowcase";
 import { GenesisWelcome } from "./GenesisWelcome";
 import { HeaderIcon } from "./common/CommonHeader";
 
@@ -113,6 +113,8 @@ export function Genesis() {
 
   const navigate = useNavigate();
   const tierName = useTierNames();
+  /** Whether the hero's button is on screen; the floating buy bar shows when it isn't */
+  const [ctaOnScreen, setCtaOnScreen] = createSignal(true);
   /** Months until the next tier */
   const nextTierIn = () => {
     const next = GENESIS_TIERS[me()?.tier ?? 1];
@@ -243,13 +245,13 @@ export function Genesis() {
       </Header>
       <main class={main()}>
         <Scroll>
-        <Page>
           {/* hero */}
           <GenesisHero
             tier={me()?.tier ?? 0}
             active={!!me()?.active}
             monthsHeld={me()?.months_held ?? 0}
             trial={trial()}
+            onCtaVisible={(v) => setCtaOnScreen(v)}
             onCta={() => document.getElementById("genesis-plans")?.scrollIntoView({ behavior: "smooth", block: "start" })}
           >
             <Show when={catalog() && !catalog()!.ready}>
@@ -263,6 +265,7 @@ export function Genesis() {
               </span>
             </Show>
           </GenesisHero>
+        <Page>
 
           <Show when={error()}>
             <Notice data-error="">{error()}</Notice>
@@ -527,6 +530,14 @@ export function Genesis() {
             </h2>
             <GenesisFaq />
           </Section>
+
+          <Show when={!me()?.active && catalog()?.ready}>
+            <FloatingBuy
+              show={!ctaOnScreen()}
+              trial={trial()}
+              onClick={() => document.getElementById("genesis-plans")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+            />
+          </Show>
         </Page>
         </Scroll>
       </main>
@@ -1221,7 +1232,16 @@ const Base = styled("div", {
 });
 
 const Scroll = styled("div", {
-  base: { height: "100%", overflowY: "auto" },
+  base: {
+    position: "relative",
+    height: "100%",
+    overflowY: "auto",
+    overflowX: "hidden",
+    // soft coloured light far behind the glass tiles, darker toward the bottom
+    background:
+      "radial-gradient(ellipse 55% 40% at 12% 55%, color-mix(in srgb, #7C5CFF 13%, transparent), transparent 70%), radial-gradient(ellipse 50% 35% at 90% 75%, color-mix(in srgb, #F0407F 9%, transparent), transparent 70%), radial-gradient(ellipse 60% 30% at 50% 100%, color-mix(in srgb, #4F6BFF 10%, transparent), transparent 70%), linear-gradient(180deg, transparent 40%, rgba(0, 0, 0, 0.25))",
+    backgroundAttachment: "local",
+  },
 });
 
 const Page = styled("div", {
@@ -1229,7 +1249,7 @@ const Page = styled("div", {
     width: "100%",
     maxWidth: "1080px",
     margin: "0 auto",
-    padding: "24px 24px 64px",
+    padding: "8px 24px 64px",
     display: "flex",
     flexDirection: "column",
     gap: "44px",
@@ -1288,11 +1308,14 @@ const Card = styled("div", {
     display: "flex",
     alignItems: "center",
     gap: "14px",
-    padding: "16px",
-    borderRadius: "16px",
-    background: "var(--md-sys-color-surface-container)",
-    border: "1px solid var(--gangio-divider)",
-    "&.status img": { width: "44px", height: "44px" },
+    padding: "18px",
+    borderRadius: "20px",
+    background:
+      "linear-gradient(180deg, color-mix(in srgb, var(--md-sys-color-surface-container-high) 92%, transparent), color-mix(in srgb, var(--md-sys-color-surface-container) 70%, transparent))",
+    backdropFilter: "blur(16px)",
+    border: "1px solid rgba(255, 255, 255, 0.06)",
+    boxShadow: "0 22px 44px -22px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.07)",
+    "&.status img": { width: "48px", height: "48px", borderRadius: "13px" },
     "& .grow": { flex: 1, display: "flex", flexDirection: "column", gap: "2px" },
     "& .grow span": { fontSize: "13px", color: "var(--md-sys-color-on-surface-variant)" },
     "&.col": { flexDirection: "column", alignItems: "stretch", gap: "10px" },
@@ -1357,13 +1380,24 @@ const PlanCard = styled("div", {
     display: "flex",
     flexDirection: "column",
     gap: "6px",
-    padding: "20px 18px 18px",
-    borderRadius: "16px",
-    background: "var(--md-sys-color-surface-container)",
-    border: "1px solid var(--gangio-divider)",
-    transition: "transform 0.2s cubic-bezier(.23, 1, .32, 1), border-color var(--transitions-fast)",
-    "&:hover": { transform: "translateY(-2px)", borderColor: "color-mix(in srgb, var(--md-sys-color-primary) 50%, transparent)" },
-    "&[data-pick]": { borderColor: "var(--md-sys-color-primary)" },
+    padding: "24px 20px 20px",
+    borderRadius: "20px",
+    background:
+      "linear-gradient(180deg, color-mix(in srgb, var(--md-sys-color-surface-container-high) 92%, transparent), color-mix(in srgb, var(--md-sys-color-surface-container) 70%, transparent))",
+    backdropFilter: "blur(16px)",
+    border: "1px solid rgba(255, 255, 255, 0.06)",
+    boxShadow: "0 22px 44px -22px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.07)",
+    transition: "transform 0.25s cubic-bezier(.23, 1, .32, 1), border-color 0.2s, box-shadow 0.25s",
+    "&:hover": {
+      transform: "translateY(-4px)",
+      borderColor: "color-mix(in srgb, #7C5CFF 55%, transparent)",
+      boxShadow: "0 28px 50px -22px rgba(0, 0, 0, 0.8), 0 0 0 1px color-mix(in srgb, #7C5CFF 30%, transparent)",
+    },
+    "&[data-pick]": {
+      borderColor: "#7C5CFF",
+      boxShadow: "0 28px 60px -24px color-mix(in srgb, #7C5CFF 70%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.1)",
+    },
+    "& button.primary": { height: "44px", borderRadius: "12px", background: "#7C5CFF", color: "#fff" },
     "& .tag": {
       position: "absolute",
       top: "-10px",

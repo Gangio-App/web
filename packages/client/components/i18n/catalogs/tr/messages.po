@@ -11404,3 +11404,6 @@ msgstr "Kişileri davet et"
 
 msgid "Server settings"
 msgstr "Sunucu ayarları"
+
+msgid "from $3.33 a month · cancel any time"
+msgstr "ayda 3,33 $'dan · istediğin zaman iptal et"

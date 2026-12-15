@@ -122,6 +122,20 @@ export default defineConfig({
           "100%": { opacity: 1, transform: "scale(1) rotate(0)" },
         },
         // Genesis page: orbit of tier marks, twinkling stars, drifting light, falling coins, shine
+        gangioHeroBreath: {
+          from: { scale: "1" },
+          to: { scale: "1.07" },
+        },
+        gangioShadowBreath: {
+          "0%, 100%": { opacity: 0.55, transform: "scaleX(1)" },
+          "50%": { opacity: 0.35, transform: "scaleX(0.85)" },
+        },
+        gangioHaloLeft: {
+          to: { transform: "translateX(-50%)" },
+        },
+        gangioHaloRight: {
+          to: { transform: "translateX(0)" },
+        },
         gangioOrbit: {
           from: { transform: "rotate(0deg)" },
           to: { transform: "rotate(360deg)" },
