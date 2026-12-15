@@ -52,14 +52,55 @@ const Row = styled("div", {
   },
 });
 
-/** Same six for everyone on a day, not-owned first */
+/** Always first in the band */
+const LEAD = "plate-turkey";
+/** Most of the band comes from here */
+const EUROPE = new Set(
+  [
+    "germany",
+    "france",
+    "spain",
+    "england",
+    "netherlands",
+    "portugal",
+    "croatia",
+    "norway",
+    "sweden",
+    "switzerland",
+    "belgium",
+    "austria",
+    "czechia",
+    "scotland",
+    "bosnia_&_herzegovina",
+  ].map((slug) => `plate-${slug}`),
+);
+
+/**
+ * Same picks for everyone on a day: Turkey first, then six European plates
+ * and one from elsewhere, the ones you don't own yet first
+ */
 function todays(items: ShopItem[], owned: string[], n: number) {
   const d = new Date();
   const seed = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
   const hash = (s: string) => [...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) | 0, 11);
-  return [...items]
-    .sort((a, b) => Number(owned.includes(a.id)) - Number(owned.includes(b.id)) || hash(a.id + seed) - hash(b.id + seed))
-    .slice(0, n);
+  const order = (list: ShopItem[]) =>
+    [...list].sort(
+      (a, b) => Number(owned.includes(a.id)) - Number(owned.includes(b.id)) || hash(a.id + seed) - hash(b.id + seed),
+    );
+
+  const lead = items.filter((i) => i.id === LEAD);
+  const rest = items.filter((i) => i.id !== LEAD);
+  const europe = order(rest.filter((i) => EUROPE.has(i.id)));
+  const world = order(rest.filter((i) => !EUROPE.has(i.id)));
+  const room = n - lead.length;
+  const fromEurope = europe.slice(0, Math.max(0, room - 1));
+  const picked = [...lead, ...fromEurope, ...world.slice(0, room - fromEurope.length)];
+  // still short (few plates loaded): top up from whatever is left
+  for (const i of [...europe, ...world]) {
+    if (picked.length >= n) break;
+    if (!picked.includes(i)) picked.push(i);
+  }
+  return picked.slice(0, n);
 }
 
 /**
@@ -72,7 +113,7 @@ export function CountryBand(props: {
   onSeeAll: () => void;
   children: (item: ShopItem, index: number) => JSX.Element;
 }) {
-  const picks = createMemo(() => todays(props.items, props.owned, 6));
+  const picks = createMemo(() => todays(props.items, props.owned, 8));
   const stack = createMemo(() => picks().slice(0, 3));
   const count = () => props.items.length;
   const price = () => (props.items[0]?.price ?? 500).toLocaleString();

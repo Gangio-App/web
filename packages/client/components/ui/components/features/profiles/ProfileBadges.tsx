@@ -1,6 +1,6 @@
 import { useTime } from "@revolt/i18n";
 import { BiSolidShield } from "solid-icons/bi";
-import { Show, createResource, For, createMemo } from "solid-js";
+import { Index, Show, createMemo, createResource } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { User, UserBadges } from "stoat.js";
@@ -168,21 +168,23 @@ export function ProfileBadges(props: { user: User; compact?: boolean; onOpen?: (
 
   const content = (
     <BadgeRow>
-      <For each={items()}>
+      {/* Index, not For: the list is rebuilt whenever the user updates, and
+          recreating the buttons made an open tooltip flicker */}
+      <Index each={items()}>
         {(item) => (
           <button
             type="button"
-            class={item.key === "booster" ? "booster" : undefined}
-            aria-label={item.name}
-            onClick={() => open(item.key)}
-            use:floating={{ tooltip: { placement: "top", content: item.label } }}
+            class={item().key === "booster" ? "booster" : undefined}
+            aria-label={item().name}
+            onClick={() => open(item().key)}
+            use:floating={{ tooltip: { placement: "top", content: item().label } }}
           >
-            <Show when={!item.shield} fallback={<BiSolidShield />}>
-              <img src={item.src} style={item.filter ? { filter: item.filter } : undefined} />
+            <Show when={!item().shield} fallback={<BiSolidShield />}>
+              <img src={item().src} style={item().filter ? { filter: item().filter } : undefined} />
             </Show>
           </button>
         )}
-      </For>
+      </Index>
     </BadgeRow>
   );
 
@@ -213,9 +215,11 @@ const BadgeRow = styled("div", {
       cursor: "pointer",
       display: "flex",
       borderRadius: "6px",
-      transition: "transform .12s",
     },
-    "& button:hover": { transform: "scale(1.15)" },
+    // the image grows, not the button, so the hover area stays put
+    "& button > *": { transition: "transform 0.2s cubic-bezier(.34,1.56,.64,1)" },
+    "& button:hover > *": { transform: "scale(1.18) translateY(-1px)" },
+    "& button:active > *": { transform: "scale(0.92)" },
     "& button:focus-visible": { outline: "2px solid var(--md-sys-color-primary)", outlineOffset: "2px" },
 
     "& img, & svg": {

@@ -1438,6 +1438,10 @@ msgstr "Kullanıcı adını bilen herkes."
 msgid "Anyone with this link can join. You can revoke it in Server settings, Invites."
 msgstr "Bu bağlantıya sahip herkes katılabilir. Sunucu ayarları > Davetler bölümünden iptal edebilirsin."
 
+#: components/modal/modals/ReportContent.tsx
+msgid "Anything else? (optional)"
+msgstr "Başka bir şey var mı? (isteğe bağlı)"
+
 #: components/app/interface/settings/channel/webhooks/ViewWebhook.tsx
 msgid "Anything using this URL stops working."
 msgstr "Bu URL'yi kullanan her şey çalışmayı bırakır."
@@ -2047,10 +2051,9 @@ msgstr "Avatarı Değiştir"
 msgid "Change banner"
 msgstr "Afişi değiştir"
 
-#. placeholder {0}: props.member.server!.name
 #: components/modal/modals/ServerIdentity.tsx
-msgid "Change identity on {0}"
-msgstr "{0} üzerinde kimliği değiştir"
+#~ msgid "Change identity on {0}"
+#~ msgstr "{0} üzerinde kimliği değiştir"
 
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "Change image"
@@ -2079,6 +2082,11 @@ msgstr "Kendi avatarını değiştir"
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Change own nickname"
 msgstr "Kendi kullanıcı adını değiştir"
+
+#: components/modal/modals/ServerIdentity.tsx
+#: components/modal/modals/ServerIdentity.tsx
+msgid "Change server avatar"
+msgstr "Sunucu avatarını değiştir"
 
 #: components/modal/modals/EditUsername.tsx
 #: components/app/interface/settings/user/profile/UserProfileEditor.tsx
@@ -2271,6 +2279,11 @@ msgstr "Şu süreden sonra temizle"
 msgid "Clear at {time}"
 msgstr "{time} saatinde temizle"
 
+#: components/modal/modals/ServerIdentity.tsx
+#: components/modal/modals/ServerIdentity.tsx
+msgid "Clear nickname"
+msgstr "Takma adı temizle"
+
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Clear overrides"
 msgstr "Geçersiz kılmaları temizle"
@@ -2329,6 +2342,7 @@ msgstr "klipler-ve-anlar"
 #: components/modal/modals/ShopGift.tsx
 #: components/modal/modals/ShopCheckout.tsx
 #: components/modal/modals/ShopCheckout.tsx
+#: components/modal/modals/Sheet.tsx
 #: components/modal/modals/ServerInfo.tsx
 #: components/modal/modals/PolicyChange.tsx
 #: components/modal/modals/LinkWarning.tsx
@@ -3554,6 +3568,7 @@ msgstr "Gangio'ya Bağış Yapıldı"
 #: src/interface/Genesis.tsx
 #: components/modal/modals/ShopGift.tsx
 #: components/modal/modals/ShopCheckout.tsx
+#: components/modal/modals/ReportContent.tsx
 #: components/modal/modals/CreateInvite.tsx
 msgid "Done"
 msgstr "Bitti"
@@ -4959,6 +4974,10 @@ msgstr "Başlamak için birkaç kanal"
 #: components/app/interface/EmailConfirm.tsx
 msgid "Hey {0}, please confirm your email address."
 msgstr "Selam {0}, lütfen e-posta adresini doğrula."
+
+#: components/modal/modals/ServerIdentity.tsx
+msgid "hey, new look on this server"
+msgstr "selam, bu sunucuda yeni görünüm"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
@@ -7233,6 +7252,10 @@ msgstr "yalnızca sabitlenmiş mesajlar"
 msgid "Only the server owner can change this."
 msgstr "Bunu yalnızca sunucu sahibi değiştirebilir."
 
+#: components/modal/modals/ServerIdentity.tsx
+msgid "Only this server sees these. Everywhere else you stay you."
+msgstr "Bunları yalnızca bu sunucu görür. Başka her yerde kendin kalırsın."
+
 #: components/app/interface/channels/text/CapsuleCard.tsx
 msgid "Only you can see this until then:"
 msgstr "O zamana kadar bunu yalnızca sen görebilirsin:"
@@ -7348,6 +7371,10 @@ msgstr "Diğer cihazlar"
 #: src/interface/Friends.tsx
 msgid "Other ways to find your people"
 msgstr "İnsanlarını bulmanın diğer yolları"
+
+#: components/modal/modals/ReportContent.tsx
+msgid "Our team will look into it. You can also block them so you don't see them again."
+msgstr "Ekibimiz inceleyecek. Bir daha görmemek için engelleyebilirsin de."
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 msgid "Output options"
@@ -7529,6 +7556,10 @@ msgstr "İlkini oluşturmak için aşağıdan bir kanal seç."
 msgid "Pick a friend"
 msgstr "Bir arkadaş seç"
 
+#: components/modal/modals/ReportContent.tsx
+msgid "Pick a reason first"
+msgstr "Önce bir neden seç"
+
 #: src/interface/GenesisShowcase.tsx
 msgid "Pick a server"
 msgstr "Sunucu seç"
@@ -7667,8 +7698,8 @@ msgstr "Lütfen tekrar giriş yapın"
 #~ msgstr "Lütfen isteğinizi doğrulamak için bir yöntem seçin."
 
 #: components/modal/modals/ReportContent.tsx
-msgid "Please select a reason"
-msgstr "Lütfen bir sebep seçin"
+#~ msgid "Please select a reason"
+#~ msgstr "Lütfen bir sebep seçin"
 
 #: src/interface/GenesisShowcase.tsx
 msgid "Polar, our merchant of record. They take care of cards, receipts and taxes; we never see your card number."
@@ -7702,6 +7733,7 @@ msgstr "Anketi paylaş"
 #~ msgid "Powered by RNNoise"
 #~ msgstr "RNNoise tarafından desteklenir"
 
+#: components/modal/modals/ServerIdentity.tsx
 #: components/modal/modals/CreateCategory.tsx
 #: components/app/interface/settings/user/Notifications.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
@@ -8177,6 +8209,18 @@ msgstr "Sunucuyu Bildir"
 msgid "Report spam"
 msgstr "Spam bildir"
 
+#: components/modal/modals/ReportContent.tsx
+msgid "Report this message"
+msgstr "Bu mesajı bildir"
+
+#: components/modal/modals/ReportContent.tsx
+msgid "Report this server"
+msgstr "Bu sunucuyu bildir"
+
+#: components/modal/modals/ReportContent.tsx
+msgid "Report this user"
+msgstr "Bu kullanıcıyı bildir"
+
 #: components/app/menus/UserContextMenu.tsx
 msgid "Report user"
 msgstr "Kullanıcıyı Bildir"
@@ -8184,6 +8228,10 @@ msgstr "Kullanıcıyı Bildir"
 #: src/interface/MessageRequests.tsx
 msgid "Reported by others"
 msgstr "Başkaları bildirdi"
+
+#: components/modal/modals/ReportContent.tsx
+msgid "Reports are private. They won't know it was you."
+msgstr "Bildirimler gizlidir. Senin olduğunu bilmezler."
 
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 msgid "repping the tag 😎"
@@ -8819,8 +8867,8 @@ msgid "serious"
 msgstr "ciddi"
 
 #: components/modal/modals/ServerIdentity.tsx
-msgid "Server Avatar"
-msgstr "Sunucu Avatarı"
+#~ msgid "Server Avatar"
+#~ msgstr "Sunucu Avatarı"
 
 #: components/app/interface/settings/server/Overview.tsx
 #~ msgid "Server Banner"
@@ -9794,21 +9842,29 @@ msgstr "Genç bir kod oluşturur"
 msgid "Teen's code"
 msgstr "Gencin kodu"
 
+#: components/modal/modals/ReportContent.tsx
+msgid "Tell us a bit about it first"
+msgstr "Önce biraz anlat"
+
+#: components/modal/modals/ReportContent.tsx
+msgid "Tell us what happened"
+msgstr "Ne olduğunu anlat"
+
 #: components/app/interface/settings/user/Feedback.tsx
 msgid "Tell us what works and what doesn't."
 msgstr "Neyin işe yarayıp neyin yaramadığını bize söyle."
 
 #: components/modal/modals/ReportContent.tsx
-msgid "Tell us what's wrong with this message"
-msgstr "Bize bu mesajla ilgili sorunun ne olduğunu anlatın"
+#~ msgid "Tell us what's wrong with this message"
+#~ msgstr "Bize bu mesajla ilgili sorunun ne olduğunu anlatın"
 
 #: components/modal/modals/ReportContent.tsx
-msgid "Tell us what's wrong with this server"
-msgstr "Bize bu sunucuyla ilgili sorunun ne olduğunu anlatın"
+#~ msgid "Tell us what's wrong with this server"
+#~ msgstr "Bize bu sunucuyla ilgili sorunun ne olduğunu anlatın"
 
 #: components/modal/modals/ReportContent.tsx
-msgid "Tell us what's wrong with this user"
-msgstr "Bize bu kullanıcıyla ilgili sorunun ne olduğunu anlatın"
+#~ msgid "Tell us what's wrong with this user"
+#~ msgstr "Bize bu kullanıcıyla ilgili sorunun ne olduğunu anlatın"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Temporarily prevent lower-ranking members from interacting"
@@ -9854,6 +9910,10 @@ msgstr "{server} sunucusunu takviye ettiğin için teşekkürler!"
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Thanks for chipping in!"
 msgstr "Katkın için teşekkürler!"
+
+#: components/modal/modals/ReportContent.tsx
+msgid "Thanks, we got it"
+msgstr "Teşekkürler, aldık"
 
 #: components/i18n/errors.ts
 msgid "That action had no effect."
@@ -10568,6 +10628,11 @@ msgstr "Gangio'nun çalışması için veri kullanımı"
 msgid "Use Gangio's own window frame instead of the system one."
 msgstr "Sistem penceresi yerine Gangio'nun kendi pencere çerçevesini kullan."
 
+#: components/modal/modals/ServerIdentity.tsx
+#: components/modal/modals/ServerIdentity.tsx
+msgid "Use my main avatar"
+msgstr "Ana avatarımı kullan"
+
 #: components/modal/modals/MFAFlow.tsx
 msgid "Use one of the codes you saved when you set up 2FA."
 msgstr "2FA'yı kurarken kaydettiğin kodlardan birini kullan."
@@ -11135,6 +11200,10 @@ msgstr "Aklında ne var?"
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "What's shared"
 msgstr "Neler paylaşılır"
+
+#: components/modal/modals/ReportContent.tsx
+msgid "What's wrong?"
+msgstr "Sorun ne?"
 
 #: src/interface/ActivityFeed.tsx
 msgid "When a friend plays a game, listens to music or hangs out in voice, you'll see it here."
@@ -11732,6 +11801,11 @@ msgstr "Genesis'in"
 #: src/interface/Genesis.tsx
 msgid "Your gift code is on its way"
 msgstr "Hediye kodun yolda"
+
+#. placeholder {0}: serverName()
+#: components/modal/modals/ServerIdentity.tsx
+msgid "Your identity on {0}"
+msgstr "{0} üzerindeki kimliğin"
 
 #: components/i18n/errors.ts
 msgid "Your input is invalid, please check the information you entered and try again."

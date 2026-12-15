@@ -1,4 +1,4 @@
-import { For, Show, createMemo, createSignal, onMount } from "solid-js";
+import { For, Match, Show, Switch, createMemo, createSignal, onMount } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { User } from "stoat.js";
@@ -11,6 +11,8 @@ import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { useModals } from "..";
 import { Modals } from "../types";
+
+import { Sheet, SheetHead } from "./Sheet";
 
 /**
  * Invite people to a server: send to friends, or copy the link
@@ -103,49 +105,58 @@ export function CreateInviteModal(
   }
 
   return (
-    <Dialog
-      show={props.show}
-      onClose={props.onClose}
-      title={title()}
-      actions={[{ text: <Trans>Done</Trans> }]}
-    >
-      <Body>
-        <Show when={props.channel.server}>
-          <p class="where">
-            <Symbol size={16}>tag</Symbol>
-            <span>{props.channel.name}</span>
-          </p>
-        </Show>
+    <Dialog show={props.show} onClose={props.onClose} padding={0} minWidth={460}>
+      <Sheet>
+        <SheetHead
+          art={
+            <Show when={props.channel.server} fallback={<Symbol size={24}>group_add</Symbol>}>
+              <Avatar
+                size={48}
+                shape="rounded-square"
+                src={props.channel.server!.animatedIconURL}
+                fallback={props.channel.server!.name}
+              />
+            </Show>
+          }
+          title={title()}
+          sub={
+            <Show when={props.channel.server}>
+              <span class="where">
+                <Symbol size={15}>tag</Symbol>
+                {props.channel.name}
+              </span>
+            </Show>
+          }
+          onClose={props.onClose}
+        />
 
-        <Search>
-          <Symbol size={18}>search</Symbol>
+        <label class="field">
+          <Symbol size={20}>search</Symbol>
           <input
             placeholder={t`Search for friends`}
             value={filter()}
             onInput={(e) => setFilter(e.currentTarget.value)}
           />
-        </Search>
+        </label>
 
         <Friends>
           <For
             each={friends()}
             fallback={
               <p class="empty">
-                <Show
-                  when={filter()}
-                  fallback={<Trans>Add some friends and they'll show up here.</Trans>}
-                >
+                <Symbol size={32}>{filter() ? "person_search" : "group"}</Symbol>
+                <Show when={filter()} fallback={<Trans>Add some friends and they'll show up here.</Trans>}>
                   <Trans>No friends match that name.</Trans>
                 </Show>
               </p>
             }
           >
-            {(friend) => (
-              <div class="row">
-                <Avatar size={36} src={friend.avatarURL} fallback={friend.username} />
+            {(friend, i) => (
+              <div class="row" style={{ "animation-delay": `${Math.min(i(), 10) * 30}ms` }}>
+                <Avatar size={38} src={friend.animatedAvatarURL} fallback={friend.username} />
                 <div class="names">
                   <span class="display">{friend.displayName}</span>
-                  <span class="user">{friend.username}</span>
+                  <span class="user">@{friend.username}</span>
                 </div>
                 <button
                   type="button"
@@ -153,13 +164,24 @@ export function CreateInviteModal(
                   disabled={sending().has(friend.id)}
                   onClick={() => send(friend)}
                 >
-                  <Show
-                    when={sent().has(friend.id)}
-                    fallback={<Trans>Invite</Trans>}
+                  <Switch
+                    fallback={
+                      <>
+                        <Symbol size={16}>send</Symbol>
+                        <Trans>Invite</Trans>
+                      </>
+                    }
                   >
-                    <Symbol size={16}>check</Symbol>
-                    <Trans>Sent</Trans>
-                  </Show>
+                    <Match when={sending().has(friend.id)}>
+                      <i class="spin" />
+                    </Match>
+                    <Match when={sent().has(friend.id)}>
+                      <span class="tick">
+                        <Symbol size={16}>check</Symbol>
+                      </span>
+                      <Trans>Sent</Trans>
+                    </Match>
+                  </Switch>
                 </button>
               </div>
             )}
@@ -170,97 +192,61 @@ export function CreateInviteModal(
           <span class="label">
             <Trans>Or send a server invite link to a friend</Trans>
           </span>
-          <div class="field">
-            <input
-              readOnly
-              value={loading() ? t`Creating link…` : link()}
-              onFocus={(e) => e.currentTarget.select()}
-            />
-            <button
-              type="button"
-              data-copied={copied() ? "" : undefined}
-              disabled={loading()}
-              onClick={copy}
-            >
-              <Show when={copied()} fallback={<Trans>Copy</Trans>}>
+          <div class="link" data-copied={copied() ? "" : undefined}>
+            <Symbol size={18}>link</Symbol>
+            <input readOnly value={loading() ? t`Creating link…` : link()} onFocus={(e) => e.currentTarget.select()} />
+            <button type="button" class="primary" disabled={loading()} onClick={copy}>
+              <Show
+                when={copied()}
+                fallback={
+                  <>
+                    <Symbol size={16}>content_copy</Symbol>
+                    <Trans>Copy</Trans>
+                  </>
+                }
+              >
+                <Symbol size={16}>check</Symbol>
                 <Trans>Copied</Trans>
               </Show>
             </button>
           </div>
           <span class="hint">
+            <Symbol size={14}>info</Symbol>
             <Trans>Anyone with this link can join. You can revoke it in Server settings, Invites.</Trans>
           </span>
         </LinkBox>
-      </Body>
+
+        <div class="foot">
+          <button type="button" class="ghost" onClick={props.onClose}>
+            <Trans>Done</Trans>
+          </button>
+        </div>
+      </Sheet>
     </Dialog>
   );
 }
-
-const Body = styled("div", {
-  base: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "12px",
-    width: "min(440px, 80vw)",
-    "& .where": {
-      display: "flex",
-      alignItems: "center",
-      gap: "6px",
-      margin: "-4px 0 0",
-      fontSize: "13px",
-      fontWeight: 600,
-      color: "var(--md-sys-color-on-surface-variant)",
-    },
-  },
-});
-
-const Search = styled("label", {
-  base: {
-    display: "flex",
-    alignItems: "center",
-    gap: "8px",
-    height: "40px",
-    padding: "0 12px",
-    borderRadius: "10px",
-    color: "var(--md-sys-color-on-surface-variant)",
-    background: "var(--md-sys-color-surface-container-high)",
-    boxShadow:
-      "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
-    "&:focus-within": {
-      boxShadow: "inset 0 0 0 2px var(--md-sys-color-primary)",
-    },
-    "& input": {
-      flex: 1,
-      minWidth: 0,
-      border: "none",
-      outline: "none",
-      font: "inherit",
-      fontSize: "14px",
-      color: "var(--md-sys-color-on-surface)",
-      background: "transparent",
-    },
-  },
-});
 
 const Friends = styled("div", {
   base: {
     display: "flex",
     flexDirection: "column",
-    maxHeight: "260px",
+    maxHeight: "264px",
     overflowY: "auto",
+    padding: "4px",
     borderRadius: "18px",
-    background: "var(--md-sys-color-surface-container)",
+    background: "var(--md-sys-color-surface-container-low)",
+    scrollbarWidth: "thin",
     boxShadow:
       "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 5%, transparent)",
     "& .row": {
       display: "flex",
       alignItems: "center",
       gap: "12px",
-      padding: "10px 14px",
-    },
-    "& .row + .row": {
-      borderTop:
-        "1px solid color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent)",
+      padding: "8px 10px",
+      borderRadius: "13px",
+      transition: "background 0.15s",
+      animation: "gangioRise 0.35s cubic-bezier(.2,.8,.2,1) backwards",
+      _hover: { background: "color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent)" },
     },
     "& .names": {
       display: "flex",
@@ -290,23 +276,40 @@ const Friends = styled("div", {
       cursor: "pointer",
       font: "inherit",
       fontSize: "13px",
-      fontWeight: 700,
+      fontWeight: 800,
+      minWidth: "86px",
+      justifyContent: "center",
       color: "var(--md-sys-color-on-surface)",
-      background:
-        "color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
-      transition: "background 120ms",
+      background: "color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
+      transition: "background 0.15s, color 0.15s, transform 0.15s cubic-bezier(.34,1.56,.64,1)",
       _hover: {
-        background:
-          "color-mix(in srgb, var(--md-sys-color-on-surface) 14%, transparent)",
+        color: "var(--md-sys-color-on-primary)",
+        background: "var(--md-sys-color-primary)",
+        transform: "translateY(-1px)",
       },
+      "&:active": { transform: "scale(0.95)" },
     },
+    "& .row button .spin": {
+      width: "14px",
+      height: "14px",
+      borderRadius: "50%",
+      border: "2px solid currentColor",
+      borderTopColor: "transparent",
+      animation: "spin 0.7s linear infinite",
+    },
+    "& .tick": { display: "inline-flex", animation: "gangioBadgePop 0.45s cubic-bezier(.2,.9,.3,1.3)" },
     "& .row button:disabled": { opacity: 0.6, cursor: "default" },
     "& .row button[data-sent]": {
       color: "#10b981",
       background: "color-mix(in srgb, #10b981 14%, transparent)",
       cursor: "default",
+      transform: "none",
     },
     "& .empty": {
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      gap: "8px",
       margin: 0,
       padding: "28px 16px",
       textAlign: "center",
@@ -320,57 +323,41 @@ const LinkBox = styled("div", {
   base: {
     display: "flex",
     flexDirection: "column",
-    gap: "6px",
-    marginTop: "4px",
-    "& .label": {
-      fontSize: "12px",
-      fontWeight: 800,
-      letterSpacing: "0.02em",
-      color: "var(--md-sys-color-on-surface-variant)",
-    },
-    "& .field": {
+    gap: "8px",
+    "& .label": { margin: 0 },
+    "& .link": {
       display: "flex",
       alignItems: "center",
-      gap: "6px",
-      padding: "4px 4px 4px 12px",
-      borderRadius: "10px",
+      gap: "8px",
+      padding: "4px 4px 4px 14px",
+      borderRadius: "13px",
+      color: "var(--md-sys-color-on-surface-variant)",
       background: "var(--md-sys-color-surface-container-high)",
-      boxShadow:
-        "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
+      boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent)",
+      transition: "box-shadow 0.2s",
     },
-    "& input": {
+    "& .link[data-copied]": { boxShadow: "inset 0 0 0 1.5px #10b981" },
+    "& .link input": {
       flex: 1,
       minWidth: 0,
       border: "none",
       outline: "none",
       font: "inherit",
-      fontSize: "14px",
+      fontSize: "13.5px",
       fontFamily: "var(--fonts-monospace)",
       color: "var(--md-sys-color-on-surface)",
       background: "transparent",
     },
-    "& .field button": {
-      height: "34px",
-      padding: "0 16px",
-      border: "none",
-      borderRadius: "8px",
-      cursor: "pointer",
-      font: "inherit",
-      fontSize: "13.5px",
-      fontWeight: 800,
-      color: "var(--md-sys-color-on-primary)",
-      background: "var(--md-sys-color-primary)",
-      transition: "background 150ms, color 150ms",
-      _hover: { filter: "brightness(1.08)" },
-    },
-    "& .field button:disabled": { opacity: 0.6, cursor: "default" },
-    "& .field button[data-copied]": {
-      color: "#fff",
-      background: "#10b981",
-    },
+    "& .link .primary": { height: "38px", minWidth: "104px", padding: "0 14px" },
+    "& .link[data-copied] .primary": { color: "#fff", background: "#10b981", boxShadow: "none" },
     "& .hint": {
+      display: "flex",
+      alignItems: "flex-start",
+      gap: "6px",
       fontSize: "12px",
+      lineHeight: 1.45,
       color: "var(--md-sys-color-on-surface-variant)",
+      "& > :first-child": { marginTop: "1px", flexShrink: 0 },
     },
   },
 });

@@ -1470,6 +1470,10 @@ msgstr "Anyone who knows your username."
 msgid "Anyone with this link can join. You can revoke it in Server settings, Invites."
 msgstr "Anyone with this link can join. You can revoke it in Server settings, Invites."
 
+#: components/modal/modals/ReportContent.tsx
+msgid "Anything else? (optional)"
+msgstr "Anything else? (optional)"
+
 #: components/app/interface/settings/channel/webhooks/ViewWebhook.tsx
 msgid "Anything using this URL stops working."
 msgstr "Anything using this URL stops working."
@@ -2087,10 +2091,9 @@ msgstr "Change Avatar"
 msgid "Change banner"
 msgstr "Change banner"
 
-#. placeholder {0}: props.member.server!.name
 #: components/modal/modals/ServerIdentity.tsx
-msgid "Change identity on {0}"
-msgstr "Change identity on {0}"
+#~ msgid "Change identity on {0}"
+#~ msgstr "Change identity on {0}"
 
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "Change image"
@@ -2119,6 +2122,11 @@ msgstr "Change own avatar"
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Change own nickname"
 msgstr "Change own nickname"
+
+#: components/modal/modals/ServerIdentity.tsx
+#: components/modal/modals/ServerIdentity.tsx
+msgid "Change server avatar"
+msgstr "Change server avatar"
 
 #: components/modal/modals/EditUsername.tsx
 #: components/app/interface/settings/user/profile/UserProfileEditor.tsx
@@ -2311,6 +2319,11 @@ msgstr "Clear after"
 msgid "Clear at {time}"
 msgstr "Clear at {time}"
 
+#: components/modal/modals/ServerIdentity.tsx
+#: components/modal/modals/ServerIdentity.tsx
+msgid "Clear nickname"
+msgstr "Clear nickname"
+
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Clear overrides"
 msgstr "Clear overrides"
@@ -2373,6 +2386,7 @@ msgstr "clips-and-highlights"
 #: components/modal/modals/ShopGift.tsx
 #: components/modal/modals/ShopCheckout.tsx
 #: components/modal/modals/ShopCheckout.tsx
+#: components/modal/modals/Sheet.tsx
 #: components/modal/modals/ServerInfo.tsx
 #: components/modal/modals/PolicyChange.tsx
 #: components/modal/modals/LinkWarning.tsx
@@ -3605,6 +3619,7 @@ msgstr "Donated to Gangio"
 #: src/interface/Genesis.tsx
 #: components/modal/modals/ShopGift.tsx
 #: components/modal/modals/ShopCheckout.tsx
+#: components/modal/modals/ReportContent.tsx
 #: components/modal/modals/CreateInvite.tsx
 msgid "Done"
 msgstr "Done"
@@ -5066,6 +5081,10 @@ msgstr "Here are some channels to start with"
 #: components/app/interface/EmailConfirm.tsx
 msgid "Hey {0}, please confirm your email address."
 msgstr "Hey {0}, please confirm your email address."
+
+#: components/modal/modals/ServerIdentity.tsx
+msgid "hey, new look on this server"
+msgstr "hey, new look on this server"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
@@ -7355,6 +7374,10 @@ msgstr "only pinned messages"
 msgid "Only the server owner can change this."
 msgstr "Only the server owner can change this."
 
+#: components/modal/modals/ServerIdentity.tsx
+msgid "Only this server sees these. Everywhere else you stay you."
+msgstr "Only this server sees these. Everywhere else you stay you."
+
 #: components/app/interface/channels/text/CapsuleCard.tsx
 msgid "Only you can see this until then:"
 msgstr "Only you can see this until then:"
@@ -7479,6 +7502,10 @@ msgstr "Other devices"
 #: src/interface/Friends.tsx
 msgid "Other ways to find your people"
 msgstr "Other ways to find your people"
+
+#: components/modal/modals/ReportContent.tsx
+msgid "Our team will look into it. You can also block them so you don't see them again."
+msgstr "Our team will look into it. You can also block them so you don't see them again."
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 msgid "Output options"
@@ -7660,6 +7687,10 @@ msgstr "Pick a channel below to create the first one."
 msgid "Pick a friend"
 msgstr "Pick a friend"
 
+#: components/modal/modals/ReportContent.tsx
+msgid "Pick a reason first"
+msgstr "Pick a reason first"
+
 #: src/interface/GenesisShowcase.tsx
 msgid "Pick a server"
 msgstr "Pick a server"
@@ -7798,8 +7829,8 @@ msgstr "Please log in again."
 #~ msgstr "Please select a method to authenticate your request."
 
 #: components/modal/modals/ReportContent.tsx
-msgid "Please select a reason"
-msgstr "Please select a reason"
+#~ msgid "Please select a reason"
+#~ msgstr "Please select a reason"
 
 #: src/interface/GenesisShowcase.tsx
 msgid "Polar, our merchant of record. They take care of cards, receipts and taxes; we never see your card number."
@@ -7833,6 +7864,7 @@ msgstr "Post poll"
 #~ msgid "Powered by RNNoise"
 #~ msgstr "Powered by RNNoise"
 
+#: components/modal/modals/ServerIdentity.tsx
 #: components/modal/modals/CreateCategory.tsx
 #: components/app/interface/settings/user/Notifications.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
@@ -8308,6 +8340,18 @@ msgstr "Report server"
 msgid "Report spam"
 msgstr "Report spam"
 
+#: components/modal/modals/ReportContent.tsx
+msgid "Report this message"
+msgstr "Report this message"
+
+#: components/modal/modals/ReportContent.tsx
+msgid "Report this server"
+msgstr "Report this server"
+
+#: components/modal/modals/ReportContent.tsx
+msgid "Report this user"
+msgstr "Report this user"
+
 #: components/app/menus/UserContextMenu.tsx
 msgid "Report user"
 msgstr "Report user"
@@ -8315,6 +8359,10 @@ msgstr "Report user"
 #: src/interface/MessageRequests.tsx
 msgid "Reported by others"
 msgstr "Reported by others"
+
+#: components/modal/modals/ReportContent.tsx
+msgid "Reports are private. They won't know it was you."
+msgstr "Reports are private. They won't know it was you."
 
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 msgid "repping the tag 😎"
@@ -8956,8 +9004,8 @@ msgid "serious"
 msgstr "serious"
 
 #: components/modal/modals/ServerIdentity.tsx
-msgid "Server Avatar"
-msgstr "Server Avatar"
+#~ msgid "Server Avatar"
+#~ msgstr "Server Avatar"
 
 #: components/app/interface/settings/server/Overview.tsx
 #~ msgid "Server Banner"
@@ -9907,21 +9955,29 @@ msgstr "Teen makes a code"
 msgid "Teen's code"
 msgstr "Teen's code"
 
+#: components/modal/modals/ReportContent.tsx
+msgid "Tell us a bit about it first"
+msgstr "Tell us a bit about it first"
+
+#: components/modal/modals/ReportContent.tsx
+msgid "Tell us what happened"
+msgstr "Tell us what happened"
+
 #: components/app/interface/settings/user/Feedback.tsx
 msgid "Tell us what works and what doesn't."
 msgstr "Tell us what works and what doesn't."
 
 #: components/modal/modals/ReportContent.tsx
-msgid "Tell us what's wrong with this message"
-msgstr "Tell us what's wrong with this message"
+#~ msgid "Tell us what's wrong with this message"
+#~ msgstr "Tell us what's wrong with this message"
 
 #: components/modal/modals/ReportContent.tsx
-msgid "Tell us what's wrong with this server"
-msgstr "Tell us what's wrong with this server"
+#~ msgid "Tell us what's wrong with this server"
+#~ msgstr "Tell us what's wrong with this server"
 
 #: components/modal/modals/ReportContent.tsx
-msgid "Tell us what's wrong with this user"
-msgstr "Tell us what's wrong with this user"
+#~ msgid "Tell us what's wrong with this user"
+#~ msgstr "Tell us what's wrong with this user"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Temporarily prevent lower-ranking members from interacting"
@@ -9967,6 +10023,10 @@ msgstr "Thanks for boosting {server}!"
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Thanks for chipping in!"
 msgstr "Thanks for chipping in!"
+
+#: components/modal/modals/ReportContent.tsx
+msgid "Thanks, we got it"
+msgstr "Thanks, we got it"
 
 #: components/i18n/errors.ts
 msgid "That action had no effect."
@@ -10685,6 +10745,11 @@ msgstr "Use data to make Gangio work"
 msgid "Use Gangio's own window frame instead of the system one."
 msgstr "Use Gangio's own window frame instead of the system one."
 
+#: components/modal/modals/ServerIdentity.tsx
+#: components/modal/modals/ServerIdentity.tsx
+msgid "Use my main avatar"
+msgstr "Use my main avatar"
+
 #: components/modal/modals/MFAFlow.tsx
 msgid "Use one of the codes you saved when you set up 2FA."
 msgstr "Use one of the codes you saved when you set up 2FA."
@@ -11252,6 +11317,10 @@ msgstr "What's on your mind?"
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "What's shared"
 msgstr "What's shared"
+
+#: components/modal/modals/ReportContent.tsx
+msgid "What's wrong?"
+msgstr "What's wrong?"
 
 #: src/interface/ActivityFeed.tsx
 msgid "When a friend plays a game, listens to music or hangs out in voice, you'll see it here."
@@ -11852,6 +11921,11 @@ msgstr "Your Genesis"
 #: src/interface/Genesis.tsx
 msgid "Your gift code is on its way"
 msgstr "Your gift code is on its way"
+
+#. placeholder {0}: serverName()
+#: components/modal/modals/ServerIdentity.tsx
+msgid "Your identity on {0}"
+msgstr "Your identity on {0}"
 
 #: components/i18n/errors.ts
 msgid "Your input is invalid, please check the information you entered and try again."
