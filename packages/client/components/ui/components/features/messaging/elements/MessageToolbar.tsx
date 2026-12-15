@@ -8,7 +8,7 @@ import { MessageContextMenu } from "@revolt/app";
 import { useUser } from "@revolt/client";
 import { useModals } from "@revolt/modal";
 import { useState } from "@revolt/state";
-import { Ripple } from "@revolt/ui/components/design";
+import { useLingui } from "@lingui-solid/solid/macro";
 import { iconSize } from "@revolt/ui/components/utils";
 
 import MdDelete from "@material-design-icons/svg/outlined/delete.svg?component-solid";
@@ -22,6 +22,7 @@ import { CompositionMediaPicker } from "../composition";
 
 export function MessageToolbar(props: { message?: Message }) {
   const user = useUser();
+  const { t } = useLingui();
   const state = useState();
   const { openModal } = useModals();
 
@@ -75,8 +76,8 @@ export function MessageToolbar(props: { message?: Message }) {
         <div
           class={tool()}
           onClick={() => state.draft.addReply(props.message!, user()!.id)}
+          use:floating={{ tooltip: { placement: "top", content: t`Reply` } }}
         >
-          <Ripple />
           <MdReply {...iconSize(20)} />
         </div>
       </Show>
@@ -103,9 +104,9 @@ export function MessageToolbar(props: { message?: Message }) {
               ref={triggerProps.ref}
               class={tool()}
               onClick={triggerProps.onClickEmoji}
+          use:floating={{ tooltip: { placement: "top", content: t`Add reaction` } }}
             >
-              <Ripple />
-              <MdEmojiEmotions {...iconSize(20)} />
+                  <MdEmojiEmotions {...iconSize(20)} />
             </div>
           )}
         </CompositionMediaPicker>
@@ -114,8 +115,8 @@ export function MessageToolbar(props: { message?: Message }) {
         <div
           class={tool()}
           onClick={() => state.draft.setEditingMessage(props.message)}
+          use:floating={{ tooltip: { placement: "top", content: t`Edit` } }}
         >
-          <Ripple />
           <MdEdit {...iconSize(20)} />
         </div>
       </Show>
@@ -125,8 +126,8 @@ export function MessageToolbar(props: { message?: Message }) {
           props.message?.channel?.havePermission("ManageMessages")
         }
       >
-        <div class={tool()} onClick={deleteMessage}>
-          <Ripple />
+        <div class={tool({ danger: true })} onClick={deleteMessage}
+          use:floating={{ tooltip: { placement: "top", content: t`Delete` } }}>
           <MdDelete {...iconSize(20)} />
         </div>
       </Show>
@@ -134,11 +135,11 @@ export function MessageToolbar(props: { message?: Message }) {
         class={tool()}
         onClick={keepOpen}
         use:floating={{
+          tooltip: { placement: "top", content: t`More` },
           contextMenu: () => <MessageContextMenu message={props.message!} />,
           contextMenuHandler: "click",
         }}
       >
-        <Ripple />
         <MdMoreVert {...iconSize(20)} />
       </div>
     </Base>
@@ -147,27 +148,44 @@ export function MessageToolbar(props: { message?: Message }) {
 
 const Base = styled("div", {
   base: {
-    top: "-18px",
+    top: "-20px",
     right: "16px",
     position: "absolute",
+    zIndex: 2,
 
     alignItems: "center",
+    gap: "2px",
+    padding: "3px",
 
     display: "none",
     "&[data-open]": { display: "flex" },
-    overflow: "hidden",
-    borderRadius: "var(--borderRadius-xs)",
-    boxShadow: "0 0 3px var(--md-sys-color-shadow)",
-
-    fill: "var(--md-sys-color-on-secondary-container)",
-    background: "var(--md-sys-color-secondary-container)",
+    borderRadius: "12px",
+    background: "var(--md-sys-color-surface-container-high)",
+    boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 8px 20px rgba(0, 0, 0, 0.35)",
+    fill: "var(--md-sys-color-on-surface-variant)",
+    animation: "gangioPopIn 0.12s ease-out",
   },
 });
 
 const tool = cva({
   base: {
     cursor: "pointer",
-    position: "relative",
-    padding: "var(--gap-sm)",
+    display: "grid",
+    placeItems: "center",
+    width: "32px",
+    height: "32px",
+    borderRadius: "9px",
+    transition: "background 0.12s, fill 0.12s",
+    _hover: {
+      fill: "var(--md-sys-color-on-surface)",
+      background: "var(--md-sys-color-surface-container-highest)",
+    },
+  },
+  variants: {
+    danger: {
+      true: {
+        _hover: { fill: "#e5484d", background: "color-mix(in srgb, #e5484d 14%, transparent)" },
+      },
+    },
   },
 });

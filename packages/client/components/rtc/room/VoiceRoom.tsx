@@ -331,85 +331,92 @@ export default function VoiceRoom(props: {
           </Loading>
         </Show>
 
-        <Prompt>
-          <Switch>
-            <Match when={hint() === "sit"}>
-              <button type="button" class="pill" onClick={() => engine()?.toggleSit()}>
-                <Keys id="room_sit" />
-                <Trans>Sit</Trans>
+        <Bottom>
+          <Prompt>
+            <Switch>
+              <Match when={hint() === "sit"}>
+                <button type="button" class="pill" onClick={() => engine()?.toggleSit()}>
+                  <Keys id="room_sit" />
+                  <Trans>Sit</Trans>
+                </button>
+              </Match>
+              <Match when={hint() === "stand"}>
+                <button type="button" class="pill" onClick={() => engine()?.toggleSit()}>
+                  <Keys id="room_sit" />
+                  <Trans>Stand up</Trans>
+                </button>
+              </Match>
+              <Match when={view() === "first" && !locked()}>
+                <div class="pill quiet">
+                  <Trans>Click to look around</Trans>
+                  <span class="dot" />
+                  <Trans>Esc frees the mouse</Trans>
+                </div>
+              </Match>
+              <Match when={newcomer()}>
+                <div class="pill quiet">
+                  <Keys id="room_forward" />
+                  <Keys id="room_left" />
+                  <Keys id="room_back" />
+                  <Keys id="room_right" />
+                  <Trans>walk</Trans>
+                  <span class="dot" />
+                  <Trans>drag to look, click the floor to go there</Trans>
+                </div>
+              </Match>
+            </Switch>
+          </Prompt>
+          <Dock>
+            <div class="group">
+              <button type="button" use:floating={tip(t`Wave`, "room_wave")} onClick={() => emote("wave")}>
+                <span class="emoji">👋</span>
               </button>
-            </Match>
-            <Match when={hint() === "stand"}>
-              <button type="button" class="pill" onClick={() => engine()?.toggleSit()}>
-                <Keys id="room_sit" />
-                <Trans>Stand up</Trans>
+              <button type="button" use:floating={tip(t`Clap`, "room_clap")} onClick={() => emote("clap")}>
+                <span class="emoji">👏</span>
               </button>
-            </Match>
-            <Match when={view() === "first" && !locked()}>
-              <div class="pill quiet">
-                <Trans>Click to look around</Trans>
-                <span class="dot" />
-                <Trans>Esc frees the mouse</Trans>
-              </div>
-            </Match>
-            <Match when={newcomer()}>
-              <div class="pill quiet">
-                <Keys id="room_forward" />
-                <Keys id="room_left" />
-                <Keys id="room_back" />
-                <Keys id="room_right" />
-                <Trans>walk</Trans>
-                <span class="dot" />
-                <Trans>drag to look, click the floor to go there</Trans>
-              </div>
-            </Match>
-          </Switch>
-        </Prompt>
-
-        <Dock>
-          <div class="group">
-            <button type="button" title={t`Wave (1)`} onClick={() => emote("wave")}>
-              <span class="emoji">👋</span>
-            </button>
-            <button type="button" title={t`Clap (2)`} onClick={() => emote("clap")}>
-              <span class="emoji">👏</span>
-            </button>
-            <button type="button" title={t`Cheer (3)`} onClick={() => emote("cheer")}>
-              <span class="emoji">🙌</span>
-            </button>
-            <button type="button" title={t`Dance (4)`} onClick={() => emote("dance")}>
-              <span class="emoji">💃</span>
-            </button>
-          </div>
-          <div class="group">
-            <button type="button" data-on={sitting() ? "" : undefined} onClick={() => engine()?.toggleSit()}>
-              <Symbol size={18}>chair</Symbol>
-              <span>{sitting() ? t`Stand up` : t`Sit`}</span>
-            </button>
-            <button type="button" data-on={dressing() ? "" : undefined} onClick={() => setDressing(!dressing())}>
-              <Symbol size={18}>checkroom</Symbol>
-              <span>
-                <Trans>Outfit</Trans>
-              </span>
-            </button>
-          </div>
-          <div class="group">
-            <button
-              type="button"
-              data-on={view() === "first" ? "" : undefined}
-              title={view() === "first" ? t`Switch to third person` : t`Switch to first person`}
-              onClick={() => engine()?.toggleView()}
-            >
-              <Symbol size={18}>{view() === "first" ? "visibility" : "person_pin_circle"}</Symbol>
-              <span>{view() === "first" ? t`First person` : t`Third person`}</span>
-            </button>
-          </div>
-          <div class="group">
-            <button type="button" data-on={help() ? "" : undefined} title={t`Controls`} onClick={() => setHelp(!help())}>
-              <Symbol size={18}>keyboard</Symbol>
-            </button>
-          </div>
-        </Dock>
+              <button type="button" use:floating={tip(t`Cheer`, "room_cheer")} onClick={() => emote("cheer")}>
+                <span class="emoji">🙌</span>
+              </button>
+              <button type="button" use:floating={tip(t`Dance`, "room_dance")} onClick={() => emote("dance")}>
+                <span class="emoji">💃</span>
+              </button>
+            </div>
+            <div class="group">
+              <button
+                type="button"
+                data-on={sitting() ? "" : undefined}
+                use:floating={tip(sitting() ? t`Stand up` : t`Sit on the closest seat`, "room_sit")}
+                onClick={() => engine()?.toggleSit()}
+              >
+                <Symbol size={20}>{sitting() ? "directions_walk" : "chair"}</Symbol>
+              </button>
+              <button
+                type="button"
+                data-on={view() === "first" ? "" : undefined}
+                use:floating={tip(view() === "first" ? t`Switch to third person` : t`Switch to first person`, "room_view")}
+                onClick={() => engine()?.toggleView()}
+              >
+                <Symbol size={20}>{view() === "first" ? "visibility" : "person_pin_circle"}</Symbol>
+              </button>
+              <button
+                type="button"
+                data-on={dressing() ? "" : undefined}
+                use:floating={tip(t`Outfit`)}
+                onClick={() => setDressing(!dressing())}
+              >
+                <Symbol size={20}>checkroom</Symbol>
+              </button>
+              <button
+                type="button"
+                data-on={help() ? "" : undefined}
+                use:floating={tip(t`Controls`)}
+                onClick={() => setHelp(!help())}
+              >
+                <Symbol size={20}>keyboard</Symbol>
+              </button>
+            </div>
+          </Dock>
+        </Bottom>
 
         <Show when={help()}>
           <Help>
@@ -461,6 +468,12 @@ export default function VoiceRoom(props: {
 const MOVED_KEY = "gangio:room-moved";
 
 /** Key caps for a binding */
+/** Tooltip with the shortcut, e.g. "Wave · 1" */
+function tip(label: string, id?: KeybindId) {
+  const keys = id ? keybindParts(keybind(id)).join(" ") : "";
+  return { tooltip: { placement: "top" as const, content: keys ? `${label} · ${keys}` : label } };
+}
+
 function Keys(props: { id: KeybindId }) {
   return <For each={keybindParts(keybind(props.id))}>{(k) => <kbd>{k}</kbd>}</For>;
 }
@@ -549,17 +562,29 @@ const Labels = styled("div", {
   },
 });
 
-const Dock = styled("div", {
+/** Prompt stacked over the dock, bottom centre */
+const Bottom = styled("div", {
   base: {
     position: "absolute",
-    left: "50%",
+    left: "12px",
+    right: "12px",
     bottom: "12px",
-    transform: "translateX(-50%)",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: "10px",
+    pointerEvents: "none",
+    "& > *": { pointerEvents: "auto" },
+  },
+});
+
+const Dock = styled("div", {
+  base: {
     display: "flex",
     alignItems: "center",
     gap: "8px",
-    maxWidth: "calc(100% - 24px)",
-    flexWrap: "wrap",
+    maxWidth: "100%",
+    flexWrap: "nowrap",
     justifyContent: "center",
     animation: "gangioRise 0.35s cubic-bezier(.2,.8,.2,1)",
     "& .group": {
@@ -666,11 +691,9 @@ const Loading = styled("div", {
 /** Interaction prompt, bottom centre above the dock */
 const Prompt = styled("div", {
   base: {
-    position: "absolute",
-    left: "50%",
-    bottom: "64px",
-    transform: "translateX(-50%)",
     display: "flex",
+    minHeight: "36px",
+    alignItems: "center",
     justifyContent: "center",
     maxWidth: "calc(100% - 24px)",
     pointerEvents: "none",

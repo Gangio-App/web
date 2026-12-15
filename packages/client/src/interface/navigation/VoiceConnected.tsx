@@ -7,6 +7,7 @@ import { useModals } from "@revolt/modal";
 import { useNavigate } from "@revolt/routing";
 import { useVoice } from "@revolt/rtc";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
+import { roomView } from "@revolt/rtc/room/view";
 
 /**
  * Shown above your user panel while you are in a voice channel or call:
@@ -69,6 +70,13 @@ export function VoiceConnected() {
         <button class="where" onClick={goToChannel}>
           {where()}
         </button>
+
+        <Show when={roomView()}>
+          <span class="room">
+            <Symbol size={15}>view_in_ar</Symbol>
+            <Trans>In the 3D Room</Trans>
+          </span>
+        </Show>
 
         <div class="actions">
           <button
@@ -169,6 +177,18 @@ const Card = styled("div", {
       },
     },
     "& .icon.leave:hover": { color: "white", background: "#ef4444" },
+    "& .room": {
+      alignSelf: "flex-start",
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "5px",
+      padding: "2px 8px 2px 6px",
+      borderRadius: "999px",
+      fontSize: "12px",
+      fontWeight: 700,
+      color: "var(--md-sys-color-primary)",
+      background: "color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent)",
+    },
     "& .where": {
       alignSelf: "flex-start",
       maxWidth: "100%",

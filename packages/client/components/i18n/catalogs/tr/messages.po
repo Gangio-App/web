@@ -991,6 +991,10 @@ msgstr "30 dakika"
 msgid "3D room"
 msgstr "3B oda"
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "3D Room"
+msgstr "3D Oda"
+
 #: components/modal/modals/CustomStatus.tsx
 msgid "4 hours"
 msgstr "4 saat"
@@ -1329,6 +1333,10 @@ msgstr "Yukarıdan bir tane ekle."
 #: components/modal/modals/MFAEnableTOTP.tsx
 msgid "Add one more step at login. Even if someone gets your password, they can't get in."
 msgstr "Girişe bir adım daha ekle. Biri şifreni öğrense bile giremez."
+
+#: components/ui/components/features/messaging/elements/MessageToolbar.tsx
+msgid "Add reaction"
+msgstr "Tepki ekle"
 
 #: components/modal/modals/CreateInvite.tsx
 msgid "Add some friends and they'll show up here."
@@ -2451,13 +2459,14 @@ msgstr "Şah mat. {0} kazandı"
 msgid "Checkout"
 msgstr "Ödeme"
 
+#: components/rtc/room/VoiceRoom.tsx
 #: components/app/interface/settings/user/Keybinds.tsx
 msgid "Cheer"
 msgstr "Sevin"
 
 #: components/rtc/room/VoiceRoom.tsx
-msgid "Cheer (3)"
-msgstr "Tezahürat (3)"
+#~ msgid "Cheer (3)"
+#~ msgstr "Tezahürat (3)"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
 msgid "Chess"
@@ -2532,13 +2541,14 @@ msgstr "Mağazada günde bir kez jeton al. Daha büyük ödüller için serini s
 msgid "Claimed"
 msgstr "Alındı"
 
+#: components/rtc/room/VoiceRoom.tsx
 #: components/app/interface/settings/user/Keybinds.tsx
 msgid "Clap"
 msgstr "Alkışla"
 
 #: components/rtc/room/VoiceRoom.tsx
-msgid "Clap (2)"
-msgstr "Alkış (2)"
+#~ msgid "Clap (2)"
+#~ msgstr "Alkış (2)"
 
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Cleans up your mic before anyone hears it."
@@ -3438,13 +3448,14 @@ msgstr "Günün seçkileri"
 msgid "Daily quests"
 msgstr "Günlük görevler"
 
+#: components/rtc/room/VoiceRoom.tsx
 #: components/app/interface/settings/user/Keybinds.tsx
 msgid "Dance"
 msgstr "Dans et"
 
 #: components/rtc/room/VoiceRoom.tsx
-msgid "Dance (4)"
-msgstr "Dans (4)"
+#~ msgid "Dance (4)"
+#~ msgstr "Dans (4)"
 
 #: components/app/interface/settings/user/bots/ViewBot.tsx
 msgid "Danger zone"
@@ -3576,6 +3587,7 @@ msgstr "Varsayılan İzinler"
 msgid "Default speaker"
 msgstr "Varsayılan hoparlör"
 
+#: components/ui/components/features/messaging/elements/MessageToolbar.tsx
 #: components/modal/modals/EmojiPreview.tsx
 #: components/modal/modals/DeleteServer.tsx
 #: components/modal/modals/DeleteRole.tsx
@@ -3847,6 +3859,10 @@ msgstr "Rahatsız Etmeyin"
 msgid "Does my teen know they're connected?"
 msgstr "Gencim bağlı olduğunu biliyor mu?"
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Don't ask again"
+msgstr "Bir daha sorma"
+
 #: components/modal/modals/LinkWarning.tsx
 msgid "Don't ask me again for "
 msgstr "Bunu bir daha sorma "
@@ -4028,6 +4044,10 @@ msgstr "Kazanıldı"
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Echo cancellation"
 msgstr "Yankı engelleme"
+
+#: components/ui/components/features/messaging/elements/MessageToolbar.tsx
+msgid "Edit"
+msgstr "Düzenle"
 
 #. placeholder {0}: props.member.displayName
 #: components/modal/modals/UserProfileRoles.tsx
@@ -4590,8 +4610,8 @@ msgid "first or third person; in first person the mouse looks around"
 msgstr "birinci veya üçüncü şahıs; birinci şahısta fare ile etrafa bakılır"
 
 #: components/rtc/room/VoiceRoom.tsx
-msgid "First person"
-msgstr "Birinci şahıs"
+#~ msgid "First person"
+#~ msgstr "Birinci şahıs"
 
 #: components/app/interface/settings/user/Keybinds.tsx
 msgid "First-person or third-person view"
@@ -5728,6 +5748,10 @@ msgstr "Gencin Ayarlar → Aile Merkezi'nde \"Ben bir gencim\"e dokunur ve bir k
 msgid "In sync"
 msgstr "Senkronize"
 
+#: src/interface/navigation/VoiceConnected.tsx
+msgid "In the 3D Room"
+msgstr "3D Odada"
+
 #: src/interface/GenesisShowcase.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "In the member list"
@@ -6012,6 +6036,10 @@ msgstr "Ceket"
 msgid "Join"
 msgstr "Katıl"
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Join 3D Room"
+msgstr "3D Odaya Katıl"
+
 #: components/modal/modals/JoinServer.tsx
 #: components/modal/modals/CreateServer.tsx
 #: components/modal/modals/CreateOrJoinServer.tsx
@@ -6038,6 +6066,11 @@ msgstr "Sunucuya katıl"
 #: components/ui/components/features/voice/VoiceChannelPreview.tsx
 msgid "Join stream"
 msgstr "Yayına katıl"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Join the 3D room?"
+msgstr "3D odaya katılmak ister misin?"
 
 #: components/rtc/room/VoiceRoom.tsx
 msgid "Join the call to walk in"
@@ -6927,6 +6960,7 @@ msgstr "Aylık"
 #: src/interface/channels/text/Composition.tsx
 #: src/interface/channels/text/Composition.tsx
 #: components/ui/components/floating/UserCard.tsx
+#: components/ui/components/features/messaging/elements/MessageToolbar.tsx
 #: components/modal/modals/UserProfile.tsx
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "More"
@@ -8867,6 +8901,7 @@ msgstr "{0} tarihinde yenilenir. Genesis sayfasından istediğin zaman yönet ve
 msgid "Rep your country behind your name in every member list. {0} nameplates to pick from."
 msgstr "Ülkeni her üye listesinde isminin arkasında taşı. Seçebileceğin {0} plaka var."
 
+#: components/ui/components/features/messaging/elements/MessageToolbar.tsx
 #: components/app/menus/MessageContextMenu.tsx
 msgid "Reply"
 msgstr "Yanıtla"
@@ -9143,8 +9178,8 @@ msgid "Rooftop"
 msgstr "Çatı katı"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
-msgid "Room"
-msgstr "Oda"
+#~ msgid "Room"
+#~ msgstr "Oda"
 
 #. placeholder {0}: i + 1
 #: components/rtc/chess/ChessStage.tsx
@@ -10053,9 +10088,12 @@ msgid "Single keys, used while the 3D room has focus. The arrow keys always walk
 msgstr "Tek tuşlar, 3B oda odaktayken çalışır. Ok tuşlarıyla da her zaman yürüyebilirsin."
 
 #: components/rtc/room/VoiceRoom.tsx
-#: components/rtc/room/VoiceRoom.tsx
 msgid "Sit"
 msgstr "Otur"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Sit on the closest seat"
+msgstr "En yakın koltuğa otur"
 
 #: components/app/interface/settings/user/Keybinds.tsx
 msgid "Sit or stand up"
@@ -10377,6 +10415,10 @@ msgstr "Durum"
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Stay in the loop on how your teen uses Gangio, without reading their messages. Teens choose to connect, and both of you can see exactly what's shared."
 msgstr "Mesajlarını okumadan gencinin Gangio'yu nasıl kullandığından haberdar ol. Bağlanmayı gençler seçer ve ikiniz de neyin paylaşıldığını tam olarak görebilirsiniz."
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Stay on grid"
+msgstr "Izgarada kal"
 
 #: src/interface/Genesis.tsx
 msgid "Stay with Genesis and your mark changes colour at 3, 6, 9 and 12 months."
@@ -10897,8 +10939,8 @@ msgid "They start with your first payment, after the free month."
 msgstr "Ücretsiz aydan sonra, ilk ödemenle başlar."
 
 #: components/rtc/room/VoiceRoom.tsx
-msgid "Third person"
-msgstr "Üçüncü şahıs"
+#~ msgid "Third person"
+#~ msgstr "Üçüncü şahıs"
 
 #: components/app/interface/BotTag.tsx
 msgid "This account is a bot"
@@ -11885,6 +11927,10 @@ msgstr "yürü"
 msgid "Walk around the 3D room"
 msgstr "3B odada dolaş"
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Walk around, sit together and watch streams on the big screen."
+msgstr "Etrafta dolaş, birlikte otur ve yayınları büyük ekranda izle."
+
 #: components/app/interface/settings/user/Keybinds.tsx
 msgid "Walk back"
 msgstr "Geri yürü"
@@ -11946,14 +11992,15 @@ msgstr "{app} izliyor"
 msgid "Watching together"
 msgstr "Birlikte izleniyor"
 
+#: components/rtc/room/VoiceRoom.tsx
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/user/Keybinds.tsx
 msgid "Wave"
 msgstr "Dalga"
 
 #: components/rtc/room/VoiceRoom.tsx
-msgid "Wave (1)"
-msgstr "El salla (1)"
+#~ msgid "Wave (1)"
+#~ msgstr "El salla (1)"
 
 #: src/interface/GangCoins.tsx
 msgid "Ways to earn"

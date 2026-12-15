@@ -1015,6 +1015,10 @@ msgstr "30 minutes"
 msgid "3D room"
 msgstr "3D room"
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "3D Room"
+msgstr "3D Room"
+
 #: components/modal/modals/CustomStatus.tsx
 msgid "4 hours"
 msgstr "4 hours"
@@ -1357,6 +1361,10 @@ msgstr "Add one above."
 #: components/modal/modals/MFAEnableTOTP.tsx
 msgid "Add one more step at login. Even if someone gets your password, they can't get in."
 msgstr "Add one more step at login. Even if someone gets your password, they can't get in."
+
+#: components/ui/components/features/messaging/elements/MessageToolbar.tsx
+msgid "Add reaction"
+msgstr "Add reaction"
 
 #: components/modal/modals/CreateInvite.tsx
 msgid "Add some friends and they'll show up here."
@@ -2491,13 +2499,14 @@ msgstr "Checkmate. {0} wins"
 msgid "Checkout"
 msgstr "Checkout"
 
+#: components/rtc/room/VoiceRoom.tsx
 #: components/app/interface/settings/user/Keybinds.tsx
 msgid "Cheer"
 msgstr "Cheer"
 
 #: components/rtc/room/VoiceRoom.tsx
-msgid "Cheer (3)"
-msgstr "Cheer (3)"
+#~ msgid "Cheer (3)"
+#~ msgstr "Cheer (3)"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
 msgid "Chess"
@@ -2572,13 +2581,14 @@ msgstr "Claim coins once a day in the shop. Keep your streak going for bigger re
 msgid "Claimed"
 msgstr "Claimed"
 
+#: components/rtc/room/VoiceRoom.tsx
 #: components/app/interface/settings/user/Keybinds.tsx
 msgid "Clap"
 msgstr "Clap"
 
 #: components/rtc/room/VoiceRoom.tsx
-msgid "Clap (2)"
-msgstr "Clap (2)"
+#~ msgid "Clap (2)"
+#~ msgstr "Clap (2)"
 
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Cleans up your mic before anyone hears it."
@@ -3487,13 +3497,14 @@ msgstr "Daily picks"
 msgid "Daily quests"
 msgstr "Daily quests"
 
+#: components/rtc/room/VoiceRoom.tsx
 #: components/app/interface/settings/user/Keybinds.tsx
 msgid "Dance"
 msgstr "Dance"
 
 #: components/rtc/room/VoiceRoom.tsx
-msgid "Dance (4)"
-msgstr "Dance (4)"
+#~ msgid "Dance (4)"
+#~ msgstr "Dance (4)"
 
 #: components/app/interface/settings/user/bots/ViewBot.tsx
 msgid "Danger zone"
@@ -3625,6 +3636,7 @@ msgstr "Default Permissions"
 msgid "Default speaker"
 msgstr "Default speaker"
 
+#: components/ui/components/features/messaging/elements/MessageToolbar.tsx
 #: components/modal/modals/EmojiPreview.tsx
 #: components/modal/modals/DeleteServer.tsx
 #: components/modal/modals/DeleteRole.tsx
@@ -3902,6 +3914,10 @@ msgstr "Do Not Disturb"
 msgid "Does my teen know they're connected?"
 msgstr "Does my teen know they're connected?"
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Don't ask again"
+msgstr "Don't ask again"
+
 #: components/modal/modals/LinkWarning.tsx
 msgid "Don't ask me again for "
 msgstr "Don't ask me again for "
@@ -4083,6 +4099,10 @@ msgstr "Earned"
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Echo cancellation"
 msgstr "Echo cancellation"
+
+#: components/ui/components/features/messaging/elements/MessageToolbar.tsx
+msgid "Edit"
+msgstr "Edit"
 
 #. placeholder {0}: props.member.displayName
 #: components/modal/modals/UserProfileRoles.tsx
@@ -4649,8 +4669,8 @@ msgid "first or third person; in first person the mouse looks around"
 msgstr "first or third person; in first person the mouse looks around"
 
 #: components/rtc/room/VoiceRoom.tsx
-msgid "First person"
-msgstr "First person"
+#~ msgid "First person"
+#~ msgstr "First person"
 
 #: components/app/interface/settings/user/Keybinds.tsx
 msgid "First-person or third-person view"
@@ -5835,6 +5855,10 @@ msgstr "In Settings → Family Center, your teen taps \"I'm a teen\" and gets a 
 msgid "In sync"
 msgstr "In sync"
 
+#: src/interface/navigation/VoiceConnected.tsx
+msgid "In the 3D Room"
+msgstr "In the 3D Room"
+
 #: src/interface/GenesisShowcase.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "In the member list"
@@ -6127,6 +6151,10 @@ msgstr "Jacket"
 msgid "Join"
 msgstr "Join"
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Join 3D Room"
+msgstr "Join 3D Room"
+
 #: components/modal/modals/JoinServer.tsx
 #: components/modal/modals/CreateServer.tsx
 #: components/modal/modals/CreateOrJoinServer.tsx
@@ -6153,6 +6181,11 @@ msgstr "Join server"
 #: components/ui/components/features/voice/VoiceChannelPreview.tsx
 msgid "Join stream"
 msgstr "Join stream"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Join the 3D room?"
+msgstr "Join the 3D room?"
 
 #: components/rtc/room/VoiceRoom.tsx
 msgid "Join the call to walk in"
@@ -7041,6 +7074,7 @@ msgstr "Monthly"
 #: src/interface/channels/text/Composition.tsx
 #: src/interface/channels/text/Composition.tsx
 #: components/ui/components/floating/UserCard.tsx
+#: components/ui/components/features/messaging/elements/MessageToolbar.tsx
 #: components/modal/modals/UserProfile.tsx
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "More"
@@ -8998,6 +9032,7 @@ msgstr "Renews on {0}. Manage or cancel any time from the Genesis page."
 msgid "Rep your country behind your name in every member list. {0} nameplates to pick from."
 msgstr "Rep your country behind your name in every member list. {0} nameplates to pick from."
 
+#: components/ui/components/features/messaging/elements/MessageToolbar.tsx
 #: components/app/menus/MessageContextMenu.tsx
 msgid "Reply"
 msgstr "Reply"
@@ -9274,8 +9309,8 @@ msgid "Rooftop"
 msgstr "Rooftop"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
-msgid "Room"
-msgstr "Room"
+#~ msgid "Room"
+#~ msgstr "Room"
 
 #. placeholder {0}: i + 1
 #: components/rtc/chess/ChessStage.tsx
@@ -10186,9 +10221,12 @@ msgid "Single keys, used while the 3D room has focus. The arrow keys always walk
 msgstr "Single keys, used while the 3D room has focus. The arrow keys always walk too."
 
 #: components/rtc/room/VoiceRoom.tsx
-#: components/rtc/room/VoiceRoom.tsx
 msgid "Sit"
 msgstr "Sit"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Sit on the closest seat"
+msgstr "Sit on the closest seat"
 
 #: components/app/interface/settings/user/Keybinds.tsx
 msgid "Sit or stand up"
@@ -10510,6 +10548,10 @@ msgstr "Status"
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Stay in the loop on how your teen uses Gangio, without reading their messages. Teens choose to connect, and both of you can see exactly what's shared."
 msgstr "Stay in the loop on how your teen uses Gangio, without reading their messages. Teens choose to connect, and both of you can see exactly what's shared."
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Stay on grid"
+msgstr "Stay on grid"
 
 #: src/interface/Genesis.tsx
 msgid "Stay with Genesis and your mark changes colour at 3, 6, 9 and 12 months."
@@ -11010,8 +11052,8 @@ msgid "They start with your first payment, after the free month."
 msgstr "They start with your first payment, after the free month."
 
 #: components/rtc/room/VoiceRoom.tsx
-msgid "Third person"
-msgstr "Third person"
+#~ msgid "Third person"
+#~ msgstr "Third person"
 
 #: components/app/interface/BotTag.tsx
 msgid "This account is a bot"
@@ -12002,6 +12044,10 @@ msgstr "walk"
 msgid "Walk around the 3D room"
 msgstr "Walk around the 3D room"
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Walk around, sit together and watch streams on the big screen."
+msgstr "Walk around, sit together and watch streams on the big screen."
+
 #: components/app/interface/settings/user/Keybinds.tsx
 msgid "Walk back"
 msgstr "Walk back"
@@ -12063,14 +12109,15 @@ msgstr "Watching {app}"
 msgid "Watching together"
 msgstr "Watching together"
 
+#: components/rtc/room/VoiceRoom.tsx
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/user/Keybinds.tsx
 msgid "Wave"
 msgstr "Wave"
 
 #: components/rtc/room/VoiceRoom.tsx
-msgid "Wave (1)"
-msgstr "Wave (1)"
+#~ msgid "Wave (1)"
+#~ msgstr "Wave (1)"
 
 #: src/interface/GangCoins.tsx
 msgid "Ways to earn"

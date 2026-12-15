@@ -9,7 +9,6 @@ const ChessStage = lazy(() => import("@revolt/rtc/chess/ChessStage"));
  * Grid or room. Every call starts on the grid; the room only opens when you
  * ask for it, and stays open while you're in this call.
  */
-const [roomView, setRoomView] = createSignal(false);
 let roomViewCall: string | undefined;
 import { useLingui } from "@lingui-solid/solid/macro";
 import {
@@ -39,6 +38,8 @@ import { useState } from "@revolt/state";
 import { Markdown } from "@revolt/markdown";
 import { useUser } from "@revolt/markdown/users";
 import { InRoom, useVoice } from "@revolt/rtc";
+import { muteRoomAsk, roomAsk, roomAskMuted, roomView, setRoomAsk, setRoomView } from "@revolt/rtc/room/view";
+import { activityFor, setMyActivity } from "@revolt/common/lib/gangio";
 import { Avatar, IconButton } from "@revolt/ui/components/design";
 import { OverflowingText } from "@revolt/ui/components/utils";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
@@ -70,11 +71,26 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
     if (id !== roomViewCall) {
       roomViewCall = id;
       setRoomView(false);
+      // offer the 3D room when joining a server voice channel
+      setRoomAsk(!!id && !!voice.channel()?.server && !roomAskMuted());
     }
   });
   const client = useClient();
   const state = useState();
   const selfId = () => client().user?.id;
+
+  // presence: "Playing 3D Room" while we're in it, unless a share already says what we're doing
+  const ROOM_ACTIVITY = "3D Room";
+  createEffect(() => {
+    const inRoom = roomView() && !!voice.channel();
+    const token = state.auth.getSession()?.token;
+    const mine = activityFor(selfId() ?? "", selfId());
+    if (inRoom && !mine) setMyActivity(token, { kind: "playing", text: ROOM_ACTIVITY });
+    else if (!inRoom && mine?.text === ROOM_ACTIVITY) setMyActivity(token, null);
+  });
+  onCleanup(() => {
+    if (activityFor(selfId() ?? "", selfId())?.text === ROOM_ACTIVITY) setMyActivity(state.auth.getSession()?.token, null);
+  });
 
   // chess games of this channel, followed for the whole call so challenges arrive
   const chess = createMemo(() => {
@@ -121,10 +137,13 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
               role="tab"
               aria-selected={roomView()}
               title={t`Walk around the 3D room`}
-              onClick={() => setRoomView(true)}
+              onClick={() => {
+                setRoomAsk(false);
+                setRoomView(true);
+              }}
             >
               <Symbol size={18}>view_in_ar</Symbol>
-              <span>{t`Room`}</span>
+              <span>{t`3D Room`}</span>
             </button>
           </Segmented>
         </Show>
@@ -158,6 +177,42 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
       </Show>
 
       <Area>
+        <Show when={roomAsk() && !roomView() && channel()?.server}>
+          <AskRoom role="dialog" aria-label={t`Join the 3D room?`}>
+            <div class="icon">
+              <Symbol size={26}>view_in_ar</Symbol>
+            </div>
+            <div class="text">
+              <strong>{t`Join the 3D room?`}</strong>
+              <span>{t`Walk around, sit together and watch streams on the big screen.`}</span>
+            </div>
+            <div class="actions">
+              <button
+                type="button"
+                class="primary"
+                onClick={() => {
+                  setRoomAsk(false);
+                  setRoomView(true);
+                }}
+              >
+                {t`Join 3D Room`}
+              </button>
+              <button type="button" onClick={() => setRoomAsk(false)}>
+                {t`Stay on grid`}
+              </button>
+              <button
+                type="button"
+                class="link"
+                onClick={() => {
+                  muteRoomAsk();
+                  setRoomAsk(false);
+                }}
+              >
+                {t`Don't ask again`}
+              </button>
+            </div>
+          </AskRoom>
+        </Show>
         <Show when={!chessOpen() && challenges()[0]}>
           {(g) => (
             <ChessInvite>
@@ -1657,4 +1712,66 @@ const PausedSubtext = styled("div", {
     marginTop: "2px",
     textShadow: "0 1px 2px rgba(0,0,0,0.5)",
   }
+});
+
+/** "Join the 3D room?" card over the grid when a call starts */
+const AskRoom = styled("div", {
+  base: {
+    position: "absolute",
+    left: "50%",
+    bottom: "16px",
+    transform: "translateX(-50%)",
+    zIndex: 5,
+    display: "flex",
+    alignItems: "center",
+    gap: "14px",
+    width: "max-content",
+    maxWidth: "calc(100% - 32px)",
+    padding: "12px 12px 12px 14px",
+    borderRadius: "16px",
+    color: "var(--md-sys-color-on-surface)",
+    background: "var(--md-sys-color-surface-container-high)",
+    boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.07), 0 16px 40px rgba(0,0,0,0.45)",
+    animation: "gangioPopIn 0.2s ease-out",
+    flexWrap: "wrap",
+    "& .icon": {
+      display: "grid",
+      placeItems: "center",
+      width: "44px",
+      height: "44px",
+      flexShrink: 0,
+      borderRadius: "12px",
+      color: "var(--md-sys-color-primary)",
+      background: "color-mix(in srgb, var(--md-sys-color-primary) 16%, transparent)",
+    },
+    "& .text": { display: "flex", flexDirection: "column", gap: "2px", minWidth: "180px", flex: 1 },
+    "& strong": { fontSize: "15px", fontWeight: 700 },
+    "& .text span": { fontSize: "13px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& .actions": { display: "flex", alignItems: "center", gap: "8px" },
+    "& button": {
+      height: "36px",
+      padding: "0 14px",
+      border: "none",
+      borderRadius: "10px",
+      font: "inherit",
+      fontSize: "13px",
+      fontWeight: 700,
+      cursor: "pointer",
+      color: "var(--md-sys-color-on-surface)",
+      background: "var(--md-sys-color-surface-container-highest)",
+      transition: "filter 0.15s",
+      _hover: { filter: "brightness(1.12)" },
+    },
+    "& button.primary": {
+      color: "var(--md-sys-color-on-primary)",
+      background: "var(--md-sys-color-primary)",
+    },
+    "& button.link": {
+      padding: "0 6px",
+      background: "transparent",
+      color: "var(--md-sys-color-on-surface-variant)",
+      fontWeight: 600,
+      _hover: { color: "var(--md-sys-color-on-surface)", filter: "none" },
+    },
+  },
 });
