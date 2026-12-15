@@ -5,51 +5,106 @@ import { css } from "styled-system/css";
 
 import { useClient } from "@revolt/client";
 
-/** The badge bit that marks Genesis members, looked up once */
+/** The five Genesis tiers: how long someone has held it without a break */
+export const GENESIS_TIERS = [
+  { tier: 1, months: 0, colour: "#7C5CFF" },
+  { tier: 2, months: 3, colour: "#4F6BFF" },
+  { tier: 3, months: 6, colour: "#A63BF0" },
+  { tier: 4, months: 9, colour: "#F0407F" },
+  { tier: 5, months: 12, colour: "#E8A317" },
+] as const;
+
+/** The mark for a tier (1 to 5) */
+export const genesisTierIcon = (tier: number) =>
+  `/assets/badges/genesis-tier-${Math.min(5, Math.max(1, tier || 1))}.svg`;
+
+/** Who has Genesis and on which tier, refreshed every couple of minutes */
+const [tiers, setTiers] = createSignal<Record<string, number>>({});
+/** The badge bit, for members the list hasn't caught up with yet */
 const [genesisBit, setGenesisBit] = createSignal<number>();
-let asked = false;
-function loadBit() {
-  if (asked) return;
-  asked = true;
-  fetch("/api/badges/public")
-    .then((r) => r.json())
-    .then((d: { badges?: { name: string; bit: number }[] }) => {
-      const b = d.badges?.find((x) => x.name === "Genesis Member");
-      if (b) setGenesisBit(Number(b.bit));
-    })
-    .catch(() => (asked = false));
+let loadedAt = 0;
+let loading = false;
+function load() {
+  if (loading || Date.now() - loadedAt < 120_000) return;
+  loading = true;
+  Promise.all([
+    fetch("/api/billing/public/members")
+      .then((r) => r.json())
+      .then((d: { users?: string[]; tiers?: Record<string, number> }) => {
+        const next: Record<string, number> = {};
+        for (const id of d.users ?? []) next[id] = d.tiers?.[id] ?? 1;
+        setTiers((old) => ({ ...next, ...fresh(old) }));
+      }),
+    genesisBit()
+      ? null
+      : fetch("/api/badges/public")
+          .then((r) => r.json())
+          .then((d: { badges?: { name: string; bit: number }[] }) => {
+            const b = d.badges?.find((x) => x.name === "Genesis Member");
+            if (b) setGenesisBit(Number(b.bit));
+          }),
+  ])
+    .catch(() => {})
+    .finally(() => {
+      loading = false;
+      loadedAt = Date.now();
+    });
 }
 
-/** People we know just joined (your own purchase), before their badge reaches the client */
-const [fresh, setFresh] = createSignal<string[]>([]);
+/** People we marked locally (your own purchase) stay until the list includes them */
+const local = new Set<string>();
+const fresh = (old: Record<string, number>) => Object.fromEntries([...local].map((id) => [id, old[id] ?? 1]));
+
 export function markGenesis(userId: string) {
-  setFresh((list) => (list.includes(userId) ? list : [...list, userId]));
+  local.add(userId);
+  setTiers((old) => ({ ...old, [userId]: old[userId] ?? 1 }));
+}
+
+/** Tier (1 to 5) of a user, 0 when they don't have Genesis */
+export function useGenesisTier() {
+  const client = useClient();
+  load();
+  return (userId?: string) => {
+    if (!userId) return 0;
+    const t = tiers()[userId];
+    if (t) return t;
+    const bit = genesisBit();
+    const user = client().users.get(userId);
+    return bit && user && (user.badges & bit) !== 0 ? 1 : 0;
+  };
 }
 
 /**
- * Genesis mark next to a member's name (in chat, the member list and DMs)
+ * Genesis mark next to a member's name (in chat, the member list and DMs),
+ * in the colour of their tier
  */
 export function GenesisIcon(props: { userId?: string; size?: number }) {
   const { t } = useLingui();
-  const client = useClient();
-  loadBit();
-
-  const member = () => {
-    if (props.userId && fresh().includes(props.userId)) return true;
-    const bit = genesisBit();
-    if (!bit || !props.userId) return false;
-    const user = client().users.get(props.userId);
-    return !!user && (user.badges & bit) !== 0;
+  const tierOf = useGenesisTier();
+  const tier = () => tierOf(props.userId);
+  const label = () => {
+    switch (tier()) {
+      case 5:
+        return t`Genesis member · 12+ months`;
+      case 4:
+        return t`Genesis member · 9+ months`;
+      case 3:
+        return t`Genesis member · 6+ months`;
+      case 2:
+        return t`Genesis member · 3+ months`;
+      default:
+        return t`Genesis member`;
+    }
   };
 
   return (
-    <Show when={member()}>
+    <Show when={tier()}>
       <img
         class={mark}
-        src="/assets/badges/genesis.svg"
+        src={genesisTierIcon(tier())}
         alt=""
         draggable={false}
-        use:floating={{ tooltip: { placement: "top", content: t`Genesis member` } }}
+        use:floating={{ tooltip: { placement: "top", content: label() } }}
         style={{ width: `${props.size ?? 16}px`, height: `${props.size ?? 16}px` }}
       />
     </Show>
@@ -61,4 +116,5 @@ const mark = css({
   objectFit: "contain",
   verticalAlign: "middle",
   userSelect: "none",
+  borderRadius: "25%",
 });

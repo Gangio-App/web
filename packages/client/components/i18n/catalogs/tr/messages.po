@@ -11227,3 +11227,171 @@ msgstr "İlk coinlerin cüzdanına geliyor."
 
 msgid "Your membership is active."
 msgstr "Üyeliğin aktif."
+
+msgid "{0} more months to {1}."
+msgstr "{1} için {0} ay daha."
+
+msgid "{m} months"
+msgstr "{m} ay"
+
+msgid "1,000 coins a month"
+msgstr "Ayda 1.000 coin"
+
+msgid "10% off the Gang Shop"
+msgstr "Gang Shop'ta %10 indirim"
+
+msgid "10% off the shop"
+msgstr "Mağazada %10 indirim"
+
+msgid "12+ months"
+msgstr "12+ ay"
+
+msgid "1440p 60 (soon)"
+msgstr "1440p 60 (yakında)"
+
+msgid "500 MB (soon)"
+msgstr "500 MB (yakında)"
+
+msgid "A mark that grows with you"
+msgstr "Seninle büyüyen bir işaret"
+
+msgid "Amethyst"
+msgstr "Ametist"
+
+msgid "Can I cancel any time?"
+msgstr "İstediğim zaman iptal edebilir miyim?"
+
+msgid "Coins every month"
+msgstr "Her ay coin"
+
+msgid "Coming soon"
+msgstr "Yakında"
+
+msgid "Day one"
+msgstr "İlk gün"
+
+msgid "Dropped into your wallet each month for frames, name styles and gifts."
+msgstr "Çerçeveler, isim stilleri ve hediyeler için her ay cüzdanına eklenir."
+
+msgid "Free"
+msgstr "Ücretsiz"
+
+msgid "Free or Genesis"
+msgstr "Ücretsiz mi, Genesis mi"
+
+msgid "from $3.33 a month"
+msgstr "ayda 3,33 $'dan başlayan"
+
+msgid "Gang Coins every month"
+msgstr "Her ay Gang Coin"
+
+msgid "Gang Shop discount"
+msgstr "Gang Shop indirimi"
+
+msgid "Gangio membership"
+msgstr "Gangio üyeliği"
+
+msgid "Genesis mark next to your name"
+msgstr "Adının yanında Genesis işareti"
+
+msgid "Genesis member · 12+ months"
+msgstr "Genesis üyesi · 12+ ay"
+
+msgid "Genesis member · 3+ months"
+msgstr "Genesis üyesi · 3+ ay"
+
+msgid "Genesis member · 6+ months"
+msgstr "Genesis üyesi · 6+ ay"
+
+msgid "Genesis member · 9+ months"
+msgstr "Genesis üyesi · 9+ ay"
+
+msgid "gg everyone, same time tomorrow?"
+msgstr "gg herkese, yarın aynı saatte?"
+
+msgid "Gold"
+msgstr "Altın"
+
+msgid "How do the tiers work?"
+msgstr "Seviyeler nasıl işliyor?"
+
+msgid "Level up any servers you're in. Move them whenever you like."
+msgstr "Bulunduğun sunucuların seviyesini yükselt. İstediğin zaman taşı."
+
+msgid "Members get these first, at no extra cost."
+msgstr "Üyeler bunları ilk alır, ek ücret yok."
+
+msgid "Next to your name everywhere. It changes colour at 3, 6, 9 and 12 months, so everyone sees how long you've been here."
+msgstr "Her yerde adının yanında. 3, 6, 9 ve 12. aylarda renk değiştirir, herkes ne kadar süredir burada olduğunu görür."
+
+msgid "On your profile"
+msgstr "Profilinde"
+
+msgid "Polar, our merchant of record. They take care of cards, receipts and taxes; we never see your card number."
+msgstr "Satış ortağımız Polar. Kartları, faturaları ve vergileri onlar yönetir; kart numaranı asla görmeyiz."
+
+msgid "Right after your first payment, then every month after that. A free month doesn't include coins."
+msgstr "İlk ödemenden hemen sonra, ardından her ay. Ücretsiz ay coin içermez."
+
+msgid "Ruby"
+msgstr "Yakut"
+
+msgid "Sapphire"
+msgstr "Safir"
+
+msgid "Screen share quality"
+msgstr "Ekran paylaşım kalitesi"
+
+msgid "Servers, DMs and friends"
+msgstr "Sunucular, DM'ler ve arkadaşlar"
+
+msgid "Stand out everywhere"
+msgstr "Her yerde öne çık"
+
+msgid "Start your free month"
+msgstr "Ücretsiz ayını başlat"
+
+msgid "Stay with Genesis and your mark changes colour at 3, 6, 9 and 12 months."
+msgstr "Genesis'te kal, işaretin 3, 6, 9 ve 12. aylarda renk değiştirsin."
+
+msgid "They come off the servers when your membership ends. Put them back on any time after you rejoin."
+msgstr "Üyeliğin bittiğinde sunuculardan kalkar. Yeniden katıldığında istediğin zaman geri koy."
+
+msgid "Today at 21:04"
+msgstr "Bugün 21:04"
+
+msgid "Upload size"
+msgstr "Yükleme boyutu"
+
+msgid "Voice, video and screen share"
+msgstr "Ses, görüntü ve ekran paylaşımı"
+
+msgid "Wear a mark that grows with you, boost the servers you love, and get coins every month. All while keeping Gangio free for everyone."
+msgstr "Seninle büyüyen bir işaret taşı, sevdiğin sunucuları takviye et ve her ay coin kazan. Üstelik Gangio'yu herkes için ücretsiz tutarken."
+
+msgid "What happens to my boosts if I stop?"
+msgstr "Bırakırsam takviyelerime ne olur?"
+
+msgid "When do I get my coins?"
+msgstr "Coinlerimi ne zaman alırım?"
+
+msgid "Who handles the payment?"
+msgstr "Ödemeyi kim yönetiyor?"
+
+msgid "Yes. Cancel from this page and Genesis stays on until the end of the time you paid for. No more payments after that."
+msgstr "Evet. Bu sayfadan iptal et, Genesis ödediğin sürenin sonuna kadar açık kalır. Sonrasında ödeme alınmaz."
+
+msgid "You"
+msgstr "Sen"
+
+msgid "You have Genesis · {0}"
+msgstr "Genesis'in var · {0}"
+
+msgid "You're {0} · {1} months"
+msgstr "{0} seviyesindesin · {1} ay"
+
+msgid "Your mark changes colour after 3, 6, 9 and 12 months of Genesis in a row. If your membership ends, the count starts again when you come back."
+msgstr "İşaretin üst üste 3, 6, 9 ve 12 ay Genesis'ten sonra renk değiştirir. Üyeliğin biterse, geri döndüğünde sayım yeniden başlar."
+
+msgid "Your mark shows next to your name in chat, the member list and on your profile."
+msgstr "İşaretin sohbette, üye listesinde ve profilinde adının yanında görünür."

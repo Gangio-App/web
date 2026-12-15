@@ -121,6 +121,36 @@ export default defineConfig({
           "80%": { transform: "scale(0.96) rotate(-1deg)" },
           "100%": { opacity: 1, transform: "scale(1) rotate(0)" },
         },
+        // Genesis page: orbit of tier marks, twinkling stars, drifting light, falling coins, shine
+        gangioOrbit: {
+          from: { transform: "rotate(0deg)" },
+          to: { transform: "rotate(360deg)" },
+        },
+        gangioCounter: {
+          from: { transform: "translate(-50%, -50%) rotate(0deg)" },
+          to: { transform: "translate(-50%, -50%) rotate(-360deg)" },
+        },
+        gangioTwinkle: {
+          "0%, 100%": { opacity: 0.15, transform: "scale(0.7)" },
+          "50%": { opacity: 1, transform: "scale(1)" },
+        },
+        gangioBlob: {
+          "0%, 100%": { transform: "translate(0, 0) scale(1)" },
+          "33%": { transform: "translate(40px, -30px) scale(1.15)" },
+          "66%": { transform: "translate(-30px, 20px) scale(0.9)" },
+        },
+        gangioCoinFall: {
+          "0%": { transform: "translateY(-40px) rotate(0deg)", opacity: 0 },
+          "15%": { opacity: 1 },
+          "100%": { transform: "translateY(150px) rotate(240deg)", opacity: 0 },
+        },
+        gangioShine: {
+          "0%, 70%": { transform: "translateX(-160%) skewX(-20deg)" },
+          "100%": { transform: "translateX(260%) skewX(-20deg)" },
+        },
+        gangioFill: {
+          from: { transform: "scaleX(0)" },
+        },
         gangioRays: {
           from: { transform: "rotate(0deg)" },
           to: { transform: "rotate(360deg)" },

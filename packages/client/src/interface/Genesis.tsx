@@ -7,12 +7,13 @@ import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
 import { GangCoin } from "@revolt/app/interface/GangCoin";
-import { markGenesis } from "@revolt/app/interface/GenesisIcon";
+import { GENESIS_TIERS, genesisTierIcon, markGenesis } from "@revolt/app/interface/GenesisIcon";
 import { useClient } from "@revolt/client";
 import { useState } from "@revolt/state";
 import { Header, main } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
+import { CompareTable, GenesisFaq, GenesisHero, LookPreview, PerkShowcase, TierLadder, useTierNames } from "./GenesisShowcase";
 import { GenesisWelcome } from "./GenesisWelcome";
 import { HeaderIcon } from "./common/CommonHeader";
 
@@ -44,6 +45,8 @@ type Me = {
   since: string | null;
   boost_servers: (string | null)[];
   gifts: { code: string; days: number; redeemed: boolean; void: boolean; at: string }[];
+  tier?: number;
+  months_held?: number;
 };
 
 async function call<T>(path: string, token: string | undefined, body: Record<string, unknown> = {}): Promise<T> {
@@ -57,7 +60,7 @@ async function call<T>(path: string, token: string | undefined, body: Record<str
   return data as T;
 }
 
-const GENESIS_BADGE = "/assets/badges/genesis.svg";
+const GENESIS_BADGE = "/assets/badges/genesis-tier-1.svg";
 
 type PolarCheckout = { addEventListener: (ev: string, fn: (e: Event) => void) => void; close: () => void };
 type PolarEmbed = {
@@ -109,6 +112,12 @@ export function Genesis() {
   const trial = () => !!me()?.trial_eligible;
 
   const navigate = useNavigate();
+  const tierName = useTierNames();
+  /** Months until the next tier */
+  const nextTierIn = () => {
+    const next = GENESIS_TIERS[me()?.tier ?? 1];
+    return next ? Math.max(1, next.months - (me()?.months_held ?? 0)) : 0;
+  };
   /** The welcome screen after buying Genesis */
   const [celebrate, setCelebrate] = createSignal(false);
 
@@ -221,19 +230,6 @@ export function Genesis() {
     { key: "genesis_12m", title: t`Yearly`, per: t`a year`, note: t`$3.33 a month · save 17%` },
   ];
 
-  const perks = () => [
-    { icon: "verified", title: t`Genesis badge`, text: t`Next to your name on your profile, for everyone to see.` },
-    { icon: "rocket_launch", title: t`2 server boosts`, text: t`Put them on any servers you're in and move them whenever you like.` },
-    {
-      icon: "toll",
-      title: t`1,000 Gang Coins every month`,
-      text: t`Dropped into your wallet each month you're a member.`,
-    },
-    { icon: "sell", title: t`10% off in the Gang Shop`, text: t`Every frame, name style and decoration costs less.` },
-    { icon: "upload_file", title: t`Bigger uploads`, text: t`Send files up to 500 MB anywhere.`, soon: true },
-    { icon: "screen_share", title: t`HD screen share`, text: t`Share up to 1440p at 60 fps.`, soon: true },
-    { icon: "text_fields", title: t`Genesis name styles`, text: t`Name effects and fonts only members can wear.`, soon: true },
-  ];
 
   const packs = () => ["coins_1000", "coins_5500", "coins_12000", "coins_26000"];
 
@@ -249,12 +245,13 @@ export function Genesis() {
         <Scroll>
         <Page>
           {/* hero */}
-          <Hero>
-            <img class="badge" src={GENESIS_BADGE} alt="" draggable={false} />
-            <h1>Genesis</h1>
-            <p>
-              <Trans>Support Gangio and get more out of it: a badge, two server boosts, monthly coins and shop discounts.</Trans>
-            </p>
+          <GenesisHero
+            tier={me()?.tier ?? 0}
+            active={!!me()?.active}
+            monthsHeld={me()?.months_held ?? 0}
+            trial={trial()}
+            onCta={() => document.getElementById("genesis-plans")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+          >
             <Show when={catalog() && !catalog()!.ready}>
               <span class="pill">
                 <Trans>Payments open soon</Trans>
@@ -265,7 +262,7 @@ export function Genesis() {
                 <Trans>Test mode: no real money is charged</Trans>
               </span>
             </Show>
-          </Hero>
+          </GenesisHero>
 
           <Show when={error()}>
             <Notice data-error="">{error()}</Notice>
@@ -274,10 +271,10 @@ export function Genesis() {
           {/* your membership */}
           <Show when={me()?.active}>
             <Card class="status">
-              <img src={GENESIS_BADGE} alt="" />
+              <img src={genesisTierIcon(me()!.tier || 1)} alt="" />
               <div class="grow">
                 <strong>
-                  <Trans>You have Genesis</Trans>
+                  <Trans>You have Genesis · {tierName(me()!.tier || 1)}</Trans>
                 </strong>
                 <span>
                   <Show when={me()!.trialing}>
@@ -327,9 +324,38 @@ export function Genesis() {
             </Section>
           </Show>
 
+          {/* how you look */}
+          <Section>
+            <h2>
+              <Trans>Stand out everywhere</Trans>
+            </h2>
+            <p class="sub">
+              <Trans>Your mark shows next to your name in chat, the member list and on your profile.</Trans>
+            </p>
+            <LookPreview tier={me()?.active ? me()!.tier || 1 : 1} />
+          </Section>
+
+          {/* tiers */}
+          <Section>
+            <h2>
+              <Trans>A mark that grows with you</Trans>
+            </h2>
+            <p class="sub">
+              <Show
+                when={me()?.active && (me()!.tier ?? 0) < 5}
+                fallback={<Trans>Stay with Genesis and your mark changes colour at 3, 6, 9 and 12 months.</Trans>}
+              >
+                <Trans>
+                  {nextTierIn()} more months to {tierName((me()!.tier ?? 1) + 1)}.
+                </Trans>
+              </Show>
+            </p>
+            <TierLadder tier={me()?.active ? me()!.tier || 1 : 0} monthsHeld={me()?.months_held ?? 0} />
+          </Section>
+
           {/* plans */}
           <Show when={!me()?.active || me()?.plan === "code"}>
-            <Section>
+            <Section id="genesis-plans">
               <h2>
                 <Trans>Choose a plan</Trans>
               </h2>
@@ -374,28 +400,14 @@ export function Genesis() {
             <h2>
               <Trans>What you get</Trans>
             </h2>
-            <div class="perks">
-              <For each={perks()}>
-                {(perk, i) => (
-                  <Perk style={{ "animation-delay": `${i() * 40}ms` }}>
-                    <span class="icon">
-                      <Symbol size={22}>{perk.icon}</Symbol>
-                    </span>
-                    <div>
-                      <strong>
-                        {perk.title}
-                        <Show when={perk.soon}>
-                          <span class="soon">
-                            <Trans>Soon</Trans>
-                          </span>
-                        </Show>
-                      </strong>
-                      <span>{perk.text}</span>
-                    </div>
-                  </Perk>
-                )}
-              </For>
-            </div>
+            <PerkShowcase monthlyCoins={catalog()?.monthly_coins ?? 1000} boostSlots={catalog()?.boost_slots ?? 2} />
+          </Section>
+
+          <Section>
+            <h2>
+              <Trans>Free or Genesis</Trans>
+            </h2>
+            <CompareTable />
           </Section>
 
           {/* coin packs */}
@@ -508,6 +520,12 @@ export function Genesis() {
                 <Notice>{redeemed()}</Notice>
               </Show>
             </Card>
+          </Section>
+          <Section>
+            <h2>
+              <Trans>Questions</Trans>
+            </h2>
+            <GenesisFaq />
           </Section>
         </Page>
         </Scroll>
@@ -1209,13 +1227,22 @@ const Scroll = styled("div", {
 const Page = styled("div", {
   base: {
     width: "100%",
-    maxWidth: "920px",
+    maxWidth: "1080px",
     margin: "0 auto",
     padding: "24px 24px 64px",
     display: "flex",
     flexDirection: "column",
-    gap: "28px",
+    gap: "44px",
     color: "var(--md-sys-color-on-surface)",
+    "& .pill": {
+      alignSelf: "flex-start",
+      padding: "4px 10px",
+      borderRadius: "999px",
+      fontSize: "12px",
+      fontWeight: 700,
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
+    },
     "& button": { font: "inherit", cursor: "pointer" },
     "& button.primary": {
       padding: "10px 16px",
@@ -1242,37 +1269,6 @@ const Page = styled("div", {
   },
 });
 
-const Hero = styled("div", {
-  base: {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    gap: "10px",
-    padding: "36px 24px 30px",
-    borderRadius: "20px",
-    textAlign: "center",
-    background: "var(--md-sys-color-surface-container)",
-    border: "1px solid var(--gangio-divider)",
-    "& .badge": {
-      width: "76px",
-      height: "76px",
-      animation: "tagArtIn 0.6s cubic-bezier(.34, 1.56, .64, 1) backwards",
-      transition: "transform 0.4s cubic-bezier(.34, 1.56, .64, 1)",
-      "&:hover": { transform: "rotate(-8deg) scale(1.06)" },
-    },
-    "& h1": { margin: 0, fontSize: "34px", fontWeight: 800, letterSpacing: "-0.02em" },
-    "& p": { margin: 0, maxWidth: "460px", fontSize: "15px", color: "var(--md-sys-color-on-surface-variant)" },
-    "& .pill": {
-      marginTop: "4px",
-      padding: "4px 12px",
-      borderRadius: "999px",
-      fontSize: "12px",
-      fontWeight: 700,
-      color: "var(--md-sys-color-primary)",
-      background: "color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent)",
-    },
-  },
-});
 
 const Notice = styled("div", {
   base: {
@@ -1344,7 +1340,7 @@ const Section = styled("section", {
     display: "flex",
     flexDirection: "column",
     gap: "12px",
-    "& h2": { margin: 0, fontSize: "20px", fontWeight: 800 },
+    "& h2": { margin: 0, fontSize: "26px", fontWeight: 900, letterSpacing: "-0.02em" },
     "& .sub": { margin: 0, fontSize: "14px", color: "var(--md-sys-color-on-surface-variant)" },
     "& .fine": { margin: 0, fontSize: "12px", lineHeight: 1.5, color: "var(--md-sys-color-on-surface-variant)" },
     "& .plans": { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "12px" },
@@ -1386,39 +1382,6 @@ const PlanCard = styled("div", {
   },
 });
 
-const Perk = styled("div", {
-  base: {
-    display: "flex",
-    gap: "12px",
-    padding: "14px",
-    borderRadius: "14px",
-    background: "var(--md-sys-color-surface-container)",
-    border: "1px solid var(--gangio-divider)",
-    animation: "gangioNoteIn 0.3s cubic-bezier(.23, 1, .32, 1) backwards",
-    "& .icon": {
-      display: "grid",
-      placeItems: "center",
-      flexShrink: 0,
-      width: "40px",
-      height: "40px",
-      borderRadius: "12px",
-      color: "var(--md-sys-color-primary)",
-      background: "color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent)",
-    },
-    "& div": { display: "flex", flexDirection: "column", gap: "2px", minWidth: 0 },
-    "& strong": { display: "flex", alignItems: "center", gap: "6px", fontSize: "14px" },
-    "& span:not(.icon):not(.soon)": { fontSize: "13px", color: "var(--md-sys-color-on-surface-variant)" },
-    "& .soon": {
-      padding: "1px 7px",
-      borderRadius: "999px",
-      fontSize: "10px",
-      fontWeight: 800,
-      textTransform: "uppercase",
-      color: "var(--md-sys-color-on-surface-variant)",
-      background: "var(--md-sys-color-surface-container-highest)",
-    },
-  },
-});
 
 const Pack = styled("button", {
   base: {

@@ -10,7 +10,7 @@ import { useClient } from "@revolt/client";
 import { Avatar } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
-const GENESIS_BADGE = "/assets/badges/genesis.svg";
+const GENESIS_BADGE = "/assets/badges/genesis-tier-1.svg";
 // the badge's own colours, plus our accent and green
 const CONFETTI = ["#ff2fb3", "#a855f7", "#7c3aed", "#10b981", "#ffffff", "#f472b6", "#c084fc"];
 
@@ -419,6 +419,7 @@ const Stage = styled("div", {
       position: "relative",
       width: "132px",
       height: "132px",
+      borderRadius: "34px",
       filter: "drop-shadow(0 12px 30px rgba(192, 38, 211, 0.45))",
       animation:
         "gangioBadgePop 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.1s both, gangioFloat 4s ease-in-out 1.2s infinite",
