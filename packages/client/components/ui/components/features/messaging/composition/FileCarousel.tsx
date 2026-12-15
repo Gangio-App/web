@@ -5,11 +5,10 @@ import { styled } from "styled-system/jsx";
 
 import { CONFIGURATION } from "@revolt/common";
 import { ALLOWED_IMAGE_TYPES } from "@revolt/state/stores/Draft";
-import { Ripple, typography } from "@revolt/ui/components/design";
 import { OverflowingText, iconSize } from "@revolt/ui/components/utils";
 
 import MdAdd from "@material-design-icons/svg/outlined/add.svg?component-solid";
-import MdCancel from "@material-design-icons/svg/outlined/cancel.svg?component-solid";
+import MdClose from "@material-design-icons/svg/outlined/close.svg?component-solid";
 import MdFile from "@material-design-icons/svg/outlined/description.svg?component-solid";
 
 interface Props {
@@ -81,14 +80,14 @@ export function FileCarousel(props: Props) {
                   </Show>
 
                   <Entry ignored={index() >= CONFIGURATION.MAX_ATTACHMENTS}>
-                    <PreviewBox
-                      onClick={onClick}
-                      image={ALLOWED_IMAGE_TYPES.includes(file().file.type)}
-                    >
+                    <PreviewBox>
                       <Switch
                         fallback={
                           <EmptyEntry>
-                            <MdFile {...iconSize(36)} />
+                            <MdFile {...iconSize(32)} />
+                            <span class="ext">
+                              {file().file.name.split(".").pop()?.slice(0, 5)}
+                            </span>
                           </EmptyEntry>
                         }
                       >
@@ -102,9 +101,9 @@ export function FileCarousel(props: Props) {
                           />
                         </Match>
                       </Switch>
-                      <Overlay>
-                        <MdCancel {...iconSize(36)} />
-                      </Overlay>
+                      <Remove type="button" title="Remove" onClick={onClick}>
+                        <MdClose {...iconSize(16)} />
+                      </Remove>
                     </PreviewBox>
                     <FileName>
                       <OverflowingText>{file().file.name}</OverflowingText>
@@ -115,10 +114,9 @@ export function FileCarousel(props: Props) {
               );
             }}
           </For>
-          <EmptyEntry onClick={props.addFile}>
-            <Ripple />
-            <MdAdd {...iconSize(48)} />
-          </EmptyEntry>
+          <AddEntry type="button" title="Add file" onClick={props.addFile}>
+            <MdAdd {...iconSize(28)} />
+          </AddEntry>
         </div>
       </Container>
     </Show>
@@ -126,29 +124,17 @@ export function FileCarousel(props: Props) {
 }
 
 /**
- * Image preview container
+ * Square tile holding the preview and the remove button
  */
 const PreviewBox = styled("div", {
   base: {
-    display: "grid",
-    justifyItems: "center",
-    gridTemplate: `"main" var(--preview-size) / minmax(var(--preview-size), 1fr)`,
-
-    cursor: "pointer",
+    position: "relative",
+    width: "var(--preview-size)",
+    height: "var(--preview-size)",
     overflow: "hidden",
-    borderRadius: "var(--gap-md)",
-
-    fill: "white",
-    background: "var(--md-sys-color-surface-variant)",
-
-    "& > *": {
-      gridArea: "main",
-    },
-  },
-  variants: {
-    image: {
-      true: {},
-    },
+    borderRadius: "10px",
+    background: "var(--md-sys-color-surface-container-highest)",
+    boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.06)",
   },
 });
 
@@ -157,55 +143,81 @@ const PreviewBox = styled("div", {
  */
 const Image = styled("img", {
   base: {
+    display: "block",
     width: "100%",
+    height: "100%",
     objectFit: "cover",
-    marginBottom: "var(--gap-md)",
-    height: "var(--preview-size)",
   },
 });
 
 /**
- * Overlay container
+ * Remove button, top right of the tile
  */
-const Overlay = styled("div", {
+const Remove = styled("button", {
   base: {
-    zIndex: 1,
-
+    all: "unset",
+    position: "absolute",
+    top: "6px",
+    right: "6px",
     display: "grid",
+    placeItems: "center",
+    width: "24px",
+    height: "24px",
+    borderRadius: "8px",
+    cursor: "pointer",
+    color: "white",
+    fill: "white",
+    background: "rgba(0, 0, 0, 0.6)",
+    backdropFilter: "blur(6px)",
+    transition: "background 0.15s ease-out",
+    "&:hover": { background: "#e5484d" },
+  },
+});
+
+/**
+ * Non-image file tile
+ */
+const EmptyEntry = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
     alignItems: "center",
     justifyContent: "center",
-
+    gap: "4px",
     width: "100%",
     height: "100%",
-
-    opacity: 0,
-    color: "white",
-    background: "rgba(0, 0, 0, 0.8)",
-    transition: "var(--transitions-fast) opacity",
-
-    "&:hover": {
-      opacity: 1,
+    fill: "var(--md-sys-color-on-surface-variant)",
+    "& .ext": {
+      fontSize: "11px",
+      fontWeight: 700,
+      letterSpacing: "0.04em",
+      textTransform: "uppercase",
+      color: "var(--md-sys-color-on-surface-variant)",
     },
   },
 });
 
 /**
- * Empty entry container
+ * Add another file
  */
-const EmptyEntry = styled("div", {
+const AddEntry = styled("button", {
   base: {
-    position: "relative",
-
-    display: "grid",
+    all: "unset",
     flexShrink: 0,
+    display: "grid",
     placeItems: "center",
     width: "var(--preview-size)",
     height: "var(--preview-size)",
-
     cursor: "pointer",
-    borderRadius: "var(--gap-md)",
+    borderRadius: "10px",
     fill: "var(--md-sys-color-on-surface-variant)",
-    background: "var(--md-sys-color-surface-variant)",
+    border: "1.5px dashed var(--md-sys-color-outline-variant)",
+    transition: "background 0.15s ease-out, border-color 0.15s ease-out",
+    "&:hover": {
+      background: "var(--md-sys-color-surface-container-highest)",
+      borderColor: "var(--md-sys-color-primary)",
+      fill: "var(--md-sys-color-primary)",
+    },
   },
 });
 
@@ -215,8 +227,10 @@ const EmptyEntry = styled("div", {
 const Entry = styled("div", {
   base: {
     display: "flex",
-    alignItems: "center",
+    flexShrink: 0,
     flexDirection: "column",
+    gap: "2px",
+    width: "var(--preview-size)",
     opacity: 1,
   },
   variants: {
@@ -233,10 +247,11 @@ const Entry = styled("div", {
  */
 const FileName = styled("span", {
   base: {
+    marginTop: "4px",
     maxWidth: "var(--preview-size)",
-    textAlign: "center",
-
-    ...typography.raw({ class: "label" }),
+    fontSize: "12px",
+    fontWeight: 600,
+    color: "var(--md-sys-color-on-surface)",
   },
 });
 
@@ -245,7 +260,8 @@ const FileName = styled("span", {
  */
 const Size = styled("span", {
   base: {
-    ...typography.raw({ class: "label", size: "small" }),
+    fontSize: "11px",
+    color: "var(--md-sys-color-on-surface-variant)",
   },
 });
 
@@ -254,11 +270,11 @@ const Size = styled("span", {
  */
 const Divider = styled("div", {
   base: {
-    height: "130px",
+    height: "var(--preview-size)",
     flexShrink: 0,
-    width: "var(--gap-sm)",
-    borderRadius: "var(--borderRadius-md)",
-    background: "var(--md-sys-color-outline)",
+    width: "2px",
+    borderRadius: "2px",
+    background: "var(--md-sys-color-outline-variant)",
   },
 });
 
@@ -270,8 +286,9 @@ const carousel = cva({
     display: "flex",
     flexShrink: 0,
     flexDirection: "row",
+    alignItems: "flex-start",
     overflowX: "auto !important",
-    gap: "var(--gap-md)",
+    gap: "10px",
   },
 });
 
@@ -284,14 +301,14 @@ const Container = styled("div", {
     userSelect: "none",
     flexDirection: "column",
 
-    gap: "var(--gap-md)",
-    padding: "var(--gap-md)",
-    margin: "var(--gap-md) 0",
-    borderRadius: "var(--borderRadius-lg)",
+    padding: "12px",
+    margin: "8px 0",
+    borderRadius: "12px",
 
-    background: "var(--md-sys-color-primary-container)",
-    color: "var(--md-sys-color-on-primary-container)",
+    background: "var(--md-sys-color-surface-container-high)",
+    color: "var(--md-sys-color-on-surface)",
+    boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.05)",
 
-    "--preview-size": "100px",
+    "--preview-size": "112px",
   },
 });

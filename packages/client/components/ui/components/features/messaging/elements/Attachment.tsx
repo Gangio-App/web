@@ -18,10 +18,15 @@ import { TextFile } from "./TextFile";
  */
 export const AttachmentContainer = styled(Column, {
   base: {
-    padding: "var(--gap-md)",
-    borderRadius: "var(--borderRadius-md)",
-    color: "var(--md-sys-color-inverse-on-surface)",
-    background: "var(--md-sys-color-inverse-surface)",
+    gap: "10px",
+    padding: "10px 12px",
+    width: "fit-content",
+    minWidth: "min(320px, 100%)",
+    maxWidth: "min(440px, 100%)",
+    borderRadius: "12px",
+    color: "var(--md-sys-color-on-surface)",
+    background: "var(--md-sys-color-surface-container-high)",
+    boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.06)",
   },
 });
 

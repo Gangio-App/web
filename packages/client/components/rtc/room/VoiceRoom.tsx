@@ -14,6 +14,7 @@ import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { useVoice } from "../state";
 import { OutfitPanel } from "./OutfitPanel";
+import { loadChibi } from "./chibi";
 import { type RoomHint, type RoomView, RoomEngine } from "./engine";
 import { clearRoomGains, setRoomGains } from "./gains";
 import { RoomNet } from "./net";
@@ -105,12 +106,16 @@ export default function VoiceRoom(props: {
     ),
   );
 
+  // the character model loads once; people appear after it (or the simple ones if it fails)
+  const [modelReady, setModelReady] = createSignal(false);
+  void loadChibi().then(() => setModelReady(true));
+
   // start the room once we're in the call
   createEffect(
     on(
-      () => [inCall(), voice.room()] as const,
-      ([ok, lk]) => {
-        if (!ok || !lk) return;
+      () => [inCall(), voice.room(), modelReady()] as const,
+      ([ok, lk, ready]) => {
+        if (!ok || !lk || !ready) return;
         let e: RoomEngine;
         try {
           e = new RoomEngine(host, selfId(), outfitOf(selfId()), theme(), {

@@ -14,7 +14,7 @@ import { styled } from "styled-system/jsx";
 
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
-import { Character } from "./character";
+import { type RoomCharacter, makeCharacter } from "./chibi";
 import {
   CLOTH_COLORS,
   EXTRAS,
@@ -40,7 +40,7 @@ export function OutfitPanel(props: { outfit: Outfit; onClose: () => void; onSave
   const [tab, setTab] = createSignal<Tab>("body");
   const [busy, setBusy] = createSignal(false);
   let preview!: HTMLDivElement;
-  let char: Character | undefined;
+  let char: RoomCharacter | undefined;
 
   onMount(() => {
     let renderer: WebGLRenderer;
@@ -60,7 +60,7 @@ export function OutfitPanel(props: { outfit: Outfit; onClose: () => void; onSave
     const key = new DirectionalLight("#ffffff", 1.6);
     key.position.set(2, 4, 3);
     scene.add(key);
-    char = new Character(draft());
+    char = makeCharacter(draft());
     scene.add(char.root);
     preview.appendChild(renderer.domElement);
     const fit = () => {

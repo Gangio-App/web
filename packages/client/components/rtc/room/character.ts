@@ -50,7 +50,7 @@ export function toon(color: string | number, extra: Partial<{ emissive: string; 
   return new MeshToonMaterial({ color: new Color(color), gradientMap: ramp(), ...extra });
 }
 
-const G = {
+export const G = {
   head: new SphereGeometry(0.3, 28, 20),
   torso: new CapsuleGeometry(0.2, 0.22, 6, 16),
   limb: new CapsuleGeometry(0.065, 0.24, 4, 10),
@@ -67,7 +67,7 @@ const G = {
 };
 
 let shadowTex: CanvasTexture | undefined;
-function shadowMaterial() {
+export function shadowMaterial() {
   if (!shadowTex) {
     const c = document.createElement("canvas");
     c.width = c.height = 64;

@@ -14,7 +14,7 @@ import Panzoom, { PanzoomObject } from "@panzoom/panzoom";
 import { css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
-import { Column, Dialog, DialogProps, IconButton, Text } from "@revolt/ui";
+import { Dialog, DialogProps } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { Modals } from "../types";
@@ -76,72 +76,70 @@ export function ImageViewerModal(
             <Motion.div
               class={css({
                 display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
+                alignItems: "center",
+                justifyContent: "center",
 
                 minHeight: 0,
                 width: "100%",
                 height: "100%",
 
-                paddingInline: "20px",
+                padding: "72px 24px 32px",
+                backdropFilter: "blur(5px)",
               })}
-              initial={{ opacity: 0, scale: 1.1 }}
+              initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 1.1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
               transition={{
-                duration: 0.3,
+                duration: 0.18,
                 easing: [0.17, 0.67, 0.58, 0.98],
               }}
             >
-              <Relative>
-                <Bar>
-                  <Switch fallback={<div />}>
-                    <Match when={props.file}>
-                      <Card onClick={(e) => e.stopPropagation()}>
-                        <Column>
-                          <Text class="title">{props.file!.filename}</Text>
-                          <Text class="label">
-                            {props.file!.humanReadableSize}
-                          </Text>
-                        </Column>
-                      </Card>
-                    </Match>
-                  </Switch>
-                  <Card onClick={(e) => e.stopPropagation()}>
-                    <IconButton onPress={() => panzoom?.zoomOut()}>
-                      <Symbol>zoom_out</Symbol>
-                    </IconButton>
-                    <IconButton onPress={() => panzoom?.zoomIn()}>
-                      <Symbol>zoom_in</Symbol>
-                    </IconButton>
-                    <Show when={props.file}>
-                      <a
-                        target="_blank"
-                        href={props.file?.originalUrl}
-                        download={props.file?.filename}
-                      >
-                        <IconButton>
-                          <Symbol>download</Symbol>
-                        </IconButton>
-                      </a>
-                    </Show>
-                    <Show when={props.embed || props.gif}>
-                      <a
-                        target="_blank"
-                        rel="noreferrer"
-                        href={props.embed?.url || props.gif?.url}
-                      >
-                        <IconButton>
-                          <Symbol>open_in_new</Symbol>
-                        </IconButton>
-                      </a>
-                    </Show>
-                    <IconButton onPress={props.onClose}>
-                      <Symbol>close</Symbol>
-                    </IconButton>
-                  </Card>
-                </Bar>
-              </Relative>
+              <Hud>
+                <Show when={props.file} fallback={<div />}>
+                  <Pill class="info" onClick={(e) => e.stopPropagation()}>
+                    <Symbol size={20}>image</Symbol>
+                    <div class="text">
+                      <span class="name">{props.file!.filename}</span>
+                      <span class="size">{props.file!.humanReadableSize}</span>
+                    </div>
+                  </Pill>
+                </Show>
+                <Pill onClick={(e) => e.stopPropagation()}>
+                  <button type="button" title="Zoom out" onClick={() => panzoom?.zoomOut()}>
+                    <Symbol size={20}>zoom_out</Symbol>
+                  </button>
+                  <button type="button" title="Zoom in" onClick={() => panzoom?.zoomIn()}>
+                    <Symbol size={20}>zoom_in</Symbol>
+                  </button>
+                  <button type="button" title="Reset" onClick={() => panzoom?.reset()}>
+                    <Symbol size={20}>fit_screen</Symbol>
+                  </button>
+                  <Show when={props.file}>
+                    <a
+                      target="_blank"
+                      title="Download"
+                      href={props.file?.originalUrl}
+                      download={props.file?.filename}
+                    >
+                      <Symbol size={20}>download</Symbol>
+                    </a>
+                  </Show>
+                  <Show when={props.embed || props.gif}>
+                    <a
+                      target="_blank"
+                      rel="noreferrer"
+                      title="Open in browser"
+                      href={props.embed?.url || props.gif?.url}
+                    >
+                      <Symbol size={20}>open_in_new</Symbol>
+                    </a>
+                  </Show>
+                  <span class="sep" />
+                  <button type="button" title="Close" onClick={props.onClose}>
+                    <Symbol size={20}>close</Symbol>
+                  </button>
+                </Pill>
+              </Hud>
               <Switch>
                 <Match when={props.file}>
                   <Image
@@ -177,7 +175,6 @@ export function ImageViewerModal(
                   />
                 </Match>
               </Switch>
-              <div />
             </Motion.div>
           </Show>
         </Presence>
@@ -189,51 +186,88 @@ export function ImageViewerModal(
 const Image = styled("img", {
   base: {
     minHeight: 0,
-    alignSelf: "center",
+    maxWidth: "100%",
+    maxHeight: "100%",
     objectFit: "contain",
-
-    background: "rgba(0, 0, 0, 0.6)",
+    borderRadius: "8px",
+    boxShadow: "0 16px 48px rgba(0, 0, 0, 0.5)",
+    cursor: "grab",
   },
 });
 
 const Video = styled("video", {
   base: {
     minHeight: 0,
-    alignSelf: "center",
+    maxWidth: "100%",
+    maxHeight: "100%",
     objectFit: "contain",
-
-    background: "rgba(0, 0, 0, 0.6)",
+    borderRadius: "8px",
+    boxShadow: "0 16px 48px rgba(0, 0, 0, 0.5)",
   },
 });
 
-const Relative = styled("div", {
+/** Floating controls along the top, over the image */
+const Hud = styled("div", {
   base: {
-    position: "relative",
-  },
-});
-
-const Bar = styled("div", {
-  base: {
-    width: "100%",
     position: "absolute",
-
-    height: "120px",
-    flexShrink: 0,
-
+    top: "16px",
+    left: "16px",
+    right: "16px",
+    zIndex: 2,
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: "12px",
+    pointerEvents: "none",
   },
 });
 
-const Card = styled("div", {
+/** Dark translucent pill, micup-style */
+const Pill = styled("div", {
   base: {
-    zIndex: 999,
+    pointerEvents: "auto",
     display: "flex",
-    gap: "var(--gap-md)",
-    padding: "var(--gap-md)",
-    borderRadius: "var(--borderRadius-lg)",
-    background: "var(--md-sys-color-surface)",
-    color: "var(--md-sys-color-on-surface)",
+    alignItems: "center",
+    gap: "2px",
+    padding: "4px",
+    minWidth: 0,
+    borderRadius: "14px",
+    color: "white",
+    background: "rgba(0, 0, 0, 0.58)",
+    border: "1px solid rgba(255, 255, 255, 0.11)",
+    boxShadow: "0 10px 28px rgba(0, 0, 0, 0.42)",
+    backdropFilter: "blur(12px)",
+
+    "&.info": {
+      gap: "10px",
+      padding: "6px 14px 6px 10px",
+      maxWidth: "min(420px, 50vw)",
+      color: "rgba(255, 255, 255, 0.72)",
+    },
+    "& .text": { display: "flex", flexDirection: "column", minWidth: 0, lineHeight: "1.2" },
+    "& .name": {
+      color: "white",
+      fontSize: "14px",
+      fontWeight: 600,
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap",
+    },
+    "& .size": { fontSize: "12px", color: "rgba(255, 255, 255, 0.6)" },
+
+    "& button, & a": {
+      all: "unset",
+      display: "grid",
+      placeItems: "center",
+      width: "38px",
+      height: "38px",
+      borderRadius: "10px",
+      cursor: "pointer",
+      color: "white",
+      transition: "background 0.15s ease-out",
+    },
+    "& button:hover, & a:hover": { background: "rgba(255, 255, 255, 0.14)" },
+    "& button:active, & a:active": { transform: "translateY(1px)" },
+    "& .sep": { width: "1px", height: "20px", margin: "0 4px", background: "rgba(255, 255, 255, 0.16)" },
   },
 });

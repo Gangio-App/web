@@ -23,7 +23,7 @@ import { CSS3DObject, CSS3DRenderer } from "three/examples/jsm/renderers/CSS3DRe
 
 import { type KeybindId, isKeybindKey } from "@revolt/common/lib/keybinds";
 
-import { Character } from "./character";
+import { type RoomCharacter, makeCharacter } from "./chibi";
 import { outfitKey, starterOutfit } from "./outfit";
 import { PositionBuffer, SEND_HZ, STALE_MS, gainForDistance } from "./positions";
 import { type RoomBuild, buildRoom, fallbackRoom } from "./rooms";
@@ -36,7 +36,7 @@ const BODY_R = 0.28; // collision radius
 const SHORT_EMOTES: Partial<Record<Anim, number>> = { wave: 2.4, clap: 2.6, cheer: 2.2 };
 
 interface Avatar {
-  char: Character;
+  char: RoomCharacter;
   buffer: PositionBuffer;
   pose: Pose;
   /** Emote someone else is playing, until this time */
@@ -156,7 +156,7 @@ export class RoomEngine {
     this.marker.rotation.x = -Math.PI / 2;
     this.marker.visible = false;
 
-    this.me = { char: new Character(outfit), buffer: new PositionBuffer(), pose: { x: 0, z: 0, yaw: Math.PI, anim: "idle" } };
+    this.me = { char: makeCharacter(outfit), buffer: new PositionBuffer(), pose: { x: 0, z: 0, yaw: Math.PI, anim: "idle" } };
     this.setTheme(theme);
 
     this.resize = new ResizeObserver(() => this.fit());
@@ -403,7 +403,7 @@ export class RoomEngine {
   receive(id: string, pose: Pose, outfit?: Outfit, sentAt?: number) {
     let a = this.others.get(id);
     if (!a) {
-      a = { char: new Character(outfit ?? starterOutfit(id)), buffer: new PositionBuffer(), pose };
+      a = { char: makeCharacter(outfit ?? starterOutfit(id)), buffer: new PositionBuffer(), pose };
       a.char.root.position.set(pose.x, 0, pose.z);
       this.others.set(id, a);
       this.scene.add(a.char.root);
