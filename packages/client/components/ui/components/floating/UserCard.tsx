@@ -6,6 +6,7 @@ import { css, cva } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
 import { UserContextMenu } from "@revolt/app";
+import { BotTag } from "@revolt/app/interface/BotTag";
 import { GenesisIcon } from "@revolt/app/interface/GenesisIcon";
 import { ServerTag as GangServerTag } from "@revolt/app/interface/ServerTag";
 import { frameFor, privateProfileFor } from "@revolt/common/lib/gangio";
@@ -216,8 +217,8 @@ export function UserCard(
           </span>
           <GangServerTag userId={props.user.id} />
           <Show when={props.user.bot}>
-            {/* Gennie, Gangio's own app, is an APP, not a bot */}
-            <span class="bot">{props.user.id === "01M9WWT7CGJCYDVE3KT4ZEVSHK" ? "✓ APP" : "BOT"}</span>
+            {/* Gennie, Gangio's own app, gets APP instead of BOT */}
+            <BotTag userId={props.user.id} />
           </Show>
         </div>
         <Badges>

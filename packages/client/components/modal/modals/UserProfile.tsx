@@ -15,6 +15,7 @@ import { useClient } from "@revolt/client";
 
 import { useModals } from "..";
 import { Modals } from "../types";
+import { BotTag } from "@revolt/app/interface/BotTag";
 import { frameFor, privateProfileFor, liveFetch } from "@revolt/common/lib/gangio";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
@@ -377,6 +378,9 @@ export function UserProfileModal(
                 {props.user.username}
                 <Show when={props.user.discriminator !== "0000"}>
                   <span>#{props.user.discriminator}</span>
+                </Show>
+                <Show when={props.user.bot}>
+                  <BotTag userId={props.user.id} />
                 </Show>
                 <ServerTag userId={props.user.id} />
               </UsernameText>
