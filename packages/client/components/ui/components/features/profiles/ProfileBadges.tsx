@@ -33,6 +33,7 @@ interface Badge {
   bit: number;
   css_class: string;
   icon_name?: string | null;
+  description?: string | null;
   referral_threshold?: number | null;
 }
 
@@ -146,11 +147,13 @@ export function ProfileBadges(props: { user: User; compact?: boolean; onOpen?: (
         src: `/assets/badges/${badge.icon_name}`,
         name: getBadgeName(badge),
         label: getBadgeName(badge),
-        about: mobile
-          ? t`Uses the Gangio app on their phone.`
-          : badge.referral_threshold
-            ? t`Brought ${badge.referral_threshold} people to Gangio with their invite link.`
-            : (known?.[3] ?? t`A special Gangio badge.`),
+        about: badge.description?.trim()
+          ? badge.description.trim()
+          : mobile
+            ? t`Uses the Gangio app on their phone.`
+            : badge.referral_threshold
+              ? t`Brought ${badge.referral_threshold} people to Gangio with their invite link.`
+              : (known?.[3] ?? t`A special Gangio badge.`),
       });
     }
     return list;
