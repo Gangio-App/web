@@ -503,8 +503,8 @@ export function Shop() {
           return <PlatePreview src={item.image ?? undefined} name={myName()} />;
         case "profile_frame":
           return (
-            <span style={{ display: "grid", "place-items": "center", width: "100%", padding: "18px 0 6px" }}>
-              <ProfileShowcase profileFrame={profileFrameOf(item)} scale={0.62} />
+            <span style={{ display: "grid", "place-items": "center", width: "100%" }}>
+              <ProfileShowcase profileFrame={profileFrameOf(item)} scale={0.66} />
             </span>
           );
         case "vibe":

@@ -5412,6 +5412,7 @@ msgstr "Gift sent!"
 
 #: src/interface/ShopBundles.tsx
 #: src/interface/ShopBundles.tsx
+#: src/interface/ShopBundles.tsx
 msgid "Gift this set"
 msgstr "Gift this set"
 

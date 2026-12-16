@@ -40,10 +40,10 @@ export function BundleStage(props: { p: ShopProfile; bundle: ShopBundle; big?: b
   const plate = () => items().find((i) => i.type === "nameplate")?.image ?? undefined;
   const pframe = () => profileFrameOf(items().find((i) => i.type === "profile_frame"));
   const extras = () => items().filter((i) => !["frame", "nameplate", "profile_frame"].includes(i.type));
-  if (props.big) {
+  if (props.big || pframe()) {
     return (
-      <Stage data-big="" data-show="" style={{ "--accent": props.bundle.accent ?? "#7c5cff" }}>
-        <ProfileShowcase avatarFrame={frame()} plate={plate()} profileFrame={pframe()} message />
+      <Stage data-big={props.big ? "" : undefined} data-show="" style={{ "--accent": props.bundle.accent ?? "#7c5cff" }}>
+        <ProfileShowcase avatarFrame={frame()} plate={plate()} profileFrame={pframe()} message scale={props.big ? 1 : 0.62} />
       </Stage>
     );
   }
@@ -90,7 +90,7 @@ export function ProfileShowcase(props: {
   const [profile] = createResource(() => me()?.fetchProfile().catch(() => undefined));
   const banner = () => profile()?.animatedBannerURL;
   return (
-    <Show_ style={{ "--s": String(props.scale ?? 1) }}>
+    <Show_ style={{ "--s": String(props.scale ?? 1) }} data-solo={props.message ? undefined : ""} data-pf={props.profileFrame ? "" : undefined}>
       <div class="card">
         <ProfileFrameOverlay frame={props.profileFrame} scale={0.8 * (props.scale ?? 1)} />
         <div class="banner" style={banner() ? { "background-image": `url('${banner()}')` } : undefined} />
@@ -109,7 +109,7 @@ export function ProfileShowcase(props: {
       </div>
       <Show when={props.message}>
         <div class="msg">
-          <Avatar size={38} src={me()?.animatedAvatarURL} fallback={me()?.displayName} frame={props.avatarFrame} />
+          <Avatar size={Math.round(38 * (props.scale ?? 1))} src={me()?.animatedAvatarURL} fallback={me()?.displayName} frame={props.avatarFrame} />
           <div class="txt">
             <span>
               <b>{me()?.displayName ?? "gangio"}</b>
@@ -134,6 +134,10 @@ const Show_ = styled("div", {
     width: "calc(560px * var(--s))",
     maxWidth: "100%",
     height: "calc(260px * var(--s))",
+    "&[data-solo]": { width: "calc(340px * var(--s))", height: "calc(232px * var(--s))" },
+    "&[data-solo][data-pf]": { height: "calc(268px * var(--s))" },
+    "&[data-pf] .card": { top: "calc(58px * var(--s))" },
+    "&[data-pf]:not([data-solo])": { height: "calc(296px * var(--s))" },
     "& .card": {
       position: "absolute",
       left: 0,
@@ -168,22 +172,22 @@ const Show_ = styled("div", {
       gridTemplateColumns: "auto 1fr",
       gap: "10px 12px",
       width: "calc(300px * var(--s))",
-      padding: "14px",
-      borderRadius: "18px",
+      padding: "calc(14px * var(--s))",
+      borderRadius: "calc(18px * var(--s))",
       background: "var(--md-sys-color-surface-container)",
       boxShadow: "0 20px 44px -16px rgba(0, 0, 0, 0.75), inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent)",
       zIndex: 6,
       "& .txt span": { display: "flex", alignItems: "baseline", gap: "8px" },
-      "& .txt b": { fontSize: "14.5px", color: "var(--md-sys-color-on-surface)" },
-      "& .txt small": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
-      "& .txt p": { margin: "2px 0 0", fontSize: "14.5px", color: "var(--md-sys-color-on-surface)" },
+      "& .txt b": { fontSize: "calc(14.5px * var(--s))", color: "var(--md-sys-color-on-surface)" },
+      "& .txt small": { fontSize: "calc(12px * var(--s))", color: "var(--md-sys-color-on-surface-variant)" },
+      "& .txt p": { margin: "2px 0 0", fontSize: "calc(14.5px * var(--s))", color: "var(--md-sys-color-on-surface)" },
       "& .fake": {
         gridColumn: "1 / -1",
         display: "flex",
         alignItems: "center",
-        height: "38px",
+        height: "calc(38px * var(--s))",
         padding: "0 10px",
-        borderRadius: "12px",
+        borderRadius: "calc(12px * var(--s))",
         color: "var(--md-sys-color-on-surface-variant)",
         background: "var(--md-sys-color-surface-container-high)",
         "& .grow": { flex: 1 },
@@ -244,7 +248,13 @@ export function BundleTile(props: {
               </button>
             </Halo>
           </Show>
-          <Show when={props.onGift}>
+          <Show when={props.onGift && ownsAll(props.p, props.bundle)}>
+            <button class="giftwide" onClick={() => props.onGift?.()}>
+              <Symbol size={18}>redeem</Symbol>
+              <Trans>Gift this set</Trans>
+            </button>
+          </Show>
+          <Show when={props.onGift && !ownsAll(props.p, props.bundle)}>
             <button
               class="giftbtn"
               aria-label={t`Gift this set`}
@@ -512,6 +522,25 @@ const Tile = styled("div", {
     "& .owned": { display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "13.5px", fontWeight: 700, color: "#10b981" },
     "& .actions": { display: "flex", alignItems: "center", gap: "10px" },
     "& .purchase": { ...purchase, width: "100%", background: "#7C5CFF" },
+    "& .giftwide": {
+      flex: 1,
+      display: "inline-flex",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: "8px",
+      height: "44px",
+      border: "none",
+      borderRadius: "12px",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "14.5px",
+      fontWeight: 700,
+      color: "var(--md-sys-color-on-surface)",
+      background: "var(--md-sys-color-surface-container-highest)",
+      transition: "background 0.15s, transform 0.12s",
+      _hover: { background: "color-mix(in srgb, var(--md-sys-color-on-surface) 14%, var(--md-sys-color-surface-container-highest))" },
+      "&:active": { transform: "scale(0.98)" },
+    },
     "& .giftbtn": {
       display: "grid",
       placeItems: "center",

@@ -5324,6 +5324,7 @@ msgstr "Hediye gönderildi!"
 
 #: src/interface/ShopBundles.tsx
 #: src/interface/ShopBundles.tsx
+#: src/interface/ShopBundles.tsx
 msgid "Gift this set"
 msgstr "Bu seti hediye et"
 

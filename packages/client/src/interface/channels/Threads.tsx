@@ -90,11 +90,11 @@ export function ThreadsButton(props: { channel: Channel }) {
 
   return (
     <>
+      <span style={{ display: "inline-flex" }} use:floating={{ tooltip: { placement: "bottom", content: t`Threads` } }}>
       <HeaderBtn
         ref={btn}
         data-on={open() ? "" : undefined}
         aria-label={t`Threads`}
-        use:floating={{ tooltip: { placement: "bottom", content: t`Threads` } }}
         onClick={() => {
           setCreating(false);
           setOpen((v) => !v);
@@ -102,6 +102,7 @@ export function ThreadsButton(props: { channel: Channel }) {
       >
         <Symbol>forum</Symbol>
       </HeaderBtn>
+      </span>
       <Show when={open()}>
         <Pop anchor={btn} width={560} onClose={() => setOpen(false)}>
           <Show
@@ -380,11 +381,11 @@ export function ThreadMenuButton(props: { channel: Channel }) {
 
   return (
     <>
+      <span style={{ display: "inline-flex" }} use:floating={{ tooltip: { placement: "bottom", content: t`Thread options` } }}>
       <HeaderBtn
         ref={btn}
         data-on={open() ? "" : undefined}
         aria-label={t`Thread options`}
-        use:floating={{ tooltip: { placement: "bottom", content: t`Thread options` } }}
         onClick={() => {
           setEditing(false);
           setConfirmDelete(false);
@@ -393,6 +394,7 @@ export function ThreadMenuButton(props: { channel: Channel }) {
       >
         <Symbol>more_horiz</Symbol>
       </HeaderBtn>
+      </span>
       <Show when={open()}>
         <Pop anchor={btn} width={260} onClose={() => setOpen(false)}>
           <div class="menu">
