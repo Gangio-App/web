@@ -186,7 +186,7 @@ export default function FlowLogin() {
             <Form onSubmit={performLogin}>
               <Column gap="md">
                 <Fields fields={["email", "password"]} />
-                <Row justify style={{ "margin-top": "-2px" }}>
+                <Row style={{ "justify-content": "space-between", "margin-top": "-2px" }}>
                   <a href="/login/resend" style={{ "font-size": "13px", color: "var(--md-sys-color-on-surface-variant)" }}>
                     <Trans>Resend verification</Trans>
                   </a>

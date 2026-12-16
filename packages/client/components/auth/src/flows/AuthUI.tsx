@@ -379,6 +379,8 @@ export function AltLink(props: { children: JSX.Element }) {
 
 const Alt = styled("div", {
   base: {
+    marginTop: "14px",
+    textAlign: "center",
     fontSize: "14px",
     color: "var(--md-sys-color-on-surface-variant)",
     "& a": { color: "var(--md-sys-color-primary)", fontWeight: 700, _hover: { textDecoration: "underline" } },
@@ -406,6 +408,7 @@ export function SteamLogin(props: { onClick: () => void }) {
 
 const Or = styled("div", {
   base: {
+    margin: "16px 0 12px",
     display: "flex",
     alignItems: "center",
     gap: "12px",
