@@ -1,4 +1,4 @@
-import { For, Show, createMemo, createSignal, useContext } from "solid-js";
+import { For, Show, createMemo, createSignal, onCleanup, useContext } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
@@ -11,10 +11,42 @@ import { CompositionMediaPickerContext, PickerSearch } from "./CompositionMediaP
 
 type Filter = "all" | SavedMedia["kind"];
 
+// one preview player for the whole picker, so only one sound plays at a time
+let player: HTMLAudioElement | undefined;
+const [playing, setPlaying] = createSignal<string>();
+const [progress, setProgress] = createSignal(0);
+
+function togglePreview(url: string) {
+  if (playing() === url) {
+    player?.pause();
+    setPlaying(undefined);
+    return;
+  }
+  player?.pause();
+  player = new Audio(url);
+  const self = player;
+  setProgress(0);
+  self.ontimeupdate = () => self === player && setProgress(self.duration ? self.currentTime / self.duration : 0);
+  self.onended = () => self === player && (setPlaying(undefined), setProgress(0));
+  self.play().then(
+    () => setPlaying(url),
+    () => setPlaying(undefined),
+  );
+}
+
+function stopPreview() {
+  player?.pause();
+  player = undefined;
+  setPlaying(undefined);
+  setProgress(0);
+}
+
 /**
  * Saved media: images, videos, audio and GIFs you kept from messages, ready to send again
  */
 export function SavedMediaPicker() {
+  // closing the picker stops the preview
+  onCleanup(stopPreview);
   const { t } = useLingui();
   const state = useState();
   const token = () => state.auth.getSession()?.token;
@@ -108,13 +140,43 @@ function Tile(props: { item: SavedMedia; index: number; onRemove: () => void }) 
           <Show
             when={props.item.kind === "video"}
             fallback={
-              <span class="audio">
-                <Symbol size={26}>graphic_eq</Symbol>
+              <span class="audio" data-playing={playing() === props.item.url ? "" : undefined}>
+                <button
+                  class="play"
+                  aria-label={playing() === props.item.url ? t`Pause` : t`Play`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    togglePreview(props.item.url);
+                  }}
+                >
+                  <Symbol size={22} fill>
+                    {playing() === props.item.url ? "pause" : "play_arrow"}
+                  </Symbol>
+                </button>
                 <small>{props.item.name ?? t`Audio`}</small>
+                <Show when={playing() === props.item.url}>
+                  <i class="progress" style={{ width: `${progress() * 100}%` }} />
+                </Show>
               </span>
             }
           >
-            <video src={props.item.url} muted preload="metadata" />
+            <video
+              src={props.item.url}
+              muted
+              loop
+              preload="metadata"
+              ref={(v) => {
+                // a silent look on hover
+                const parent = () => v.parentElement;
+                queueMicrotask(() => {
+                  parent()?.addEventListener("mouseenter", () => v.play().catch(() => {}));
+                  parent()?.addEventListener("mouseleave", () => {
+                    v.pause();
+                    v.currentTime = 0;
+                  });
+                });
+              }}
+            />
             <span class="badge">
               <Symbol size={14} fill>
                 play_arrow
@@ -200,7 +262,30 @@ const Item = styled("div", {
       gap: "4px",
       height: "100%",
       padding: "8px",
+      position: "relative",
       color: "var(--md-sys-color-primary)",
+      "& .play": {
+        display: "grid",
+        placeItems: "center",
+        width: "40px",
+        height: "40px",
+        border: "none",
+        borderRadius: "50%",
+        cursor: "pointer",
+        color: "var(--md-sys-color-on-primary)",
+        background: "var(--md-sys-color-primary)",
+        transition: "transform 0.12s",
+        _hover: { transform: "scale(1.06)" },
+        _active: { transform: "scale(0.94)" },
+      },
+      "& .progress": {
+        position: "absolute",
+        left: 0,
+        bottom: 0,
+        height: "3px",
+        background: "var(--md-sys-color-primary)",
+        transition: "width 0.25s linear",
+      },
       "& small": {
         maxWidth: "100%",
         overflow: "hidden",

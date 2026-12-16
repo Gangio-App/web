@@ -8586,6 +8586,7 @@ msgstr "Resmi Yapıştır"
 #: components/ui/components/features/messaging/elements/SaveMedia.tsx
 #: components/ui/components/features/messaging/elements/MediaPlayer.tsx
 #: components/ui/components/features/messaging/elements/MediaPlayer.tsx
+#: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
 msgid "Pause"
 msgstr "Duraklat"
 
@@ -8778,6 +8779,7 @@ msgstr "Platform Moderatörü"
 #: components/ui/components/features/messaging/elements/MediaPlayer.tsx
 #: components/ui/components/features/messaging/elements/MediaPlayer.tsx
 #: components/ui/components/features/messaging/elements/MediaPlayer.tsx
+#: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
 #: components/rtc/chess/ChessStage.tsx
 #: components/rtc/chess/ChessStage.tsx
 msgid "Play"
