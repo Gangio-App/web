@@ -22,30 +22,72 @@ import { iconSize } from "../../../utils";
 import { useModals } from "@revolt/modal";
 import { useClient } from "@revolt/client";
 import { threadInfo } from "@revolt/common/lib/threads";
+import { Avatar } from "../../../design";
+import { Symbol } from "../../../utils/Symbol";
 
 /**
- * Mark the beginning of a conversation
+ * Mark the beginning of a conversation: what kind of place this is, then its name
  */
 export function ConversationStart(props: Props) {
   const { openModal } = useModals();
   const client = useClient();
 
+  const thread = () => threadInfo(props.channel);
+  const kind = () =>
+    thread()
+      ? "thread"
+      : props.channel.type === "SavedMessages"
+        ? "notes"
+        : props.channel.type === "DirectMessage"
+          ? "dm"
+          : props.channel.type === "Group"
+            ? "group"
+            : props.channel.isVoice
+              ? "voice"
+              : "text";
+  const icon = () =>
+    ({ thread: "forum", notes: "bookmark", group: "group", voice: "volume_up", text: "tag", dm: "person" })[kind()];
+  const name = () => props.channel.name ?? props.channel.recipient?.displayName ?? props.channel.recipient?.username;
+
   return (
     <Base>
-      <Show when={props.channel.type !== "SavedMessages"}>
-        <Text class="headline" size="large">
-          {props.channel.name ?? props.channel.recipient?.username}
-        </Text>
-      </Show>
-      <Text class="title">
-        <Switch
-          fallback={<Trans>This is the start of your conversation.</Trans>}
+      <span class="mark">
+        <Show
+          when={kind() === "dm" && props.channel.recipient}
+          fallback={<Symbol size={36}>{icon()}</Symbol>}
         >
-          <Match when={threadInfo(props.channel)}>
-            <Trans>Started by {client().users.get(threadInfo(props.channel)!.creator)?.displayName ?? "…"}</Trans>
+          <Avatar src={props.channel.recipient!.animatedAvatarURL} size={68} />
+        </Show>
+      </span>
+      <Text class="headline" size="large">
+        <Switch fallback={name()}>
+          <Match when={kind() === "text"}>
+            <Trans>Welcome to #{name()}</Trans>
           </Match>
-          <Match when={props.channel.type === "SavedMessages"}>
-            <Trans>This is the start of your notes.</Trans>
+          <Match when={kind() === "notes"}>
+            <Trans>Saved notes</Trans>
+          </Match>
+        </Switch>
+      </Text>
+      <Text class="body" size="medium">
+        <Switch fallback={<Trans>This is the start of your conversation.</Trans>}>
+          <Match when={kind() === "thread"}>
+            <Trans>Thread started by {client().users.get(thread()!.creator)?.displayName ?? "…"}</Trans>
+          </Match>
+          <Match when={kind() === "notes"}>
+            <Trans>This is the start of your notes. Only you can see them.</Trans>
+          </Match>
+          <Match when={kind() === "text"}>
+            <Trans>This is the start of the #{name()} channel.</Trans>
+          </Match>
+          <Match when={kind() === "voice"}>
+            <Trans>This is the chat of the {name()} voice channel. Share links and talk here while you're in the call.</Trans>
+          </Match>
+          <Match when={kind() === "dm"}>
+            <Trans>This is the start of your messages with {name()}.</Trans>
+          </Match>
+          <Match when={kind() === "group"}>
+            <Trans>This is the start of the {name()} group.</Trans>
           </Match>
         </Switch>
       </Text>
@@ -107,8 +149,21 @@ const Base = styled("div", {
     display: "flex",
     userSelect: "none",
     flexDirection: "column",
-    margin: "18px 16px 10px 16px",
+    gap: "6px",
+    margin: "24px 16px 12px 16px",
 
     color: "var(--md-sys-color-on-surface)",
+    "& .mark": {
+      display: "grid",
+      placeItems: "center",
+      width: "68px",
+      height: "68px",
+      marginBottom: "8px",
+      borderRadius: "50%",
+      color: "var(--md-sys-color-on-surface)",
+      background: "var(--md-sys-color-surface-container-highest)",
+    },
+    "& .headline": { fontWeight: 800, letterSpacing: "-0.01em" },
+    "& > .body": { color: "var(--md-sys-color-on-surface-variant)" },
   },
 });

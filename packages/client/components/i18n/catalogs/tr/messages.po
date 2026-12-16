@@ -9867,6 +9867,10 @@ msgstr "Kaydedildi"
 msgid "Saved media"
 msgstr "Kayıtlı medya"
 
+#: components/ui/components/features/messaging/elements/ConversationStart.tsx
+msgid "Saved notes"
+msgstr "Kayıtlı notlar"
+
 #: src/interface/navigation/channels/HomeSidebar.tsx
 #: src/interface/navigation/channels/HomeSidebar.tsx
 #: src/interface/channels/ChannelHeader.tsx
@@ -11115,10 +11119,9 @@ msgstr "Kendi yerini kur veya bir davetle birine katıl."
 #~ msgid "Started a voice call."
 #~ msgstr "Arama başlattı."
 
-#. placeholder {0}: client().users.get(threadInfo(props.channel)!.creator)?.displayName ?? "…"
 #: components/ui/components/features/messaging/elements/ConversationStart.tsx
-msgid "Started by {0}"
-msgstr "Başlatan: {0}"
+#~ msgid "Started by {0}"
+#~ msgstr "Başlatan: {0}"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Started Gangio."
@@ -11772,17 +11775,41 @@ msgstr "Sohbetin böyle görünüyor. Değişiklikler anında uygulanır."
 msgid "This is the AFK channel, so your mic stays off here"
 msgstr "Burası AFK kanalı, mikrofonun burada kapalı kalır"
 
+#. placeholder {0}: name()
+#: components/ui/components/features/messaging/elements/ConversationStart.tsx
+msgid "This is the chat of the {0} voice channel. Share links and talk here while you're in the call."
+msgstr "Burası {0} ses kanalının sohbeti. Görüşmedeyken bağlantıları buradan paylaşıp yazışabilirsin."
+
 #: src/interface/channels/text/TextChannel.tsx
 msgid "This is the official Gangio account. You can't reply here. Need help? Ask in #help on the Official Server."
 msgstr "Bu resmi Gangio hesabıdır. Buradan yanıt veremezsin. Yardım mı lazım? Resmi Sunucudaki #help kanalına yaz."
 
+#. placeholder {0}: name()
 #: components/ui/components/features/messaging/elements/ConversationStart.tsx
-msgid "This is the start of your conversation."
-msgstr "Bu, Aramanızın başlangıcıdır."
+msgid "This is the start of the {0} group."
+msgstr "{0} grubunun başlangıcı burası."
+
+#. placeholder {0}: name()
+#: components/ui/components/features/messaging/elements/ConversationStart.tsx
+msgid "This is the start of the #{0} channel."
+msgstr "#{0} kanalının başlangıcı burası."
 
 #: components/ui/components/features/messaging/elements/ConversationStart.tsx
-msgid "This is the start of your notes."
-msgstr "Bu, notlarınızın başlangıcıdır."
+msgid "This is the start of your conversation."
+msgstr "Sohbetinizin başlangıcı burası."
+
+#. placeholder {0}: name()
+#: components/ui/components/features/messaging/elements/ConversationStart.tsx
+msgid "This is the start of your messages with {0}."
+msgstr "{0} ile mesajlarının başlangıcı burası."
+
+#: components/ui/components/features/messaging/elements/ConversationStart.tsx
+#~ msgid "This is the start of your notes."
+#~ msgstr "Bu, notlarınızın başlangıcıdır."
+
+#: components/ui/components/features/messaging/elements/ConversationStart.tsx
+msgid "This is the start of your notes. Only you can see them."
+msgstr "Notlarının başlangıcı burası. Onları yalnızca sen görebilirsin."
 
 #: components/auth/src/flows/FlowLogin.tsx
 msgid "This login is from a place we haven't seen before. To keep your account safe, we emailed you a link to approve it."
@@ -11862,6 +11889,11 @@ msgstr "Alt başlık adı"
 #: src/interface/channels/Threads.tsx
 msgid "Thread options"
 msgstr "Alt başlık seçenekleri"
+
+#. placeholder {0}: client().users.get(thread()!.creator)?.displayName ?? "…"
+#: components/ui/components/features/messaging/elements/ConversationStart.tsx
+msgid "Thread started by {0}"
+msgstr "Akışı {0} başlattı"
 
 #: src/interface/channels/Threads.tsx
 #: src/interface/channels/Threads.tsx
@@ -12985,6 +13017,11 @@ msgstr "Tekrar hoş geldin"
 #: components/app/interface/WelcomeScreen.tsx
 msgid "Welcome to"
 msgstr "Hoş geldin"
+
+#. placeholder {0}: name()
+#: components/ui/components/features/messaging/elements/ConversationStart.tsx
+msgid "Welcome to #{0}"
+msgstr "#{0} kanalına hoş geldin"
 
 #: components/app/interface/WelcomeScreen.tsx
 #~ msgid "Welcome to <0>{0}</0>"

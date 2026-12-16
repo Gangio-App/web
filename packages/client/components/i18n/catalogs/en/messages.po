@@ -9998,6 +9998,10 @@ msgstr "Saved"
 msgid "Saved media"
 msgstr "Saved media"
 
+#: components/ui/components/features/messaging/elements/ConversationStart.tsx
+msgid "Saved notes"
+msgstr "Saved notes"
+
 #: src/interface/navigation/channels/HomeSidebar.tsx
 #: src/interface/navigation/channels/HomeSidebar.tsx
 #: src/interface/channels/ChannelHeader.tsx
@@ -11248,10 +11252,9 @@ msgstr "Start your own place, or join one with an invite."
 #~ msgid "Started a voice call."
 #~ msgstr "Started a voice call."
 
-#. placeholder {0}: client().users.get(threadInfo(props.channel)!.creator)?.displayName ?? "…"
 #: components/ui/components/features/messaging/elements/ConversationStart.tsx
-msgid "Started by {0}"
-msgstr "Started by {0}"
+#~ msgid "Started by {0}"
+#~ msgstr "Started by {0}"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Started Gangio."
@@ -11885,17 +11888,41 @@ msgstr "This is how your chat looks. Changes apply as you make them."
 msgid "This is the AFK channel, so your mic stays off here"
 msgstr "This is the AFK channel, so your mic stays off here"
 
+#. placeholder {0}: name()
+#: components/ui/components/features/messaging/elements/ConversationStart.tsx
+msgid "This is the chat of the {0} voice channel. Share links and talk here while you're in the call."
+msgstr "This is the chat of the {0} voice channel. Share links and talk here while you're in the call."
+
 #: src/interface/channels/text/TextChannel.tsx
 msgid "This is the official Gangio account. You can't reply here. Need help? Ask in #help on the Official Server."
 msgstr "This is the official Gangio account. You can't reply here. Need help? Ask in #help on the Official Server."
+
+#. placeholder {0}: name()
+#: components/ui/components/features/messaging/elements/ConversationStart.tsx
+msgid "This is the start of the {0} group."
+msgstr "This is the start of the {0} group."
+
+#. placeholder {0}: name()
+#: components/ui/components/features/messaging/elements/ConversationStart.tsx
+msgid "This is the start of the #{0} channel."
+msgstr "This is the start of the #{0} channel."
 
 #: components/ui/components/features/messaging/elements/ConversationStart.tsx
 msgid "This is the start of your conversation."
 msgstr "This is the start of your conversation."
 
+#. placeholder {0}: name()
 #: components/ui/components/features/messaging/elements/ConversationStart.tsx
-msgid "This is the start of your notes."
-msgstr "This is the start of your notes."
+msgid "This is the start of your messages with {0}."
+msgstr "This is the start of your messages with {0}."
+
+#: components/ui/components/features/messaging/elements/ConversationStart.tsx
+#~ msgid "This is the start of your notes."
+#~ msgstr "This is the start of your notes."
+
+#: components/ui/components/features/messaging/elements/ConversationStart.tsx
+msgid "This is the start of your notes. Only you can see them."
+msgstr "This is the start of your notes. Only you can see them."
 
 #: components/auth/src/flows/FlowLogin.tsx
 msgid "This login is from a place we haven't seen before. To keep your account safe, we emailed you a link to approve it."
@@ -11975,6 +12002,11 @@ msgstr "Thread name"
 #: src/interface/channels/Threads.tsx
 msgid "Thread options"
 msgstr "Thread options"
+
+#. placeholder {0}: client().users.get(thread()!.creator)?.displayName ?? "…"
+#: components/ui/components/features/messaging/elements/ConversationStart.tsx
+msgid "Thread started by {0}"
+msgstr "Thread started by {0}"
 
 #: src/interface/channels/Threads.tsx
 #: src/interface/channels/Threads.tsx
@@ -13102,6 +13134,11 @@ msgstr "Welcome back"
 #: components/app/interface/WelcomeScreen.tsx
 msgid "Welcome to"
 msgstr "Welcome to"
+
+#. placeholder {0}: name()
+#: components/ui/components/features/messaging/elements/ConversationStart.tsx
+msgid "Welcome to #{0}"
+msgstr "Welcome to #{0}"
 
 #: components/app/interface/WelcomeScreen.tsx
 #~ msgid "Welcome to <0>{0}</0>"
