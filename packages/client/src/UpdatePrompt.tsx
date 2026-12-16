@@ -40,8 +40,10 @@ export function UpdatePrompt() {
     try {
       const res = await fetch(`/version.json?t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) return;
-      const data = (await res.json()) as { version?: string; build?: string };
-      if (data.build && data.build !== BUILD) setNext(data.version ?? "");
+      const data = (await res.json()) as { version?: string; build?: string; number?: string };
+      if (data.build && data.build !== BUILD) {
+        setNext(`${data.version ?? ""}${data.number ? ` · build ${data.number}` : ""}`);
+      }
     } catch {
       // offline, try later
     }

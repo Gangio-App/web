@@ -11,7 +11,7 @@ RUN corepack enable && corepack prepare pnpm@10.28.1 --activate
 WORKDIR /build
 
 # Copy workspace config files for dependency resolution
-COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc ./
+COPY package.json BUILD_NUMBER pnpm-workspace.yaml pnpm-lock.yaml .npmrc ./
 
 # Copy all package.json files for workspace packages
 COPY packages/stoat.js/package.json packages/stoat.js/

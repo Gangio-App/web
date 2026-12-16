@@ -15,13 +15,16 @@ const base = process.env.BASE_PATH ?? "/";
 
 // This build's id: the app polls /version.json and offers to update when it changes
 const appVersion: string = JSON.parse(readFileSync(resolve(__dirname, "../../package.json"), "utf-8")).version;
-const buildId = `${appVersion}+${Date.now().toString(36)}`;
+// Build count: bump BUILD_NUMBER with each release (0.4.2 build 043)
+const buildNumber = readFileSync(resolve(__dirname, "../../BUILD_NUMBER"), "utf-8").trim().padStart(3, "0");
+const buildId = `${appVersion}+${buildNumber}+${Date.now().toString(36)}`;
 
 export default defineConfig({
   base,
   define: {
     "import.meta.env.VITE_GANGIO_VERSION": JSON.stringify(appVersion),
     "import.meta.env.VITE_GANGIO_BUILD": JSON.stringify(buildId),
+    "import.meta.env.VITE_GANGIO_BUILD_NUMBER": JSON.stringify(buildNumber),
   },
   plugins: [
     {
@@ -31,7 +34,7 @@ export default defineConfig({
         this.emitFile({
           type: "asset",
           fileName: "version.json",
-          source: JSON.stringify({ version: appVersion, build: buildId }),
+          source: JSON.stringify({ version: appVersion, build: buildId, number: buildNumber }),
         });
       },
     },
