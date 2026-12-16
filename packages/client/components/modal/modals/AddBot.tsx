@@ -1,4 +1,5 @@
 import { createFormControl, createFormGroup } from "solid-forms";
+import { isThread } from "@revolt/common/lib/threads";
 import { Show, createMemo, createSignal } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
@@ -45,7 +46,7 @@ export function AddBotModal(props: DialogProps & Modals & { type: "add_bot" }) {
         // this won't always work, but we might as well try:
         .filter((server) => !server.getMember(props.invite.id)),
       ...instance.channels
-        .filter((channel) => channel.type === "Group")
+        .filter((channel) => channel.type === "Group" && !isThread(channel))
         .filter((channel) => !channel.recipientIds.has(props.invite.id)),
     ]
       .filter((group) => group.name.toLowerCase().includes(filterLowercase()))

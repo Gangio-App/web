@@ -5,9 +5,11 @@ import type { User } from "stoat.js";
 import { styled } from "styled-system/jsx";
 
 import { GangCoin } from "@revolt/app/interface/GangCoin";
+import { Nameplate } from "@revolt/app/interface/Nameplate";
+import { ProfileFrameOverlay } from "@revolt/app/interface/ProfileFrame";
 import { SHOP_HERO } from "@revolt/app/interface/ShopArt";
 import { useClient } from "@revolt/client";
-import { giftOptions, sendGift } from "@revolt/common/lib/gangio";
+import { giftOptions, profileFrameOf, sendGift } from "@revolt/common/lib/gangio";
 import { useNavigate } from "@revolt/routing";
 import { useState } from "@revolt/state";
 import { Avatar, Dialog, DialogProps, StyledName } from "@revolt/ui";
@@ -126,8 +128,7 @@ export function ShopGiftModal(props: DialogProps & Modals & { type: "shop_gift" 
                 />
               }
             >
-            <Show
-              when={props.item.type === "frame"}
+            <Switch
               fallback={
                 <span class="nameprev">
                   <StyledName
@@ -144,13 +145,28 @@ export function ShopGiftModal(props: DialogProps & Modals & { type: "shop_gift" 
                 </span>
               }
             >
-              <Avatar
-                size={88}
-                src={previewUser()?.animatedAvatarURL}
-                fallback={previewUser()?.displayName}
-                frame={props.item.image ?? undefined}
-              />
-            </Show>
+              <Match when={props.item.type === "frame"}>
+                <Avatar
+                  size={88}
+                  src={previewUser()?.animatedAvatarURL}
+                  fallback={previewUser()?.displayName}
+                  frame={props.item.image ?? undefined}
+                />
+              </Match>
+              <Match when={props.item.type === "nameplate"}>
+                <span class="platerow">
+                  <Nameplate src={props.item.image ?? undefined} playing />
+                  <Avatar size={34} src={previewUser()?.animatedAvatarURL} fallback={previewUser()?.displayName} />
+                  <span>{previewUser()?.displayName ?? "gangio"}</span>
+                </span>
+              </Match>
+              <Match when={props.item.type === "profile_frame"}>
+                <span class="pfbox">
+                  <ProfileFrameOverlay frame={profileFrameOf(props.item)} inset="6px" scale={0.4} noCrest />
+                  <Avatar size={44} src={previewUser()?.animatedAvatarURL} fallback={previewUser()?.displayName} />
+                </span>
+              </Match>
+            </Switch>
             </Show>
             <span class="ribbon">
               <Symbol size={16} fill>redeem</Symbol>
@@ -280,6 +296,32 @@ const Wrap = styled("div", {
 const Hero = styled("div", {
   base: {
     position: "relative",
+    "& .platerow": {
+      position: "relative",
+      display: "flex",
+      alignItems: "center",
+      gap: "10px",
+      width: "260px",
+      height: "52px",
+      padding: "0 14px",
+      overflow: "hidden",
+      isolation: "isolate",
+      borderRadius: "12px",
+      fontSize: "16px",
+      fontWeight: 700,
+      color: "#fff",
+      background: "var(--md-sys-color-surface-container)",
+      "& > *:not(:first-child)": { position: "relative", zIndex: 1 },
+    },
+    "& .pfbox": {
+      position: "relative",
+      display: "grid",
+      placeItems: "center",
+      width: "150px",
+      height: "110px",
+      borderRadius: "16px",
+      background: "var(--md-sys-color-surface-container)",
+    },
     height: "170px",
     display: "grid",
     placeItems: "center",

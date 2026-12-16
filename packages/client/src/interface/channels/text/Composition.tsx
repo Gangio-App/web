@@ -36,8 +36,7 @@ import { useSearchSpace } from "@revolt/ui/components/utils/autoComplete";
 import { TONES, ToneKey, withTone } from "@revolt/common/lib/tones";
 
 import { PlusMenu, type PlusItem, VoiceRecorder, composerButtons } from "./ComposerExtras";
-import { NEW_THREAD_EVENT } from "../Threads";
-import { isThread } from "@revolt/common/lib/threads";
+import { NEW_THREAD_EVENT, isThread, joinOnPost } from "@revolt/common/lib/threads";
 
 interface Props {
   /**
@@ -293,6 +292,8 @@ export function MessageComposition(props: Props) {
 
     stopTyping();
     props.onMessageSend?.();
+    // posting in a thread joins it
+    joinOnPost(state.auth.getSession()?.token, props.channel);
 
     // Record send time and immediately activate cooldown
     const slowMode = getSlowModeSeconds();

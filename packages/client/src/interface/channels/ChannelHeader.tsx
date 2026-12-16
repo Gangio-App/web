@@ -45,7 +45,7 @@ import { HeaderIcon } from "../common/CommonHeader";
 import { SidebarState } from "./text/TextChannel";
 import { isThread } from "@revolt/common/lib/threads";
 
-import { ThreadMenuButton, ThreadTitle, ThreadsButton } from "./Threads";
+import { ThreadJoinButton, ThreadMembersButton, ThreadMenuButton, ThreadTitle, ThreadsButton } from "./Threads";
 
 interface Props {
   /**
@@ -210,6 +210,7 @@ export function ChannelHeader(props: Props) {
       <Show
         when={
           (props.channel.type === "Group" || props.channel.serverId) &&
+          !isThread(props.channel) &&
           props.channel.orPermission("ManageChannel", "ManagePermissions")
         }
       >
@@ -232,7 +233,7 @@ export function ChannelHeader(props: Props) {
         </IconButton>
       </Show>
 
-      <Show when={props.channel.type === "Group"}>
+      <Show when={props.channel.type === "Group" && !isThread(props.channel)}>
         <Button
           variant="text"
           size="icon"
@@ -366,8 +367,15 @@ export function ChannelHeader(props: Props) {
         </div>
       </Show>
 
-      <Show when={props.channel.type === "TextChannel" && props.channel.serverId}>
-        <ThreadsButton channel={props.channel} />
+      <Show when={isThread(props.channel)}>
+        <ThreadJoinButton channel={props.channel} />
+        <ThreadMembersButton channel={props.channel} />
+      </Show>
+      <Show when={(props.channel.type === "TextChannel" && props.channel.serverId) || isThread(props.channel)}>
+        <ThreadsButton
+          channel={props.channel}
+          openPanel={props.setSidebarState ? (id) => props.setSidebarState!({ state: "thread", id }) : undefined}
+        />
       </Show>
       <Show when={isThread(props.channel)}>
         <ThreadMenuButton channel={props.channel} />

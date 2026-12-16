@@ -1,4 +1,5 @@
 import {
+  BiSolidChat,
   BiSolidDoorOpen,
   BiSolidEnvelope,
   BiSolidFlagAlt,
@@ -31,6 +32,7 @@ import { BoostPerks } from "./server/BoostPerks";
 import { Engagement } from "./server/Engagement";
 import { ServerStatistics, ServerWebhooks, VanityUrl } from "./server/Insights";
 import { ServerTagSettings } from "./server/ServerTagSettings";
+import { ThreadSettings } from "./server/ThreadSettings";
 import { ListServerBans } from "./server/bans/ListBans";
 import { EmojiList } from "./server/emojis/EmojiList";
 import { ListServerInvites } from "./server/invites/ListServerInvites";
@@ -81,7 +83,7 @@ const Config: SettingsConfiguration<Server> = {
 
     // pages only managers may open, even if reached directly
     if (
-      ["overview", "tag", "perks", "engagement", "invites", "stats", "vanity"].includes(id ?? "") &&
+      ["overview", "tag", "perks", "engagement", "threads", "invites", "stats", "vanity"].includes(id ?? "") &&
       !server.havePermission("ManageServer")
     ) {
       return null;
@@ -100,6 +102,8 @@ const Config: SettingsConfiguration<Server> = {
         return <BoostPerks server={server} />;
       case "engagement":
         return <Engagement server={server} />;
+      case "threads":
+        return <ThreadSettings server={server} />;
       case "stats":
         return <ServerStatistics server={server} />;
       case "vanity":
@@ -161,6 +165,12 @@ const Config: SettingsConfiguration<Server> = {
               id: "engagement",
               icon: <BiSolidDoorOpen size={20} />,
               title: <Trans>Engagement</Trans>,
+            },
+            {
+              hidden: !server.havePermission("ManageServer"),
+              id: "threads",
+              icon: <BiSolidChat size={20} />,
+              title: <Trans>Threads</Trans>,
             },
             {
               hidden: !server.havePermission("ManageServer"),

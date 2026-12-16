@@ -587,6 +587,8 @@ const Section = styled("section", {
       overflowX: "auto",
       scrollSnapType: "x proximity",
       scrollbarWidth: "none",
+      // keep the tiles' own z-index (the preview's message bubble) under the arrows
+      isolation: "isolate",
       paddingBottom: "4px",
       "&::-webkit-scrollbar": { display: "none" },
     },
@@ -595,6 +597,7 @@ const Section = styled("section", {
     "& .arrow": {
       position: "absolute",
       top: "50%",
+      zIndex: 1,
       display: "grid",
       placeItems: "center",
       width: "40px",

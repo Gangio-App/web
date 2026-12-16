@@ -41,6 +41,7 @@ import { ChannelPageProps } from "../ChannelPage";
 import { MessageComposition } from "./Composition";
 import { isRequestChannel } from "@revolt/common/lib/messageRequests";
 import { RequestBar } from "../../MessageRequests";
+import { ThreadPanel } from "../Threads";
 import { MemberSidebar } from "./MemberSidebar";
 import { PinnedSidebar } from "./PinnedSidebar";
 import { TextSearchSidebar } from "./TextSearchSidebar";
@@ -57,6 +58,11 @@ export type SidebarState =
     }
   | {
       state: "pins";
+    }
+  | {
+      /** a thread open beside the channel */
+      state: "thread";
+      id: string;
     }
   | {
       state: "default";
@@ -404,12 +410,22 @@ export function TextChannel(props: ChannelPageProps) {
         </main>
         <Show
           when={
-            (state.layout.getSectionState(
+            sidebarState().state === "thread" &&
+            client().channels.get((sidebarState() as { id: string }).id)
+          }
+          keyed
+        >
+          {(thread) => <ThreadPanel thread={thread} onClose={() => setSidebarState({ state: "default" })} />}
+        </Show>
+        <Show
+          when={
+            sidebarState().state !== "thread" &&
+            ((state.layout.getSectionState(
               LAYOUT_SECTIONS.MEMBER_SIDEBAR,
               true,
             ) &&
               props.channel.type !== "SavedMessages") ||
-            sidebarState().state !== "default"
+            sidebarState().state !== "default")
           }
         >
           <div

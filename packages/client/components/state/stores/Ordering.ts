@@ -1,4 +1,5 @@
 import { Client } from "stoat.js";
+import { isThread } from "@revolt/common/lib/threads";
 
 import { State } from "..";
 
@@ -98,7 +99,8 @@ export class Ordering extends AbstractStore<"ordering", TypeOrdering> {
         .filter(
           (channel) =>
             (channel.type === "DirectMessage" && channel.active) ||
-            channel.type === "Group",
+            // private threads are groups too, but they live in their server
+            (channel.type === "Group" && !isThread(channel)),
         )
         .sort((a, b) => +b.updatedAt - +a.updatedAt) ?? []
     );

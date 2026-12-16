@@ -1,6 +1,6 @@
 import { lingui as linguiSolidPlugin } from "@lingui-solid/vite-plugin";
 import devtools from "@solid-devtools/transform";
-import { readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig } from "vite";
 import babelMacrosPlugin from "vite-plugin-babel-macros";
@@ -13,9 +13,28 @@ import codegenPlugin from "./codegen.plugin";
 
 const base = process.env.BASE_PATH ?? "/";
 
+// This build's id: the app polls /version.json and offers to update when it changes
+const appVersion: string = JSON.parse(readFileSync(resolve(__dirname, "../../package.json"), "utf-8")).version;
+const buildId = `${appVersion}+${Date.now().toString(36)}`;
+
 export default defineConfig({
   base,
+  define: {
+    "import.meta.env.VITE_GANGIO_VERSION": JSON.stringify(appVersion),
+    "import.meta.env.VITE_GANGIO_BUILD": JSON.stringify(buildId),
+  },
   plugins: [
+    {
+      name: "gangio-version-json",
+      apply: "build",
+      generateBundle() {
+        this.emitFile({
+          type: "asset",
+          fileName: "version.json",
+          source: JSON.stringify({ version: appVersion, build: buildId }),
+        });
+      },
+    },
     Inspect(),
     devtools(),
     codegenPlugin(),

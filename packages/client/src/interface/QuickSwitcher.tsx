@@ -1,4 +1,5 @@
 import { matchesKeybind } from "@revolt/common/lib/keybinds";
+import { isThread } from "@revolt/common/lib/threads";
 import { For, Show, createEffect, createMemo, createSignal, on, onCleanup, onMount } from "solid-js";
 import { Portal } from "solid-js/web";
 
@@ -199,7 +200,7 @@ export function QuickSwitcher() {
         if (ch.type === "DirectMessage" && ch.recipient) {
           seen.add(ch.recipient.id);
           add(channelItem(ch), ch.recipient.displayName, ch.id, 5);
-        } else if (!prefix && (ch.type === "Group" || ch.type === "SavedMessages")) {
+        } else if (!prefix && ((ch.type === "Group" && !isThread(ch)) || ch.type === "SavedMessages")) {
           add(channelItem(ch), ch.type === "SavedMessages" ? t`Personal notes` : ch.name, ch.id);
         }
       }

@@ -18,7 +18,6 @@ import { Modals } from "../types";
 import { BotTag } from "@revolt/app/interface/BotTag";
 import { frameFor, privateProfileFor, liveFetch } from "@revolt/common/lib/gangio";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
-import { ProfileFrameOverlay } from "@revolt/app/interface/ProfileFrame";
 
 // --- Activity types ---
 type SteamActivity = {
@@ -327,7 +326,6 @@ export function UserProfileModal(
         <Columns>
         {/* LEFT PANEL */}
         <div style={{ position: "relative", display: "flex", "flex-shrink": 0 }}>
-        <ProfileFrameOverlay userId={props.user.id} inset="10px" scale={0.75} noCrest />
         <LeftPanel>
           <CustomBanner
             data-empty={profileQuery.data?.animatedBannerURL ? undefined : ""}

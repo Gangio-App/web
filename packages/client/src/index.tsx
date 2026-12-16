@@ -59,6 +59,7 @@ import { PaidServices } from "./interface/PaidServices";
 import { Terms } from "./interface/Terms";
 import { ChannelPage } from "./interface/channels/ChannelPage";
 import "./serviceWorkerInterface";
+import { UpdatePrompt } from "./UpdatePrompt";
 
 attachDevtoolsOverlay();
 
@@ -150,6 +151,7 @@ function MountContext(props: { children?: JSX.Element }) {
                 <FloatingManager />
                 <TagCardHost />
                 <GenesisCardHost />
+                <UpdatePrompt />
               </QueryClientProvider>
             </VoiceContext>
           </I18nProvider>

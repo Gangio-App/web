@@ -1,4 +1,4 @@
-import { For, Show, createMemo, createResource, createSignal, onCleanup, onMount } from "solid-js";
+import { For, Match, Show, Switch, createEffect, createMemo, createResource, createSignal, on, onCleanup, onMount } from "solid-js";
 import { Portal } from "solid-js/web";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
@@ -6,20 +6,36 @@ import { useNavigate } from "@solidjs/router";
 import type { Channel } from "stoat.js";
 import { styled } from "styled-system/jsx";
 
+import { DraftMessages, Messages } from "@revolt/app";
 import { useClient } from "@revolt/client";
 import {
+  NEW_THREAD_EVENT,
+  type ThreadPerms,
+  type ThreadStat,
+  addToThread,
   createThread,
+  deleteMyThreadMessages,
   deleteThread,
+  joinThread,
+  leaveThread,
   listThreads,
+  removeFromThread,
+  threadHref,
   threadInfo,
+  threadMembers,
+  threadParent,
+  threadPerms,
+  threadServerId,
   threadsOf,
   updateThread,
 } from "@revolt/common/lib/threads";
 import { useState } from "@revolt/state";
+import type { NotificationState } from "@revolt/state/stores/NotificationOptions";
+import { Avatar, TypingIndicator } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
-/** Asks the header to open the new-thread form (from the composer's + menu) */
-export const NEW_THREAD_EVENT = "gangio:new-thread";
+import { MessageComposition } from "./text/Composition";
+
 
 const ago = (ulidOrIso: string | null | undefined) => {
   if (!ulidOrIso) return "";
@@ -38,6 +54,48 @@ const ago = (ulidOrIso: string | null | undefined) => {
 function useToken() {
   const state = useState();
   return () => state.auth.getSession()?.token;
+}
+
+// ---------- shared state: what you may do per server, and who's in each thread ----------
+
+const [permsMap, setPermsMap] = createSignal<Record<string, ThreadPerms>>({});
+const permsLoading = new Set<string>();
+/** Your thread permissions in a server (fetched once, then cached) */
+function usePerms(serverId: () => string | undefined) {
+  const token = useToken();
+  createEffect(() => {
+    const id = serverId();
+    if (!id || permsMap()[id] || permsLoading.has(id)) return;
+    permsLoading.add(id);
+    threadPerms(token(), id)
+      .then((p) => setPermsMap((m) => ({ ...m, [id]: p })))
+      .catch(() => {})
+      .finally(() => permsLoading.delete(id));
+  });
+  return () => permsMap()[serverId() ?? ""] as ThreadPerms | undefined;
+}
+
+type Members = { members: string[]; creator: string; private: boolean };
+const [membersMap, setMembersMap] = createSignal<Record<string, Members>>({});
+async function refreshMembers(token: string | undefined, id: string) {
+  try {
+    const r = await threadMembers(token, id);
+    setMembersMap((m) => ({ ...m, [id]: r }));
+  } catch {
+    // not ours to see
+  }
+}
+/** Members of a thread, refreshed whenever the thread changes */
+function useMembers(channel: () => Channel) {
+  const token = useToken();
+  createEffect(on(() => channel().id, (id) => refreshMembers(token(), id)));
+  return () => membersMap()[channel().id] as Members | undefined;
+}
+
+/** Wait for a channel to show up on the client (a private thread you were just added to) */
+async function waitForChannel(client: ReturnType<ReturnType<typeof useClient>>, id: string) {
+  for (let i = 0; i < 30 && !client.channels.get(id); i++) await new Promise((r) => setTimeout(r, 100));
+  return client.channels.get(id);
 }
 
 /** Popover anchored under a header button, closes on outside click and Escape */
@@ -65,19 +123,18 @@ function Pop(props: { anchor: HTMLElement; onClose: () => void; width: number; c
 }
 
 /**
- * Threads button in a channel header: list, search and start threads
+ * Threads button in a channel header: list, search and start threads.
+ * With openPanel, picking a thread opens it beside the channel.
  */
-export function ThreadsButton(props: { channel: Channel }) {
+export function ThreadsButton(props: { channel: Channel; openPanel?: (id: string) => void }) {
   const { t } = useLingui();
+  const client = useClient();
   const [open, setOpen] = createSignal(false);
   const [creating, setCreating] = createSignal(false);
   let btn!: HTMLButtonElement;
 
   // the parent when we're inside a thread
-  const parent = () => {
-    const info = threadInfo(props.channel);
-    return info ? (props.channel.server?.channels.find((c) => c.id === info.parent) ?? props.channel) : props.channel;
-  };
+  const parent = () => threadParent(props.channel, client()) ?? props.channel;
 
   onMount(() => {
     const go = () => {
@@ -91,25 +148,39 @@ export function ThreadsButton(props: { channel: Channel }) {
   return (
     <>
       <span style={{ display: "inline-flex" }} use:floating={{ tooltip: { placement: "bottom", content: t`Threads` } }}>
-      <HeaderBtn
-        ref={btn}
-        data-on={open() ? "" : undefined}
-        aria-label={t`Threads`}
-        onClick={() => {
-          setCreating(false);
-          setOpen((v) => !v);
-        }}
-      >
-        <Symbol>forum</Symbol>
-      </HeaderBtn>
+        <HeaderBtn
+          ref={btn}
+          data-on={open() ? "" : undefined}
+          aria-label={t`Threads`}
+          onClick={() => {
+            setCreating(false);
+            setOpen((v) => !v);
+          }}
+        >
+          <Symbol>forum</Symbol>
+        </HeaderBtn>
       </span>
       <Show when={open()}>
         <Pop anchor={btn} width={560} onClose={() => setOpen(false)}>
           <Show
             when={creating()}
-            fallback={<ThreadList parent={parent()} onCreate={() => setCreating(true)} onPick={() => setOpen(false)} />}
+            fallback={
+              <ThreadList
+                parent={parent()}
+                onCreate={() => setCreating(true)}
+                onPick={() => setOpen(false)}
+                openPanel={parent().id === props.channel.id ? props.openPanel : undefined}
+              />
+            }
           >
-            <NewThread parent={parent()} onBack={() => setCreating(false)} onDone={() => setOpen(false)} />
+            <NewThread
+              parent={parent()}
+              onBack={() => setCreating(false)}
+              onDone={(id) => {
+                setOpen(false);
+                if (parent().id === props.channel.id && props.openPanel) props.openPanel(id);
+              }}
+            />
           </Show>
         </Pop>
       </Show>
@@ -117,51 +188,94 @@ export function ThreadsButton(props: { channel: Channel }) {
   );
 }
 
-function ThreadList(props: { parent: Channel; onCreate: () => void; onPick: () => void }) {
+interface Row {
+  id: string;
+  name: string;
+  info: { creator: string; closed: boolean; locked: boolean; private: boolean };
+  stat?: ThreadStat;
+  channel?: Channel;
+}
+
+function ThreadList(props: { parent: Channel; onCreate: () => void; onPick: () => void; openPanel?: (id: string) => void }) {
   const { t } = useLingui();
   const token = useToken();
   const client = useClient();
   const navigate = useNavigate();
   const [query, setQuery] = createSignal("");
   const [tab, setTab] = createSignal<"active" | "closed">("active");
-  const [stats] = createResource(
+  const [error, setError] = createSignal<string>();
+  const [data] = createResource(
     () => props.parent.serverId,
-    (server) => listThreads(token(), server).catch(() => []),
+    (server) => listThreads(token(), server).catch(() => ({ threads: [] as ThreadStat[], perms: undefined })),
   );
-  const stat = (id: string) => stats()?.find((s) => s.id === id);
+  const perms = usePerms(() => props.parent.serverId);
+  const stat = (id: string) => data()?.threads.find((s) => s.id === id);
 
-  const threads = createMemo(() => {
+  const rows = createMemo<Row[]>(() => {
+    const seen = new Set<string>();
+    const out: Row[] = threadsOf(props.parent, true, client()).map((c) => {
+      seen.add(c.id);
+      return { id: c.id, name: c.name ?? "", info: threadInfo(c)!, stat: stat(c.id), channel: c };
+    });
+    // private threads a moderator isn't in yet
+    for (const s of data()?.threads ?? []) {
+      if (seen.has(s.id) || s.parent !== props.parent.id || !s.private) continue;
+      out.push({
+        id: s.id,
+        name: s.name ?? "",
+        info: { creator: s.creator, closed: !!s.closed, locked: !!s.locked, private: true },
+        stat: s,
+      });
+    }
     const q = query().trim().toLowerCase();
-    return threadsOf(props.parent, true).filter(
-      (c) => threadInfo(c)!.closed === (tab() === "closed") && (!q || (c.name ?? "").toLowerCase().includes(q)),
-    );
+    return out.filter((r) => r.info.closed === (tab() === "closed") && (!q || r.name.toLowerCase().includes(q)));
   });
-  const joined = () => threads().filter((c) => stat(c.id)?.joined);
-  const others = () => threads().filter((c) => !stat(c.id)?.joined);
+  const joined = () => rows().filter((r) => r.stat?.joined || (r.info.private && r.channel));
+  const others = () => rows().filter((r) => !(r.stat?.joined || (r.info.private && r.channel)));
 
-  const Row = (p: { c: Channel }) => {
-    const info = () => threadInfo(p.c)!;
-    const s = () => stat(p.c.id);
+  async function pick(r: Row) {
+    setError();
+    let channel = r.channel;
+    if (!channel) {
+      try {
+        await joinThread(token(), r.id);
+        channel = await waitForChannel(client(), r.id);
+      } catch (e) {
+        return setError((e as Error).message);
+      }
+      if (!channel) return setError(t`Couldn't open the thread, try again`);
+    }
+    props.onPick();
+    if (props.openPanel) props.openPanel(channel.id);
+    else navigate(threadHref(channel, client()));
+  }
+
+  const RowView = (p: { r: Row }) => {
+    const s = () => p.r.stat;
     return (
-      <button
-        class="row"
-        onClick={() => {
-          props.onPick();
-          navigate(`/server/${p.c.serverId}/channel/${p.c.id}`);
-        }}
-      >
-        <span class="title">{p.c.name}</span>
+      <button class="row" onClick={() => pick(p.r)}>
+        <span class="title">
+          <Show when={p.r.info.private}>
+            <Symbol size={15}>lock</Symbol>
+          </Show>
+          {p.r.name}
+          <Show when={!p.r.channel}>
+            <span class="tag">
+              <Trans>Join</Trans>
+            </span>
+          </Show>
+        </span>
         <span class="meta">
-          <Show when={info().locked}>
-            <Symbol size={14}>lock</Symbol>
+          <Show when={p.r.info.locked}>
+            <Symbol size={14}>block</Symbol>
           </Show>
           <Show when={s()}>
             {s()!.count === 1 ? t`1 message` : t`${s()!.count} messages`}
             <span class="dot">·</span>
           </Show>
-          {client().users.get(info().creator)?.displayName ?? ""}
+          {client().users.get(p.r.info.creator)?.displayName ?? ""}
           <span class="dot">·</span>
-          {ago(p.c.lastMessageId ?? s()?.at)}
+          {ago(p.r.channel?.lastMessageId ?? s()?.last ?? s()?.at)}
         </span>
       </button>
     );
@@ -175,7 +289,7 @@ function ThreadList(props: { parent: Channel; onCreate: () => void; onPick: () =
           <Trans>Threads</Trans>
         </strong>
         <span class="grow" />
-        <Show when={props.parent.havePermission("SendMessage")}>
+        <Show when={perms()?.create || perms()?.private}>
           <button class="primary" onClick={props.onCreate}>
             <Trans>Create thread</Trans>
           </button>
@@ -195,9 +309,12 @@ function ThreadList(props: { parent: Channel; onCreate: () => void; onPick: () =
             <Trans>Closed</Trans>
           </button>
         </div>
+        <Show when={error()}>
+          <span class="error">{error()}</span>
+        </Show>
         <div class="list">
           <Show
-            when={threads().length}
+            when={rows().length}
             fallback={
               <div class="empty">
                 <span class="ico">
@@ -218,7 +335,7 @@ function ThreadList(props: { parent: Channel; onCreate: () => void; onPick: () =
               <div class="group">
                 <Trans>Joined</Trans>
               </div>
-              <For each={joined()}>{(c) => <Row c={c} />}</For>
+              <For each={joined()}>{(r) => <RowView r={r} />}</For>
             </Show>
             <Show when={others().length}>
               <Show when={joined().length}>
@@ -226,7 +343,7 @@ function ThreadList(props: { parent: Channel; onCreate: () => void; onPick: () =
                   <Trans>Other threads</Trans>
                 </div>
               </Show>
-              <For each={others()}>{(c) => <Row c={c} />}</For>
+              <For each={others()}>{(r) => <RowView r={r} />}</For>
             </Show>
           </Show>
         </div>
@@ -235,31 +352,36 @@ function ThreadList(props: { parent: Channel; onCreate: () => void; onPick: () =
   );
 }
 
-function NewThread(props: { parent: Channel; onBack: () => void; onDone: () => void }) {
+function NewThread(props: { parent: Channel; onBack: () => void; onDone: (id: string) => void }) {
   const { t } = useLingui();
   const token = useToken();
   const client = useClient();
   const navigate = useNavigate();
+  const perms = usePerms(() => props.parent.serverId);
   const [name, setName] = createSignal("");
   const [message, setMessage] = createSignal("");
+  const [priv, setPriv] = createSignal(false);
   const [busy, setBusy] = createSignal(false);
   const [error, setError] = createSignal<string>();
   let input!: HTMLInputElement;
   onMount(() => setTimeout(() => input?.focus(), 30));
+  // only private threads allowed: start there
+  createEffect(() => perms() && !perms()!.create && perms()!.private && setPriv(true));
 
   async function create() {
     if (!name().trim() || busy()) return;
     setBusy(true);
     setError();
     try {
-      const { id } = await createThread(token(), props.parent.id, name().trim());
+      const { id } = await createThread(token(), props.parent.id, name().trim(), { private: priv() });
+      const channel = await waitForChannel(client(), id);
       const first = message().trim();
       if (first) {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         await (client().api as any).post(`/channels/${id}/messages`, { content: first }).catch(() => {});
       }
-      props.onDone();
-      navigate(`/server/${props.parent.serverId}/channel/${id}`);
+      props.onDone(id);
+      navigate(channel ? threadHref(channel, client()) : `/server/${props.parent.serverId}/channel/${id}`);
     } catch (e) {
       setError((e as Error).message);
       setBusy(false);
@@ -283,7 +405,7 @@ function NewThread(props: { parent: Channel; onBack: () => void; onDone: () => v
       </div>
       <div class="body form">
         <span class="big">
-          <Symbol size={30}>forum</Symbol>
+          <Symbol size={30}>{priv() ? "lock" : "forum"}</Symbol>
         </span>
         <label class="field">
           <span>
@@ -316,6 +438,28 @@ function NewThread(props: { parent: Channel; onBack: () => void; onDone: () => v
             }}
           />
         </label>
+        <Show when={perms()?.private}>
+          <button
+            type="button"
+            class="toggle"
+            role="switch"
+            aria-checked={priv()}
+            disabled={!perms()?.create}
+            onClick={() => setPriv((v) => !v)}
+          >
+            <span class="text">
+              <strong>
+                <Trans>Private thread</Trans>
+              </strong>
+              <span>
+                <Trans>Only people you add and moderators can see it.</Trans>
+              </span>
+            </span>
+            <span class="switch" data-on={priv() ? "" : undefined}>
+              <i />
+            </span>
+          </button>
+        </Show>
         <Show when={error()}>
           <span class="error">{error()}</span>
         </Show>
@@ -334,7 +478,8 @@ function NewThread(props: { parent: Channel; onBack: () => void; onDone: () => v
  */
 export function ThreadTitle(props: { channel: Channel }) {
   const navigate = useNavigate();
-  const parent = () => props.channel.server?.channels.find((c) => c.id === threadInfo(props.channel)?.parent);
+  const client = useClient();
+  const parent = () => threadParent(props.channel, client());
   return (
     <Crumb>
       <button class="parent" onClick={() => parent() && navigate(`/server/${parent()!.serverId}/channel/${parent()!.id}`)}>
@@ -342,71 +487,307 @@ export function ThreadTitle(props: { channel: Channel }) {
         {parent()?.name ?? "…"}
       </button>
       <Symbol size={18}>chevron_right</Symbol>
-      <Symbol size={20}>forum</Symbol>
+      <Symbol size={20}>{threadInfo(props.channel)?.private ? "lock" : "forum"}</Symbol>
       <span class="name">{props.channel.name}</span>
       <Show when={threadInfo(props.channel)?.locked}>
-        <Symbol size={16}>lock</Symbol>
+        <Symbol size={16}>block</Symbol>
       </Show>
     </Crumb>
   );
 }
 
 /**
- * ⋯ for a thread: rename, close, lock, delete, copy link
+ * Join pill for a public thread you aren't in
  */
-export function ThreadMenuButton(props: { channel: Channel }) {
+export function ThreadJoinButton(props: { channel: Channel }) {
+  const token = useToken();
+  const client = useClient();
+  const members = useMembers(() => props.channel);
+  const [busy, setBusy] = createSignal(false);
+  const show = () => {
+    const m = members();
+    return !!m && !m.private && !m.members.includes(client().user!.id);
+  };
+  return (
+    <Show when={show()}>
+      <JoinPill
+        disabled={busy()}
+        onClick={async () => {
+          setBusy(true);
+          await joinThread(token(), props.channel.id).catch(() => {});
+          await refreshMembers(token(), props.channel.id);
+          setBusy(false);
+        }}
+      >
+        <Symbol size={18}>login</Symbol>
+        <Trans>Join thread</Trans>
+      </JoinPill>
+    </Show>
+  );
+}
+
+/**
+ * People in a thread: list, add people, remove (moderators), join and leave
+ */
+export function ThreadMembersButton(props: { channel: Channel }) {
   const { t } = useLingui();
   const token = useToken();
   const client = useClient();
-  const navigate = useNavigate();
+  const members = useMembers(() => props.channel);
+  const perms = usePerms(() => threadServerId(props.channel, client()));
   const [open, setOpen] = createSignal(false);
-  const [editing, setEditing] = createSignal(false);
-  const [confirmDelete, setConfirmDelete] = createSignal(false);
+  const [adding, setAdding] = createSignal(false);
+  const [query, setQuery] = createSignal("");
+  const [error, setError] = createSignal<string>();
+  let btn!: HTMLButtonElement;
+
+  const me = () => client().user!.id;
+  const list = () => members()?.members ?? [];
+  const isIn = () => list().includes(me());
+  const info = () => threadInfo(props.channel);
+  const canRemove = () => !!perms()?.manage || (!!info()?.private && info()?.creator === me());
+  const server = () => client().servers.get(threadServerId(props.channel, client()) ?? "");
+  const nameOf = (id: string) =>
+    client().serverMembers.getByKey({ server: server()?.id ?? "", user: id })?.displayName ??
+    client().users.get(id)?.displayName ??
+    "…";
+
+  // members of the server not in the thread yet, for Add people
+  // a plain signal, not a resource: nothing in a channel header may suspend
+  const [loading, setLoading] = createSignal(false);
+  const [loadedAt, setLoadedAt] = createSignal(0);
+  createEffect(
+    on(adding, (on) => {
+      const s = server();
+      if (!on || !s) return;
+      setLoading(true);
+      s.fetchMembers()
+        .catch(() => null)
+        .finally(() => {
+          setLoading(false);
+          setLoadedAt(Date.now());
+        });
+    }),
+  );
+  const candidates = createMemo(() => {
+    loadedAt();
+    const q = query().trim().toLowerCase();
+    const s = server();
+    if (!s) return [];
+    return client()
+      .serverMembers.filter((m) => m.id.server === s.id && !list().includes(m.id.user) && !m.user?.bot)
+      .filter((m) => !q || (m.displayName ?? "").toLowerCase().includes(q) || (m.user?.username ?? "").toLowerCase().includes(q))
+      .slice(0, 40);
+  });
+
+  async function act(fn: () => Promise<unknown>) {
+    setError();
+    try {
+      await fn();
+      await refreshMembers(token(), props.channel.id);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
+  return (
+    <>
+      <span style={{ display: "inline-flex" }} use:floating={{ tooltip: { placement: "bottom", content: t`Thread members` } }}>
+        <HeaderBtn
+          ref={btn}
+          data-on={open() ? "" : undefined}
+          aria-label={t`Thread members`}
+          onClick={() => {
+            setAdding(false);
+            setOpen((v) => !v);
+          }}
+        >
+          <Symbol>group</Symbol>
+          <Show when={list().length}>
+            <span class="count">{list().length}</span>
+          </Show>
+        </HeaderBtn>
+      </span>
+      <Show when={open()}>
+        <Pop anchor={btn} width={340} onClose={() => setOpen(false)}>
+          <Show
+            when={!adding()}
+            fallback={
+              <>
+                <div class="head">
+                  <button class="back" aria-label={t`Back`} onClick={() => setAdding(false)}>
+                    <Symbol size={20}>arrow_back</Symbol>
+                  </button>
+                  <strong>
+                    <Trans>Add people</Trans>
+                  </strong>
+                </div>
+                <div class="body">
+                  <label class="search">
+                    <Symbol size={18}>search</Symbol>
+                    <input autofocus placeholder={t`Search members`} value={query()} onInput={(e) => setQuery(e.currentTarget.value)} />
+                  </label>
+                  <Show when={error()}>
+                    <span class="error">{error()}</span>
+                  </Show>
+                  <div class="list short">
+                    <Show when={candidates().length} fallback={<span class="note">{loading() ? "…" : <Trans>No one else to add</Trans>}</span>}>
+                      <For each={candidates()}>
+                        {(m) => (
+                          <button class="person" onClick={() => act(() => addToThread(token(), props.channel.id, [m.id.user]))}>
+                            <Avatar size={30} src={m.user?.animatedAvatarURL} fallback={m.displayName} />
+                            <span class="who">{m.displayName}</span>
+                            <Symbol size={18}>person_add</Symbol>
+                          </button>
+                        )}
+                      </For>
+                    </Show>
+                  </div>
+                </div>
+              </>
+            }
+          >
+            <div class="head">
+              <Symbol>group</Symbol>
+              <strong>
+                <Trans>Thread members</Trans>
+              </strong>
+              <span class="grow" />
+              <Show when={isIn() || perms()?.manage}>
+                <button class="primary small" onClick={() => setAdding(true)}>
+                  <Trans>Add people</Trans>
+                </button>
+              </Show>
+            </div>
+            <div class="body">
+              <Show when={error()}>
+                <span class="error">{error()}</span>
+              </Show>
+              <div class="list short">
+                <For each={list()}>
+                  {(id) => (
+                    <div class="person">
+                      <Avatar size={30} src={client().users.get(id)?.animatedAvatarURL} fallback={nameOf(id)} />
+                      <span class="who">
+                        {nameOf(id)}
+                        <Show when={id === members()?.creator}>
+                          <span class="tag">
+                            <Trans>Starter</Trans>
+                          </span>
+                        </Show>
+                      </span>
+                      <Show when={canRemove() && id !== me()}>
+                        <button
+                          class="x"
+                          aria-label={t`Remove from thread`}
+                          onClick={() => act(() => removeFromThread(token(), props.channel.id, id))}
+                        >
+                          <Symbol size={18}>close</Symbol>
+                        </button>
+                      </Show>
+                    </div>
+                  )}
+                </For>
+              </div>
+              <Show
+                when={isIn()}
+                fallback={
+                  <Show when={!info()?.private}>
+                    <button class="primary wide" onClick={() => act(() => joinThread(token(), props.channel.id))}>
+                      <Trans>Join thread</Trans>
+                    </button>
+                  </Show>
+                }
+              >
+                <Show when={!info()?.private}>
+                  <button class="ghost wide" onClick={() => act(() => leaveThread(token(), props.channel.id))}>
+                    <Trans>Leave thread</Trans>
+                  </button>
+                </Show>
+              </Show>
+            </div>
+          </Show>
+        </Pop>
+      </Show>
+    </>
+  );
+}
+
+/**
+ * ⋯ for a thread: open in full view, join / leave, mute, notifications,
+ * edit, close, lock, delete, delete my messages, copy link
+ */
+export function ThreadMenuButton(props: { channel: Channel; inPanel?: boolean; onClosePanel?: () => void }) {
+  const { t } = useLingui();
+  const token = useToken();
+  const client = useClient();
+  const state = useState();
+  const navigate = useNavigate();
+  const members = useMembers(() => props.channel);
+  const perms = usePerms(() => threadServerId(props.channel, client()));
+  const [open, setOpen] = createSignal(false);
+  const [view, setView] = createSignal<"menu" | "edit" | "notify">("menu");
+  const [confirm, setConfirm] = createSignal<"delete" | "purge" | "leave">();
   const [error, setError] = createSignal<string>();
   let btn!: HTMLButtonElement;
 
   const info = () => threadInfo(props.channel)!;
-  const mine = () => info().creator === client().user?.id;
-  const mod = () => !!props.channel.server?.orPermission("ManageChannel", "ManageMessages");
+  const me = () => client().user!.id;
+  const mine = () => info().creator === me();
+  const mod = () => !!perms()?.manage;
+  const joined = () => !!members()?.members.includes(me());
+  const muted = () => state.notifications.isChannelMuted(props.channel);
+  const level = () => state.notifications.getChannel(props.channel);
+  const parentHref = () => {
+    const p = threadParent(props.channel, client());
+    return p ? `/server/${p.serverId}/channel/${p.id}` : "/app";
+  };
 
-  const run = async (patch: Parameters<typeof updateThread>[2]) => {
+  const run = async (fn: () => Promise<unknown>, close = true) => {
     setError();
     try {
-      await updateThread(token(), props.channel.id, patch);
-      setOpen(false);
+      await fn();
+      if (close) setOpen(false);
     } catch (e) {
       setError((e as Error).message);
     }
   };
 
+  const levels = (): { value: NotificationState | undefined; label: string }[] => [
+    { value: undefined, label: t`Use the channel's setting` },
+    { value: "all", label: t`All messages` },
+    { value: "mention", label: t`Only mentions` },
+    { value: "none", label: t`Nothing` },
+  ];
+
   return (
     <>
       <span style={{ display: "inline-flex" }} use:floating={{ tooltip: { placement: "bottom", content: t`Thread options` } }}>
-      <HeaderBtn
-        ref={btn}
-        data-on={open() ? "" : undefined}
-        aria-label={t`Thread options`}
-        onClick={() => {
-          setEditing(false);
-          setConfirmDelete(false);
-          setOpen((v) => !v);
-        }}
-      >
-        <Symbol>more_horiz</Symbol>
-      </HeaderBtn>
+        <HeaderBtn
+          ref={btn}
+          data-on={open() ? "" : undefined}
+          aria-label={t`Thread options`}
+          onClick={() => {
+            setView("menu");
+            setConfirm();
+            setError();
+            setOpen((v) => !v);
+          }}
+        >
+          <Symbol>more_horiz</Symbol>
+        </HeaderBtn>
       </span>
       <Show when={open()}>
-        <Pop anchor={btn} width={260} onClose={() => setOpen(false)}>
+        <Pop anchor={btn} width={270} onClose={() => setOpen(false)}>
           <div class="menu">
-            <Show
-              when={!editing()}
-              fallback={
+            <Switch>
+              <Match when={view() === "edit"}>
                 <form
                   class="rename"
                   onSubmit={(e) => {
                     e.preventDefault();
                     const v = (e.currentTarget.elements.namedItem("name") as HTMLInputElement).value;
-                    run({ name: v });
+                    run(() => updateThread(token(), props.channel.id, { name: v }));
                   }}
                 >
                   <input name="name" maxLength={100} value={props.channel.name ?? ""} autofocus />
@@ -414,62 +795,173 @@ export function ThreadMenuButton(props: { channel: Channel }) {
                     <Trans>Save</Trans>
                   </button>
                 </form>
-              }
-            >
-              <Show when={mine() || mod()}>
-                <button class="item" onClick={() => setEditing(true)}>
-                  <Trans>Edit thread</Trans>
-                  <Symbol size={18}>edit</Symbol>
+              </Match>
+              <Match when={view() === "notify"}>
+                <button class="item" onClick={() => setView("menu")}>
+                  <span class="lead">
+                    <Symbol size={18}>arrow_back</Symbol>
+                    <Trans>Notification settings</Trans>
+                  </span>
                 </button>
-                <button class="item" onClick={() => run({ closed: !info().closed })}>
-                  <Show when={info().closed} fallback={<Trans>Close thread</Trans>}>
-                    <Trans>Reopen thread</Trans>
-                  </Show>
-                  <Symbol size={18}>{info().closed ? "unarchive" : "archive"}</Symbol>
-                </button>
-              </Show>
-              <Show when={mod()}>
-                <button class="item" onClick={() => run({ locked: !info().locked })}>
-                  <Show when={info().locked} fallback={<Trans>Lock thread</Trans>}>
-                    <Trans>Unlock thread</Trans>
-                  </Show>
-                  <Symbol size={18}>{info().locked ? "lock_open" : "lock"}</Symbol>
-                </button>
-              </Show>
-              <Show when={mine() || mod()}>
+                <div class="sep" />
+                <For each={levels()}>
+                  {(l) => (
+                    <button
+                      class="item"
+                      role="radio"
+                      aria-checked={level() === l.value}
+                      onClick={() => {
+                        state.notifications.setChannel(props.channel, l.value);
+                        setOpen(false);
+                      }}
+                    >
+                      {l.label}
+                      <Symbol size={18}>{level() === l.value ? "radio_button_checked" : "radio_button_unchecked"}</Symbol>
+                    </button>
+                  )}
+                </For>
+              </Match>
+              <Match when={view() === "menu"}>
+                <Show when={props.inPanel}>
+                  <button
+                    class="item"
+                    onClick={() => {
+                      setOpen(false);
+                      props.onClosePanel?.();
+                      navigate(threadHref(props.channel, client()));
+                    }}
+                  >
+                    <Trans>Open in full view</Trans>
+                    <Symbol size={18}>open_in_full</Symbol>
+                  </button>
+                  <div class="sep" />
+                </Show>
+
+                <Show when={joined()}>
+                  <button
+                    class="item"
+                    onClick={() => {
+                      state.notifications.setChannelMute(props.channel, muted() ? undefined : {});
+                      setOpen(false);
+                    }}
+                  >
+                    <Show when={muted()} fallback={<Trans>Mute thread</Trans>}>
+                      <Trans>Unmute thread</Trans>
+                    </Show>
+                    <Symbol size={18}>{muted() ? "notifications" : "notifications_off"}</Symbol>
+                  </button>
+                  <button class="item" onClick={() => setView("notify")}>
+                    <Trans>Notification settings</Trans>
+                    <Symbol size={18}>chevron_right</Symbol>
+                  </button>
+                  <div class="sep" />
+                </Show>
+
+                <Show when={mine() || mod()}>
+                  <button class="item" onClick={() => setView("edit")}>
+                    <Trans>Edit thread</Trans>
+                    <Symbol size={18}>edit</Symbol>
+                  </button>
+                  <button class="item" onClick={() => run(() => updateThread(token(), props.channel.id, { closed: !info().closed }))}>
+                    <Show when={info().closed} fallback={<Trans>Close thread</Trans>}>
+                      <Trans>Reopen thread</Trans>
+                    </Show>
+                    <Symbol size={18}>{info().closed ? "unarchive" : "archive"}</Symbol>
+                  </button>
+                </Show>
+                <Show when={mod()}>
+                  <button class="item" onClick={() => run(() => updateThread(token(), props.channel.id, { locked: !info().locked }))}>
+                    <Show when={info().locked} fallback={<Trans>Lock thread</Trans>}>
+                      <Trans>Unlock thread</Trans>
+                    </Show>
+                    <Symbol size={18}>{info().locked ? "lock_open" : "lock"}</Symbol>
+                  </button>
+                </Show>
+
+                <Show
+                  when={joined()}
+                  fallback={
+                    <Show when={!info().private}>
+                      <button
+                        class="item"
+                        onClick={() =>
+                          run(async () => {
+                            await joinThread(token(), props.channel.id);
+                            await refreshMembers(token(), props.channel.id);
+                          })
+                        }
+                      >
+                        <Trans>Join thread</Trans>
+                        <Symbol size={18}>login</Symbol>
+                      </button>
+                    </Show>
+                  }
+                >
+                  <button
+                    class={info().private ? "item danger" : "item"}
+                    onClick={() => {
+                      if (info().private && confirm() !== "leave") return setConfirm("leave");
+                      run(async () => {
+                        await leaveThread(token(), props.channel.id);
+                        await refreshMembers(token(), props.channel.id);
+                        if (info().private) {
+                          props.onClosePanel?.();
+                          if (!props.inPanel) navigate(parentHref());
+                        }
+                      });
+                    }}
+                  >
+                    <Show when={confirm() === "leave"} fallback={<Trans>Leave thread</Trans>}>
+                      <Trans>Click again to leave</Trans>
+                    </Show>
+                    <Symbol size={18}>logout</Symbol>
+                  </button>
+                </Show>
+
                 <button
                   class="item danger"
-                  onClick={async () => {
-                    if (!confirmDelete()) return setConfirmDelete(true);
-                    setError();
-                    const parent = info().parent;
-                    try {
-                      await deleteThread(token(), props.channel.id);
-                      setOpen(false);
-                      navigate(`/server/${props.channel.serverId}/channel/${parent}`);
-                    } catch (e) {
-                      setError((e as Error).message);
-                    }
+                  onClick={() => {
+                    if (confirm() !== "purge") return setConfirm("purge");
+                    run(() => deleteMyThreadMessages(token(), props.channel.id));
                   }}
                 >
-                  <Show when={confirmDelete()} fallback={<Trans>Delete thread</Trans>}>
-                    <Trans>Click again to delete</Trans>
+                  <Show when={confirm() === "purge"} fallback={<Trans>Delete my messages</Trans>}>
+                    <Trans>Click again to delete them all</Trans>
                   </Show>
-                  <Symbol size={18}>delete</Symbol>
+                  <Symbol size={18}>delete_sweep</Symbol>
                 </button>
-              </Show>
-              <div class="sep" />
-              <button
-                class="item"
-                onClick={() => {
-                  navigator.clipboard.writeText(`${location.origin}/server/${props.channel.serverId}/channel/${props.channel.id}`);
-                  setOpen(false);
-                }}
-              >
-                <Trans>Copy link</Trans>
-                <Symbol size={18}>link</Symbol>
-              </button>
-            </Show>
+                <Show when={mine() || mod()}>
+                  <button
+                    class="item danger"
+                    onClick={() => {
+                      if (confirm() !== "delete") return setConfirm("delete");
+                      const back = parentHref();
+                      run(async () => {
+                        await deleteThread(token(), props.channel.id);
+                        props.onClosePanel?.();
+                        if (!props.inPanel) navigate(back);
+                      });
+                    }}
+                  >
+                    <Show when={confirm() === "delete"} fallback={<Trans>Delete thread</Trans>}>
+                      <Trans>Click again to delete</Trans>
+                    </Show>
+                    <Symbol size={18}>delete</Symbol>
+                  </button>
+                </Show>
+                <div class="sep" />
+                <button
+                  class="item"
+                  onClick={() => {
+                    navigator.clipboard.writeText(`${location.origin}${threadHref(props.channel, client())}`);
+                    setOpen(false);
+                  }}
+                >
+                  <Trans>Copy link</Trans>
+                  <Symbol size={18}>link</Symbol>
+                </button>
+              </Match>
+            </Switch>
             <Show when={error()}>
               <span class="error">{error()}</span>
             </Show>
@@ -479,6 +971,115 @@ export function ThreadMenuButton(props: { channel: Channel }) {
     </>
   );
 }
+
+/**
+ * A thread open beside its channel: its messages and a composer, with the
+ * members and ⋯ menus. "Open in full view" moves it to the main pane.
+ */
+export function ThreadPanel(props: { thread: Channel; onClose: () => void }) {
+  const { t } = useLingui();
+  const client = useClient();
+  const navigate = useNavigate();
+  let jumpToBottom: ((nearby?: string) => void) | undefined;
+  return (
+    <SidePanel>
+      <div class="top">
+        <Symbol size={20}>{threadInfo(props.thread)?.private ? "lock" : "forum"}</Symbol>
+        <strong>{props.thread.name}</strong>
+        <ThreadMembersButton channel={props.thread} />
+        <ThreadMenuButton channel={props.thread} inPanel onClosePanel={props.onClose} />
+        <span style={{ display: "inline-flex" }} use:floating={{ tooltip: { placement: "bottom", content: t`Open in full view` } }}>
+          <HeaderBtn
+            aria-label={t`Open in full view`}
+            onClick={() => {
+              props.onClose();
+              navigate(threadHref(props.thread, client()));
+            }}
+          >
+            <Symbol>open_in_full</Symbol>
+          </HeaderBtn>
+        </span>
+        <span style={{ display: "inline-flex" }} use:floating={{ tooltip: { placement: "bottom", content: t`Close` } }}>
+          <HeaderBtn aria-label={t`Close`} onClick={props.onClose}>
+            <Symbol>close</Symbol>
+          </HeaderBtn>
+        </span>
+      </div>
+      <div class="join">
+        <ThreadJoinButton channel={props.thread} />
+      </div>
+      <div class="msgs">
+        <Messages
+          channel={props.thread}
+          lastReadId={() => undefined}
+          pendingMessages={(p) => <DraftMessages channel={props.thread} tail={p.tail} sentIds={p.ids} />}
+          typingIndicator={<TypingIndicator users={props.thread.typing} ownId={client().user!.id} />}
+          highlightedMessageId={() => undefined}
+          clearHighlightedMessage={() => {}}
+          jumpToBottomRef={(ref) => (jumpToBottom = ref)}
+        />
+      </div>
+      <MessageComposition channel={props.thread} onMessageSend={() => jumpToBottom?.()} />
+    </SidePanel>
+  );
+}
+
+const JoinPill = styled("button", {
+  base: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "6px",
+    flexShrink: 0,
+    height: "32px",
+    padding: "0 12px",
+    border: "none",
+    borderRadius: "10px",
+    cursor: "pointer",
+    font: "inherit",
+    fontSize: "13.5px",
+    fontWeight: 700,
+    color: "#fff",
+    background: "#7C5CFF",
+    _hover: { filter: "brightness(1.08)" },
+    _disabled: { opacity: 0.6, cursor: "default" },
+  },
+});
+
+const SidePanel = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    flexShrink: 0,
+    width: "420px",
+    minWidth: 0,
+    minHeight: 0,
+    borderLeft: "1px solid var(--gangio-divider, color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent))",
+    background: "var(--md-sys-color-surface-container-lowest, var(--md-sys-color-surface))",
+    "& .top": {
+      display: "flex",
+      alignItems: "center",
+      gap: "6px",
+      height: "56px",
+      padding: "0 8px 0 14px",
+      flexShrink: 0,
+      borderBottom: "1px solid color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
+      color: "var(--md-sys-color-on-surface-variant)",
+      "& strong": {
+        flex: 1,
+        minWidth: 0,
+        overflow: "hidden",
+        textOverflow: "ellipsis",
+        whiteSpace: "nowrap",
+        fontSize: "15.5px",
+        fontWeight: 800,
+        color: "var(--md-sys-color-on-surface)",
+      },
+    },
+    "& .join:not(:empty)": { display: "flex", justifyContent: "center", padding: "8px" },
+    "& .msgs": { position: "relative", display: "flex", flexDirection: "column", flex: 1, minHeight: 0 },
+    "@media (max-width: 1100px)": { position: "absolute", top: 0, right: 0, bottom: 0, zIndex: 20, width: "min(420px, 100%)" },
+  },
+});
 
 const HeaderBtn = styled("button", {
   base: {
@@ -495,6 +1096,8 @@ const HeaderBtn = styled("button", {
     transition: "background 0.12s, color 0.12s",
     _hover: { color: "var(--md-sys-color-on-surface)", background: "var(--md-sys-color-surface-container-high)" },
     "&[data-on]": { color: "var(--md-sys-color-on-surface)", background: "var(--md-sys-color-surface-container-high)" },
+    "&:has(.count)": { display: "inline-flex", gap: "2px", width: "auto", padding: "0 8px" },
+    "& .count": { fontSize: "13px", fontWeight: 700 },
   },
 });
 
@@ -638,7 +1241,7 @@ const Panel = styled("div", {
       color: "var(--md-sys-color-on-surface)",
       background: "none",
       _hover: { background: "var(--md-sys-color-surface-container-high)" },
-      "& .title": { fontSize: "15px", fontWeight: 700 },
+      "& .title": { display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "15px", fontWeight: 700 },
       "& .meta": { display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "12.5px", color: "var(--md-sys-color-on-surface-variant)" },
     },
     "& .empty": {
@@ -694,6 +1297,97 @@ const Panel = styled("div", {
       },
     },
     "& .error": { fontSize: "13px", fontWeight: 600, color: "#e5484d" },
+    "& .tag": {
+      padding: "1px 7px",
+      borderRadius: "6px",
+      fontSize: "11.5px",
+      fontWeight: 700,
+      color: "#7C5CFF",
+      background: "color-mix(in srgb, #7C5CFF 16%, transparent)",
+    },
+    "& .primary.small": { height: "30px", padding: "0 12px", fontSize: "13px", borderRadius: "9px" },
+    "& .ghost.wide": {
+      width: "100%",
+      height: "40px",
+      border: "none",
+      borderRadius: "12px",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "14px",
+      fontWeight: 700,
+      color: "#e5484d",
+      background: "var(--md-sys-color-surface-container-high)",
+      _hover: { background: "color-mix(in srgb, #e5484d 12%, transparent)" },
+    },
+    "& .list.short": { minHeight: 0, maxHeight: "320px" },
+    "& .note": { padding: "18px 8px", textAlign: "center", fontSize: "13.5px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& .person": {
+      display: "flex",
+      alignItems: "center",
+      gap: "10px",
+      width: "100%",
+      minHeight: "42px",
+      padding: "6px 8px",
+      border: "none",
+      borderRadius: "10px",
+      font: "inherit",
+      textAlign: "left",
+      color: "var(--md-sys-color-on-surface)",
+      background: "none",
+      "& .who": { display: "inline-flex", alignItems: "center", gap: "6px", flex: 1, minWidth: 0, fontSize: "14.5px", fontWeight: 600 },
+      "& > svg, & > span:last-child:not(.who)": { color: "var(--md-sys-color-on-surface-variant)" },
+    },
+    "& button.person": { cursor: "pointer", _hover: { background: "var(--md-sys-color-surface-container-high)" } },
+    "& .x": {
+      display: "grid",
+      placeItems: "center",
+      width: "28px",
+      height: "28px",
+      border: "none",
+      borderRadius: "8px",
+      cursor: "pointer",
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "none",
+      _hover: { color: "#e5484d", background: "color-mix(in srgb, #e5484d 12%, transparent)" },
+    },
+    "& .toggle": {
+      display: "flex",
+      alignItems: "center",
+      gap: "12px",
+      padding: "10px 12px",
+      border: "none",
+      borderRadius: "12px",
+      cursor: "pointer",
+      font: "inherit",
+      textAlign: "left",
+      color: "var(--md-sys-color-on-surface)",
+      background: "var(--md-sys-color-surface-container-high)",
+      _disabled: { cursor: "default" },
+      "& .text": { display: "flex", flexDirection: "column", gap: "2px", flex: 1 },
+      "& .text strong": { fontSize: "14px", fontWeight: 700 },
+      "& .text span": { fontSize: "12.5px", color: "var(--md-sys-color-on-surface-variant)" },
+      "& .switch": {
+        position: "relative",
+        flexShrink: 0,
+        width: "40px",
+        height: "24px",
+        borderRadius: "12px",
+        background: "var(--md-sys-color-outline-variant, #555)",
+        transition: "background 0.15s",
+        "& i": {
+          position: "absolute",
+          top: "3px",
+          left: "3px",
+          width: "18px",
+          height: "18px",
+          borderRadius: "50%",
+          background: "#fff",
+          transition: "transform 0.15s",
+        },
+      },
+      "& .switch[data-on]": { background: "#7C5CFF", "& i": { transform: "translateX(16px)" } },
+    },
+    "& .item .lead": { display: "inline-flex", alignItems: "center", gap: "8px" },
     "& .menu": { display: "flex", flexDirection: "column", gap: "2px", padding: "6px" },
     "& .item": {
       display: "flex",

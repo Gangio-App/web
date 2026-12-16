@@ -1135,6 +1135,10 @@ msgstr "Seninle büyüyen bir işaret"
 msgid "a month"
 msgstr "aylık"
 
+#: src/UpdatePrompt.tsx
+msgid "A new version of Gangio is ready"
+msgstr "Gangio'nun yeni sürümü hazır"
+
 #: components/app/interface/settings/channel/VoiceRoom.tsx
 msgid "A penthouse living room: big TV, deep sofas, a bar, an arcade corner and the city at night"
 msgstr "Çatı katı oturma odası: büyük TV, rahat koltuklar, bar, oyun köşesi ve gece şehir manzarası"
@@ -1373,6 +1377,11 @@ msgstr "Yukarıdan bir tane ekle."
 msgid "Add one more step at login. Even if someone gets your password, they can't get in."
 msgstr "Girişe bir adım daha ekle. Biri şifreni öğrense bile giremez."
 
+#: src/interface/channels/Threads.tsx
+#: src/interface/channels/Threads.tsx
+msgid "Add people"
+msgstr "Kişi ekle"
+
 #: components/ui/components/features/messaging/elements/MessageToolbar.tsx
 msgid "Add reaction"
 msgstr "Tepki ekle"
@@ -1451,6 +1460,10 @@ msgstr "Tümü"
 #: src/interface/Friends.tsx
 msgid "All friends"
 msgstr "Tüm arkadaşlar"
+
+#: src/interface/channels/Threads.tsx
+msgid "All messages"
+msgstr "Tüm mesajlar"
 
 #: components/app/menus/ServerContextMenu.tsx
 #: components/app/menus/shared/NotificationContextMenu.tsx
@@ -1546,6 +1559,10 @@ msgstr "Bir iç hata oluştu. ({0})"
 #: components/auth/src/flows/FlowLogin.tsx
 msgid "An internal error occurred. Please try linking your account again in user settings if the problem persists."
 msgstr "Bir iç hata oluştu. Sorun devam ederse hesabını kullanıcı ayarlarından yeniden bağlamayı dene."
+
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "An ornate border around your profile card."
+msgstr "Profil kartının etrafında süslü bir çerçeve."
 
 #: components/auth/src/flows/FlowHome.tsx
 msgid "an unknown error occurred"
@@ -1739,6 +1756,7 @@ msgstr "Harika"
 #: src/interface/ShopBundles.tsx
 #: src/interface/Genesis.tsx
 #: src/interface/Genesis.tsx
+#: src/interface/channels/Threads.tsx
 #: src/interface/channels/Threads.tsx
 #: src/interface/channels/AgeGate.tsx
 #: src/interface/channels/AgeGate.tsx
@@ -2259,6 +2277,7 @@ msgstr "Kart bilgilerin doğrudan ödeme ortağımız Polar'a gider. Gangio onla
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/CategorySettings.tsx
 #: components/app/interface/settings/user/profile/UserProfileEditor.tsx
+#: components/app/interface/settings/server/ThreadSettings.tsx
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 #: components/app/interface/settings/server/Overview.tsx
 #: components/app/interface/settings/server/Engagement.tsx
@@ -2672,6 +2691,14 @@ msgstr "{time} saatinde temizlenir"
 msgid "Click again to delete"
 msgstr "Silmek için tekrar tıkla"
 
+#: src/interface/channels/Threads.tsx
+msgid "Click again to delete them all"
+msgstr "Hepsini silmek için tekrar tıkla"
+
+#: src/interface/channels/Threads.tsx
+msgid "Click again to leave"
+msgstr "Ayrılmak için tekrar tıkla"
+
 #: components/modal/modals/PolicyChange.tsx
 msgid "Click on the items below to learn more about different changes!"
 msgstr "Aşağıdaki öğelere tıklayarak farklı değişiklikler hakkında daha fazla bilgi edinin!"
@@ -2710,6 +2737,8 @@ msgstr "klipler-ve-anlar"
 #: src/interface/GenesisShowcase.tsx
 #: src/interface/Genesis.tsx
 #: src/interface/DownloadBar.tsx
+#: src/interface/channels/Threads.tsx
+#: src/interface/channels/Threads.tsx
 #: src/interface/channels/text/TextSearchSidebar.tsx
 #: src/interface/channels/text/PinnedSidebar.tsx
 #: components/rtc/room/OutfitPanel.tsx
@@ -3225,6 +3254,10 @@ msgstr "{name} buraya taşınamadı"
 msgid "Couldn't open a DM. They may only accept messages from friends."
 msgstr "DM açılamadı. Yalnızca arkadaşlarından mesaj kabul ediyor olabilir."
 
+#: src/interface/channels/Threads.tsx
+msgid "Couldn't open the thread, try again"
+msgstr "Alt başlık açılamadı, tekrar dene"
+
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Couldn't open your microphone. Check the browser permission."
 msgstr "Mikrofonun açılamadı. Tarayıcı iznini kontrol et."
@@ -3406,6 +3439,10 @@ msgstr "GitHub veya bir bot gibi şeyleri bu kanala bağlamak için bir tane olu
 msgid "Create or join a server"
 msgstr "Sunucu oluştur veya sunucuya katıl"
 
+#: components/app/interface/settings/server/ThreadSettings.tsx
+msgid "Create private threads"
+msgstr "Özel alt başlık oluştur"
+
 #: components/app/interface/settings/server/roles/ServerRoleOverview.tsx
 msgid "Create role"
 msgstr "Rol oluştur"
@@ -3426,6 +3463,10 @@ msgstr "Sunucu emoji'si oluşturun"
 #: src/interface/channels/Threads.tsx
 #: src/interface/channels/text/Composition.tsx
 msgid "Create thread"
+msgstr "Alt başlık oluştur"
+
+#: components/app/interface/settings/server/ThreadSettings.tsx
+msgid "Create threads"
 msgstr "Alt başlık oluştur"
 
 #: components/app/interface/settings/channel/webhooks/WebhooksList.tsx
@@ -3773,6 +3814,10 @@ msgstr "Mesajı sil"
 #: components/modal/modals/DeleteMessage.tsx
 msgid "Delete message?"
 msgstr "Mesaj silinsin mi?"
+
+#: src/interface/channels/Threads.tsx
+msgid "Delete my messages"
+msgstr "Mesajlarımı sil"
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Delete role"
@@ -4574,6 +4619,7 @@ msgstr "Tüm parçalar artık senin ve şu an üzerinde."
 #: components/app/interface/settings/user/ContentSocial.tsx
 #: components/app/interface/settings/user/ContentSocial.tsx
 #: components/app/interface/settings/user/ContentSocial.tsx
+#: components/app/interface/settings/server/ThreadSettings.tsx
 msgid "Everyone"
 msgstr "Herkes"
 
@@ -5056,6 +5102,11 @@ msgstr "Gang Mağazası"
 #: src/interface/GenesisShowcase.tsx
 msgid "Gang Shop discount"
 msgstr "Gang Shop indirimi"
+
+#. placeholder {0}: next()
+#: src/UpdatePrompt.tsx
+msgid "Gangio {0} is ready"
+msgstr "Gangio {0} hazır"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Gangio Developer"
@@ -6207,6 +6258,7 @@ msgstr "Ceket"
 
 #: src/interface/Discover.tsx
 #: src/interface/ActivityFeed.tsx
+#: src/interface/channels/Threads.tsx
 #: components/ui/components/floating/UserCard.tsx
 #: components/ui/components/features/messaging/elements/Invite.tsx
 #: components/rtc/chess/ChessStage.tsx
@@ -6276,6 +6328,12 @@ msgstr "Gangio Resmi Sunucusuna katıl"
 #: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
 #~ msgid "Join the voice channel"
 #~ msgstr "Ses kanalına katılın"
+
+#: src/interface/channels/Threads.tsx
+#: src/interface/channels/Threads.tsx
+#: src/interface/channels/Threads.tsx
+msgid "Join thread"
+msgstr "Alt başlığa katıl"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
 msgid "Join Voice"
@@ -6490,6 +6548,11 @@ msgstr "Gruptan ayrıl"
 msgid "Leave server"
 msgstr "Sunucudan ayrıl"
 
+#: src/interface/channels/Threads.tsx
+#: src/interface/channels/Threads.tsx
+msgid "Leave thread"
+msgstr "Alt başlıktan ayrıl"
+
 #: src/interface/Shop.tsx
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Legendary"
@@ -6609,6 +6672,7 @@ msgstr "Süslemelerin yükleniyor…"
 
 #: src/interface/Discover.tsx
 #: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
+#: components/app/interface/settings/server/ThreadSettings.tsx
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 #: components/app/interface/settings/server/Insights.tsx
 #: components/app/interface/settings/server/Insights.tsx
@@ -6784,6 +6848,10 @@ msgstr "Rolleri Yönet"
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Manage Server"
 msgstr "Sunucuyu Yönet"
+
+#: components/app/interface/settings/server/ThreadSettings.tsx
+msgid "Manage threads"
+msgstr "Alt başlıkları yönet"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Manage Webhooks"
@@ -7266,6 +7334,10 @@ msgstr "Mikrofonu kapat veya aç"
 msgid "Mute Server"
 msgstr "Sunucuyu sessize al"
 
+#: src/interface/channels/Threads.tsx
+msgid "Mute thread"
+msgstr "Alt başlığı sessize al"
+
 #: components/app/interface/settings/user/Notifications.tsx
 #~ msgid "Mute/Unmute"
 #~ msgstr "Sessize Al/Sesi Aç"
@@ -7686,6 +7758,10 @@ msgstr "Ortak Sunucu Yok"
 msgid "No new mentions"
 msgstr "Yeni bahsetme yok"
 
+#: src/interface/channels/Threads.tsx
+msgid "No one else to add"
+msgstr "Eklenecek başka kimse yok"
+
 #: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
 msgid "No one is here yet. Start the hangout."
 msgstr "Henüz kimse yok. Takılmayı başlat."
@@ -7823,6 +7899,7 @@ msgstr "Gürültü engelleme"
 #: components/app/interface/settings/user/profile/Decorations.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
 #: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
 msgid "None"
 msgstr "Hiçbiri"
@@ -7892,6 +7969,7 @@ msgstr "Not (sadece sen görebilirsin)"
 msgid "notes"
 msgstr "notlar"
 
+#: src/interface/channels/Threads.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Nothing"
 msgstr "Hiçbir şey"
@@ -7928,6 +8006,11 @@ msgstr "Son 7 günde yeni bir şey yok."
 #: src/interface/channels/text/PinnedSidebar.tsx
 msgid "Nothing pinned yet"
 msgstr "Henüz sabitlenmiş bir şey yok"
+
+#: src/interface/channels/Threads.tsx
+#: src/interface/channels/Threads.tsx
+msgid "Notification settings"
+msgstr "Bildirim ayarları"
 
 #: components/app/menus/ServerContextMenu.tsx
 #: components/app/menus/shared/NotificationContextMenu.tsx
@@ -8093,6 +8176,10 @@ msgstr "Yalnızca senin için değişir. Okunmamış kanallar yine görünür."
 msgid "Only me"
 msgstr "Sadece ben"
 
+#: src/interface/channels/Threads.tsx
+msgid "Only mentions"
+msgstr "Yalnızca bahsetmeler"
+
 #: src/interface/navigation/UserPanel.tsx
 #: src/interface/navigation/servers/UserMenu.tsx
 msgid "Only mentions will notify you"
@@ -8101,6 +8188,10 @@ msgstr "Sadece bahsetmelerde bildirim alacaksınız"
 #: components/app/interface/settings/channel/VoiceRoom.tsx
 msgid "Only people with Manage Server can change the room."
 msgstr "Odayı yalnızca Sunucuyu Yönet yetkisi olanlar değiştirebilir."
+
+#: src/interface/channels/Threads.tsx
+msgid "Only people you add and moderators can see it."
+msgstr "Yalnızca eklediğin kişiler ve moderatörler görebilir."
 
 #: src/interface/channels/ChannelHeader.tsx
 msgid "only pinned messages"
@@ -8155,6 +8246,12 @@ msgstr "Dosyayı aç"
 #: src/interface/GangCoins.tsx
 msgid "Open Gang Shop"
 msgstr "Gang Mağazasını aç"
+
+#: src/interface/channels/Threads.tsx
+#: src/interface/channels/Threads.tsx
+#: src/interface/channels/Threads.tsx
+msgid "Open in full view"
+msgstr "Tam görünümde aç"
 
 #: src/interface/navigation/GameNow.tsx
 #: src/interface/navigation/GameNow.tsx
@@ -8512,6 +8609,10 @@ msgstr "Çerçeve, stil, hediye ve takviye al."
 msgid "Pick up to 5 channels and say what each one is for. Use an emoji to make them easy to spot."
 msgstr "En fazla 5 kanal seç ve her birinin ne için olduğunu yaz. Kolayca fark edilmeleri için emoji kullan."
 
+#: components/app/interface/settings/server/ThreadSettings.tsx
+msgid "Pick what each role may do with threads. Someone with several roles gets everything any of them allows. The owner and anyone with Manage Server can always do all of it."
+msgstr "Her rolün alt başlıklarla neler yapabileceğini seç. Birden fazla rolü olan biri, bu rollerden herhangi birinin izin verdiği her şeyi yapabilir. Sunucu sahibi ve Sunucuyu Yönet yetkisi olan herkes her zaman hepsini yapabilir."
+
 #: components/app/interface/settings/server/Overview.tsx
 msgid "Pick where Gangio posts a note when members come and go."
 msgstr "Üyeler gelip gittiğinde Gangio'nun nereye not düşeceğini seç."
@@ -8761,6 +8862,10 @@ msgstr "Özel Kanal"
 msgid "Private Profile"
 msgstr "Gizli Profil"
 
+#: src/interface/channels/Threads.tsx
+msgid "Private thread"
+msgstr "Özel alt başlık"
+
 #: components/app/interface/settings/UserSettings.tsx
 #: components/app/interface/settings/user/bots/ViewBot.tsx
 msgid "Profile"
@@ -8773,6 +8878,10 @@ msgstr "Profil"
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Profile frame"
 msgstr "Profil çerçevesi"
+
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "Profile frames"
+msgstr "Profil çerçeveleri"
 
 #: components/app/interface/settings/user/profile/EditProfile.tsx
 #~ msgid "Profile picture, banner, display name and bio."
@@ -9086,6 +9195,10 @@ msgstr "Kategoriden çıkar"
 msgid "Remove from saved media"
 msgstr "Kayıtlı medyadan kaldır"
 
+#: src/interface/channels/Threads.tsx
+msgid "Remove from thread"
+msgstr "Alt başlıktan çıkar"
+
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Remove other members' avatars"
 msgstr "Rename\" and \"Presence\" strings. I've used the imperative (command) form for menu items and a more descriptive tone for the setting explanation.Fragment kodu"
@@ -9118,6 +9231,10 @@ msgstr "Kategoriyi yeniden adlandır"
 #: components/modal/modals/RenameSession.tsx
 msgid "Rename Session"
 msgstr "Oturumu Yeniden Adlandır"
+
+#: components/app/interface/settings/server/ThreadSettings.tsx
+msgid "Rename, close, lock and delete any thread, remove people from threads and join private ones."
+msgstr "Herhangi bir alt başlığı yeniden adlandırma, kapatma, kilitleme ve silme; alt başlıklardan kişi çıkarma ve özel olanlara katılma."
 
 #: src/interface/Genesis.tsx
 msgid "Renews automatically at the price shown until you cancel. Cancelling stops the next payment; Genesis stays on until the end of the time you paid for. Payments are handled by Polar, our merchant of record; taxes are added at checkout where they apply."
@@ -9263,6 +9380,7 @@ msgstr "Tekrar doğrulama gönder"
 #: components/app/interface/settings/user/profile/UserProfileEditor.tsx
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
+#: components/app/interface/settings/server/ThreadSettings.tsx
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 #: components/app/interface/settings/server/Overview.tsx
 #: components/app/interface/settings/server/Engagement.tsx
@@ -9403,6 +9521,10 @@ msgstr "RNNoise, gürültülü odalar için en iyisi"
 #~ msgid "Roadmap"
 #~ msgstr "Yol Haritası"
 
+#: components/app/interface/settings/server/ThreadSettings.tsx
+msgid "Role"
+msgstr "Rol"
+
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Role colour"
 msgstr "Rol rengi"
@@ -9486,6 +9608,7 @@ msgstr "%17 tasarruf"
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/CategorySettings.tsx
 #: components/app/interface/settings/user/profile/UserProfileEditor.tsx
+#: components/app/interface/settings/server/ThreadSettings.tsx
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 #: components/app/interface/settings/server/Overview.tsx
 #: components/app/interface/settings/server/Engagement.tsx
@@ -9649,6 +9772,10 @@ msgstr "Arkadaş ara"
 #: components/app/interface/settings/user/Language.tsx
 msgid "Search languages"
 msgstr "Dillerde ara"
+
+#: src/interface/channels/Threads.tsx
+msgid "Search members"
+msgstr "Üye ara"
 
 #: src/interface/channels/ChannelHeader.tsx
 msgid "Search messages"
@@ -10670,6 +10797,14 @@ msgstr "Aramaya şununla başla:"
 #~ msgid "Start the call"
 #~ msgstr "Aramayı başlat"
 
+#: components/app/interface/settings/server/ThreadSettings.tsx
+msgid "Start threads only invited people and moderators can see."
+msgstr "Yalnızca davet edilenlerin ve moderatörlerin görebileceği alt başlıklar başlat."
+
+#: components/app/interface/settings/server/ThreadSettings.tsx
+msgid "Start threads that everyone who can see the channel can read."
+msgstr "Kanalı görebilen herkesin okuyabileceği alt başlıklar başlat."
+
 #: src/interface/Shortcuts.tsx
 msgid "Start typing anywhere"
 msgstr "Her yerden yazmaya başla"
@@ -10706,6 +10841,10 @@ msgstr "Başlatan: {0}"
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Started Gangio."
 msgstr "Gangio'yu başlattı."
+
+#: src/interface/channels/Threads.tsx
+msgid "Starter"
+msgstr "Başlatan"
 
 #: components/app/interface/settings/user/Native.tsx
 msgid "Startup & window"
@@ -11420,6 +11559,12 @@ msgid "This will invalidate the current token and stop any existing instances of
 msgstr "Bu işlem mevcut belirteci geçersiz kılacak ve botun çalışan tüm mevcut örneklerini durduracaktır."
 
 #: src/interface/channels/Threads.tsx
+#: src/interface/channels/Threads.tsx
+#: src/interface/channels/Threads.tsx
+msgid "Thread members"
+msgstr "Alt başlık üyeleri"
+
+#: src/interface/channels/Threads.tsx
 msgid "Thread name"
 msgstr "Alt başlık adı"
 
@@ -11431,6 +11576,7 @@ msgstr "Alt başlık seçenekleri"
 #: src/interface/channels/Threads.tsx
 #: src/interface/channels/Threads.tsx
 #: src/interface/channels/Threads.tsx
+#: components/app/interface/settings/ServerSettings.tsx
 msgid "Threads"
 msgstr "Alt başlıklar"
 
@@ -11825,6 +11971,10 @@ msgstr "Kanalın Sesini Aç"
 msgid "Unmute Server"
 msgstr "Sunucunun Sesini Aç"
 
+#: src/interface/channels/Threads.tsx
+msgid "Unmute thread"
+msgstr "Alt başlığın sesini aç"
+
 #: src/interface/channels/text/PinnedSidebar.tsx
 msgid "Unpin"
 msgstr "Sabitlemeyi kaldır"
@@ -11863,6 +12013,14 @@ msgstr "Ben tekrar açana kadar"
 msgid "Up to three parents or guardians per teen account."
 msgstr "Her genç hesabına en fazla üç ebeveyn veya veli."
 
+#: src/UpdatePrompt.tsx
+msgid "Update"
+msgstr "Güncelle"
+
+#: src/UpdatePrompt.tsx
+msgid "Update to get the latest fixes."
+msgstr "En son düzeltmeleri almak için güncelle."
+
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Updated live. Counts only, never message content."
 msgstr "Canlı güncellenir. Sadece sayılar, asla mesaj içeriği yok."
@@ -11870,6 +12028,10 @@ msgstr "Canlı güncellenir. Sadece sayılar, asla mesaj içeriği yok."
 #: components/app/interface/settings/CategorySettings.tsx
 msgid "Updating channels… {done}/{total}"
 msgstr "Kanallar güncelleniyor… {done}/{total}"
+
+#: src/UpdatePrompt.tsx
+msgid "Updating…"
+msgstr "Güncelleniyor…"
 
 #: components/modal/modals/CreateServer.tsx
 #: components/app/interface/settings/server/emojis/EmojiList.tsx
@@ -11986,6 +12148,10 @@ msgstr "Üyeleri gruplamak ve izin vermek için roller kullan. Sırayı değişt
 #: components/modal/modals/MFAFlow.tsx
 msgid "Use the 6-digit code from your authenticator app."
 msgstr "Doğrulama uygulamandaki 6 haneli kodu kullan."
+
+#: src/interface/channels/Threads.tsx
+msgid "Use the channel's setting"
+msgstr "Kanalın ayarını kullan"
 
 #: components/app/interface/settings/user/Advanced.tsx
 msgid "Use the classic settings sidebar (applies next time you open settings)"
@@ -12981,6 +13147,10 @@ msgstr "{n} coin daha gerekiyor"
 #: components/rtc/chess/ChessStage.tsx
 msgid "You need at least 3 players"
 msgstr "En az 3 oyuncu gerekiyor"
+
+#: components/app/interface/settings/server/ThreadSettings.tsx
+msgid "You need Manage Server to change this."
+msgstr "Bunu değiştirmek için Sunucuyu Yönet yetkisi gerekir."
 
 #: components/app/interface/BirthdayGate.tsx
 msgid "You need to be {MIN_AGE} or older to use Gangio, so this account has been disabled. If you entered your birthday by mistake, contact our support team."

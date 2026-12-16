@@ -1,4 +1,5 @@
 import { BOOST_MESSAGE } from "@revolt/common/lib/gangio";
+import { isThread } from "@revolt/common/lib/threads";
 import { createEffect, onCleanup, onMount } from "solid-js";
 
 import { useLingui } from "@lingui-solid/solid/macro";
@@ -131,7 +132,7 @@ export function NotificationsWorker() {
 
     // DMs and groups can be switched off as a whole
     if (
-      (message.channel?.type === "DirectMessage" || message.channel?.type === "Group") &&
+      (message.channel?.type === "DirectMessage" || (message.channel?.type === "Group" && !isThread(message.channel))) &&
       !readBool("notify_dms", true)
     )
       return;
@@ -152,7 +153,9 @@ export function NotificationsWorker() {
         title = `@${message.username}`;
         break;
       case "Group":
-        if (message.author?.id === "00000000000000000000000000") {
+        if (isThread(message.channel)) {
+          title = `@${message.username} (${message.channel?.name})`;
+        } else if (message.author?.id === "00000000000000000000000000") {
           title = message.channel?.name;
         } else {
           title = `@${message.username} - ${message.channel?.name}`;

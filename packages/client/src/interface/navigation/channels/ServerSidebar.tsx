@@ -694,6 +694,7 @@ function Category(
     },
 ) {
   const state = useState();
+  const client = useClient();
   const isOpen = () => state.layout.getSectionState(props.category.id, true);
 
   const channels = createMemo(() =>
@@ -704,7 +705,7 @@ function Category(
         isOpen() ||
         channel.unread ||
         channel.id === props.channelId ||
-        threadInfo(channel.server?.channels.find((c) => c.id === props.channelId))?.parent === channel.id),
+        threadInfo(client().channels.get(props.channelId ?? ""))?.parent === channel.id),
     ),
   );
 
@@ -1251,8 +1252,9 @@ const ChannelIcon = styled("img", {
  * Open threads under their channel, hooked on with a little corner line
  */
 function ThreadRows(props: { parent: Channel; currentId?: string }) {
+  const client = useClient();
   const threads = createMemo(() =>
-    threadsOf(props.parent, true).filter((c) => !threadInfo(c)!.closed || c.id === props.currentId),
+    threadsOf(props.parent, true, client()).filter((c) => !threadInfo(c)!.closed || c.id === props.currentId),
   );
   return (
     <Show when={threads().length}>
@@ -1260,13 +1262,16 @@ function ThreadRows(props: { parent: Channel; currentId?: string }) {
         <For each={threads()}>
           {(thread) => (
             <a
-              href={`/server/${thread.serverId}/channel/${thread.id}`}
+              href={`/server/${props.parent.serverId}/channel/${thread.id}`}
               class="thread"
               data-active={thread.id === props.currentId ? "" : undefined}
               data-unread={thread.unread && thread.id !== props.currentId ? "" : undefined}
             >
               <span class="hook" />
               <span class="name">{thread.name}</span>
+              <Show when={threadInfo(thread)?.private}>
+                <Symbol size={14}>lock</Symbol>
+              </Show>
             </a>
           )}
         </For>
@@ -1313,5 +1318,5 @@ const threadList = css({
     borderBottomLeftRadius: "6px",
     pointerEvents: "none",
   },
-  "& .name": { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+  "& .name": { flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
 });
