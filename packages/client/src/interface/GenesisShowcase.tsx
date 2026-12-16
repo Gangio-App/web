@@ -86,7 +86,7 @@ const HERO_ART = "/assets/web/genesis_page/genesis_page_header_bg.webp";
 /**
  * The top of the page: the silk artwork edge to edge, the Genesis mark
  * floating in 3D and following the pointer, and the main button in a moving
- * halo. Fades into the page below.
+ * button. Fades into the page below.
  */
 export function GenesisHero(props: {
   tier: number;
@@ -143,10 +143,14 @@ export function GenesisHero(props: {
       <div class="copy">
         <Show when={props.active}>
           <span class="eyebrow">
-            <i />
-            <Trans>
-              You're {name(props.tier)} · {props.monthsHeld} months
-            </Trans>
+            <Show
+              when={props.monthsHeld >= 1}
+              fallback={<Trans>{name(props.tier)} · your first month</Trans>}
+            >
+              <Trans>
+                {name(props.tier)} · {props.monthsHeld} months
+              </Trans>
+            </Show>
           </span>
         </Show>
         <h1>Genesis</h1>
@@ -157,32 +161,36 @@ export function GenesisHero(props: {
           </Trans>
         </p>
         <Show when={!props.active}>
-          <span class="halo">
-            <span class="glow" aria-hidden="true" />
-            <button class="cta" ref={cta} onClick={props.onCta}>
-              <Show when={props.trial} fallback={<Trans>Get Genesis</Trans>}>
-                <Trans>Start your free month</Trans>
-              </Show>
-            </button>
-          </span>
+          <button class="cta" ref={cta} onClick={props.onCta}>
+            <Show when={props.trial} fallback={<Trans>Get Genesis</Trans>}>
+              <Trans>Start your free month</Trans>
+            </Show>
+          </button>
           <span class="fine">
             <Trans>from $3.33 a month · cancel any time</Trans>
           </span>
         </Show>
-        <div class="chips">
-          <span>
-            <Symbol size={16}>rocket_launch</Symbol>
-            <Trans>2 server boosts</Trans>
-          </span>
-          <span>
-            <GangCoin size={16} />
-            <Trans>1,000 coins a month</Trans>
-          </span>
-          <span>
-            <Symbol size={16}>sell</Symbol>
-            <Trans>10% off the shop</Trans>
-          </span>
-        </div>
+        {/* what you get, as three plain figures */}
+        <dl class="stats">
+          <div>
+            <dt>2</dt>
+            <dd>
+              <Trans>server boosts</Trans>
+            </dd>
+          </div>
+          <div>
+            <dt>1,000</dt>
+            <dd>
+              <Trans>coins a month</Trans>
+            </dd>
+          </div>
+          <div>
+            <dt>10%</dt>
+            <dd>
+              <Trans>off the shop</Trans>
+            </dd>
+          </div>
+        </dl>
         {props.children}
       </div>
     </HeroStage>
@@ -636,100 +644,55 @@ const HeroStage = styled("div", {
     "& .copy > :nth-child(n+6)": { animationDelay: "0.4s" },
 
     "& .eyebrow": {
-      display: "inline-flex",
-      alignItems: "center",
-      gap: "8px",
-      padding: "6px 14px",
-      borderRadius: "999px",
       fontSize: "12px",
-      fontWeight: 800,
-      letterSpacing: "0.06em",
+      fontWeight: 700,
+      letterSpacing: "0.14em",
       textTransform: "uppercase",
-      background: "rgba(255, 255, 255, 0.1)",
-      backdropFilter: "blur(12px)",
-      boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.14)",
+      color: "rgba(255, 255, 255, 0.66)",
     },
-    "& .eyebrow i": { width: "7px", height: "7px", borderRadius: "50%", background: "#10b981" },
     "& h1": {
-      margin: 0,
-      fontSize: "clamp(44px, 7vw, 76px)",
-      fontWeight: 900,
-      lineHeight: 0.95,
-      letterSpacing: "0.02em",
+      margin: "2px 0 6px",
+      fontFamily: "\"Boldonse\", var(--fonts-primary, sans-serif)",
+      fontSize: "clamp(40px, 7.2vw, 78px)",
+      fontWeight: 400,
+      // the face has tall built-in line metrics
+      lineHeight: 1.25,
+      letterSpacing: "0.01em",
       textTransform: "uppercase",
     },
     "& .lead": { margin: 0, maxWidth: "520px", fontSize: "16px", lineHeight: 1.55, color: "rgba(255, 255, 255, 0.82)" },
 
-    // white button in a slowly moving coloured halo (blurred strips behind it)
-    "& .halo": { position: "relative", isolation: "isolate", display: "inline-flex", marginTop: "8px", borderRadius: "14px" },
-    "& .glow": {
-      position: "absolute",
-      inset: "-10px -18px",
-      zIndex: -1,
-      overflow: "hidden",
-      borderRadius: "inherit",
-      opacity: 0.75,
-      filter: "blur(18px)",
-      pointerEvents: "none",
-      transition: "opacity 0.2s, transform 0.2s",
-    },
-    "& .glow::before, & .glow::after": {
-      content: '""',
-      position: "absolute",
-      left: 0,
-      width: "200%",
-      height: "50%",
-    },
-    "& .glow::before": {
-      top: 0,
-      background:
-        "repeating-linear-gradient(90deg, #7C5CFF, #4F6BFF 10%, #A63BF0 20%, #F0407F 30%, #E8A317 40%, #7C5CFF 50%)",
-      animation: "gangioHaloLeft 9s linear infinite",
-    },
-    "& .glow::after": {
-      bottom: 0,
-      background:
-        "repeating-linear-gradient(90deg, #F0407F, #7C5CFF 10%, #10b981 20%, #4F6BFF 30%, #A63BF0 40%, #F0407F 50%)",
-      transform: "translateX(-50%)",
-      animation: "gangioHaloRight 9s linear infinite",
-    },
-    "& .halo:hover .glow": { opacity: 0.95, transform: "scale(1.06)" },
     "& .cta": {
-      height: "54px",
-      padding: "0 32px",
+      marginTop: "6px",
+      height: "50px",
+      padding: "0 30px",
       border: "none",
-      borderRadius: "14px",
+      borderRadius: "12px",
       cursor: "pointer",
       font: "inherit",
-      fontSize: "16.5px",
+      fontSize: "16px",
       fontWeight: 800,
       color: "#140f2e",
       background: "#fff",
-      boxShadow: "0 10px 28px -8px rgba(5, 4, 20, 0.8)",
       transition: "transform 0.15s, background 0.15s",
-      _hover: { transform: "translateY(-1px)", background: "#f3f0ff" },
+      _hover: { background: "#ece8ff" },
       _active: { transform: "scale(0.97)" },
     },
-    "& .fine": { fontSize: "13px", fontWeight: 600, color: "rgba(255, 255, 255, 0.7)" },
-    "& .chips": { display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "8px", marginTop: "10px" },
-    "& .chips span": {
-      display: "inline-flex",
-      alignItems: "center",
-      gap: "7px",
-      padding: "8px 14px",
-      borderRadius: "999px",
-      fontSize: "13px",
-      fontWeight: 700,
-      background: "rgba(255, 255, 255, 0.08)",
-      backdropFilter: "blur(14px)",
-      boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.12)",
+    "& .fine": { fontSize: "13px", fontWeight: 600, color: "rgba(255, 255, 255, 0.62)" },
+    // three figures split by thin rules: no chips
+    "& .stats": {
+      display: "flex",
+      margin: "18px 0 0",
+      padding: "16px 0 0",
+      borderTop: "1px solid rgba(255, 255, 255, 0.14)",
     },
-    "& .pill": {
-      alignSelf: "center !important",
-      color: "rgba(255, 255, 255, 0.75) !important",
-      background: "rgba(255, 255, 255, 0.08) !important",
-    },
-
+    "& .stats > div": { padding: "0 26px", display: "flex", flexDirection: "column", gap: "4px" },
+    "& .stats > div + div": { borderLeft: "1px solid rgba(255, 255, 255, 0.14)" },
+    "& .stats dt": { fontSize: "22px", fontWeight: 800, letterSpacing: "-0.01em", fontVariantNumeric: "tabular-nums" },
+    "& .stats dd": { margin: 0, fontSize: "12.5px", fontWeight: 600, color: "rgba(255, 255, 255, 0.62)" },
+    "@media (max-width: 560px)": { "& .stats > div": { padding: "0 14px" } },
+    // test mode / payments soon: a quiet line, not a badge
+    "& .pill": { fontSize: "12.5px", fontWeight: 600, color: "rgba(255, 255, 255, 0.5)" },
     "@media (prefers-reduced-motion: reduce)": {
       "& *": { animation: "none !important" },
     },
@@ -757,7 +720,7 @@ const FloatBar = styled("div", {
     "&[data-show]": { opacity: 1, transform: "none", pointerEvents: "auto" },
     "& img": { width: "36px", height: "36px", borderRadius: "10px" },
     "& .t": { display: "flex", flexDirection: "column", textAlign: "left", marginRight: "8px" },
-    "& .t strong": { fontSize: "14px", fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.03em" },
+    "& .t strong": { fontFamily: "\"Boldonse\", var(--fonts-primary, sans-serif)", fontSize: "12px", fontWeight: 400, lineHeight: 1.6, textTransform: "uppercase" },
     "& .t span": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
     "& button": {
       height: "40px",

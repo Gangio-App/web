@@ -68,6 +68,9 @@ importers:
       '@fontsource/bitter':
         specifier: ^5.2.9
         version: 5.2.9
+      '@fontsource/boldonse':
+        specifier: 5.3.1
+        version: 5.3.1
       '@fontsource/comic-neue':
         specifier: ^5.2.6
         version: 5.2.6
@@ -2328,6 +2331,9 @@ packages:
 
   '@fontsource/bitter@5.2.9':
     resolution: {integrity: sha512-DnD+XBw7BH0pfR2//T7iC3Xgoo5EGM+vTbx5OHNKFPWLHdDvrFkn0uUpAxlKHJ93qry9hjxT8ai2gWPEInUzOg==}
+
+  '@fontsource/boldonse@5.3.1':
+    resolution: {integrity: sha512-usPlb/evacCiW5tZ1YR6Q9l7CO/IOyANI73c6dw8GyymqpECiG4s75pg4eNk9SFIMxkNYQWKlRKgWGIOiLLf+w==}
 
   '@fontsource/comic-neue@5.2.6':
     resolution: {integrity: sha512-FhI/0GU20Dgv/7K50UqyFSNAThevYk2hDv9D9UFYYd3HaGJxH82ujtssJD5am36kxy6nFlSM8rafL3lEoSshJQ==}
@@ -9235,6 +9241,8 @@ snapshots:
   '@fontsource/atkinson-hyperlegible@5.2.7': {}
 
   '@fontsource/bitter@5.2.9': {}
+
+  '@fontsource/boldonse@5.3.1': {}
 
   '@fontsource/comic-neue@5.2.6': {}
 

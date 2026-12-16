@@ -84,6 +84,17 @@ msgstr "{0, plural, one {# engellenen mesaj} other {# engellenen mesaj}}"
 msgid "{0, plural, one {Drop to upload} other {Drop # files}}"
 msgstr "{0, plural, one {Yüklemek için bırak} other {# dosyayı bırak}}"
 
+#. placeholder {0}: name(props.tier)
+#. placeholder {1}: props.monthsHeld
+#: src/interface/GenesisShowcase.tsx
+msgid "{0} · {1} months"
+msgstr "{0} · {1} ay"
+
+#. placeholder {0}: name(props.tier)
+#: src/interface/GenesisShowcase.tsx
+msgid "{0} · your first month"
+msgstr "{0} · ilk ayın"
+
 #. placeholder {0}: users() .slice(0, -1) .map((user) => user!.username) .join(", ")
 #. placeholder {1}: users().slice(-1)[0]!.username
 #: components/ui/components/features/messaging/composition/TypingIndicator.tsx
@@ -858,8 +869,8 @@ msgid "1 year · {0}"
 msgstr "1 yıl · {0}"
 
 #: src/interface/GenesisShowcase.tsx
-msgid "1,000 coins a month"
-msgstr "Ayda 1.000 coin"
+#~ msgid "1,000 coins a month"
+#~ msgstr "Ayda 1.000 coin"
 
 #: src/interface/Genesis.tsx
 #~ msgid "1,000 Gang Coins every month"
@@ -907,8 +918,8 @@ msgid "10% off the Gang Shop"
 msgstr "Gang Shop'ta %10 indirim"
 
 #: src/interface/GenesisShowcase.tsx
-msgid "10% off the shop"
-msgstr "Mağazada %10 indirim"
+#~ msgid "10% off the shop"
+#~ msgstr "Mağazada %10 indirim"
 
 #~ msgid "10m"
 #~ msgstr "10d"
@@ -946,8 +957,8 @@ msgstr "1440p 60 fps ekran paylaşımı"
 #~ msgstr "1d"
 
 #: src/interface/GenesisShowcase.tsx
-msgid "2 server boosts"
-msgstr "2 sunucu takviyesi"
+#~ msgid "2 server boosts"
+#~ msgstr "2 sunucu takviyesi"
 
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 msgid "2 to 4 letters or numbers."
@@ -2838,6 +2849,10 @@ msgstr "Kodlar Genesis süresi veya Gang Coin içerebilir. Her kod bir kez çal�
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Codes work for 24 hours. Only share it with your parent or guardian."
 msgstr "Kodlar 24 saat geçerlidir. Sadece ebeveyninle veya velinle paylaş."
+
+#: src/interface/GenesisShowcase.tsx
+msgid "coins a month"
+msgstr "ayda coin"
 
 #: src/interface/GenesisShowcase.tsx
 #: components/app/interface/GenesisCard.tsx
@@ -8064,6 +8079,10 @@ msgstr "Şu an {category} içinde"
 msgid "Off"
 msgstr "Kapalı"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "off the shop"
+msgstr "mağazada indirim"
+
 #: components/modal/modals/CreateServer.tsx
 msgid "off-topic"
 msgstr "konu-dışı"
@@ -10102,6 +10121,10 @@ msgstr "Sunucu takviyecisi"
 #: components/app/interface/BoosterIcon.tsx
 msgid "Server booster since {since}"
 msgstr "{since} tarihinden beri sunucu boostçusu"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "server boosts"
+msgstr "sunucu takviyesi"
 
 #: src/interface/GenesisShowcase.tsx
 #: src/interface/GangCoins.tsx
@@ -13259,11 +13282,9 @@ msgstr "Çevrimdışı görüneceksin"
 msgid "You'll come right back to this invite after signing in."
 msgstr "Giriş yaptıktan sonra doğrudan bu davete döneceksin."
 
-#. placeholder {0}: name(props.tier)
-#. placeholder {1}: props.monthsHeld
 #: src/interface/GenesisShowcase.tsx
-msgid "You're {0} · {1} months"
-msgstr "{0} seviyesindesin · {1} ay"
+#~ msgid "You're {0} · {1} months"
+#~ msgstr "{0} seviyesindesin · {1} ay"
 
 #: components/modal/modals/Badges.tsx
 msgid "You're a Genesis member"

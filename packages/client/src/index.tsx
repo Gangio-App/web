@@ -34,6 +34,8 @@ import { GenesisCardHost } from "@revolt/app/interface/GenesisCard";
 
 /* @refresh reload */
 import "@revolt/ui/styles";
+// display face for the Genesis and Gang Shop titles
+import "@fontsource/boldonse/400.css";
 
 import AuthPage from "./Auth";
 import Interface from "./Interface";

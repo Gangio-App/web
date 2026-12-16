@@ -84,6 +84,17 @@ msgstr "{0, plural, one {# blocked message} other {# blocked messages}}"
 msgid "{0, plural, one {Drop to upload} other {Drop # files}}"
 msgstr "{0, plural, one {Drop to upload} other {Drop # files}}"
 
+#. placeholder {0}: name(props.tier)
+#. placeholder {1}: props.monthsHeld
+#: src/interface/GenesisShowcase.tsx
+msgid "{0} · {1} months"
+msgstr "{0} · {1} months"
+
+#. placeholder {0}: name(props.tier)
+#: src/interface/GenesisShowcase.tsx
+msgid "{0} · your first month"
+msgstr "{0} · your first month"
+
 #. placeholder {0}: users() .slice(0, -1) .map((user) => user!.username) .join(", ")
 #. placeholder {1}: users().slice(-1)[0]!.username
 #: components/ui/components/features/messaging/composition/TypingIndicator.tsx
@@ -882,8 +893,8 @@ msgid "1 year · {0}"
 msgstr "1 year · {0}"
 
 #: src/interface/GenesisShowcase.tsx
-msgid "1,000 coins a month"
-msgstr "1,000 coins a month"
+#~ msgid "1,000 coins a month"
+#~ msgstr "1,000 coins a month"
 
 #: src/interface/Genesis.tsx
 #~ msgid "1,000 Gang Coins every month"
@@ -931,8 +942,8 @@ msgid "10% off the Gang Shop"
 msgstr "10% off the Gang Shop"
 
 #: src/interface/GenesisShowcase.tsx
-msgid "10% off the shop"
-msgstr "10% off the shop"
+#~ msgid "10% off the shop"
+#~ msgstr "10% off the shop"
 
 #~ msgid "10m"
 #~ msgstr "10m"
@@ -970,8 +981,8 @@ msgstr "1440p 60 fps screen share"
 #~ msgstr "1m"
 
 #: src/interface/GenesisShowcase.tsx
-msgid "2 server boosts"
-msgstr "2 server boosts"
+#~ msgid "2 server boosts"
+#~ msgstr "2 server boosts"
 
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 msgid "2 to 4 letters or numbers."
@@ -2882,6 +2893,10 @@ msgstr "Codes can carry Genesis time or Gang Coins. Each code works once."
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Codes work for 24 hours. Only share it with your parent or guardian."
 msgstr "Codes work for 24 hours. Only share it with your parent or guardian."
+
+#: src/interface/GenesisShowcase.tsx
+msgid "coins a month"
+msgstr "coins a month"
 
 #: src/interface/GenesisShowcase.tsx
 #: components/app/interface/GenesisCard.tsx
@@ -8182,6 +8197,10 @@ msgstr "Now in {category}"
 msgid "Off"
 msgstr "Off"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "off the shop"
+msgstr "off the shop"
+
 #: components/modal/modals/CreateServer.tsx
 msgid "off-topic"
 msgstr "off-topic"
@@ -10239,6 +10258,10 @@ msgstr "Server booster"
 #: components/app/interface/BoosterIcon.tsx
 msgid "Server booster since {since}"
 msgstr "Server booster since {since}"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "server boosts"
+msgstr "server boosts"
 
 #: src/interface/GenesisShowcase.tsx
 #: src/interface/GangCoins.tsx
@@ -13383,11 +13406,9 @@ msgstr "You'll appear offline"
 msgid "You'll come right back to this invite after signing in."
 msgstr "You'll come right back to this invite after signing in."
 
-#. placeholder {0}: name(props.tier)
-#. placeholder {1}: props.monthsHeld
 #: src/interface/GenesisShowcase.tsx
-msgid "You're {0} · {1} months"
-msgstr "You're {0} · {1} months"
+#~ msgid "You're {0} · {1} months"
+#~ msgstr "You're {0} · {1} months"
 
 #: components/modal/modals/Badges.tsx
 msgid "You're a Genesis member"
