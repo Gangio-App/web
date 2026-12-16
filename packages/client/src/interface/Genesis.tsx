@@ -224,15 +224,6 @@ export function Genesis() {
     }
   }
 
-  async function setBoost(slot: number, server: string | null) {
-    setError(undefined);
-    try {
-      mutate(await call<Me>("boost", token(), { slot, server }));
-    } catch (e) {
-      setError((e as Error).message);
-    }
-  }
-
   function copy(text: string) {
     navigator.clipboard.writeText(text);
     setCopied(text);
@@ -242,7 +233,6 @@ export function Genesis() {
   const plan = (key: string) => catalog()?.plans[key];
   const can = (key: string) => !!catalog()?.ready && !!plan(key)?.available;
   const until = () => (me()?.until ? new Date(me()!.until!).toLocaleDateString() : "");
-  const myServers = () => [...client().servers.values()].sort((a, b) => a.name.localeCompare(b.name));
 
   const plans = () => [
     { key: "genesis_1m", title: t`Monthly`, per: t`a month`, note: t`Cancel any time` },
@@ -324,9 +314,9 @@ export function Genesis() {
                 <Trans>Your boosts</Trans>
               </h2>
               <p class="sub">
-                <Trans>Each boost counts toward a server's level while you're a member.</Trans>
+                <Trans>Genesis comes with 2 server boosts. Use them from any server's Boost page.</Trans>
               </p>
-              <BoostSlots slots={me()!.boost_servers} servers={myServers()} onSet={setBoost} />
+              <BoostSlots slots={me()!.boost_servers} />
             </Section>
           </Show>
 

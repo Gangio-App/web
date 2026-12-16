@@ -18,6 +18,8 @@ import {
   UPLOAD_LIMITS,
 } from "@revolt/common/lib/gangio";
 import { useState } from "@revolt/state";
+import { useModals } from "@revolt/modal";
+import { useNavigate } from "@revolt/routing";
 import { Avatar, NameGlow } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
@@ -26,6 +28,134 @@ import { BoosterCelebration } from "@revolt/app/interface/BoosterCelebration";
 import { ServerSettingsProps } from "../ServerSettings";
 
 export const BOOST_BADGE = "/assets/web/boosted.webp";
+
+/**
+ * Genesis members get 2 boosts: one tap puts a free one on this server
+ */
+function GenesisBoost(props: {
+  server: string;
+  token?: string;
+  onUsed: (status: BoostStatus) => void;
+  onError: (message: string) => void;
+}) {
+  const navigate = useNavigate();
+  const { closeAll } = useModals();
+  const [me, { mutate }] = createResource(
+    () => props.token,
+    (token) =>
+      fetch("/api/billing/public/me", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token }),
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null) as Promise<{ active: boolean; boost_servers: (string | null)[] } | null>,
+  );
+  const [busy, setBusy] = createSignal(false);
+  const slots = () => me()?.boost_servers ?? [];
+  const free = () => slots().indexOf(null);
+  const left = () => slots().filter((s) => !s).length;
+  const here = () => slots().filter((s) => s === props.server).length;
+
+  async function use() {
+    if (free() < 0) return;
+    setBusy(true);
+    try {
+      const res = await fetch("/api/billing/public/boost", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: props.token, slot: free(), server: props.server }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error ?? "Request failed");
+      mutate(data);
+      props.onUsed(await boostStatus(props.token, props.server));
+    } catch (e) {
+      props.onError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Show when={me()}>
+      <GenesisRow>
+        <img src="/assets/badges/genesis-tier-1.svg" alt="" />
+        <div class="text">
+          <strong>
+            <Show when={me()!.active} fallback={<Trans>Get 2 free boosts with Genesis</Trans>}>
+              <Show when={left()} fallback={<Trans>All your Genesis boosts are in use</Trans>}>
+                {left() === 1 ? <Trans>You have 1 Genesis boost</Trans> : <Trans>You have {left()} Genesis boosts</Trans>}
+              </Show>
+            </Show>
+          </strong>
+          <span>
+            <Show
+              when={here()}
+              fallback={<Trans>A Genesis boost counts like any boost and lasts as long as your Genesis.</Trans>}
+            >
+              {here() === 1 ? (
+                <Trans>1 of yours is boosting this server.</Trans>
+              ) : (
+                <Trans>{here()} of yours are boosting this server.</Trans>
+              )}
+            </Show>
+          </span>
+        </div>
+        <Show
+          when={me()!.active}
+          fallback={
+            <button
+              onClick={() => {
+                closeAll();
+                navigate("/genesis");
+              }}
+            >
+              <Trans>See Genesis</Trans>
+            </button>
+          }
+        >
+          <Show when={left()}>
+            <button class="use" disabled={busy()} onClick={use}>
+              <Trans>Boost this server</Trans>
+            </button>
+          </Show>
+        </Show>
+      </GenesisRow>
+    </Show>
+  );
+}
+
+const GenesisRow = styled("div", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "14px",
+    padding: "14px 16px",
+    borderRadius: "14px",
+    background: "var(--md-sys-color-surface-container-high)",
+    boxShadow: "inset 0 0 0 1px color-mix(in srgb, #7C5CFF 35%, transparent)",
+    "& > img": { width: "34px", height: "34px", flexShrink: 0 },
+    "& .text": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "2px" },
+    "& strong": { fontSize: "15px", fontWeight: 700 },
+    "& span": { fontSize: "13px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& button": {
+      flexShrink: 0,
+      height: "36px",
+      padding: "0 16px",
+      border: "none",
+      borderRadius: "10px",
+      font: "inherit",
+      fontSize: "14px",
+      fontWeight: 700,
+      cursor: "pointer",
+      color: "var(--md-sys-color-on-surface)",
+      background: "var(--md-sys-color-surface-container-highest)",
+      _disabled: { opacity: 0.6, cursor: "default" },
+    },
+    "& button.use": { color: "#fff", background: "#7C5CFF", _hover: { background: "#6c4cf0" } },
+  },
+});
 
 /**
  * Server Boost page: level progress, perks per level, boosters and the boost button
@@ -331,6 +461,21 @@ export function ServerBoost(props: ServerSettingsProps) {
               </div>
             </Pool>
           </Hero>
+
+          <GenesisBoost
+            server={props.server.id}
+            token={token()}
+            onUsed={(next) => {
+              const me = client().user?.id;
+              if (me) markBooster(me);
+              const before = status()?.tier ?? 0;
+              mutate((s) => ({ ...s!, ...next }));
+              setPopup({ firstTime: false, levelUp: (next.tier ?? 0) > before ? next.tier : undefined });
+              setCelebrate(true);
+              setTimeout(() => setCelebrate(false), 1400);
+            }}
+            onError={setError}
+          />
 
           <Show when={error()}>
             <ErrorText>{error()}</ErrorText>

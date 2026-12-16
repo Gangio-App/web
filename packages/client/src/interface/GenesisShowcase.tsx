@@ -1076,126 +1076,52 @@ const Faq = styled("div", {
 });
 
 /**
- * Your Genesis boosts as big cards: the server you put each one on, with its
- * banner behind, or an empty slot with a picker
+ * Your Genesis boosts, read only: where each one went, or that it's ready.
+ * You use them from a server's Boost page, like any other boost
  */
-export function BoostSlots(props: {
-  slots: (string | null)[];
-  servers: Server[];
-  onSet: (slot: number, server: string | null) => void;
-}) {
-  const { t } = useLingui();
+export function BoostSlots(props: { slots: (string | null)[] }) {
   const client = useClient();
-  const [picking, setPicking] = createSignal<number>();
-  const [query, setQuery] = createSignal("");
   const server = (id: string | null) => (id ? client().servers.get(id) : undefined);
-  const list = () => {
-    const q = query().trim().toLowerCase();
-    return props.servers.filter((s) => !q || s.name.toLowerCase().includes(q));
-  };
-  const pick = (slot: number, id: string | null) => {
-    props.onSet(slot, id);
-    setPicking();
-    setQuery("");
-  };
 
   return (
     <Slots>
       <For each={props.slots}>
-        {(id, i) => (
-          <div class="slot" data-on={server(id) ? "" : undefined} ref={tilt} data-tilt="4">
-            <Show
-              when={server(id)}
-              fallback={
-                <div class="empty">
-                  <span class="rocket">
-                    <img src="/assets/web/boosted.webp" alt="" draggable={false} />
-                  </span>
-                  <strong>
-                    <Trans>Boost {i() + 1} is free</Trans>
-                  </strong>
-                  <span class="hint">
-                    <Trans>Put it on a server to help it level up.</Trans>
-                  </span>
-                  <button class="go" onClick={() => setPicking(i())}>
-                    <Symbol size={18}>add</Symbol>
-                    <Trans>Pick a server</Trans>
-                  </button>
-                </div>
-              }
-            >
-              {(s) => (
-                <>
-                  <div class="bg" style={{ "background-image": s().bannerURL ? `url("${s().bannerURL}")` : undefined }} />
-                  <div class="body">
-                    <span class="live">
-                      <i />
-                      <Trans>Boosting</Trans>
+        {(id) => (
+          <div class="slot" data-on={id ? "" : undefined}>
+            <span class="icon">
+              <Show
+                when={server(id)}
+                fallback={<img src="/assets/web/boosted.webp" alt="" draggable={false} />}
+              >
+                {(s) => (
+                  <Show when={s().animatedIconURL} fallback={<b>{s().name.slice(0, 1)}</b>}>
+                    <img src={s().animatedIconURL} alt="" />
+                  </Show>
+                )}
+              </Show>
+            </span>
+            <div class="text">
+              <Show
+                when={id}
+                fallback={
+                  <>
+                    <strong>
+                      <Trans>Ready to use</Trans>
+                    </strong>
+                    <span>
+                      <Trans>Open a server's settings, go to Boost and use it there.</Trans>
                     </span>
-                    <div class="who">
-                      <span class="icon">
-                        <Show when={s().animatedIconURL} fallback={<b>{s().name.slice(0, 1)}</b>}>
-                          <img src={s().animatedIconURL} alt="" />
-                        </Show>
-                      </span>
-                      <div>
-                        <strong>{s().name}</strong>
-                        <span>
-                          <Show when={serverBoostLevel(s().id)} fallback={<Trans>Not levelled yet</Trans>}>
-                            {(lvl) => <Trans>Level {lvl()}</Trans>}
-                          </Show>
-                        </span>
-                      </div>
-                    </div>
-                    <div class="actions">
-                      <button onClick={() => setPicking(i())}>
-                        <Symbol size={17}>swap_horiz</Symbol>
-                        <Trans>Move</Trans>
-                      </button>
-                      <button class="off" onClick={() => pick(i(), null)}>
-                        <Trans>Remove</Trans>
-                      </button>
-                    </div>
-                  </div>
-                </>
-              )}
-            </Show>
-
-            {/* the picker slides up over the card */}
-            <Show when={picking() === i()}>
-              <div class="picker">
-                <div class="top">
-                  <input
-                    placeholder={t`Find a server`}
-                    value={query()}
-                    onInput={(e) => setQuery(e.currentTarget.value)}
-                    ref={(el) => setTimeout(() => el.focus())}
-                  />
-                  <button class="x" onClick={() => setPicking()} aria-label={t`Close`}>
-                    <Symbol size={18}>close</Symbol>
-                  </button>
-                </div>
-                <div class="list">
-                  <For each={list()}>
-                    {(s) => (
-                      <button class="srv" data-current={s.id === id ? "" : undefined} onClick={() => pick(i(), s.id)}>
-                        <span class="icon">
-                          <Show when={s.animatedIconURL} fallback={<b>{s.name.slice(0, 1)}</b>}>
-                            <img src={s.animatedIconURL} alt="" />
-                          </Show>
-                        </span>
-                        <span class="n">{s.name}</span>
-                        <Show when={props.slots.includes(s.id)}>
-                          <Symbol size={18} fill>
-                            rocket_launch
-                          </Symbol>
-                        </Show>
-                      </button>
-                    )}
-                  </For>
-                </div>
-              </div>
-            </Show>
+                  </>
+                }
+              >
+                <strong>{server(id)?.name ?? <Trans>A server you left</Trans>}</strong>
+                <span>
+                  <Show when={serverBoostLevel(id!)} fallback={<Trans>Boosting</Trans>}>
+                    {(lvl) => <Trans>Boosting · Level {lvl()}</Trans>}
+                  </Show>
+                </span>
+              </Show>
+            </div>
           </div>
         )}
       </For>
@@ -1206,198 +1132,34 @@ export function BoostSlots(props: {
 const Slots = styled("div", {
   base: {
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-    gap: "14px",
+    gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+    gap: "10px",
     "& .slot": {
-      position: "relative",
-      minHeight: "210px",
-      overflow: "hidden",
-      borderRadius: "22px",
-      background:
-        "linear-gradient(180deg, color-mix(in srgb, var(--md-sys-color-surface-container-high) 92%, transparent), color-mix(in srgb, var(--md-sys-color-surface-container) 70%, transparent))",
-      backdropFilter: "blur(16px)",
-      boxShadow: "0 22px 44px -22px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.07)",
-      transform: "perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))",
-      transition: "transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s",
-    },
-    "& .slot[data-on]": {
-      boxShadow:
-        "0 26px 50px -24px color-mix(in srgb, #10b981 55%, transparent), inset 0 0 0 1px color-mix(in srgb, #10b981 45%, transparent)",
-    },
-
-    // empty slot: dashed outline that slowly breathes, rocket floating
-    "& .empty": {
-      position: "absolute",
-      inset: "8px",
       display: "flex",
-      flexDirection: "column",
       alignItems: "center",
-      justifyContent: "center",
-      gap: "6px",
-      borderRadius: "16px",
-      border: "2px dashed color-mix(in srgb, var(--md-sys-color-on-surface) 14%, transparent)",
-      textAlign: "center",
-      transition: "border-color 0.2s",
+      gap: "14px",
+      padding: "14px 16px",
+      borderRadius: "14px",
+      background: "var(--md-sys-color-surface-container-high)",
+      boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
     },
-    "& .slot:hover .empty": { borderColor: "color-mix(in srgb, #10b981 60%, transparent)" },
-    "& .rocket": { display: "grid", placeItems: "center", width: "64px", height: "64px", animation: "gangioFloat 3.5s ease-in-out infinite" },
-    "& .rocket img": { width: "56px", height: "56px", filter: "grayscale(0.6) brightness(0.85)", transition: "filter 0.3s" },
-    "& .slot:hover .rocket img": { filter: "none" },
-    "& .empty strong": { fontSize: "16px", fontWeight: 800 },
-    "& .hint": { fontSize: "13px", color: "var(--md-sys-color-on-surface-variant)" },
-    "& .go": {
-      display: "inline-flex",
-      alignItems: "center",
-      gap: "6px",
-      marginTop: "6px",
-      height: "38px",
-      padding: "0 16px",
-      border: "none",
-      borderRadius: "11px",
-      cursor: "pointer",
-      font: "inherit",
-      fontSize: "14px",
-      fontWeight: 800,
-      color: "#fff",
-      background: "#10b981",
-      transition: "transform 0.15s, filter 0.15s",
-      _hover: { filter: "brightness(1.08)", transform: "translateY(-1px)" },
-    },
-
-    // boosting: the server's banner blurred behind, its icon and name on top
-    "& .bg": {
-      position: "absolute",
-      inset: "-20px",
-      backgroundColor: "color-mix(in srgb, #10b981 22%, var(--md-sys-color-surface-container))",
-      backgroundSize: "cover",
-      backgroundPosition: "center",
-      filter: "blur(18px) saturate(1.3) brightness(0.55)",
-      transform: "scale(1.05)",
-      transition: "transform 0.6s",
-    },
-    "& .slot:hover .bg": { transform: "scale(1.12)" },
-    "& .body": {
-      position: "relative",
-      display: "flex",
-      flexDirection: "column",
-      justifyContent: "space-between",
-      gap: "16px",
-      height: "100%",
-      minHeight: "210px",
-      padding: "18px",
-      color: "#fff",
-    },
-    "& .live": {
-      alignSelf: "flex-start",
-      display: "inline-flex",
-      alignItems: "center",
-      gap: "7px",
-      padding: "5px 11px",
-      borderRadius: "999px",
-      fontSize: "11.5px",
-      fontWeight: 900,
-      letterSpacing: "0.06em",
-      textTransform: "uppercase",
-      background: "rgba(16, 185, 129, 0.22)",
-      backdropFilter: "blur(10px)",
-      boxShadow: "inset 0 0 0 1px rgba(16, 185, 129, 0.5)",
-    },
-    "& .live i": { width: "7px", height: "7px", borderRadius: "50%", background: "#10b981", animation: "gangioBlink 1.6s ease-in-out infinite" },
-    "& .who": { display: "flex", alignItems: "center", gap: "14px" },
-    "& .who strong": { display: "block", fontSize: "19px", fontWeight: 900, textShadow: "0 2px 10px rgba(0,0,0,0.5)" },
-    "& .who span:not(.icon)": { fontSize: "13px", fontWeight: 600, color: "rgba(255,255,255,0.75)" },
     "& .icon": {
+      display: "grid",
+      placeItems: "center",
       flexShrink: 0,
-      display: "grid",
-      placeItems: "center",
-      width: "60px",
-      height: "60px",
+      width: "44px",
+      height: "44px",
       overflow: "hidden",
-      borderRadius: "18px",
-      fontSize: "22px",
-      fontWeight: 900,
-      background: "var(--md-sys-color-surface-container-highest)",
-      boxShadow: "0 10px 24px -8px rgba(0,0,0,0.7), 0 0 0 2px rgba(255,255,255,0.12)",
-    },
-    "& .icon img": { width: "100%", height: "100%", objectFit: "cover" },
-    "& .actions": { display: "flex", gap: "8px" },
-    "& .actions button": {
-      display: "inline-flex",
-      alignItems: "center",
-      gap: "6px",
-      height: "36px",
-      padding: "0 14px",
-      border: "none",
-      borderRadius: "10px",
-      cursor: "pointer",
-      font: "inherit",
-      fontSize: "13.5px",
+      borderRadius: "12px",
       fontWeight: 800,
-      color: "#fff",
-      background: "rgba(255, 255, 255, 0.14)",
-      backdropFilter: "blur(10px)",
-      transition: "background 0.15s",
-      _hover: { background: "rgba(255, 255, 255, 0.24)" },
-    },
-    "& .actions .off:hover": { background: "var(--md-sys-color-error)" },
-
-    // server picker over the card
-    "& .picker": {
-      position: "absolute",
-      inset: 0,
-      zIndex: 2,
-      display: "flex",
-      flexDirection: "column",
-      gap: "8px",
-      padding: "12px",
-      background: "color-mix(in srgb, var(--md-sys-color-surface-container-high) 94%, transparent)",
-      backdropFilter: "blur(20px)",
-      animation: "gangioRise 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both",
-    },
-    "& .picker .top": { display: "flex", gap: "8px" },
-    "& .picker input": {
-      flex: 1,
-      minWidth: 0,
-      height: "36px",
-      padding: "0 12px",
-      border: "none",
-      borderRadius: "10px",
-      outline: "none",
-      font: "inherit",
-      fontSize: "14px",
-      color: "var(--md-sys-color-on-surface)",
+      fontSize: "18px",
       background: "var(--md-sys-color-surface-container-highest)",
+      "& img": { width: "100%", height: "100%", objectFit: "cover" },
     },
-    "& .picker .x": {
-      display: "grid",
-      placeItems: "center",
-      width: "36px",
-      height: "36px",
-      border: "none",
-      borderRadius: "10px",
-      cursor: "pointer",
-      color: "var(--md-sys-color-on-surface)",
-      background: "var(--md-sys-color-surface-container-highest)",
-    },
-    "& .list": { flex: 1, overflowY: "auto", display: "flex", flexDirection: "column", gap: "2px", maxHeight: "170px" },
-    "& .srv": {
-      display: "flex",
-      alignItems: "center",
-      gap: "10px",
-      padding: "6px 8px",
-      border: "none",
-      borderRadius: "10px",
-      cursor: "pointer",
-      font: "inherit",
-      textAlign: "left",
-      color: "var(--md-sys-color-on-surface)",
-      background: "transparent",
-      _hover: { background: "color-mix(in srgb, #10b981 18%, transparent)" },
-    },
-    "& .srv[data-current]": { background: "color-mix(in srgb, #10b981 14%, transparent)" },
-    "& .srv .icon": { width: "32px", height: "32px", borderRadius: "10px", fontSize: "14px", boxShadow: "none" },
-    "& .srv .n": { flex: 1, minWidth: 0, fontSize: "14px", fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
-    "& .srv .material-symbols-outlined": { color: "#10b981" },
-    "@media (prefers-reduced-motion: reduce)": { "& .rocket": { animation: "none" } },
+    "& .slot:not([data-on]) .icon img": { width: "28px", height: "28px", objectFit: "contain" },
+    "& .text": { display: "flex", flexDirection: "column", gap: "2px", minWidth: 0 },
+    "& strong": { fontSize: "15px", fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+    "& span": { fontSize: "13px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& .slot[data-on] .text span": { color: "#10b981", fontWeight: 600 },
   },
 });
