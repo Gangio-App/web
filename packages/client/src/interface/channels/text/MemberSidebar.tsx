@@ -122,6 +122,13 @@ const LARGE_SERVERS = [
 ];
 
 /**
+ * Online and visible: an Invisible user shows as Offline to everyone else
+ */
+function isOnline(user?: User) {
+  return !!user?.online && user.presence !== "Invisible";
+}
+
+/**
  * Server Member Sidebar
  */
 export function ServerMemberSidebar(props: Props) {
@@ -177,7 +184,7 @@ export function ServerMemberSidebar(props: Props) {
     hoistedRoles.forEach((role) => (byRole[role.id] = []));
 
     for (const member of members) {
-      if (!member.user?.online) {
+      if (!isOnline(member.user)) {
         byRole["offline"].push(member);
         continue;
       }
@@ -291,7 +298,7 @@ export function ServerMemberSidebar(props: Props) {
     return cl.serverMembers.filter(
       (member) =>
         (member.id.server === props.channel.serverId &&
-          member.user?.online) ||
+          isOnline(member.user)) ||
         false,
     ).length;
   });
@@ -794,7 +801,7 @@ function Member(props: { user?: User; member?: ServerMember }) {
         props.member,
       )}
     >
-      <MemberRow data-offline={(props.user ?? props.member?.user)?.online ? undefined : ""}>
+      <MemberRow data-offline={isOnline(props.user ?? props.member?.user) ? undefined : ""}>
         <Nameplate userId={(props.user ?? props.member?.user)?.id} dim />
         <Avatar
           src={user().avatar}
