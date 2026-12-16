@@ -1159,6 +1159,10 @@ msgstr "A mark that grows with you"
 msgid "a month"
 msgstr "a month"
 
+#: src/UpdatePrompt.tsx
+msgid "A new version of Gangio is ready"
+msgstr "A new version of Gangio is ready"
+
 #: components/app/interface/settings/channel/VoiceRoom.tsx
 msgid "A penthouse living room: big TV, deep sofas, a bar, an arcade corner and the city at night"
 msgstr "A penthouse living room: big TV, deep sofas, a bar, an arcade corner and the city at night"
@@ -1401,6 +1405,11 @@ msgstr "Add one above."
 msgid "Add one more step at login. Even if someone gets your password, they can't get in."
 msgstr "Add one more step at login. Even if someone gets your password, they can't get in."
 
+#: src/interface/channels/Threads.tsx
+#: src/interface/channels/Threads.tsx
+msgid "Add people"
+msgstr "Add people"
+
 #: components/ui/components/features/messaging/elements/MessageToolbar.tsx
 msgid "Add reaction"
 msgstr "Add reaction"
@@ -1483,6 +1492,10 @@ msgstr "All"
 #: src/interface/Friends.tsx
 msgid "All friends"
 msgstr "All friends"
+
+#: src/interface/channels/Threads.tsx
+msgid "All messages"
+msgstr "All messages"
 
 #: components/app/menus/ServerContextMenu.tsx
 #: components/app/menus/shared/NotificationContextMenu.tsx
@@ -1578,6 +1591,10 @@ msgstr "An internal error occurred. ({0})"
 #: components/auth/src/flows/FlowLogin.tsx
 msgid "An internal error occurred. Please try linking your account again in user settings if the problem persists."
 msgstr "An internal error occurred. Please try linking your account again in user settings if the problem persists."
+
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "An ornate border around your profile card."
+msgstr "An ornate border around your profile card."
 
 #: components/auth/src/flows/FlowHome.tsx
 msgid "an unknown error occurred"
@@ -1775,6 +1792,7 @@ msgstr "Awesome"
 #: src/interface/ShopBundles.tsx
 #: src/interface/Genesis.tsx
 #: src/interface/Genesis.tsx
+#: src/interface/channels/Threads.tsx
 #: src/interface/channels/Threads.tsx
 #: src/interface/channels/AgeGate.tsx
 #: src/interface/channels/AgeGate.tsx
@@ -2299,6 +2317,7 @@ msgstr "Card details go straight to our payment partner, Polar. Gangio never see
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/CategorySettings.tsx
 #: components/app/interface/settings/user/profile/UserProfileEditor.tsx
+#: components/app/interface/settings/server/ThreadSettings.tsx
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 #: components/app/interface/settings/server/Overview.tsx
 #: components/app/interface/settings/server/Engagement.tsx
@@ -2712,6 +2731,14 @@ msgstr "Clears at {time}"
 msgid "Click again to delete"
 msgstr "Click again to delete"
 
+#: src/interface/channels/Threads.tsx
+msgid "Click again to delete them all"
+msgstr "Click again to delete them all"
+
+#: src/interface/channels/Threads.tsx
+msgid "Click again to leave"
+msgstr "Click again to leave"
+
 #: components/modal/modals/PolicyChange.tsx
 msgid "Click on the items below to learn more about different changes!"
 msgstr "Click on the items below to learn more about different changes!"
@@ -2754,6 +2781,8 @@ msgstr "clips-and-highlights"
 #: src/interface/GenesisShowcase.tsx
 #: src/interface/Genesis.tsx
 #: src/interface/DownloadBar.tsx
+#: src/interface/channels/Threads.tsx
+#: src/interface/channels/Threads.tsx
 #: src/interface/channels/text/TextSearchSidebar.tsx
 #: src/interface/channels/text/PinnedSidebar.tsx
 #: components/rtc/room/OutfitPanel.tsx
@@ -3274,6 +3303,10 @@ msgstr "Couldn't move {name} here"
 msgid "Couldn't open a DM. They may only accept messages from friends."
 msgstr "Couldn't open a DM. They may only accept messages from friends."
 
+#: src/interface/channels/Threads.tsx
+msgid "Couldn't open the thread, try again"
+msgstr "Couldn't open the thread, try again"
+
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Couldn't open your microphone. Check the browser permission."
 msgstr "Couldn't open your microphone. Check the browser permission."
@@ -3455,6 +3488,10 @@ msgstr "Create one to connect things like GitHub or a bot to this channel."
 msgid "Create or join a server"
 msgstr "Create or join a server"
 
+#: components/app/interface/settings/server/ThreadSettings.tsx
+msgid "Create private threads"
+msgstr "Create private threads"
+
 #: components/app/interface/settings/server/roles/ServerRoleOverview.tsx
 msgid "Create role"
 msgstr "Create role"
@@ -3476,6 +3513,10 @@ msgstr "Create server emoji"
 #: src/interface/channels/text/Composition.tsx
 msgid "Create thread"
 msgstr "Create thread"
+
+#: components/app/interface/settings/server/ThreadSettings.tsx
+msgid "Create threads"
+msgstr "Create threads"
 
 #: components/app/interface/settings/channel/webhooks/WebhooksList.tsx
 msgid "Create webhook"
@@ -3822,6 +3863,10 @@ msgstr "Delete message"
 #: components/modal/modals/DeleteMessage.tsx
 msgid "Delete message?"
 msgstr "Delete message?"
+
+#: src/interface/channels/Threads.tsx
+msgid "Delete my messages"
+msgstr "Delete my messages"
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Delete role"
@@ -4629,6 +4674,7 @@ msgstr "Every piece is yours, and you're wearing them now."
 #: components/app/interface/settings/user/ContentSocial.tsx
 #: components/app/interface/settings/user/ContentSocial.tsx
 #: components/app/interface/settings/user/ContentSocial.tsx
+#: components/app/interface/settings/server/ThreadSettings.tsx
 msgid "Everyone"
 msgstr "Everyone"
 
@@ -5127,6 +5173,11 @@ msgstr "Gang Shop"
 #: src/interface/GenesisShowcase.tsx
 msgid "Gang Shop discount"
 msgstr "Gang Shop discount"
+
+#. placeholder {0}: next()
+#: src/UpdatePrompt.tsx
+msgid "Gangio {0} is ready"
+msgstr "Gangio {0} is ready"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Gangio Developer"
@@ -6322,6 +6373,7 @@ msgstr "Jacket"
 
 #: src/interface/Discover.tsx
 #: src/interface/ActivityFeed.tsx
+#: src/interface/channels/Threads.tsx
 #: components/ui/components/floating/UserCard.tsx
 #: components/ui/components/features/messaging/elements/Invite.tsx
 #: components/rtc/chess/ChessStage.tsx
@@ -6385,6 +6437,12 @@ msgstr "Join the Gangio Official Server"
 #: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
 #~ msgid "Join the voice channel"
 #~ msgstr "Join the voice channel"
+
+#: src/interface/channels/Threads.tsx
+#: src/interface/channels/Threads.tsx
+#: src/interface/channels/Threads.tsx
+msgid "Join thread"
+msgstr "Join thread"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
 msgid "Join Voice"
@@ -6596,6 +6654,11 @@ msgstr "Leave group"
 msgid "Leave server"
 msgstr "Leave server"
 
+#: src/interface/channels/Threads.tsx
+#: src/interface/channels/Threads.tsx
+msgid "Leave thread"
+msgstr "Leave thread"
+
 #: src/interface/Shop.tsx
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Legendary"
@@ -6719,6 +6782,7 @@ msgstr "Loading your decorations…"
 
 #: src/interface/Discover.tsx
 #: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
+#: components/app/interface/settings/server/ThreadSettings.tsx
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 #: components/app/interface/settings/server/Insights.tsx
 #: components/app/interface/settings/server/Insights.tsx
@@ -6894,6 +6958,10 @@ msgstr "Manage Roles"
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Manage Server"
 msgstr "Manage Server"
+
+#: components/app/interface/settings/server/ThreadSettings.tsx
+msgid "Manage threads"
+msgstr "Manage threads"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Manage Webhooks"
@@ -7380,6 +7448,10 @@ msgstr "Mute or unmute"
 msgid "Mute Server"
 msgstr "Mute Server"
 
+#: src/interface/channels/Threads.tsx
+msgid "Mute thread"
+msgstr "Mute thread"
+
 #: components/app/interface/settings/user/Notifications.tsx
 #~ msgid "Mute/Unmute"
 #~ msgstr "Mute/Unmute"
@@ -7800,6 +7872,10 @@ msgstr "No Mutual Servers"
 msgid "No new mentions"
 msgstr "No new mentions"
 
+#: src/interface/channels/Threads.tsx
+msgid "No one else to add"
+msgstr "No one else to add"
+
 #: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
 msgid "No one is here yet. Start the hangout."
 msgstr "No one is here yet. Start the hangout."
@@ -7941,6 +8017,7 @@ msgstr "Noise suppression"
 #: components/app/interface/settings/user/profile/Decorations.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
 #: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
 msgid "None"
 msgstr "None"
@@ -8010,6 +8087,7 @@ msgstr "Note (only visible to you)"
 msgid "notes"
 msgstr "notes"
 
+#: src/interface/channels/Threads.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Nothing"
 msgstr "Nothing"
@@ -8046,6 +8124,11 @@ msgstr "Nothing new in the last 7 days."
 #: src/interface/channels/text/PinnedSidebar.tsx
 msgid "Nothing pinned yet"
 msgstr "Nothing pinned yet"
+
+#: src/interface/channels/Threads.tsx
+#: src/interface/channels/Threads.tsx
+msgid "Notification settings"
+msgstr "Notification settings"
 
 #: components/app/menus/ServerContextMenu.tsx
 #: components/app/menus/shared/NotificationContextMenu.tsx
@@ -8215,6 +8298,10 @@ msgstr "Only changes it for you. Unread channels still show."
 msgid "Only me"
 msgstr "Only me"
 
+#: src/interface/channels/Threads.tsx
+msgid "Only mentions"
+msgstr "Only mentions"
+
 #: src/interface/navigation/UserPanel.tsx
 #: src/interface/navigation/servers/UserMenu.tsx
 msgid "Only mentions will notify you"
@@ -8223,6 +8310,10 @@ msgstr "Only mentions will notify you"
 #: components/app/interface/settings/channel/VoiceRoom.tsx
 msgid "Only people with Manage Server can change the room."
 msgstr "Only people with Manage Server can change the room."
+
+#: src/interface/channels/Threads.tsx
+msgid "Only people you add and moderators can see it."
+msgstr "Only people you add and moderators can see it."
 
 #: src/interface/channels/ChannelHeader.tsx
 msgid "only pinned messages"
@@ -8277,6 +8368,12 @@ msgstr "Open file"
 #: src/interface/GangCoins.tsx
 msgid "Open Gang Shop"
 msgstr "Open Gang Shop"
+
+#: src/interface/channels/Threads.tsx
+#: src/interface/channels/Threads.tsx
+#: src/interface/channels/Threads.tsx
+msgid "Open in full view"
+msgstr "Open in full view"
 
 #: src/interface/navigation/GameNow.tsx
 #: src/interface/navigation/GameNow.tsx
@@ -8643,6 +8740,10 @@ msgstr "Pick up frames, styles, gifts and boosts."
 msgid "Pick up to 5 channels and say what each one is for. Use an emoji to make them easy to spot."
 msgstr "Pick up to 5 channels and say what each one is for. Use an emoji to make them easy to spot."
 
+#: components/app/interface/settings/server/ThreadSettings.tsx
+msgid "Pick what each role may do with threads. Someone with several roles gets everything any of them allows. The owner and anyone with Manage Server can always do all of it."
+msgstr "Pick what each role may do with threads. Someone with several roles gets everything any of them allows. The owner and anyone with Manage Server can always do all of it."
+
 #: components/app/interface/settings/server/Overview.tsx
 msgid "Pick where Gangio posts a note when members come and go."
 msgstr "Pick where Gangio posts a note when members come and go."
@@ -8892,6 +8993,10 @@ msgstr "Private Channel"
 msgid "Private Profile"
 msgstr "Private Profile"
 
+#: src/interface/channels/Threads.tsx
+msgid "Private thread"
+msgstr "Private thread"
+
 #: components/app/interface/settings/UserSettings.tsx
 #: components/app/interface/settings/user/bots/ViewBot.tsx
 msgid "Profile"
@@ -8904,6 +9009,10 @@ msgstr "Profile"
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Profile frame"
 msgstr "Profile frame"
+
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "Profile frames"
+msgstr "Profile frames"
 
 #: components/app/interface/settings/user/profile/EditProfile.tsx
 #~ msgid "Profile picture, banner, display name and bio."
@@ -9221,6 +9330,10 @@ msgstr "Remove from category"
 msgid "Remove from saved media"
 msgstr "Remove from saved media"
 
+#: src/interface/channels/Threads.tsx
+msgid "Remove from thread"
+msgstr "Remove from thread"
+
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Remove other members' avatars"
 msgstr "Remove other members' avatars"
@@ -9253,6 +9366,10 @@ msgstr "Rename category"
 #: components/modal/modals/RenameSession.tsx
 msgid "Rename Session"
 msgstr "Rename Session"
+
+#: components/app/interface/settings/server/ThreadSettings.tsx
+msgid "Rename, close, lock and delete any thread, remove people from threads and join private ones."
+msgstr "Rename, close, lock and delete any thread, remove people from threads and join private ones."
 
 #: src/interface/Genesis.tsx
 msgid "Renews automatically at the price shown until you cancel. Cancelling stops the next payment; Genesis stays on until the end of the time you paid for. Payments are handled by Polar, our merchant of record; taxes are added at checkout where they apply."
@@ -9394,6 +9511,7 @@ msgstr "Resend verification"
 #: components/app/interface/settings/user/profile/UserProfileEditor.tsx
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
+#: components/app/interface/settings/server/ThreadSettings.tsx
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 #: components/app/interface/settings/server/Overview.tsx
 #: components/app/interface/settings/server/Engagement.tsx
@@ -9534,6 +9652,10 @@ msgstr "RNNoise, best for loud rooms"
 #~ msgid "Roadmap"
 #~ msgstr "Roadmap"
 
+#: components/app/interface/settings/server/ThreadSettings.tsx
+msgid "Role"
+msgstr "Role"
+
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Role colour"
 msgstr "Role colour"
@@ -9617,6 +9739,7 @@ msgstr "Save 17%"
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/CategorySettings.tsx
 #: components/app/interface/settings/user/profile/UserProfileEditor.tsx
+#: components/app/interface/settings/server/ThreadSettings.tsx
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 #: components/app/interface/settings/server/Overview.tsx
 #: components/app/interface/settings/server/Engagement.tsx
@@ -9786,6 +9909,10 @@ msgstr "Search friends"
 #: components/app/interface/settings/user/Language.tsx
 msgid "Search languages"
 msgstr "Search languages"
+
+#: src/interface/channels/Threads.tsx
+msgid "Search members"
+msgstr "Search members"
 
 #: src/interface/channels/ChannelHeader.tsx
 msgid "Search messages"
@@ -10803,6 +10930,14 @@ msgstr "Start searches with"
 #~ msgid "Start the call"
 #~ msgstr "Start the call"
 
+#: components/app/interface/settings/server/ThreadSettings.tsx
+msgid "Start threads only invited people and moderators can see."
+msgstr "Start threads only invited people and moderators can see."
+
+#: components/app/interface/settings/server/ThreadSettings.tsx
+msgid "Start threads that everyone who can see the channel can read."
+msgstr "Start threads that everyone who can see the channel can read."
+
 #: src/interface/Shortcuts.tsx
 msgid "Start typing anywhere"
 msgstr "Start typing anywhere"
@@ -10839,6 +10974,10 @@ msgstr "Started by {0}"
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Started Gangio."
 msgstr "Started Gangio."
+
+#: src/interface/channels/Threads.tsx
+msgid "Starter"
+msgstr "Starter"
 
 #: components/app/interface/settings/user/Native.tsx
 msgid "Startup & window"
@@ -11533,6 +11672,12 @@ msgid "This will invalidate the current token and stop any existing instances of
 msgstr "This will invalidate the current token and stop any existing instances of the bot from running."
 
 #: src/interface/channels/Threads.tsx
+#: src/interface/channels/Threads.tsx
+#: src/interface/channels/Threads.tsx
+msgid "Thread members"
+msgstr "Thread members"
+
+#: src/interface/channels/Threads.tsx
 msgid "Thread name"
 msgstr "Thread name"
 
@@ -11544,6 +11689,7 @@ msgstr "Thread options"
 #: src/interface/channels/Threads.tsx
 #: src/interface/channels/Threads.tsx
 #: src/interface/channels/Threads.tsx
+#: components/app/interface/settings/ServerSettings.tsx
 msgid "Threads"
 msgstr "Threads"
 
@@ -11938,6 +12084,10 @@ msgstr "Unmute Channel"
 msgid "Unmute Server"
 msgstr "Unmute Server"
 
+#: src/interface/channels/Threads.tsx
+msgid "Unmute thread"
+msgstr "Unmute thread"
+
 #: src/interface/channels/text/PinnedSidebar.tsx
 msgid "Unpin"
 msgstr "Unpin"
@@ -11980,6 +12130,14 @@ msgstr "Until I turn it back on"
 msgid "Up to three parents or guardians per teen account."
 msgstr "Up to three parents or guardians per teen account."
 
+#: src/UpdatePrompt.tsx
+msgid "Update"
+msgstr "Update"
+
+#: src/UpdatePrompt.tsx
+msgid "Update to get the latest fixes."
+msgstr "Update to get the latest fixes."
+
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Updated live. Counts only, never message content."
 msgstr "Updated live. Counts only, never message content."
@@ -11987,6 +12145,10 @@ msgstr "Updated live. Counts only, never message content."
 #: components/app/interface/settings/CategorySettings.tsx
 msgid "Updating channels… {done}/{total}"
 msgstr "Updating channels… {done}/{total}"
+
+#: src/UpdatePrompt.tsx
+msgid "Updating…"
+msgstr "Updating…"
 
 #: components/modal/modals/CreateServer.tsx
 #: components/app/interface/settings/server/emojis/EmojiList.tsx
@@ -12103,6 +12265,10 @@ msgstr "Use roles to group members and give them permissions. Drag to change the
 #: components/modal/modals/MFAFlow.tsx
 msgid "Use the 6-digit code from your authenticator app."
 msgstr "Use the 6-digit code from your authenticator app."
+
+#: src/interface/channels/Threads.tsx
+msgid "Use the channel's setting"
+msgstr "Use the channel's setting"
 
 #: components/app/interface/settings/user/Advanced.tsx
 msgid "Use the classic settings sidebar (applies next time you open settings)"
@@ -13105,6 +13271,10 @@ msgstr "You need {n} more coins"
 #: components/rtc/chess/ChessStage.tsx
 msgid "You need at least 3 players"
 msgstr "You need at least 3 players"
+
+#: components/app/interface/settings/server/ThreadSettings.tsx
+msgid "You need Manage Server to change this."
+msgstr "You need Manage Server to change this."
 
 #: components/app/interface/BirthdayGate.tsx
 msgid "You need to be {MIN_AGE} or older to use Gangio, so this account has been disabled. If you entered your birthday by mistake, contact our support team."
