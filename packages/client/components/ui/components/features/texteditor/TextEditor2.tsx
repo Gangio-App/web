@@ -258,7 +258,13 @@ const editor = css({
   "& .cm-editor": {
     width: "100%",
     alignSelf: "center",
-    maxHeight: "100%",
+    // a percentage never resolves here (the box above only has a max-height),
+    // so long messages grew the box instead of scrolling inside it
+    maxHeight: "min(var(--layout-height-message-box, 32vh), 40vh)",
+  },
+  "& .cm-scroller": {
+    overflowY: "auto",
+    overscrollBehavior: "contain",
   },
 
   "& .cm-editor.cm-focused": {
