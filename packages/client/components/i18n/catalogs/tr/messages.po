@@ -10677,6 +10677,11 @@ msgstr "Bu role sahip üyeleri üye listesinde ayrı bir grupta göster."
 msgid "Show message previews"
 msgstr "Mesaj önizlemelerini göster"
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Show my screen share"
+msgstr "Ekran paylaşımımı göster"
+
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "Show off your boosts and make your server's invites stand out. Every perk here comes from boosting."
 msgstr "Takviyelerini göster ve sunucunun davetlerini öne çıkar. Buradaki her avantaj takviyeden gelir."
@@ -12081,6 +12086,10 @@ msgstr "Kapat"
 #: src/interface/navigation/VoiceConnected.tsx
 msgid "Turn off camera"
 msgstr "Kamerayı kapat"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Turn off to hide your own stream tile in the call. Everyone else still sees it."
+msgstr "Kapatırsan görüşmede kendi yayın kutun gizlenir. Diğerleri görmeye devam eder."
 
 #: components/app/interface/settings/user/Notifications.tsx
 #: components/app/interface/settings/user/Account.tsx

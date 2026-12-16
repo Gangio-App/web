@@ -7,7 +7,7 @@ import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 // same silk artwork as the Genesis page, so the two read as one family
 const ART = "/assets/web/genesis_page/genesis_page_header_bg.webp";
-const COIN = "/assets/web/gang-coin.webp";
+const COIN = "/assets/web/gang-coin.svg";
 
 /**
  * Top of the Gang Shop: the silk artwork edge to edge, a Gang Coin floating

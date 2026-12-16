@@ -10814,6 +10814,11 @@ msgstr "Show members with this role in their own group in the member list."
 msgid "Show message previews"
 msgstr "Show message previews"
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Show my screen share"
+msgstr "Show my screen share"
+
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "Show off your boosts and make your server's invites stand out. Every perk here comes from boosting."
 msgstr "Show off your boosts and make your server's invites stand out. Every perk here comes from boosting."
@@ -12194,6 +12199,10 @@ msgstr "Turn off"
 #: src/interface/navigation/VoiceConnected.tsx
 msgid "Turn off camera"
 msgstr "Turn off camera"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Turn off to hide your own stream tile in the call. Everyone else still sees it."
+msgstr "Turn off to hide your own stream tile in the call. Everyone else still sees it."
 
 #: components/app/interface/settings/user/Notifications.tsx
 #: components/app/interface/settings/user/Account.tsx

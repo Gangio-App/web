@@ -89,6 +89,7 @@ type SavedScreen = {
   audio?: boolean;
   preset?: ScreenSharePreset;
   autoPause?: boolean;
+  showOwn?: boolean;
 };
 
 function readScreen(): SavedScreen {
@@ -285,6 +286,10 @@ class Voice {
   autoPausePreview: Accessor<boolean>;
   #setAutoPausePreview: Setter<boolean>;
 
+  /** Show your own screen share as a tile in the call */
+  showOwnShare: Accessor<boolean>;
+  #setShowOwnShare: Setter<boolean>;
+
   /** What you picked, before Genesis limits: comes back when Genesis does */
   #wantScreen: { resolution: ScreenShareResolution; frameRate: ScreenShareFrameRate };
 
@@ -366,6 +371,10 @@ class Voice {
     const [autoPausePreview, setAutoPausePreview] = createSignal(savedScreen.autoPause ?? true);
     this.autoPausePreview = autoPausePreview;
     this.#setAutoPausePreview = setAutoPausePreview;
+
+    const [showOwnShare, setShowOwnShare] = createSignal(savedScreen.showOwn ?? true);
+    this.showOwnShare = showOwnShare;
+    this.#setShowOwnShare = setShowOwnShare;
 
     const [genesis, setGenesis] = createSignal(false);
     this.genesis = genesis;
@@ -635,6 +644,11 @@ class Voice {
   /** Include system sound or not, keeping your quality pick */
   setScreenAudio(on: boolean) {
     return this.updateScreenShareSettings(this.#wantScreen.resolution, this.#wantScreen.frameRate, on);
+  }
+
+  setShowOwnShare(on: boolean) {
+    this.#setShowOwnShare(on);
+    this.#saveScreen({ showOwn: on });
   }
 
   setAutoPausePreview(on: boolean) {

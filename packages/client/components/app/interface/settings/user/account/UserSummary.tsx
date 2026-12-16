@@ -6,7 +6,6 @@ import { styled } from "styled-system/jsx";
 import { useTime } from "@revolt/i18n";
 import { Avatar, CategoryButton, IconButton, iconSize } from "@revolt/ui";
 
-import MdCakeFill from "@material-design-icons/svg/filled/cake.svg?component-solid";
 import MdEdit from "@material-design-icons/svg/outlined/edit.svg?component-solid";
 import { frameFor } from "@revolt/common/lib/gangio";
 import { GenesisIcon } from "@revolt/app/interface/GenesisIcon";
@@ -69,7 +68,7 @@ export function UserSummary(props: {
                   },
                 }}
               >
-                <MdCakeFill {...iconSize(14)} />
+                <img src="/assets/badges/member_since.svg" alt="" width={18} height={18} style={{ display: "block" }} />
               </span>
             </ProfileBadges>
           </BottomBar>

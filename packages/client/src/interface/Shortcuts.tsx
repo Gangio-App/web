@@ -353,7 +353,7 @@ function CoinRush(props: { onClose: () => void }) {
   const [best, setBest] = createSignal(Number(localStorage.getItem(BEST_KEY) ?? 0) || 0);
 
   const coin = new Image();
-  coin.src = "/assets/web/gang-coin.webp";
+  coin.src = "/assets/web/gang-coin.svg";
 
   let px = W / 2;
   let drops: Drop[] = [];
@@ -493,7 +493,7 @@ function CoinRush(props: { onClose: () => void }) {
         </header>
         <div class="hud">
           <span>
-            <img src="/assets/web/gang-coin.webp" alt="" width={18} height={18} /> {score()}
+            <img src="/assets/web/gang-coin.svg" alt="" width={18} height={18} /> {score()}
           </span>
           <span>
             <Symbol size={18}>timer</Symbol> {left()}s

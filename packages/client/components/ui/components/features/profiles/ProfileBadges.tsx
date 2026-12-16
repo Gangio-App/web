@@ -11,7 +11,7 @@ import badgeJoke2 from "../../../../../public/assets/badges/amorbus.svg";
 import badgeDeveloper from "../../../../../public/assets/badges/developer.svg";
 import badgeEarlyAdopter from "../../../../../public/assets/badges/early_adopter.svg";
 import badgeFounder from "../../../../../public/assets/badges/founder.svg";
-import badgeGangio from "../../../../../public/assets/badges/revolt_r.svg";
+import badgeGangio from "../../../../../public/assets/badges/member_since.svg";
 import badgeModeration from "../../../../../public/assets/badges/moderation.svg";
 import badgePaw from "../../../../../public/assets/badges/paw.svg";
 import badgeRaccoon from "../../../../../public/assets/badges/raccoon.svg";

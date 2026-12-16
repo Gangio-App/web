@@ -257,6 +257,12 @@ function ScreenShareSettings() {
           description={<Trans>Saves resources while you're in a game. Others still see your stream.</Trans>}
           control={<Toggle checked={voice.autoPausePreview()} onChange={(v) => voice.setAutoPausePreview(v)} />}
         />
+        <SettingsRow
+          icon="visibility"
+          title={<Trans>Show my screen share</Trans>}
+          description={<Trans>Turn off to hide your own stream tile in the call. Everyone else still sees it.</Trans>}
+          control={<Toggle checked={voice.showOwnShare()} onChange={(v) => voice.setShowOwnShare(v)} />}
+        />
       </SettingsCard>
       <Show when={!hasGenesis()}>
         <SettingsCard>

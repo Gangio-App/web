@@ -4,7 +4,7 @@
 export function GangCoin(props: { size: number; class?: string }) {
   return (
     <img
-      src="/assets/web/gang-coin.webp"
+      src="/assets/web/gang-coin.svg"
       alt="GC"
       width={props.size}
       height={props.size}

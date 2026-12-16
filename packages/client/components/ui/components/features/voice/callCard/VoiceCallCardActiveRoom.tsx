@@ -639,13 +639,21 @@ function useFit(count: () => number) {
  */
 function Participants() {
   const { t } = useLingui();
-  const tracks = useTracks(
+  const voice = useVoice();
+  const allTracks = useTracks(
     [
       { source: Track.Source.Camera, withPlaceholder: true },
       { source: Track.Source.ScreenShare, withPlaceholder: false },
     ],
     { onlySubscribed: false },
   );
+  // you can hide your own share tile; everyone else still sees it
+  const tracks = () =>
+    voice.showOwnShare()
+      ? allTracks()
+      : allTracks().filter(
+          (ref: TrackReferenceOrPlaceholder) => !(ref.source === Track.Source.ScreenShare && isLocal(ref.participant)),
+        );
 
   const stageKey = () => {
     const all = tracks();

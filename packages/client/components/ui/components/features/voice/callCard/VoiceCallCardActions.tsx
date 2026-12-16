@@ -476,6 +476,12 @@ function ScreenshareMenu() {
       >
         {t`Pause preview when Gangio isn't focused`}
       </ContextMenuButton>
+      <ContextMenuButton
+        icon={() => <Symbol>{voice.showOwnShare() ? "check_box" : "check_box_outline_blank"}</Symbol>}
+        onClick={() => voice.setShowOwnShare(!voice.showOwnShare())}
+      >
+        {t`Show my screen share`}
+      </ContextMenuButton>
     </ContextMenu>
   );
 }
