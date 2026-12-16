@@ -42,6 +42,30 @@ export default function FlowLogin() {
   // Set when the login came from a new place and has to be approved by email
   const [ipCheck, setIpCheck] = createSignal<FormData>();
   const [retrying, setRetrying] = createSignal(false);
+  // Set when the account was disabled by its owner and can still come back
+  const [comeback, setComeback] = createSignal<{ data: FormData; until: string }>();
+  const [comebackError, setComebackError] = createSignal<string>();
+
+  async function reactivate() {
+    const { data } = comeback()!;
+    setRetrying(true);
+    setComebackError();
+    try {
+      const res = await fetch("/api/account/public/reactivate", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: data.get("email"), password: data.get("password") }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+      setComeback(undefined);
+      await performLogin(data);
+    } catch (e) {
+      setComebackError((e as Error).message);
+    } finally {
+      setRetrying(false);
+    }
+  }
 
   /**
    * Listen for Steam login messages
@@ -95,6 +119,24 @@ export default function FlowLogin() {
         setIpCheck(data);
         return;
       }
+      // Authifier answers DisabledAccount once the password checks out
+      if (/Disabled/.test(String((err as { type?: string } | undefined)?.type ?? ""))) {
+        // turned off by its owner less than 60 days ago? offer to bring it back
+        const res = await fetch("/api/account/public/status", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ email }),
+        })
+          .then((r) => r.json())
+          .catch(() => ({}));
+        if (res.reactivatable) {
+          setComeback({
+            data,
+            until: new Date(res.delete_after).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }),
+          });
+          return;
+        }
+      }
       throw err;
     } finally {
       setMfa(undefined);
@@ -115,8 +157,8 @@ export default function FlowLogin() {
       <Switch
         fallback={
           <>
-            <FlowTitle subtitle={<Trans>We're so excited to see you again!</Trans>} emoji="wave">
-              <Trans>Welcome back!</Trans>
+            <FlowTitle subtitle={<Trans>Sign in to pick up where your gang left off.</Trans>}>
+              <Trans>Welcome back</Trans>
             </FlowTitle>
             <Show when={steamError()}>
               <Column
@@ -142,14 +184,14 @@ export default function FlowLogin() {
               </Column>
             </Show>
             <Form onSubmit={performLogin}>
-              <Column gap="sm">
+              <Column gap="md">
                 <Fields fields={["email", "password"]} />
-                <Row justify>
+                <Row justify style={{ "margin-top": "-2px" }}>
+                  <a href="/login/resend" style={{ "font-size": "13px", color: "var(--md-sys-color-on-surface-variant)" }}>
+                    <Trans>Resend verification</Trans>
+                  </a>
                   <a href="/login/reset" style={{ "font-size": "13px", "font-weight": 700, color: "var(--md-sys-color-primary)" }}>
                     <Trans>Forgot your password?</Trans>
-                  </a>
-                  <a href="/login/resend" style={{ "font-size": "13px", color: "var(--md-sys-color-outline)" }}>
-                    <Trans>Resend verification</Trans>
                   </a>
                 </Row>
               </Column>
@@ -207,6 +249,38 @@ export default function FlowLogin() {
               <Trans>Back to login</Trans>
             </button>
           </IpCheck>
+        </Match>
+        <Match when={comeback()} keyed>
+          {(c) => (
+            <IpCheck>
+              <span class="mark">
+                <Symbol size={34}>restart_alt</Symbol>
+              </span>
+              <FlowTitle>
+                <Trans>Your account is disabled</Trans>
+              </FlowTitle>
+              <p>
+                <Trans>
+                  You turned it off yourself. Reactivate it now and everything comes back as it was: your friends, servers
+                  and messages.
+                </Trans>
+              </p>
+              <p class="small">
+                <Trans>If you don't, it will be deleted on {c.until}.</Trans>
+              </p>
+              <Show when={comebackError()}>
+                <p class="small" style={{ color: "var(--md-sys-color-error)" }}>
+                  {comebackError()}
+                </p>
+              </Show>
+              <Primary type="button" disabled={retrying()} onClick={reactivate}>
+                <Trans>Reactivate my account</Trans>
+              </Primary>
+              <button type="button" class="back" onClick={() => setComeback(undefined)}>
+                <Trans>Back to login</Trans>
+              </button>
+            </IpCheck>
+          )}
         </Match>
         <Match when={mfa()} keyed>
           {(request) => <MfaStep request={request} />}

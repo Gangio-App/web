@@ -109,10 +109,14 @@ export function VoiceConnected() {
             class="state"
             data-bars={connecting() ? undefined : bars()}
             onClick={goToChannel}
-            use:floating={{ tooltip: { placement: "top", content: connecting() ? t`Go to channel` : pingTip() } }}
           >
             <Show when={!connecting()} fallback={<Symbol size={20}>network_ping</Symbol>}>
-              <span class="bars" aria-hidden="true">
+              {/* ping shows when you hover the bars, not the whole line */}
+              <span
+                class="bars"
+                aria-label={pingTip()}
+                use:floating={{ tooltip: { placement: "top", content: pingTip() } }}
+              >
                 <i />
                 <i />
                 <i />
@@ -126,9 +130,6 @@ export function VoiceConnected() {
                 <Trans>Connecting…</Trans>
               </Match>
             </Switch>
-            <Show when={!connecting() && ping() !== undefined}>
-              <span class="ping">{ping()} ms</span>
-            </Show>
           </button>
           <button
             class="icon"

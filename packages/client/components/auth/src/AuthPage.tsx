@@ -169,6 +169,9 @@ const Stage = styled("div", {
 
 const Base = styled("div", {
   base: {
+    // the sign-in screens always wear the Gangio purple, whatever the theme
+    "--md-sys-color-primary": "#7C5CFF",
+    "--md-sys-color-on-primary": "#ffffff",
     position: "relative",
     flex: 1,
     minHeight: 0,

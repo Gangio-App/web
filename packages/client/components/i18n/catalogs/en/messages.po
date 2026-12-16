@@ -968,6 +968,10 @@ msgstr "12+ months"
 msgid "1440p 60 fps screen share"
 msgstr "1440p 60 fps screen share"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "15 custom video backgrounds"
+msgstr "15 custom video backgrounds"
+
 #~ msgid "15m"
 #~ msgstr "15m"
 
@@ -991,6 +995,10 @@ msgstr "2 to 4 letters or numbers."
 #: components/modal/modals/Badges.tsx
 msgid "2 years"
 msgstr "2 years"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "2,000 characters"
+msgstr "2,000 characters"
 
 #: src/interface/Terms.tsx
 #~ msgid "2. Disclaimer"
@@ -1047,6 +1055,10 @@ msgstr "3 months"
 msgid "30 minutes"
 msgstr "30 minutes"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "300 saved messages"
+msgstr "300 saved messages"
+
 #~ msgid "30m"
 #~ msgstr "30m"
 
@@ -1068,6 +1080,10 @@ msgstr "3D Room"
 msgid "4 hours"
 msgstr "4 hours"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "4,000 characters"
+msgstr "4,000 characters"
+
 #: src/interface/Privacy.tsx
 #~ msgid "4. Data Security"
 #~ msgstr "4. Data Security"
@@ -1075,6 +1091,10 @@ msgstr "4 hours"
 #: src/interface/Terms.tsx
 #~ msgid "4. User-Generated Content"
 #~ msgstr "4. User-Generated Content"
+
+#: components/app/interface/settings/user/Account.tsx
+msgid "4K screen share, 400 MB uploads, 4,000-character messages, 2 boosts and coins every month."
+msgstr "4K screen share, 400 MB uploads, 4,000-character messages, 2 boosts and coins every month."
 
 #: components/modal/modals/TimeoutMember.tsx
 msgid "5 minutes"
@@ -1089,11 +1109,10 @@ msgstr "5 minutes"
 #~ msgstr "5. Your Privacy Rights"
 
 #: src/interface/GenesisShowcase.tsx
-msgid "500 MB (soon)"
-msgstr "500 MB (soon)"
+#~ msgid "500 MB (soon)"
+#~ msgstr "500 MB (soon)"
 
 #: src/interface/GenesisWelcome.tsx
-#: src/interface/GenesisShowcase.tsx
 msgid "500 MB uploads"
 msgstr "500 MB uploads"
 
@@ -1147,6 +1166,10 @@ msgstr "A cosy place for a small group"
 msgid "a day, like today or 2026-12-14"
 msgstr "a day, like today or 2026-12-14"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "A different profile in each server"
+msgstr "A different profile in each server"
+
 #: components/app/interface/settings/user/profile/EditProfile.tsx
 #~ msgid "A frame around your avatar in chat, DMs, member lists and your profile."
 #~ msgstr "A frame around your avatar in chat, DMs, member lists and your profile."
@@ -1168,6 +1191,10 @@ msgstr "A mark that grows with you"
 #: src/interface/Genesis.tsx
 msgid "a month"
 msgstr "a month"
+
+#: components/modal/modals/EditPassword.tsx
+msgid "A new password"
+msgstr "A new password"
 
 #: src/UpdatePrompt.tsx
 msgid "A new version of Gangio is ready"
@@ -1745,6 +1772,10 @@ msgstr "Assign lower-ranked roles to lower-ranking members"
 msgid "Assign Roles"
 msgstr "Assign Roles"
 
+#: components/modal/modals/EditPassword.tsx
+msgid "At least 8 characters. Mix in numbers, symbols and capitals to make it strong."
+msgstr "At least 8 characters. Mix in numbers, symbols and capitals to make it strong."
+
 #: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
 #: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
 msgid "Audio"
@@ -1819,6 +1850,7 @@ msgid "Back to default"
 msgstr "Back to default"
 
 #: components/auth/src/flows/MfaStep.tsx
+#: components/auth/src/flows/FlowLogin.tsx
 #: components/auth/src/flows/FlowLogin.tsx
 msgid "Back to login"
 msgstr "Back to login"
@@ -2059,6 +2091,10 @@ msgstr "Bots"
 msgid "Bots can moderate, play music, run games and more. Your bot is subject to the Acceptable Usage Policy."
 msgstr "Bots can moderate, play music, run games and more. Your bot is subject to the Acceptable Usage Policy."
 
+#: src/interface/GenesisShowcase.tsx
+msgid "Bots you can own"
+msgstr "Bots you can own"
+
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 msgid "Bounce"
 msgstr "Bounce"
@@ -2286,6 +2322,7 @@ msgstr "Can we disconnect?"
 #: components/modal/modals/AddBot.tsx
 #: components/auth/src/flows/FlowLogin.tsx
 #: components/app/interface/settings/user/FamilyCenter.tsx
+#: components/app/interface/settings/user/Account.tsx
 msgid "Cancel"
 msgstr "Cancel"
 
@@ -3599,8 +3636,14 @@ msgstr "Curly"
 #: components/modal/modals/EditUsername.tsx
 #: components/modal/modals/EditPassword.tsx
 #: components/modal/modals/EditEmail.tsx
-msgid "Current Password"
-msgstr "Current Password"
+msgid "Current password"
+msgstr "Current password"
+
+#: components/modal/modals/EditUsername.tsx
+#: components/modal/modals/EditPassword.tsx
+#: components/modal/modals/EditEmail.tsx
+#~ msgid "Current Password"
+#~ msgstr "Current Password"
 
 #: components/app/interface/settings/user/Sessions.tsx
 #~ msgid "Current Session"
@@ -4016,6 +4059,10 @@ msgstr "Disable account"
 #~ msgstr "Disable All Notification Sounds"
 
 #: components/app/interface/settings/user/Account.tsx
+msgid "Disable my account"
+msgstr "Disable my account"
+
+#: components/app/interface/settings/user/Account.tsx
 #~ msgid "Disable one-time password authenticator"
 #~ msgstr "Disable one-time password authenticator"
 
@@ -4257,6 +4304,10 @@ msgstr "Each boost counts toward a server's level while you're a member."
 msgid "Each pack sets three emojis, a text and an animation people see while you type. Fine-tune it any time in Settings, Typing Vibe."
 msgstr "Each pack sets three emojis, a text and an animation people see while you type. Fine-tune it any time in Settings, Typing Vibe."
 
+#: src/interface/GenesisShowcase.tsx
+msgid "Early access to new features"
+msgstr "Early access to new features"
+
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Early adopter"
 msgstr "Early adopter"
@@ -4409,7 +4460,6 @@ msgstr "Effects"
 msgid "Either of you can disconnect at any time from Settings → Family Center."
 msgstr "Either of you can disconnect at any time from Settings → Family Center."
 
-#: components/modal/modals/EditEmail.tsx
 #: components/auth/src/flows/Form.tsx
 #: components/app/interface/settings/user/Account.tsx
 msgid "Email"
@@ -4561,7 +4611,6 @@ msgstr "Enter a message to start the conversation!"
 msgid "Enter a new name for this session"
 msgstr "Enter a new name for this session"
 
-#: components/modal/modals/EditPassword.tsx
 #: components/auth/src/flows/Form.tsx
 msgid "Enter a new password."
 msgstr "Enter a new password."
@@ -4619,8 +4668,8 @@ msgstr "Enter your current password."
 #: components/modal/modals/EditUsername.tsx
 #: components/modal/modals/EditPassword.tsx
 #: components/modal/modals/EditEmail.tsx
-msgid "Enter your current password..."
-msgstr "Enter your current password..."
+#~ msgid "Enter your current password..."
+#~ msgstr "Enter your current password..."
 
 #: components/auth/src/flows/Form.tsx
 msgid "Enter your invite code."
@@ -4636,6 +4685,10 @@ msgstr "Enter your preferred username."
 
 #~ msgid "Entire Screen"
 #~ msgstr "Entire Screen"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "Entrance sounds in voice"
+msgstr "Entrance sounds in voice"
 
 #: src/interface/Shop.tsx
 #: components/modal/modals/ShopCheckout.tsx
@@ -4814,6 +4867,10 @@ msgstr "feedback"
 #: components/app/interface/settings/UserSettings.tsx
 msgid "Feedback"
 msgstr "Feedback"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "Files in one message"
+msgstr "Files in one message"
 
 #: components/app/interface/settings/user/ContentSocial.tsx
 msgid "Filter messages from non-friends"
@@ -5301,8 +5358,14 @@ msgstr "Generate a new token if it gets lost or leaked."
 #: src/interface/Genesis.tsx
 #: components/app/interface/GenesisIcon.tsx
 #: components/app/interface/GenesisCard.tsx
+#: components/app/interface/settings/user/Account.tsx
 msgid "Genesis"
 msgstr "Genesis"
+
+#. placeholder {0}: tierName(tier())
+#: components/app/interface/settings/user/Account.tsx
+msgid "Genesis · {0}"
+msgstr "Genesis · {0}"
 
 #: src/interface/ShopHero.tsx
 msgid "Genesis · 10% off applied"
@@ -5367,7 +5430,6 @@ msgid "Genesis membership"
 msgstr "Genesis membership"
 
 #: src/interface/GenesisWelcome.tsx
-#: src/interface/GenesisShowcase.tsx
 msgid "Genesis name styles"
 msgstr "Genesis name styles"
 
@@ -5424,6 +5486,7 @@ msgstr "Get Gangio on Desktop"
 #: src/interface/GenesisShowcase.tsx
 #: src/interface/Genesis.tsx
 #: components/app/interface/GenesisCard.tsx
+#: components/app/interface/settings/user/Account.tsx
 msgid "Get Genesis"
 msgstr "Get Genesis"
 
@@ -5581,7 +5644,6 @@ msgstr "Go back to login"
 #~ msgid "Go to account settings to edit your username"
 #~ msgstr "Go to account settings to edit your username"
 
-#: src/interface/navigation/VoiceConnected.tsx
 #: src/interface/navigation/VoiceConnected.tsx
 #: src/interface/navigation/VoiceConnected.tsx
 #: components/ui/components/features/voice/callCard/VoiceCallCardPiP.tsx
@@ -6010,6 +6072,15 @@ msgstr "Idle"
 #: components/app/interface/settings/server/Overview.tsx
 msgid "Idle settings"
 msgstr "Idle settings"
+
+#. placeholder {0}: c.until
+#: components/auth/src/flows/FlowLogin.tsx
+msgid "If you don't, it will be deleted on {0}."
+msgstr "If you don't, it will be deleted on {0}."
+
+#: components/app/interface/settings/user/Account.tsx
+msgid "If you don't, your account and its data are deleted for good after that date."
+msgstr "If you don't, your account and its data are deleted for good after that date."
 
 #: src/interface/Privacy.tsx
 #~ msgid "If you have any questions about this Privacy Policy, please contact our support team."
@@ -6947,6 +7018,7 @@ msgstr "Make your profile yours. Hover anything to try it on."
 msgid "Malware or phishing"
 msgstr "Malware or phishing"
 
+#: components/app/interface/settings/user/Account.tsx
 #: components/app/interface/settings/channel/webhooks/ViewWebhook.tsx
 msgid "Manage"
 msgstr "Manage"
@@ -7203,6 +7275,10 @@ msgstr "Message #general"
 #: components/app/interface/settings/user/appearance/AppearanceMenuClassic.tsx
 msgid "Message Group Spacing"
 msgstr "Message Group Spacing"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "Message length"
+msgstr "Message length"
 
 #: components/ui/components/features/messaging/elements/MessageReply.tsx
 msgid "Message not loaded, click to jump"
@@ -7647,6 +7723,10 @@ msgstr "New category"
 msgid "New collection"
 msgstr "New collection"
 
+#: components/modal/modals/EditEmail.tsx
+msgid "New email"
+msgstr "New email"
+
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "new friends"
 msgstr "new friends"
@@ -7694,6 +7774,9 @@ msgid "New messages since {0}"
 msgstr "New messages since {0}"
 
 #: components/modal/modals/EditPassword.tsx
+msgid "New password"
+msgstr "New password"
+
 #: components/auth/src/flows/Form.tsx
 msgid "New Password"
 msgstr "New Password"
@@ -8680,6 +8763,10 @@ msgstr "People are moved here when idle. They're muted while they're in it."
 msgid "People banned from this server can't rejoin until you lift the ban."
 msgstr "People banned from this server can't rejoin until you lift the ban."
 
+#: components/modal/modals/EditUsername.tsx
+msgid "People find and add you with it. The number after it can change if the name is taken."
+msgstr "People find and add you with it. The number after it can change if the name is taken."
+
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "people messaged"
 msgstr "people messaged"
@@ -9072,6 +9159,10 @@ msgstr "Profile frames"
 msgid "Profile privacy"
 msgstr "Profile privacy"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "Profile themes"
+msgstr "Profile themes"
+
 #: components/app/interface/settings/user/Referrals.tsx
 msgid "Progress"
 msgstr "Progress"
@@ -9187,6 +9278,10 @@ msgstr "React to messages with emoji"
 #: src/interface/GangCoins.tsx
 msgid "React with a burst of particles for {cost} coins. Everyone in the channel sees it."
 msgstr "React with a burst of particles for {cost} coins. Everyone in the channel sees it."
+
+#: components/auth/src/flows/FlowLogin.tsx
+msgid "Reactivate my account"
+msgstr "Reactivate my account"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Read Message History"
@@ -10393,6 +10488,10 @@ msgstr "servers joined"
 msgid "Servers they joined"
 msgstr "Servers they joined"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "Servers you can join"
+msgstr "Servers you can join"
+
 #: components/auth/src/AuthPage.tsx
 msgid "Servers, boosts and Server Tags"
 msgstr "Servers, boosts and Server Tags"
@@ -10669,6 +10768,10 @@ msgstr "Shown to people who joined in the last 7 days."
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "Shows how close the server is to its next level, right under the server name."
 msgstr "Shows how close the server is to its next level, right under the server name."
+
+#: components/auth/src/flows/FlowLogin.tsx
+msgid "Sign in to pick up where your gang left off."
+msgstr "Sign in to pick up where your gang left off."
 
 #: components/auth/src/flows/FlowLogin.tsx
 #~ msgid "Sign into Gangio"
@@ -11313,6 +11416,10 @@ msgstr "Tag"
 msgid "Take a break or leave for good."
 msgstr "Take a break or leave for good."
 
+#: components/app/interface/settings/user/Account.tsx
+msgid "Take a break. You have 60 days to sign back in and reactivate it, then it's deleted."
+msgstr "Take a break. You have 60 days to sign back in and reactivate it, then it's deleted."
+
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Take off"
 msgstr "Take off"
@@ -11433,6 +11540,10 @@ msgstr "Thanks for chipping in!"
 #: components/modal/modals/ConfirmEmail.tsx
 msgid "Thanks for confirming your email."
 msgstr "Thanks for confirming your email."
+
+#: components/app/interface/settings/user/Account.tsx
+msgid "Thanks for keeping Gangio free. Your perks are on."
+msgstr "Thanks for keeping Gangio free. Your perks are on."
 
 #: components/modal/modals/ReportContent.tsx
 msgid "Thanks, we got it"
@@ -11803,6 +11914,11 @@ msgstr "Timeout Members"
 
 #~ msgid "Tip: For best results, use Borderless Fullscreen. Audio capture is currently optimized for Entire Screen sharing."
 #~ msgstr "Tip: For best results, use Borderless Fullscreen. Audio capture is currently optimized for Entire Screen sharing."
+
+#. placeholder {0}: until()
+#: components/app/interface/settings/user/Account.tsx
+msgid "To come back, sign in with your email and password before {0} and choose Reactivate."
+msgstr "To come back, sign in with your email and password before {0} and choose Reactivate."
 
 #: src/interface/Privacy.tsx
 #~ msgid "To communicate with you regarding updates, security alerts, and support messages."
@@ -12713,6 +12829,10 @@ msgstr "Ways to spend"
 #~ msgid "We don't share any personally identifying information publicly or with third-parties, except when required to by law."
 #~ msgstr "We don't share any personally identifying information publicly or with third-parties, except when required to by law."
 
+#: components/app/interface/settings/user/Account.tsx
+msgid "We email you now, a week before the deletion, and when it happens."
+msgstr "We email you now, a week before the deletion, and when it happens."
+
 #: src/interface/Privacy.tsx
 #~ msgid "We implement industry-standard security measures to protect your personal information from unauthorized access, alteration, disclosure, or destruction. However, no data transmission over the internet is completely secure, and we cannot guarantee absolute security."
 #~ msgstr "We implement industry-standard security measures to protect your personal information from unauthorized access, alteration, disclosure, or destruction. However, no data transmission over the internet is completely secure, and we cannot guarantee absolute security."
@@ -12745,9 +12865,13 @@ msgstr "We keep what Gangio needs to work: your account, the servers you're in, 
 #~ msgid "We use the information we collect for the following purposes:"
 #~ msgstr "We use the information we collect for the following purposes:"
 
+#: components/modal/modals/EditEmail.tsx
+msgid "We'll send a link to the new address. It changes once you open it."
+msgstr "We'll send a link to the new address. It changes once you open it."
+
 #: components/auth/src/flows/FlowLogin.tsx
-msgid "We're so excited to see you again!"
-msgstr "We're so excited to see you again!"
+#~ msgid "We're so excited to see you again!"
+#~ msgstr "We're so excited to see you again!"
 
 #: components/auth/src/flows/FlowCheck.tsx
 msgid "We've sent you a verification email. Please allow up to 10 minutes for it to arrive."
@@ -12829,8 +12953,12 @@ msgid "Welcome"
 msgstr "Welcome"
 
 #: components/auth/src/flows/FlowLogin.tsx
-msgid "Welcome back!"
-msgstr "Welcome back!"
+msgid "Welcome back"
+msgstr "Welcome back"
+
+#: components/auth/src/flows/FlowLogin.tsx
+#~ msgid "Welcome back!"
+#~ msgstr "Welcome back!"
 
 #: components/app/interface/WelcomeScreen.tsx
 msgid "Welcome to"
@@ -12901,6 +13029,10 @@ msgstr "What happens in this channel?"
 #: src/interface/GenesisShowcase.tsx
 msgid "What happens to my boosts if I stop?"
 msgstr "What happens to my boosts if I stop?"
+
+#: components/app/interface/settings/user/Account.tsx
+msgid "What happens when you disable your account"
+msgstr "What happens when you disable your account"
 
 #: components/app/interface/settings/server/Engagement.tsx
 msgid "What is this server about? What should new members do first?"
@@ -13360,6 +13492,10 @@ msgstr "You reported this"
 msgid "You sent a gift"
 msgstr "You sent a gift"
 
+#: components/auth/src/flows/FlowLogin.tsx
+msgid "You turned it off yourself. Reactivate it now and everything comes back as it was: your friends, servers and messages."
+msgstr "You turned it off yourself. Reactivate it now and everything comes back as it was: your friends, servers and messages."
+
 #: components/rtc/state.tsx
 msgid "You were disconnected from {name}"
 msgstr "You were disconnected from {name}"
@@ -13390,8 +13526,8 @@ msgid "You will not receive any notifications"
 msgstr "You will not receive any notifications"
 
 #: components/app/interface/settings/user/Account.tsx
-msgid "You won't be able to access your account unless you contact support - however, your data will not be deleted."
-msgstr "You won't be able to access your account unless you contact support - however, your data will not be deleted."
+#~ msgid "You won't be able to access your account unless you contact support - however, your data will not be deleted."
+#~ msgstr "You won't be able to access your account unless you contact support - however, your data will not be deleted."
 
 #: components/modal/modals/LeaveServer.tsx
 #: components/modal/modals/DeleteChannel.tsx
@@ -13463,6 +13599,10 @@ msgstr "You're one of our first 1000 users and got the Early Adopter badge."
 msgid "You're only logged in here."
 msgstr "You're only logged in here."
 
+#: components/app/interface/settings/user/Account.tsx
+msgid "You're signed out everywhere, and people can't see your profile, message you or add you."
+msgstr "You're signed out everywhere, and people can't see your profile, message you or add you."
+
 #. placeholder {0}: plan().price
 #. placeholder {1}: per()
 #: src/interface/Genesis.tsx
@@ -13533,6 +13673,10 @@ msgstr "Your account and all of your data (including your messages and friends l
 #: components/auth/src/flows/FlowVerify.tsx
 msgid "Your account has been verified!"
 msgstr "Your account has been verified!"
+
+#: components/auth/src/flows/FlowLogin.tsx
+msgid "Your account is disabled"
+msgstr "Your account is disabled"
 
 #: components/modal/modals/ConfirmEmail.tsx
 msgid "Your account is verified"
@@ -13615,6 +13759,10 @@ msgstr "Your input is invalid, please check the information you entered and try 
 msgid "Your link"
 msgstr "Your link"
 
+#: components/modal/modals/EditEmail.tsx
+msgid "Your login email"
+msgstr "Your login email"
+
 #: src/interface/GenesisShowcase.tsx
 msgid "Your mark changes colour after 3, 6, 9 and 12 months of Genesis in a row. If your membership ends, the count starts again when you come back."
 msgstr "Your mark changes colour after 3, 6, 9 and 12 months of Genesis in a row. If your membership ends, the count starts again when you come back."
@@ -13634,6 +13782,10 @@ msgstr "Your membership is active."
 #: components/i18n/errors.ts
 msgid "Your message is too long, please remove some characters and try again."
 msgstr "Your message is too long, please remove some characters and try again."
+
+#: components/app/interface/settings/user/Account.tsx
+msgid "Your messages, servers, friends, coins and Genesis stay as they are while it's off."
+msgstr "Your messages, servers, friends, coins and Genesis stay as they are while it's off."
 
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Your parent or guardian"
@@ -13715,6 +13867,10 @@ msgstr "Your typing vibe is now {0}"
 #: components/i18n/errors.ts
 msgid "Your user has already been created? Try logging in again or refreshing the app."
 msgstr "Your user has already been created? Try logging in again or refreshing the app."
+
+#: components/modal/modals/EditUsername.tsx
+msgid "Your username"
+msgstr "Your username"
 
 #: components/app/interface/settings/server/Insights.tsx
 msgid "your-name"

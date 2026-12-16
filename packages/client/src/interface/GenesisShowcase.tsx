@@ -427,12 +427,28 @@ export function PerkShowcase(props: { monthlyCoins: number; boostSlots: number }
       <div class="tile soon" ref={tilt} data-tilt="5">
         <div class="list">
           <span>
-            <Symbol size={18}>upload_file</Symbol>
-            <Trans>500 MB uploads</Trans>
+            <Symbol size={18}>palette</Symbol>
+            <Trans>Profile themes</Trans>
           </span>
           <span>
-            <Symbol size={18}>text_fields</Symbol>
-            <Trans>Genesis name styles</Trans>
+            <Symbol size={18}>switch_account</Symbol>
+            <Trans>A different profile in each server</Trans>
+          </span>
+          <span>
+            <Symbol size={18}>campaign</Symbol>
+            <Trans>Entrance sounds in voice</Trans>
+          </span>
+          <span>
+            <Symbol size={18}>background_replace</Symbol>
+            <Trans>15 custom video backgrounds</Trans>
+          </span>
+          <span>
+            <Symbol size={18}>bookmark</Symbol>
+            <Trans>300 saved messages</Trans>
+          </span>
+          <span>
+            <Symbol size={18}>science</Symbol>
+            <Trans>Early access to new features</Trans>
           </span>
         </div>
         <div class="text">
@@ -460,7 +476,11 @@ export function CompareTable() {
     [t`Server boosts`, false, "2"],
     [t`Gang Coins every month`, false, "1,000"],
     [t`Gang Shop discount`, false, "10%"],
-    [t`Upload size`, "20 MB", t`500 MB (soon)`],
+    [t`Upload size`, "20 MB", "400 MB"],
+    [t`Message length`, t`2,000 characters`, t`4,000 characters`],
+    [t`Servers you can join`, "100", "200"],
+    [t`Files in one message`, "5", "10"],
+    [t`Bots you can own`, "5", "10"],
     [t`Screen share quality`, "1080p 30", "4K 60"],
     [t`Camera quality`, "720p 30", "1080p 60"],
   ];

@@ -1,4 +1,4 @@
-import { createSignal, createMemo, Show } from "solid-js";
+import { Match, Show, Switch, createMemo, createSignal } from "solid-js";
 import { createFormControl, createFormGroup } from "solid-forms";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
@@ -6,6 +6,8 @@ import { styled } from "styled-system/jsx";
 import { css } from "styled-system/css";
 
 import { Column, Dialog, DialogProps, Form2, Text } from "@revolt/ui";
+
+import { AccountCard, Field } from "./MFAField";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { useModals } from "..";
@@ -105,16 +107,28 @@ export function EditPasswordModal(
         </Match>
         <Match when={!isSuccess()}>
           <form onSubmit={submit}>
-            <Column>
-              <Form2.TextField
-                name="password"
+            <AccountCard>
+              <div class="head">
+                <span class="icon">
+                  <Symbol size={20}>password</Symbol>
+                </span>
+                <div class="text">
+                  <strong>
+                    <Trans>A new password</Trans>
+                  </strong>
+                  <span>
+                    <Trans>At least 8 characters. Mix in numbers, symbols and capitals to make it strong.</Trans>
+                  </span>
+                </div>
+              </div>
+            <Column class="body">
+              <Field
                 control={group.controls.password}
-                label={t`New Password`}
                 type="password"
-                placeholder={t`Enter a new password.`}
-                toggle-password
+                label={t`New password`}
+                autocomplete="new-password"
               />
-              
+
               <Show when={group.controls.password.value}>
                 <StrengthMeter>
                   <StrengthBar style={{ 
@@ -128,20 +142,20 @@ export function EditPasswordModal(
               </Show>
 
               <Show when={group.controls.password.value && passwordStrength() <= 1}>
-                <Text size="small" class={css({ color: "var(--md-sys-color-error)", marginTop: "-12px", marginBottom: "8px" })}>
+                <Text size="small" class={css({ color: "var(--md-sys-color-error)", marginTop: "-6px" })}>
                   <Trans>Password is too weak. Please use a stronger password.</Trans>
                 </Text>
               </Show>
 
-              <Form2.TextField
-                name="currentPassword"
+              <Field
                 control={group.controls.currentPassword}
-                label={t`Current Password`}
                 type="password"
-                placeholder={t`Enter your current password...`}
-                toggle-password
+                label={t`Current password`}
+                autocomplete="current-password"
+                focus={false}
               />
             </Column>
+            </AccountCard>
           </form>
         </Match>
       </Switch>
@@ -163,7 +177,7 @@ const SuccessContainer = styled("div", {
 
 const StrengthMeter = styled("div", {
   base: {
-    marginTop: "-12px",
+    marginTop: "-6px",
     marginBottom: "8px",
     display: "flex",
     flexDirection: "column",

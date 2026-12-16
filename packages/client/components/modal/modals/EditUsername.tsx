@@ -2,7 +2,10 @@ import { createFormControl, createFormGroup } from "solid-forms";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 
-import { Column, Dialog, DialogProps, Form2, Row, Text } from "@revolt/ui";
+import { Dialog, DialogProps, Form2 } from "@revolt/ui";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
+
+import { AccountCard, Field } from "./MFAField";
 
 import { useModals } from "..";
 import { Modals } from "../types";
@@ -69,23 +72,37 @@ export function EditUsernameModal(
       isDisabled={group.isPending}
     >
       <form onSubmit={submit}>
-        <Column>
-          <Row align>
-            <Form2.TextField
-              name="username"
+        <AccountCard>
+          <div class="head">
+            <span class="icon">
+              <Symbol size={20}>alternate_email</Symbol>
+            </span>
+            <div class="text">
+              <strong>
+                <Trans>Your username</Trans>
+              </strong>
+              <span>
+                <Trans>People find and add you with it. The number after it can change if the name is taken.</Trans>
+              </span>
+            </div>
+          </div>
+          <div class="body">
+            <Field
               control={group.controls.username}
+              type="text"
               label={t`Username`}
+              autocomplete="username"
+              suffix={`#${props.client.user!.discriminator}`}
             />
-            <Text class="label">#{props.client.user!.discriminator}</Text>
-          </Row>
-          <Form2.TextField
-            name="currentPassword"
-            control={group.controls.currentPassword}
-            label={t`Current Password`}
-            type="password"
-            placeholder={t`Enter your current password...`}
-          />
-        </Column>
+            <Field
+              control={group.controls.currentPassword}
+              type="password"
+              label={t`Current password`}
+              autocomplete="current-password"
+              focus={false}
+            />
+          </div>
+        </AccountCard>
       </form>
     </Dialog>
   );

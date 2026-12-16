@@ -6,7 +6,6 @@ import { styled } from "styled-system/jsx";
 import { Column, Row } from "@revolt/ui";
 
 import envelope from "./envelope.svg";
-import wave from "./wave.svg";
 
 /**
  * Container for authentication page flows
@@ -28,23 +27,6 @@ export const FlowBase = styled("div", {
 });
 
 /**
- * Wave animation
- * TODO: I don't think this is how you use it
- */
-const WaveAnimation = defineKeyframes({
-  fadeIn: {
-    "0%": { transform: "rotate(0)" },
-    "10%": { transform: "rotate(14deg)" },
-    "20%": { transform: "rotate(-8deg)" },
-    "30%": { transform: "rotate(14deg)" },
-    "40%": { transform: "rotate(-4deg)" },
-    "50%": { transform: "rotate(10deg)" },
-    "60%": { transform: "rotate(0)" },
-    "100%": { transform: "rotate(0)" },
-  },
-});
-
-/**
  * Envelope animation
  * TODO: I don't think this is how you use it
  */
@@ -58,18 +40,6 @@ const EnvelopeAnimation = defineKeyframes({
       opacity: 1,
       transform: "translateY(-4px)",
     },
-  },
-});
-
-/**
- * Wave emoji
- */
-const Wave = styled("img", {
-  base: {
-    height: "1.8em",
-    animationDuration: "2.5s",
-    animationIterationCount: 1,
-    animationName: WaveAnimation,
   },
 });
 
@@ -96,20 +66,20 @@ export function FlowTitle(props: {
   emoji?: "wave" | "mail";
 }) {
   return (
-    <Column gap="xs">
+    <Column gap="sm" style={{ "margin-bottom": "14px" }}>
       <Row align gap="sm">
-        <Show when={props.emoji === "wave"}>
-          <Wave src={wave} />
-        </Show>
+        {/* the wave emoji read as cartoonish: only the mail one stays */}
         <Show when={props.emoji === "mail"}>
           <Mail src={envelope} />
         </Show>
-        <span style={{ "font-size": "26px", "font-weight": 900, "letter-spacing": "-0.02em", "line-height": 1.15 }}>
+        <span style={{ "font-size": "30px", "font-weight": 800, "letter-spacing": "-0.025em", "line-height": 1.12 }}>
           {props.children}
         </span>
       </Row>
       <Show when={props.subtitle}>
-        <span style={{ "font-size": "14px", color: "var(--md-sys-color-on-surface-variant)" }}>{props.subtitle}</span>
+        <span style={{ "font-size": "15px", "line-height": 1.5, color: "var(--md-sys-color-on-surface-variant)" }}>
+          {props.subtitle}
+        </span>
       </Show>
     </Column>
   );

@@ -944,6 +944,10 @@ msgstr "12+ ay"
 msgid "1440p 60 fps screen share"
 msgstr "1440p 60 fps ekran paylaşımı"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "15 custom video backgrounds"
+msgstr "15 özel video arka planı"
+
 #~ msgid "15m"
 #~ msgstr "15d"
 
@@ -967,6 +971,10 @@ msgstr "2 ile 4 arası harf veya rakam."
 #: components/modal/modals/Badges.tsx
 msgid "2 years"
 msgstr "2 yıl"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "2,000 characters"
+msgstr "2.000 karakter"
 
 #: src/interface/Terms.tsx
 #~ msgid "2. Disclaimer"
@@ -1023,6 +1031,10 @@ msgstr "3 ay"
 msgid "30 minutes"
 msgstr "30 dakika"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "300 saved messages"
+msgstr "300 kayıtlı mesaj"
+
 #~ msgid "30m"
 #~ msgstr "30d"
 
@@ -1044,6 +1056,10 @@ msgstr "3D Oda"
 msgid "4 hours"
 msgstr "4 saat"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "4,000 characters"
+msgstr "4.000 karakter"
+
 #: src/interface/Privacy.tsx
 #~ msgid "4. Data Security"
 #~ msgstr "4. Veri Güvenliği"
@@ -1051,6 +1067,10 @@ msgstr "4 saat"
 #: src/interface/Terms.tsx
 #~ msgid "4. User-Generated Content"
 #~ msgstr "4. Kullanıcı Tarafından Oluşturulan İçerik"
+
+#: components/app/interface/settings/user/Account.tsx
+msgid "4K screen share, 400 MB uploads, 4,000-character messages, 2 boosts and coins every month."
+msgstr "4K ekran paylaşımı, 400 MB yükleme, 4.000 karakterlik mesajlar, 2 takviye ve her ay coin."
 
 #: components/modal/modals/TimeoutMember.tsx
 msgid "5 minutes"
@@ -1065,11 +1085,10 @@ msgstr "5 dakika"
 #~ msgstr "5. Gizlilik Haklarınız"
 
 #: src/interface/GenesisShowcase.tsx
-msgid "500 MB (soon)"
-msgstr "500 MB (yakında)"
+#~ msgid "500 MB (soon)"
+#~ msgstr "500 MB (yakında)"
 
 #: src/interface/GenesisWelcome.tsx
-#: src/interface/GenesisShowcase.tsx
 msgid "500 MB uploads"
 msgstr "500 MB yükleme"
 
@@ -1123,6 +1142,10 @@ msgstr "Küçük bir grup için samimi bir yer"
 msgid "a day, like today or 2026-12-14"
 msgstr "bir gün, örneğin today veya 2026-12-14"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "A different profile in each server"
+msgstr "Her sunucuda farklı bir profil"
+
 #: components/app/interface/settings/user/profile/EditProfile.tsx
 #~ msgid "A frame around your avatar in chat, DMs, member lists and your profile."
 #~ msgstr "Sohbette, DM'lerde, üye listelerinde ve profilinde avatarının etrafında bir çerçeve."
@@ -1144,6 +1167,10 @@ msgstr "Seninle büyüyen bir işaret"
 #: src/interface/Genesis.tsx
 msgid "a month"
 msgstr "aylık"
+
+#: components/modal/modals/EditPassword.tsx
+msgid "A new password"
+msgstr "Yeni bir şifre"
 
 #: src/UpdatePrompt.tsx
 msgid "A new version of Gangio is ready"
@@ -1713,6 +1740,10 @@ msgstr "Düşük rütbeli rollere düşük rütbeli üyeler atayın"
 msgid "Assign Roles"
 msgstr "Rolleri Ata"
 
+#: components/modal/modals/EditPassword.tsx
+msgid "At least 8 characters. Mix in numbers, symbols and capitals to make it strong."
+msgstr "En az 8 karakter. Güçlü olması için rakam, sembol ve büyük harf kat."
+
 #: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
 #: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
 msgid "Audio"
@@ -1783,6 +1814,7 @@ msgid "Back to default"
 msgstr "Varsayılana dön"
 
 #: components/auth/src/flows/MfaStep.tsx
+#: components/auth/src/flows/FlowLogin.tsx
 #: components/auth/src/flows/FlowLogin.tsx
 msgid "Back to login"
 msgstr "Girişe dön"
@@ -2019,6 +2051,10 @@ msgstr "Botlar"
 msgid "Bots can moderate, play music, run games and more. Your bot is subject to the Acceptable Usage Policy."
 msgstr "Botlar moderasyon yapabilir, müzik çalabilir, oyun yönetebilir ve daha fazlası. Botun Kabul Edilebilir Kullanım Politikası'na tabidir."
 
+#: src/interface/GenesisShowcase.tsx
+msgid "Bots you can own"
+msgstr "Sahip olabileceğin bot"
+
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 msgid "Bounce"
 msgstr "Zıpla"
@@ -2246,6 +2282,7 @@ msgstr "Bağlantıyı kesebilir miyiz?"
 #: components/modal/modals/AddBot.tsx
 #: components/auth/src/flows/FlowLogin.tsx
 #: components/app/interface/settings/user/FamilyCenter.tsx
+#: components/app/interface/settings/user/Account.tsx
 msgid "Cancel"
 msgstr "İptal et"
 
@@ -3550,8 +3587,14 @@ msgstr "Kıvırcık"
 #: components/modal/modals/EditUsername.tsx
 #: components/modal/modals/EditPassword.tsx
 #: components/modal/modals/EditEmail.tsx
-msgid "Current Password"
-msgstr "Mevcut Şifre"
+msgid "Current password"
+msgstr "Mevcut şifre"
+
+#: components/modal/modals/EditUsername.tsx
+#: components/modal/modals/EditPassword.tsx
+#: components/modal/modals/EditEmail.tsx
+#~ msgid "Current Password"
+#~ msgstr "Mevcut Şifre"
 
 #: components/app/interface/settings/user/Sessions.tsx
 #~ msgid "Current Session"
@@ -3959,6 +4002,10 @@ msgstr "Hesabı devre dışı bırak"
 #~ msgstr "Tüm Bildirim Seslerini Kapat"
 
 #: components/app/interface/settings/user/Account.tsx
+msgid "Disable my account"
+msgstr "Hesabımı devre dışı bırak"
+
+#: components/app/interface/settings/user/Account.tsx
 #~ msgid "Disable one-time password authenticator"
 #~ msgstr "Tek kullanımlık şifre kimlik doğrulayıcısını devre dışı bırak"
 
@@ -4206,6 +4253,10 @@ msgstr "Üye olduğun sürece her takviye bir sunucunun seviyesine sayılır."
 msgid "Each pack sets three emojis, a text and an animation people see while you type. Fine-tune it any time in Settings, Typing Vibe."
 msgstr "Her paket, sen yazarken insanların gördüğü üç emoji, bir metin ve bir animasyon ayarlar. İstediğin zaman Ayarlar > Yazma Havası'ndan ince ayar yap."
 
+#: src/interface/GenesisShowcase.tsx
+msgid "Early access to new features"
+msgstr "Yeni özelliklere erken erişim"
+
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Early adopter"
 msgstr "İlk kullanıcı"
@@ -4354,7 +4405,6 @@ msgstr "Efektler"
 msgid "Either of you can disconnect at any time from Settings → Family Center."
 msgstr "İkinizden biri istediği zaman Ayarlar → Aile Merkezi'nden bağlantıyı kesebilir."
 
-#: components/modal/modals/EditEmail.tsx
 #: components/auth/src/flows/Form.tsx
 #: components/app/interface/settings/user/Account.tsx
 msgid "Email"
@@ -4506,7 +4556,6 @@ msgstr "Sohbeti başlatmak için bir mesaj yaz!"
 msgid "Enter a new name for this session"
 msgstr "Bu oturum için yeni bir ad girin"
 
-#: components/modal/modals/EditPassword.tsx
 #: components/auth/src/flows/Form.tsx
 msgid "Enter a new password."
 msgstr "Yeni bir şifre gir."
@@ -4564,8 +4613,8 @@ msgstr "Mevcut şifrenizi girin."
 #: components/modal/modals/EditUsername.tsx
 #: components/modal/modals/EditPassword.tsx
 #: components/modal/modals/EditEmail.tsx
-msgid "Enter your current password..."
-msgstr "Mevcut şifrenizi girin..."
+#~ msgid "Enter your current password..."
+#~ msgstr "Mevcut şifrenizi girin..."
 
 #: components/auth/src/flows/Form.tsx
 msgid "Enter your invite code."
@@ -4581,6 +4630,10 @@ msgstr "Tercih ettiğiniz kullanıcı adınızı girin."
 
 #~ msgid "Entire Screen"
 #~ msgstr "Tüm Ekran"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "Entrance sounds in voice"
+msgstr "Seste giriş sesleri"
 
 #: src/interface/Shop.tsx
 #: components/modal/modals/ShopCheckout.tsx
@@ -4755,6 +4808,10 @@ msgstr "geri-bildirim"
 #: components/app/interface/settings/UserSettings.tsx
 msgid "Feedback"
 msgstr "Geri Bildirim"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "Files in one message"
+msgstr "Bir mesajdaki dosya"
 
 #: components/app/interface/settings/user/ContentSocial.tsx
 msgid "Filter messages from non-friends"
@@ -5217,8 +5274,14 @@ msgstr "Kaybolursa veya sızarsa yeni bir token oluştur."
 #: src/interface/Genesis.tsx
 #: components/app/interface/GenesisIcon.tsx
 #: components/app/interface/GenesisCard.tsx
+#: components/app/interface/settings/user/Account.tsx
 msgid "Genesis"
 msgstr "Genesis"
+
+#. placeholder {0}: tierName(tier())
+#: components/app/interface/settings/user/Account.tsx
+msgid "Genesis · {0}"
+msgstr "Genesis · {0}"
 
 #: src/interface/ShopHero.tsx
 msgid "Genesis · 10% off applied"
@@ -5283,7 +5346,6 @@ msgid "Genesis membership"
 msgstr "Genesis üyeliği"
 
 #: src/interface/GenesisWelcome.tsx
-#: src/interface/GenesisShowcase.tsx
 msgid "Genesis name styles"
 msgstr "Genesis isim stilleri"
 
@@ -5336,6 +5398,7 @@ msgstr "Gangio'yu Masaüstüne İndirin"
 #: src/interface/GenesisShowcase.tsx
 #: src/interface/Genesis.tsx
 #: components/app/interface/GenesisCard.tsx
+#: components/app/interface/settings/user/Account.tsx
 msgid "Get Genesis"
 msgstr "Genesis al"
 
@@ -5497,7 +5560,6 @@ msgstr "Girişe geri dön"
 #~ msgid "Go to account settings to edit your username"
 #~ msgstr "Kullanıcı adınızı düzenlemek için hesap ayarlarına gidin"
 
-#: src/interface/navigation/VoiceConnected.tsx
 #: src/interface/navigation/VoiceConnected.tsx
 #: src/interface/navigation/VoiceConnected.tsx
 #: components/ui/components/features/voice/callCard/VoiceCallCardPiP.tsx
@@ -5903,6 +5965,15 @@ msgstr "Boşta"
 #: components/app/interface/settings/server/Overview.tsx
 msgid "Idle settings"
 msgstr "Boşta kalma ayarları"
+
+#. placeholder {0}: c.until
+#: components/auth/src/flows/FlowLogin.tsx
+msgid "If you don't, it will be deleted on {0}."
+msgstr "Etkinleştirmezsen {0} tarihinde silinecek."
+
+#: components/app/interface/settings/user/Account.tsx
+msgid "If you don't, your account and its data are deleted for good after that date."
+msgstr "Gelmezsen, o tarihten sonra hesabın ve verilerin kalıcı olarak silinir."
 
 #: src/interface/Privacy.tsx
 #~ msgid "If you have any questions about this Privacy Policy, please contact our support team."
@@ -6837,6 +6908,7 @@ msgstr "Profilini kendine göre yap. Denemek için herhangi birinin üzerine gel
 msgid "Malware or phishing"
 msgstr "Kötü amaçlı yazılım veya kimlik avı"
 
+#: components/app/interface/settings/user/Account.tsx
 #: components/app/interface/settings/channel/webhooks/ViewWebhook.tsx
 msgid "Manage"
 msgstr "Yönet"
@@ -7089,6 +7161,10 @@ msgstr "#genel kanalına mesaj gönder"
 #: components/app/interface/settings/user/appearance/AppearanceMenuClassic.tsx
 msgid "Message Group Spacing"
 msgstr "Mesaj Grubu Boşluğu"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "Message length"
+msgstr "Mesaj uzunluğu"
 
 #: components/ui/components/features/messaging/elements/MessageReply.tsx
 msgid "Message not loaded, click to jump"
@@ -7533,6 +7609,10 @@ msgstr "Yeni kategori"
 msgid "New collection"
 msgstr "Yeni koleksiyon"
 
+#: components/modal/modals/EditEmail.tsx
+msgid "New email"
+msgstr "Yeni e-posta"
+
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "new friends"
 msgstr "yeni arkadaş"
@@ -7580,6 +7660,9 @@ msgid "New messages since {0}"
 msgstr "{0} tarihinden beri yeni mesajlar"
 
 #: components/modal/modals/EditPassword.tsx
+msgid "New password"
+msgstr "Yeni şifre"
+
 #: components/auth/src/flows/Form.tsx
 msgid "New Password"
 msgstr "Yeni şifre"
@@ -8549,6 +8632,10 @@ msgstr "Boşta kalanlar buraya taşınır. Buradayken mikrofonları kapalı olur
 msgid "People banned from this server can't rejoin until you lift the ban."
 msgstr "Bu sunucudan yasaklananlar, yasağı kaldırana kadar tekrar katılamaz."
 
+#: components/modal/modals/EditUsername.tsx
+msgid "People find and add you with it. The number after it can change if the name is taken."
+msgstr "İnsanlar seni bununla bulup ekler. Ad alınmışsa sondaki numara değişebilir."
+
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "people messaged"
 msgstr "kişiye mesaj"
@@ -8941,6 +9028,10 @@ msgstr "Profil çerçeveleri"
 msgid "Profile privacy"
 msgstr "Profil gizliliği"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "Profile themes"
+msgstr "Profil temaları"
+
 #: components/app/interface/settings/user/Referrals.tsx
 msgid "Progress"
 msgstr "İlerleme"
@@ -9052,6 +9143,10 @@ msgstr "Mesajlara emoji ile tepki ver"
 #: src/interface/GangCoins.tsx
 msgid "React with a burst of particles for {cost} coins. Everyone in the channel sees it."
 msgstr "{cost} jetona parçacık patlamasıyla tepki ver. Kanaldaki herkes görür."
+
+#: components/auth/src/flows/FlowLogin.tsx
+msgid "Reactivate my account"
+msgstr "Hesabımı yeniden etkinleştir"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Read Message History"
@@ -10256,6 +10351,10 @@ msgstr "katılınan sunucu"
 msgid "Servers they joined"
 msgstr "Katıldıkları sunucular"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "Servers you can join"
+msgstr "Katılabileceğin sunucu"
+
 #: components/auth/src/AuthPage.tsx
 msgid "Servers, boosts and Server Tags"
 msgstr "Sunucular, takviyeler ve Sunucu Etiketleri"
@@ -10532,6 +10631,10 @@ msgstr "Son 7 günde katılanlara gösterilir."
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "Shows how close the server is to its next level, right under the server name."
 msgstr "Sunucunun bir sonraki seviyeye ne kadar yakın olduğunu sunucu adının hemen altında gösterir."
+
+#: components/auth/src/flows/FlowLogin.tsx
+msgid "Sign in to pick up where your gang left off."
+msgstr "Ekibinin kaldığı yerden devam etmek için giriş yap."
 
 #: components/auth/src/flows/FlowLogin.tsx
 #~ msgid "Sign into Gangio"
@@ -11200,6 +11303,10 @@ msgstr "Etiket"
 msgid "Take a break or leave for good."
 msgstr "Ara ver ya da tamamen ayrıl."
 
+#: components/app/interface/settings/user/Account.tsx
+msgid "Take a break. You have 60 days to sign back in and reactivate it, then it's deleted."
+msgstr "Biraz ara ver. Geri giriş yapıp etkinleştirmek için 60 günün var, sonra silinir."
+
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Take off"
 msgstr "Çıkar"
@@ -11320,6 +11427,10 @@ msgstr "Katkın için teşekkürler!"
 #: components/modal/modals/ConfirmEmail.tsx
 msgid "Thanks for confirming your email."
 msgstr "E-postanı onayladığın için teşekkürler."
+
+#: components/app/interface/settings/user/Account.tsx
+msgid "Thanks for keeping Gangio free. Your perks are on."
+msgstr "Gangio'yu ücretsiz tuttuğun için teşekkürler. Ayrıcalıkların açık."
 
 #: components/modal/modals/ReportContent.tsx
 msgid "Thanks, we got it"
@@ -11690,6 +11801,11 @@ msgstr "Üyeleri Zamanaşımına Uğrat"
 
 #~ msgid "Tip: For best results, use Borderless Fullscreen. Audio capture is currently optimized for Entire Screen sharing."
 #~ msgstr "İpucu: En iyi sonuçlar için Çerçevesiz Tam Ekran kullanın. Ses yakalama şu anda Tüm Ekran paylaşımı için optimize edilmiştir."
+
+#. placeholder {0}: until()
+#: components/app/interface/settings/user/Account.tsx
+msgid "To come back, sign in with your email and password before {0} and choose Reactivate."
+msgstr "Geri dönmek için {0} tarihinden önce e-posta ve şifrenle giriş yapıp Yeniden etkinleştir'i seç."
 
 #: src/interface/Privacy.tsx
 #~ msgid "To communicate with you regarding updates, security alerts, and support messages."
@@ -12596,6 +12712,10 @@ msgstr "Harcama yolları"
 #~ msgid "We don't share any personally identifying information publicly or with third-parties, except when required to by law."
 #~ msgstr ""
 
+#: components/app/interface/settings/user/Account.tsx
+msgid "We email you now, a week before the deletion, and when it happens."
+msgstr "Sana şimdi, silinmeden bir hafta önce ve silindiğinde e-posta göndeririz."
+
 #: src/interface/Privacy.tsx
 #~ msgid "We implement industry-standard security measures to protect your personal information from unauthorized access, alteration, disclosure, or destruction. However, no data transmission over the internet is completely secure, and we cannot guarantee absolute security."
 #~ msgstr "Kişisel bilgilerinizi yetkisiz erişim, değiştirme, açıklama veya imhadan korumak için endüstri standardı güvenlik önlemleri uyguluyoruz. Ancak, internet üzerinden hiçbir veri iletimi tamamen güvenli değildir ve mutlak güvenliği garanti edemeyiz."
@@ -12628,9 +12748,13 @@ msgstr "Gangio'nun çalışması için gerekenleri saklarız: hesabın, bulundu�
 #~ msgid "We use the information we collect for the following purposes:"
 #~ msgstr "Topladığımız bilgileri aşağıdaki amaçlarla kullanıyoruz:"
 
+#: components/modal/modals/EditEmail.tsx
+msgid "We'll send a link to the new address. It changes once you open it."
+msgstr "Yeni adrese bir bağlantı göndereceğiz. Açtığında değişir."
+
 #: components/auth/src/flows/FlowLogin.tsx
-msgid "We're so excited to see you again!"
-msgstr "Seni tekrar görmek harika!"
+#~ msgid "We're so excited to see you again!"
+#~ msgstr "Seni tekrar görmek harika!"
 
 #: components/auth/src/flows/FlowCheck.tsx
 msgid "We've sent you a verification email. Please allow up to 10 minutes for it to arrive."
@@ -12712,8 +12836,12 @@ msgid "Welcome"
 msgstr "Hoş geldin"
 
 #: components/auth/src/flows/FlowLogin.tsx
-msgid "Welcome back!"
-msgstr "Tekrar hoş geldin!"
+msgid "Welcome back"
+msgstr "Tekrar hoş geldin"
+
+#: components/auth/src/flows/FlowLogin.tsx
+#~ msgid "Welcome back!"
+#~ msgstr "Tekrar hoş geldin!"
 
 #: components/app/interface/WelcomeScreen.tsx
 msgid "Welcome to"
@@ -12784,6 +12912,10 @@ msgstr "Bu kanalda neler oluyor?"
 #: src/interface/GenesisShowcase.tsx
 msgid "What happens to my boosts if I stop?"
 msgstr "Bırakırsam takviyelerime ne olur?"
+
+#: components/app/interface/settings/user/Account.tsx
+msgid "What happens when you disable your account"
+msgstr "Hesabını devre dışı bırakınca ne olur"
 
 #: components/app/interface/settings/server/Engagement.tsx
 msgid "What is this server about? What should new members do first?"
@@ -13236,6 +13368,10 @@ msgstr "Bunu bildirdin"
 msgid "You sent a gift"
 msgstr "Hediye gönderdin"
 
+#: components/auth/src/flows/FlowLogin.tsx
+msgid "You turned it off yourself. Reactivate it now and everything comes back as it was: your friends, servers and messages."
+msgstr "Hesabını kendin kapattın. Şimdi yeniden etkinleştirirsen her şey olduğu gibi geri gelir: arkadaşların, sunucuların ve mesajların."
+
 #: components/rtc/state.tsx
 msgid "You were disconnected from {name}"
 msgstr "{name} kanalından çıkarıldın"
@@ -13266,8 +13402,8 @@ msgid "You will not receive any notifications"
 msgstr "Herhangi bir bildirim almayacaksınız"
 
 #: components/app/interface/settings/user/Account.tsx
-msgid "You won't be able to access your account unless you contact support - however, your data will not be deleted."
-msgstr "Destek ekibiyle iletişime geçmediğin sürece hesabına erişemezsin - fakat verilerin silinmez."
+#~ msgid "You won't be able to access your account unless you contact support - however, your data will not be deleted."
+#~ msgstr "Destek ekibiyle iletişime geçmediğin sürece hesabına erişemezsin - fakat verilerin silinmez."
 
 #: components/modal/modals/LeaveServer.tsx
 #: components/modal/modals/DeleteChannel.tsx
@@ -13338,6 +13474,10 @@ msgstr "İlk 1000 kullanıcımızdan birisin ve Erken Destekçi rozetini kazand�
 #: components/app/interface/settings/user/Sessions.tsx
 msgid "You're only logged in here."
 msgstr "Yalnızca burada oturum açıksın."
+
+#: components/app/interface/settings/user/Account.tsx
+msgid "You're signed out everywhere, and people can't see your profile, message you or add you."
+msgstr "Her yerden çıkış yapılır; kimse profilini göremez, sana mesaj atamaz ya da seni ekleyemez."
 
 #. placeholder {0}: plan().price
 #. placeholder {1}: per()
@@ -13413,6 +13553,10 @@ msgstr "Hesabınız ve tüm verileriniz (mesajlarınız ve arkadaş listesi dahi
 #: components/auth/src/flows/FlowVerify.tsx
 msgid "Your account has been verified!"
 msgstr "Hesabınız doğrulandı!"
+
+#: components/auth/src/flows/FlowLogin.tsx
+msgid "Your account is disabled"
+msgstr "Hesabın devre dışı"
 
 #: components/modal/modals/ConfirmEmail.tsx
 msgid "Your account is verified"
@@ -13495,6 +13639,10 @@ msgstr "Girdiğin bilgi geçersiz, lütfen kontrol edip tekrar dene."
 msgid "Your link"
 msgstr "Bağlantın"
 
+#: components/modal/modals/EditEmail.tsx
+msgid "Your login email"
+msgstr "Giriş e-postan"
+
 #: src/interface/GenesisShowcase.tsx
 msgid "Your mark changes colour after 3, 6, 9 and 12 months of Genesis in a row. If your membership ends, the count starts again when you come back."
 msgstr "İşaretin üst üste 3, 6, 9 ve 12 ay Genesis'ten sonra renk değiştirir. Üyeliğin biterse, geri döndüğünde sayım yeniden başlar."
@@ -13514,6 +13662,10 @@ msgstr "Üyeliğin aktif."
 #: components/i18n/errors.ts
 msgid "Your message is too long, please remove some characters and try again."
 msgstr "Mesajınız çok uzun, lütfen bazı karakterleri kaldırın ve tekrar deneyin."
+
+#: components/app/interface/settings/user/Account.tsx
+msgid "Your messages, servers, friends, coins and Genesis stay as they are while it's off."
+msgstr "Kapalıyken mesajların, sunucuların, arkadaşların, coin'lerin ve Genesis'in olduğu gibi kalır."
 
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Your parent or guardian"
@@ -13587,6 +13739,10 @@ msgstr "Yazma havan artık {0}"
 #: components/i18n/errors.ts
 msgid "Your user has already been created? Try logging in again or refreshing the app."
 msgstr "Zaten üye oldunuz mu? Tekrar giriş yapın veya sayfayı yenileyin."
+
+#: components/modal/modals/EditUsername.tsx
+msgid "Your username"
+msgstr "Kullanıcı adın"
 
 #: components/app/interface/settings/server/Insights.tsx
 msgid "your-name"

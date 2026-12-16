@@ -2,7 +2,10 @@ import { createFormControl, createFormGroup } from "solid-forms";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 
-import { Column, Dialog, DialogProps, Form2 } from "@revolt/ui";
+import { Dialog, DialogProps, Form2 } from "@revolt/ui";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
+
+import { AccountCard, Field } from "./MFAField";
 
 import { useModals } from "..";
 import { Modals } from "../types";
@@ -55,22 +58,37 @@ export function EditEmailModal(
       isDisabled={group.isPending}
     >
       <form onSubmit={submit}>
-        <Column>
-          <Form2.TextField
-            name="email"
-            type="email"
-            label={t`Email`}
-            control={group.controls.email}
-            placeholder={t`someone@example.com`}
-          />
-          <Form2.TextField
-            name="currentPassword"
-            control={group.controls.currentPassword}
-            label={t`Current Password`}
-            type="password"
-            placeholder={t`Enter your current password...`}
-          />
-        </Column>
+        <AccountCard>
+          <div class="head">
+            <span class="icon">
+              <Symbol size={20}>mail</Symbol>
+            </span>
+            <div class="text">
+              <strong>
+                <Trans>Your login email</Trans>
+              </strong>
+              <span>
+                <Trans>We'll send a link to the new address. It changes once you open it.</Trans>
+              </span>
+            </div>
+          </div>
+          <div class="body">
+            <Field
+              control={group.controls.email}
+              type="email"
+              label={t`New email`}
+              autocomplete="email"
+              placeholder={t`someone@example.com`}
+            />
+            <Field
+              control={group.controls.currentPassword}
+              type="password"
+              label={t`Current password`}
+              autocomplete="current-password"
+              focus={false}
+            />
+          </div>
+        </AccountCard>
       </form>
     </Dialog>
   );

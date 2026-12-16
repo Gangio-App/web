@@ -17,7 +17,8 @@ import { Channel } from "stoat.js";
 import { CompositionContextMenu } from "@revolt/app";
 import { useClient } from "@revolt/client";
 import { CONFIGURATION, debounce } from "@revolt/common";
-import { slowmodeFor, uploadLimitFor } from "@revolt/common/lib/gangio";
+import { GENESIS_UPLOAD_LIMIT, slowmodeFor, uploadLimitFor } from "@revolt/common/lib/gangio";
+import { useGenesisTier } from "@revolt/app/interface/GenesisIcon";
 import { Keybind, KeybindAction, createKeybind } from "@revolt/keybinds";
 import { useModals } from "@revolt/modal";
 import { useState } from "@revolt/state";
@@ -57,6 +58,7 @@ export function MessageComposition(props: Props) {
   const state = useState();
   const { t } = useLingui();
   const client = useClient();
+  const genesisTier = useGenesisTier();
   const { openModal } = useModals();
 
   createKeybind(KeybindAction.CHAT_JUMP_END, () =>
@@ -342,10 +344,11 @@ export function MessageComposition(props: Props) {
   function onFiles(files: File[]) {
     const rejectedFiles: File[] = [];
     const validFiles: File[] = [];
-    // boosted servers get a bigger upload limit
+    // boosted servers get a bigger upload limit, Genesis members 400 MB anywhere
     const maxSize = Math.max(
       Number(CONFIGURATION.MAX_FILE_SIZE) || 0,
       uploadLimitFor(props.channel.serverId || undefined),
+      genesisTier(client().user?.id) ? GENESIS_UPLOAD_LIMIT : 0,
     );
 
     for (const file of files) {

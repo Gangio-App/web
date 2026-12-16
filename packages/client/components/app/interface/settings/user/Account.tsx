@@ -9,6 +9,7 @@ import {
   createOwnProfileResource,
 } from "@revolt/client/resources";
 import { useModals } from "@revolt/modal";
+import { useState } from "@revolt/state";
 import { Column, Row } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
@@ -17,6 +18,8 @@ import { Callout, RowButton, SettingsCard, SettingsRow } from "../_layout/Rows";
 import { SettingsSection } from "../_layout/Section";
 
 import { UserSummary } from "./account/index";
+import { genesisTierIcon, useGenesisTier, useGenesisTierName } from "@revolt/app/interface/GenesisIcon";
+import { useNavigate } from "@revolt/routing";
 
 /**
  * Account Page
@@ -34,6 +37,7 @@ export function MyAccount() {
         onEdit={() => navigate("profile")}
         showBadges
       />
+      <GenesisMembership />
       <SettingsSection id="info" title={<Trans>Account info</Trans>}>
         <EditAccount />
       </SettingsSection>
@@ -52,6 +56,54 @@ export function MyAccount() {
         <ManageAccount />
       </SettingsSection>
     </Column>
+  );
+}
+
+/**
+ * Your Genesis: tier and a way in, or what it gets you
+ */
+function GenesisMembership() {
+  const client = useClient();
+  const navigate = useNavigate();
+  const { t } = useLingui();
+  const tierOf = useGenesisTier();
+  const tierName = useGenesisTierName();
+  const tier = () => tierOf(client().user?.id);
+  const { closeAll } = useModals();
+
+  return (
+    <SettingsCard>
+      <SettingsRow
+        icon="workspace_premium"
+        tone="purple"
+        title={
+          <Show when={tier()} fallback={<Trans>Genesis</Trans>}>
+            <span style={{ display: "inline-flex", "align-items": "center", gap: "8px" }}>
+              <img src={genesisTierIcon(tier())} alt="" width={18} height={18} />
+              <Trans>Genesis · {tierName(tier())}</Trans>
+            </span>
+          </Show>
+        }
+        description={
+          <Show
+            when={tier()}
+            fallback={
+              <Trans>4K screen share, 400 MB uploads, 4,000-character messages, 2 boosts and coins every month.</Trans>
+            }
+          >
+            <Trans>Thanks for keeping Gangio free. Your perks are on.</Trans>
+          </Show>
+        }
+        control={
+          <RowButton
+            onClick={() => {
+              closeAll();
+              navigate("/genesis");
+            }}
+          >{tier() ? t`Manage` : t`Get Genesis`}</RowButton>
+        }
+      />
+    </SettingsCard>
   );
 }
 
@@ -351,13 +403,31 @@ function ManageAccount() {
       0,
   );
 
+  const state = useState();
+  // the panel that explains disabling before you confirm
+  const [confirming, setConfirming] = createSignal(false);
+  const until = () =>
+    new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toLocaleDateString(undefined, {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+
   /**
-   * Disable account
+   * Disable account: tell the panel first (that's what gives the 60 days
+   * and the emails), then let the API turn it off
    */
   function disableAccount() {
-    mfaFlow(mfa.data!).then((ticket) =>
-      ticket!.disableAccount().then(() => logout()),
-    );
+    mfaFlow(mfa.data!).then(async (ticket) => {
+      if (!ticket) return;
+      await fetch("/api/account/public/disabling", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ token: state.auth.getSession()?.token }),
+      }).catch(() => {});
+      await ticket.disableAccount();
+      logout();
+    });
   }
 
   /**
@@ -377,16 +447,62 @@ function ManageAccount() {
         title={<Trans>Disable account</Trans>}
         description={
           <Trans>
-            You won't be able to access your account unless you contact support
-            - however, your data will not be deleted.
+            Take a break. You have 60 days to sign back in and reactivate it, then it's deleted.
           </Trans>
         }
         control={
-          <RowButton data-kind="danger" disabled={mfa.isLoading} onClick={disableAccount}>
-            {t`Disable`}
-          </RowButton>
+          <Show when={!confirming()}>
+            <RowButton data-kind="danger" disabled={mfa.isLoading} onClick={() => setConfirming(true)}>
+              {t`Disable`}
+            </RowButton>
+          </Show>
         }
       />
+      <Show when={confirming()}>
+        <Explain>
+          <strong>
+            <Trans>What happens when you disable your account</Trans>
+          </strong>
+          <ul>
+            <li>
+              <Symbol size={18}>visibility_off</Symbol>
+              <span>
+                <Trans>You're signed out everywhere, and people can't see your profile, message you or add you.</Trans>
+              </span>
+            </li>
+            <li>
+              <Symbol size={18}>inventory_2</Symbol>
+              <span>
+                <Trans>Your messages, servers, friends, coins and Genesis stay as they are while it's off.</Trans>
+              </span>
+            </li>
+            <li>
+              <Symbol size={18}>restart_alt</Symbol>
+              <span>
+                <Trans>To come back, sign in with your email and password before {until()} and choose Reactivate.</Trans>
+              </span>
+            </li>
+            <li>
+              <Symbol size={18}>delete_forever</Symbol>
+              <span>
+                <Trans>If you don't, your account and its data are deleted for good after that date.</Trans>
+              </span>
+            </li>
+            <li>
+              <Symbol size={18}>mail</Symbol>
+              <span>
+                <Trans>We email you now, a week before the deletion, and when it happens.</Trans>
+              </span>
+            </li>
+          </ul>
+          <div class="actions">
+            <RowButton onClick={() => setConfirming(false)}>{t`Cancel`}</RowButton>
+            <RowButton data-kind="danger" disabled={mfa.isLoading} onClick={disableAccount}>
+              {t`Disable my account`}
+            </RowButton>
+          </div>
+        </Explain>
+      </Show>
       <SettingsRow
         icon="delete"
         tone="red"
@@ -429,6 +545,29 @@ function ManageAccount() {
     </SettingsCard>
   );
 }
+
+const Explain = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "12px",
+    padding: "16px 18px",
+    borderTop: "1px solid var(--gangio-divider)",
+    animation: "gangioFadeUp 0.3s cubic-bezier(.22,1,.36,1) both",
+    "& strong": { fontSize: "14px", fontWeight: 700 },
+    "& ul": { margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "10px" },
+    "& li": {
+      display: "flex",
+      gap: "10px",
+      alignItems: "flex-start",
+      fontSize: "13.5px",
+      lineHeight: 1.45,
+      color: "var(--md-sys-color-on-surface-variant)",
+    },
+    "& li > :first-child": { flexShrink: 0, marginTop: "1px", color: "var(--md-sys-color-on-surface)" },
+    "& .actions": { display: "flex", justifyContent: "flex-end", gap: "8px", marginTop: "4px" },
+  },
+});
 
 const Stack = styled("div", {
   base: {

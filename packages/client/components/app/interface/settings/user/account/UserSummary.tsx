@@ -9,6 +9,7 @@ import { Avatar, CategoryButton, IconButton, iconSize } from "@revolt/ui";
 import MdCakeFill from "@material-design-icons/svg/filled/cake.svg?component-solid";
 import MdEdit from "@material-design-icons/svg/outlined/edit.svg?component-solid";
 import { frameFor } from "@revolt/common/lib/gangio";
+import { GenesisIcon } from "@revolt/app/interface/GenesisIcon";
 
 export function UserSummary(props: {
   user: User;
@@ -34,7 +35,10 @@ export function UserSummary(props: {
         <ProfileDetails>
           <Avatar src={props.user.animatedAvatarURL} size={58} frame={frameFor(props.user.id)} />
           <Username>
-            <span>{props.user.displayName}</span>
+            <span style={{ display: "inline-flex", "align-items": "center", gap: "8px" }}>
+              {props.user.displayName}
+              <GenesisIcon userId={props.user.id} size={20} />
+            </span>
             <span>
               {props.user.username}#{props.user.discriminator}
             </span>

@@ -888,6 +888,8 @@ export async function refreshBoosters() {
 
 /** Upload limit (bytes) for a channel: boosted servers get more */
 export const UPLOAD_LIMITS = [20_000_000, 50_000_000, 100_000_000, 200_000_000];
+/** Genesis members can upload this much anywhere */
+export const GENESIS_UPLOAD_LIMIT = 400_000_000;
 export const uploadLimitFor = (serverId?: string) => UPLOAD_LIMITS[serverBoostLevel(serverId)] ?? UPLOAD_LIMITS[0];
 
 // ---------- Server perks: boost goal bar, invite background, welcome screen ----------

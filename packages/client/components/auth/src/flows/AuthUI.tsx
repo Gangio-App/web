@@ -366,9 +366,8 @@ export const Primary = styled("button", {
     fontWeight: 800,
     color: "var(--md-sys-color-on-primary)",
     background: "var(--md-sys-color-primary)",
-    boxShadow: "0 10px 24px -12px var(--md-sys-color-primary)",
-    transition: "filter 0.15s, transform 0.12s",
-    _hover: { filter: "brightness(1.08)" },
+    transition: "background 0.15s, transform 0.12s",
+    _hover: { background: "#6c4cf0" },
     _active: { transform: "scale(0.98)" },
   },
 });
