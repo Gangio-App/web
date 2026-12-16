@@ -39,15 +39,18 @@ const TEXT_CHANNEL_TYPES: Channel["type"][] = [
 export const ChannelPage: Component = () => {
   const params = useParams();
   const client = useClient();
-  const channel = createMemo(() => client()!.channels.get(params.channel)!);
+  const exists = createMemo(() => client()!.channels.get(params.channel));
+  // keep the last channel while we leave a deleted one: the view must never
+  // see undefined before the redirect below unmounts it
+  const channel = createMemo<Channel>((prev) => exists() ?? prev!);
 
   return (
     <Base>
       <Switch fallback="Unknown channel type!">
-        <Match when={!channel()}>
+        <Match when={!exists()}>
           <Navigate href={"../.."} />
         </Match>
-        <Match when={TEXT_CHANNEL_TYPES.includes(channel()!.type)}>
+        <Match when={channel() && TEXT_CHANNEL_TYPES.includes(channel()!.type)}>
           <AgeGate
             enabled={channel().mature}
             contentId={channel().id}

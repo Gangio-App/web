@@ -170,7 +170,12 @@ export function floating(element: HTMLElement, accessor: Accessor<Props>) {
           onCleanup(() => {
             element.removeEventListener("mouseenter", onMouseEnter);
             element.removeEventListener("mouseleave", onMouseLeave);
+            // the tooltip was switched off (or changed) while showing: with its
+            // mouseleave gone it would otherwise stay up forever
+            if (show()?.tooltip) setShow(undefined);
           });
+        } else if (show()?.tooltip) {
+          setShow(undefined);
         }
       },
     ),

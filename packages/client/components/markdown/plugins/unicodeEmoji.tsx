@@ -2,6 +2,9 @@ import { Handler } from "mdast-util-to-hast";
 import { Plugin } from "unified";
 import { visit } from "unist-util-visit";
 
+import { Row } from "@revolt/ui";
+
+import emojiMapping from "../../ui/emojiMapping.json";
 import { UnicodeEmoji } from "../emoji";
 import {
   RE_UNICODE_EMOJI,
@@ -11,14 +14,53 @@ import {
   UnicodeEmojiPacks,
 } from "../emoji/UnicodeEmoji";
 
+const stripVariation = (str: string) => str.replace(/\uFE0F/g, "");
+
+let shortcodes: Map<string, string> | undefined;
+/** The :shortcode: that types an emoji, if it has one */
+function shortcodeOf(emoji: string) {
+  if (!shortcodes) {
+    shortcodes = new Map();
+    for (const [name, value] of Object.entries(emojiMapping as Record<string, string>)) {
+      const key = stripVariation(value);
+      // the first name wins: it's the one the picker shows
+      if (!shortcodes.has(key)) shortcodes.set(key, name);
+    }
+  }
+  return shortcodes.get(stripVariation(emoji));
+}
+
 /**
- * Render Unicode emoji
+ * Render Unicode emoji, with its :shortcode: on hover so people learn how to send it
  */
 export function RenderUnicodeEmoji(props: {
   str: string;
   pack: UnicodeEmojiPacks;
 }) {
-  return <UnicodeEmoji emoji={props.str} pack={props.pack} />;
+  const code = shortcodeOf(props.str);
+  return code ? (
+    <span
+      style={{ display: "inline-block" }}
+      use:floating={{
+        tooltip: {
+          placement: "top",
+          content: () => (
+            <Row align gap="lg">
+              <span style={{ "--emoji-size": "3em" }}>
+                <UnicodeEmoji emoji={props.str} pack={props.pack} />
+              </span>
+              <span>{`:${code}:`}</span>
+            </Row>
+          ),
+          aria: `:${code}:`,
+        },
+      }}
+    >
+      <UnicodeEmoji emoji={props.str} pack={props.pack} />
+    </span>
+  ) : (
+    <UnicodeEmoji emoji={props.str} pack={props.pack} />
+  );
 }
 
 export function parseUnicodeEmoji(str: string): {

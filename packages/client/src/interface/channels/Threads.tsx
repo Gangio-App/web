@@ -88,8 +88,8 @@ async function refreshMembers(token: string | undefined, id: string) {
 /** Members of a thread, refreshed whenever the thread changes */
 function useMembers(channel: () => Channel) {
   const token = useToken();
-  createEffect(on(() => channel().id, (id) => refreshMembers(token(), id)));
-  return () => membersMap()[channel().id] as Members | undefined;
+  createEffect(on(() => channel()?.id, (id) => id && refreshMembers(token(), id)));
+  return () => membersMap()[channel()?.id ?? ""] as Members | undefined;
 }
 
 /** Wait for a channel to show up on the client (a private thread you were just added to) */
@@ -731,7 +731,8 @@ export function ThreadMenuButton(props: { channel: Channel; inPanel?: boolean; o
   const [error, setError] = createSignal<string>();
   let btn!: HTMLButtonElement;
 
-  const info = () => threadInfo(props.channel)!;
+  const info = () =>
+    threadInfo(props.channel) ?? { parent: "", creator: "", closed: false, locked: false, private: false };
   const me = () => client().user!.id;
   const mine = () => info().creator === me();
   const mod = () => !!perms()?.manage;
@@ -901,13 +902,19 @@ export function ThreadMenuButton(props: { channel: Channel; inPanel?: boolean; o
                     class={info().private ? "item danger" : "item"}
                     onClick={() => {
                       if (info().private && confirm() !== "leave") return setConfirm("leave");
+                      const id = props.channel.id;
+                      if (info().private) {
+                        // a private thread disappears once you leave: move away first
+                        const back = parentHref();
+                        setOpen(false);
+                        props.onClosePanel?.();
+                        if (!props.inPanel) navigate(back);
+                        leaveThread(token(), id).catch((e) => alert((e as Error).message));
+                        return;
+                      }
                       run(async () => {
-                        await leaveThread(token(), props.channel.id);
-                        await refreshMembers(token(), props.channel.id);
-                        if (info().private) {
-                          props.onClosePanel?.();
-                          if (!props.inPanel) navigate(parentHref());
-                        }
+                        await leaveThread(token(), id);
+                        await refreshMembers(token(), id);
                       });
                     }}
                   >
@@ -936,11 +943,12 @@ export function ThreadMenuButton(props: { channel: Channel; inPanel?: boolean; o
                     onClick={() => {
                       if (confirm() !== "delete") return setConfirm("delete");
                       const back = parentHref();
-                      run(async () => {
-                        await deleteThread(token(), props.channel.id);
-                        props.onClosePanel?.();
-                        if (!props.inPanel) navigate(back);
-                      });
+                      const id = props.channel.id;
+                      // move away first so nothing is showing the thread when it disappears
+                      setOpen(false);
+                      props.onClosePanel?.();
+                      if (!props.inPanel) navigate(back);
+                      deleteThread(token(), id).catch((e) => alert((e as Error).message));
                     }}
                   >
                     <Show when={confirm() === "delete"} fallback={<Trans>Delete thread</Trans>}>
