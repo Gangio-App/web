@@ -16,9 +16,13 @@ const COIN = "/assets/web/gang-coin.svg";
  */
 export function ShopHero(props: {
   balance: JSX.Element;
-  clock: JSX.Element;
-  genesis: boolean;
-  onGenesis: () => void;
+  clock?: JSX.Element;
+  genesis?: boolean;
+  onGenesis?: () => void;
+  /** Other pages (Gang Coins) reuse the hero with their own words and buttons */
+  title?: JSX.Element;
+  lead?: JSX.Element;
+  actions?: JSX.Element;
 }) {
   let stage!: HTMLDivElement;
   onMount(() => {
@@ -48,22 +52,23 @@ export function ShopHero(props: {
       </div>
 
       <div class="copy">
-        <h1>
-          <Trans>Gang Shop</Trans>
-        </h1>
+        <h1>{props.title ?? <Trans>Gang Shop</Trans>}</h1>
         <p class="lead">
-          <Trans>Frames, name styles and typing vibes to make your profile yours. Earn coins by hanging out.</Trans>
+          {props.lead ?? <Trans>Frames, name styles and typing vibes to make your profile yours. Earn coins by hanging out.</Trans>}
         </p>
         <div class="chips">
           <span class="wallet">
             <img src={COIN} alt="" />
             {props.balance}
           </span>
-          <span class="clock">
-            <Symbol size={17}>schedule</Symbol>
-            <Trans>New picks in</Trans>
-            <b>{props.clock}</b>
-          </span>
+          <Show when={props.clock}>
+            <span class="clock">
+              <Symbol size={17}>schedule</Symbol>
+              <Trans>New picks in</Trans>
+              <b>{props.clock}</b>
+            </span>
+          </Show>
+          {props.actions}
           <Show when={props.genesis}>
             <button class="genesis" onClick={props.onGenesis}>
               <img src="/assets/badges/genesis-tier-1.svg" alt="" />
@@ -198,6 +203,16 @@ const Stage = styled("div", {
     "& .clock b": { fontVariantNumeric: "tabular-nums", fontWeight: 900 },
     "& .genesis": { cursor: "pointer", transition: "background 0.15s", _hover: { background: "rgba(139, 108, 255, 0.3)" } },
     "& .genesis img": { width: "20px", height: "20px", borderRadius: "5px" },
+    "& .chips > .cta": {
+      cursor: "pointer",
+      color: "#0b0a14",
+      background: "#fff",
+      backdropFilter: "none",
+      boxShadow: "none",
+      transition: "transform 0.12s, background 0.15s",
+      _hover: { background: "#ecebf3" },
+      _active: { transform: "scale(0.97)" },
+    },
 
     "@media (prefers-reduced-motion: reduce)": { "& *": { animation: "none !important" } },
   },

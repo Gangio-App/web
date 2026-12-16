@@ -3,8 +3,6 @@ import { For, Show, createResource } from "solid-js";
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
-import { GangCoin } from "@revolt/app/interface/GangCoin";
-import { ShopHero } from "@revolt/app/interface/ShopArt";
 import { SUPER_COST, boostPricing, fetchShop } from "@revolt/common/lib/gangio";
 import { useModals } from "@revolt/modal";
 import { useNavigate } from "@revolt/routing";
@@ -13,6 +11,7 @@ import { Header, main } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { HeaderIcon } from "./common/CommonHeader";
+import { ShopHero } from "./ShopHero";
 
 /**
  * Learn more: what Gang Coins are, how to earn them and what they buy
@@ -109,23 +108,15 @@ export function GangCoins() {
         <Scroll>
           <ShopHero
             title={<Trans>Gang Coins</Trans>}
-            subtitle={<Trans>Gangio's reward coin. You earn it just by being around, and spend it on things that make your profile and servers yours.</Trans>}
-          >
-            <Actions>
-              <button class="primary" onClick={() => navigate("/shop")}>
+            lead={<Trans>Gangio's reward coin. You earn it just by being around, and spend it on things that make your profile and servers yours.</Trans>}
+            balance={profile() ? profile()!.balance.toLocaleString() : "…"}
+            actions={
+              <button class="cta" onClick={() => navigate("/shop")}>
                 <Symbol size={18}>storefront</Symbol>
                 <Trans>Open Gang Shop</Trans>
               </button>
-              <Show when={profile()}>
-                {(p) => (
-                  <span class="balance">
-                    <GangCoin size={20} />
-                    {p().balance.toLocaleString()}
-                  </span>
-                )}
-              </Show>
-            </Actions>
-          </ShopHero>
+            }
+          />
 
           <Inner>
             <Steps>
@@ -211,7 +202,7 @@ const Scroll = styled("div", {
   base: {
     height: "100%",
     overflowY: "auto",
-    padding: "20px 24px 56px",
+    padding: "0 24px 56px",
     scrollbarColor: "var(--md-sys-color-outline-variant) transparent",
   },
 });
@@ -221,55 +212,11 @@ const Inner = styled("div", {
     position: "relative",
     maxWidth: "980px",
     width: "100%",
-    margin: "-44px auto 0",
+    margin: "8px auto 0",
     display: "flex",
     flexDirection: "column",
     gap: "24px",
     color: "var(--md-sys-color-on-surface)",
-  },
-});
-
-const Actions = styled("div", {
-  base: {
-    display: "flex",
-    alignItems: "center",
-    gap: "10px",
-    flexWrap: "wrap",
-    marginTop: "10px",
-    "& .primary": {
-      display: "inline-flex",
-      alignItems: "center",
-      gap: "8px",
-      height: "40px",
-      padding: "0 16px",
-      border: "none",
-      borderRadius: "12px",
-      cursor: "pointer",
-      font: "inherit",
-      fontSize: "14px",
-      fontWeight: 700,
-      color: "#062b22",
-      background: "#fff",
-      boxShadow: "0 0 0 1px rgba(52, 211, 153, 0.4), 0 8px 26px -6px rgba(52, 211, 153, 0.7)",
-      transition: "transform 0.15s, filter 0.15s",
-      _hover: { transform: "translateY(-1px)", filter: "brightness(1.04)" },
-      _active: { transform: "scale(0.97)" },
-    },
-    "& .balance": {
-      display: "inline-flex",
-      alignItems: "center",
-      gap: "8px",
-      height: "40px",
-      padding: "0 16px 0 10px",
-      borderRadius: "12px",
-      fontSize: "16px",
-      fontWeight: 800,
-      fontVariantNumeric: "tabular-nums",
-      color: "#fff",
-      background: "rgba(2, 20, 14, 0.45)",
-      backdropFilter: "blur(10px)",
-      boxShadow: "inset 0 0 0 1px rgba(110, 231, 183, 0.22)",
-    },
   },
 });
 
@@ -285,19 +232,21 @@ const Steps = styled("div", {
       flexDirection: "column",
       gap: "6px",
       padding: "18px",
-      borderRadius: "18px",
+      borderRadius: "16px",
       background: "var(--md-sys-color-surface-container)",
+      boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent)",
       animation: "gangioFadeUp 0.35s ease-out both",
     },
-    "& .ico": { display: "grid", color: "#34d399" },
+    "& .ico": { display: "grid", color: "#a996ff" },
     "& .num": {
       position: "absolute",
-      top: "14px",
-      right: "16px",
-      fontSize: "28px",
-      fontWeight: 900,
+      top: "16px",
+      right: "18px",
+      fontFamily: "\"Boldonse\", var(--fonts-primary, sans-serif)",
+      fontSize: "22px",
+      fontWeight: 400,
       lineHeight: 1,
-      color: "color-mix(in srgb, #34d399 22%, transparent)",
+      color: "color-mix(in srgb, var(--md-sys-color-on-surface) 14%, transparent)",
     },
     "& strong": { fontSize: "15px" },
     "& .step > span:last-child": { fontSize: "13px", lineHeight: 1.45, color: "var(--md-sys-color-on-surface-variant)" },
@@ -312,12 +261,11 @@ const Columns = styled("div", {
     "@media (max-width: 820px)": { gridTemplateColumns: "1fr" },
     "& section": { display: "flex", flexDirection: "column", gap: "10px" },
     "& h2": {
-      margin: 0,
-      fontSize: "11px",
+      margin: "0 0 4px",
+      fontSize: "20px",
       fontWeight: 800,
-      textTransform: "uppercase",
-      letterSpacing: "0.09em",
-      color: "var(--md-sys-color-outline)",
+      letterSpacing: "-0.01em",
+      color: "var(--md-sys-color-on-surface)",
     },
   },
 });
@@ -334,6 +282,7 @@ const List = styled("div", {
       padding: "12px 14px",
       borderRadius: "14px",
       background: "var(--md-sys-color-surface-container)",
+      boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent)",
       transition: "background 0.15s",
     },
     "& .row[data-clickable]": { cursor: "pointer", _hover: { background: "var(--md-sys-color-surface-container-high)" } },
@@ -344,10 +293,10 @@ const List = styled("div", {
       height: "36px",
       flexShrink: 0,
       borderRadius: "11px",
-      color: "#34d399",
-      background: "rgba(16, 185, 129, 0.12)",
+      color: "#a996ff",
+      background: "color-mix(in srgb, #7C5CFF 14%, transparent)",
     },
-    "& .ico.spend": { color: "#fbbf24", background: "rgba(251, 191, 36, 0.12)" },
+    "& .ico.spend": { color: "var(--md-sys-color-on-surface)", background: "var(--md-sys-color-surface-container-highest)" },
     "& .txt": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "2px" },
     "& .txt strong": { fontSize: "14px" },
     "& .txt span": { fontSize: "13px", lineHeight: 1.45, color: "var(--md-sys-color-on-surface-variant)" },
