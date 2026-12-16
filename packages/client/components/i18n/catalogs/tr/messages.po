@@ -4217,6 +4217,7 @@ msgid "Download Gangio Desktop"
 msgstr "Gangio Masaüstünü İndir"
 
 #: src/interface/DownloadBar.tsx
+#: src/interface/navigation/servers/ServerList.tsx
 msgid "Download the app"
 msgstr "Uygulamayı indir"
 
@@ -10501,7 +10502,6 @@ msgstr "Kanallar hazırlanıyor…"
 msgid "Setting up the room…"
 msgstr "Oda hazırlanıyor…"
 
-#: src/interface/navigation/servers/ServerList.tsx
 #: components/modal/modals/ServerInfo.tsx
 msgid "Settings"
 msgstr "Ayarlar"

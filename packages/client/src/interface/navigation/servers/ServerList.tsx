@@ -14,11 +14,6 @@ import { useNavigate } from "@revolt/routing";
 import { useState } from "@revolt/state";
 import { Avatar, Column, Text, Time, Unreads, UserStatus } from "@revolt/ui";
 
-import MdAdd from "@material-design-icons/svg/filled/add.svg?component-solid";
-import MdExplore from "@material-design-icons/svg/filled/explore.svg?component-solid";
-import MdHome from "@material-design-icons/svg/filled/home.svg?component-solid";
-import MdInbox from "@material-design-icons/svg/filled/inbox.svg?component-solid";
-import MdSettings from "@material-design-icons/svg/filled/settings.svg?component-solid";
 
 import { Tooltip } from "../../../../components/ui/components/floating";
 import { Draggable } from "../../../../components/ui/components/utils/Draggable";
@@ -172,20 +167,12 @@ export const ServerList = (props: Props) => {
             },
           }}
         >
-          <Avatar
-            shape="rounded-square"
-            size={42}
-            fallback={<MdHome />}
-            holepunch={homeNotifications() ? "top-right" : undefined}
-            overlay={
-              <Show when={homeNotifications()}>
-                <Unreads.Graphic
-                  unread={homeNotifications() !== 0}
-                  count={homeNotifications()}
-                />
-              </Show>
-            }
-          />
+          <RailTile data-on={!props.selectedServer() ? "" : undefined}>
+            <Symbol size={24} fill={!props.selectedServer()}>home</Symbol>
+            <Show when={homeNotifications()}>
+              <span class="badge">{homeNotifications()}</span>
+            </Show>
+          </RailTile>
         </a>
         <Tooltip
           placement="right"
@@ -347,7 +334,9 @@ export const ServerList = (props: Props) => {
             class={entryContainer({ tool: true })}
             onClick={() => props.onCreateOrJoinServer()}
           >
-            <Avatar shape="rounded-square" size={42} fallback={<MdAdd />} />
+            <RailTile data-kind="add">
+              <Symbol size={26}>add</Symbol>
+            </RailTile>
           </a>
         </Tooltip>
         <Show when={CONFIGURATION.IS_STOAT}>
@@ -356,7 +345,9 @@ export const ServerList = (props: Props) => {
               href={state.layout.getLastActiveDiscoverPath()}
               class={entryContainer({ tool: true })}
             >
-              <Avatar shape="rounded-square" size={42} fallback={<MdExplore />} />
+              <RailTile>
+                <Symbol size={24}>explore</Symbol>
+              </RailTile>
             </a>
           </Tooltip>
         </Show>
@@ -371,28 +362,24 @@ export const ServerList = (props: Props) => {
           })}
           onClick={() => openModal({ type: "inbox" })}
         >
-          <Avatar
-            shape="rounded-square"
-            size={42}
-            fallback={<MdInbox />}
-            holepunch={inboxState().unread ? "top-right" : undefined}
-            overlay={
-              <Show when={inboxState().unread}>
-                <Unreads.Graphic unread count={inboxState().total} />
-              </Show>
-            }
-            interactive
-          />
+          <RailTile>
+            <Symbol size={24} fill={inboxState().unread}>inbox</Symbol>
+            <Show when={inboxState().unread}>
+              <span class="badge">{inboxState().total > 99 ? "99+" : inboxState().total}</span>
+            </Show>
+          </RailTile>
         </a>
       </Tooltip>
-      <Tooltip placement="right" content={t`Settings`} keys={[MOD_KEY, ","]}>
-        <a
-          class={entryContainer()}
-          onClick={() => openModal({ type: "settings", config: "user" })}
-        >
-          <Avatar shape="rounded-square" size={42} fallback={<MdSettings />} interactive />
-        </a>
-      </Tooltip>
+      {/* settings live in the user panel; on the web, a way to the desktop app instead */}
+      <Show when={!window.native}>
+        <Tooltip placement="right" content={t`Download the app`}>
+          <a class={entryContainer()} href="/download">
+            <RailTile data-kind="download">
+              <Symbol size={24}>download</Symbol>
+            </RailTile>
+          </a>
+        </Tooltip>
+      </Show>
     </ServerListBase>
   );
 };
@@ -478,6 +465,49 @@ const entryContainer = cva({
           height: "8px",
         },
       },
+    },
+  },
+});
+
+/**
+ * Home, add, discover, inbox and download: flat tiles that turn into the
+ * accent on hover, rounder at rest and squarer when active
+ */
+const RailTile = styled("span", {
+  base: {
+    position: "relative",
+    display: "grid",
+    placeItems: "center",
+    width: "42px",
+    height: "42px",
+    borderRadius: "14px",
+    color: "var(--md-sys-color-on-surface-variant)",
+    background: "var(--md-sys-color-surface-container-high)",
+    transition: "background 0.15s, color 0.15s, border-radius 0.2s cubic-bezier(.2,.8,.2,1), transform 0.12s",
+    "a:active > &": { transform: "scale(0.94)" },
+    "&[data-on]": { color: "#fff", background: "#7C5CFF", borderRadius: "12px" },
+    "&[data-kind=add]": {
+      background: "transparent",
+      boxShadow: "inset 0 0 0 1.5px color-mix(in srgb, var(--md-sys-color-on-surface) 18%, transparent)",
+    },
+    "a:hover > &": { color: "#fff", background: "#7C5CFF", borderRadius: "12px", boxShadow: "none" },
+    "& .badge": {
+      position: "absolute",
+      right: "-4px",
+      bottom: "-3px",
+      minWidth: "18px",
+      height: "18px",
+      padding: "0 5px",
+      display: "grid",
+      placeItems: "center",
+      borderRadius: "9px",
+      fontSize: "11px",
+      fontWeight: 800,
+      lineHeight: 1,
+      color: "#fff",
+      background: "#e5484d",
+      boxShadow: "0 0 0 3px var(--md-sys-color-surface-container-highest)",
+      fontVariantNumeric: "tabular-nums",
     },
   },
 });

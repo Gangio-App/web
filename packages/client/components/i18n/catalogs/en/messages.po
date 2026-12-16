@@ -4268,6 +4268,7 @@ msgid "Download Gangio Desktop"
 msgstr "Download Gangio Desktop"
 
 #: src/interface/DownloadBar.tsx
+#: src/interface/navigation/servers/ServerList.tsx
 msgid "Download the app"
 msgstr "Download the app"
 
@@ -10638,7 +10639,6 @@ msgstr "Setting up channels…"
 msgid "Setting up the room…"
 msgstr "Setting up the room…"
 
-#: src/interface/navigation/servers/ServerList.tsx
 #: components/modal/modals/ServerInfo.tsx
 msgid "Settings"
 msgstr "Settings"
