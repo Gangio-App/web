@@ -485,12 +485,12 @@ const RailTile = styled("span", {
     background: "var(--md-sys-color-surface-container-high)",
     transition: "background 0.15s, color 0.15s, border-radius 0.2s cubic-bezier(.2,.8,.2,1), transform 0.12s",
     "a:active > &": { transform: "scale(0.94)" },
-    "&[data-on]": { color: "#fff", background: "#7C5CFF", borderRadius: "12px" },
+    "&[data-on]": { color: "var(--md-sys-color-on-primary)", background: "var(--md-sys-color-primary)", borderRadius: "12px" },
     "&[data-kind=add]": {
       background: "transparent",
       boxShadow: "inset 0 0 0 1.5px color-mix(in srgb, var(--md-sys-color-on-surface) 18%, transparent)",
     },
-    "a:hover > &": { color: "#fff", background: "#7C5CFF", borderRadius: "12px", boxShadow: "none" },
+    "a:hover > &": { color: "var(--md-sys-color-on-primary)", background: "var(--md-sys-color-primary)", borderRadius: "12px", boxShadow: "none" },
     "& .badge": {
       position: "absolute",
       right: "-4px",

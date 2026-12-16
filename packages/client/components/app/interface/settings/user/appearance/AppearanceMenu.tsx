@@ -28,6 +28,7 @@ import { Choice, SettingsCard, SettingsRow, Toggle } from "../../_layout/Rows";
 import { SettingsSection } from "../../_layout/Section";
 
 const ACCENTS = [
+  "#7c5cff",
   "#5470ec",
   "#10b981",
   "#0ea5e9",
