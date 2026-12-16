@@ -240,6 +240,11 @@ msgstr "{0} hamle"
 msgid "{0} new messages since {1}"
 msgstr "{1} saatinden beri {0} yeni mesaj"
 
+#. placeholder {0}: here()
+#: components/app/interface/settings/server/Boost.tsx
+msgid "{0} of yours are boosting this server."
+msgstr "{0} takviyen bu sunucuyu destekliyor."
+
 #. placeholder {0}: name(g().draw_offer)
 #: components/rtc/chess/ChessStage.tsx
 msgid "{0} offers a draw"
@@ -835,6 +840,10 @@ msgstr "Seviye {lvl} için 1 boost daha"
 msgid "1 mutual server"
 msgstr "1 ortak sunucu"
 
+#: components/app/interface/settings/server/Boost.tsx
+msgid "1 of yours is boosting this server."
+msgstr "1 takviyen bu sunucuyu destekliyor."
+
 #: components/ui/components/features/messaging/elements/Reactions.tsx
 msgid "1 person reacted"
 msgstr "1 kişi tepki verdi"
@@ -943,6 +952,10 @@ msgstr "12+ ay"
 #: src/interface/GenesisWelcome.tsx
 msgid "1440p 60 fps screen share"
 msgstr "1440p 60 fps ekran paylaşımı"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "1440p and 4K, and 60 FPS at any resolution."
+msgstr "1440p ve 4K, her çözünürlükte 60 FPS."
 
 #: src/interface/GenesisShowcase.tsx
 msgid "15 custom video backgrounds"
@@ -1158,6 +1171,10 @@ msgstr "Göründüğün her yerde avatarının etrafında bir çerçeve."
 #~ msgid "A fresh set every day at midnight. Grab them before they rotate out."
 #~ msgstr "Her gece yarısı yeni bir set. Değişmeden önce kap."
 
+#: components/app/interface/settings/server/Boost.tsx
+msgid "A Genesis boost counts like any boost and lasts as long as your Genesis."
+msgstr "Genesis takviyesi normal takviye gibi sayılır ve Genesis'in sürdükçe devam eder."
+
 #: src/interface/GenesisShowcase.tsx
 #: src/interface/Genesis.tsx
 #: components/app/interface/GenesisCard.tsx
@@ -1195,6 +1212,10 @@ msgstr "Gizli profil, biyografini ve afişini gizler. Diğerleri bunun yerine Gi
 #: components/app/interface/settings/channel/VoiceRoom.tsx
 msgid "A screening room with tiered seats and a stage. Whoever stands on the stage is heard by everyone."
 msgstr "Basamaklı koltukları ve sahnesi olan bir gösterim salonu. Sahnede duran herkes tarafından duyulur."
+
+#: src/interface/GenesisShowcase.tsx
+msgid "A server you left"
+msgstr "Ayrıldığın bir sunucu"
 
 #: src/interface/FamilyCenterInfo.tsx
 msgid "A simple way for parents and guardians to know how their teen uses Gangio: who they talk to, which servers they join and who they add. Built on trust, so teens choose to connect and messages stay private."
@@ -1515,6 +1536,10 @@ msgstr "Tüm yuvalar dolu. Daha fazlası için sunucuya takviye yap."
 #: src/interface/navigation/UserPanel.tsx
 msgid "All tags"
 msgstr "Tüm etiketler"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "All your Genesis boosts are in use"
+msgstr "Tüm Genesis takviyelerin kullanımda"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
@@ -1964,10 +1989,9 @@ msgstr "Vücut"
 msgid "Boost"
 msgstr "Boostla"
 
-#. placeholder {0}: i() + 1
 #: src/interface/GenesisShowcase.tsx
-msgid "Boost {0} is free"
-msgstr "{0}. boost boşta"
+#~ msgid "Boost {0} is free"
+#~ msgstr "{0}. boost boşta"
 
 #: src/interface/GenesisWelcome.tsx
 msgid "Boost a server"
@@ -1991,6 +2015,7 @@ msgstr "Boost havuzu"
 
 #: src/interface/navigation/channels/ServerSidebar.tsx
 #: src/interface/navigation/channels/ServerSidebar.tsx
+#: components/app/interface/settings/server/Boost.tsx
 msgid "Boost this server"
 msgstr "Bu sunucuyu boostla"
 
@@ -2022,6 +2047,11 @@ msgstr "Boostlayanlar"
 #: src/interface/GenesisShowcase.tsx
 msgid "Boosting"
 msgstr "Boostlanıyor"
+
+#. placeholder {0}: lvl()
+#: src/interface/GenesisShowcase.tsx
+msgid "Boosting · Level {0}"
+msgstr "Takviye ediliyor · Seviye {0}"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Boosting for {length} · since {since}"
@@ -2790,7 +2820,6 @@ msgstr "klipler-ve-anlar"
 #: src/interface/Shortcuts.tsx
 #: src/interface/Shortcuts.tsx
 #: src/interface/GenesisWelcome.tsx
-#: src/interface/GenesisShowcase.tsx
 #: src/interface/Genesis.tsx
 #: src/interface/DownloadBar.tsx
 #: src/interface/channels/Threads.tsx
@@ -3613,6 +3642,8 @@ msgstr "Mevcut seviye"
 msgid "Currently"
 msgstr "Şu anda"
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Custom"
 msgstr "Özel"
@@ -4246,8 +4277,8 @@ msgstr "ör. 🎮 Oyun"
 #~ msgstr "Her boost sunucudaki herkes için {days} gün ekler."
 
 #: src/interface/Genesis.tsx
-msgid "Each boost counts toward a server's level while you're a member."
-msgstr "Üye olduğun sürece her takviye bir sunucunun seviyesine sayılır."
+#~ msgid "Each boost counts toward a server's level while you're a member."
+#~ msgstr "Üye olduğun sürece her takviye bir sunucunun seviyesine sayılır."
 
 #: src/interface/Shop.tsx
 msgid "Each pack sets three emojis, a text and an animation people see while you type. Fine-tune it any time in Settings, Typing Vibe."
@@ -4835,8 +4866,8 @@ msgid "Find a community based on your hobbies or interests."
 msgstr "Hobi ya da ilgi alanlarınıza göre bir topluluk bulun."
 
 #: src/interface/GenesisShowcase.tsx
-msgid "Find a server"
-msgstr "Sunucu bul"
+#~ msgid "Find a server"
+#~ msgstr "Sunucu bul"
 
 #: src/interface/Discover.tsx
 msgid "Find bots"
@@ -5006,6 +5037,10 @@ msgstr "İletilen mesaj kullanılamıyor"
 msgid "frame name style font effect colour server tag clan badge typing vibe"
 msgstr "çerçeve isim stili yazı tipi efekt renk sunucu etiketi klan rozet yazma havası frame name style font effect colour server tag clan badge typing vibe"
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Frame rate"
+msgstr "Kare hızı"
+
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 msgid "Frame Rate"
 msgstr "Kare Hızı"
@@ -5151,9 +5186,11 @@ msgstr "Oyunlar ve etkinlikler"
 msgid "Games here"
 msgstr "Buradaki oyunlar"
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 #: components/modal/modals/CreateServer.tsx
 #: components/modal/modals/CreateServer.tsx
 #: components/modal/modals/CreateServer.tsx
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Gaming"
 msgstr "Oyun"
 
@@ -5297,6 +5334,10 @@ msgid "Genesis badge"
 msgstr "Genesis rozeti"
 
 #: src/interface/Genesis.tsx
+msgid "Genesis comes with 2 server boosts. Use them from any server's Boost page."
+msgstr "Genesis 2 sunucu takviyesiyle gelir. Bunları herhangi bir sunucunun Takviye sayfasından kullan."
+
+#: src/interface/Genesis.tsx
 msgid "Genesis gift · 1 month"
 msgstr "Genesis hediyesi · 1 ay"
 
@@ -5364,6 +5405,10 @@ msgstr "Gennie, Gangio'nun yerleşik uygulamasıdır. Yalnızca bildirim gönder
 #: src/interface/GangCoins.tsx
 msgid "Get {reward} coins for every friend who joins with your link and verifies their email."
 msgstr "Bağlantınla katılıp e-postasını doğrulayan her arkadaş için {reward} jeton kazan."
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Get 2 free boosts with Genesis"
+msgstr "Genesis ile 2 ücretsiz takviye al"
 
 #: components/app/interface/settings/user/DataPrivacy.tsx
 msgid "Get a copy of the personal data on your account."
@@ -5802,6 +5847,10 @@ msgstr "Yüksek"
 #: components/app/interface/settings/user/appearance/AppearanceMenuClassic.tsx
 msgid "High Contrast"
 msgstr "Yüksek Kontrast"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Higher looks sharper and uses more upload."
+msgstr "Yüksek değer daha net görünür, daha çok yükleme kullanır."
 
 #: src/interface/Friends.tsx
 msgid "Hmm, we couldn't find that person. Check the spelling and the #tag."
@@ -6698,10 +6747,9 @@ msgstr "Kontrol edelim"
 msgid "Let's go"
 msgstr "Hadi başlayalım"
 
-#. placeholder {0}: lvl()
 #: src/interface/GenesisShowcase.tsx
-msgid "Level {0}"
-msgstr "Seviye {0}"
+#~ msgid "Level {0}"
+#~ msgstr "Seviye {0}"
 
 #. placeholder {0}: level()
 #: components/app/interface/BoostGoal.tsx
@@ -7360,8 +7408,8 @@ msgid "More perks"
 msgstr "Diğer avantajlar"
 
 #: src/interface/GenesisShowcase.tsx
-msgid "Move"
-msgstr "Taşı"
+#~ msgid "Move"
+#~ msgstr "Taşı"
 
 #: components/app/interface/settings/CategorySettings.tsx
 msgid "Move a channel into this category…"
@@ -8053,8 +8101,8 @@ msgstr "Henüz tamamen çevrilmedi"
 #~ msgstr "Kullanılmıyor"
 
 #: src/interface/GenesisShowcase.tsx
-msgid "Not levelled yet"
-msgstr "Henüz seviye yok"
+#~ msgid "Not levelled yet"
+#~ msgstr "Henüz seviye yok"
 
 #: components/modal/modals/ReportContent.tsx
 msgid "Not of minimum age to use the platform"
@@ -8346,6 +8394,10 @@ msgstr "Aç"
 msgid "Open {0}"
 msgstr "{0} uygulamasını aç"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "Open a server's settings, go to Boost and use it there."
+msgstr "Bir sunucunun ayarlarını aç, Takviye'ye git ve orada kullan."
+
 #: components/app/menus/ChannelContextMenu.tsx
 msgid "Open channel settings"
 msgstr "Kanal ayarlarını aç"
@@ -8485,6 +8537,10 @@ msgstr "Diğer alt başlıklar"
 msgid "Other ways to find your people"
 msgstr "İnsanlarını bulmanın diğer yolları"
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Others hear what's playing on the screen or tab you share."
+msgstr "Paylaştığın ekranda ya da sekmede çalanı diğerleri de duyar."
+
 #: components/modal/modals/ReportContent.tsx
 msgid "Our team will look into it. You can also block them so you don't see them again."
 msgstr "Ekibimiz inceleyecek. Bir daha görmemek için engelleyebilirsin de."
@@ -8590,9 +8646,17 @@ msgstr "Resmi Yapıştır"
 msgid "Pause"
 msgstr "Duraklat"
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Pause my preview when Gangio isn't focused"
+msgstr "Gangio odakta değilken önizlememi duraklat"
+
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 msgid "Pause Preview"
 msgstr "Önizlemeyi Duraklat"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+msgid "Pause preview when Gangio isn't focused"
+msgstr "Gangio odakta değilken önizlemeyi duraklat"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Paw"
@@ -8697,8 +8761,8 @@ msgid "Pick a reason first"
 msgstr "Önce bir neden seç"
 
 #: src/interface/GenesisShowcase.tsx
-msgid "Pick a server"
-msgstr "Sunucu seç"
+#~ msgid "Pick a server"
+#~ msgstr "Sunucu seç"
 
 #: components/auth/src/flows/FlowLogin.tsx
 msgid "Pick a username that you want people to be able to find you by. This can be changed later in your user settings."
@@ -8724,6 +8788,10 @@ msgstr "Adın için istediğin rengi seç."
 #: components/app/interface/channels/text/PollCard.tsx
 msgid "Pick as many as you like"
 msgstr "İstediğin kadar seç"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Pick below"
+msgstr "Aşağıdan seç"
 
 #: components/app/interface/channels/text/PollCard.tsx
 msgid "Pick one"
@@ -8897,6 +8965,11 @@ msgstr "Anketi paylaş"
 #~ msgid "Powered by RNNoise"
 #~ msgstr "RNNoise tarafından desteklenir"
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Preset"
+msgstr "Hazır ayar"
+
 #: components/app/interface/settings/user/Keybinds.tsx
 msgid "Press keys… (Esc cancels, Backspace clears)"
 msgstr "Tuşlara bas… (Esc iptal eder, Backspace temizler)"
@@ -8922,6 +8995,10 @@ msgstr "Önizleme Duraklatıldı"
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
 msgid "Preview paused to save resources"
 msgstr "Kaynak tasarrufu için önizleme duraklatıldı"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Preview paused while Gangio isn't focused"
+msgstr "Gangio odakta değilken önizleme duraklatıldı"
 
 #: components/app/interface/settings/user/Notifications.tsx
 #: components/app/interface/settings/user/Notifications.tsx
@@ -9072,8 +9149,8 @@ msgid "Push to talk (hold)"
 msgstr "Bas konuş (basılı tut)"
 
 #: src/interface/GenesisShowcase.tsx
-msgid "Put it on a server to help it level up."
-msgstr "Seviye atlamasına yardım etmek için bir sunucuya ver."
+#~ msgid "Put it on a server to help it level up."
+#~ msgstr "Seviye atlamasına yardım etmek için bir sunucuya ver."
 
 #: src/interface/GenesisWelcome.tsx
 msgid "Put them on any servers you're in and move them whenever you like."
@@ -9173,6 +9250,10 @@ msgstr "Şartları oku"
 #: components/modal/modals/CreateServer.tsx
 msgid "Read them"
 msgstr "Oku"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "Ready to use"
+msgstr "Kullanıma hazır"
 
 #: components/modal/modals/BanNonMember.tsx
 #: components/modal/modals/BanMember.tsx
@@ -9299,7 +9380,6 @@ msgid "Remind me later"
 msgstr "Sonra hatırlat"
 
 #: src/interface/Shop.tsx
-#: src/interface/GenesisShowcase.tsx
 #: components/modal/modals/CreatePoll.tsx
 #: components/app/interface/settings/server/Insights.tsx
 #: components/app/interface/settings/server/Engagement.tsx
@@ -9587,6 +9667,7 @@ msgid "Resign"
 msgstr "Terk et"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Resolution"
 msgstr "Çözünürlük"
 
@@ -9801,6 +9882,10 @@ msgstr "Kaydedilen Notlar"
 msgid "Saved. Use one if you lose your authenticator app."
 msgstr "Kaydedildi. Doğrulama uygulamanı kaybedersen birini kullan."
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Saves resources while you're in a game. Others still see your stream."
+msgstr "Oyundayken kaynak tasarrufu sağlar. Diğerleri yayınını görmeye devam eder."
+
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
 msgid "Saving resources"
 msgstr "Kaynak tasarrufu yapılıyor"
@@ -9832,6 +9917,12 @@ msgstr "Okul kulübü"
 #: components/modal/modals/CreateServer.tsx
 #~ msgid "School Club"
 #~ msgstr "Okul Kulübü"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Screen share"
+msgstr "Ekran paylaşımı"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 msgid "Screen share options"
@@ -9981,6 +10072,11 @@ msgstr "Genesis'in sana verdiği her şeyi gör"
 #: components/app/interface/settings/user/profile/EditProfile.tsx
 msgid "See everything with a live preview."
 msgstr "Her şeyi canlı önizlemeyle gör."
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+#: components/app/interface/settings/server/Boost.tsx
+msgid "See Genesis"
+msgstr "Genesis'e göz at"
 
 #: components/app/interface/settings/user/Feedback.tsx
 msgid "See known bugs or report a new one."
@@ -10381,6 +10477,10 @@ msgstr "Özel durum ayarla"
 msgid "Set a profile picture"
 msgstr "Profil fotoğrafı ekle"
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Set by the preset. Picking a value here switches to Custom."
+msgstr "Hazır ayar belirliyor. Buradan bir değer seçersen Özel'e geçer."
+
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "Set it up on the Server Boost page"
 msgstr "Sunucu Takviyesi sayfasından ayarla"
@@ -10441,6 +10541,10 @@ msgstr "Etkinliğimi paylaş"
 msgid "Share Screen"
 msgstr "Ekran Paylaş"
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Share system sound"
+msgstr "Sistem sesini paylaş"
+
 #: src/interface/Genesis.tsx
 #~ msgid "Share up to 1440p at 60 fps."
 #~ msgstr "60 fps'de 1440p'ye kadar paylaş."
@@ -10494,6 +10598,14 @@ msgstr "Oynadığın oyunları paylaşıyor."
 #: components/app/interface/settings/user/Integrations.tsx
 msgid "Sharing what you're listening to."
 msgstr "Dinlediğin şeyi paylaşıyor."
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+msgid "Sharp text"
+msgstr "Net yazı"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Sharp text, 1440p"
+msgstr "Net yazı, 1440p"
 
 #: components/ui/components/features/messaging/composition/picker/EmojiPicker.tsx
 msgid "Shift-click to pick more than one"
@@ -10719,6 +10831,14 @@ msgstr "Yavaş mod etkin. {0} saniye içinde başka bir mesaj gönderebilirsiniz
 #: components/ui/components/features/messaging/composition/MessageBox.tsx
 msgid "Slowmode is on: one message every {0} seconds"
 msgstr "Yavaş mod açık: {0} saniyede bir mesaj"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+msgid "Smooth motion"
+msgstr "Akıcı hareket"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Smooth motion, 60 FPS"
+msgstr "Akıcı hareket, 60 FPS"
 
 #: components/rtc/room/OutfitPanel.tsx
 msgid "Sneakers"
@@ -12078,6 +12198,10 @@ msgstr "Gang Shop'ta Özel Renk kilidini aç"
 msgid "Unlock custom colour in the Gang Shop."
 msgstr "Özel rengi Gang Mağazası'nda aç."
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Unlock HD screen share with Genesis"
+msgstr "Genesis ile HD ekran paylaşımının kilidini aç"
+
 #: src/interface/channels/Threads.tsx
 msgid "Unlock thread"
 msgstr "Kilidi aç"
@@ -12346,6 +12470,10 @@ msgstr "Doğrulama uygulamanı kullan"
 #: components/app/interface/settings/user/Native.tsx
 msgid "Use your graphics card for smoother performance. Takes effect after a restart."
 msgstr "Daha akıcı performans için ekran kartını kullan. Yeniden başlatınca etkili olur."
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Used every time you share. You can also change it from the arrow next to the share button."
+msgstr "Her paylaşımda kullanılır. Paylaş düğmesinin yanındaki oktan da değiştirebilirsin."
 
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "Used for buttons, switches, highlights and selections."
@@ -13272,6 +13400,11 @@ msgstr "Bakiyen"
 msgid "You have {0} Gang Coins to spend on frames, name styles and vibe packs."
 msgstr "Çerçeveler, isim stilleri ve hava paketleri için harcayabileceğin {0} Gang Coin'in var."
 
+#. placeholder {0}: left()
+#: components/app/interface/settings/server/Boost.tsx
+msgid "You have {0} Genesis boosts"
+msgstr "{0} Genesis takviyen var"
+
 #. placeholder {0}: homeNotifications()
 #: src/interface/navigation/servers/ServerList.tsx
 msgid "You have {0} pending friend requests."
@@ -13280,6 +13413,10 @@ msgstr "{0} bekleyen arkadaşlık isteğiniz var."
 #: components/modal/modals/SendGift.tsx
 msgid "You have {amount}"
 msgstr "{amount} coin'in var"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "You have 1 Genesis boost"
+msgstr "1 Genesis takviyen var"
 
 #: components/i18n/errors.ts
 msgid "You have been locked out for entering a wrong password multiple times. Please wait a couple minutes and try again."
@@ -13668,6 +13805,10 @@ msgstr "Mesajınız çok uzun, lütfen bazı karakterleri kaldırın ve tekrar d
 #: components/app/interface/settings/user/Account.tsx
 msgid "Your messages, servers, friends, coins and Genesis stay as they are while it's off."
 msgstr "Kapalıyken mesajların, sunucuların, arkadaşların, coin'lerin ve Genesis'in olduğu gibi kalır."
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+msgid "Your own pick"
+msgstr "Kendi seçimin"
 
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Your parent or guardian"

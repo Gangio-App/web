@@ -248,6 +248,11 @@ msgstr "{0} moves"
 msgid "{0} new messages since {1}"
 msgstr "{0} new messages since {1}"
 
+#. placeholder {0}: here()
+#: components/app/interface/settings/server/Boost.tsx
+msgid "{0} of yours are boosting this server."
+msgstr "{0} of yours are boosting this server."
+
 #. placeholder {0}: name(g().draw_offer)
 #: components/rtc/chess/ChessStage.tsx
 msgid "{0} offers a draw"
@@ -859,6 +864,10 @@ msgstr "1 more boost to reach Level {lvl}"
 msgid "1 mutual server"
 msgstr "1 mutual server"
 
+#: components/app/interface/settings/server/Boost.tsx
+msgid "1 of yours is boosting this server."
+msgstr "1 of yours is boosting this server."
+
 #: components/ui/components/features/messaging/elements/Reactions.tsx
 msgid "1 person reacted"
 msgstr "1 person reacted"
@@ -967,6 +976,10 @@ msgstr "12+ months"
 #: src/interface/GenesisWelcome.tsx
 msgid "1440p 60 fps screen share"
 msgstr "1440p 60 fps screen share"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "1440p and 4K, and 60 FPS at any resolution."
+msgstr "1440p and 4K, and 60 FPS at any resolution."
 
 #: src/interface/GenesisShowcase.tsx
 msgid "15 custom video backgrounds"
@@ -1182,6 +1195,10 @@ msgstr "A frame around your avatar, everywhere you show up."
 #~ msgid "A fresh set every day at midnight. Grab them before they rotate out."
 #~ msgstr "A fresh set every day at midnight. Grab them before they rotate out."
 
+#: components/app/interface/settings/server/Boost.tsx
+msgid "A Genesis boost counts like any boost and lasts as long as your Genesis."
+msgstr "A Genesis boost counts like any boost and lasts as long as your Genesis."
+
 #: src/interface/GenesisShowcase.tsx
 #: src/interface/Genesis.tsx
 #: components/app/interface/GenesisCard.tsx
@@ -1219,6 +1236,10 @@ msgstr "A private profile hides your bio and banner. Others see a Private Profil
 #: components/app/interface/settings/channel/VoiceRoom.tsx
 msgid "A screening room with tiered seats and a stage. Whoever stands on the stage is heard by everyone."
 msgstr "A screening room with tiered seats and a stage. Whoever stands on the stage is heard by everyone."
+
+#: src/interface/GenesisShowcase.tsx
+msgid "A server you left"
+msgstr "A server you left"
 
 #: src/interface/FamilyCenterInfo.tsx
 msgid "A simple way for parents and guardians to know how their teen uses Gangio: who they talk to, which servers they join and who they add. Built on trust, so teens choose to connect and messages stay private."
@@ -1547,6 +1568,10 @@ msgstr "All slots used. Boost the server for more."
 #: src/interface/navigation/UserPanel.tsx
 msgid "All tags"
 msgstr "All tags"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "All your Genesis boosts are in use"
+msgstr "All your Genesis boosts are in use"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
@@ -2004,10 +2029,9 @@ msgstr "Body"
 msgid "Boost"
 msgstr "Boost"
 
-#. placeholder {0}: i() + 1
 #: src/interface/GenesisShowcase.tsx
-msgid "Boost {0} is free"
-msgstr "Boost {0} is free"
+#~ msgid "Boost {0} is free"
+#~ msgstr "Boost {0} is free"
 
 #: src/interface/GenesisWelcome.tsx
 msgid "Boost a server"
@@ -2031,6 +2055,7 @@ msgstr "Boost pool"
 
 #: src/interface/navigation/channels/ServerSidebar.tsx
 #: src/interface/navigation/channels/ServerSidebar.tsx
+#: components/app/interface/settings/server/Boost.tsx
 msgid "Boost this server"
 msgstr "Boost this server"
 
@@ -2062,6 +2087,11 @@ msgstr "Boosted by"
 #: src/interface/GenesisShowcase.tsx
 msgid "Boosting"
 msgstr "Boosting"
+
+#. placeholder {0}: lvl()
+#: src/interface/GenesisShowcase.tsx
+msgid "Boosting · Level {0}"
+msgstr "Boosting · Level {0}"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Boosting for {length} · since {since}"
@@ -2834,7 +2864,6 @@ msgstr "clips-and-highlights"
 #: src/interface/Shortcuts.tsx
 #: src/interface/Shortcuts.tsx
 #: src/interface/GenesisWelcome.tsx
-#: src/interface/GenesisShowcase.tsx
 #: src/interface/Genesis.tsx
 #: src/interface/DownloadBar.tsx
 #: src/interface/channels/Threads.tsx
@@ -3662,6 +3691,8 @@ msgstr "Current tier"
 msgid "Currently"
 msgstr "Currently"
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Custom"
 msgstr "Custom"
@@ -4297,8 +4328,8 @@ msgstr "e.g. 🎮 Gaming"
 #~ msgstr "Each boost adds {days} days for everyone in the server."
 
 #: src/interface/Genesis.tsx
-msgid "Each boost counts toward a server's level while you're a member."
-msgstr "Each boost counts toward a server's level while you're a member."
+#~ msgid "Each boost counts toward a server's level while you're a member."
+#~ msgstr "Each boost counts toward a server's level while you're a member."
 
 #: src/interface/Shop.tsx
 msgid "Each pack sets three emojis, a text and an animation people see while you type. Fine-tune it any time in Settings, Typing Vibe."
@@ -4894,8 +4925,8 @@ msgid "Find a community based on your hobbies or interests."
 msgstr "Find a community based on your hobbies or interests."
 
 #: src/interface/GenesisShowcase.tsx
-msgid "Find a server"
-msgstr "Find a server"
+#~ msgid "Find a server"
+#~ msgstr "Find a server"
 
 #: src/interface/Discover.tsx
 msgid "Find bots"
@@ -5069,6 +5100,10 @@ msgstr "frame name style font effect colour server tag clan badge typing vibe"
 #~ msgid "frame name style font effect colour tag typing vibe"
 #~ msgstr "frame name style font effect colour tag typing vibe"
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Frame rate"
+msgstr "Frame rate"
+
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 msgid "Frame Rate"
 msgstr "Frame Rate"
@@ -5222,9 +5257,11 @@ msgstr "Games and activities"
 msgid "Games here"
 msgstr "Games here"
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 #: components/modal/modals/CreateServer.tsx
 #: components/modal/modals/CreateServer.tsx
 #: components/modal/modals/CreateServer.tsx
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Gaming"
 msgstr "Gaming"
 
@@ -5381,6 +5418,10 @@ msgid "Genesis badge"
 msgstr "Genesis badge"
 
 #: src/interface/Genesis.tsx
+msgid "Genesis comes with 2 server boosts. Use them from any server's Boost page."
+msgstr "Genesis comes with 2 server boosts. Use them from any server's Boost page."
+
+#: src/interface/Genesis.tsx
 msgid "Genesis gift · 1 month"
 msgstr "Genesis gift · 1 month"
 
@@ -5448,6 +5489,10 @@ msgstr "Gennie is Gangio's built-in app. It only sends updates, so you can't rep
 #: src/interface/GangCoins.tsx
 msgid "Get {reward} coins for every friend who joins with your link and verifies their email."
 msgstr "Get {reward} coins for every friend who joins with your link and verifies their email."
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Get 2 free boosts with Genesis"
+msgstr "Get 2 free boosts with Genesis"
 
 #: components/app/interface/settings/user/DataPrivacy.tsx
 msgid "Get a copy of the personal data on your account."
@@ -5909,6 +5954,10 @@ msgstr "High"
 #: components/app/interface/settings/user/appearance/AppearanceMenuClassic.tsx
 msgid "High Contrast"
 msgstr "High Contrast"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Higher looks sharper and uses more upload."
+msgstr "Higher looks sharper and uses more upload."
 
 #: src/interface/Friends.tsx
 msgid "Hmm, we couldn't find that person. Check the spelling and the #tag."
@@ -6800,10 +6849,9 @@ msgstr "Let's check"
 msgid "Let's go"
 msgstr "Let's go"
 
-#. placeholder {0}: lvl()
 #: src/interface/GenesisShowcase.tsx
-msgid "Level {0}"
-msgstr "Level {0}"
+#~ msgid "Level {0}"
+#~ msgstr "Level {0}"
 
 #: components/app/interface/BoostGoal.tsx
 #~ msgid "Level {0} <0>· {1} to Level {2}</0>"
@@ -7474,8 +7522,8 @@ msgid "More perks"
 msgstr "More perks"
 
 #: src/interface/GenesisShowcase.tsx
-msgid "Move"
-msgstr "Move"
+#~ msgid "Move"
+#~ msgstr "Move"
 
 #: components/app/interface/settings/CategorySettings.tsx
 msgid "Move a channel into this category…"
@@ -8171,8 +8219,8 @@ msgstr "Not fully translated yet"
 #~ msgstr "Not in use"
 
 #: src/interface/GenesisShowcase.tsx
-msgid "Not levelled yet"
-msgstr "Not levelled yet"
+#~ msgid "Not levelled yet"
+#~ msgstr "Not levelled yet"
 
 #: components/modal/modals/ReportContent.tsx
 msgid "Not of minimum age to use the platform"
@@ -8468,6 +8516,10 @@ msgstr "Open"
 msgid "Open {0}"
 msgstr "Open {0}"
 
+#: src/interface/GenesisShowcase.tsx
+msgid "Open a server's settings, go to Boost and use it there."
+msgstr "Open a server's settings, go to Boost and use it there."
+
 #: components/app/menus/ChannelContextMenu.tsx
 msgid "Open channel settings"
 msgstr "Open channel settings"
@@ -8616,6 +8668,10 @@ msgstr "Other threads"
 msgid "Other ways to find your people"
 msgstr "Other ways to find your people"
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Others hear what's playing on the screen or tab you share."
+msgstr "Others hear what's playing on the screen or tab you share."
+
 #: components/modal/modals/ReportContent.tsx
 msgid "Our team will look into it. You can also block them so you don't see them again."
 msgstr "Our team will look into it. You can also block them so you don't see them again."
@@ -8721,9 +8777,17 @@ msgstr "Paste Image"
 msgid "Pause"
 msgstr "Pause"
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Pause my preview when Gangio isn't focused"
+msgstr "Pause my preview when Gangio isn't focused"
+
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 msgid "Pause Preview"
 msgstr "Pause Preview"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+msgid "Pause preview when Gangio isn't focused"
+msgstr "Pause preview when Gangio isn't focused"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Paw"
@@ -8828,8 +8892,8 @@ msgid "Pick a reason first"
 msgstr "Pick a reason first"
 
 #: src/interface/GenesisShowcase.tsx
-msgid "Pick a server"
-msgstr "Pick a server"
+#~ msgid "Pick a server"
+#~ msgstr "Pick a server"
 
 #: components/auth/src/flows/FlowLogin.tsx
 msgid "Pick a username that you want people to be able to find you by. This can be changed later in your user settings."
@@ -8855,6 +8919,10 @@ msgstr "Pick any colour for your name."
 #: components/app/interface/channels/text/PollCard.tsx
 msgid "Pick as many as you like"
 msgstr "Pick as many as you like"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Pick below"
+msgstr "Pick below"
 
 #: components/app/interface/channels/text/PollCard.tsx
 msgid "Pick one"
@@ -9028,6 +9096,11 @@ msgstr "Post poll"
 #~ msgid "Powered by RNNoise"
 #~ msgstr "Powered by RNNoise"
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Preset"
+msgstr "Preset"
+
 #: components/app/interface/settings/user/Keybinds.tsx
 msgid "Press keys… (Esc cancels, Backspace clears)"
 msgstr "Press keys… (Esc cancels, Backspace clears)"
@@ -9053,6 +9126,10 @@ msgstr "Preview Paused"
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
 msgid "Preview paused to save resources"
 msgstr "Preview paused to save resources"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
+msgid "Preview paused while Gangio isn't focused"
+msgstr "Preview paused while Gangio isn't focused"
 
 #: components/app/interface/settings/user/Notifications.tsx
 #: components/app/interface/settings/user/Notifications.tsx
@@ -9203,8 +9280,8 @@ msgid "Push to talk (hold)"
 msgstr "Push to talk (hold)"
 
 #: src/interface/GenesisShowcase.tsx
-msgid "Put it on a server to help it level up."
-msgstr "Put it on a server to help it level up."
+#~ msgid "Put it on a server to help it level up."
+#~ msgstr "Put it on a server to help it level up."
 
 #: src/interface/GenesisWelcome.tsx
 msgid "Put them on any servers you're in and move them whenever you like."
@@ -9308,6 +9385,10 @@ msgstr "Read the terms"
 #: components/modal/modals/CreateServer.tsx
 msgid "Read them"
 msgstr "Read them"
+
+#: src/interface/GenesisShowcase.tsx
+msgid "Ready to use"
+msgstr "Ready to use"
 
 #: components/modal/modals/BanNonMember.tsx
 #: components/modal/modals/BanMember.tsx
@@ -9434,7 +9515,6 @@ msgid "Remind me later"
 msgstr "Remind me later"
 
 #: src/interface/Shop.tsx
-#: src/interface/GenesisShowcase.tsx
 #: components/modal/modals/CreatePoll.tsx
 #: components/app/interface/settings/server/Insights.tsx
 #: components/app/interface/settings/server/Engagement.tsx
@@ -9718,6 +9798,7 @@ msgid "Resign"
 msgstr "Resign"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Resolution"
 msgstr "Resolution"
 
@@ -9936,6 +10017,10 @@ msgstr "Saved Notes"
 msgid "Saved. Use one if you lose your authenticator app."
 msgstr "Saved. Use one if you lose your authenticator app."
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Saves resources while you're in a game. Others still see your stream."
+msgstr "Saves resources while you're in a game. Others still see your stream."
+
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
 msgid "Saving resources"
 msgstr "Saving resources"
@@ -9967,6 +10052,12 @@ msgstr "School club"
 #: components/modal/modals/CreateServer.tsx
 #~ msgid "School Club"
 #~ msgstr "School Club"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Screen share"
+msgstr "Screen share"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 msgid "Screen share options"
@@ -10118,6 +10209,11 @@ msgstr "See everything Genesis gives you"
 #: components/app/interface/settings/user/profile/EditProfile.tsx
 msgid "See everything with a live preview."
 msgstr "See everything with a live preview."
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+#: components/app/interface/settings/server/Boost.tsx
+msgid "See Genesis"
+msgstr "See Genesis"
 
 #: components/app/interface/settings/user/Feedback.tsx
 msgid "See known bugs or report a new one."
@@ -10518,6 +10614,10 @@ msgstr "Set a custom status"
 msgid "Set a profile picture"
 msgstr "Set a profile picture"
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Set by the preset. Picking a value here switches to Custom."
+msgstr "Set by the preset. Picking a value here switches to Custom."
+
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "Set it up on the Server Boost page"
 msgstr "Set it up on the Server Boost page"
@@ -10578,6 +10678,10 @@ msgstr "Share my activity"
 msgid "Share Screen"
 msgstr "Share Screen"
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Share system sound"
+msgstr "Share system sound"
+
 #: src/interface/Genesis.tsx
 #~ msgid "Share up to 1440p at 60 fps."
 #~ msgstr "Share up to 1440p at 60 fps."
@@ -10631,6 +10735,14 @@ msgstr "Sharing the games you play."
 #: components/app/interface/settings/user/Integrations.tsx
 msgid "Sharing what you're listening to."
 msgstr "Sharing what you're listening to."
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+msgid "Sharp text"
+msgstr "Sharp text"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Sharp text, 1440p"
+msgstr "Sharp text, 1440p"
 
 #: components/ui/components/features/messaging/composition/picker/EmojiPicker.tsx
 msgid "Shift-click to pick more than one"
@@ -10852,6 +10964,14 @@ msgstr "Slowmode is enabled. You can send another message in {0} seconds."
 #: components/ui/components/features/messaging/composition/MessageBox.tsx
 msgid "Slowmode is on: one message every {0} seconds"
 msgstr "Slowmode is on: one message every {0} seconds"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+msgid "Smooth motion"
+msgstr "Smooth motion"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Smooth motion, 60 FPS"
+msgstr "Smooth motion, 60 FPS"
 
 #: components/rtc/room/OutfitPanel.tsx
 msgid "Sneakers"
@@ -12191,6 +12311,10 @@ msgstr "Unlock Custom Colour in the Gang Shop"
 msgid "Unlock custom colour in the Gang Shop."
 msgstr "Unlock custom colour in the Gang Shop."
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Unlock HD screen share with Genesis"
+msgstr "Unlock HD screen share with Genesis"
+
 #: src/interface/channels/Threads.tsx
 msgid "Unlock thread"
 msgstr "Unlock thread"
@@ -12463,6 +12587,10 @@ msgstr "Use your authenticator app"
 #: components/app/interface/settings/user/Native.tsx
 msgid "Use your graphics card for smoother performance. Takes effect after a restart."
 msgstr "Use your graphics card for smoother performance. Takes effect after a restart."
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Used every time you share. You can also change it from the arrow next to the share button."
+msgstr "Used every time you share. You can also change it from the arrow next to the share button."
 
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "Used for buttons, switches, highlights and selections."
@@ -13393,6 +13521,11 @@ msgstr "You have"
 msgid "You have {0} Gang Coins to spend on frames, name styles and vibe packs."
 msgstr "You have {0} Gang Coins to spend on frames, name styles and vibe packs."
 
+#. placeholder {0}: left()
+#: components/app/interface/settings/server/Boost.tsx
+msgid "You have {0} Genesis boosts"
+msgstr "You have {0} Genesis boosts"
+
 #. placeholder {0}: homeNotifications()
 #: src/interface/navigation/servers/ServerList.tsx
 msgid "You have {0} pending friend requests."
@@ -13401,6 +13534,10 @@ msgstr "You have {0} pending friend requests."
 #: components/modal/modals/SendGift.tsx
 msgid "You have {amount}"
 msgstr "You have {amount}"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "You have 1 Genesis boost"
+msgstr "You have 1 Genesis boost"
 
 #: components/i18n/errors.ts
 msgid "You have been locked out for entering a wrong password multiple times. Please wait a couple minutes and try again."
@@ -13788,6 +13925,10 @@ msgstr "Your message is too long, please remove some characters and try again."
 #: components/app/interface/settings/user/Account.tsx
 msgid "Your messages, servers, friends, coins and Genesis stay as they are while it's off."
 msgstr "Your messages, servers, friends, coins and Genesis stay as they are while it's off."
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+msgid "Your own pick"
+msgstr "Your own pick"
 
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Your parent or guardian"

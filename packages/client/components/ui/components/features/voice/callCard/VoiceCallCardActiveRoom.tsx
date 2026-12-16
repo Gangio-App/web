@@ -1337,8 +1337,49 @@ function ScreenshareTile() {
     source: Track.Source.ScreenShareAudio,
   });
 
-  // Auto-pause: local user's own screenshare preview is always paused
   const isOwnShare = () => isLocal(participant);
+
+  // your own preview pauses when you ask, or while Gangio isn't focused (if you chose that)
+  const [away, setAway] = createSignal(typeof document !== "undefined" && !document.hasFocus());
+  const onBlur = () => setAway(true);
+  const onFocus = () => setAway(false);
+  window.addEventListener("blur", onBlur);
+  window.addEventListener("focus", onFocus);
+  onCleanup(() => {
+    window.removeEventListener("blur", onBlur);
+    window.removeEventListener("focus", onFocus);
+  });
+  const ownPaused = () => isOwnShare() && (voice.previewPaused() || (voice.autoPausePreview() && away()));
+
+  // what the stream is sending: from the encoder for you, the video size for others
+  const [seen, setSeen] = createSignal<{ h: number; fps?: number }>();
+  const timer = setInterval(() => {
+    const video = videoRef?.querySelector("video");
+    if (!video || !video.videoHeight) return;
+    const shortSide = Math.min(video.videoWidth, video.videoHeight);
+    let fps: number | undefined;
+    const q = (video as HTMLVideoElement & { getVideoPlaybackQuality?: () => VideoPlaybackQuality }).getVideoPlaybackQuality?.();
+    if (q) {
+      const now = performance.now();
+      const last = (video as unknown as { _q?: [number, number] })._q;
+      if (last) fps = Math.round(((q.totalVideoFrames - last[0]) * 1000) / (now - last[1]));
+      (video as unknown as { _q?: [number, number] })._q = [q.totalVideoFrames, now];
+    }
+    setSeen({ h: shortSide, fps });
+  }, 2000);
+  onCleanup(() => clearInterval(timer));
+
+  const QUALITY_HEIGHT: Record<string, number> = { low: 360, medium: 720, high: 1080, ultra: 1440, "4k": 2160 };
+  const quality = () => {
+    const h = isOwnShare() ? QUALITY_HEIGHT[voice.screenshareResolution()] : seen()?.h;
+    if (!h) return undefined;
+    const fps = isOwnShare() ? voice.screenshareFrameRate() : seen()?.fps;
+    const tag = h >= 2000 ? "4K" : h >= 1400 ? "QHD" : h >= 1000 ? "FHD" : h >= 700 ? "HD" : "SD";
+    const lines = h >= 2000 ? "2160p" : h >= 1400 ? "1440p" : h >= 1000 ? "1080p" : h >= 700 ? "720p" : `${h}p`;
+    // a few frames under the target reads as noise: round to the usual rates
+    const rate = fps ? [15, 24, 30, 60].reduce((a, b) => (Math.abs(b - fps) < Math.abs(a - fps) ? b : a)) : undefined;
+    return { tag, text: rate ? `${lines} ${rate}` : lines };
+  };
 
   let videoRef: HTMLDivElement | undefined;
   const [isFullscreen, setIsFullscreen] = createSignal(false);
@@ -1356,21 +1397,19 @@ function ScreenshareTile() {
     onCleanup(() => document.removeEventListener("fullscreenchange", handleFullscreenChange));
   });
 
-  // Auto-pause the local video element to save resources
   createEffect(() => {
-    if (isOwnShare()) {
-      const video = videoRef?.querySelector("video");
-      if (video) {
-        video.pause();
-      }
-    }
+    if (!isOwnShare()) return;
+    const video = videoRef?.querySelector("video");
+    if (!video) return;
+    if (ownPaused()) video.pause();
+    else video.play().catch(() => {});
   });
 
   const toggleFullscreen = (e: Event) => {
     if ((e.target as HTMLElement).closest('.controls-container') || (e.target as HTMLElement).closest('.top-controls')) return;
     e.stopPropagation();
-    // Don't allow fullscreen for own paused preview
-    if (isOwnShare()) return;
+    // nothing to look at while your own preview is paused
+    if (ownPaused()) return;
     if (!videoRef) return;
     if (!isTrackReference(track)) return;
     if (!document.fullscreenElement) {
@@ -1436,6 +1475,33 @@ function ScreenshareTile() {
           />
           {t`LIVE`}
         </div>
+        <Show when={quality()}>
+          {(q) => (
+            <div
+              class={css({
+                position: "absolute",
+                top: "var(--gap-md)",
+                left: "calc(var(--gap-md) + 52px)",
+                zIndex: 15,
+                display: "flex",
+                alignItems: "center",
+                gap: "5px",
+                padding: "2px 7px",
+                borderRadius: "4px",
+                fontSize: "10px",
+                fontWeight: 700,
+                color: "#fff",
+                background: "rgba(0, 0, 0, 0.6)",
+                fontVariantNumeric: "tabular-nums",
+                transition: "opacity 0.3s ease",
+              })}
+              style={{ opacity: isFullscreen() ? (showOverlay() ? 1 : 0) : 1 }}
+            >
+              <b style={{ color: "#a996ff" }}>{q().tag}</b>
+              {q().text}
+            </div>
+          )}
+        </Show>
 
         <Show when={!isOwnShare()}>
           {/* Remote user's screenshare: render live */}
@@ -1453,7 +1519,7 @@ function ScreenshareTile() {
         </Show>
 
         <Show when={isOwnShare()}>
-          {/* Own screenshare: auto-paused, show static overlay */}
+          {/* your own share: live, unless you paused the preview */}
           <VideoTrack
             style={{
               "grid-area": "1/1",
@@ -1461,18 +1527,22 @@ function ScreenshareTile() {
               width: "100%",
               height: "100%",
               "will-change": "auto",
-              opacity: 0,
+              opacity: ownPaused() ? 0 : 1,
             }}
             trackRef={track as TrackReference}
             manageSubscription={false}
           />
-          <PausedOverlay>
-            <PausedIcon>
-              <Symbol size={48}>screen_share</Symbol>
-            </PausedIcon>
-            <PausedText>{t`You are sharing your screen`}</PausedText>
-            <PausedSubtext>{t`Preview paused to save resources`}</PausedSubtext>
-          </PausedOverlay>
+          <Show when={ownPaused()}>
+            <PausedOverlay>
+              <PausedIcon>
+                <Symbol size={48}>screen_share</Symbol>
+              </PausedIcon>
+              <PausedText>{t`You are sharing your screen`}</PausedText>
+              <PausedSubtext>
+                {voice.previewPaused() ? t`Preview paused to save resources` : t`Preview paused while Gangio isn't focused`}
+              </PausedSubtext>
+            </PausedOverlay>
+          </Show>
         </Show>
 
         <Overlay

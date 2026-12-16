@@ -4,6 +4,12 @@ import { useMediaDeviceSelect } from "solid-livekit-components";
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
+import { useGenesisTier } from "@revolt/app/interface/GenesisIcon";
+import { useClient } from "@revolt/client";
+import { useModals } from "@revolt/modal";
+import { useNavigate } from "@revolt/routing";
+import { GENESIS_FRAME_RATES, GENESIS_SCREEN_RESOLUTIONS, useVoice } from "@revolt/rtc";
+import type { ScreenShareFrameRate, ScreenSharePreset, ScreenShareResolution } from "@revolt/rtc";
 import { useState } from "@revolt/state";
 import { Column } from "@revolt/ui";
 
@@ -143,7 +149,127 @@ export function VoiceSettings() {
           />
         </SettingsCard>
       </SettingsSection>
+
+      <ScreenShareSettings />
     </Column>
+  );
+}
+
+/**
+ * Screen share quality, kept between calls: a preset, or your own resolution and frame rate
+ */
+function ScreenShareSettings() {
+  const { t } = useLingui();
+  const voice = useVoice();
+  const navigate = useNavigate();
+  const { closeAll } = useModals();
+  const client = useClient();
+  const tierOf = useGenesisTier();
+  const hasGenesis = () => voice.genesis() || tierOf(client().user?.id) > 0;
+
+  const resolutions: { value: ScreenShareResolution; label: string }[] = [
+    { value: "4k", label: "4K (2160p)" },
+    { value: "ultra", label: "1440p" },
+    { value: "high", label: "1080p" },
+    { value: "medium", label: "720p" },
+    { value: "low", label: "360p" },
+  ];
+  const rates: ScreenShareFrameRate[] = [60, 30, 24, 15];
+  const locked = (r?: ScreenShareResolution, f?: ScreenShareFrameRate) =>
+    !hasGenesis() && ((!!r && GENESIS_SCREEN_RESOLUTIONS.includes(r)) || (!!f && GENESIS_FRAME_RATES.includes(f)));
+  const genesis = () => {
+    closeAll();
+    navigate("/genesis");
+  };
+
+  return (
+    <SettingsSection
+      id="screenshare"
+      title={<Trans>Screen share</Trans>}
+      description={<Trans>Used every time you share. You can also change it from the arrow next to the share button.</Trans>}
+    >
+      <SettingsCard>
+        <SettingsRow
+          icon="tune"
+          title={<Trans>Preset</Trans>}
+          below={
+            <Choice<ScreenSharePreset>
+              value={voice.screenPreset()}
+              onChange={(v) => voice.setScreenPreset(v)}
+              options={[
+                { value: "gaming", label: t`Gaming`, icon: "sports_esports", hint: t`Smooth motion, 60 FPS` },
+                { value: "screen", label: t`Screen share`, icon: "text_fields", hint: t`Sharp text, 1440p` },
+                { value: "custom", label: t`Custom`, icon: "edit", hint: t`Pick below` },
+              ]}
+            />
+          }
+        />
+        <SettingsRow
+          icon="high_quality"
+          title={<Trans>Resolution</Trans>}
+          description={
+            <Show when={voice.screenPreset() !== "custom"} fallback={<Trans>Higher looks sharper and uses more upload.</Trans>}>
+              <Trans>Set by the preset. Picking a value here switches to Custom.</Trans>
+            </Show>
+          }
+          control={
+            <Dropdown
+              value={voice.screenshareResolution()}
+              options={resolutions.map((r) => ({
+                value: r.value,
+                label: locked(r.value) ? `${r.label} · Genesis` : r.label,
+              }))}
+              onChange={(v) =>
+                locked(v as ScreenShareResolution)
+                  ? genesis()
+                  : voice.setScreenQuality(v as ScreenShareResolution, voice.screenshareFrameRate())
+              }
+            />
+          }
+        />
+        <SettingsRow
+          icon="speed"
+          title={<Trans>Frame rate</Trans>}
+          control={
+            <Dropdown
+              value={String(voice.screenshareFrameRate())}
+              options={rates.map((f) => ({
+                value: String(f),
+                label: locked(undefined, f) ? `${f} FPS · Genesis` : `${f} FPS`,
+              }))}
+              onChange={(v) =>
+                locked(undefined, Number(v) as ScreenShareFrameRate)
+                  ? genesis()
+                  : voice.setScreenQuality(voice.screenshareResolution(), Number(v) as ScreenShareFrameRate)
+              }
+            />
+          }
+        />
+        <SettingsRow
+          icon="volume_up"
+          title={<Trans>Share system sound</Trans>}
+          description={<Trans>Others hear what's playing on the screen or tab you share.</Trans>}
+          control={<Toggle checked={voice.screenshareAudio()} onChange={(v) => voice.setScreenAudio(v)} />}
+        />
+        <SettingsRow
+          icon="pause_presentation"
+          title={<Trans>Pause my preview when Gangio isn't focused</Trans>}
+          description={<Trans>Saves resources while you're in a game. Others still see your stream.</Trans>}
+          control={<Toggle checked={voice.autoPausePreview()} onChange={(v) => voice.setAutoPausePreview(v)} />}
+        />
+      </SettingsCard>
+      <Show when={!hasGenesis()}>
+        <SettingsCard>
+          <SettingsRow
+            icon="workspace_premium"
+            tone="purple"
+            title={<Trans>Unlock HD screen share with Genesis</Trans>}
+            description={<Trans>1440p and 4K, and 60 FPS at any resolution.</Trans>}
+            control={<RowButton onClick={genesis}>{t`See Genesis`}</RowButton>}
+          />
+        </SettingsCard>
+      </Show>
+    </SettingsSection>
   );
 }
 

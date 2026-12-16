@@ -391,15 +391,34 @@ function ScreenshareMenu() {
   ];
 
   const update = (res?: ScreenShareResolution, fps?: ScreenShareFrameRate, audio?: boolean) => {
-    voice.updateScreenShareSettings(
-      res ?? voice.screenshareResolution(),
-      fps ?? voice.screenshareFrameRate(),
-      audio ?? voice.screenshareAudio()
-    );
+    if (audio !== undefined) {
+      voice.setScreenAudio(audio);
+      return;
+    }
+    voice.setScreenQuality(res ?? voice.screenshareResolution(), fps ?? voice.screenshareFrameRate());
   };
 
   return (
     <ContextMenu>
+      <div style={menuTitle}>{t`Preset`}</div>
+      <For each={[
+        { value: "gaming" as const, label: t`Gaming`, hint: t`Smooth motion` },
+        { value: "screen" as const, label: t`Screen share`, hint: t`Sharp text` },
+        { value: "custom" as const, label: t`Custom`, hint: t`Your own pick` },
+      ]}>
+        {(p) => (
+          <ContextMenuButton
+            icon={() => (
+              <Symbol>{voice.screenPreset() === p.value ? "radio_button_checked" : "radio_button_unchecked"}</Symbol>
+            )}
+            onClick={() => voice.setScreenPreset(p.value)}
+          >
+            {p.label}
+            <span style={{ "margin-left": "8px", opacity: 0.6, "font-size": "12px" }}>{p.hint}</span>
+          </ContextMenuButton>
+        )}
+      </For>
+      <div style={{ "border-top": "1px solid var(--md-sys-color-outline-variant)", "margin-top": "4px", "padding-top": "4px" }} />
       <div style={menuTitle}>{t`Resolution`}</div>
       <For each={resolutions}>
         {(res: { label: string; value: ScreenShareResolution }) => (
@@ -450,6 +469,12 @@ function ScreenshareMenu() {
         onClick={() => voice.togglePreviewPause()}
       >
         {voice.previewPaused() ? t`Resume Preview` : t`Pause Preview`}
+      </ContextMenuButton>
+      <ContextMenuButton
+        icon={() => <Symbol>{voice.autoPausePreview() ? "check_box" : "check_box_outline_blank"}</Symbol>}
+        onClick={() => voice.setAutoPausePreview(!voice.autoPausePreview())}
+      >
+        {t`Pause preview when Gangio isn't focused`}
       </ContextMenuButton>
     </ContextMenu>
   );

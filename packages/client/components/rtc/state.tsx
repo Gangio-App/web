@@ -70,6 +70,35 @@ const CAMERA: Record<CameraQuality, { width: number; height: number; frameRate: 
 
 const CAMERA_KEY = "gangio:camera-quality";
 
+/** Screen share quality you picked, kept between calls */
+const SCREEN_KEY = "gangio:screen-share";
+
+/** Gaming favours smooth motion, Screen share sharp text; Custom is your own pick */
+export type ScreenSharePreset = "gaming" | "screen" | "custom";
+export const SCREEN_SHARE_PRESET_VALUES: Record<
+  Exclude<ScreenSharePreset, "custom">,
+  { resolution: ScreenShareResolution; frameRate: ScreenShareFrameRate }
+> = {
+  gaming: { resolution: "high", frameRate: 60 },
+  screen: { resolution: "ultra", frameRate: 30 },
+};
+
+type SavedScreen = {
+  resolution?: ScreenShareResolution;
+  frameRate?: ScreenShareFrameRate;
+  audio?: boolean;
+  preset?: ScreenSharePreset;
+  autoPause?: boolean;
+};
+
+function readScreen(): SavedScreen {
+  try {
+    return JSON.parse((typeof localStorage !== "undefined" && localStorage.getItem(SCREEN_KEY)) || "{}");
+  } catch {
+    return {};
+  }
+}
+
 /**
  * Maps each resolution tier to the closest LiveKit ScreenSharePreset.
  * "ultra" (1440p) uses h1080fps30 for the encoding profile — the actual
@@ -248,6 +277,17 @@ class Voice {
   previewPaused: Accessor<boolean>;
   #setPreviewPaused: Setter<boolean>;
 
+  /** Quality preset for screen shares */
+  screenPreset: Accessor<ScreenSharePreset>;
+  #setScreenPreset: Setter<ScreenSharePreset>;
+
+  /** Pause your own preview while Gangio isn't focused */
+  autoPausePreview: Accessor<boolean>;
+  #setAutoPausePreview: Setter<boolean>;
+
+  /** What you picked, before Genesis limits: comes back when Genesis does */
+  #wantScreen: { resolution: ScreenShareResolution; frameRate: ScreenShareFrameRate };
+
   /** You have Genesis: the higher call qualities are unlocked */
   genesis: Accessor<boolean>;
   setGenesis: Setter<boolean>;
@@ -296,23 +336,36 @@ class Voice {
     this.#setScreenshare = setScreenshare;
 
     // Screenshare quality state — defaults to 1080p @ 30fps, no audio
+    const savedScreen = readScreen();
+    this.#wantScreen = {
+      resolution: savedScreen.resolution && savedScreen.resolution in SCREEN_SHARE_PRESETS ? savedScreen.resolution : "high",
+      frameRate: resolveFrameRate(savedScreen.frameRate ?? 30),
+    };
     const [screenshareResolution, setScreenshareResolution] =
-      createSignal<ScreenShareResolution>("high");
+      createSignal<ScreenShareResolution>(this.#wantScreen.resolution);
     this.screenshareResolution = screenshareResolution;
     this.#setScreenshareResolution = setScreenshareResolution;
 
     const [screenshareFrameRate, setScreenshareFrameRate] =
-      createSignal<ScreenShareFrameRate>(30);
+      createSignal<ScreenShareFrameRate>(this.#wantScreen.frameRate);
     this.screenshareFrameRate = screenshareFrameRate;
     this.#setScreenshareFrameRate = setScreenshareFrameRate;
 
-    const [screenshareAudio, setScreenshareAudio] = createSignal(false);
+    const [screenshareAudio, setScreenshareAudio] = createSignal(!!savedScreen.audio);
     this.screenshareAudio = screenshareAudio;
     this.#setScreenshareAudio = setScreenshareAudio;
 
     const [previewPaused, setPreviewPaused] = createSignal(false);
     this.previewPaused = previewPaused;
     this.#setPreviewPaused = setPreviewPaused;
+
+    const [screenPreset, setScreenPreset] = createSignal<ScreenSharePreset>(savedScreen.preset ?? "custom");
+    this.screenPreset = screenPreset;
+    this.#setScreenPreset = setScreenPreset;
+
+    const [autoPausePreview, setAutoPausePreview] = createSignal(savedScreen.autoPause ?? true);
+    this.autoPausePreview = autoPausePreview;
+    this.#setAutoPausePreview = setAutoPausePreview;
 
     const [genesis, setGenesis] = createSignal(false);
     this.genesis = genesis;
@@ -554,6 +607,41 @@ class Voice {
     this.#setPreviewPaused(!this.previewPaused());
   }
 
+  #saveScreen(patch: SavedScreen) {
+    try {
+      localStorage.setItem(SCREEN_KEY, JSON.stringify({ ...readScreen(), ...patch }));
+    } catch {
+      /* private mode */
+    }
+  }
+
+  /** Pick a preset: Gaming or Screen share set resolution and frame rate, Custom keeps yours */
+  setScreenPreset(preset: ScreenSharePreset) {
+    this.#setScreenPreset(preset);
+    this.#saveScreen({ preset });
+    if (preset !== "custom") {
+      const v = SCREEN_SHARE_PRESET_VALUES[preset];
+      this.updateScreenShareSettings(v.resolution, v.frameRate, this.screenshareAudio());
+    }
+  }
+
+  /** Pick a resolution or frame rate yourself: switches the preset to Custom */
+  setScreenQuality(resolution: ScreenShareResolution, frameRate: ScreenShareFrameRate) {
+    this.#setScreenPreset("custom");
+    this.#saveScreen({ preset: "custom" });
+    return this.updateScreenShareSettings(resolution, frameRate, this.screenshareAudio());
+  }
+
+  /** Include system sound or not, keeping your quality pick */
+  setScreenAudio(on: boolean) {
+    return this.updateScreenShareSettings(this.#wantScreen.resolution, this.#wantScreen.frameRate, on);
+  }
+
+  setAutoPausePreview(on: boolean) {
+    this.#setAutoPausePreview(on);
+    this.#saveScreen({ autoPause: on });
+  }
+
   /**
    * Start or stop screensharing using the currently stored quality settings.
    * Pass explicit overrides (e.g. from a settings modal) to start with
@@ -581,8 +669,8 @@ class Voice {
 
     // Merge caller overrides into stored state
     const { resolution, frameRate } = this.allowedScreen(
-      opts?.resolution ?? this.screenshareResolution(),
-      opts?.frameRate ?? this.screenshareFrameRate(),
+      opts?.resolution ?? this.#wantScreen.resolution,
+      opts?.frameRate ?? this.#wantScreen.frameRate,
     );
     const includeAudio = opts?.includeAudio ?? this.screenshareAudio();
 
@@ -622,7 +710,9 @@ class Voice {
     wantFrameRate: ScreenShareFrameRate,
     includeAudio: boolean,
   ) {
+    this.#wantScreen = { resolution: wantResolution, frameRate: wantFrameRate };
     const { resolution, frameRate } = this.allowedScreen(wantResolution, wantFrameRate);
+    this.#saveScreen({ resolution: wantResolution, frameRate: wantFrameRate, audio: includeAudio });
     const room = this.room();
     if (!room || !room.localParticipant.isScreenShareEnabled) {
        // Just update the settings for next time
