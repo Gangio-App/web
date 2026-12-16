@@ -1,4 +1,4 @@
-import { Match, Show, Switch } from "solid-js";
+import { Match, Show, Switch, createEffect, createSignal, on, onCleanup } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
@@ -8,6 +8,8 @@ import { useNavigate } from "@revolt/routing";
 import { useVoice } from "@revolt/rtc";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import { roomView } from "@revolt/rtc/room/view";
+import { useClient } from "@revolt/client";
+import { useGenesisTier } from "@revolt/app/interface/GenesisIcon";
 
 /**
  * Shown above your user panel while you are in a voice channel or call:
@@ -34,12 +36,88 @@ export function VoiceConnected() {
 
   const connecting = () => voice.state() !== "CONNECTED";
 
+  // Genesis unlocks the higher call qualities (the voice menus read this)
+  const client = useClient();
+  const tierOf = useGenesisTier();
+  createEffect(() => voice.setGenesis(tierOf(client()?.user?.id) > 0));
+
+  // connection quality and ping, like the bars Discord shows
+  const [ping, setPing] = createSignal<number>();
+  const [quality, setQuality] = createSignal<string>("unknown");
+  createEffect(
+    on(
+      () => voice.room(),
+      (room) => {
+        setPing(undefined);
+        if (!room) return;
+        const tick = async () => {
+          try {
+            setQuality(String(room.localParticipant.connectionQuality));
+            const pcs = room.engine.pcManager;
+            let rtt: number | undefined;
+            for (const pc of [pcs?.subscriber, pcs?.publisher]) {
+              if (rtt !== undefined || !pc) continue;
+              (await pc.getStats()).forEach((r: any) => {
+                if (r.type === "candidate-pair" && r.nominated && r.state === "succeeded" && r.currentRoundTripTime != null)
+                  rtt = r.currentRoundTripTime;
+              });
+            }
+            setPing(rtt === undefined ? undefined : Math.round(rtt * 1000));
+          } catch {
+            // stats are best-effort
+          }
+        };
+        tick();
+        const timer = setInterval(tick, 3000);
+        onCleanup(() => clearInterval(timer));
+      },
+    ),
+  );
+  // excellent / good / poor / lost from LiveKit, ping as a fallback before it reports
+  const bars = () => {
+    const q = quality();
+    if (q === "excellent") return 3;
+    if (q === "good") return 2;
+    if (q === "poor") return 1;
+    if (q === "lost") return 0;
+    const p = ping();
+    return p === undefined ? 3 : p < 120 ? 3 : p < 250 ? 2 : 1;
+  };
+  const qualityLabel = () => {
+    switch (bars()) {
+      case 3:
+        return t`Excellent`;
+      case 2:
+        return t`Good`;
+      case 1:
+        return t`Poor`;
+      default:
+        return t`Connection lost`;
+    }
+  };
+  const pingTip = () => {
+    const p = ping();
+    const label = qualityLabel();
+    return p === undefined ? t`Connection: ${label}` : t`Ping ${p} ms · Connection: ${label}`;
+  };
+
   return (
     <Show when={voice.channel()}>
       <Card data-connecting={connecting() ? "" : undefined}>
         <div class="top">
-          <span class="state">
-            <Symbol size={20}>{connecting() ? "network_ping" : "wifi_tethering"}</Symbol>
+          <button
+            class="state"
+            data-bars={connecting() ? undefined : bars()}
+            onClick={goToChannel}
+            use:floating={{ tooltip: { placement: "top", content: connecting() ? t`Go to channel` : pingTip() } }}
+          >
+            <Show when={!connecting()} fallback={<Symbol size={20}>network_ping</Symbol>}>
+              <span class="bars" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+            </Show>
             <Switch fallback={<Trans>Voice connected</Trans>}>
               <Match when={voice.state() === "RECONNECTING"}>
                 <Trans>Reconnecting…</Trans>
@@ -48,7 +126,10 @@ export function VoiceConnected() {
                 <Trans>Connecting…</Trans>
               </Match>
             </Switch>
-          </span>
+            <Show when={!connecting() && ping() !== undefined}>
+              <span class="ping">{ping()} ms</span>
+            </Show>
+          </button>
           <button
             class="icon"
             aria-label={t`Voice settings`}
@@ -152,11 +233,39 @@ const Card = styled("div", {
       display: "flex",
       alignItems: "center",
       gap: "8px",
+      padding: "2px 4px 2px 0",
+      border: "none",
+      borderRadius: "8px",
+      background: "none",
+      cursor: "pointer",
+      font: "inherit",
       fontSize: "14px",
       fontWeight: 700,
       color: GREEN,
+      textAlign: "left",
+      "&:hover": { textDecoration: "underline" },
     },
-    "&[data-connecting] .state": { color: "#f59e0b" },
+    "& .ping": {
+      fontSize: "11px",
+      fontWeight: 600,
+      color: "var(--md-sys-color-on-surface-variant)",
+      fontVariantNumeric: "tabular-nums",
+    },
+    // three signal bars: lit ones take the quality colour
+    "& .bars": { display: "inline-flex", alignItems: "flex-end", gap: "2px", height: "14px", width: "18px" },
+    "& .bars i": {
+      width: "4px",
+      borderRadius: "1px",
+      background: "color-mix(in srgb, var(--md-sys-color-on-surface) 22%, transparent)",
+    },
+    "& .bars i:nth-child(1)": { height: "6px" },
+    "& .bars i:nth-child(2)": { height: "10px" },
+    "& .bars i:nth-child(3)": { height: "14px" },
+    "&[data-connecting] .state, & .state[data-bars='0']": { color: "#f59e0b" },
+    "& .state[data-bars='3'] .bars i": { background: GREEN },
+    "& .state[data-bars='2'] .bars i:nth-child(-n+2)": { background: "#facc15" },
+    "& .state[data-bars='1'] .bars i:nth-child(1)": { background: "#e5484d" },
+    "& .state[data-bars='1']": { color: "#f59e0b" },
     "&[data-connecting] .state svg, &[data-connecting] .state span:first-child": {
       animation: "gangioBlink 1.2s ease-in-out infinite",
     },

@@ -5,7 +5,16 @@ import { useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
 import { CONFIGURATION } from "@revolt/common";
-import { useVoice, ScreenShareResolution, ScreenShareFrameRate } from "@revolt/rtc";
+import {
+  useVoice,
+  ScreenShareResolution,
+  ScreenShareFrameRate,
+  CameraQuality,
+  GENESIS_CAMERA_QUALITIES,
+  GENESIS_FRAME_RATES,
+  GENESIS_SCREEN_RESOLUTIONS,
+} from "@revolt/rtc";
+import { useNavigate } from "@revolt/routing";
 import { useState } from "@revolt/state";
 import { Button, IconButton } from "@revolt/ui/components/design";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
@@ -103,6 +112,7 @@ export function VoiceCallCardActions(props: { size: "xs" | "sm"; /** More button
         </IconButton>
         <MenuChevron label={t`Output options`} />
       </SplitAction>
+      <SplitAction>
       <IconButton
         size={props.size}
         variant={isVideoEnabled() && voice.video() ? "filled" : "tonal"}
@@ -110,6 +120,7 @@ export function VoiceCallCardActions(props: { size: "xs" | "sm"; /** More button
           if (isVideoEnabled()) voice.toggleCamera();
         }}
         use:floating={{
+          contextMenu: () => <CameraMenu />,
           tooltip: {
             placement: "top",
             content: isVideoEnabled()
@@ -123,6 +134,8 @@ export function VoiceCallCardActions(props: { size: "xs" | "sm"; /** More button
       >
         <Symbol>camera_video</Symbol>
       </IconButton>
+      <MenuChevron label={t`Camera options`} />
+      </SplitAction>
       <SplitAction>
         <IconButton
           size={props.size}
@@ -290,9 +303,77 @@ function SpeakerMenu() {
   );
 }
 
+/** Section title in the call quality menus */
+const menuTitle = {
+  padding: "8px 12px",
+  "font-size": "11px",
+  "font-weight": "bold",
+  color: "var(--md-sys-color-on-surface-variant)",
+  "text-transform": "uppercase",
+} as const;
+
+/** "Genesis" tag on a quality you need Genesis for */
+function GenesisTag() {
+  return (
+    <span
+      style={{
+        "margin-left": "8px",
+        padding: "1px 6px",
+        "border-radius": "999px",
+        "font-size": "10px",
+        "font-weight": 800,
+        color: "#7C5CFF",
+        background: "color-mix(in srgb, #7C5CFF 16%, transparent)",
+      }}
+    >
+      Genesis
+    </span>
+  );
+}
+
+function CameraMenu() {
+  const voice = useVoice();
+  const navigate = useNavigate();
+  const { t } = useLingui();
+  const options: { label: string; value: CameraQuality }[] = [
+    { label: "1080p 60 FPS", value: "1080p60" },
+    { label: "1080p", value: "1080p" },
+    { label: "720p", value: "720p" },
+    { label: "360p", value: "360p" },
+  ];
+  const locked = (q: CameraQuality) => !voice.genesis() && GENESIS_CAMERA_QUALITIES.includes(q);
+  const active = () =>
+    locked(voice.cameraQuality()) ? "720p" : voice.cameraQuality();
+
+  return (
+    <ContextMenu>
+      <div style={menuTitle}>{t`Camera quality`}</div>
+      <For each={options}>
+        {(o) => (
+          <ContextMenuButton
+            icon={() => (
+              <Symbol>{locked(o.value) ? "lock" : o.value === active() ? "radio_button_checked" : "radio_button_unchecked"}</Symbol>
+            )}
+            onClick={() => (locked(o.value) ? navigate("/genesis") : voice.setCameraQuality(o.value))}
+          >
+            {o.label}
+            <Show when={locked(o.value)}>
+              <GenesisTag />
+            </Show>
+          </ContextMenuButton>
+        )}
+      </For>
+    </ContextMenu>
+  );
+}
+
 function ScreenshareMenu() {
   const voice = useVoice();
+  const navigate = useNavigate();
   const { t } = useLingui();
+  const lockedRes = (r: ScreenShareResolution) => !voice.genesis() && GENESIS_SCREEN_RESOLUTIONS.includes(r);
+  const lockedFps = (f: ScreenShareFrameRate) => !voice.genesis() && GENESIS_FRAME_RATES.includes(f);
+  const current = () => voice.allowedScreen(voice.screenshareResolution(), voice.screenshareFrameRate());
   
   const resolutions: { label: string; value: ScreenShareResolution }[] = [
     { label: "4K (2160p)", value: "4k" },
@@ -319,26 +400,40 @@ function ScreenshareMenu() {
 
   return (
     <ContextMenu>
-      <div style={{ padding: "8px 12px", "font-size": "11px", "font-weight": "bold", color: "var(--md-sys-color-on-surface-variant)", "text-transform": "uppercase" }}>{t`Resolution`}</div>
+      <div style={menuTitle}>{t`Resolution`}</div>
       <For each={resolutions}>
         {(res: { label: string; value: ScreenShareResolution }) => (
-          <ContextMenuButton 
-            icon={() => <Symbol>{res.value === voice.screenshareResolution() ? "radio_button_checked" : "radio_button_unchecked"}</Symbol>}
-            onClick={() => update(res.value)}
+          <ContextMenuButton
+            icon={() => (
+              <Symbol>
+                {lockedRes(res.value) ? "lock" : res.value === current().resolution ? "radio_button_checked" : "radio_button_unchecked"}
+              </Symbol>
+            )}
+            onClick={() => (lockedRes(res.value) ? navigate("/genesis") : update(res.value))}
           >
             {res.label}
+            <Show when={lockedRes(res.value)}>
+              <GenesisTag />
+            </Show>
           </ContextMenuButton>
         )}
       </For>
       <div style={{ "border-top": "1px solid var(--md-sys-color-outline-variant)", "margin-top": "4px", "padding-top": "4px" }} />
-      <div style={{ padding: "8px 12px", "font-size": "11px", "font-weight": "bold", color: "var(--md-sys-color-on-surface-variant)", "text-transform": "uppercase" }}>{t`Frame Rate`}</div>
+      <div style={menuTitle}>{t`Frame Rate`}</div>
       <For each={frameRates}>
         {(fps: { label: string; value: ScreenShareFrameRate }) => (
-          <ContextMenuButton 
-            icon={() => <Symbol>{fps.value === voice.screenshareFrameRate() ? "radio_button_checked" : "radio_button_unchecked"}</Symbol>}
-            onClick={() => update(undefined, fps.value)}
+          <ContextMenuButton
+            icon={() => (
+              <Symbol>
+                {lockedFps(fps.value) ? "lock" : fps.value === current().frameRate ? "radio_button_checked" : "radio_button_unchecked"}
+              </Symbol>
+            )}
+            onClick={() => (lockedFps(fps.value) ? navigate("/genesis") : update(undefined, fps.value))}
           >
             {fps.label}
+            <Show when={lockedFps(fps.value)}>
+              <GenesisTag />
+            </Show>
           </ContextMenuButton>
         )}
       </For>

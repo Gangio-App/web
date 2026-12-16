@@ -950,11 +950,10 @@ msgid "12+ months"
 msgstr "12+ months"
 
 #: src/interface/GenesisShowcase.tsx
-msgid "1440p 60 (soon)"
-msgstr "1440p 60 (soon)"
+#~ msgid "1440p 60 (soon)"
+#~ msgstr "1440p 60 (soon)"
 
 #: src/interface/GenesisWelcome.tsx
-#: src/interface/GenesisShowcase.tsx
 msgid "1440p 60 fps screen share"
 msgstr "1440p 60 fps screen share"
 
@@ -2219,6 +2218,15 @@ msgstr "Calling <0>{0}</0>"
 msgid "Calling..."
 msgstr "Calling..."
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+msgid "Camera options"
+msgstr "Camera options"
+
+#: src/interface/GenesisShowcase.tsx
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+msgid "Camera quality"
+msgstr "Camera quality"
+
 #: components/app/interface/settings/channel/VoiceRoom.tsx
 msgid "Campfire"
 msgstr "Campfire"
@@ -3056,7 +3064,6 @@ msgstr "Connect Steam"
 msgid "Connect to voice channel"
 msgstr "Connect to voice channel"
 
-#: components/ui/components/features/voice/callCard/VoiceCallCardStatus.tsx
 #: components/app/interface/settings/user/Integrations.tsx
 msgid "Connected"
 msgstr "Connected"
@@ -3081,6 +3088,14 @@ msgstr "Connecting..."
 #: src/interface/navigation/VoiceConnected.tsx
 msgid "Connecting…"
 msgstr "Connecting…"
+
+#: src/interface/navigation/VoiceConnected.tsx
+msgid "Connection lost"
+msgstr "Connection lost"
+
+#: src/interface/navigation/VoiceConnected.tsx
+msgid "Connection: {label}"
+msgstr "Connection: {label}"
 
 #: components/app/interface/settings/UserSettings.tsx
 #: components/app/interface/settings/user/Integrations.tsx
@@ -4702,6 +4717,10 @@ msgstr "Everyone's video"
 msgid "Everything"
 msgstr "Everything"
 
+#: src/interface/navigation/VoiceConnected.tsx
+msgid "Excellent"
+msgstr "Excellent"
+
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Exclude from slowmode"
 msgstr "Exclude from slowmode"
@@ -5549,6 +5568,7 @@ msgstr "Go back to login"
 
 #: src/interface/navigation/VoiceConnected.tsx
 #: src/interface/navigation/VoiceConnected.tsx
+#: src/interface/navigation/VoiceConnected.tsx
 #: components/ui/components/features/voice/callCard/VoiceCallCardPiP.tsx
 msgid "Go to channel"
 msgstr "Go to channel"
@@ -5593,6 +5613,7 @@ msgstr "Gold"
 msgid "Gold, the top tier. A year or more of Genesis without a break."
 msgstr "Gold, the top tier. A year or more of Genesis without a break."
 
+#: src/interface/navigation/VoiceConnected.tsx
 #: components/modal/modals/Onboarding.tsx
 msgid "Good"
 msgstr "Good"
@@ -8760,6 +8781,10 @@ msgstr "Pin important messages from the message menu and they'll show up here fo
 msgid "Pin message"
 msgstr "Pin message"
 
+#: src/interface/navigation/VoiceConnected.tsx
+msgid "Ping {p} ms · Connection: {label}"
+msgstr "Ping {p} ms · Connection: {label}"
+
 #: src/interface/channels/text/PinnedSidebar.tsx
 msgid "Pinned messages"
 msgstr "Pinned messages"
@@ -8870,6 +8895,10 @@ msgstr "Poll"
 #: components/app/interface/channels/text/PollCard.tsx
 msgid "Poll closed"
 msgstr "Poll closed"
+
+#: src/interface/navigation/VoiceConnected.tsx
+msgid "Poor"
+msgstr "Poor"
 
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 msgid "Pop"

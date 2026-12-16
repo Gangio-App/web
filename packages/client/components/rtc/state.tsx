@@ -50,6 +50,25 @@ type State =
 
 export type ScreenShareResolution = "low" | "medium" | "high" | "ultra" | "4k";
 export type ScreenShareFrameRate = 15 | 24 | 30 | 60;
+export type CameraQuality = "360p" | "720p" | "1080p" | "1080p60";
+
+/**
+ * What Genesis unlocks for calls. Free: screen share up to 1080p 30, camera
+ * up to 720p 30 (micup's free tier stops at 720p for both). Genesis: 1440p
+ * and 4K screen share, 60 FPS, and 1080p / 1080p 60 camera.
+ */
+export const GENESIS_SCREEN_RESOLUTIONS: ScreenShareResolution[] = ["ultra", "4k"];
+export const GENESIS_FRAME_RATES: ScreenShareFrameRate[] = [60];
+export const GENESIS_CAMERA_QUALITIES: CameraQuality[] = ["1080p", "1080p60"];
+
+const CAMERA: Record<CameraQuality, { width: number; height: number; frameRate: number; maxBitrate: number }> = {
+  "360p": { width: 640, height: 360, frameRate: 30, maxBitrate: 600_000 },
+  "720p": { width: 1280, height: 720, frameRate: 30, maxBitrate: 2_500_000 },
+  "1080p": { width: 1920, height: 1080, frameRate: 30, maxBitrate: 4_000_000 },
+  "1080p60": { width: 1920, height: 1080, frameRate: 60, maxBitrate: 6_000_000 },
+};
+
+const CAMERA_KEY = "gangio:camera-quality";
 
 /**
  * Maps each resolution tier to the closest LiveKit ScreenSharePreset.
@@ -229,6 +248,14 @@ class Voice {
   previewPaused: Accessor<boolean>;
   #setPreviewPaused: Setter<boolean>;
 
+  /** You have Genesis: the higher call qualities are unlocked */
+  genesis: Accessor<boolean>;
+  setGenesis: Setter<boolean>;
+
+  /** Camera quality you picked (capped to 720p without Genesis) */
+  cameraQuality: Accessor<CameraQuality>;
+  #setCameraQuality: Setter<CameraQuality>;
+
   constructor(voiceSettings: VoiceSettings) {
     this.#settings = voiceSettings;
 
@@ -286,6 +313,48 @@ class Voice {
     const [previewPaused, setPreviewPaused] = createSignal(false);
     this.previewPaused = previewPaused;
     this.#setPreviewPaused = setPreviewPaused;
+
+    const [genesis, setGenesis] = createSignal(false);
+    this.genesis = genesis;
+    this.setGenesis = setGenesis;
+
+    const saved = (typeof localStorage !== "undefined" && localStorage.getItem(CAMERA_KEY)) as CameraQuality | null;
+    const [cameraQuality, setCameraQuality] = createSignal<CameraQuality>(saved && saved in CAMERA ? saved : "720p");
+    this.cameraQuality = cameraQuality;
+    this.#setCameraQuality = setCameraQuality;
+  }
+
+  /** The screen share settings you're allowed: Genesis tiers drop to 1080p 30 without it */
+  allowedScreen(resolution: ScreenShareResolution, frameRate: ScreenShareFrameRate) {
+    if (this.genesis()) return { resolution, frameRate };
+    return {
+      resolution: GENESIS_SCREEN_RESOLUTIONS.includes(resolution) ? ("high" as const) : resolution,
+      frameRate: GENESIS_FRAME_RATES.includes(frameRate) ? (30 as const) : frameRate,
+    };
+  }
+
+  #camera() {
+    const q = this.cameraQuality();
+    const c = CAMERA[!this.genesis() && GENESIS_CAMERA_QUALITIES.includes(q) ? "720p" : q];
+    return {
+      capture: { resolution: { width: c.width, height: c.height, frameRate: c.frameRate } },
+      publish: { videoEncoding: { maxBitrate: c.maxBitrate, maxFramerate: c.frameRate, priority: "high" as const } },
+    };
+  }
+
+  /** Pick a camera quality; restarts the camera if it's on */
+  async setCameraQuality(quality: CameraQuality) {
+    this.#setCameraQuality(quality);
+    try {
+      localStorage.setItem(CAMERA_KEY, quality);
+    } catch {
+      // private mode
+    }
+    const room = this.room();
+    if (!room?.localParticipant.isCameraEnabled) return;
+    const { capture, publish } = this.#camera();
+    await room.localParticipant.setCameraEnabled(false);
+    await room.localParticipant.setCameraEnabled(true, capture, publish);
   }
 
   async connect(channel: Channel, auth?: { url: string; token: string }) {
@@ -471,8 +540,11 @@ class Voice {
   async toggleCamera() {
     const room = this.room();
     if (!room) throw "invalid state";
+    const { capture, publish } = this.#camera();
     await room.localParticipant.setCameraEnabled(
       !room.localParticipant.isCameraEnabled,
+      capture,
+      publish,
     );
 
     this.#setVideo(room.localParticipant.isCameraEnabled);
@@ -508,8 +580,10 @@ class Voice {
     }
 
     // Merge caller overrides into stored state
-    const resolution = opts?.resolution ?? this.screenshareResolution();
-    const frameRate = opts?.frameRate ?? this.screenshareFrameRate();
+    const { resolution, frameRate } = this.allowedScreen(
+      opts?.resolution ?? this.screenshareResolution(),
+      opts?.frameRate ?? this.screenshareFrameRate(),
+    );
     const includeAudio = opts?.includeAudio ?? this.screenshareAudio();
 
     const { captureOptions, publishOptions } = buildScreenShareOptions(
@@ -544,10 +618,11 @@ class Voice {
    * No-op if not currently sharing.
    */
   async updateScreenShareSettings(
-    resolution: ScreenShareResolution,
-    frameRate: ScreenShareFrameRate,
+    wantResolution: ScreenShareResolution,
+    wantFrameRate: ScreenShareFrameRate,
     includeAudio: boolean,
   ) {
+    const { resolution, frameRate } = this.allowedScreen(wantResolution, wantFrameRate);
     const room = this.room();
     if (!room || !room.localParticipant.isScreenShareEnabled) {
        // Just update the settings for next time

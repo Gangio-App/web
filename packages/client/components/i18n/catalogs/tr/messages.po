@@ -926,11 +926,10 @@ msgid "12+ months"
 msgstr "12+ ay"
 
 #: src/interface/GenesisShowcase.tsx
-msgid "1440p 60 (soon)"
-msgstr "1440p 60 (yakında)"
+#~ msgid "1440p 60 (soon)"
+#~ msgstr "1440p 60 (yakında)"
 
 #: src/interface/GenesisWelcome.tsx
-#: src/interface/GenesisShowcase.tsx
 msgid "1440p 60 fps screen share"
 msgstr "1440p 60 fps ekran paylaşımı"
 
@@ -2179,6 +2178,15 @@ msgstr "<0>{0}</0> aranıyor"
 msgid "Calling..."
 msgstr "Aranıyor..."
 
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+msgid "Camera options"
+msgstr "Kamera seçenekleri"
+
+#: src/interface/GenesisShowcase.tsx
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+msgid "Camera quality"
+msgstr "Kamera kalitesi"
+
 #: components/app/interface/settings/channel/VoiceRoom.tsx
 msgid "Campfire"
 msgstr "Kamp ateşi"
@@ -3011,7 +3019,6 @@ msgstr "Steam'i bağla"
 msgid "Connect to voice channel"
 msgstr "Sesli kanala bağlan"
 
-#: components/ui/components/features/voice/callCard/VoiceCallCardStatus.tsx
 #: components/app/interface/settings/user/Integrations.tsx
 msgid "Connected"
 msgstr "Bağlandı"
@@ -3036,6 +3043,14 @@ msgstr "Bağlanıyor..."
 #: src/interface/navigation/VoiceConnected.tsx
 msgid "Connecting…"
 msgstr "Bağlanıyor…"
+
+#: src/interface/navigation/VoiceConnected.tsx
+msgid "Connection lost"
+msgstr "Bağlantı koptu"
+
+#: src/interface/navigation/VoiceConnected.tsx
+msgid "Connection: {label}"
+msgstr "Bağlantı: {label}"
 
 #: components/app/interface/settings/UserSettings.tsx
 #: components/app/interface/settings/user/Integrations.tsx
@@ -4643,6 +4658,10 @@ msgstr "Herkesin görüntüsü"
 msgid "Everything"
 msgstr "Her şey"
 
+#: src/interface/navigation/VoiceConnected.tsx
+msgid "Excellent"
+msgstr "Mükemmel"
+
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Exclude from slowmode"
 msgstr "Yavaş moddan hariç tut"
@@ -5465,6 +5484,7 @@ msgstr "Girişe geri dön"
 
 #: src/interface/navigation/VoiceConnected.tsx
 #: src/interface/navigation/VoiceConnected.tsx
+#: src/interface/navigation/VoiceConnected.tsx
 #: components/ui/components/features/voice/callCard/VoiceCallCardPiP.tsx
 msgid "Go to channel"
 msgstr "Kanala git"
@@ -5510,6 +5530,7 @@ msgstr "Altın"
 msgid "Gold, the top tier. A year or more of Genesis without a break."
 msgstr "Altın, en üst seviye. Ara vermeden bir yıl veya daha uzun Genesis."
 
+#: src/interface/navigation/VoiceConnected.tsx
 #: components/modal/modals/Onboarding.tsx
 msgid "Good"
 msgstr "Güzel"
@@ -8629,6 +8650,10 @@ msgstr "Önemli mesajları mesaj menüsünden sabitle, herkes için burada gör�
 msgid "Pin message"
 msgstr "Mesajı sabitle"
 
+#: src/interface/navigation/VoiceConnected.tsx
+msgid "Ping {p} ms · Connection: {label}"
+msgstr "Ping {p} ms · Bağlantı: {label}"
+
 #: src/interface/channels/text/PinnedSidebar.tsx
 msgid "Pinned messages"
 msgstr "Sabitlenmiş mesajlar"
@@ -8739,6 +8764,10 @@ msgstr "Anket"
 #: components/app/interface/channels/text/PollCard.tsx
 msgid "Poll closed"
 msgstr "Anket kapandı"
+
+#: src/interface/navigation/VoiceConnected.tsx
+msgid "Poor"
+msgstr "Zayıf"
 
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 msgid "Pop"

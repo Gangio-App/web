@@ -1,4 +1,4 @@
-import { For, Match, Show, Switch, createEffect, createMemo, createResource, createSignal, on, onCleanup, onMount } from "solid-js";
+import { For, Match, Show, Switch, createEffect, createMemo, createSignal, on, onCleanup, onMount } from "solid-js";
 import { Portal } from "solid-js/web";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
@@ -204,9 +204,19 @@ function ThreadList(props: { parent: Channel; onCreate: () => void; onPick: () =
   const [query, setQuery] = createSignal("");
   const [tab, setTab] = createSignal<"active" | "closed">("active");
   const [error, setError] = createSignal<string>();
-  const [data] = createResource(
-    () => props.parent.serverId,
-    (server) => listThreads(token(), server).catch(() => ({ threads: [] as ThreadStat[], perms: undefined })),
+  // a plain signal, not createResource: reading a resource here suspends the
+  // whole channel view (it blanked to a spinner every time the list opened)
+  const [data, setData] = createSignal<{ threads: ThreadStat[] }>();
+  createEffect(
+    on(
+      () => props.parent.serverId,
+      (server) => {
+        if (!server) return;
+        listThreads(token(), server)
+          .then(setData)
+          .catch(() => setData({ threads: [] }));
+      },
+    ),
   );
   const perms = usePerms(() => props.parent.serverId);
   const stat = (id: string) => data()?.threads.find((s) => s.id === id);

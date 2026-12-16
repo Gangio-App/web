@@ -36,7 +36,8 @@ export function VoiceCallCardStatus(props: { channel?: Channel }) {
           <Symbol>wifi_tethering</Symbol> <Trans>Ringing...</Trans>
         </Match>
         <Match when={voice.state() === "CONNECTED"}>
-          <Symbol>wifi_tethering</Symbol> <Trans>Connected</Trans>
+          {/* the sidebar card already says you're connected (with ping):
+              here only the lock, which carries the safety code */}
           <Show when={secure()}>
             <Tooltip content={lockTip()} placement="top">
               <span class="lock" aria-label={t`End-to-end encrypted`}>

@@ -423,10 +423,6 @@ export function PerkShowcase(props: { monthlyCoins: number; boostSlots: number }
             <Trans>500 MB uploads</Trans>
           </span>
           <span>
-            <Symbol size={18}>screen_share</Symbol>
-            <Trans>1440p 60 fps screen share</Trans>
-          </span>
-          <span>
             <Symbol size={18}>text_fields</Symbol>
             <Trans>Genesis name styles</Trans>
           </span>
@@ -457,7 +453,8 @@ export function CompareTable() {
     [t`Gang Coins every month`, false, "1,000"],
     [t`Gang Shop discount`, false, "10%"],
     [t`Upload size`, "20 MB", t`500 MB (soon)`],
-    [t`Screen share quality`, "1080p 30", t`1440p 60 (soon)`],
+    [t`Screen share quality`, "1080p 30", "4K 60"],
+    [t`Camera quality`, "720p 30", "1080p 60"],
   ];
   const cell = (v: string | boolean) =>
     v === true ? (
