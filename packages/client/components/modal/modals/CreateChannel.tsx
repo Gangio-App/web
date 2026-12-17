@@ -7,7 +7,7 @@ import { styled } from "styled-system/jsx";
 import { saveChannelMeta } from "@revolt/common/lib/gangio";
 import { useNavigate } from "@revolt/routing";
 import { useState } from "@revolt/state";
-import { Dialog, DialogProps, Toggle } from "@revolt/ui";
+import { Dialog, DialogProps } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { useModals } from "..";
@@ -376,7 +376,15 @@ export function CreateChannelModal(
             </strong>
             <span><Trans>Only selected members and roles will be able to view this channel.</Trans></span>
           </div>
-          <Toggle checked={isPrivate()} onChange={setIsPrivate} />
+          <SwitchBtn
+            type="button"
+            role="switch"
+            aria-checked={isPrivate()}
+            data-on={isPrivate() ? "" : undefined}
+            onClick={() => setIsPrivate((v) => !v)}
+          >
+            <span class="knob" />
+          </SwitchBtn>
         </PrivateRow>
 
         <Show when={categories().length}>
@@ -526,5 +534,33 @@ const PrivateRow = styled("div", {
     "& .info": { display: "flex", flexDirection: "column", gap: "2px" },
     "& .info strong": { display: "flex", alignItems: "center", gap: "6px", fontSize: "14px", fontWeight: 700 },
     "& .info span": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
+  },
+});
+
+const SwitchBtn = styled("button", {
+  base: {
+    position: "relative",
+    width: "44px",
+    height: "24px",
+    flexShrink: 0,
+    padding: "3px",
+    border: "none",
+    borderRadius: "999px",
+    cursor: "pointer",
+    background: "var(--md-sys-color-surface-container-highest)",
+    transition: "background 0.16s",
+    "& .knob": {
+      display: "block",
+      width: "18px",
+      height: "18px",
+      borderRadius: "50%",
+      background: "var(--md-sys-color-on-surface-variant)",
+      transition: "transform 0.16s, background 0.16s",
+    },
+    "&[data-on]": { background: "var(--md-sys-color-primary)" },
+    "&[data-on] .knob": {
+      transform: "translateX(20px)",
+      background: "var(--md-sys-color-on-primary)",
+    },
   },
 });
