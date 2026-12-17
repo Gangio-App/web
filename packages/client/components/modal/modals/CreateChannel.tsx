@@ -108,9 +108,7 @@ export function CreateChannelModal(
 
       if (props.cb) {
         props.cb(channel);
-      } else if (kind() === "Link") {
-        window.open(linkUrl().trim(), "_blank", "noopener,noreferrer");
-      } else {
+      } else if (kind() !== "Link") {
         navigate(`/server/${props.server.id}/channel/${channel.id}`);
       }
 

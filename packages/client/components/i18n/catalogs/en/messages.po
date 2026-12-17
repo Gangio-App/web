@@ -1489,8 +1489,8 @@ msgid "Add"
 msgstr "Add"
 
 #: src/interface/channels/media/MediaChannel.tsx
-msgid "Add a caption for your media post…"
-msgstr "Add a caption for your media post…"
+#~ msgid "Add a caption for your media post…"
+#~ msgstr "Add a caption for your media post…"
 
 #: components/app/interface/settings/CategorySettings.tsx
 #: components/app/interface/settings/server/Engagement.tsx
@@ -2472,6 +2472,7 @@ msgid "Can we disconnect?"
 msgstr "Can we disconnect?"
 
 #: src/interface/Genesis.tsx
+#: src/interface/channels/media/MediaChannel.tsx
 #: components/rtc/room/OutfitPanel.tsx
 #: components/modal/modals/TimeoutMember.tsx
 #: components/modal/modals/SignOutSessions.tsx
@@ -3662,6 +3663,10 @@ msgstr "Create a new group"
 msgid "Create a poll"
 msgstr "Create a poll"
 
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Create a post with images or videos to start this channel."
+msgstr "Create a post with images or videos to start this channel."
+
 #: components/modal/modals/CreateOrJoinServer.tsx
 msgid "Create a server"
 msgstr "Create a server"
@@ -3746,6 +3751,10 @@ msgstr "Create invite"
 msgid "Create invites for others to use"
 msgstr "Create invites for others to use"
 
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Create media post"
+msgstr "Create media post"
+
 #: components/modal/modals/CreateServer.tsx
 msgid "Create my own"
 msgstr "Create my own"
@@ -3793,6 +3802,7 @@ msgstr "Create server emoji"
 #: src/interface/channels/Threads.tsx
 #: src/interface/channels/Threads.tsx
 #: src/interface/channels/text/Composition.tsx
+#: components/app/menus/ChannelContextMenu.tsx
 msgid "Create thread"
 msgstr "Create thread"
 
@@ -4513,6 +4523,10 @@ msgstr "Draw, not enough pieces to mate"
 #: components/app/interface/ShopArt.tsx
 msgid "Dress up your profile with frames and name styles, send super reactions, gift your friends or boost your favourite servers."
 msgstr "Dress up your profile with frames and name styles, send super reactions, gift your friends or boost your favourite servers."
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Drop images or videos here, or click to browse"
+msgstr "Drop images or videos here, or click to browse"
 
 #: src/interface/GenesisShowcase.tsx
 msgid "Dropped into your wallet each month for frames, name styles and gifts."
@@ -7527,6 +7541,8 @@ msgid "Meeting Room"
 msgstr "Meeting Room"
 
 #: src/interface/channels/media/MediaChannel.tsx
+#: src/interface/channels/media/MediaChannel.tsx
+#: src/interface/channels/media/MediaChannel.tsx
 msgid "Member"
 msgstr "Member"
 
@@ -8140,8 +8156,8 @@ msgid "New login location. Check your email to approve it."
 msgstr "New login location. Check your email to approve it."
 
 #: src/interface/channels/media/MediaChannel.tsx
-msgid "New media post"
-msgstr "New media post"
+#~ msgid "New media post"
+#~ msgstr "New media post"
 
 #: components/app/interface/settings/server/Insights.tsx
 msgid "New members per day"
@@ -8185,6 +8201,10 @@ msgstr "New Password"
 msgid "New picks in"
 msgstr "New picks in"
 
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "New post"
+msgstr "New post"
+
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "New role"
@@ -8216,6 +8236,7 @@ msgid "new-channel"
 msgstr "new-channel"
 
 #: src/interface/channels/text/TextSearchSidebar.tsx
+#: src/interface/channels/media/MediaChannel.tsx
 msgid "Newest"
 msgstr "Newest"
 
@@ -8379,6 +8400,10 @@ msgid "no level yet"
 msgstr "no level yet"
 
 #: src/interface/channels/media/MediaChannel.tsx
+msgid "No matching posts"
+msgstr "No matching posts"
+
+#: src/interface/channels/media/MediaChannel.tsx
 msgid "No media posts yet"
 msgstr "No media posts yet"
 
@@ -8445,6 +8470,10 @@ msgstr "No permissions match your search."
 #: components/app/interface/settings/server/bans/ListBans.tsx
 msgid "No reason given"
 msgstr "No reason given"
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "No replies yet. Start the conversation!"
+msgstr "No replies yet. Start the conversation!"
 
 #: components/modal/modals/UserProfileRoles.tsx
 msgid "No roles match that."
@@ -8751,6 +8780,7 @@ msgid "OK"
 msgstr "OK"
 
 #: src/interface/channels/text/TextSearchSidebar.tsx
+#: src/interface/channels/media/MediaChannel.tsx
 msgid "Oldest"
 msgstr "Oldest"
 
@@ -9500,8 +9530,12 @@ msgid "Post poll"
 msgstr "Post poll"
 
 #: src/interface/channels/media/MediaChannel.tsx
-msgid "Posting…"
-msgstr "Posting…"
+msgid "Post title"
+msgstr "Post title"
+
+#: src/interface/channels/media/MediaChannel.tsx
+#~ msgid "Posting…"
+#~ msgstr "Posting…"
 
 #: components/modal/modals/CreateChannel.tsx
 msgid "Posts built around images and videos"
@@ -9688,6 +9722,14 @@ msgstr "Promotes harm"
 #: components/app/interface/settings/user/bots/MyBots.tsx
 msgid "Public"
 msgstr "Public"
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Publish post"
+msgstr "Publish post"
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Publishing…"
+msgstr "Publishing…"
 
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 msgid "Pulse"
@@ -9957,6 +9999,7 @@ msgstr "Remind me later"
 
 #: src/interface/Shop.tsx
 #: src/interface/Shop.tsx
+#: src/interface/channels/media/MediaChannel.tsx
 #: components/modal/modals/CreatePoll.tsx
 #: components/app/interface/settings/server/Insights.tsx
 #: components/app/interface/settings/server/Engagement.tsx
@@ -10627,6 +10670,10 @@ msgstr "Search icons"
 msgid "Search languages"
 msgstr "Search languages"
 
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Search media posts…"
+msgstr "Search media posts…"
+
 #: src/interface/channels/Threads.tsx
 msgid "Search members"
 msgstr "Search members"
@@ -11162,8 +11209,8 @@ msgid "Share ideas in GitHub discussions."
 msgstr "Share ideas in GitHub discussions."
 
 #: src/interface/channels/media/MediaChannel.tsx
-msgid "Share images or videos to start this media gallery."
-msgstr "Share images or videos to start this media gallery."
+#~ msgid "Share images or videos to start this media gallery."
+#~ msgstr "Share images or videos to start this media gallery."
 
 #: components/app/interface/settings/user/DataPrivacy.tsx
 #: components/app/interface/settings/user/DataPrivacy.tsx
@@ -12999,6 +13046,10 @@ msgstr "Until I turn it back on"
 #~ msgid "Up late"
 #~ msgstr "Up late"
 
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Up to 6 files per post"
+msgstr "Up to 6 files per post"
+
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Up to three parents or guardians per teen account."
 msgstr "Up to three parents or guardians per teen account."
@@ -13048,6 +13099,10 @@ msgstr "Upload any square image (PNG, JPG, WebP or GIF). We shrink it to 64×64,
 #: components/app/interface/settings/server/emojis/EmojiList.tsx
 msgid "Upload emoji"
 msgstr "Upload emoji"
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Upload failed"
+msgstr "Upload failed"
 
 #: src/interface/channels/text/Composition.tsx
 msgid "Upload file"
@@ -13951,6 +14006,14 @@ msgstr "Wraps your whole profile card, for everyone who opens it."
 #: src/interface/Shop.tsx
 msgid "Write a bio"
 msgstr "Write a bio"
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Write a caption or description…"
+msgstr "Write a caption or description…"
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Write a reply…"
+msgstr "Write a reply…"
 
 #: src/interface/Genesis.tsx
 msgid "year"

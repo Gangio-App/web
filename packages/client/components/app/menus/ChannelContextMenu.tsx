@@ -3,11 +3,14 @@ import { Match, Show, Switch } from "solid-js";
 import { Trans } from "@lingui-solid/solid/macro";
 import { Channel } from "stoat.js";
 
+import { isThread, NEW_THREAD_EVENT } from "@revolt/common/lib/threads";
 import { useModals } from "@revolt/modal";
+import { useNavigate } from "@revolt/routing";
 import { useState } from "@revolt/state";
 
 import MdBadge from "@material-design-icons/svg/outlined/badge.svg?component-solid";
 import MdDelete from "@material-design-icons/svg/outlined/delete.svg?component-solid";
+import MdForum from "@material-design-icons/svg/outlined/forum.svg?component-solid";
 import MdGroupAdd from "@material-design-icons/svg/outlined/group_add.svg?component-solid";
 import MdLibraryAdd from "@material-design-icons/svg/outlined/library_add.svg?component-solid";
 import MdLogout from "@material-design-icons/svg/outlined/logout.svg?component-solid";
@@ -28,7 +31,18 @@ import { NotificationContextMenu } from "./shared/NotificationContextMenu";
  */
 export function ChannelContextMenu(props: { channel: Channel }) {
   const state = useState();
+  const navigate = useNavigate();
   const { openModal } = useModals();
+
+  /**
+   * Create a new thread in this channel
+   */
+  function createThread() {
+    if (props.channel.serverId) {
+      navigate(`/server/${props.channel.serverId}/channel/${props.channel.id}`);
+      setTimeout(() => window.dispatchEvent(new Event(NEW_THREAD_EVENT)), 60);
+    }
+  }
 
   /**
    * Mark channel as read
@@ -130,6 +144,17 @@ export function ChannelContextMenu(props: { channel: Channel }) {
 
       <ContextMenuDivider />
 
+      <Show
+        when={
+          props.channel.type === "TextChannel" &&
+          props.channel.serverId &&
+          !isThread(props.channel)
+        }
+      >
+        <ContextMenuButton icon={MdForum} onClick={createThread}>
+          <Trans>Create thread</Trans>
+        </ContextMenuButton>
+      </Show>
       <Show when={props.channel.server?.havePermission("ManageChannel")}>
         <ContextMenuButton icon={MdLibraryAdd} onClick={createChannel}>
           <Trans>Create channel</Trans>

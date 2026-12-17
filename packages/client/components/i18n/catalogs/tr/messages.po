@@ -1461,8 +1461,8 @@ msgid "Add"
 msgstr "Ekle"
 
 #: src/interface/channels/media/MediaChannel.tsx
-msgid "Add a caption for your media post…"
-msgstr ""
+#~ msgid "Add a caption for your media post…"
+#~ msgstr ""
 
 #: components/app/interface/settings/CategorySettings.tsx
 #: components/app/interface/settings/server/Engagement.tsx
@@ -2428,6 +2428,7 @@ msgid "Can we disconnect?"
 msgstr "Bağlantıyı kesebilir miyiz?"
 
 #: src/interface/Genesis.tsx
+#: src/interface/channels/media/MediaChannel.tsx
 #: components/rtc/room/OutfitPanel.tsx
 #: components/modal/modals/TimeoutMember.tsx
 #: components/modal/modals/SignOutSessions.tsx
@@ -3609,6 +3610,10 @@ msgstr "Yeni bir grup oluşturun"
 msgid "Create a poll"
 msgstr "Anket oluştur"
 
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Create a post with images or videos to start this channel."
+msgstr ""
+
 #: components/modal/modals/CreateOrJoinServer.tsx
 msgid "Create a server"
 msgstr "Sunucu oluştur"
@@ -3693,6 +3698,10 @@ msgstr "Davet oluştur"
 msgid "Create invites for others to use"
 msgstr "Başkalarının kullanması için davetler oluşturun"
 
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Create media post"
+msgstr ""
+
 #: components/modal/modals/CreateServer.tsx
 msgid "Create my own"
 msgstr "Kendim oluşturayım"
@@ -3740,6 +3749,7 @@ msgstr "Sunucu emoji'si oluşturun"
 #: src/interface/channels/Threads.tsx
 #: src/interface/channels/Threads.tsx
 #: src/interface/channels/text/Composition.tsx
+#: components/app/menus/ChannelContextMenu.tsx
 msgid "Create thread"
 msgstr "Alt başlık oluştur"
 
@@ -4454,6 +4464,10 @@ msgstr "Beraberlik, mat için yeterli taş yok"
 #: components/app/interface/ShopArt.tsx
 msgid "Dress up your profile with frames and name styles, send super reactions, gift your friends or boost your favourite servers."
 msgstr "Profilini çerçeveler ve isim stilleriyle süsle, süper tepkiler gönder, arkadaşlarına hediye et ya da sevdiğin sunuculara takviye yap."
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Drop images or videos here, or click to browse"
+msgstr ""
 
 #: src/interface/GenesisShowcase.tsx
 msgid "Dropped into your wallet each month for frames, name styles and gifts."
@@ -7405,6 +7419,8 @@ msgid "Meeting Room"
 msgstr "Toplantı Odası"
 
 #: src/interface/channels/media/MediaChannel.tsx
+#: src/interface/channels/media/MediaChannel.tsx
+#: src/interface/channels/media/MediaChannel.tsx
 msgid "Member"
 msgstr ""
 
@@ -8014,8 +8030,8 @@ msgid "New login location. Check your email to approve it."
 msgstr "Yeni giriş konumu. Onaylamak için e-postanı kontrol et."
 
 #: src/interface/channels/media/MediaChannel.tsx
-msgid "New media post"
-msgstr ""
+#~ msgid "New media post"
+#~ msgstr ""
 
 #: components/app/interface/settings/server/Insights.tsx
 msgid "New members per day"
@@ -8059,6 +8075,10 @@ msgstr "Yeni şifre"
 msgid "New picks in"
 msgstr "Yeni seçkilere"
 
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "New post"
+msgstr ""
+
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "New role"
@@ -8094,6 +8114,7 @@ msgid "new-channel"
 msgstr "yeni-kanal"
 
 #: src/interface/channels/text/TextSearchSidebar.tsx
+#: src/interface/channels/media/MediaChannel.tsx
 msgid "Newest"
 msgstr "En yeni"
 
@@ -8253,6 +8274,10 @@ msgid "no level yet"
 msgstr "henüz seviye yok"
 
 #: src/interface/channels/media/MediaChannel.tsx
+msgid "No matching posts"
+msgstr ""
+
+#: src/interface/channels/media/MediaChannel.tsx
 msgid "No media posts yet"
 msgstr ""
 
@@ -8319,6 +8344,10 @@ msgstr "Aramanla eşleşen izin yok."
 #: components/app/interface/settings/server/bans/ListBans.tsx
 msgid "No reason given"
 msgstr "Sebep belirtilmedi"
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "No replies yet. Start the conversation!"
+msgstr ""
 
 #: components/modal/modals/UserProfileRoles.tsx
 msgid "No roles match that."
@@ -8617,6 +8646,7 @@ msgid "OK"
 msgstr "Tamam"
 
 #: src/interface/channels/text/TextSearchSidebar.tsx
+#: src/interface/channels/media/MediaChannel.tsx
 msgid "Oldest"
 msgstr "En Eski"
 
@@ -9357,8 +9387,12 @@ msgid "Post poll"
 msgstr "Anketi paylaş"
 
 #: src/interface/channels/media/MediaChannel.tsx
-msgid "Posting…"
+msgid "Post title"
 msgstr ""
+
+#: src/interface/channels/media/MediaChannel.tsx
+#~ msgid "Posting…"
+#~ msgstr ""
 
 #: components/modal/modals/CreateChannel.tsx
 msgid "Posts built around images and videos"
@@ -9541,6 +9575,14 @@ msgstr "Zararlı içerik yayıyor"
 #: components/app/interface/settings/user/bots/MyBots.tsx
 msgid "Public"
 msgstr "Herkese açık"
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Publish post"
+msgstr ""
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Publishing…"
+msgstr ""
 
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 msgid "Pulse"
@@ -9806,6 +9848,7 @@ msgstr "Sonra hatırlat"
 
 #: src/interface/Shop.tsx
 #: src/interface/Shop.tsx
+#: src/interface/channels/media/MediaChannel.tsx
 #: components/modal/modals/CreatePoll.tsx
 #: components/app/interface/settings/server/Insights.tsx
 #: components/app/interface/settings/server/Engagement.tsx
@@ -10474,6 +10517,10 @@ msgstr ""
 msgid "Search languages"
 msgstr "Dillerde ara"
 
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Search media posts…"
+msgstr ""
+
 #: src/interface/channels/Threads.tsx
 msgid "Search members"
 msgstr "Üye ara"
@@ -11009,8 +11056,8 @@ msgid "Share ideas in GitHub discussions."
 msgstr "Fikirlerini GitHub tartışmalarında paylaş."
 
 #: src/interface/channels/media/MediaChannel.tsx
-msgid "Share images or videos to start this media gallery."
-msgstr ""
+#~ msgid "Share images or videos to start this media gallery."
+#~ msgstr ""
 
 #: components/app/interface/settings/user/DataPrivacy.tsx
 #: components/app/interface/settings/user/DataPrivacy.tsx
@@ -12862,6 +12909,10 @@ msgstr ""
 msgid "Until I turn it back on"
 msgstr "Ben tekrar açana kadar"
 
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Up to 6 files per post"
+msgstr ""
+
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Up to three parents or guardians per teen account."
 msgstr "Her genç hesabına en fazla üç ebeveyn veya veli."
@@ -12911,6 +12962,10 @@ msgstr "Kare bir resim yükle (PNG, JPG, WebP veya GIF). 64×64 boyutuna küçü
 #: components/app/interface/settings/server/emojis/EmojiList.tsx
 msgid "Upload emoji"
 msgstr "Emoji yükle"
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Upload failed"
+msgstr ""
 
 #: src/interface/channels/text/Composition.tsx
 msgid "Upload file"
@@ -13802,6 +13857,14 @@ msgstr "Profil kartının tamamını sarar, açan herkes görür."
 #: src/interface/Shop.tsx
 msgid "Write a bio"
 msgstr "Biyografi yaz"
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Write a caption or description…"
+msgstr ""
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Write a reply…"
+msgstr ""
 
 #: src/interface/Genesis.tsx
 msgid "year"
