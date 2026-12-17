@@ -58,11 +58,9 @@ export function useBadgeCatalog() {
   return createResource<Badge[]>(fetchBadges)[0];
 }
 
-type Translate = (strings: TemplateStringsArray, ...values: unknown[]) => string;
 type DayjsLike = (date: Date | string | number) => { format: (fmt: string) => string };
 
 export interface BadgeBuildContext {
-  t: Translate;
   dayjs: DayjsLike;
   dynamicBadges?: Badge[];
   genesisTier: number;
@@ -74,7 +72,8 @@ export interface BadgeBuildContext {
  * Every badge a user owns, in the default display order, with what the badge dialog needs
  */
 export function buildBadgeItems(user: User, ctx: BadgeBuildContext): BadgeInfo[] {
-  const { t, dayjs, dynamicBadges, genesisTier, tierName } = ctx;
+  const { t } = useLingui();
+  const { dayjs, dynamicBadges, genesisTier, tierName } = ctx;
   const list: BadgeInfo[] = [];
   const bits = user.badges;
   // Only override if the dynamic badge actually has an icon to display
@@ -219,7 +218,7 @@ export function applyBadgePrefs<T extends { key: string }>(list: T[], pref?: Bad
 }
 
 export function ProfileBadges(props: { user: User; compact?: boolean; onOpen?: () => void }) {
-  const { t, i18n } = useLingui();
+  const { i18n } = useLingui();
   const dayjs = useTime();
   const dynamicBadges = useBadgeCatalog();
 
@@ -233,7 +232,6 @@ export function ProfileBadges(props: { user: User; compact?: boolean; onOpen?: (
   /** Every badge in display order, with what the badge dialog needs */
   const items = createMemo<BadgeInfo[]>(() => {
     const all = buildBadgeItems(props.user, {
-      t,
       dayjs,
       dynamicBadges: dynamicBadges(),
       genesisTier: tierOf(props.user.id),
@@ -308,10 +306,10 @@ const BadgeTip = styled("span", {
     flexDirection: "column",
     alignItems: "center",
     gap: "1px",
-    "& b": { fontSize: "14.5px", fontWeight: 800, lineHeight: 1.3 },
+    "& b": { fontWeight: 700, lineHeight: 1.3 },
     "& span": {
-      fontSize: "13px",
-      lineHeight: 1.35,
+      fontSize: "0.92em",
+      lineHeight: 1.3,
       color: "color-mix(in srgb, var(--md-sys-color-on-surface) 70%, transparent)",
     },
   },

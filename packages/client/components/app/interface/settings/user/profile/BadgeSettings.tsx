@@ -74,7 +74,6 @@ export function BadgeSettings() {
   /** All owned badges in the chosen order, hidden ones included */
   const allItems = createMemo<BadgeInfo[]>(() => {
     const built = buildBadgeItems(me(), {
-      t,
       dayjs,
       dynamicBadges: dynamicBadges(),
       genesisTier: tierOf(me().id),
@@ -339,10 +338,10 @@ const Tip = styled("span", {
     flexDirection: "column",
     alignItems: "center",
     gap: "1px",
-    "& b": { fontSize: "14.5px", fontWeight: 800, lineHeight: 1.3 },
+    "& b": { fontWeight: 700, lineHeight: 1.3 },
     "& span": {
-      fontSize: "13px",
-      lineHeight: 1.35,
+      fontSize: "0.92em",
+      lineHeight: 1.3,
       color: "color-mix(in srgb, var(--md-sys-color-on-surface) 70%, transparent)",
     },
   },

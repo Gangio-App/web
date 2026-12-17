@@ -13,9 +13,9 @@ export const TooltipBase = styled("div", {
     flexDirection: "column",
     alignItems: "center",
     gap: "6px",
-    maxWidth: "340px",
-    padding: "10px 14px",
-    borderRadius: "12px",
+    maxWidth: "280px",
+    padding: "7px 10px",
+    borderRadius: "10px",
     color: "var(--md-sys-color-on-surface)",
     background: "var(--md-sys-color-surface-container-highest)",
     border: "1px solid var(--gangio-divider)",
@@ -26,8 +26,6 @@ export const TooltipBase = styled("div", {
       class: "label",
       size: "medium",
     }),
-    fontSize: "14.5px",
-    lineHeight: "1.35",
   },
 });
 
