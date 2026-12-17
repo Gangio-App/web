@@ -9,7 +9,7 @@ import { useState } from "@revolt/state";
 import { Avatar, Dialog, Header } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
-import { CreateSheet, FieldLabel, NameField } from "../../../components/modal/modals/CreateSheet";
+import { CreateSheet, FieldLabel, NameField } from "../../../../components/modal/modals/CreateSheet";
 
 function parsePost(msg: Message) {
   const raw = (msg.content ?? "").trim();
