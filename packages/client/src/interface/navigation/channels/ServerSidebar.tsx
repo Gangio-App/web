@@ -911,7 +911,6 @@ function Entry(
   const inCall = () => props.channel.id === voice.channel()?.id;
 
   const client = useClient();
-  const { openModal } = useModals();
   const { t } = useLingui();
 
   /** Voice channel our roles can't join (only a move gets us in) */

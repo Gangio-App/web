@@ -17,7 +17,7 @@ import { useState } from "@revolt/state";
 import { CircularProgress, Form2 } from "@revolt/ui";
 import { styled } from "styled-system/jsx";
 
-import { ChannelIconPicker } from "../../ChannelIconPicker";
+import { ChannelIconPicker } from "../../../ChannelIconPicker";
 import { SaveBar } from "../SaveBar";
 import { Dropdown } from "../_layout/Dropdown";
 import { TextArea, TextInput } from "../_layout/Fields";
