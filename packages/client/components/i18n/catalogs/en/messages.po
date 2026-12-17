@@ -217,10 +217,9 @@ msgstr "{0} members"
 msgid "{0} messages"
 msgstr "{0} messages"
 
-#. placeholder {0}: b.months
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "{0} months"
-msgstr "{0} months"
+#~ msgid "{0} months"
+#~ msgstr "{0} months"
 
 #. placeholder {0}: nextTierIn()
 #. placeholder {1}: tierName((me()!.tier ?? 1) + 1)
@@ -247,6 +246,16 @@ msgstr "{0} moves"
 #: components/ui/components/features/messaging/bars/NewMessages.tsx
 msgid "{0} new messages since {1}"
 msgstr "{0} new messages since {1}"
+
+#. placeholder {0}: shownCount()
+#. placeholder {1}: allItems().length
+#: components/app/interface/settings/user/profile/BadgeSettings.tsx
+msgid "{0} of {1} shown"
+msgstr "{0} of {1} shown"
+
+#: components/app/interface/settings/user/profile/BadgeSettings.tsx
+#~ msgid "{0} of {1} shown on your profile"
+#~ msgstr "{0} of {1} shown on your profile"
 
 #. placeholder {0}: here()
 #: components/app/interface/settings/server/Boost.tsx
@@ -293,6 +302,12 @@ msgstr "{0} resigned. {1} wins"
 #: components/modal/modals/UserProfileRoles.tsx
 msgid "{0} roles"
 msgstr "{0} roles"
+
+#. placeholder {0}: selected().length
+#: components/modal/modals/CreateGroup.tsx
+#: components/modal/modals/AddMembersToGroup.tsx
+msgid "{0} selected"
+msgstr "{0} selected"
 
 #. placeholder {0}: user.displayName ?? user.username
 #: components/client/NotificationsWorker.tsx
@@ -833,7 +848,6 @@ msgstr "1 message"
 msgid "1 minute"
 msgstr "1 minute"
 
-#: components/ui/components/features/profiles/ProfileBadges.tsx
 #: components/modal/modals/CreateCapsule.tsx
 #: components/modal/modals/Badges.tsx
 msgid "1 month"
@@ -1254,8 +1268,8 @@ msgid "A small tag from one of your servers, shown next to your name everywhere.
 msgstr "A small tag from one of your servers, shown next to your name everywhere."
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "A special Gangio badge."
-msgstr "A special Gangio badge."
+#~ msgid "A special Gangio badge."
+#~ msgstr "A special Gangio badge."
 
 #: src/interface/FamilyCenterInfo.tsx
 msgid "A summary of the last 7 days"
@@ -1476,6 +1490,10 @@ msgstr "Add reaction"
 msgid "Add some friends and they'll show up here."
 msgstr "Add some friends and they'll show up here."
 
+#: components/modal/modals/CreateGroup.tsx
+msgid "Add some friends first, then make a group."
+msgstr "Add some friends first, then make a group."
+
 #: components/modal/modals/ShopGift.tsx
 msgid "Add some friends to send them gifts."
 msgstr "Add some friends to send them gifts."
@@ -1568,6 +1586,10 @@ msgstr "All slots used. Boost the server for more."
 #: src/interface/navigation/UserPanel.tsx
 msgid "All tags"
 msgstr "All tags"
+
+#: components/modal/modals/AddMembersToGroup.tsx
+msgid "All your friends are already in this group."
+msgstr "All your friends are already in this group."
 
 #: components/app/interface/settings/server/Boost.tsx
 msgid "All your Genesis boosts are in use"
@@ -1898,12 +1920,17 @@ msgstr "Badge"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 #: components/app/interface/settings/user/Referrals.tsx
+#: components/app/interface/settings/user/profile/EditProfile.tsx
 msgid "Badges"
 msgstr "Badges"
 
 #: components/app/interface/settings/user/Referrals.tsx
 msgid "Badges earned"
 msgstr "Badges earned"
+
+#: components/app/interface/settings/user/profile/BadgeSettings.tsx
+msgid "Badges you can get"
+msgstr "Badges you can get"
 
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Balance after purchase"
@@ -2033,6 +2060,10 @@ msgstr "Boost"
 #~ msgid "Boost {0} is free"
 #~ msgstr "Boost {0} is free"
 
+#: components/app/interface/settings/user/profile/BadgeSettings.tsx
+msgid "Boost a community from its boost panel. The badge grows the longer you boost without a break."
+msgstr "Boost a community from its boost panel. The badge grows the longer you boost without a break."
+
 #: src/interface/GenesisWelcome.tsx
 msgid "Boost a server"
 msgstr "Boost a server"
@@ -2094,8 +2125,8 @@ msgid "Boosting · Level {0}"
 msgstr "Boosting · Level {0}"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "Boosting for {length} · since {since}"
-msgstr "Boosting for {length} · since {since}"
+#~ msgid "Boosting for {length} · since {since}"
+#~ msgstr "Boosting for {length} · since {since}"
 
 #: components/app/interface/settings/server/Boost.tsx
 #~ msgid "Boosts last 30 days and stack. Anyone in the server can boost it with Gang Coins."
@@ -2129,10 +2160,9 @@ msgstr "Bots you can own"
 msgid "Bounce"
 msgstr "Bounce"
 
-#. placeholder {0}: badge.referral_threshold
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "Brought {0} people to Gangio with their invite link."
-msgstr "Brought {0} people to Gangio with their invite link."
+#~ msgid "Brought {0} people to Gangio with their invite link."
+#~ msgstr "Brought {0} people to Gangio with their invite link."
 
 #: components/app/interface/settings/user/profile/EditProfile.tsx
 msgid "Browse all decorations"
@@ -2164,8 +2194,8 @@ msgid "Build your own bot"
 msgstr "Build your own bot"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "Builds Gangio."
-msgstr "Builds Gangio."
+#~ msgid "Builds Gangio."
+#~ msgstr "Builds Gangio."
 
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Built into your browser"
@@ -2730,6 +2760,10 @@ msgstr "Choose name"
 msgid "Choose username"
 msgstr "Choose username"
 
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Choose which of your badges appear on your profile and in what order."
+msgstr "Choose which of your badges appear on your profile and in what order."
+
 #: components/app/interface/settings/UserSettings.tsx
 #~ msgid "Choose who can see the About me part of your profile."
 #~ msgstr "Choose who can see the About me part of your profile."
@@ -2773,6 +2807,8 @@ msgid "Cleans up your mic before anyone hears it."
 msgstr "Cleans up your mic before anyone hears it."
 
 #: components/modal/modals/CustomStatus.tsx
+#: components/modal/modals/CreateGroup.tsx
+#: components/modal/modals/AddMembersToGroup.tsx
 #: components/app/interface/settings/_layout/Sidebar.tsx
 msgid "Clear"
 msgstr "Clear"
@@ -2892,13 +2928,11 @@ msgstr "clips-and-highlights"
 #: components/modal/modals/CreateWebhook.tsx
 #: components/modal/modals/CreateServer.tsx
 #: components/modal/modals/CreateRole.tsx
-#: components/modal/modals/CreateGroup.tsx
 #: components/modal/modals/CreateBot.tsx
 #: components/modal/modals/ConfirmEmail.tsx
 #: components/modal/modals/ChannelInfo.tsx
 #: components/modal/modals/Changelog.tsx
 #: components/modal/modals/Badges.tsx
-#: components/modal/modals/AddMembersToGroup.tsx
 #: components/modal/modals/AddFriend.tsx
 #: components/auth/src/flows/Form.tsx
 #: components/app/interface/GenesisCard.tsx
@@ -3361,6 +3395,10 @@ msgstr "Could not find what you requested."
 #~ msgid "Could not load referral data. Please try again later."
 #~ msgstr "Could not load referral data. Please try again later."
 
+#: components/app/interface/settings/user/profile/BadgeSettings.tsx
+msgid "Could not save. Try again."
+msgstr "Could not save. Try again."
+
 #: components/app/interface/settings/channel/VoiceRoom.tsx
 msgid "Couldn't change the room"
 msgstr "Couldn't change the room"
@@ -3724,6 +3762,10 @@ msgstr "Customisation"
 #: src/interface/channels/text/ComposerExtras.tsx
 msgid "Customise"
 msgstr "Customise"
+
+#: components/app/interface/settings/user/profile/BadgeSettings.tsx
+msgid "Customize your badges"
+msgstr "Customize your badges"
 
 #: components/modal/modals/CreateServer.tsx
 #~ msgid "Customize your server"
@@ -4238,8 +4280,8 @@ msgid "Donate to Gangio"
 msgstr "Donate to Gangio"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "Donated to Gangio"
-msgstr "Donated to Gangio"
+#~ msgid "Donated to Gangio"
+#~ msgstr "Donated to Gangio"
 
 #: src/interface/Shop.tsx
 #: src/interface/Genesis.tsx
@@ -4275,6 +4317,10 @@ msgstr "Download the app"
 #: src/interface/Downloads.tsx
 msgid "Download the native app for Windows or macOS."
 msgstr "Download the native app for Windows or macOS."
+
+#: components/app/interface/settings/user/profile/BadgeSettings.tsx
+#~ msgid "Drag nothing — use the arrows to change the order. Hide the badges you do not want others to see."
+#~ msgstr "Drag nothing — use the arrows to change the order. Hide the badges you do not want others to see."
 
 #: components/rtc/room/VoiceRoom.tsx
 msgid "drag to look, click the floor to go there"
@@ -4341,8 +4387,8 @@ msgid "Early access to new features"
 msgstr "Early access to new features"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "Early adopter"
-msgstr "Early adopter"
+#~ msgid "Early adopter"
+#~ msgstr "Early adopter"
 
 #: src/interface/navigation/UserPanel.tsx
 #~ msgid "Earn"
@@ -4397,6 +4443,11 @@ msgstr "Edit and delete channel"
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Edit any permissions on the server"
 msgstr "Edit any permissions on the server"
+
+#: components/modal/modals/ProfileCustomize.tsx
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Edit badges"
+msgstr "Edit badges"
 
 #: components/app/menus/CategoryContextMenu.tsx
 msgid "Edit category"
@@ -4794,8 +4845,8 @@ msgid "Everyone"
 msgstr "Everyone"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "Everyone on Gangio has this one. It shows when they joined."
-msgstr "Everyone on Gangio has this one. It shows when they joined."
+#~ msgid "Everyone on Gangio has this one. It shows when they joined."
+#~ msgstr "Everyone on Gangio has this one. It shows when they joined."
 
 #: components/modal/modals/CreateCapsule.tsx
 msgid "Everyone sees a locked card with a countdown. The message opens at the time you pick."
@@ -5180,6 +5231,7 @@ msgstr "Friend requests"
 #: src/interface/Friends.tsx
 #: src/interface/navigation/channels/HomeSidebar.tsx
 #: components/modal/modals/CreateServer.tsx
+#: components/modal/modals/AddMembersToGroup.tsx
 #: components/app/interface/settings/user/DataPrivacy.tsx
 #: components/app/interface/settings/user/ContentSocial.tsx
 msgid "Friends"
@@ -5309,16 +5361,16 @@ msgid "Gangio {0} is ready"
 msgstr "Gangio {0} is ready"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "Gangio Developer"
-msgstr "Gangio Developer"
+#~ msgid "Gangio Developer"
+#~ msgstr "Gangio Developer"
 
 #: components/app/interface/settings/user/Native.tsx
 msgid "Gangio for Desktop"
 msgstr "Gangio for Desktop"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "Gangio Founder"
-msgstr "Gangio Founder"
+#~ msgid "Gangio Founder"
+#~ msgstr "Gangio Founder"
 
 #: src/interface/DownloadBar.tsx
 msgid "Gangio is better on desktop."
@@ -5345,8 +5397,8 @@ msgid "Gangio is the best way to stay connected with your friends and community,
 msgstr "Gangio is the best way to stay connected with your friends and community, anywhere, anytime."
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "Gangio member"
-msgstr "Gangio member"
+#~ msgid "Gangio member"
+#~ msgstr "Gangio member"
 
 #: src/interface/GenesisShowcase.tsx
 #~ msgid "Gangio membership"
@@ -5442,10 +5494,9 @@ msgstr "Genesis mark next to your name"
 msgid "Genesis member"
 msgstr "Genesis member"
 
-#. placeholder {0}: tierName(genesis)
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "Genesis member · {0}"
-msgstr "Genesis member · {0}"
+#~ msgid "Genesis member · {0}"
+#~ msgstr "Genesis member · {0}"
 
 #: components/app/interface/GenesisIcon.tsx
 msgid "Genesis member · 12+ months"
@@ -5533,6 +5584,7 @@ msgstr "Get Gangio on Desktop"
 #: src/interface/Genesis.tsx
 #: components/app/interface/GenesisCard.tsx
 #: components/app/interface/settings/user/Account.tsx
+#: components/app/interface/settings/user/profile/BadgeSettings.tsx
 msgid "Get Genesis"
 msgstr "Get Genesis"
 
@@ -5626,6 +5678,10 @@ msgstr "Give feedback"
 msgid "Give feedback on Gangio"
 msgstr "Give feedback on Gangio"
 
+#: components/modal/modals/CreateGroup.tsx
+msgid "Give it a name and pick who joins"
+msgstr "Give it a name and pick who joins"
+
 #: components/modal/modals/ReportContent.tsx
 msgid "Give us some detail"
 msgstr "Give us some detail"
@@ -5659,12 +5715,12 @@ msgid "Give your server an easy link to share, like gangio.chromemt2.fun/invite/
 msgstr "Give your server an easy link to share, like gangio.chromemt2.fun/invite/your-name."
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "Given to Genesis members. Its colour deepens the longer they stay without a break."
-msgstr "Given to Genesis members. Its colour deepens the longer they stay without a break."
+#~ msgid "Given to Genesis members. Its colour deepens the longer they stay without a break."
+#~ msgstr "Given to Genesis members. Its colour deepens the longer they stay without a break."
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "Given to people who boost a community. It climbs while they keep boosting without a break."
-msgstr "Given to people who boost a community. It climbs while they keep boosting without a break."
+#~ msgid "Given to people who boost a community. It climbs while they keep boosting without a break."
+#~ msgstr "Given to people who boost a community. It climbs while they keep boosting without a break."
 
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "Glass effects"
@@ -5790,8 +5846,12 @@ msgid "Group channels together in {0}"
 msgstr "Group channels together in {0}"
 
 #: components/modal/modals/CreateGroup.tsx
-msgid "Group Name"
-msgstr "Group Name"
+msgid "Group name"
+msgstr "Group name"
+
+#: components/modal/modals/CreateGroup.tsx
+#~ msgid "Group Name"
+#~ msgstr "Group Name"
 
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Guardians see who your teen messaged and how many messages they sent, servers they joined and friends they added in the last 7 days. They never see what anyone wrote. Either of you can disconnect at any time."
@@ -5896,8 +5956,8 @@ msgid "Help translate"
 msgstr "Help translate"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "Helped translate Gangio"
-msgstr "Helped translate Gangio"
+#~ msgid "Helped translate Gangio"
+#~ msgstr "Helped translate Gangio"
 
 #: components/app/interface/WelcomeScreen.tsx
 msgid "Here are some channels to start with"
@@ -5918,6 +5978,15 @@ msgstr "Hey {0}, please confirm your email address."
 #: components/modal/modals/ServerIdentity.tsx
 msgid "hey, new look on this server"
 msgstr "hey, new look on this server"
+
+#: components/app/interface/settings/user/profile/BadgeSettings.tsx
+#~ msgid "Hidden"
+#~ msgstr "Hidden"
+
+#. placeholder {0}: item.name
+#: components/app/interface/settings/user/profile/BadgeSettings.tsx
+msgid "Hide {0} on profile"
+msgstr "Hide {0} on profile"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
@@ -6453,13 +6522,13 @@ msgstr "Invites"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "irrelevant joke badge 1"
-msgstr "irrelevant joke badge 1"
+#~ msgid "irrelevant joke badge 1"
+#~ msgstr "irrelevant joke badge 1"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "irrelevant joke badge 2"
-msgstr "irrelevant joke badge 2"
+#~ msgid "irrelevant joke badge 2"
+#~ msgstr "irrelevant joke badge 2"
 
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 #~ msgid "is typing…"
@@ -6620,10 +6689,9 @@ msgstr "Joined"
 #~ msgid "Joined Gangio"
 #~ msgstr "Joined Gangio"
 
-#. placeholder {0}: dayjs(props.user.createdAt).format("MMM D, YYYY")
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "Joined Gangio {0}"
-msgstr "Joined Gangio {0}"
+#~ msgid "Joined Gangio {0}"
+#~ msgstr "Joined Gangio {0}"
 
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Joined servers"
@@ -6688,8 +6756,8 @@ msgid "Keep your account safe with two-factor authentication."
 msgstr "Keep your account safe with two-factor authentication."
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "Keeps Gangio safe for everyone."
-msgstr "Keeps Gangio safe for everyone."
+#~ msgid "Keeps Gangio safe for everyone."
+#~ msgstr "Keeps Gangio safe for everyone."
 
 #: components/app/interface/settings/UserSettings.tsx
 msgid "Keybinds"
@@ -6822,8 +6890,8 @@ msgid "Legendary"
 msgstr "Legendary"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "less than a month"
-msgstr "less than a month"
+#~ msgid "less than a month"
+#~ msgstr "less than a month"
 
 #: components/app/interface/settings/user/Native.tsx
 #~ msgid "Let Gangio use its own custom titlebar."
@@ -7218,6 +7286,7 @@ msgstr "Member left"
 msgid "Member Since"
 msgstr "Member Since"
 
+#: components/modal/modals/CreateGroup.tsx
 #: components/app/interface/settings/ServerSettings.tsx
 #: components/app/interface/settings/server/Insights.tsx
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
@@ -7525,6 +7594,16 @@ msgstr "More perks"
 #: src/interface/GenesisShowcase.tsx
 #~ msgid "Move"
 #~ msgstr "Move"
+
+#. placeholder {0}: item.name
+#: components/app/interface/settings/user/profile/BadgeSettings.tsx
+msgid "Move {0} earlier"
+msgstr "Move {0} earlier"
+
+#. placeholder {0}: item.name
+#: components/app/interface/settings/user/profile/BadgeSettings.tsx
+msgid "Move {0} later"
+msgstr "Move {0} later"
 
 #: components/app/interface/settings/CategorySettings.tsx
 msgid "Move a channel into this category…"
@@ -7911,6 +7990,10 @@ msgstr "No ads. We don't sell your data."
 msgid "No AFK channel"
 msgstr "No AFK channel"
 
+#: components/app/interface/settings/user/profile/BadgeSettings.tsx
+msgid "No badges shown"
+msgstr "No badges shown"
+
 #: components/app/interface/settings/server/bans/ListBans.tsx
 msgid "No bans"
 msgstr "No bans"
@@ -7987,6 +8070,11 @@ msgstr "No frame"
 #: components/modal/modals/CreateInvite.tsx
 msgid "No friends match that name."
 msgstr "No friends match that name."
+
+#: components/modal/modals/CreateGroup.tsx
+#: components/modal/modals/AddMembersToGroup.tsx
+msgid "No friends match that search."
+msgstr "No friends match that search."
 
 #: components/modal/modals/ShopGift.tsx
 msgid "No friends match that."
@@ -8428,8 +8516,8 @@ msgid "One extra step at login keeps your account safe, even if someone learns y
 msgstr "One extra step at login keeps your account safe, even if someone learns your password. It takes about a minute."
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "One of the first 1000 people on Gangio."
-msgstr "One of the first 1000 people on Gangio."
+#~ msgid "One of the first 1000 people on Gangio."
+#~ msgstr "One of the first 1000 people on Gangio."
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 #~ msgid "One of the first 1000 users!"
@@ -8791,8 +8879,8 @@ msgid "Pause preview when Gangio isn't focused"
 msgstr "Pause preview when Gangio isn't focused"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "Paw"
-msgstr "Paw"
+#~ msgid "Paw"
+#~ msgstr "Paw"
 
 #: src/interface/Genesis.tsx
 msgid "Payment"
@@ -8925,6 +9013,10 @@ msgstr "Pick as many as you like"
 msgid "Pick below"
 msgstr "Pick below"
 
+#: components/modal/modals/AddMembersToGroup.tsx
+msgid "Pick friends to bring into this chat"
+msgstr "Pick friends to bring into this chat"
+
 #: components/app/interface/channels/text/PollCard.tsx
 msgid "Pick one"
 msgstr "Pick one"
@@ -8970,8 +9062,8 @@ msgid "Plan, meet and organise"
 msgstr "Plan, meet and organise"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "Platform Moderator"
-msgstr "Platform Moderator"
+#~ msgid "Platform Moderator"
+#~ msgstr "Platform Moderator"
 
 #: components/ui/components/features/voice/WatchTogether.tsx
 #: components/ui/components/features/voice/WatchTogether.tsx
@@ -9119,6 +9211,10 @@ msgstr "Preview"
 #: components/ui/components/features/voice/VoiceChannelPreview.tsx
 msgid "Preview coming up"
 msgstr "Preview coming up"
+
+#: components/app/interface/settings/user/profile/BadgeSettings.tsx
+msgid "Preview on your profile"
+msgstr "Preview on your profile"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
 msgid "Preview Paused"
@@ -9804,16 +9900,16 @@ msgid "Resolution"
 msgstr "Resolution"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "Responsible disclosure"
-msgstr "Responsible disclosure"
+#~ msgid "Responsible disclosure"
+#~ msgstr "Responsible disclosure"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 #~ msgid "Responsibly disclosed security issues"
 #~ msgstr "Responsibly disclosed security issues"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "Responsibly disclosed security issues."
-msgstr "Responsibly disclosed security issues."
+#~ msgid "Responsibly disclosed security issues."
+#~ msgstr "Responsibly disclosed security issues."
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 msgid "Resume Preview"
@@ -9991,6 +10087,7 @@ msgid "Save to your notes"
 msgstr "Save to your notes"
 
 #: components/ui/components/features/messaging/elements/SaveMedia.tsx
+#: components/app/interface/settings/user/profile/BadgeSettings.tsx
 msgid "Saved"
 msgstr "Saved"
 
@@ -10033,6 +10130,10 @@ msgstr "Saving resources"
 #: components/app/interface/settings/server/roles/ServerRoleOverview.tsx
 msgid "Saving the new order…"
 msgstr "Saving the new order…"
+
+#: components/app/interface/settings/user/profile/BadgeSettings.tsx
+msgid "Saving…"
+msgstr "Saving…"
 
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Say something and watch the bar move."
@@ -10140,10 +10241,12 @@ msgstr "Search for groups..."
 
 #: components/modal/modals/CreateGroup.tsx
 #: components/modal/modals/AddMembersToGroup.tsx
-msgid "Search for users..."
-msgstr "Search for users..."
+#~ msgid "Search for users..."
+#~ msgstr "Search for users..."
 
 #: components/modal/modals/ShopGift.tsx
+#: components/modal/modals/CreateGroup.tsx
+#: components/modal/modals/AddMembersToGroup.tsx
 msgid "Search friends"
 msgstr "Search friends"
 
@@ -10249,8 +10352,8 @@ msgstr "Select All"
 #~ msgstr "Select date format"
 
 #: components/modal/modals/CreateGroup.tsx
-msgid "Select members to add"
-msgstr "Select members to add"
+#~ msgid "Select members to add"
+#~ msgstr "Select members to add"
 
 #: components/app/interface/settings/user/voice/VoiceProcessingOptions.tsx
 #~ msgid "Select noise suppression"
@@ -10449,7 +10552,7 @@ msgstr "Server boosted"
 #~ msgid "Server boosted! Thanks for supporting it."
 #~ msgstr "Server boosted! Thanks for supporting it."
 
-#: components/ui/components/features/profiles/ProfileBadges.tsx
+#: components/app/interface/settings/user/profile/BadgeSettings.tsx
 msgid "Server booster"
 msgstr "Server booster"
 
@@ -10768,6 +10871,11 @@ msgstr "Shop items"
 msgid "Short"
 msgstr "Short"
 
+#. placeholder {0}: item.name
+#: components/app/interface/settings/user/profile/BadgeSettings.tsx
+msgid "Show {0} on profile"
+msgstr "Show {0} on profile"
+
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "Show boost goal bar"
 msgstr "Show boost goal bar"
@@ -10876,9 +10984,17 @@ msgstr "Show what you're watching or streaming, like \"Watching YouTube\", and a
 msgid "Show your current games on your profile."
 msgstr "Show your current games on your profile."
 
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Show, hide and reorder your badges. See the badges you can get."
+msgstr "Show, hide and reorder your badges. See the badges you can get."
+
 #: components/modal/modals/CreateServer.tsx
 msgid "showcase"
 msgstr "showcase"
+
+#: components/app/interface/settings/user/profile/BadgeSettings.tsx
+#~ msgid "Shown on profile"
+#~ msgstr "Shown on profile"
 
 #: components/app/interface/settings/server/roles/ServerRoleOverview.tsx
 msgid "Shown separately in the member list"
@@ -11257,8 +11373,8 @@ msgstr "Start your own place, or join one with an invite."
 #~ msgstr "Started by {0}"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "Started Gangio."
-msgstr "Started Gangio."
+#~ msgid "Started Gangio."
+#~ msgstr "Started Gangio."
 
 #: src/interface/channels/Threads.tsx
 msgid "Starter"
@@ -11455,13 +11571,17 @@ msgstr "Super reactions"
 #~ msgid "Support Gangio and get more out of it: a badge, two server boosts, monthly coins and shop discounts."
 #~ msgstr "Support Gangio and get more out of it: a badge, two server boosts, monthly coins and shop discounts."
 
+#: components/app/interface/settings/user/profile/BadgeSettings.tsx
+msgid "Support Gangio with Genesis and wear this badge. Its colour deepens the longer you stay."
+msgstr "Support Gangio with Genesis and wear this badge. Its colour deepens the longer you stay."
+
 #: src/interface/Home.tsx
 msgid "Support the project by donating - thank you!"
 msgstr "Support the project by donating - thank you!"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "Supported Gangio with a donation."
-msgstr "Supported Gangio with a donation."
+#~ msgid "Supported Gangio with a donation."
+#~ msgstr "Supported Gangio with a donation."
 
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "Surface"
@@ -12193,8 +12313,8 @@ msgstr "Tournament game, round {0}"
 #~ msgstr "Traditional (DD/MM/YYYY)"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "Translated Gangio into another language."
-msgstr "Translated Gangio into another language."
+#~ msgid "Translated Gangio into another language."
+#~ msgstr "Translated Gangio into another language."
 
 #: components/ui/components/features/messaging/composition/picker/GifPicker.tsx
 #: components/ui/components/features/messaging/composition/picker/GifPicker.tsx
@@ -12601,6 +12721,14 @@ msgstr "Use roles to group members and give them permissions. Drag to change the
 msgid "Use the 6-digit code from your authenticator app."
 msgstr "Use the 6-digit code from your authenticator app."
 
+#: components/app/interface/settings/user/profile/BadgeSettings.tsx
+msgid "Use the arrows to change the order. Hide the ones you do not want others to see."
+msgstr "Use the arrows to change the order. Hide the ones you do not want others to see."
+
+#: components/app/interface/settings/user/profile/BadgeSettings.tsx
+#~ msgid "Use the arrows to change the order. Tap the eye to hide or show a badge."
+#~ msgstr "Use the arrows to change the order. Tap the eye to hide or show a badge."
+
 #: src/interface/channels/Threads.tsx
 msgid "Use the channel's setting"
 msgstr "Use the channel's setting"
@@ -12709,8 +12837,8 @@ msgid "Users will no longer be asked to confirm their age before joining this ch
 msgstr "Users will no longer be asked to confirm their age before joining this channel.<0/> Please ensure the content is appropriate for all ages."
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
-msgid "Uses the Gangio app on their phone."
-msgstr "Uses the Gangio app on their phone."
+#~ msgid "Uses the Gangio app on their phone."
+#~ msgstr "Uses the Gangio app on their phone."
 
 #: components/app/interface/settings/user/voice/VoiceInputOptions.tsx
 #~ msgid "Using default microphone"
@@ -13110,6 +13238,10 @@ msgstr "Webhooks"
 #: components/app/interface/settings/server/Insights.tsx
 msgid "Webhooks post messages into a channel from other apps, like GitHub or a game server. Open a channel to add one."
 msgstr "Webhooks post messages into a channel from other apps, like GitHub or a game server. Open a channel to add one."
+
+#: components/modal/modals/CreateGroup.tsx
+msgid "Weekend crew"
+msgstr "Weekend crew"
 
 #: src/interface/Shop.tsx
 msgid "Weekly quests"
@@ -13530,6 +13662,10 @@ msgstr "You caught {count} coins"
 msgid "You clicked on \"{0}\""
 msgstr "You clicked on \"{0}\""
 
+#: components/app/interface/settings/user/profile/BadgeSettings.tsx
+msgid "You do not have any badges yet."
+msgstr "You do not have any badges yet."
+
 #: components/i18n/errors.ts
 msgid "You do not have permission to do this."
 msgstr "You do not have permission to do this."
@@ -13866,6 +14002,10 @@ msgstr "Your account is disabled"
 #: components/modal/modals/ConfirmEmail.tsx
 msgid "Your account is verified"
 msgstr "Your account is verified"
+
+#: components/app/interface/settings/user/profile/BadgeSettings.tsx
+#~ msgid "Your badges"
+#~ msgstr "Your badges"
 
 #: src/interface/Genesis.tsx
 msgid "Your boosts"

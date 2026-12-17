@@ -96,6 +96,7 @@ export function buildBadgeItems(user: User, ctx: BadgeBuildContext): BadgeInfo[]
       src: "/assets/web/boosted.webp",
       name: t`Server booster`,
       label: t`Boosting for ${length} · since ${since}`,
+      tip: t`Boosting for ${length} · since ${since}`,
       about: t`Given to people who boost a community. It climbs while they keep boosting without a break.`,
       months: b.months,
       filter: boosterFilter(b.months),
@@ -106,6 +107,7 @@ export function buildBadgeItems(user: User, ctx: BadgeBuildContext): BadgeInfo[]
     src: badgeGangio,
     name: t`Gangio member`,
     label: t`Joined Gangio ${dayjs(user.createdAt).format("MMM D, YYYY")}`,
+    tip: t`Joined Gangio ${dayjs(user.createdAt).format("MMM D, YYYY")}`,
     about: t`Everyone on Gangio has this one. It shows when they joined.`,
   });
   const fixed: [number, string, string, string][] = [
@@ -133,6 +135,7 @@ export function buildBadgeItems(user: User, ctx: BadgeBuildContext): BadgeInfo[]
       src: genesisTierIcon(genesisTier),
       name: "Genesis",
       label: t`Genesis member · ${tierName(genesisTier)}`,
+      tip: t`Genesis member · ${tierName(genesisTier)}`,
       about: t`Given to Genesis members. Its colour deepens the longer they stay without a break.`,
       genesisTier,
     });
@@ -259,7 +262,20 @@ export function ProfileBadges(props: { user: User; compact?: boolean; onOpen?: (
             class={item().key === "booster" ? "booster" : undefined}
             aria-label={item().name}
             onClick={() => open(item().key)}
-            use:floating={{ tooltip: { placement: "top", content: item().label } }}
+            use:floating={{
+              tooltip: {
+                placement: "top",
+                aria: item().name,
+                content: () => (
+                  <BadgeTip>
+                    <b>{item().name}</b>
+                    <Show when={(item().tip ?? item().label) !== item().name}>
+                      <span>{item().tip ?? item().label}</span>
+                    </Show>
+                  </BadgeTip>
+                ),
+              },
+            }}
           >
             <Show when={!item().shield} fallback={<BiSolidShield />}>
               <img src={item().src} style={item().filter ? { filter: item().filter } : undefined} />
@@ -285,6 +301,21 @@ export function ProfileBadges(props: { user: User; compact?: boolean; onOpen?: (
     </Show>
   );
 }
+
+const BadgeTip = styled("span", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: "1px",
+    "& b": { fontSize: "14.5px", fontWeight: 800, lineHeight: 1.3 },
+    "& span": {
+      fontSize: "13px",
+      lineHeight: 1.35,
+      color: "color-mix(in srgb, var(--md-sys-color-on-surface) 70%, transparent)",
+    },
+  },
+});
 
 const BadgeRow = styled("div", {
   base: {

@@ -32,12 +32,12 @@ export function ProfileCustomizeModal(props: DialogProps & Modals & { type: "pro
       case "servers":
         return <Trans>Server profiles</Trans>;
       case "badges":
-        return <Trans>Edit badges</Trans>;
+        return <Trans>Customize your badges</Trans>;
     }
   };
 
   return (
-    <Dialog show={props.show} onClose={props.onClose} title={title()} minWidth={560}>
+    <Dialog show={props.show} onClose={props.onClose} title={title()} minWidth={props.section === "badges" ? 660 : 560}>
       <Body>
         <Switch>
           <Match when={props.section === "frame"}>

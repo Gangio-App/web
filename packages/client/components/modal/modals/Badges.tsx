@@ -26,6 +26,8 @@ export type BadgeInfo = {
   name: string;
   /** One line under the name: since when, or how it was earned */
   label: string;
+  /** Extra line for the profile tooltip; the label is used when this is not set */
+  tip?: string;
   about: string;
   /** Server booster: months boosted, for the tier ladder */
   months?: number;
