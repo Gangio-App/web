@@ -4,6 +4,7 @@ import { Trans } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
 import { AvatarFrameSettings } from "@revolt/app/interface/settings/user/profile/AvatarFrameSettings";
+import { BadgeSettings } from "@revolt/app/interface/settings/user/profile/BadgeSettings";
 import { NameStyleSettings } from "@revolt/app/interface/settings/user/profile/NameStyleSettings";
 import { TypingVibeSettings } from "@revolt/app/interface/vibes/TypingVibeSettings";
 import { useClient } from "@revolt/client";
@@ -30,6 +31,8 @@ export function ProfileCustomizeModal(props: DialogProps & Modals & { type: "pro
         return <Trans>Typing Vibe</Trans>;
       case "servers":
         return <Trans>Server profiles</Trans>;
+      case "badges":
+        return <Trans>Edit badges</Trans>;
     }
   };
 
@@ -45,6 +48,9 @@ export function ProfileCustomizeModal(props: DialogProps & Modals & { type: "pro
           </Match>
           <Match when={props.section === "vibe"}>
             <TypingVibeSettings />
+          </Match>
+          <Match when={props.section === "badges"}>
+            <BadgeSettings />
           </Match>
           <Match when={props.section === "servers"}>
             <p class="lead">

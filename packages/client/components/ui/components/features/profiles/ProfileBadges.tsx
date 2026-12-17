@@ -1,6 +1,6 @@
 import { useTime } from "@revolt/i18n";
 import { BiSolidShield } from "solid-icons/bi";
-import { Index, Show, createMemo, createResource } from "solid-js";
+import { Index, Show, createEffect, createMemo, createResource, createSignal } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { User, UserBadges } from "stoat.js";
@@ -53,110 +53,191 @@ async function fetchBadges(): Promise<Badge[]> {
   return [];
 }
 
+/** Public badge definitions (admin panel), shared by the profile row and the editor */
+export function useBadgeCatalog() {
+  return createResource<Badge[]>(fetchBadges)[0];
+}
+
+type Translate = (strings: TemplateStringsArray, ...values: unknown[]) => string;
+type DayjsLike = (date: Date | string | number) => { format: (fmt: string) => string };
+
+export interface BadgeBuildContext {
+  t: Translate;
+  dayjs: DayjsLike;
+  dynamicBadges?: Badge[];
+  genesisTier: number;
+  tierName: (tier: number) => string;
+  locale?: string;
+}
+
+/**
+ * Every badge a user owns, in the default display order, with what the badge dialog needs
+ */
+export function buildBadgeItems(user: User, ctx: BadgeBuildContext): BadgeInfo[] {
+  const { t, dayjs, dynamicBadges, genesisTier, tierName } = ctx;
+  const list: BadgeInfo[] = [];
+  const bits = user.badges;
+  // Only override if the dynamic badge actually has an icon to display
+  const overridden = new Set<number>();
+  for (const badge of dynamicBadges ?? []) {
+    if (badge.icon_name) overridden.add(Number(badge.bit));
+  }
+  const has = (bit: number) => (bits & bit) && !overridden.has(bit);
+  const getBadgeName = (badge: Badge) => {
+    const locale = ctx.locale ?? "";
+    return badge.translations?.[locale] || badge.name;
+  };
+  const b = boosterFor(user.id);
+  if (b) {
+    const since = dayjs(b.since).format("MMM D, YYYY");
+    const length = b.months < 1 ? t`less than a month` : b.months === 1 ? t`1 month` : t`${b.months} months`;
+    list.push({
+      key: "booster",
+      src: "/assets/web/boosted.webp",
+      name: t`Server booster`,
+      label: t`Boosting for ${length} · since ${since}`,
+      about: t`Given to people who boost a community. It climbs while they keep boosting without a break.`,
+      months: b.months,
+      filter: boosterFilter(b.months),
+    });
+  }
+  list.push({
+    key: "gangio",
+    src: badgeGangio,
+    name: t`Gangio member`,
+    label: t`Joined Gangio ${dayjs(user.createdAt).format("MMM D, YYYY")}`,
+    about: t`Everyone on Gangio has this one. It shows when they joined.`,
+  });
+  const fixed: [number, string, string, string][] = [
+    [UserBadges.Founder, badgeFounder, t`Gangio Founder`, t`Started Gangio.`],
+    [UserBadges.Developer, badgeDeveloper, t`Gangio Developer`, t`Builds Gangio.`],
+    [UserBadges.Supporter, badgeSupporter, t`Donated to Gangio`, t`Supported Gangio with a donation.`],
+    [UserBadges.Translator, badgeTranslator, t`Helped translate Gangio`, t`Translated Gangio into another language.`],
+    [UserBadges.EarlyAdopter, badgeEarlyAdopter, t`Early adopter`, t`One of the first 1000 people on Gangio.`],
+    [UserBadges.PlatformModeration, badgeModeration, t`Platform Moderator`, t`Keeps Gangio safe for everyone.`],
+    [UserBadges.ResponsibleDisclosure, "", t`Responsible disclosure`, t`Responsibly disclosed security issues.`],
+    [UserBadges.ReservedRelevantJokeBadge1, badgeJoke1, t`irrelevant joke badge 1`, t`irrelevant joke badge 1`],
+    [UserBadges.ReservedRelevantJokeBadge2, badgeJoke2, t`irrelevant joke badge 2`, t`irrelevant joke badge 2`],
+    [UserBadges.Paw, badgePaw, t`Paw`, "🦊"],
+  ];
+  for (const [bit, src, name, about] of fixed) {
+    if (has(bit)) list.push({ key: `s${bit}`, src, shield: !src, name, label: name, about });
+  }
+  if (user.id === "01EX2NCWQ0CHS3QJF0FEQS1GR4") {
+    list.push({ key: "raccoon", src: badgeRaccoon, name: "🦝", label: "🦝", about: "🦝" });
+  }
+  // Genesis: the tier mark, first in the row, with its own ladder in the dialog
+  if (genesisTier) {
+    list.unshift({
+      key: "genesis",
+      src: genesisTierIcon(genesisTier),
+      name: "Genesis",
+      label: t`Genesis member · ${tierName(genesisTier)}`,
+      about: t`Given to Genesis members. Its colour deepens the longer they stay without a break.`,
+      genesisTier,
+    });
+  }
+  for (const badge of dynamicBadges ?? []) {
+    if (!(bits & Number(badge.bit)) || !badge.icon_name) continue;
+    if (Number(badge.bit) === GENESIS_BIT) continue;
+    const known = fixed.find(([bit]) => bit === Number(badge.bit));
+    const mobile = Number(badge.bit) === 16777216;
+    list.push({
+      key: `d${badge.bit}`,
+      src: `/assets/badges/${badge.icon_name}`,
+      name: getBadgeName(badge),
+      label: getBadgeName(badge),
+      about: badge.description?.trim()
+        ? badge.description.trim()
+        : mobile
+          ? t`Uses the Gangio app on their phone.`
+          : badge.referral_threshold
+            ? t`Brought ${badge.referral_threshold} people to Gangio with their invite link.`
+            : (known?.[3] ?? t`A special Gangio badge.`),
+    });
+  }
+  return list;
+}
+
+/** How a user chose to show their badges: hidden keys and display order */
+export interface BadgePrefs {
+  hidden: string[];
+  order: string[];
+}
+
+const [prefs, setPrefs] = createSignal<Record<string, BadgePrefs>>({});
+const requested = new Set<string>();
+
+/** Fetch a user's badge settings once */
+export function loadBadgePrefs(userId?: string) {
+  if (!userId || requested.has(userId)) return;
+  requested.add(userId);
+  fetch(`/api/badges/public/profile/${encodeURIComponent(userId)}`)
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d: Partial<BadgePrefs> | null) => {
+      if (!d) return;
+      setPrefs((all) => ({
+        ...all,
+        [userId]: {
+          hidden: Array.isArray(d.hidden) ? d.hidden.filter((k): k is string => typeof k === "string") : [],
+          order: Array.isArray(d.order) ? d.order.filter((k): k is string => typeof k === "string") : [],
+        },
+      }));
+    })
+    .catch(() => void 0);
+}
+
+export function badgePrefsFor(userId?: string): BadgePrefs | undefined {
+  return userId ? prefs()[userId] : undefined;
+}
+
+function setBadgePrefs(userId: string, next: BadgePrefs) {
+  setPrefs((all) => ({ ...all, [userId]: next }));
+}
+
+/** Save the badge settings for the signed-in user; fails on a bad response */
+export async function saveBadgePrefs(token: string | undefined, userId: string, next: BadgePrefs) {
+  const res = await fetch("/api/badges/public/profile", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token, hidden: next.hidden, order: next.order }),
+  });
+  if (!res.ok) throw new Error("Could not save badge settings");
+  setBadgePrefs(userId, next);
+}
+
+/** Apply the saved hide/order settings to a list of badge keys */
+export function applyBadgePrefs<T extends { key: string }>(list: T[], pref?: BadgePrefs): T[] {
+  const hidden = new Set(pref?.hidden ?? []);
+  const rank = new Map((pref?.order ?? []).map((key, i) => [key, i]));
+  return list
+    .filter((item) => !hidden.has(item.key))
+    .sort((a, b) => (rank.get(a.key) ?? Number.MAX_SAFE_INTEGER) - (rank.get(b.key) ?? Number.MAX_SAFE_INTEGER));
+}
+
 export function ProfileBadges(props: { user: User; compact?: boolean; onOpen?: () => void }) {
   const { t, i18n } = useLingui();
   const dayjs = useTime();
-  const [dynamicBadges] = createResource<Badge[]>(fetchBadges);
-  
-  // Only override if the dynamic badge actually has an icon to display
-  const overriddenBits = createMemo(() => {
-    const set = new Set<number>();
-    const badges = dynamicBadges();
-    if (badges) {
-      for (const b of badges) {
-        if (b.icon_name) {
-          set.add(Number(b.bit));
-        }
-      }
-    }
-    return set;
-  });
-
-  const getBadgeName = (badge: Badge) => {
-    const locale = i18n().locale;
-    return badge.translations?.[locale] || badge.name;
-  };
+  const dynamicBadges = useBadgeCatalog();
 
   const { openModal } = useModals();
   const tierOf = useGenesisTier();
   const tierName = useGenesisTierName();
 
+  createEffect(() => loadBadgePrefs(props.user.id));
+  const pref = createMemo(() => badgePrefsFor(props.user.id));
+
   /** Every badge in display order, with what the badge dialog needs */
   const items = createMemo<BadgeInfo[]>(() => {
-    const list: BadgeInfo[] = [];
-    const bits = props.user.badges;
-    const has = (bit: number) => (bits & bit) && !overriddenBits().has(bit);
-    const b = boosterFor(props.user.id);
-    if (b) {
-      const since = dayjs(b.since).format("MMM D, YYYY");
-      const length = b.months < 1 ? t`less than a month` : b.months === 1 ? t`1 month` : t`${b.months} months`;
-      list.push({
-        key: "booster",
-        src: "/assets/web/boosted.webp",
-        name: t`Server booster`,
-        label: t`Boosting for ${length} · since ${since}`,
-        about: t`Given to people who boost a community. It climbs while they keep boosting without a break.`,
-        months: b.months,
-        filter: boosterFilter(b.months),
-      });
-    }
-    list.push({
-      key: "gangio",
-      src: badgeGangio,
-      name: t`Gangio member`,
-      label: t`Joined Gangio ${dayjs(props.user.createdAt).format("MMM D, YYYY")}`,
-      about: t`Everyone on Gangio has this one. It shows when they joined.`,
+    const all = buildBadgeItems(props.user, {
+      t,
+      dayjs,
+      dynamicBadges: dynamicBadges(),
+      genesisTier: tierOf(props.user.id),
+      tierName,
+      locale: i18n().locale,
     });
-    const fixed: [number, string, string, string][] = [
-      [UserBadges.Founder, badgeFounder, t`Gangio Founder`, t`Started Gangio.`],
-      [UserBadges.Developer, badgeDeveloper, t`Gangio Developer`, t`Builds Gangio.`],
-      [UserBadges.Supporter, badgeSupporter, t`Donated to Gangio`, t`Supported Gangio with a donation.`],
-      [UserBadges.Translator, badgeTranslator, t`Helped translate Gangio`, t`Translated Gangio into another language.`],
-      [UserBadges.EarlyAdopter, badgeEarlyAdopter, t`Early adopter`, t`One of the first 1000 people on Gangio.`],
-      [UserBadges.PlatformModeration, badgeModeration, t`Platform Moderator`, t`Keeps Gangio safe for everyone.`],
-      [UserBadges.ResponsibleDisclosure, "", t`Responsible disclosure`, t`Responsibly disclosed security issues.`],
-      [UserBadges.ReservedRelevantJokeBadge1, badgeJoke1, t`irrelevant joke badge 1`, t`irrelevant joke badge 1`],
-      [UserBadges.ReservedRelevantJokeBadge2, badgeJoke2, t`irrelevant joke badge 2`, t`irrelevant joke badge 2`],
-      [UserBadges.Paw, badgePaw, t`Paw`, "🦊"],
-    ];
-    for (const [bit, src, name, about] of fixed) {
-      if (has(bit)) list.push({ key: `s${bit}`, src, shield: !src, name, label: name, about });
-    }
-    if (props.user.id === "01EX2NCWQ0CHS3QJF0FEQS1GR4") {
-      list.push({ key: "raccoon", src: badgeRaccoon, name: "🦝", label: "🦝", about: "🦝" });
-    }
-    // Genesis: the tier mark, first in the row, with its own ladder in the dialog
-    const genesis = tierOf(props.user.id);
-    if (genesis) {
-      list.unshift({
-        key: "genesis",
-        src: genesisTierIcon(genesis),
-        name: "Genesis",
-        label: t`Genesis member · ${tierName(genesis)}`,
-        about: t`Given to Genesis members. Its colour deepens the longer they stay without a break.`,
-        genesisTier: genesis,
-      });
-    }
-    for (const badge of dynamicBadges() ?? []) {
-      if (!(bits & Number(badge.bit)) || !badge.icon_name) continue;
-      if (Number(badge.bit) === GENESIS_BIT) continue;
-      const known = fixed.find(([bit]) => bit === Number(badge.bit));
-      const mobile = Number(badge.bit) === 16777216;
-      list.push({
-        key: `d${badge.bit}`,
-        src: `/assets/badges/${badge.icon_name}`,
-        name: getBadgeName(badge),
-        label: getBadgeName(badge),
-        about: badge.description?.trim()
-          ? badge.description.trim()
-          : mobile
-            ? t`Uses the Gangio app on their phone.`
-            : badge.referral_threshold
-              ? t`Brought ${badge.referral_threshold} people to Gangio with their invite link.`
-              : (known?.[3] ?? t`A special Gangio badge.`),
-      });
-    }
-    return list;
+    return applyBadgePrefs(all, pref());
   });
 
   const open = (key: string) => {

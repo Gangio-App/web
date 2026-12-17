@@ -203,7 +203,7 @@ export type Modals =
     }
   | {
       type: "profile_customize";
-      section: "frame" | "name" | "vibe" | "servers";
+      section: "frame" | "name" | "vibe" | "servers" | "badges";
     }
   | {
       type: "forward_message";

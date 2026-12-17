@@ -36,6 +36,22 @@ export function EditProfile() {
       <UserProfileEditor user={client().user!} />
 
       <SettingsSection
+        id="badges"
+        title={<Trans>Badges</Trans>}
+        description={<Trans>Choose which of your badges appear on your profile and in what order.</Trans>}
+      >
+        <SettingsCard>
+          <SettingsRow
+            icon="military_tech"
+            title={<Trans>Edit badges</Trans>}
+            description={<Trans>Show, hide and reorder your badges. See the badges you can get.</Trans>}
+            chevron
+            onClick={() => openModal({ type: "profile_customize", section: "badges" })}
+          />
+        </SettingsCard>
+      </SettingsSection>
+
+      <SettingsSection
         id="decorations"
         title={<Trans>Decorations</Trans>}
         description={<Trans>Frames, name styles, server tags and typing vibes.</Trans>}
