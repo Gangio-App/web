@@ -11,9 +11,9 @@ import {
   giftInfo,
   refreshFrames,
   refreshNames,
+  triggerGenesisGiftPopup,
 } from "@revolt/common/lib/gangio";
 import { markGenesis } from "@revolt/app/interface/GenesisIcon";
-import { triggerGenesisGiftPopup } from "@revolt/client/src/interface/GenesisGiftPopup";
 import { useState } from "@revolt/state";
 import { Avatar, StyledName } from "@revolt/ui";
 

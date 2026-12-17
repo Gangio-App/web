@@ -7,9 +7,10 @@ import { styled } from "styled-system/jsx";
 import { markGenesis } from "@revolt/app/interface/GenesisIcon";
 import { useClient } from "@revolt/client";
 import {
+  activeGenesisGift as activeGift,
   claimGenesisGift,
   pendingGenesisGifts,
-  type GenesisGiftPending,
+  setActiveGenesisGift as setActiveGift,
 } from "@revolt/common/lib/gangio";
 import { useNavigate } from "@revolt/routing";
 import { useState } from "@revolt/state";
@@ -19,12 +20,7 @@ import { Symbol } from "@revolt/ui/components/utils/Symbol";
 const GENESIS_BADGE = "/assets/badges/genesis-tier-1.svg";
 const CONFETTI = ["#ff2fb3", "#a855f7", "#7c3aed", "#10b981", "#ffffff", "#f472b6", "#fbbf24"];
 
-const [activeGift, setActiveGift] = createSignal<GenesisGiftPending>();
 const [dismissedIds, setDismissedIds] = createSignal<string[]>([]);
-
-export function triggerGenesisGiftPopup(gift: GenesisGiftPending) {
-  setActiveGift(gift);
-}
 
 function GiftConfetti() {
   let canvas!: HTMLCanvasElement;

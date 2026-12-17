@@ -438,6 +438,12 @@ export interface GenesisGiftPending {
   at: string;
 }
 
+const [activeGenesisGift, setActiveGenesisGift] = createSignal<GenesisGiftPending>();
+export { activeGenesisGift, setActiveGenesisGift };
+export function triggerGenesisGiftPopup(gift: GenesisGiftPending) {
+  setActiveGenesisGift(gift);
+}
+
 export interface GenesisGiftInfo {
   id: string;
   from: string;

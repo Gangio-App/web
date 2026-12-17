@@ -580,6 +580,12 @@ export function Shop() {
   let colorTimer: ReturnType<typeof setTimeout> | undefined;
   const [draftColor, setDraftColor] = createSignal<string>();
 
+  const selectTab = (next: Tab) => {
+    setTab(next);
+    if (next === "quests") refetchQuests();
+    if (openBundle()) navigate("/shop");
+  };
+
   return (
     <Base>
       <Header placement="primary">
@@ -587,6 +593,53 @@ export function Shop() {
           <Symbol>storefront</Symbol>
         </HeaderIcon>
         <Trans>Gang Shop</Trans>
+        <HeaderBar>
+          <nav class="tabs">
+            <span class="ind" style={{ left: `${indicator().left}px`, width: `${indicator().width}px` }} />
+            <button ref={(el) => (tabRefs.all = el)} data-active={!openBundle() && tab() === "all" ? "" : undefined} onClick={() => selectTab("all")}>
+              <Trans>All</Trans>
+            </button>
+            <button ref={(el) => (tabRefs.frames = el)} data-active={!openBundle() && tab() === "frames" ? "" : undefined} onClick={() => selectTab("frames")}>
+              <Trans>Frames</Trans>
+            </button>
+            <button ref={(el) => (tabRefs.plates = el)} data-active={!openBundle() && tab() === "plates" ? "" : undefined} onClick={() => selectTab("plates")}>
+              <Trans>Nameplates</Trans>
+            </button>
+            <button ref={(el) => (tabRefs.names = el)} data-active={!openBundle() && tab() === "names" ? "" : undefined} onClick={() => selectTab("names")}>
+              <Trans>Name styles</Trans>
+            </button>
+            <button ref={(el) => (tabRefs.vibes = el)} data-active={!openBundle() && tab() === "vibes" ? "" : undefined} onClick={() => selectTab("vibes")}>
+              <Trans>Typing Vibes</Trans>
+            </button>
+            <span class="sep" />
+            <button ref={(el) => (tabRefs.quests = el)} data-active={!openBundle() && tab() === "quests" ? "" : undefined} onClick={() => selectTab("quests")}>
+              <Trans>Quests</Trans>
+              <Show when={quests()?.some((q) => q.done && !q.claimed)}>
+                <i class="dot" />
+              </Show>
+            </button>
+            <button ref={(el) => (tabRefs.challenges = el)} data-active={!openBundle() && tab() === "challenges" ? "" : undefined} onClick={() => selectTab("challenges")}>
+              <Trans>Challenges</Trans>
+            </button>
+            <button ref={(el) => (tabRefs.earn = el)} data-active={!openBundle() && tab() === "earn" ? "" : undefined} onClick={() => selectTab("earn")}>
+              <Trans>Earn coins</Trans>
+            </button>
+          </nav>
+          <div class="right">
+            <Show when={profile()}>
+              {(p) => (
+                <span class="wallet" title={t`Your Gang Coins`}>
+                  <Coin size={16} />
+                  <CountUp value={p().balance} />
+                </span>
+              )}
+            </Show>
+            <button class="ghost" onClick={() => navigate("/genesis")}>
+              <Symbol size={16}>confirmation_number</Symbol>
+              <span><Trans>Redeem a code</Trans></span>
+            </button>
+          </div>
+        </HeaderBar>
       </Header>
 
       <main class={main()}>
@@ -595,70 +648,20 @@ export function Shop() {
           <Show when={profile()} fallback={<Skeleton />}>
             {(p) => (
               <>
-              <ShopHero
-                balance={<CountUp value={p().balance} />}
-                clock={<MidnightClock />}
-                genesis={!!p().genesis_discount}
-                onGenesis={() => navigate("/genesis")}
-              />
+              <Show when={!openBundle()}>
+                <ShopHero
+                  balance={<CountUp value={p().balance} />}
+                  clock={<MidnightClock />}
+                  genesis={!!p().genesis_discount}
+                  onGenesis={() => navigate("/genesis")}
+                />
+              </Show>
               <Inner>
               <Show
                 when={openBundle()}
                 keyed
                 fallback={
                 <>
-
-                {/* top bar: categories on the left, wallet and codes on the right */}
-                <TopBar>
-                  <nav class="tabs">
-                    <span class="ind" style={{ left: `${indicator().left}px`, width: `${indicator().width}px` }} />
-                    <button ref={(el) => (tabRefs.all = el)} data-active={tab() === "all" ? "" : undefined} onClick={() => setTab("all")}>
-                      <Trans>All</Trans>
-                    </button>
-                    <button ref={(el) => (tabRefs.frames = el)} data-active={tab() === "frames" ? "" : undefined} onClick={() => setTab("frames")}>
-                      <Trans>Frames</Trans>
-                    </button>
-                    <button ref={(el) => (tabRefs.plates = el)} data-active={tab() === "plates" ? "" : undefined} onClick={() => setTab("plates")}>
-                      <Trans>Nameplates</Trans>
-                    </button>
-                    <button ref={(el) => (tabRefs.names = el)} data-active={tab() === "names" ? "" : undefined} onClick={() => setTab("names")}>
-                      <Trans>Name styles</Trans>
-                    </button>
-                    <button ref={(el) => (tabRefs.vibes = el)} data-active={tab() === "vibes" ? "" : undefined} onClick={() => setTab("vibes")}>
-                      <Trans>Typing Vibes</Trans>
-                    </button>
-                    <span class="sep" />
-                    <button
-                      ref={(el) => (tabRefs.quests = el)}
-                      data-active={tab() === "quests" ? "" : undefined}
-                      onClick={() => {
-                        setTab("quests");
-                        refetchQuests();
-                      }}
-                    >
-                      <Trans>Quests</Trans>
-                      <Show when={quests()?.some((q) => q.done && !q.claimed)}>
-                        <i class="dot" />
-                      </Show>
-                    </button>
-                    <button ref={(el) => (tabRefs.challenges = el)} data-active={tab() === "challenges" ? "" : undefined} onClick={() => setTab("challenges")}>
-                      <Trans>Challenges</Trans>
-                    </button>
-                    <button ref={(el) => (tabRefs.earn = el)} data-active={tab() === "earn" ? "" : undefined} onClick={() => setTab("earn")}>
-                      <Trans>Earn coins</Trans>
-                    </button>
-                  </nav>
-                  <div class="right">
-                    <span class="wallet" title={t`Your Gang Coins`}>
-                      <Coin size={18} />
-                      <CountUp value={p().balance} />
-                    </span>
-                    <button class="ghost" onClick={() => navigate("/genesis")}>
-                      <Symbol size={17}>confirmation_number</Symbol>
-                      <Trans>Redeem a code</Trans>
-                    </button>
-                  </div>
-                </TopBar>
 
                 {/* daily check-in, only while there's something to claim */}
                 <Show when={p().can_checkin}>
@@ -1372,6 +1375,99 @@ const Tabs = styled("div", {
       verticalAlign: "1px",
       color: "var(--md-sys-color-on-primary)",
       background: "var(--md-sys-color-primary)",
+    },
+  },
+});
+
+const HeaderBar = styled("div", {
+  base: {
+    flex: 1,
+    minWidth: 0,
+    display: "flex",
+    alignItems: "center",
+    gap: "12px",
+    marginLeft: "10px",
+    "& .tabs": {
+      position: "relative",
+      flex: 1,
+      minWidth: 0,
+      display: "flex",
+      alignItems: "center",
+      gap: "2px",
+      overflowX: "auto",
+      "&::-webkit-scrollbar": { display: "none" },
+    },
+    "& .tabs button": {
+      position: "relative",
+      flexShrink: 0,
+      whiteSpace: "nowrap",
+      padding: "10px 10px",
+      border: "none",
+      cursor: "pointer",
+      fontSize: "13.5px",
+      fontWeight: 600,
+      color: "var(--md-sys-color-outline)",
+      background: "transparent",
+      transition: "color 0.15s",
+      _hover: { color: "var(--md-sys-color-on-surface)" },
+      "&[data-active]": { color: "var(--md-sys-color-on-surface)" },
+    },
+    "& .ind": {
+      position: "absolute",
+      bottom: 0,
+      height: "2.5px",
+      borderRadius: "2.5px 2.5px 0 0",
+      background: "var(--md-sys-color-primary)",
+      transition: "left 0.28s cubic-bezier(.22,1,.36,1), width 0.28s cubic-bezier(.22,1,.36,1)",
+    },
+    "& .sep": { flexShrink: 0, width: "1px", height: "16px", margin: "0 6px", background: "var(--gangio-divider)" },
+    "& .dot": {
+      position: "absolute",
+      top: "8px",
+      right: "5px",
+      width: "6px",
+      height: "6px",
+      borderRadius: "50%",
+      background: "#10b981",
+    },
+    "& .right": {
+      display: "flex",
+      alignItems: "center",
+      gap: "8px",
+      flexShrink: 0,
+    },
+    "& .wallet": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "6px",
+      height: "30px",
+      padding: "0 10px",
+      borderRadius: "8px",
+      fontSize: "13px",
+      fontWeight: 700,
+      color: "var(--md-sys-color-on-surface)",
+      background: "rgba(255,255,255,0.07)",
+    },
+    "& .ghost": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "6px",
+      height: "30px",
+      padding: "0 11px",
+      border: "none",
+      borderRadius: "8px",
+      font: "inherit",
+      fontSize: "13px",
+      fontWeight: 700,
+      cursor: "pointer",
+      color: "var(--md-sys-color-on-surface)",
+      background: "rgba(255,255,255,0.08)",
+      transition: "background 0.14s",
+      _hover: { background: "rgba(255,255,255,0.14)" },
+    },
+    "@media (max-width: 720px)": {
+      "& .tabs": { display: "none" },
+      "& .ghost span": { display: "none" },
     },
   },
 });
