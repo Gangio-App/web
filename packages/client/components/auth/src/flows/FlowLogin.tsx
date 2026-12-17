@@ -115,12 +115,14 @@ export default function FlowLogin() {
     } catch (err) {
       // "Back to login" from the 2FA step is not an error
       if (err === "Cancelled") return;
-      if ((err as { type?: string } | undefined)?.type === "IpAuthorizationRequired") {
+      const dataErr = (err as { response?: { data?: { type?: string } }; type?: string } | undefined);
+      const errType = dataErr?.response?.data?.type ?? dataErr?.type;
+      if (errType === "IpAuthorizationRequired") {
         setIpCheck(data);
         return;
       }
       // Authifier answers DisabledAccount once the password checks out
-      if (/Disabled/.test(String((err as { type?: string } | undefined)?.type ?? ""))) {
+      if (/Disabled/.test(String(errType ?? ""))) {
         // turned off by its owner less than 60 days ago? offer to bring it back
         const res = await fetch("/api/account/public/status", {
           method: "POST",

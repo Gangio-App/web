@@ -247,8 +247,12 @@ function SelfPopout(props: { anchor: HTMLDivElement; banner?: string; bio?: stri
   const [shop] = createResource(() => fetchShop(state.auth.getSession()?.token).catch(() => null));
   let card!: HTMLDivElement;
   let flyout: HTMLDivElement | undefined;
+  let timeFlyout: HTMLDivElement | undefined;
   const [flyPos, setFlyPos] = createSignal({ left: 0, top: 0 });
+  const [timerFor, setTimerFor] = createSignal<Presence & string>();
+  const [timePos, setTimePos] = createSignal({ left: 0, top: 0 });
   let closeTimer: ReturnType<typeof setTimeout> | undefined;
+  let timeCloseTimer: ReturnType<typeof setTimeout> | undefined;
 
   /** Status choices open as a submenu to the right of the card */
   function openFlyout(row: HTMLElement) {
@@ -261,9 +265,36 @@ function SelfPopout(props: { anchor: HTMLDivElement; banner?: string; bio?: stri
   }
   const closeFlyoutSoon = () => {
     clearTimeout(closeTimer);
-    closeTimer = setTimeout(() => setStatusOpen(false), 180);
+    closeTimer = setTimeout(() => {
+      setStatusOpen(false);
+      setTimerFor(undefined);
+    }, 180);
   };
-  const keepFlyout = () => clearTimeout(closeTimer);
+  const keepFlyout = () => {
+    clearTimeout(closeTimer);
+    clearTimeout(timeCloseTimer);
+  };
+
+  function openTimeFlyout(p: Presence & string, row: HTMLElement) {
+    keepFlyout();
+    if (p === "Online") {
+      setTimerFor(undefined);
+      return;
+    }
+    const r = row.getBoundingClientRect();
+    const f = flyout?.getBoundingClientRect();
+    const height = 340;
+    const left = (f?.right ?? flyPos().left + 250) + 6;
+    setTimePos({
+      left: left + 200 > window.innerWidth ? Math.max(8, (f?.left ?? flyPos().left) - 206) : left,
+      top: Math.max(8, Math.min(r.top - 6, window.innerHeight - height - 8)),
+    });
+    setTimerFor(p);
+  }
+  const closeTimeSoon = () => {
+    clearTimeout(timeCloseTimer);
+    timeCloseTimer = setTimeout(() => setTimerFor(undefined), 180);
+  };
 
   const rect = props.anchor.getBoundingClientRect();
   const pos = {
@@ -273,7 +304,7 @@ function SelfPopout(props: { anchor: HTMLDivElement; banner?: string; bio?: stri
 
   function onDown(e: MouseEvent) {
     const target = e.target as Node;
-    if (!card.contains(target) && !props.anchor.contains(target) && !flyout?.contains(target)) props.onClose();
+    if (!card.contains(target) && !props.anchor.contains(target) && !flyout?.contains(target) && !timeFlyout?.contains(target)) props.onClose();
   }
   function onKey(e: KeyboardEvent) {
     if (e.key === "Escape") props.onClose();
@@ -293,10 +324,34 @@ function SelfPopout(props: { anchor: HTMLDivElement; banner?: string; bio?: stri
     setTimeout(fn, 0);
   };
 
-  const setPresence = (presence: Presence) => {
+  let revertTimeout: number | undefined;
+  const setPresence = (presence: Presence, durationMs = 0) => {
+    clearTimeout(revertTimeout);
+    localStorage.removeItem("gangio_status_timer");
     user()?.edit({ status: { presence } });
+    if (durationMs > 0 && presence !== "Online") {
+      const until = Date.now() + durationMs;
+      localStorage.setItem("gangio_status_timer", String(until));
+      revertTimeout = window.setTimeout(() => {
+        localStorage.removeItem("gangio_status_timer");
+        user()?.edit({ status: { presence: "Online" } });
+      }, durationMs);
+    }
+    setTimerFor(undefined);
     setStatusOpen(false);
   };
+
+  const STATUS_DURATIONS = [
+    { ms: 0, label: () => t`Until I change it` },
+    { ms: 15 * 60_000, label: () => t`For 15 minutes` },
+    { ms: 30 * 60_000, label: () => t`For 30 minutes` },
+    { ms: 60 * 60_000, label: () => t`For 1 hour` },
+    { ms: 3 * 60 * 60_000, label: () => t`For 3 hours` },
+    { ms: 4 * 60 * 60_000, label: () => t`For 4 hours` },
+    { ms: 8 * 60 * 60_000, label: () => t`For 8 hours` },
+    { ms: 24 * 60 * 60_000, label: () => t`For 24 hours` },
+    { ms: 3 * 24 * 60 * 60_000, label: () => t`For 3 days` },
+  ];
 
   const PRESENCES: { id: Presence & string; label: () => string; hint?: () => string }[] = [
     { id: "Online", label: () => t`Online` },
@@ -458,7 +513,13 @@ function SelfPopout(props: { anchor: HTMLDivElement; banner?: string; bio?: stri
         >
           <For each={PRESENCES}>
             {(p) => (
-              <button class="opt" data-active={p.id === currentPresence().id ? "" : undefined} onClick={() => setPresence(p.id)}>
+              <button
+                class="opt"
+                data-active={p.id === currentPresence().id ? "" : undefined}
+                onMouseEnter={(e) => openTimeFlyout(p.id, e.currentTarget)}
+                onMouseLeave={closeTimeSoon}
+                onClick={() => setPresence(p.id)}
+              >
                 <span class="presence">
                   <UserStatus size="10" status={p.id} />
                 </span>
@@ -468,13 +529,39 @@ function SelfPopout(props: { anchor: HTMLDivElement; banner?: string; bio?: stri
                     <small>{p.hint!()}</small>
                   </Show>
                 </span>
-                <Show when={p.id === currentPresence().id}>
-                  <Symbol size={18}>check</Symbol>
+                <Show
+                  when={p.id !== "Online"}
+                  fallback={
+                    <Show when={p.id === currentPresence().id}>
+                      <Symbol size={18}>check</Symbol>
+                    </Show>
+                  }
+                >
+                  <Symbol size={18}>chevron_right</Symbol>
                 </Show>
               </button>
             )}
           </For>
         </Flyout>
+      </Show>
+      <Show when={statusOpen() && timerFor()}>
+        {(targetPresence) => (
+          <Flyout
+            onContextMenu={(e) => e.preventDefault()}
+            ref={timeFlyout}
+            style={{ left: `${timePos().left}px`, top: `${timePos().top}px`, width: "200px" }}
+            onMouseEnter={keepFlyout}
+            onMouseLeave={closeFlyoutSoon}
+          >
+            <For each={STATUS_DURATIONS}>
+              {(d) => (
+                <button class="opt" onClick={() => setPresence(targetPresence(), d.ms)}>
+                  <span class="label">{d.label()}</span>
+                </button>
+              )}
+            </For>
+          </Flyout>
+        )}
       </Show>
     </Portal>
   );

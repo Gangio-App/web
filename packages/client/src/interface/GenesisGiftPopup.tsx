@@ -7,6 +7,7 @@ import { styled } from "styled-system/jsx";
 import { markGenesis } from "@revolt/app/interface/GenesisIcon";
 import { useClient } from "@revolt/client";
 import {
+  GENESIS_GIFT_MESSAGE,
   activeGenesisGift as activeGift,
   claimGenesisGift,
   pendingGenesisGifts,
@@ -18,7 +19,7 @@ import { Avatar } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 const GENESIS_BADGE = "/assets/badges/genesis-tier-1.svg";
-const CONFETTI = ["#ff2fb3", "#a855f7", "#7c3aed", "#10b981", "#ffffff", "#f472b6", "#fbbf24"];
+const CONFETTI = ["#ff2fb3", "#a855f7", "#7c3aed", "#10b981", "#ffffff", "#f472b6"];
 
 const [dismissedIds, setDismissedIds] = createSignal<string[]>([]);
 
@@ -45,7 +46,7 @@ function GiftConfetti() {
     const burst = (x: number, y: number, angle: number, spread: number, speed: number, n: number) => {
       for (let i = 0; i < n; i++) {
         const dir = angle + (Math.random() - 0.5) * spread;
-        const v = speed * (0.55 + Math.random() * 0.65);
+        const v = speed * (0.55 + Math.random() * 0.6);
         parts.push({
           x,
           y,
@@ -57,17 +58,17 @@ function GiftConfetti() {
           h: 8 + Math.random() * 8,
           c: CONFETTI[(Math.random() * CONFETTI.length) | 0],
           life: 1,
-          round: Math.random() < 0.3,
+          round: Math.random() < 0.25,
         });
       }
     };
 
     const W = () => innerWidth;
     const H = () => innerHeight;
-    burst(0, H(), -Math.PI / 3.2, 0.7, 19, 100);
-    burst(W(), H(), -Math.PI + Math.PI / 3.2, 0.7, 19, 100);
+    burst(0, H(), -Math.PI / 3.2, 0.7, 19, 95);
+    burst(W(), H(), -Math.PI + Math.PI / 3.2, 0.7, 19, 95);
     const t1 = setTimeout(() => {
-      for (let i = 0; i < 65; i++) burst(Math.random() * W(), -20, Math.PI / 2, 0.4, 3.5, 1);
+      for (let i = 0; i < 60; i++) burst(Math.random() * W(), -20, Math.PI / 2, 0.4, 3, 1);
     }, 650);
     onCleanup(() => clearTimeout(t1));
 
@@ -78,7 +79,7 @@ function GiftConfetti() {
       ctx.clearRect(0, 0, W(), H());
       for (let i = parts.length - 1; i >= 0; i--) {
         const p = parts[i];
-        p.vy += 0.3 * dt;
+        p.vy += 0.32 * dt;
         p.vx *= Math.pow(0.985, dt);
         p.vy *= Math.pow(0.985, dt);
         p.x += p.vx * dt;
@@ -115,8 +116,8 @@ function GiftConfetti() {
 }
 
 /**
- * Global host that checks for pending Genesis gifts and displays a
- * celebratory activation popup when the user receives one.
+ * Global host that checks for pending Genesis gifts (only after login) and
+ * displays a Gangio-styled activation popup when a gift arrives.
  */
 export function GenesisGiftPopupHost() {
   const { t } = useLingui();
@@ -131,7 +132,8 @@ export function GenesisGiftPopupHost() {
 
   async function checkPending() {
     const tk = token();
-    if (!tk || activeGift()) return;
+    const meId = client()?.user?.id;
+    if (!tk || !meId || activeGift()) return;
     try {
       const res = await pendingGenesisGifts(tk);
       const next = res.gifts.find((g) => !dismissedIds().includes(g.id));
@@ -147,12 +149,21 @@ export function GenesisGiftPopupHost() {
 
   createEffect(() => {
     const tk = token();
-    if (!tk) return;
-    const t0 = setTimeout(() => void checkPending(), 1500);
+    const cl = client();
+    const meId = cl?.user?.id;
+    if (!tk || !meId) return;
+    const t0 = setTimeout(() => void checkPending(), 800);
     const iv = setInterval(() => void checkPending(), 30000);
+    const onMsg = (msg: { content?: string; authorId?: string }) => {
+      if (msg.authorId !== meId && msg.content && GENESIS_GIFT_MESSAGE.test(msg.content)) {
+        void checkPending();
+      }
+    };
+    cl.on("message", onMsg as never);
     onCleanup(() => {
       clearTimeout(t0);
       clearInterval(iv);
+      cl.off("message", onMsg as never);
     });
   });
 
@@ -191,36 +202,33 @@ export function GenesisGiftPopupHost() {
         const dur = () => (g().days >= 365 ? t`1 Year` : t`1 Month`);
         const headline = () => {
           const name = g().from_name;
-          return t`${name} gifted you a Genesis Membership!`;
+          return t`${name} gifted you Genesis`;
         };
         return (
           <Portal>
             <Overlay onClick={(e) => e.target === e.currentTarget && close()}>
               <GiftConfetti />
               <Card role="dialog" aria-modal="true" aria-label={headline()}>
-                <div class="aura" />
                 <button type="button" class="close" aria-label={t`Close`} onClick={close}>
                   <Symbol size={18}>close</Symbol>
                 </button>
 
-                <div class="crest">
-                  <div class="ring" />
-                  <img class="badge" src={GENESIS_BADGE} alt="" />
-                  <div class="sender-av">
-                    <Avatar size={36} src={senderUser()?.animatedAvatarURL} fallback={g().from_name} />
-                  </div>
+                <div class="emblem">
+                  <img src={GENESIS_BADGE} alt="" />
                 </div>
 
-                <span class="kicker">
-                  <Symbol size={14} fill>redeem</Symbol>
-                  <Show when={activated()} fallback={<Trans>Incoming Genesis Gift</Trans>}>
-                    <Trans>Genesis Activated</Trans>
-                  </Show>
-                </span>
+                <div class="from-pill">
+                  <Avatar size={20} src={senderUser()?.animatedAvatarURL} fallback={g().from_name} />
+                  <span>
+                    <Show when={activated()} fallback={<Trans>Gift from {g().from_name}</Trans>}>
+                      <Trans>Activated · {dur()}</Trans>
+                    </Show>
+                  </span>
+                </div>
 
                 <h2>
                   <Show when={activated()} fallback={headline()}>
-                    <Trans>Welcome to Genesis!</Trans>
+                    <Trans>Welcome to Genesis</Trans>
                   </Show>
                 </h2>
 
@@ -229,27 +237,27 @@ export function GenesisGiftPopupHost() {
                     when={activated()}
                     fallback={
                       <Trans>
-                        Activate your gift to unlock your Genesis badge, 2 server boosts, monthly Gang Coins, and custom profile perks.
+                        Activate your {dur()} membership to unlock your growing mark, 2 server boosts, and monthly Gang Coins.
                       </Trans>
                     }
                   >
-                    <Trans>Your Genesis Membership is now active. Enjoy your perks across every server!</Trans>
+                    <Trans>Your Genesis Membership is now active across every server.</Trans>
                   </Show>
                 </p>
 
                 <div class="perks">
-                  <span>
-                    <Symbol size={16} fill>schedule</Symbol>
-                    {dur()}
-                  </span>
-                  <span>
-                    <Symbol size={16} fill>rocket_launch</Symbol>
-                    <Trans>2 Server Boosts</Trans>
-                  </span>
-                  <span>
-                    <Symbol size={16} fill>toll</Symbol>
-                    <Trans>1,000 Coins/mo</Trans>
-                  </span>
+                  <div class="perk">
+                    <Symbol size={18} fill>schedule</Symbol>
+                    <span>{dur()}</span>
+                  </div>
+                  <div class="perk">
+                    <Symbol size={18} fill>rocket_launch</Symbol>
+                    <span><Trans>2 boosts</Trans></span>
+                  </div>
+                  <div class="perk">
+                    <Symbol size={18} fill>toll</Symbol>
+                    <span><Trans>1,000 coins/mo</Trans></span>
+                  </div>
                 </div>
 
                 <Show when={error()}>
@@ -272,7 +280,7 @@ export function GenesisGiftPopupHost() {
                             navigate("/genesis");
                           }}
                         >
-                          <Trans>Explore Genesis</Trans>
+                          <Trans>Go to Genesis</Trans>
                         </button>
                       </>
                     }
@@ -281,7 +289,6 @@ export function GenesisGiftPopupHost() {
                       <Trans>Later</Trans>
                     </button>
                     <button type="button" class="cta" disabled={busy()} onClick={activate}>
-                      <Symbol size={18} fill>auto_awesome</Symbol>
                       <Show when={!busy()} fallback={<Trans>Activating…</Trans>}>
                         <Trans>Activate Genesis</Trans>
                       </Show>
@@ -305,7 +312,7 @@ const Overlay = styled("div", {
     display: "grid",
     placeItems: "center",
     padding: "20px",
-    background: "rgba(6, 5, 14, 0.78)",
+    background: "rgba(0, 0, 0, 0.72)",
     backdropFilter: "blur(8px)",
     animation: "gangioFade 0.2s ease-out",
     "& .confetti": {
@@ -322,159 +329,127 @@ const Card = styled("div", {
   base: {
     position: "relative",
     width: "100%",
-    maxWidth: "460px",
-    padding: "34px 28px 26px",
-    borderRadius: "24px",
+    maxWidth: "430px",
+    padding: "32px 26px 24px",
+    borderRadius: "22px",
     overflow: "hidden",
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
     textAlign: "center",
-    color: "#fff",
-    background: "linear-gradient(165deg, #1b1530 0%, #110e1d 60%, #161126 100%)",
-    boxShadow: "0 32px 90px -12px rgba(124, 92, 255, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.14)",
-    animation: "gangioMenuRise 0.34s cubic-bezier(.2, 1.15, .3, 1)",
+    color: "var(--md-sys-color-on-surface)",
+    background:
+      "radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--md-sys-color-primary) 18%, transparent), transparent 65%), var(--md-sys-color-surface-container)",
+    boxShadow: "0 28px 70px -18px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.08)",
+    animation: "gangioMenuRise 0.26s cubic-bezier(.23, 1, .32, 1)",
     "& button": { font: "inherit", cursor: "pointer" },
-    "& .aura": {
-      position: "absolute",
-      top: "-90px",
-      left: "50%",
-      transform: "translateX(-50%)",
-      width: "380px",
-      height: "240px",
-      background: "radial-gradient(circle, rgba(168, 85, 247, 0.48) 0%, rgba(236, 72, 153, 0.22) 45%, transparent 72%)",
-      pointerEvents: "none",
-    },
     "& .close": {
       position: "absolute",
       top: "14px",
       right: "14px",
-      zIndex: 2,
       display: "grid",
       placeItems: "center",
       width: "32px",
       height: "32px",
       border: "none",
       borderRadius: "50%",
-      color: "rgba(255,255,255,0.7)",
-      background: "rgba(255,255,255,0.08)",
-      _hover: { color: "#fff", background: "rgba(255,255,255,0.16)" },
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "transparent",
+      transition: "background 0.14s",
+      _hover: { background: "var(--md-sys-color-surface-container-highest)", color: "var(--md-sys-color-on-surface)" },
     },
-    "& .crest": {
-      position: "relative",
-      width: "92px",
-      height: "92px",
+    "& .emblem": {
+      width: "68px",
+      height: "68px",
       display: "grid",
       placeItems: "center",
       marginBottom: "14px",
+      borderRadius: "18px",
+      background: "var(--md-sys-color-surface-container-high)",
+      boxShadow: "inset 0 1px 0 rgba(255,255,255,0.08), 0 12px 30px -10px rgba(0,0,0,0.5)",
+      "& img": { width: "48px", height: "48px" },
     },
-    "& .ring": {
-      position: "absolute",
-      inset: 0,
-      borderRadius: "50%",
-      background: "conic-gradient(from 0deg, #7c5cff, #ec4899, #fbbf24, #7c5cff)",
-      padding: "2px",
-      opacity: 0.75,
-      animation: "gangioSpin 8s linear infinite",
-      mask: "radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px))",
-    },
-    "& .badge": {
-      width: "66px",
-      height: "66px",
-      filter: "drop-shadow(0 8px 24px rgba(168, 85, 247, 0.65))",
-    },
-    "& .sender-av": {
-      position: "absolute",
-      bottom: "-2px",
-      right: "-2px",
-      borderRadius: "50%",
-      padding: "2px",
-      background: "#151126",
-      boxShadow: "0 4px 14px rgba(0,0,0,0.6)",
-    },
-    "& .kicker": {
+    "& .from-pill": {
       display: "inline-flex",
       alignItems: "center",
-      gap: "6px",
-      padding: "4px 12px",
+      gap: "8px",
+      padding: "4px 12px 4px 6px",
       borderRadius: "999px",
-      fontSize: "11.5px",
-      fontWeight: 800,
-      letterSpacing: "0.06em",
-      textTransform: "uppercase",
-      color: "#e9d5ff",
-      background: "rgba(168, 85, 247, 0.22)",
-      border: "1px solid rgba(192, 132, 252, 0.35)",
-      marginBottom: "10px",
+      fontSize: "12.5px",
+      fontWeight: 700,
+      color: "var(--md-sys-color-on-surface)",
+      background: "var(--md-sys-color-surface-container-high)",
+      boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.06)",
+      marginBottom: "12px",
     },
     "& h2": {
       margin: "0 0 8px",
-      fontSize: "23px",
+      fontSize: "24px",
       fontWeight: 900,
-      lineHeight: 1.2,
+      letterSpacing: "-0.02em",
+      lineHeight: 1.15,
     },
     "& .sub": {
       margin: "0 0 18px",
-      maxWidth: "360px",
+      maxWidth: "350px",
       fontSize: "13.5px",
       lineHeight: 1.5,
-      color: "rgba(255, 255, 255, 0.78)",
+      color: "var(--md-sys-color-on-surface-variant)",
     },
     "& .perks": {
-      display: "flex",
-      flexWrap: "wrap",
-      justifyContent: "center",
+      display: "grid",
+      gridTemplateColumns: "repeat(3, 1fr)",
       gap: "8px",
+      width: "100%",
       marginBottom: "22px",
-      "& span": {
-        display: "inline-flex",
-        alignItems: "center",
-        gap: "5px",
-        padding: "6px 11px",
-        borderRadius: "10px",
-        fontSize: "12.5px",
-        fontWeight: 700,
-        color: "#f3e8ff",
-        background: "rgba(255, 255, 255, 0.08)",
-        border: "1px solid rgba(255, 255, 255, 0.09)",
-      },
     },
-    "& .err": { margin: "0 0 12px", fontSize: "13px", color: "#fda4af" },
+    "& .perk": {
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      gap: "5px",
+      padding: "11px 8px",
+      borderRadius: "14px",
+      fontSize: "12px",
+      fontWeight: 700,
+      color: "var(--md-sys-color-on-surface)",
+      background: "var(--md-sys-color-surface-container-high)",
+      boxShadow: "inset 0 1px 0 rgba(255,255,255,0.05)",
+      "& span": { lineHeight: 1.2 },
+    },
+    "& .err": { margin: "0 0 12px", fontSize: "13px", color: "var(--md-sys-color-error)" },
     "& .actions": {
       display: "flex",
       gap: "10px",
       width: "100%",
-      justifyContent: "center",
     },
     "& .ghost": {
-      height: "44px",
+      height: "42px",
       padding: "0 18px",
-      border: "1px solid rgba(255,255,255,0.16)",
+      border: "none",
       borderRadius: "12px",
+      fontSize: "14px",
       fontWeight: 700,
-      color: "rgba(255,255,255,0.85)",
-      background: "rgba(255,255,255,0.05)",
-      _hover: { background: "rgba(255,255,255,0.11)" },
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "var(--md-sys-color-surface-container-high)",
+      transition: "background 0.14s",
+      _hover: { background: "var(--md-sys-color-surface-container-highest)", color: "var(--md-sys-color-on-surface)" },
     },
     "& .cta": {
-      display: "inline-flex",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: "8px",
       flex: 1,
-      maxWidth: "220px",
-      height: "44px",
+      height: "42px",
       padding: "0 20px",
       border: "none",
       borderRadius: "12px",
       fontSize: "14.5px",
       fontWeight: 800,
-      color: "#fff",
-      background: "linear-gradient(135deg, #7c5cff 0%, #c026d3 100%)",
-      boxShadow: "0 10px 28px -6px rgba(168, 85, 247, 0.7)",
+      color: "var(--md-sys-color-on-primary)",
+      background: "var(--md-sys-color-primary)",
+      boxShadow: "0 10px 26px -8px color-mix(in srgb, var(--md-sys-color-primary) 70%, transparent)",
       transition: "transform 0.14s, filter 0.14s",
       "&:hover:not(:disabled)": { filter: "brightness(1.08)", transform: "translateY(-1px)" },
-      "&:disabled": { opacity: 0.6, cursor: "default" },
+      "&:active:not(:disabled)": { transform: "scale(0.98)" },
+      "&:disabled": { opacity: 0.55, cursor: "default" },
     },
   },
 });

@@ -7,8 +7,10 @@ import { API } from "stoat.js";
 export function useError() {
   const { t } = useLingui();
 
-  return (error: unknown) => {
-    // TODO: HTTP errors
+  return (rawError: unknown) => {
+    const error =
+      (rawError as { response?: { data?: unknown } } | undefined)?.response?.data ??
+      rawError;
 
     // handle Revolt API errors
     if (

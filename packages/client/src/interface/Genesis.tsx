@@ -1823,15 +1823,33 @@ function GenesisGiftModal(props: {
                       <span>{selected() === "gift_genesis_12m" ? t`Genesis · 1 year` : t`Genesis · 1 month`}</span>
                       <strong>{plan(selected())?.price ?? "—"}</strong>
                     </div>
+                    <p class="taxes">
+                      <Trans>Taxes included</Trans>
+                    </p>
 
                     <label class="agree">
                       <input type="checkbox" checked={agree()} onChange={(e) => setAgree(e.currentTarget.checked)} />
                       <span>
                         <Trans>
-                          I want this gift delivered right after payment and understand gift purchases do not auto-renew.
+                          I want my purchase delivered right after payment and any service (such as Genesis) to start immediately. I acknowledge that I lose my right of withdrawal for digital content once it is delivered, and for services once they are fully performed; if I withdraw from a service earlier, I pay for the time already provided. I have read the{" "}
+                          <a href="/paid-services" target="_blank" rel="noreferrer">
+                            Refund Policy
+                          </a>
+                          .
                         </Trans>
                       </span>
                     </label>
+
+                    <div class="legal-fine">
+                      <p>
+                        <Trans>Polar is the seller of this order and handles refunds under its own terms and the law.</Trans>
+                      </p>
+                      <p>
+                        <Trans>
+                          One-time payment. It does not renew. Payments are processed by Polar Software, Inc., our reseller and Merchant of Record. Each price shows the currency you pay in. Taxes are included in the price.
+                        </Trans>
+                      </p>
+                    </div>
 
                     <Show when={props.catalog && !ready()}>
                       <p class="note"><Trans>Gifts aren't available right now.</Trans></p>
@@ -2043,15 +2061,26 @@ const GiftSheet = styled("div", {
       "& span": { fontSize: "12.5px", color: "var(--md-sys-color-on-surface-variant)" },
       "& strong": { fontSize: "22px", fontWeight: 900 },
     },
+    "& .taxes": { margin: "-8px 0 0", fontSize: "11.5px", color: "var(--md-sys-color-on-surface-variant)" },
     "& .agree": {
       display: "flex",
       alignItems: "flex-start",
       gap: "8px",
       fontSize: "11.5px",
-      lineHeight: 1.4,
+      lineHeight: 1.45,
       color: "var(--md-sys-color-on-surface-variant)",
       cursor: "pointer",
-      "& input": { marginTop: "2px", accentColor: "#7c5cff" },
+      "& input": { marginTop: "2px", accentColor: "var(--md-sys-color-primary)" },
+      "& a": { color: "var(--md-sys-color-primary)", textDecoration: "underline" },
+    },
+    "& .legal-fine": {
+      display: "flex",
+      flexDirection: "column",
+      gap: "6px",
+      fontSize: "11px",
+      lineHeight: 1.45,
+      color: "var(--md-sys-color-outline)",
+      "& p": { margin: 0 },
     },
     "& .note": { margin: 0, fontSize: "12.5px", color: "var(--md-sys-color-on-surface-variant)" },
     "& .foot": {

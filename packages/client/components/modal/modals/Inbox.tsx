@@ -194,14 +194,18 @@ export function InboxModal(props: DialogProps & Modals & { type: "inbox" }) {
                             markOfficialMessagesRead(token(), [message.id]);
                           }}
                         >
-                          <Avatar src="/assets/web/android-chrome-192x192.png" fallback="Gangio" size={32} shape="rounded-square" />
+                          <Avatar
+                            src={
+                              /genesis/i.test(message.title)
+                                ? "/assets/web/genesis-icon.svg"
+                                : "/assets/web/android-chrome-192x192.png"
+                            }
+                            fallback="Gangio"
+                            size={32}
+                            shape="rounded-square"
+                          />
                           <span class="where">
-                            <strong>
-                              {message.title}
-                              <Symbol size={15} fill class="official">
-                                verified
-                              </Symbol>
-                            </strong>
+                            <strong>{message.title}</strong>
                             <small>{t`From Gangio`}</small>
                           </span>
                         </button>

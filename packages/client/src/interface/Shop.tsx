@@ -8,6 +8,7 @@ import {
   on,
   onCleanup,
 } from "solid-js";
+import { Portal } from "solid-js/web";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { cva } from "styled-system/css";
@@ -32,13 +33,14 @@ import {
   refreshProfileFrames,
   profileFrameOf,
   setLocalNameStyle,
+  shopBuy,
   shopCheckin,
   shopEquip,
   shopNameColor,
 } from "@revolt/common/lib/gangio";
 import { useModals } from "@revolt/modal";
 import { useState } from "@revolt/state";
-import { Avatar, Header, StyledName, main } from "@revolt/ui";
+import { Avatar, Header, StyledName, Tooltip, main } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { GangCoin as Coin } from "@revolt/app/interface/GangCoin";
@@ -127,6 +129,43 @@ export function Shop() {
   const [busy, setBusy] = createSignal<string>();
   const [flash, setFlash] = createSignal<string>();
   const [toast, setToast] = createSignal<{ text: string; error?: boolean; key: number }>();
+  const [cart, setCart] = createSignal<ShopItem[]>([]);
+  const [cartOpen, setCartOpen] = createSignal(false);
+  const [cartBusy, setCartBusy] = createSignal(false);
+
+  const inCart = (id: string) => cart().some((i) => i.id === id);
+  const toggleCart = (item: ShopItem) => {
+    setCart((prev) =>
+      prev.some((i) => i.id === item.id) ? prev.filter((i) => i.id !== item.id) : [...prev, item],
+    );
+  };
+  const cartTotal = () => cart().reduce((sum, item) => sum + priceOf(item), 0);
+
+  async function checkoutCart() {
+    const items = cart();
+    if (!items.length || cartBusy()) return;
+    setCartBusy(true);
+    let bought = 0;
+    try {
+      for (const item of items) {
+        const next = await shopBuy(token(), item.id);
+        mutate(next);
+        bought++;
+      }
+      setCart([]);
+      setCartOpen(false);
+      refreshFrames();
+      refreshNameplates();
+      refreshProfileFrames();
+      refreshNames();
+      say(t`Purchased ${bought} items!`);
+    } catch (e) {
+      if (bought > 0) setCart((prev) => prev.slice(bought));
+      say((e as Error).message, true);
+    } finally {
+      setCartBusy(false);
+    }
+  }
   const [profile, { mutate, refetch }] = createResource(() => fetchShop(token()));
   const [quests, { mutate: setQuests, refetch: refetchQuests }] = createResource(() =>
     fetchQuests(token()).catch(() => [] as Quest[]),
@@ -430,15 +469,33 @@ export function Shop() {
             <Show
               when={owned()}
               fallback={
-                <Action
-                  data-kind={missing() > 0 ? "locked" : "buy"}
-                  disabled={missing() > 0 || busy() === props.item.id}
-                  onClick={props.onBuy}
-                >
-                  <Show when={missing() > 0} fallback={<Trans>Purchase</Trans>}>
-                    {needText(missing())}
-                  </Show>
-                </Action>
+                <>
+                  <Action
+                    data-kind={missing() > 0 ? "locked" : "buy"}
+                    disabled={missing() > 0 || busy() === props.item.id}
+                    onClick={props.onBuy}
+                  >
+                    <Show when={missing() > 0} fallback={<Trans>Purchase</Trans>}>
+                      {needText(missing())}
+                    </Show>
+                  </Action>
+                  <Tooltip
+                    content={() => (inCart(props.item.id) ? t`Remove from cart` : t`Add to cart`)}
+                    placement="top"
+                    aria={inCart(props.item.id) ? t`Remove from cart` : t`Add to cart`}
+                  >
+                    <IconBtn
+                      type="button"
+                      data-on={inCart(props.item.id) ? "" : undefined}
+                      aria-label={inCart(props.item.id) ? t`Remove from cart` : t`Add to cart`}
+                      onClick={() => toggleCart(props.item)}
+                    >
+                      <Symbol size={17}>
+                        {inCart(props.item.id) ? "shopping_cart_checkout" : "add_shopping_cart"}
+                      </Symbol>
+                    </IconBtn>
+                  </Tooltip>
+                </>
               }
             >
               <Show
@@ -454,19 +511,21 @@ export function Shop() {
                 </Action>
               </Show>
             </Show>
-            <Gift
-              onClick={() =>
-                openModal({
-                  type: "shop_gift",
-                  item: props.item,
-                  balance: props.p.balance,
-                  onSent: () => refetch(),
-                })
-              }
-            >
-              <Symbol size={17}>redeem</Symbol>
-              <Trans>Gift</Trans>
-            </Gift>
+            <Tooltip content={() => t`Gift`} placement="top" aria={t`Gift`}>
+              <Gift
+                aria-label={t`Gift`}
+                onClick={() =>
+                  openModal({
+                    type: "shop_gift",
+                    item: props.item,
+                    balance: props.p.balance,
+                    onSent: () => refetch(),
+                  })
+                }
+              >
+                <Symbol size={17}>redeem</Symbol>
+              </Gift>
+            </Tooltip>
           </div>
         </div>
       </Card>
@@ -628,16 +687,29 @@ export function Shop() {
           <div class="right">
             <Show when={profile()}>
               {(p) => (
-                <span class="wallet" title={t`Your Gang Coins`}>
-                  <Coin size={16} />
-                  <CountUp value={p().balance} />
-                </span>
+                <Tooltip content={() => t`Your Gang Coins`} placement="bottom" aria={t`Your Gang Coins`}>
+                  <span class="wallet">
+                    <Coin size={16} />
+                    <CountUp value={p().balance} />
+                  </span>
+                </Tooltip>
               )}
             </Show>
-            <button class="ghost" onClick={() => navigate("/genesis")}>
-              <Symbol size={16}>confirmation_number</Symbol>
-              <span><Trans>Redeem a code</Trans></span>
-            </button>
+            <Tooltip content={() => t`Cart`} placement="bottom" aria={t`Cart`}>
+              <button class="ghost" type="button" onClick={() => setCartOpen(true)}>
+                <Symbol size={16}>shopping_cart</Symbol>
+                <span><Trans>Cart</Trans></span>
+                <Show when={cart().length > 0}>
+                  <i class="badge">{cart().length}</i>
+                </Show>
+              </button>
+            </Tooltip>
+            <Tooltip content={() => t`Redeem a code`} placement="bottom" aria={t`Redeem a code`}>
+              <button class="ghost" type="button" onClick={() => navigate("/genesis")}>
+                <Symbol size={16}>confirmation_number</Symbol>
+                <span><Trans>Redeem a code</Trans></span>
+              </button>
+            </Tooltip>
           </div>
         </HeaderBar>
       </Header>
@@ -648,14 +720,6 @@ export function Shop() {
           <Show when={profile()} fallback={<Skeleton />}>
             {(p) => (
               <>
-              <Show when={!openBundle()}>
-                <ShopHero
-                  balance={<CountUp value={p().balance} />}
-                  clock={<MidnightClock />}
-                  genesis={!!p().genesis_discount}
-                  onGenesis={() => navigate("/genesis")}
-                />
-              </Show>
               <Inner>
               <Show
                 when={openBundle()}
@@ -1214,6 +1278,87 @@ export function Shop() {
       <Show when={toast()} keyed>
         {(m) => <Toast data-error={m.error ? "" : undefined}>{m.text}</Toast>}
       </Show>
+      <Show when={cartOpen()}>
+        <Portal>
+          <CartOverlay onClick={(e) => e.target === e.currentTarget && setCartOpen(false)}>
+            <CartDialog role="dialog" aria-modal="true" aria-label={t`Cart`}>
+              <div class="top">
+                <h2>
+                  <Symbol size={20}>shopping_cart</Symbol>
+                  <Trans>Cart</Trans>
+                  <Show when={cart().length > 0}>
+                    <span class="cnt">{cart().length}</span>
+                  </Show>
+                </h2>
+                <button type="button" class="x" aria-label={t`Close`} onClick={() => setCartOpen(false)}>
+                  <Symbol size={18}>close</Symbol>
+                </button>
+              </div>
+              <div class="body">
+                <Show
+                  when={cart().length > 0}
+                  fallback={
+                    <div class="empty">
+                      <Symbol size={34}>shopping_cart</Symbol>
+                      <strong><Trans>Your cart is empty</Trans></strong>
+                      <span><Trans>Add frames, nameplates, or styles to buy them all at once.</Trans></span>
+                    </div>
+                  }
+                >
+                  <For each={cart()}>
+                    {(item) => (
+                      <div class="row">
+                        <div class="info">
+                          <strong>{item.name}</strong>
+                          <span>
+                            <Coin size={14} /> {priceOf(item).toLocaleString()}
+                          </span>
+                        </div>
+                        <button type="button" class="rem" aria-label={t`Remove`} onClick={() => toggleCart(item)}>
+                          <Symbol size={17}>delete</Symbol>
+                        </button>
+                      </div>
+                    )}
+                  </For>
+                </Show>
+              </div>
+              <Show when={cart().length > 0}>
+                <div class="foot">
+                  <div class="tot">
+                    <span><Trans>Total</Trans></span>
+                    <strong>
+                      <Coin size={17} /> {cartTotal().toLocaleString()}
+                    </strong>
+                  </div>
+                  <div class="btns">
+                    <button type="button" class="clear" onClick={() => setCart([])}>
+                      <Trans>Clear</Trans>
+                    </button>
+                    <button
+                      type="button"
+                      class="buy"
+                      disabled={cartBusy() || cartTotal() > (profile()?.balance ?? 0)}
+                      onClick={checkoutCart}
+                    >
+                      <Show
+                        when={!cartBusy()}
+                        fallback={<Trans>Purchasing…</Trans>}
+                      >
+                        <Show
+                          when={cartTotal() <= (profile()?.balance ?? 0)}
+                          fallback={<Trans>Not enough coins</Trans>}
+                        >
+                          <Trans>Buy haul</Trans>
+                        </Show>
+                      </Show>
+                    </button>
+                  </div>
+                </div>
+              </Show>
+            </CartDialog>
+          </CartOverlay>
+        </Portal>
+      </Show>
     </Base>
   );
 }
@@ -1449,6 +1594,7 @@ const HeaderBar = styled("div", {
       background: "rgba(255,255,255,0.07)",
     },
     "& .ghost": {
+      position: "relative",
       display: "inline-flex",
       alignItems: "center",
       gap: "6px",
@@ -1464,6 +1610,19 @@ const HeaderBar = styled("div", {
       background: "rgba(255,255,255,0.08)",
       transition: "background 0.14s",
       _hover: { background: "rgba(255,255,255,0.14)" },
+    },
+    "& .ghost .badge": {
+      display: "inline-grid",
+      placeItems: "center",
+      minWidth: "17px",
+      height: "17px",
+      padding: "0 5px",
+      borderRadius: "999px",
+      fontStyle: "normal",
+      fontSize: "11px",
+      fontWeight: 800,
+      color: "#fff",
+      background: "var(--md-sys-color-primary)",
     },
     "@media (max-width: 720px)": {
       "& .tabs": { display: "none" },
@@ -2072,21 +2231,43 @@ const Action = styled("button", {
   },
 });
 
-/** Gift: next to the main button */
-const Gift = styled("button", {
+/** Gift / Cart icon button: next to the main button */
+const IconBtn = styled("button", {
   base: {
     flexShrink: 0,
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "6px",
+    display: "inline-grid",
+    placeItems: "center",
+    width: "38px",
     height: "38px",
-    padding: "0 12px",
+    padding: 0,
     border: "none",
     borderRadius: "10px",
     cursor: "pointer",
-    fontSize: "13px",
-    fontWeight: 700,
+    color: "var(--md-sys-color-on-surface)",
+    background: "transparent",
+    boxShadow: "inset 0 0 0 1px var(--gangio-divider)",
+    transition: "background 0.15s, transform 0.12s, color 0.15s",
+    _hover: { background: "var(--md-sys-color-surface-container-high)" },
+    _active: { transform: "scale(0.96)" },
+    "&[data-on]": {
+      color: "var(--md-sys-color-primary)",
+      boxShadow: "inset 0 0 0 1.5px var(--md-sys-color-primary)",
+      background: "color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent)",
+    },
+  },
+});
+
+const Gift = styled("button", {
+  base: {
+    flexShrink: 0,
+    display: "inline-grid",
+    placeItems: "center",
+    width: "38px",
+    height: "38px",
+    padding: 0,
+    border: "none",
+    borderRadius: "10px",
+    cursor: "pointer",
     color: "var(--md-sys-color-on-surface)",
     background: "transparent",
     boxShadow: "inset 0 0 0 1px var(--gangio-divider)",
@@ -2095,6 +2276,133 @@ const Gift = styled("button", {
     _active: { transform: "scale(0.96)" },
     "& span": { transition: "transform 0.25s cubic-bezier(.34,1.56,.64,1)" },
     "&:hover span": { transform: "rotate(-12deg) scale(1.12)" },
+  },
+});
+
+const CartOverlay = styled("div", {
+  base: {
+    position: "fixed",
+    inset: 0,
+    zIndex: 120,
+    display: "grid",
+    placeItems: "center",
+    padding: "16px",
+    background: "rgba(0, 0, 0, 0.65)",
+    backdropFilter: "blur(4px)",
+    animation: "gangioFade 0.16s ease-out",
+  },
+});
+
+const CartDialog = styled("div", {
+  base: {
+    width: "100%",
+    maxWidth: "430px",
+    borderRadius: "18px",
+    overflow: "hidden",
+    color: "var(--md-sys-color-on-surface)",
+    background: "var(--md-sys-color-surface-container)",
+    boxShadow: "0 24px 64px -16px rgba(0,0,0,0.65), inset 0 0 0 1px var(--gangio-divider)",
+    animation: "gangioMenuRise 0.22s cubic-bezier(.23, 1, .32, 1)",
+    "& button": { font: "inherit", cursor: "pointer" },
+    "& .top": {
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      padding: "16px 20px",
+      borderBottom: "1px solid var(--gangio-divider)",
+      "& h2": { margin: 0, display: "flex", alignItems: "center", gap: "8px", fontSize: "18px", fontWeight: 800 },
+      "& .cnt": {
+        padding: "2px 8px",
+        borderRadius: "999px",
+        fontSize: "12px",
+        background: "var(--md-sys-color-surface-container-highest)",
+      },
+      "& .x": {
+        display: "grid",
+        placeItems: "center",
+        width: "30px",
+        height: "30px",
+        border: "none",
+        borderRadius: "50%",
+        color: "var(--md-sys-color-on-surface-variant)",
+        background: "transparent",
+        _hover: { background: "rgba(255,255,255,0.08)" },
+      },
+    },
+    "& .body": {
+      maxHeight: "340px",
+      overflowY: "auto",
+      padding: "14px 20px",
+      display: "flex",
+      flexDirection: "column",
+      gap: "8px",
+    },
+    "& .empty": {
+      padding: "28px 12px",
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      textAlign: "center",
+      gap: "6px",
+      color: "var(--md-sys-color-on-surface-variant)",
+      "& strong": { color: "var(--md-sys-color-on-surface)", fontSize: "15px" },
+      "& span": { fontSize: "13px", maxWidth: "280px" },
+    },
+    "& .row": {
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: "12px",
+      padding: "10px 12px",
+      borderRadius: "12px",
+      background: "var(--md-sys-color-surface-container-high)",
+      "& .info": { display: "flex", flexDirection: "column", gap: "2px" },
+      "& .info strong": { fontSize: "14px", fontWeight: 700 },
+      "& .info span": { display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "13px", fontWeight: 700 },
+      "& .rem": {
+        display: "grid",
+        placeItems: "center",
+        width: "32px",
+        height: "32px",
+        border: "none",
+        borderRadius: "8px",
+        color: "var(--md-sys-color-on-surface-variant)",
+        background: "transparent",
+        _hover: { color: "var(--md-sys-color-error)", background: "rgba(239, 68, 68, 0.12)" },
+      },
+    },
+    "& .foot": {
+      padding: "14px 20px 18px",
+      borderTop: "1px solid var(--gangio-divider)",
+      display: "flex",
+      flexDirection: "column",
+      gap: "12px",
+      "& .tot": { display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "14px" },
+      "& .tot strong": { display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "18px", fontWeight: 900 },
+      "& .btns": { display: "flex", gap: "8px", justifyContent: "flex-end" },
+      "& .clear": {
+        height: "38px",
+        padding: "0 14px",
+        border: "none",
+        borderRadius: "10px",
+        fontWeight: 700,
+        color: "var(--md-sys-color-on-surface-variant)",
+        background: "transparent",
+        _hover: { background: "rgba(255,255,255,0.06)" },
+      },
+      "& .buy": {
+        flex: 1,
+        height: "38px",
+        padding: "0 18px",
+        border: "none",
+        borderRadius: "10px",
+        fontWeight: 800,
+        color: "var(--md-sys-color-on-primary)",
+        background: "var(--md-sys-color-primary)",
+        _hover: { filter: "brightness(1.08)" },
+        _disabled: { opacity: 0.45, cursor: "default" },
+      },
+    },
   },
 });
 

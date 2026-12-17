@@ -581,7 +581,11 @@ msgid "{name} equipped!"
 msgstr "{name} equipped!"
 
 #: src/interface/GenesisGiftPopup.tsx
-msgid "{name} gifted you a Genesis Membership!"
+#~ msgid "{name} gifted you a Genesis Membership!"
+#~ msgstr ""
+
+#: src/interface/GenesisGiftPopup.tsx
+msgid "{name} gifted you Genesis"
 msgstr ""
 
 #: components/app/interface/channels/text/GiftCard.tsx
@@ -896,8 +900,12 @@ msgid "1 Year of Genesis"
 msgstr ""
 
 #: src/interface/GenesisGiftPopup.tsx
-msgid "1,000 Coins/mo"
+msgid "1,000 coins/mo"
 msgstr ""
+
+#: src/interface/GenesisGiftPopup.tsx
+#~ msgid "1,000 Coins/mo"
+#~ msgstr ""
 
 #: src/interface/Terms.tsx
 #~ msgid "1. Acceptance of Terms"
@@ -966,8 +974,12 @@ msgid "15 custom video backgrounds"
 msgstr ""
 
 #: src/interface/GenesisGiftPopup.tsx
-msgid "2 Server Boosts"
+msgid "2 boosts"
 msgstr ""
+
+#: src/interface/GenesisGiftPopup.tsx
+#~ msgid "2 Server Boosts"
+#~ msgstr ""
 
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 msgid "2 to 4 letters or numbers."
@@ -1299,12 +1311,22 @@ msgstr ""
 msgid "Activate Genesis"
 msgstr ""
 
+#. placeholder {0}: dur()
 #: src/interface/GenesisGiftPopup.tsx
-msgid "Activate your gift to unlock your Genesis badge, 2 server boosts, monthly Gang Coins, and custom profile perks."
+msgid "Activate your {0} membership to unlock your growing mark, 2 server boosts, and monthly Gang Coins."
 msgstr ""
+
+#: src/interface/GenesisGiftPopup.tsx
+#~ msgid "Activate your gift to unlock your Genesis badge, 2 server boosts, monthly Gang Coins, and custom profile perks."
+#~ msgstr ""
 
 #: components/app/interface/channels/text/GiftCard.tsx
 msgid "Activated"
+msgstr ""
+
+#. placeholder {0}: dur()
+#: src/interface/GenesisGiftPopup.tsx
+msgid "Activated · {0}"
 msgstr ""
 
 #: src/interface/GenesisGiftPopup.tsx
@@ -1381,6 +1403,10 @@ msgstr "Add an answer"
 msgid "Add custom emoji anyone in the server can use. Names can only use letters, numbers and underscores."
 msgstr "Add custom emoji anyone in the server can use. Names can only use letters, numbers and underscores."
 
+#: src/interface/Shop.tsx
+msgid "Add frames, nameplates, or styles to buy them all at once."
+msgstr ""
+
 #: src/interface/channels/text/DMProfilePanel.tsx
 #: components/ui/components/floating/UserCard.tsx
 #: components/app/menus/UserContextMenu.tsx
@@ -1443,6 +1469,12 @@ msgstr "Add some friends to send them gifts."
 #: src/interface/navigation/servers/UserMenu.tsx
 #~ msgid "Add status text"
 #~ msgstr ""
+
+#: src/interface/Shop.tsx
+#: src/interface/Shop.tsx
+#: src/interface/Shop.tsx
+msgid "Add to cart"
+msgstr ""
 
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "Adds a send button next to the message box."
@@ -2145,6 +2177,10 @@ msgstr ""
 #~ msgid "Buy gift"
 #~ msgstr ""
 
+#: src/interface/Shop.tsx
+msgid "Buy haul"
+msgstr ""
+
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Buy with Gang Coins"
 msgstr "Buy with Gang Coins"
@@ -2337,6 +2373,14 @@ msgstr ""
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Careful, you have unsaved changes!"
 msgstr "Careful, you have unsaved changes!"
+
+#: src/interface/Shop.tsx
+#: src/interface/Shop.tsx
+#: src/interface/Shop.tsx
+#: src/interface/Shop.tsx
+#: src/interface/Shop.tsx
+msgid "Cart"
+msgstr ""
 
 #: components/rtc/room/OutfitPanel.tsx
 msgid "Cat ears"
@@ -2696,6 +2740,7 @@ msgstr ""
 msgid "Cleans up your mic before anyone hears it."
 msgstr ""
 
+#: src/interface/Shop.tsx
 #: components/modal/modals/CustomStatus.tsx
 #: components/modal/modals/CreateGroup.tsx
 #: components/modal/modals/AddMembersToGroup.tsx
@@ -2785,6 +2830,7 @@ msgstr "clips-and-highlights"
 
 #: src/interface/Shortcuts.tsx
 #: src/interface/Shortcuts.tsx
+#: src/interface/Shop.tsx
 #: src/interface/GenesisWelcome.tsx
 #: src/interface/GenesisGiftPopup.tsx
 #: src/interface/Genesis.tsx
@@ -4738,8 +4784,8 @@ msgid "Expires in {hours}h"
 msgstr "Expires in {hours}h"
 
 #: src/interface/GenesisGiftPopup.tsx
-msgid "Explore Genesis"
-msgstr ""
+#~ msgid "Explore Genesis"
+#~ msgstr ""
 
 #: components/modal/modals/LinkWarning.tsx
 msgid "External links can be dangerous!"
@@ -4913,30 +4959,47 @@ msgstr "Font"
 msgid "Fonts"
 msgstr "Fonts"
 
+#: src/interface/navigation/UserPanel.tsx
 #: components/app/menus/ServerContextMenu.tsx
 #: components/app/menus/CategoryContextMenu.tsx
 #: components/app/menus/shared/NotificationContextMenu.tsx
 msgid "For 1 hour"
 msgstr ""
 
+#: src/interface/navigation/UserPanel.tsx
 #: components/app/menus/ServerContextMenu.tsx
 #: components/app/menus/CategoryContextMenu.tsx
 #: components/app/menus/shared/NotificationContextMenu.tsx
 msgid "For 15 minutes"
 msgstr ""
 
+#: src/interface/navigation/UserPanel.tsx
 #: components/app/menus/ServerContextMenu.tsx
 #: components/app/menus/CategoryContextMenu.tsx
 #: components/app/menus/shared/NotificationContextMenu.tsx
 msgid "For 24 hours"
 msgstr ""
 
+#: src/interface/navigation/UserPanel.tsx
+msgid "For 3 days"
+msgstr ""
+
+#: src/interface/navigation/UserPanel.tsx
 #: components/app/menus/ServerContextMenu.tsx
 #: components/app/menus/CategoryContextMenu.tsx
 #: components/app/menus/shared/NotificationContextMenu.tsx
 msgid "For 3 hours"
 msgstr ""
 
+#: src/interface/navigation/UserPanel.tsx
+msgid "For 30 minutes"
+msgstr ""
+
+#: src/interface/navigation/UserPanel.tsx
+msgid "For 4 hours"
+msgstr ""
+
+#: src/interface/navigation/UserPanel.tsx
 #: components/app/menus/ServerContextMenu.tsx
 #: components/app/menus/CategoryContextMenu.tsx
 #: components/app/menus/shared/NotificationContextMenu.tsx
@@ -5275,8 +5338,8 @@ msgid "Genesis · 10% off applied"
 msgstr ""
 
 #: src/interface/GenesisGiftPopup.tsx
-msgid "Genesis Activated"
-msgstr ""
+#~ msgid "Genesis Activated"
+#~ msgstr ""
 
 #. placeholder {0}: r.days
 #: src/interface/Genesis.tsx
@@ -5459,12 +5522,19 @@ msgstr ""
 #: src/interface/ShopBundles.tsx
 #: src/interface/Shop.tsx
 #: src/interface/Shop.tsx
+#: src/interface/Shop.tsx
+#: src/interface/Shop.tsx
 #: src/interface/Genesis.tsx
 msgid "Gift"
 msgstr ""
 
 #: src/interface/Genesis.tsx
 msgid "Gift for"
+msgstr ""
+
+#. placeholder {0}: g().from_name
+#: src/interface/GenesisGiftPopup.tsx
+msgid "Gift from {0}"
 msgstr ""
 
 #: src/interface/Genesis.tsx
@@ -5585,6 +5655,10 @@ msgstr "Go to channel"
 
 #: src/interface/PublicInvite.tsx
 msgid "Go to Gangio"
+msgstr ""
+
+#: src/interface/GenesisGiftPopup.tsx
+msgid "Go to Genesis"
 msgstr ""
 
 #: components/app/interface/ServerTagCard.tsx
@@ -5958,8 +6032,12 @@ msgid "I understand the consequences"
 msgstr ""
 
 #: src/interface/Genesis.tsx
-msgid "I want this gift delivered right after payment and understand gift purchases do not auto-renew."
+msgid "I want my purchase delivered right after payment and any service (such as Genesis) to start immediately. I acknowledge that I lose my right of withdrawal for digital content once it is delivered, and for services once they are fully performed; if I withdraw from a service earlier, I pay for the time already provided. I have read the <0>Refund Policy</0>."
 msgstr ""
+
+#: src/interface/Genesis.tsx
+#~ msgid "I want this gift delivered right after payment and understand gift purchases do not auto-renew."
+#~ msgstr ""
 
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "I'm a parent or guardian"
@@ -6152,8 +6230,8 @@ msgid "Incoming call from <0>{0}</0>"
 msgstr ""
 
 #: src/interface/GenesisGiftPopup.tsx
-msgid "Incoming Genesis Gift"
-msgstr ""
+#~ msgid "Incoming Genesis Gift"
+#~ msgstr ""
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
@@ -8013,6 +8091,7 @@ msgstr ""
 #~ msgid "Not boosted"
 #~ msgstr "Not boosted"
 
+#: src/interface/Shop.tsx
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Not enough coins"
 msgstr "Not enough coins"
@@ -8226,6 +8305,10 @@ msgstr ""
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 #~ msgid "One of the first 1000 users!"
 #~ msgstr ""
+
+#: src/interface/Genesis.tsx
+msgid "One-time payment. It does not renew. Payments are processed by Polar Software, Inc., our reseller and Merchant of Record. Each price shows the currency you pay in. Taxes are included in the price."
+msgstr ""
 
 #: src/interface/GangCoins.tsx
 msgid "One-time rewards"
@@ -8855,6 +8938,10 @@ msgstr ""
 msgid "PNG, JPEG, WebP. Automatically resized, up to 24 KB."
 msgstr ""
 
+#: src/interface/Genesis.tsx
+msgid "Polar is the seller of this order and handles refunds under its own terms and the law."
+msgstr ""
+
 #: src/interface/GenesisShowcase.tsx
 msgid "Polar, our merchant of record. They take care of cards, receipts and taxes; we never see your card number."
 msgstr ""
@@ -9075,6 +9162,14 @@ msgstr ""
 msgid "Purchase complete"
 msgstr "Purchase complete"
 
+#: src/interface/Shop.tsx
+msgid "Purchased {bought} items!"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Purchasing…"
+msgstr ""
+
 #: components/app/interface/settings/user/Keybinds.tsx
 msgid "Push to talk (hold)"
 msgstr ""
@@ -9245,6 +9340,8 @@ msgid "Redeem"
 msgstr ""
 
 #: src/interface/Shop.tsx
+#: src/interface/Shop.tsx
+#: src/interface/Shop.tsx
 #: src/interface/Genesis.tsx
 msgid "Redeem a code"
 msgstr ""
@@ -9294,6 +9391,7 @@ msgid "Remind me later"
 msgstr ""
 
 #: src/interface/Shop.tsx
+#: src/interface/Shop.tsx
 #: components/modal/modals/CreatePoll.tsx
 #: components/app/interface/settings/server/Insights.tsx
 #: components/app/interface/settings/server/Engagement.tsx
@@ -9323,6 +9421,12 @@ msgstr "Remove banner"
 
 #: components/app/menus/UserContextMenu.tsx
 msgid "Remove friend"
+msgstr ""
+
+#: src/interface/Shop.tsx
+#: src/interface/Shop.tsx
+#: src/interface/Shop.tsx
+msgid "Remove from cart"
 msgstr ""
 
 #: components/app/interface/settings/CategorySettings.tsx
@@ -11354,6 +11458,10 @@ msgstr "Tap again to confirm"
 #~ msgid "Tap again to spend"
 #~ msgstr "Tap again to spend"
 
+#: src/interface/Genesis.tsx
+msgid "Taxes included"
+msgstr ""
+
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Teen accepts"
 msgstr "Teen accepts"
@@ -11936,6 +12044,10 @@ msgstr ""
 msgid "Top up your wallet for frames, name styles, gifts and server boosts."
 msgstr ""
 
+#: src/interface/Shop.tsx
+msgid "Total"
+msgstr ""
+
 #: components/rtc/chess/ChessStage.tsx
 msgid "Tournament"
 msgstr ""
@@ -12208,6 +12320,10 @@ msgstr ""
 #: components/app/interface/settings/user/Notifications.tsx
 #~ msgid "Unsupported"
 #~ msgstr ""
+
+#: src/interface/navigation/UserPanel.tsx
+msgid "Until I change it"
+msgstr ""
 
 #: components/app/menus/ServerContextMenu.tsx
 #: components/app/menus/CategoryContextMenu.tsx
@@ -12915,12 +13031,15 @@ msgstr ""
 #~ msgid "Welcome to Gangio. This Privacy Policy outlines how we collect, use, and protect your personal information when you use our services."
 #~ msgstr ""
 
+#: src/interface/GenesisGiftPopup.tsx
+msgid "Welcome to Genesis"
+msgstr ""
+
 #. placeholder {0}: me()?.displayName ?? me()?.username
 #: src/interface/GenesisWelcome.tsx
 msgid "Welcome to Genesis, {0}!"
 msgstr ""
 
-#: src/interface/GenesisGiftPopup.tsx
 #: src/interface/Genesis.tsx
 msgid "Welcome to Genesis!"
 msgstr ""
@@ -13636,6 +13755,10 @@ msgstr ""
 msgid "Your browser can't show the 3D room"
 msgstr ""
 
+#: src/interface/Shop.tsx
+msgid "Your cart is empty"
+msgstr ""
+
 #: components/rtc/room/OutfitPanel.tsx
 msgid "Your character"
 msgstr ""
@@ -13673,6 +13796,7 @@ msgid "Your first month is free. Then {0} every {1}, from {2}."
 msgstr ""
 
 #: src/interface/Shop.tsx
+#: src/interface/Shop.tsx
 msgid "Your Gang Coins"
 msgstr "Your Gang Coins"
 
@@ -13685,8 +13809,12 @@ msgid "Your Genesis"
 msgstr ""
 
 #: src/interface/GenesisGiftPopup.tsx
-msgid "Your Genesis Membership is now active. Enjoy your perks across every server!"
+msgid "Your Genesis Membership is now active across every server."
 msgstr ""
+
+#: src/interface/GenesisGiftPopup.tsx
+#~ msgid "Your Genesis Membership is now active. Enjoy your perks across every server!"
+#~ msgstr ""
 
 #: src/interface/Genesis.tsx
 msgid "Your gift code is on its way"
