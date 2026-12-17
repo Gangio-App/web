@@ -2472,7 +2472,6 @@ msgid "Can we disconnect?"
 msgstr "Can we disconnect?"
 
 #: src/interface/Genesis.tsx
-#: src/interface/channels/media/MediaChannel.tsx
 #: components/rtc/room/OutfitPanel.tsx
 #: components/modal/modals/TimeoutMember.tsx
 #: components/modal/modals/SignOutSessions.tsx
@@ -2548,6 +2547,10 @@ msgstr "Cap"
 #: components/rtc/room/OutfitPanel.tsx
 msgid "Cape"
 msgstr "Cape"
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Caption"
+msgstr "Caption"
 
 #: src/interface/Genesis.tsx
 msgid "Card details go straight to our payment partner, Polar. Gangio never sees them."
@@ -3377,6 +3380,7 @@ msgstr "Connections are hidden while streamer mode is enabled."
 msgid "Content breaks one or more laws"
 msgstr "Content breaks one or more laws"
 
+#: components/modal/modals/LinkWarning.tsx
 #: components/modal/modals/LinkWarning.tsx
 #: components/app/interface/BirthdayGate.tsx
 msgid "Continue"
@@ -6521,6 +6525,11 @@ msgstr "in {0}"
 #: src/interface/navigation/channels/HomeSidebar.tsx
 msgid "In {channelName} in {serverName}"
 msgstr "In {channelName} in {serverName}"
+
+#. placeholder {0}: props.channel.name
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "in #{0}"
+msgstr "in #{0}"
 
 #: src/interface/Friends.tsx
 msgid "In a call"
@@ -9728,8 +9737,8 @@ msgid "Publish post"
 msgstr "Publish post"
 
 #: src/interface/channels/media/MediaChannel.tsx
-msgid "Publishing…"
-msgstr "Publishing…"
+#~ msgid "Publishing…"
+#~ msgstr "Publishing…"
 
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 msgid "Pulse"
@@ -12650,6 +12659,10 @@ msgstr "Timeout Members"
 
 #~ msgid "Tip: For best results, use Borderless Fullscreen. Audio capture is currently optimized for Entire Screen sharing."
 #~ msgstr "Tip: For best results, use Borderless Fullscreen. Audio capture is currently optimized for Entire Screen sharing."
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Title"
+msgstr "Title"
 
 #. placeholder {0}: until()
 #: components/app/interface/settings/user/Account.tsx

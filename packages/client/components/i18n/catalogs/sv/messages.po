@@ -2297,7 +2297,6 @@ msgid "Can we disconnect?"
 msgstr ""
 
 #: src/interface/Genesis.tsx
-#: src/interface/channels/media/MediaChannel.tsx
 #: components/rtc/room/OutfitPanel.tsx
 #: components/modal/modals/TimeoutMember.tsx
 #: components/modal/modals/SignOutSessions.tsx
@@ -2372,6 +2371,10 @@ msgstr ""
 
 #: components/rtc/room/OutfitPanel.tsx
 msgid "Cape"
+msgstr ""
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Caption"
 msgstr ""
 
 #: src/interface/Genesis.tsx
@@ -3178,6 +3181,7 @@ msgstr ""
 msgid "Content breaks one or more laws"
 msgstr "Innehåll bryter mot en eller flera lagar"
 
+#: components/modal/modals/LinkWarning.tsx
 #: components/modal/modals/LinkWarning.tsx
 #: components/app/interface/BirthdayGate.tsx
 msgid "Continue"
@@ -6203,6 +6207,11 @@ msgstr ""
 
 #: src/interface/navigation/channels/HomeSidebar.tsx
 msgid "In {channelName} in {serverName}"
+msgstr ""
+
+#. placeholder {0}: props.channel.name
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "in #{0}"
 msgstr ""
 
 #: src/interface/Friends.tsx
@@ -9277,8 +9286,8 @@ msgid "Publish post"
 msgstr ""
 
 #: src/interface/channels/media/MediaChannel.tsx
-msgid "Publishing…"
-msgstr ""
+#~ msgid "Publishing…"
+#~ msgstr ""
 
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 msgid "Pulse"
@@ -12119,6 +12128,10 @@ msgstr ""
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Timeout Members"
 msgstr "Pausa Medlemmar"
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Title"
+msgstr ""
 
 #. placeholder {0}: until()
 #: components/app/interface/settings/user/Account.tsx

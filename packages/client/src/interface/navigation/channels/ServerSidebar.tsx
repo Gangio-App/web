@@ -1006,7 +1006,7 @@ function Entry(
               openModal({
                 type: "link_warning",
                 url,
-                display: meta.url,
+                display: url.toString(),
               });
             }
           } catch {

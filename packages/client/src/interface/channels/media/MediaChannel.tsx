@@ -1,4 +1,4 @@
-import { For, Show, createMemo, createResource, createSignal, onCleanup, onMount } from "solid-js";
+import { For, Show, createEffect, createMemo, createSignal, onCleanup, onMount } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import type { Channel, Message } from "stoat.js";
@@ -8,6 +8,8 @@ import { useClient } from "@revolt/client";
 import { useState } from "@revolt/state";
 import { Avatar, Dialog, Header } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
+
+import { CreateSheet, FieldLabel, NameField } from "../../../components/modal/modals/CreateSheet";
 
 function parsePost(msg: Message) {
   const raw = (msg.content ?? "").trim();
@@ -45,17 +47,30 @@ export function MediaChannel(props: { channel: Channel }) {
 
   let fileInput!: HTMLInputElement;
 
-  const [messages, { refetch }] = createResource(
-    () => props.channel.id,
-    async () => {
-      const res = await props.channel.fetchMessages({ limit: 80 });
-      return res ?? [];
-    },
-  );
+  const [messages, setMessages] = createSignal<Message[]>([]);
+  const [loaded, setLoaded] = createSignal(false);
+
+  createEffect(() => {
+    const id = props.channel.id;
+    setLoaded(false);
+    props.channel
+      .fetchMessages({ limit: 80 })
+      .then((res) => {
+        if (props.channel.id === id) {
+          setMessages(res ?? []);
+          setLoaded(true);
+        }
+      })
+      .catch(() => setLoaded(true));
+  });
+
+  const appendMessage = (msg: Message) => {
+    setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [msg, ...prev]));
+  };
 
   onMount(() => {
     const onMsg = (msg: Message) => {
-      if (msg.channelId === props.channel.id) void refetch();
+      if (msg.channelId === props.channel.id) appendMessage(msg);
     };
     client().on("messageCreate", onMsg);
     onCleanup(() => client().off("messageCreate", onMsg));
@@ -109,15 +124,15 @@ export function MediaChannel(props: { channel: Channel }) {
         attachmentIds.push(body.id);
       }
       const parts = [title().trim(), caption().trim()].filter(Boolean);
-      await props.channel.sendMessage({
+      const created = await props.channel.sendMessage({
         content: parts.join("\n") || undefined,
         attachments: attachmentIds,
       });
+      if (created) appendMessage(created);
       setTitle("");
       setCaption("");
       setFiles([]);
       setComposerOpen(false);
-      await refetch();
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -131,12 +146,12 @@ export function MediaChannel(props: { channel: Channel }) {
     if (!post || !text || replyBusy()) return;
     setReplyBusy(true);
     try {
-      await props.channel.sendMessage({
+      const created = await props.channel.sendMessage({
         content: text,
         replies: [{ id: post.id, mention: false }],
       });
+      if (created) appendMessage(created);
       setReplyText("");
-      await refetch();
     } finally {
       setReplyBusy(false);
     }
@@ -180,7 +195,7 @@ export function MediaChannel(props: { channel: Channel }) {
       <GridScroll>
         <Grid>
           <Show
-            when={mediaPosts().length > 0}
+            when={mediaPosts().length > 0 || !loaded()}
             fallback={
               <Empty>
                 <Symbol size={42}>photo_library</Symbol>
@@ -246,30 +261,42 @@ export function MediaChannel(props: { channel: Channel }) {
 
       {/* Create Media Post Modal */}
       <Dialog show={composerOpen()} onClose={() => !busy() && setComposerOpen(false)} padding={24}>
-        <ComposerModal>
-          <div class="head">
-            <Symbol size={22}>add_photo_alternate</Symbol>
-            <h3><Trans>Create media post</Trans></h3>
+        <CreateSheet
+          icon="add_photo_alternate"
+          title={<Trans>Create media post</Trans>}
+          subtitle={<Trans>in #{props.channel.name}</Trans>}
+          submitText={<Trans>Publish post</Trans>}
+          canSubmit={files().length > 0}
+          busy={busy()}
+          onCancel={() => !busy() && setComposerOpen(false)}
+          onSubmit={publishPost}
+        >
+          <div>
+            <FieldLabel><Trans>Title</Trans></FieldLabel>
+            <NameField>
+              <Symbol size={20}>title</Symbol>
+              <input
+                maxLength={100}
+                value={title()}
+                placeholder={t`Post title`}
+                onInput={(e) => setTitle(e.currentTarget.value)}
+              />
+            </NameField>
           </div>
 
-          <input
-            class="field"
-            maxLength={100}
-            value={title()}
-            placeholder={t`Post title`}
-            onInput={(e) => setTitle(e.currentTarget.value)}
-          />
-
-          <textarea
-            class="field area"
-            rows={3}
-            maxLength={2000}
-            value={caption()}
-            placeholder={t`Write a caption or description…`}
-            onInput={(e) => setCaption(e.currentTarget.value)}
-          />
+          <div>
+            <FieldLabel><Trans>Caption</Trans></FieldLabel>
+            <CaptionArea
+              rows={3}
+              maxLength={2000}
+              value={caption()}
+              placeholder={t`Write a caption or description…`}
+              onInput={(e) => setCaption(e.currentTarget.value)}
+            />
+          </div>
 
           <DropZone
+            type="button"
             data-drag={dragging() ? "" : undefined}
             onDragOver={(e) => {
               e.preventDefault();
@@ -328,29 +355,13 @@ export function MediaChannel(props: { channel: Channel }) {
           </Show>
 
           <Show when={error()}>
-            <p class="err">{error()}</p>
+            <p style={{ margin: 0, "font-size": "13px", color: "var(--md-sys-color-error)" }}>{error()}</p>
           </Show>
-
-          <div class="actions">
-            <button type="button" class="cancel" disabled={busy()} onClick={() => setComposerOpen(false)}>
-              <Trans>Cancel</Trans>
-            </button>
-            <button
-              type="button"
-              class="submit"
-              disabled={busy() || !files().length}
-              onClick={publishPost}
-            >
-              <Show when={!busy()} fallback={<Trans>Publishing…</Trans>}>
-                <Trans>Publish post</Trans>
-              </Show>
-            </button>
-          </div>
-        </ComposerModal>
+        </CreateSheet>
       </Dialog>
 
       {/* Post Detail + Replies Modal */}
-      <Dialog show={!!selectedPost()} onClose={() => setSelectedId(null)} padding={0}>
+      <Dialog wide show={!!selectedPost()} onClose={() => setSelectedId(null)}>
         <Show when={selectedPost()}>
           {(post) => {
             const atts = () => post().attachments ?? [];
@@ -645,56 +656,22 @@ const PostCard = styled("button", {
   },
 });
 
-const ComposerModal = styled("div", {
+const CaptionArea = styled("textarea", {
   base: {
-    width: "min(520px, 90vw)",
-    display: "flex",
-    flexDirection: "column",
-    gap: "12px",
-    "& .head": {
-      display: "flex",
-      alignItems: "center",
-      gap: "8px",
-      color: "var(--md-sys-color-on-surface)",
-      "& h3": { margin: 0, fontSize: "18px", fontWeight: 800 },
-    },
-    "& .field": {
-      width: "100%",
-      padding: "10px 12px",
-      border: "none",
-      borderRadius: "10px",
-      outline: "none",
-      font: "inherit",
-      fontSize: "14px",
-      color: "var(--md-sys-color-on-surface)",
-      background: "var(--md-sys-color-surface-container-highest)",
-      "&.area": { resize: "vertical", minHeight: "72px" },
-    },
-    "& .err": { margin: 0, fontSize: "13px", color: "var(--md-sys-color-error)" },
-    "& .actions": {
-      display: "flex",
-      justifyContent: "flex-end",
-      gap: "8px",
-      marginTop: "4px",
-      "& button": {
-        height: "38px",
-        padding: "0 16px",
-        border: "none",
-        borderRadius: "10px",
-        font: "inherit",
-        fontSize: "13.5px",
-        fontWeight: 700,
-        cursor: "pointer",
-      },
-      "& .cancel": {
-        background: "var(--md-sys-color-surface-container-high)",
-        color: "var(--md-sys-color-on-surface)",
-      },
-      "& .submit": {
-        background: "var(--md-sys-color-primary)",
-        color: "var(--md-sys-color-on-primary)",
-        _disabled: { opacity: 0.45, cursor: "not-allowed" },
-      },
+    width: "100%",
+    minHeight: "76px",
+    padding: "12px 14px",
+    border: "none",
+    borderRadius: "14px",
+    outline: "none",
+    resize: "vertical",
+    font: "inherit",
+    fontSize: "14px",
+    color: "var(--md-sys-color-on-surface)",
+    background: "var(--md-sys-color-surface-container-highest)",
+    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent)",
+    _focus: {
+      boxShadow: "inset 0 0 0 2px var(--md-sys-color-primary)",
     },
   },
 });

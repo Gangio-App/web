@@ -2428,7 +2428,6 @@ msgid "Can we disconnect?"
 msgstr "Bağlantıyı kesebilir miyiz?"
 
 #: src/interface/Genesis.tsx
-#: src/interface/channels/media/MediaChannel.tsx
 #: components/rtc/room/OutfitPanel.tsx
 #: components/modal/modals/TimeoutMember.tsx
 #: components/modal/modals/SignOutSessions.tsx
@@ -2504,6 +2503,10 @@ msgstr "Şapka"
 #: components/rtc/room/OutfitPanel.tsx
 msgid "Cape"
 msgstr "Pelerin"
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Caption"
+msgstr ""
 
 #: src/interface/Genesis.tsx
 msgid "Card details go straight to our payment partner, Polar. Gangio never sees them."
@@ -3328,6 +3331,7 @@ msgstr "Yayıncı modu açıkken bağlantılar gizlenir."
 msgid "Content breaks one or more laws"
 msgstr "İçerik bir veya daha fazla yasayı çiğniyor"
 
+#: components/modal/modals/LinkWarning.tsx
 #: components/modal/modals/LinkWarning.tsx
 #: components/app/interface/BirthdayGate.tsx
 msgid "Continue"
@@ -6402,6 +6406,11 @@ msgstr "{0} içinde"
 #: src/interface/navigation/channels/HomeSidebar.tsx
 msgid "In {channelName} in {serverName}"
 msgstr "{serverName} sunucusunda {channelName} kanalında"
+
+#. placeholder {0}: props.channel.name
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "in #{0}"
+msgstr ""
 
 #: src/interface/Friends.tsx
 msgid "In a call"
@@ -9581,8 +9590,8 @@ msgid "Publish post"
 msgstr ""
 
 #: src/interface/channels/media/MediaChannel.tsx
-msgid "Publishing…"
-msgstr ""
+#~ msgid "Publishing…"
+#~ msgstr ""
 
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 msgid "Pulse"
@@ -12517,6 +12526,10 @@ msgstr "Üyeleri Zamanaşımına Uğrat"
 
 #~ msgid "Tip: For best results, use Borderless Fullscreen. Audio capture is currently optimized for Entire Screen sharing."
 #~ msgstr "İpucu: En iyi sonuçlar için Çerçevesiz Tam Ekran kullanın. Ses yakalama şu anda Tüm Ekran paylaşımı için optimize edilmiştir."
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Title"
+msgstr ""
 
 #. placeholder {0}: until()
 #: components/app/interface/settings/user/Account.tsx

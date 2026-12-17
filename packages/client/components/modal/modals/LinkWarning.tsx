@@ -1,4 +1,4 @@
-import { Match, Switch, createMemo, createSignal } from "solid-js";
+import { Match, Show, Switch, createMemo, createSignal } from "solid-js";
 
 import { Trans } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
@@ -42,20 +42,6 @@ export function LinkWarningModal(
       show={props.show}
       onClose={props.onClose}
       title={<Trans>External links can be dangerous!</Trans>}
-      actions={[
-        { text: <Trans>Close</Trans> },
-        {
-          text: <Trans>Continue</Trans>,
-          onClick: () => {
-            window.open(props.url, "_blank", "noopener");
-
-            if (value() && scrutiny() === 0) {
-              state.linkSafety.trust(props.url);
-            }
-          },
-          isDisabled: scrutiny() === 2 && !value(),
-        },
-      ]}
     >
       <Column>
         <span>
@@ -91,10 +77,72 @@ export function LinkWarningModal(
             </Scrutinise>
           </Match>
         </Switch>
+        <Footer>
+          <button type="button" class="ghost" onClick={props.onClose}>
+            <Trans>Close</Trans>
+          </button>
+          <Show
+            when={scrutiny() === 2 && !value()}
+            fallback={
+              <a
+                class="go"
+                href={props.url.toString()}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => {
+                  if (value() && scrutiny() === 0) {
+                    state.linkSafety.trust(props.url);
+                  }
+                  props.onClose();
+                }}
+              >
+                <Trans>Continue</Trans>
+              </a>
+            }
+          >
+            <button type="button" class="go" disabled>
+              <Trans>Continue</Trans>
+            </button>
+          </Show>
+        </Footer>
       </Column>
     </Dialog>
   );
 }
+
+const Footer = styled("div", {
+  base: {
+    display: "flex",
+    justifyContent: "flex-end",
+    gap: "8px",
+    marginTop: "12px",
+    "& .ghost, & .go": {
+      display: "inline-flex",
+      alignItems: "center",
+      justifyContent: "center",
+      height: "36px",
+      padding: "0 16px",
+      border: "none",
+      borderRadius: "10px",
+      font: "inherit",
+      fontSize: "13.5px",
+      fontWeight: 700,
+      textDecoration: "none",
+      cursor: "pointer",
+    },
+    "& .ghost": {
+      color: "var(--md-sys-color-on-surface)",
+      background: "var(--md-sys-color-surface-container-highest)",
+      _hover: { filter: "brightness(1.08)" },
+    },
+    "& .go": {
+      color: "var(--md-sys-color-on-primary)",
+      background: "var(--md-sys-color-primary)",
+      _hover: { filter: "brightness(1.06)" },
+      _disabled: { opacity: 0.45, cursor: "not-allowed" },
+    },
+  },
+});
 
 const Link = styled("span", {
   base: {
