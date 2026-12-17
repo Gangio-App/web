@@ -4,6 +4,7 @@ import { styled } from "styled-system/jsx";
 
 import { useClient } from "@revolt/client";
 import { roleIconsFor, type RoleIconData } from "@revolt/common/lib/gangio";
+import { Tooltip } from "@revolt/ui";
 
 /**
  * Role icon next to a name: the highest-ranked role of the member that has one.
@@ -19,21 +20,29 @@ export function RoleIcon(props: {
   const client = useClient();
   const size = () => props.size ?? 18;
 
-  const icon = createMemo<RoleIconData | undefined>(() => {
+  const resolved = createMemo<{ id: string; data: RoleIconData; name?: string } | undefined>(() => {
     const serverId = props.serverId;
     if (!serverId) return;
     const map = roleIconsFor(serverId);
     if (!map) return;
-    if (props.roleId) return map[props.roleId];
+    const server = client().servers.get(serverId);
+    if (props.roleId) {
+      const data = map[props.roleId];
+      if (!data) return;
+      return { id: props.roleId, data, name: server?.roles.get(props.roleId)?.name };
+    }
     const ids = props.roleIds ?? [];
     if (!ids.length) return;
-    const server = client().servers.get(serverId);
     if (server) {
       for (const role of server.orderedRoles) {
-        if (ids.includes(role.id) && map[role.id]) return map[role.id];
+        if (ids.includes(role.id) && map[role.id]) {
+          return { id: role.id, data: map[role.id], name: role.name };
+        }
       }
     }
-    for (const id of ids) if (map[id]) return map[id];
+    for (const id of ids) {
+      if (map[id]) return { id, data: map[id], name: server?.roles.get(id)?.name };
+    }
   });
 
   const emojiUrl = (id: string) => {
@@ -46,29 +55,41 @@ export function RoleIcon(props: {
   };
 
   return (
-    <Show when={icon()}>
-      {(data) => (
-        <Wrap aria-hidden="true" style={{ width: `${size()}px`, height: `${size()}px` }}>
-          <Show
-            when={data().type !== "unicode"}
-            fallback={
-              <span class="glyph" style={{ "font-size": `${Math.round(size() * 0.92)}px` }}>
-                {(data() as { unicode: string }).unicode}
-              </span>
-            }
-          >
-            <img
-              src={
-                data().type === "emoji"
-                  ? emojiUrl((data() as { emoji: string }).emoji)
-                  : (data() as { url: string }).url
+    <Show when={resolved()}>
+      {(hit) => {
+        const data = () => hit().data;
+        const badge = () => (
+          <Wrap aria-label={hit().name} style={{ width: `${size()}px`, height: `${size()}px` }}>
+            <Show
+              when={data().type !== "unicode"}
+              fallback={
+                <span class="glyph" style={{ "font-size": `${Math.round(size() * 0.92)}px` }}>
+                  {(data() as { unicode: string }).unicode}
+                </span>
               }
-              alt=""
-              draggable={false}
-            />
+            >
+              <img
+                src={
+                  data().type === "emoji"
+                    ? emojiUrl((data() as { emoji: string }).emoji)
+                    : (data() as { url: string }).url
+                }
+                alt=""
+                draggable={false}
+              />
+            </Show>
+          </Wrap>
+        );
+        return (
+          <Show when={hit().name} fallback={badge()}>
+            {(name) => (
+              <Tooltip content={() => name()} placement="top" aria={name()}>
+                {badge()}
+              </Tooltip>
+            )}
           </Show>
-        </Wrap>
-      )}
+        );
+      }}
     </Show>
   );
 }

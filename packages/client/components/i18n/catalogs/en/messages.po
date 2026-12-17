@@ -849,20 +849,24 @@ msgstr "1 message"
 msgid "1 minute"
 msgstr "1 minute"
 
+#: src/interface/Genesis.tsx
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 #: components/modal/modals/CreateCapsule.tsx
 #: components/modal/modals/Badges.tsx
 msgid "1 month"
 msgstr "1 month"
 
-#. placeholder {0}: plan("gift_genesis_1m")?.price ?? "—"
 #: src/interface/Genesis.tsx
-msgid "1 month · {0}"
-msgstr "1 month · {0}"
+#~ msgid "1 month · {0}"
+#~ msgstr "1 month · {0}"
 
 #: src/interface/Genesis.tsx
 msgid "1 month free"
 msgstr "1 month free"
+
+#: src/interface/Genesis.tsx
+msgid "1 month of Genesis perks & 1,000 coins"
+msgstr "1 month of Genesis perks & 1,000 coins"
 
 #: components/app/interface/settings/server/Boost.tsx
 msgid "1 more boost"
@@ -906,16 +910,16 @@ msgstr "1 vote"
 msgid "1 week"
 msgstr "1 week"
 
+#: src/interface/Genesis.tsx
 #: components/modal/modals/CreateCapsule.tsx
 #: components/modal/modals/Badges.tsx
 #: components/modal/modals/Badges.tsx
 msgid "1 year"
 msgstr "1 year"
 
-#. placeholder {0}: plan("gift_genesis_12m")?.price ?? "—"
 #: src/interface/Genesis.tsx
-msgid "1 year · {0}"
-msgstr "1 year · {0}"
+#~ msgid "1 year · {0}"
+#~ msgstr "1 year · {0}"
 
 #: src/interface/GenesisShowcase.tsx
 #~ msgid "1,000 coins a month"
@@ -979,6 +983,10 @@ msgstr "10% off the Gang Shop"
 #: components/app/interface/settings/user/Language.tsx
 msgid "12 hours"
 msgstr "12 hours"
+
+#: src/interface/Genesis.tsx
+msgid "12 months of Genesis perks & monthly coins"
+msgstr "12 months of Genesis perks & monthly coins"
 
 #: src/interface/GenesisShowcase.tsx
 #: components/app/interface/GenesisCard.tsx
@@ -2236,8 +2244,12 @@ msgid "Buy"
 msgstr "Buy"
 
 #: src/interface/Genesis.tsx
-msgid "Buy a one-time code and send it to a friend. Gift codes never renew."
-msgstr "Buy a one-time code and send it to a friend. Gift codes never renew."
+#~ msgid "Buy a one-time code and send it to a friend. Gift codes never renew."
+#~ msgstr "Buy a one-time code and send it to a friend. Gift codes never renew."
+
+#: src/interface/Genesis.tsx
+msgid "Buy a one-time gift for a friend. Gift codes never renew."
+msgstr "Buy a one-time gift for a friend. Gift codes never renew."
 
 #: src/interface/navigation/UserPanel.tsx
 #~ msgid "Buy a Shop item"
@@ -2248,6 +2260,10 @@ msgstr "Buy a one-time code and send it to a friend. Gift codes never renew."
 #: src/interface/ShopBundles.tsx
 msgid "Buy all: {0}"
 msgstr "Buy all: {0}"
+
+#: src/interface/Genesis.tsx
+msgid "Buy gift"
+msgstr "Buy gift"
 
 #: src/interface/ShopBundles.tsx
 #~ msgid "Buy the bundle"
@@ -2354,6 +2370,7 @@ msgstr "Can I cancel any time?"
 msgid "Can we disconnect?"
 msgstr "Can we disconnect?"
 
+#: src/interface/Genesis.tsx
 #: components/rtc/room/OutfitPanel.tsx
 #: components/modal/modals/TimeoutMember.tsx
 #: components/modal/modals/SignOutSessions.tsx
@@ -2752,6 +2769,10 @@ msgstr "Choose badge"
 msgid "Choose colour"
 msgstr "Choose colour"
 
+#: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
+msgid "Choose emoji"
+msgstr "Choose emoji"
+
 #: components/modal/modals/MFAFlow.tsx
 msgid "Choose how you want to confirm this action."
 msgstr "Choose how you want to confirm this action."
@@ -2904,6 +2925,7 @@ msgstr "clips-and-highlights"
 #: src/interface/Shortcuts.tsx
 #: src/interface/Shortcuts.tsx
 #: src/interface/GenesisWelcome.tsx
+#: src/interface/Genesis.tsx
 #: src/interface/Genesis.tsx
 #: src/interface/DownloadBar.tsx
 #: src/interface/channels/Threads.tsx
@@ -3107,6 +3129,10 @@ msgstr "Common"
 #: components/modal/modals/CreateServer.tsx
 #~ msgid "Community"
 #~ msgstr "Community"
+
+#: src/interface/Genesis.tsx
+msgid "Compare"
+msgstr "Compare"
 
 #: src/interface/ShopBundles.tsx
 msgid "Complete the set"
@@ -5654,6 +5680,10 @@ msgid "Gift"
 msgstr "Gift"
 
 #: src/interface/Genesis.tsx
+#: src/interface/Genesis.tsx
+#: src/interface/Genesis.tsx
+#: src/interface/Genesis.tsx
+#: src/interface/Genesis.tsx
 #: components/app/interface/GenesisCard.tsx
 msgid "Gift Genesis"
 msgstr "Gift Genesis"
@@ -5679,6 +5709,10 @@ msgstr "Gift unavailable"
 #: src/interface/GangCoins.tsx
 msgid "Gifts"
 msgstr "Gifts"
+
+#: src/interface/Genesis.tsx
+msgid "Gifts aren't available right now."
+msgstr "Gifts aren't available right now."
 
 #: components/app/interface/settings/user/Feedback.tsx
 msgid "Give feedback"
@@ -6048,6 +6082,7 @@ msgid "Hold Shift when you press delete to skip this."
 msgstr "Hold Shift when you press delete to skip this."
 
 #: src/interface/Home.tsx
+#: src/interface/Genesis.tsx
 #: src/interface/navigation/channels/HomeSidebar.tsx
 msgid "Home"
 msgstr "Home"
@@ -7926,6 +7961,7 @@ msgid "New picks in"
 msgstr "New picks in"
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
+#: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "New role"
 msgstr "New role"
 
@@ -8737,6 +8773,10 @@ msgstr "or click the floor to walk"
 msgid "or drag to turn the camera, scroll to zoom"
 msgstr "or drag to turn the camera, scroll to zoom"
 
+#: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
+msgid "Or paste any emoji…"
+msgstr "Or paste any emoji…"
+
 #: src/interface/Shortcuts.tsx
 msgid "or press Space"
 msgstr "or press Space"
@@ -8895,6 +8935,10 @@ msgid "Paw"
 msgstr "Paw"
 
 #: src/interface/Genesis.tsx
+msgid "Pay once and get a gift link or code to share with a friend. Gifts never renew."
+msgstr "Pay once and get a gift link or code to share with a friend. Gifts never renew."
+
+#: src/interface/Genesis.tsx
 msgid "Payment"
 msgstr "Payment"
 
@@ -9006,6 +9050,7 @@ msgstr "Pick an emoji"
 
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 #: components/app/interface/settings/server/BoostPerks.tsx
+#: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Pick an image file"
 msgstr "Pick an image file"
 
@@ -9072,6 +9117,10 @@ msgstr "Pinned messages"
 #: components/modal/modals/CreateServer.tsx
 msgid "Plan, meet and organise"
 msgstr "Plan, meet and organise"
+
+#: src/interface/Genesis.tsx
+msgid "Plans"
+msgstr "Plans"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Platform Moderator"
@@ -9164,6 +9213,10 @@ msgstr "Please log in again."
 #: components/modal/modals/ReportContent.tsx
 #~ msgid "Please select a reason"
 #~ msgstr "Please select a reason"
+
+#: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
+msgid "PNG, JPEG, WebP. Automatically resized, up to 24 KB."
+msgstr "PNG, JPEG, WebP. Automatically resized, up to 24 KB."
 
 #: src/interface/GenesisShowcase.tsx
 msgid "Polar, our merchant of record. They take care of cards, receipts and taxes; we never see your card number."
@@ -9565,6 +9618,7 @@ msgid "Recovery codes if you lose your phone"
 msgstr "Recovery codes if you lose your phone"
 
 #: src/interface/Genesis.tsx
+#: src/interface/Genesis.tsx
 msgid "Redeem"
 msgstr "Redeem"
 
@@ -9671,6 +9725,10 @@ msgstr "Remove from saved media"
 #: src/interface/channels/Threads.tsx
 msgid "Remove from thread"
 msgstr "Remove from thread"
+
+#: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
+msgid "Remove icon"
+msgstr "Remove icon"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Remove other members' avatars"
@@ -10000,6 +10058,18 @@ msgid "Role colour"
 msgstr "Role colour"
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
+msgid "Role icon"
+msgstr "Role icon"
+
+#: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
+msgid "Role icons"
+msgstr "Role icons"
+
+#: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
+msgid "Role icons unlock when this server reaches boost Level 1."
+msgstr "Role icons unlock when this server reaches boost Level 1."
+
+#: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Role name"
 msgstr "Role name"
 
@@ -10071,6 +10141,7 @@ msgstr "sarcasm"
 msgid "Save"
 msgstr "Save"
 
+#: src/interface/Genesis.tsx
 #: src/interface/Genesis.tsx
 msgid "Save 17%"
 msgstr "Save 17%"
@@ -10321,6 +10392,7 @@ msgstr "See all"
 msgid "See all {0}"
 msgstr "See all {0}"
 
+#: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "See boosts"
 msgstr "See boosts"
@@ -10729,6 +10801,10 @@ msgstr "Servers, DMs and friends"
 #: components/app/interface/settings/UserSettings.tsx
 msgid "sessions logged in log out"
 msgstr "sessions logged in log out"
+
+#: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
+msgid "Set"
+msgstr "Set"
 
 #: src/interface/navigation/servers/UserMenu.tsx
 msgid "Set a custom status"
@@ -11829,6 +11905,7 @@ msgstr "That didn't work. Check it and try again."
 
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 #: components/app/interface/settings/server/BoostPerks.tsx
+#: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "That image couldn't be read"
 msgstr "That image couldn't be read"
 
@@ -12007,6 +12084,10 @@ msgstr "This helps us set things up. Not sure? Pick friends, you can change ever
 #: src/interface/PublicInvite.tsx
 msgid "This invite doesn't work"
 msgstr "This invite doesn't work"
+
+#: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
+msgid "This is how messages appear"
+msgstr "This is how messages appear"
 
 #: components/app/interface/settings/user/profile/EditProfile.tsx
 #~ msgid "This is how other people see you."
@@ -12635,6 +12716,10 @@ msgstr "Upload a file"
 #~ msgid "Upload a GIF as the server icon"
 #~ msgstr "Upload a GIF as the server icon"
 
+#: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
+msgid "Upload an image or pick an emoji. Members get the icon of their highest role that has one."
+msgstr "Upload an image or pick an emoji. Members get the icon of their highest role that has one."
+
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 msgid "Upload any square image (PNG, JPG, WebP or GIF). We shrink it to 64×64, so simple shapes and pixel art look best."
 msgstr "Upload any square image (PNG, JPG, WebP or GIF). We shrink it to 64×64, so simple shapes and pixel art look best."
@@ -12656,12 +12741,17 @@ msgid "Upload files up to {size} MB"
 msgstr "Upload files up to {size} MB"
 
 #: components/app/interface/settings/server/BoostPerks.tsx
+#: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Upload image"
 msgstr "Upload image"
 
 #: src/interface/Terms.tsx
 #~ msgid "Upload malicious software, viruses, or any code that disrupts the functionality of the platform."
 #~ msgstr "Upload malicious software, viruses, or any code that disrupts the functionality of the platform."
+
+#: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
+msgid "Upload role icon"
+msgstr "Upload role icon"
 
 #: src/interface/GenesisShowcase.tsx
 msgid "Upload size"

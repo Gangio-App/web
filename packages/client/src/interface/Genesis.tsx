@@ -109,6 +109,8 @@ export function Genesis() {
   const [copied, setCopied] = createSignal<string>();
   /** The product whose purchase panel is open */
   const [pick, setPick] = createSignal<string>();
+  const [giftOpen, setGiftOpen] = createSignal(false);
+  const [tab, setTab] = createSignal<"home" | "plans" | "compare">("home");
   const trial = () => !!me()?.trial_eligible;
 
   const navigate = useNavigate();
@@ -243,16 +245,67 @@ export function Genesis() {
 
   const packs = () => ["coins_1000", "coins_5500", "coins_12000", "coins_26000"];
 
+  const scrollTo = (id: string, focusId?: string) => {
+    const el = document.getElementById(id);
+    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (focusId) setTimeout(() => document.getElementById(focusId)?.focus({ preventScroll: true }), 260);
+  };
+
   return (
     <Base>
       <Header placement="primary">
         <HeaderIcon>
-          <Symbol>diamond</Symbol>
+          <img src="/assets/web/genesis-icon.svg" alt="" width={20} height={20} />
         </HeaderIcon>
         <Trans>Genesis</Trans>
+        <BarNav>
+          <button
+            type="button"
+            data-on={tab() === "home" ? "" : undefined}
+            onClick={() => {
+              setTab("home");
+              scrollTo("genesis-hero");
+            }}
+          >
+            <Trans>Home</Trans>
+          </button>
+          <Show when={!me()?.active || me()?.plan === "code"}>
+            <button
+              type="button"
+              data-on={tab() === "plans" ? "" : undefined}
+              onClick={() => {
+                setTab("plans");
+                scrollTo("genesis-plans");
+              }}
+            >
+              <Trans>Plans</Trans>
+            </button>
+          </Show>
+          <button
+            type="button"
+            data-on={tab() === "compare" ? "" : undefined}
+            onClick={() => {
+              setTab("compare");
+              scrollTo("genesis-compare");
+            }}
+          >
+            <Trans>Compare</Trans>
+          </button>
+        </BarNav>
+        <BarActions>
+          <button type="button" class="bar-btn" onClick={() => scrollTo("genesis-gifts", "genesis-redeem-input")}>
+            <Symbol size={16}>confirmation_number</Symbol>
+            <span><Trans>Redeem</Trans></span>
+          </button>
+          <button type="button" class="bar-btn primary" onClick={() => setGiftOpen(true)}>
+            <Symbol size={16} fill>redeem</Symbol>
+            <span><Trans>Gift Genesis</Trans></span>
+          </button>
+        </BarActions>
       </Header>
       <main class={main()}>
         <Scroll>
+          <div id="genesis-hero" />
           {/* hero */}
           <GenesisHero
             tier={me()?.tier ?? 0}
@@ -399,7 +452,7 @@ export function Genesis() {
             <PerkShowcase monthlyCoins={catalog()?.monthly_coins ?? 1000} boostSlots={catalog()?.boost_slots ?? 2} />
           </Section>
 
-          <Section>
+          <Section id="genesis-compare">
             <h2>
               <Trans>Free or Genesis</Trans>
             </h2>
@@ -451,21 +504,22 @@ export function Genesis() {
           </Show>
 
           {/* gifts and codes */}
-          <Section class="two">
+          <Section id="genesis-gifts" class="two">
             <Card class="col">
               <h3>
                 <Symbol size={20}>redeem</Symbol>
                 <Trans>Gift Genesis</Trans>
               </h3>
               <p class="sub">
-                <Trans>Buy a one-time code and send it to a friend. Gift codes never renew.</Trans>
+                <Trans>Buy a one-time gift for a friend. Gift codes never renew.</Trans>
               </p>
               <div class="row">
-                <button class="ghost" disabled={!can("gift_genesis_1m") || !!busy()} onClick={() => setPick("gift_genesis_1m")}>
-                  <Trans>1 month · {plan("gift_genesis_1m")?.price ?? "—"}</Trans>
-                </button>
-                <button class="ghost" disabled={!can("gift_genesis_12m") || !!busy()} onClick={() => setPick("gift_genesis_12m")}>
-                  <Trans>1 year · {plan("gift_genesis_12m")?.price ?? "—"}</Trans>
+                <button
+                  class="primary"
+                  disabled={(!can("gift_genesis_1m") && !can("gift_genesis_12m")) || !!busy()}
+                  onClick={() => setGiftOpen(true)}
+                >
+                  <Trans>Gift Genesis</Trans>
                 </button>
               </div>
               <Show when={me()?.gifts.length}>
@@ -503,6 +557,7 @@ export function Genesis() {
               </p>
               <form class="row" onSubmit={redeem}>
                 <input
+                  id="genesis-redeem-input"
                   placeholder="GNG-XXXX-XXXX-XXXX"
                   value={code()}
                   onInput={(e) => setCode(e.currentTarget.value)}
@@ -534,6 +589,17 @@ export function Genesis() {
         </Page>
         </Scroll>
       </main>
+      <Show when={giftOpen()}>
+        <GenesisGiftModal
+          catalog={catalog()}
+          busy={!!busy()}
+          onClose={() => setGiftOpen(false)}
+          onBuy={(planKey) => {
+            setGiftOpen(false);
+            setPick(planKey);
+          }}
+        />
+      </Show>
       <Show when={celebrate()}>
         <GenesisWelcome
           info={{
@@ -1459,6 +1525,284 @@ const Slot = styled("label", {
       font: "inherit",
       color: "var(--md-sys-color-on-surface)",
       background: "var(--md-sys-color-surface-container-high)",
+    },
+  },
+});
+
+const BarNav = styled("nav", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "4px",
+    marginLeft: "12px",
+    "& button": {
+      height: "28px",
+      padding: "0 10px",
+      border: "none",
+      borderRadius: "8px",
+      font: "inherit",
+      fontSize: "13px",
+      fontWeight: 600,
+      cursor: "pointer",
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "transparent",
+      transition: "background 0.14s, color 0.14s",
+      _hover: { color: "var(--md-sys-color-on-surface)", background: "rgba(255,255,255,0.06)" },
+      "&[data-on]": {
+        color: "var(--md-sys-color-on-surface)",
+        background: "rgba(255,255,255,0.1)",
+      },
+    },
+    "@media (max-width: 720px)": { display: "none" },
+  },
+});
+
+const BarActions = styled("div", {
+  base: {
+    marginLeft: "auto",
+    display: "flex",
+    alignItems: "center",
+    gap: "8px",
+    "& .bar-btn": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "6px",
+      height: "30px",
+      padding: "0 12px",
+      border: "none",
+      borderRadius: "8px",
+      font: "inherit",
+      fontSize: "13px",
+      fontWeight: 700,
+      cursor: "pointer",
+      color: "var(--md-sys-color-on-surface)",
+      background: "rgba(255,255,255,0.08)",
+      transition: "background 0.14s, filter 0.14s",
+      _hover: { background: "rgba(255,255,255,0.14)" },
+    },
+    "& .bar-btn.primary": {
+      color: "#fff",
+      background: "linear-gradient(135deg, #7c5cff, #a855f7)",
+      _hover: { filter: "brightness(1.08)" },
+    },
+    "@media (max-width: 560px)": { "& .bar-btn span": { display: "none" }, "& .bar-btn": { padding: "0 8px" } },
+  },
+});
+
+/**
+ * Micup-inspired Genesis gifting modal in Gangio's style
+ */
+function GenesisGiftModal(props: {
+  catalog: Catalog | undefined;
+  busy: boolean;
+  onClose: () => void;
+  onBuy: (planKey: "gift_genesis_1m" | "gift_genesis_12m") => void;
+}) {
+  const { t } = useLingui();
+  const [selected, setSelected] = createSignal<"gift_genesis_12m" | "gift_genesis_1m">("gift_genesis_12m");
+  const plan = (k: string) => props.catalog?.plans[k];
+  const ready = () => !!props.catalog?.ready && !!plan(selected())?.available;
+
+  onMount(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && props.onClose();
+    window.addEventListener("keydown", onKey);
+    onCleanup(() => window.removeEventListener("keydown", onKey));
+  });
+
+  return (
+    <Portal>
+      <Overlay onClick={(e) => e.target === e.currentTarget && props.onClose()}>
+        <GiftSheet role="dialog" aria-modal="true" aria-label={t`Gift Genesis`}>
+          <div class="hero">
+            <button type="button" class="x" aria-label={t`Close`} onClick={props.onClose}>
+              <Symbol size={18}>close</Symbol>
+            </button>
+            <img src={GENESIS_BADGE} alt="" />
+            <h2>
+              <Trans>Gift Genesis</Trans>
+            </h2>
+            <p>
+              <Trans>Pay once and get a gift link or code to share with a friend. Gifts never renew.</Trans>
+            </p>
+          </div>
+          <div class="body">
+            <div class="options">
+              <button
+                type="button"
+                class="option"
+                data-on={selected() === "gift_genesis_12m" ? "" : undefined}
+                onClick={() => setSelected("gift_genesis_12m")}
+              >
+                <span class="radio" />
+                <span class="meta">
+                  <strong>
+                    <Trans>1 year</Trans>
+                    <span class="save">
+                      <Trans>Save 17%</Trans>
+                    </span>
+                  </strong>
+                  <small>
+                    <Trans>12 months of Genesis perks & monthly coins</Trans>
+                  </small>
+                </span>
+                <span class="price">{plan("gift_genesis_12m")?.price ?? "—"}</span>
+              </button>
+              <button
+                type="button"
+                class="option"
+                data-on={selected() === "gift_genesis_1m" ? "" : undefined}
+                onClick={() => setSelected("gift_genesis_1m")}
+              >
+                <span class="radio" />
+                <span class="meta">
+                  <strong>
+                    <Trans>1 month</Trans>
+                  </strong>
+                  <small>
+                    <Trans>1 month of Genesis perks & 1,000 coins</Trans>
+                  </small>
+                </span>
+                <span class="price">{plan("gift_genesis_1m")?.price ?? "—"}</span>
+              </button>
+            </div>
+            <Show when={props.catalog && !ready()}>
+              <p class="note">
+                <Trans>Gifts aren't available right now.</Trans>
+              </p>
+            </Show>
+          </div>
+          <div class="foot">
+            <button type="button" class="back" onClick={props.onClose}>
+              <Trans>Cancel</Trans>
+            </button>
+            <button
+              type="button"
+              class="go"
+              disabled={!ready() || props.busy}
+              onClick={() => props.onBuy(selected())}
+            >
+              <Symbol size={18} fill>redeem</Symbol>
+              <Trans>Buy gift</Trans>
+            </button>
+          </div>
+        </GiftSheet>
+      </Overlay>
+    </Portal>
+  );
+}
+
+const GiftSheet = styled("div", {
+  base: {
+    width: "100%",
+    maxWidth: "440px",
+    borderRadius: "18px",
+    overflow: "hidden",
+    color: "var(--md-sys-color-on-surface)",
+    background: "var(--md-sys-color-surface-container)",
+    boxShadow: "0 24px 64px -16px rgba(0, 0, 0, 0.65), inset 0 0 0 1px var(--gangio-divider)",
+    animation: "gangioMenuRise 0.24s cubic-bezier(.23, 1, .32, 1)",
+    "& button": { font: "inherit", cursor: "pointer" },
+    "& .hero": {
+      position: "relative",
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      textAlign: "center",
+      padding: "26px 24px 20px",
+      background: "radial-gradient(120% 100% at 50% 0%, rgba(124, 92, 255, 0.28), transparent 72%)",
+      borderBottom: "1px solid var(--gangio-divider)",
+      "& img": { width: "48px", height: "48px", marginBottom: "10px" },
+      "& h2": { margin: "0 0 6px", fontSize: "20px", fontWeight: 800 },
+      "& p": { margin: 0, maxWidth: "340px", fontSize: "13px", color: "var(--md-sys-color-on-surface-variant)" },
+    },
+    "& .x": {
+      position: "absolute",
+      top: "12px",
+      right: "12px",
+      display: "grid",
+      placeItems: "center",
+      width: "32px",
+      height: "32px",
+      border: "none",
+      borderRadius: "50%",
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "transparent",
+      _hover: { background: "rgba(255,255,255,0.08)" },
+    },
+    "& .body": { padding: "16px 20px" },
+    "& .options": { display: "flex", flexDirection: "column", gap: "10px" },
+    "& .option": {
+      display: "flex",
+      alignItems: "center",
+      gap: "12px",
+      width: "100%",
+      padding: "14px",
+      border: "none",
+      borderRadius: "12px",
+      textAlign: "left",
+      color: "inherit",
+      background: "var(--md-sys-color-surface-container-high)",
+      boxShadow: "inset 0 0 0 1px transparent",
+      transition: "background 0.14s, box-shadow 0.14s",
+      _hover: { background: "var(--md-sys-color-surface-container-highest)" },
+      "&[data-on]": { boxShadow: "inset 0 0 0 1.5px #7c5cff" },
+      "& .radio": {
+        width: "18px",
+        height: "18px",
+        borderRadius: "50%",
+        flexShrink: 0,
+        border: "2px solid var(--md-sys-color-on-surface-variant)",
+      },
+      "&[data-on] .radio": {
+        borderColor: "#7c5cff",
+        boxShadow: "inset 0 0 0 4px var(--md-sys-color-surface-container-high)",
+        background: "#7c5cff",
+      },
+      "& .meta": { flex: 1, display: "flex", flexDirection: "column", gap: "2px" },
+      "& .meta strong": { display: "flex", alignItems: "center", gap: "8px", fontSize: "14.5px", fontWeight: 700 },
+      "& .meta small": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
+      "& .save": {
+        padding: "2px 7px",
+        borderRadius: "999px",
+        fontSize: "11px",
+        fontWeight: 700,
+        color: "#10b981",
+        background: "rgba(16, 185, 129, 0.16)",
+      },
+      "& .price": { fontSize: "15px", fontWeight: 800 },
+    },
+    "& .note": { margin: "12px 0 0", fontSize: "12.5px", color: "var(--md-sys-color-on-surface-variant)", textAlign: "center" },
+    "& .foot": {
+      display: "flex",
+      justifyContent: "flex-end",
+      gap: "10px",
+      padding: "14px 20px",
+      borderTop: "1px solid var(--gangio-divider)",
+    },
+    "& .back": {
+      height: "40px",
+      padding: "0 14px",
+      border: "none",
+      borderRadius: "10px",
+      fontWeight: 700,
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "transparent",
+      _hover: { background: "rgba(255,255,255,0.06)" },
+    },
+    "& .go": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "6px",
+      height: "40px",
+      padding: "0 18px",
+      border: "none",
+      borderRadius: "10px",
+      fontWeight: 800,
+      color: "#fff",
+      background: "linear-gradient(135deg, #7c5cff, #a855f7)",
+      transition: "filter 0.14s, opacity 0.14s",
+      "&:hover:not(:disabled)": { filter: "brightness(1.08)" },
+      "&:disabled": { opacity: 0.45, cursor: "default" },
     },
   },
 });

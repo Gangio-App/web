@@ -517,8 +517,8 @@ function Entry(
                       <Show when={local.channel?.recipient?.id === GENNIE_ID}>
                         <BotTag userId={GENNIE_ID} />
                       </Show>
-                      <ServerTag userId={local.channel?.recipient?.id} />
                       <GenesisIcon userId={local.channel?.recipient?.id} size={14} />
+                      <ServerTag userId={local.channel?.recipient?.id} />
                     </>
                   }
                 >

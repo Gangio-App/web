@@ -117,8 +117,8 @@ export function DMProfilePanel(props: { user: User }) {
           <Show when={props.user.bot}>
             <BotTag userId={props.user.id} />
           </Show>
-          <ServerTag userId={props.user.id} />
           <GenesisIcon userId={props.user.id} size={14} />
+          <ServerTag userId={props.user.id} />
         </div>
         <div class="badges">
           <Profile.Badges user={props.user} compact />

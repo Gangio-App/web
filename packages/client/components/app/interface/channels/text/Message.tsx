@@ -156,8 +156,8 @@ export function Message(props: Props) {
             />
           </Show>
           <Show when={!props.message.masquerade}>
-            <ServerTag userId={props.message.authorId} />
             <GenesisIcon userId={props.message.authorId} size={14} />
+            <ServerTag userId={props.message.authorId} />
           </Show>
           <Show when={toneOf(props.message.content)}>
             {(tone) => (

@@ -351,8 +351,8 @@ function SelfPopout(props: { anchor: HTMLDivElement; banner?: string; bio?: stri
                 </div>
                 <div class="handle">
                   <span>{me().username}</span>
-                  <ServerTag userId={me().id} />
                   <GenesisIcon userId={me().id} size={14} />
+                  <ServerTag userId={me().id} />
                 </div>
                 <div class="badges">
                   <Profile.Badges user={me()} compact />

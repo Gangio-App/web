@@ -36,16 +36,26 @@ import { ActiveNow } from "./ActivityFeed";
 import { HeaderIcon } from "./common/CommonHeader";
 
 /**
- * Base layout of the home page (i.e. the header/background)
+ * Base layout of the home page (main column + full-height Active Now sidebar)
  */
 const Base = styled("div", {
   base: {
     width: "100%",
     minHeight: 0,
     display: "flex",
-    flexDirection: "column",
+    flexDirection: "row",
 
     color: "var(--md-sys-color-on-surface)",
+  },
+});
+
+const MainCol = styled("div", {
+  base: {
+    flexGrow: 1,
+    minWidth: 0,
+    minHeight: 0,
+    display: "flex",
+    flexDirection: "column",
   },
 });
 
@@ -146,14 +156,15 @@ export function HomePage() {
 
   return (
     <Base>
-      <Header placement="primary">
-        <HeaderIcon>
-          <MdHome {...iconSize(22)} />
-        </HeaderIcon>
-        <Trans>Home</Trans>
-      </Header>
-      <Body>
-      <div use:scrollable={{ class: content() }}>
+      <MainCol>
+        <Header placement="primary">
+          <HeaderIcon>
+            <MdHome {...iconSize(22)} />
+          </HeaderIcon>
+          <Trans>Home</Trans>
+        </Header>
+        <Body>
+          <div use:scrollable={{ class: content() }}>
         <Column>
           <Wordmark
             class={css({
@@ -327,10 +338,11 @@ export function HomePage() {
           </Button>
         </Show>
       </div>
-        <Side>
-          <ActiveNow />
-        </Side>
-      </Body>
+        </Body>
+      </MainCol>
+      <Side>
+        <ActiveNow />
+      </Side>
     </Base>
   );
 }

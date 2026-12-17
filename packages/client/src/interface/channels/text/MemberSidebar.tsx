@@ -827,8 +827,8 @@ function Member(props: { user?: User; member?: ServerMember }) {
             <Show when={(props.user ?? props.member?.user)?.bot}>
               <BotTag userId={(props.user ?? props.member?.user)?.id} />
             </Show>
-            <ServerTag userId={(props.user ?? props.member?.user)?.id} />
             <GenesisIcon userId={(props.user ?? props.member?.user)?.id} size={14} />
+            <ServerTag userId={(props.user ?? props.member?.user)?.id} />
           </div>
           <Show when={status()}>
             <Tooltip
