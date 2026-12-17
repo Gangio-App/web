@@ -7,7 +7,7 @@ import { styled } from "styled-system/jsx";
 import { decodeTime } from "ulid";
 
 import { useClient } from "@revolt/client";
-import { FORWARD_MESSAGE, GIFT_MESSAGE, OFFICIAL_ACCOUNT_ID, POLL_MESSAGE, frameFor, superBurst, superReact, supersFor } from "@revolt/common/lib/gangio";
+import { FORWARD_MESSAGE, GENESIS_GIFT_MESSAGE, GIFT_MESSAGE, OFFICIAL_ACCOUNT_ID, POLL_MESSAGE, frameFor, superBurst, superReact, supersFor } from "@revolt/common/lib/gangio";
 import { OfficialTag } from "@revolt/app/interface/OfficialTag";
 import { ServerTag } from "@revolt/app/interface/ServerTag";
 import { RoleIcon } from "@revolt/app/interface/RoleIcon";
@@ -40,7 +40,7 @@ import {
 
 import { EditMessage } from "./EditMessage";
 import { ForwardCard } from "./ForwardCard";
-import { GiftCard } from "./GiftCard";
+import { GenesisGiftCard, GiftCard } from "./GiftCard";
 import { PollCard } from "./PollCard";
 import { dimmedBySpotlight } from "@revolt/common/lib/spotlight";
 import { ToneKey, toneOf } from "@revolt/common/lib/tones";
@@ -328,6 +328,9 @@ export function Message(props: Props) {
         </Match>
         <Match when={props.message.content?.startsWith("[CALL_START_EVENT:") || props.message.content?.startsWith("[CALL_END_EVENT:") || props.message.content === "[CALL_START_EVENT]"}>
           <CallEventCard message={props.message} />
+        </Match>
+        <Match when={props.message.content?.match(GENESIS_GIFT_MESSAGE)}>
+          {(m) => <GenesisGiftCard id={m()[1]} />}
         </Match>
         <Match when={props.message.content?.match(GIFT_MESSAGE)}>
           {(m) => <GiftCard id={m()[1]} />}

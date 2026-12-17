@@ -5,11 +5,15 @@ import { styled } from "styled-system/jsx";
 
 import { useClient } from "@revolt/client";
 import {
+  claimGenesisGift,
   claimGift,
+  genesisGiftInfo,
   giftInfo,
   refreshFrames,
   refreshNames,
 } from "@revolt/common/lib/gangio";
+import { markGenesis } from "@revolt/app/interface/GenesisIcon";
+import { triggerGenesisGiftPopup } from "@revolt/client/src/interface/GenesisGiftPopup";
 import { useState } from "@revolt/state";
 import { Avatar, StyledName } from "@revolt/ui";
 
@@ -230,5 +234,150 @@ const Status = styled("div", {
     fontWeight: 700,
     color: "var(--md-sys-color-outline)",
     paddingInline: "6px",
+  },
+});
+
+/**
+ * A Genesis Membership gift sent in a DM, claimable with a celebration popup
+ */
+export function GenesisGiftCard(props: { id: string }) {
+  const { t } = useLingui();
+  const state = useState();
+  const client = useClient();
+  const token = () => state.auth.getSession()?.token;
+
+  const [info, { mutate }] = createResource(
+    () => props.id,
+    (id) => genesisGiftInfo(token(), id).catch(() => null),
+  );
+  const [busy, setBusy] = createSignal(false);
+  const [error, setError] = createSignal<string>();
+
+  async function claim() {
+    const g = info();
+    if (!g || busy()) return;
+    setBusy(true);
+    setError();
+    try {
+      await claimGenesisGift(token(), props.id);
+      mutate((cur) => (cur ? { ...cur, status: "claimed" } : cur));
+      const meId = client().user?.id;
+      if (meId) markGenesis(meId);
+      triggerGenesisGiftPopup({
+        id: g.id,
+        from: g.from,
+        from_name: g.from_name,
+        from_username: null,
+        days: g.days,
+        at: g.at,
+      });
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Show
+      when={info()}
+      fallback={
+        <Card data-dim="">
+          <Trans>Genesis gift unavailable</Trans>
+        </Card>
+      }
+    >
+      {(g) => {
+        const dur = () => (g().days >= 365 ? t`1 Year of Genesis` : t`1 Month of Genesis`);
+        const fromText = () => {
+          const name = g().from_name;
+          return t`${name} gifted you Genesis Membership`;
+        };
+        return (
+          <GenesisDMCard data-claimed={g().status !== "pending" ? "" : undefined}>
+            <div class="crest">
+              <img src="/assets/badges/genesis-tier-1.svg" alt="" />
+            </div>
+            <Body>
+              <Eyebrow>
+                {g().mine ? fromText() : <Trans>You gifted Genesis Membership</Trans>}
+              </Eyebrow>
+              <Title>{dur()}</Title>
+              <Show when={error()}>
+                <ErrorText>{error()}</ErrorText>
+              </Show>
+            </Body>
+            <Switch>
+              <Match when={g().status === "claimed"}>
+                <Status>
+                  ✓ <Trans>Activated</Trans>
+                </Status>
+              </Match>
+              <Match when={g().status === "refunded"}>
+                <Status>
+                  <Trans>Refunded</Trans>
+                </Status>
+              </Match>
+              <Match when={g().mine && g().status === "pending"}>
+                <GenesisClaimBtn disabled={busy()} onClick={claim}>
+                  <Show when={!busy()} fallback={<Trans>Activating…</Trans>}>
+                    <Trans>Activate</Trans>
+                  </Show>
+                </GenesisClaimBtn>
+              </Match>
+              <Match when={!g().mine && g().status === "pending"}>
+                <Status>
+                  <Trans>Pending</Trans>
+                </Status>
+              </Match>
+            </Switch>
+          </GenesisDMCard>
+        );
+      }}
+    </Show>
+  );
+}
+
+const GenesisDMCard = styled("div", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "14px",
+    padding: "14px 18px",
+    marginTop: "6px",
+    maxWidth: "460px",
+    borderRadius: "16px",
+    border: "1px solid rgba(168, 85, 247, 0.35)",
+    background: "linear-gradient(135deg, rgba(124, 92, 255, 0.16), rgba(192, 38, 211, 0.12))",
+    boxShadow: "0 10px 30px -12px rgba(124, 92, 255, 0.45)",
+    "& .crest": {
+      width: "48px",
+      height: "48px",
+      flexShrink: 0,
+      display: "grid",
+      placeItems: "center",
+      borderRadius: "12px",
+      background: "rgba(124, 92, 255, 0.22)",
+      "& img": { width: "36px", height: "36px" },
+    },
+    "&[data-claimed]": { opacity: 0.78 },
+  },
+});
+
+const GenesisClaimBtn = styled("button", {
+  base: {
+    flexShrink: 0,
+    padding: "9px 18px",
+    borderRadius: "999px",
+    border: "none",
+    cursor: "pointer",
+    fontWeight: 800,
+    fontSize: "13.5px",
+    color: "#fff",
+    background: "linear-gradient(135deg, #7c5cff 0%, #c026d3 100%)",
+    boxShadow: "0 6px 18px -4px rgba(168, 85, 247, 0.6)",
+    transition: "transform 0.15s, filter 0.15s",
+    _hover: { transform: "translateY(-1px)", filter: "brightness(1.08)" },
+    _disabled: { opacity: 0.6, cursor: "default", transform: "none" },
   },
 });

@@ -248,18 +248,20 @@ export function ServerMemberSidebar(props: Props) {
 
   const elements = createMemo(() => {
     const elements: (
-      | { t: 0; name: string; count: number }
+      | { t: 0; roleId?: string; name: string; count: number }
       | { t: 1; member: ServerMember }
     )[] = [];
 
     // Create elements
     for (const role of roles()) {
-      const roleElement = objectCache.get(role.role.name + role.members.length);
+      const roleId = role.role.id !== "default" && role.role.id !== "offline" ? role.role.id : undefined;
+      const roleElement = objectCache.get((roleId ?? role.role.name) + role.members.length);
       if (roleElement) {
         elements.push(roleElement);
       } else {
         elements.push({
           t: 0,
+          roleId,
           name: role.role.name,
           count: role.members.length,
         });
@@ -284,7 +286,7 @@ export function ServerMemberSidebar(props: Props) {
     // Populate cache
     for (const element of elements) {
       if (element.t === 0) {
-        objectCache.set(element.name + element.count, element);
+        objectCache.set((element.roleId ?? element.name) + element.count, element);
       } else {
         objectCache.set(element.member.id, element);
       }
@@ -334,6 +336,9 @@ export function ServerMemberSidebar(props: Props) {
               <Switch
                 fallback={
                   <CategoryTitle>
+                    <Show when={(item.item as { roleId?: string }).roleId}>
+                      {(rid) => <RoleIcon serverId={props.channel.serverId} roleId={rid()} size={15} />}
+                    </Show>
                     <span class="name">{(item.item as { name: string }).name}</span>
                     <span class="count">{(item.item as { count: number }).count}</span>
                   </CategoryTitle>
@@ -813,9 +818,6 @@ function Member(props: { user?: User; member?: ServerMember }) {
         />
         <NameStatusStack>
           <div class="name-row">
-            <Show when={props.member}>
-              <RoleIcon serverId={props.member?.id.server} roleIds={props.member?.roles} size={16} />
-            </Show>
             {/* styled name fonts are wide: shrink the name to fit next to the tags */}
             <FitText style={{ "font-size": "15px", "line-height": "1.25", "font-weight": 600 }}>
               <Username

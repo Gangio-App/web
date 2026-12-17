@@ -1,16 +1,18 @@
-import { For, Match, Show, Switch, createEffect, createResource, createSignal, onCleanup, onMount } from "solid-js";
+import { For, Match, Show, Switch, createEffect, createMemo, createResource, createSignal, onCleanup, onMount } from "solid-js";
 import { Portal } from "solid-js/web";
 
 import { useNavigate } from "@revolt/routing";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
+import type { User } from "stoat.js";
 import { styled } from "styled-system/jsx";
 
 import { GangCoin } from "@revolt/app/interface/GangCoin";
 import { GENESIS_TIERS, genesisTierIcon, markGenesis } from "@revolt/app/interface/GenesisIcon";
 import { useClient } from "@revolt/client";
+import { sentGenesisGift } from "@revolt/common/lib/gangio";
 import { useState } from "@revolt/state";
-import { Header, main } from "@revolt/ui";
+import { Avatar, Header, main } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { BoostSlots, CompareTable, FloatingBuy, GenesisFaq, GenesisHero, LookPreview, PerkShowcase, TierLadder, useTierNames } from "./GenesisShowcase";
@@ -109,6 +111,7 @@ export function Genesis() {
   const [copied, setCopied] = createSignal<string>();
   /** The product whose purchase panel is open */
   const [pick, setPick] = createSignal<string>();
+  const [giftTo, setGiftTo] = createSignal<User>();
   const [giftOpen, setGiftOpen] = createSignal(false);
   const [tab, setTab] = createSignal<"home" | "plans" | "compare">("home");
   const trial = () => !!me()?.trial_eligible;
@@ -489,13 +492,19 @@ export function Genesis() {
                 planKey={key}
                 plans={catalog()!.plans}
                 trial={trial()}
-                onClose={() => setPick(undefined)}
+                recipient={giftTo()}
+                onClose={() => {
+                  setPick(undefined);
+                  setGiftTo(undefined);
+                }}
                 onGenesis={() => {
                   setPick(undefined);
+                  setGiftTo(undefined);
                   waitForGenesis(true);
                 }}
                 onPaid={() => {
                   setPick(undefined);
+                  setGiftTo(undefined);
                   refetch();
                   setTimeout(() => refetch(), 4000);
                 }}
@@ -594,8 +603,9 @@ export function Genesis() {
           catalog={catalog()}
           busy={!!busy()}
           onClose={() => setGiftOpen(false)}
-          onBuy={(planKey) => {
+          onBuy={(planKey, recipient) => {
             setGiftOpen(false);
+            setGiftTo(recipient);
             setPick(planKey);
           }}
         />
@@ -660,16 +670,20 @@ function PurchasePanel(props: {
   planKey: string;
   plans: Record<string, Plan>;
   trial: boolean;
+  recipient?: User;
   onClose: () => void;
   onPaid: () => void;
   onGenesis: () => void;
 }) {
   const { t } = useLingui();
   const state = useState();
+  const navigate = useNavigate();
   const [key, setKey] = createSignal(props.planKey);
   const [agree, setAgree] = createSignal(false);
   const [step, setStep] = createSignal<"review" | "pay" | "done">("review");
   const [url, setUrl] = createSignal<string>();
+  const [dmChannelId, setDmChannelId] = createSignal<string>();
+  let giftSent = false;
   let win: Window | null = null;
   let watch: number | undefined;
   let embedded: PolarCheckout | undefined;
@@ -684,6 +698,32 @@ function PurchasePanel(props: {
   // Genesis gets the full welcome screen instead of the small thank-you
   createEffect(() => {
     if (step() === "done" && kind() === "genesis") props.onGenesis();
+  });
+
+  // Friend gift: poll for the created gift record and send the interactive DM card
+  createEffect(() => {
+    const to = props.recipient;
+    if (step() !== "done" || !to || giftSent) return;
+    giftSent = true;
+    const tk = state.auth.getSession()?.token;
+    let tries = 0;
+    const poll = setInterval(async () => {
+      tries++;
+      try {
+        const res = await sentGenesisGift(tk, to.id);
+        if (res.gift?.id) {
+          clearInterval(poll);
+          const dm = await to.openDM();
+          await dm.sendMessage({ content: `gangio:genesis-gift/${res.gift.id}` });
+          setDmChannelId(dm.id);
+          return;
+        }
+      } catch {
+        // retry
+      }
+      if (tries >= 20) clearInterval(poll);
+    }, 1200);
+    onCleanup(() => clearInterval(poll));
   });
 
   const close = () => {
@@ -792,7 +832,10 @@ function PurchasePanel(props: {
     setError(undefined);
     setLoading(true);
     try {
-      const { url } = await call<{ url: string }>("checkout", state.auth.getSession()?.token, { product: key() });
+      const { url } = await call<{ url: string }>("checkout", state.auth.getSession()?.token, {
+        product: key(),
+        ...(props.recipient ? { to: props.recipient.id } : {}),
+      });
       setUrl(url);
       setStep("pay");
       if (await payEmbedded(url)) return;
@@ -1011,7 +1054,17 @@ function PurchasePanel(props: {
                   <Show
                     when={kind() === "genesis"}
                     fallback={
-                      <Show when={kind() === "coins"} fallback={<Trans>Your gift code is on its way</Trans>}>
+                      <Show
+                        when={kind() === "coins"}
+                        fallback={
+                          <Show
+                            when={props.recipient}
+                            fallback={<Trans>Your gift code is on its way</Trans>}
+                          >
+                            <Trans>Gift sent to {props.recipient!.displayName}!</Trans>
+                          </Show>
+                        }
+                      >
                         <Trans>Coins on the way!</Trans>
                       </Show>
                     }
@@ -1020,11 +1073,31 @@ function PurchasePanel(props: {
                   </Show>
                 </h3>
                 <p>
-                  <Trans>It can take a few seconds to show up. Thanks for supporting Gangio.</Trans>
+                  <Show
+                    when={props.recipient}
+                    fallback={<Trans>It can take a few seconds to show up. Thanks for supporting Gangio.</Trans>}
+                  >
+                    <Trans>They'll get a notification and an interactive gift card in your DM to activate it.</Trans>
+                  </Show>
                 </p>
-                <button class="go" onClick={close}>
-                  <Trans>Done</Trans>
-                </button>
+                <div style={{ display: "flex", gap: "10px" }}>
+                  <Show when={dmChannelId()}>
+                    {(cid) => (
+                      <button
+                        class="back"
+                        onClick={() => {
+                          navigate(`/channel/${cid()}`);
+                          close();
+                        }}
+                      >
+                        <Trans>Open DM</Trans>
+                      </button>
+                    )}
+                  </Show>
+                  <button class="go" onClick={close}>
+                    <Trans>Done</Trans>
+                  </button>
+                </div>
               </div>
             </Match>
           </Switch>
@@ -1590,16 +1663,36 @@ const BarActions = styled("div", {
 });
 
 /**
- * Micup-inspired Genesis gifting modal in Gangio's style
+ * Micup-inspired 2-step Genesis gifting modal in Gangio's style:
+ * Step 1: Who is this gift for? (friend picker)
+ * Step 2: Send a gift (plan selection + confirm)
  */
 function GenesisGiftModal(props: {
   catalog: Catalog | undefined;
   busy: boolean;
   onClose: () => void;
-  onBuy: (planKey: "gift_genesis_1m" | "gift_genesis_12m") => void;
+  onBuy: (planKey: "gift_genesis_1m" | "gift_genesis_12m", recipient: User) => void;
 }) {
   const { t } = useLingui();
+  const client = useClient();
+  const [query, setQuery] = createSignal("");
+  const [recipient, setRecipient] = createSignal<User>();
   const [selected, setSelected] = createSignal<"gift_genesis_12m" | "gift_genesis_1m">("gift_genesis_12m");
+  const [agree, setAgree] = createSignal(false);
+
+  const friends = createMemo(() =>
+    client()
+      .users.toList()
+      .filter((u) => u.relationship === "Friend" && !u.bot)
+      .sort((a, b) => Number(b.online) - Number(a.online) || a.displayName.localeCompare(b.displayName)),
+  );
+  const shown = () => {
+    const q = query().trim().toLowerCase();
+    return q
+      ? friends().filter((u) => u.displayName.toLowerCase().includes(q) || u.username.toLowerCase().includes(q))
+      : friends();
+  };
+
   const plan = (k: string) => props.catalog?.plans[k];
   const ready = () => !!props.catalog?.ready && !!plan(selected())?.available;
 
@@ -1612,79 +1705,157 @@ function GenesisGiftModal(props: {
   return (
     <Portal>
       <Overlay onClick={(e) => e.target === e.currentTarget && props.onClose()}>
-        <GiftSheet role="dialog" aria-modal="true" aria-label={t`Gift Genesis`}>
-          <div class="hero">
+        <GiftSheet
+          role="dialog"
+          aria-modal="true"
+          data-wide={recipient() ? "" : undefined}
+          aria-label={recipient() ? t`Send a gift` : t`Who is this gift for?`}
+        >
+          <div class="top">
+            <div class="title-wrap">
+              <Show when={recipient()}>
+                <button type="button" class="icon-back" aria-label={t`Back`} onClick={() => { setRecipient(undefined); setAgree(false); }}>
+                  <Symbol size={18}>arrow_back</Symbol>
+                </button>
+              </Show>
+              <h2>
+                <Show when={recipient()} fallback={<Trans>Who is this gift for?</Trans>}>
+                  <Trans>Send a gift</Trans>
+                </Show>
+              </h2>
+            </div>
             <button type="button" class="x" aria-label={t`Close`} onClick={props.onClose}>
               <Symbol size={18}>close</Symbol>
             </button>
-            <img src={GENESIS_BADGE} alt="" />
-            <h2>
-              <Trans>Gift Genesis</Trans>
-            </h2>
-            <p>
-              <Trans>Pay once and get a gift link or code to share with a friend. Gifts never renew.</Trans>
-            </p>
           </div>
-          <div class="body">
-            <div class="options">
-              <button
-                type="button"
-                class="option"
-                data-on={selected() === "gift_genesis_12m" ? "" : undefined}
-                onClick={() => setSelected("gift_genesis_12m")}
-              >
-                <span class="radio" />
-                <span class="meta">
-                  <strong>
-                    <Trans>1 year</Trans>
-                    <span class="save">
-                      <Trans>Save 17%</Trans>
-                    </span>
-                  </strong>
-                  <small>
-                    <Trans>12 months of Genesis perks & monthly coins</Trans>
-                  </small>
-                </span>
-                <span class="price">{plan("gift_genesis_12m")?.price ?? "—"}</span>
-              </button>
-              <button
-                type="button"
-                class="option"
-                data-on={selected() === "gift_genesis_1m" ? "" : undefined}
-                onClick={() => setSelected("gift_genesis_1m")}
-              >
-                <span class="radio" />
-                <span class="meta">
-                  <strong>
-                    <Trans>1 month</Trans>
-                  </strong>
-                  <small>
-                    <Trans>1 month of Genesis perks & 1,000 coins</Trans>
-                  </small>
-                </span>
-                <span class="price">{plan("gift_genesis_1m")?.price ?? "—"}</span>
-              </button>
-            </div>
-            <Show when={props.catalog && !ready()}>
-              <p class="note">
-                <Trans>Gifts aren't available right now.</Trans>
-              </p>
-            </Show>
-          </div>
-          <div class="foot">
-            <button type="button" class="back" onClick={props.onClose}>
-              <Trans>Cancel</Trans>
-            </button>
-            <button
-              type="button"
-              class="go"
-              disabled={!ready() || props.busy}
-              onClick={() => props.onBuy(selected())}
-            >
-              <Symbol size={18} fill>redeem</Symbol>
-              <Trans>Buy gift</Trans>
-            </button>
-          </div>
+
+          <Show
+            when={recipient()}
+            fallback={
+              <div class="step1">
+                <div class="search">
+                  <Symbol size={18}>search</Symbol>
+                  <input
+                    autofocus
+                    placeholder={t`Search friends`}
+                    value={query()}
+                    onInput={(e) => setQuery(e.currentTarget.value)}
+                  />
+                </div>
+                <div class="friends">
+                  <Show
+                    when={shown().length}
+                    fallback={
+                      <div class="empty">
+                        <Show when={friends().length} fallback={<Trans>Add some friends to send them Genesis gifts.</Trans>}>
+                          <Trans>No friends match that.</Trans>
+                        </Show>
+                      </div>
+                    }
+                  >
+                    <For each={shown()}>
+                      {(u) => (
+                        <div class="friend-row">
+                          <Avatar size={36} src={u.animatedAvatarURL} fallback={u.displayName} />
+                          <div class="who">
+                            <strong>{u.displayName}</strong>
+                            <span>@{u.username}</span>
+                          </div>
+                          <button type="button" class="pick-btn" onClick={() => setRecipient(u)}>
+                            <Trans>Gift</Trans>
+                          </button>
+                        </div>
+                      )}
+                    </For>
+                  </Show>
+                </div>
+              </div>
+            }
+          >
+            {(to) => (
+              <>
+                <div class="step2">
+                  <div class="art-box">
+                    <div class="art-glow" />
+                    <img src={GENESIS_BADGE} alt="" />
+                  </div>
+                  <div class="details">
+                    <div class="recipient">
+                      <Avatar size={38} src={to().animatedAvatarURL} fallback={to().displayName} />
+                      <div>
+                        <small><Trans>Gift for</Trans></small>
+                        <strong>{to().displayName}</strong>
+                        <span>@{to().username}</span>
+                      </div>
+                    </div>
+
+                    <div class="options">
+                      <button
+                        type="button"
+                        class="option"
+                        data-on={selected() === "gift_genesis_1m" ? "" : undefined}
+                        onClick={() => setSelected("gift_genesis_1m")}
+                      >
+                        <span class="radio" />
+                        <span class="meta">
+                          <strong><Trans>Genesis · 1 month</Trans></strong>
+                        </span>
+                        <span class="price">{plan("gift_genesis_1m")?.price ?? "—"}</span>
+                      </button>
+                      <button
+                        type="button"
+                        class="option"
+                        data-on={selected() === "gift_genesis_12m" ? "" : undefined}
+                        onClick={() => setSelected("gift_genesis_12m")}
+                      >
+                        <span class="radio" />
+                        <span class="meta">
+                          <strong>
+                            <Trans>Genesis · 1 year</Trans>
+                            <span class="save"><Trans>Save 17%</Trans></span>
+                          </strong>
+                        </span>
+                        <span class="price">{plan("gift_genesis_12m")?.price ?? "—"}</span>
+                      </button>
+                    </div>
+
+                    <div class="summary-price">
+                      <span>{selected() === "gift_genesis_12m" ? t`Genesis · 1 year` : t`Genesis · 1 month`}</span>
+                      <strong>{plan(selected())?.price ?? "—"}</strong>
+                    </div>
+
+                    <label class="agree">
+                      <input type="checkbox" checked={agree()} onChange={(e) => setAgree(e.currentTarget.checked)} />
+                      <span>
+                        <Trans>
+                          I want this gift delivered right after payment and understand gift purchases do not auto-renew.
+                        </Trans>
+                      </span>
+                    </label>
+
+                    <Show when={props.catalog && !ready()}>
+                      <p class="note"><Trans>Gifts aren't available right now.</Trans></p>
+                    </Show>
+                  </div>
+                </div>
+
+                <div class="foot">
+                  <button type="button" class="back" onClick={() => { setRecipient(undefined); setAgree(false); }}>
+                    <Trans>Cancel</Trans>
+                  </button>
+                  <button
+                    type="button"
+                    class="go"
+                    disabled={!ready() || !agree() || props.busy}
+                    onClick={() => props.onBuy(selected(), to())}
+                  >
+                    <Symbol size={18} fill>redeem</Symbol>
+                    <Trans>Purchase</Trans>
+                  </button>
+                </div>
+              </>
+            )}
+          </Show>
         </GiftSheet>
       </Overlay>
     </Portal>
@@ -1701,44 +1872,138 @@ const GiftSheet = styled("div", {
     background: "var(--md-sys-color-surface-container)",
     boxShadow: "0 24px 64px -16px rgba(0, 0, 0, 0.65), inset 0 0 0 1px var(--gangio-divider)",
     animation: "gangioMenuRise 0.24s cubic-bezier(.23, 1, .32, 1)",
+    transition: "max-width 0.22s ease",
+    "&[data-wide]": { maxWidth: "600px" },
     "& button": { font: "inherit", cursor: "pointer" },
-    "& .hero": {
-      position: "relative",
+    "& .top": {
       display: "flex",
-      flexDirection: "column",
       alignItems: "center",
-      textAlign: "center",
-      padding: "26px 24px 20px",
-      background: "radial-gradient(120% 100% at 50% 0%, rgba(124, 92, 255, 0.28), transparent 72%)",
+      justifyContent: "space-between",
+      padding: "16px 20px",
       borderBottom: "1px solid var(--gangio-divider)",
-      "& img": { width: "48px", height: "48px", marginBottom: "10px" },
-      "& h2": { margin: "0 0 6px", fontSize: "20px", fontWeight: 800 },
-      "& p": { margin: 0, maxWidth: "340px", fontSize: "13px", color: "var(--md-sys-color-on-surface-variant)" },
+      "& .title-wrap": { display: "flex", alignItems: "center", gap: "8px" },
+      "& h2": { margin: 0, fontSize: "18px", fontWeight: 800 },
     },
-    "& .x": {
-      position: "absolute",
-      top: "12px",
-      right: "12px",
+    "& .icon-back": {
       display: "grid",
       placeItems: "center",
-      width: "32px",
-      height: "32px",
+      width: "28px",
+      height: "28px",
+      border: "none",
+      borderRadius: "50%",
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "transparent",
+      _hover: { background: "rgba(255,255,255,0.08)", color: "var(--md-sys-color-on-surface)" },
+    },
+    "& .x": {
+      display: "grid",
+      placeItems: "center",
+      width: "30px",
+      height: "30px",
       border: "none",
       borderRadius: "50%",
       color: "var(--md-sys-color-on-surface-variant)",
       background: "transparent",
       _hover: { background: "rgba(255,255,255,0.08)" },
     },
-    "& .body": { padding: "16px 20px" },
-    "& .options": { display: "flex", flexDirection: "column", gap: "10px" },
+    "& .step1": { padding: "16px 20px 20px", display: "flex", flexDirection: "column", gap: "12px" },
+    "& .search": {
+      display: "flex",
+      alignItems: "center",
+      gap: "8px",
+      height: "38px",
+      padding: "0 12px",
+      borderRadius: "10px",
+      background: "var(--md-sys-color-surface-container-high)",
+      color: "var(--md-sys-color-on-surface-variant)",
+      "& input": {
+        flex: 1,
+        border: "none",
+        outline: "none",
+        background: "transparent",
+        color: "var(--md-sys-color-on-surface)",
+        font: "inherit",
+        fontSize: "14px",
+      },
+    },
+    "& .friends": {
+      display: "flex",
+      flexDirection: "column",
+      gap: "4px",
+      maxHeight: "320px",
+      overflowY: "auto",
+    },
+    "& .empty": {
+      padding: "28px 12px",
+      textAlign: "center",
+      fontSize: "13.5px",
+      color: "var(--md-sys-color-on-surface-variant)",
+    },
+    "& .friend-row": {
+      display: "flex",
+      alignItems: "center",
+      gap: "10px",
+      padding: "8px 10px",
+      borderRadius: "10px",
+      transition: "background 0.12s",
+      _hover: { background: "var(--md-sys-color-surface-container-high)" },
+      "& .who": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column" },
+      "& .who strong": { fontSize: "14px", fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+      "& .who span": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
+      "& .pick-btn": {
+        height: "30px",
+        padding: "0 14px",
+        border: "none",
+        borderRadius: "8px",
+        fontSize: "13px",
+        fontWeight: 700,
+        color: "var(--md-sys-color-on-surface)",
+        background: "var(--md-sys-color-surface-container-highest)",
+        _hover: { background: "#7c5cff", color: "#fff" },
+      },
+    },
+    "& .step2": {
+      display: "grid",
+      gridTemplateColumns: "180px 1fr",
+      gap: "18px",
+      padding: "20px",
+      "@media (max-width: 560px)": { gridTemplateColumns: "1fr" },
+    },
+    "& .art-box": {
+      position: "relative",
+      display: "grid",
+      placeItems: "center",
+      minHeight: "150px",
+      borderRadius: "14px",
+      overflow: "hidden",
+      background: "var(--md-sys-color-surface-container-high)",
+      border: "1px solid rgba(168, 85, 247, 0.25)",
+      "& .art-glow": {
+        position: "absolute",
+        inset: 0,
+        background: "radial-gradient(circle, rgba(124, 92, 255, 0.38) 0%, transparent 72%)",
+      },
+      "& img": { position: "relative", width: "68px", height: "68px", filter: "drop-shadow(0 8px 20px rgba(124, 92, 255, 0.6))" },
+    },
+    "& .details": { display: "flex", flexDirection: "column", gap: "12px", minWidth: 0 },
+    "& .recipient": {
+      display: "flex",
+      alignItems: "center",
+      gap: "10px",
+      "& div": { display: "flex", flexDirection: "column", lineHeight: 1.25 },
+      "& small": { fontSize: "11px", color: "var(--md-sys-color-on-surface-variant)", fontWeight: 700 },
+      "& strong": { fontSize: "14.5px", fontWeight: 800 },
+      "& span": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
+    },
+    "& .options": { display: "flex", flexDirection: "column", gap: "8px" },
     "& .option": {
       display: "flex",
       alignItems: "center",
-      gap: "12px",
+      gap: "10px",
       width: "100%",
-      padding: "14px",
+      padding: "10px 12px",
       border: "none",
-      borderRadius: "12px",
+      borderRadius: "10px",
       textAlign: "left",
       color: "inherit",
       background: "var(--md-sys-color-surface-container-high)",
@@ -1747,31 +2012,48 @@ const GiftSheet = styled("div", {
       _hover: { background: "var(--md-sys-color-surface-container-highest)" },
       "&[data-on]": { boxShadow: "inset 0 0 0 1.5px #7c5cff" },
       "& .radio": {
-        width: "18px",
-        height: "18px",
+        width: "16px",
+        height: "16px",
         borderRadius: "50%",
         flexShrink: 0,
         border: "2px solid var(--md-sys-color-on-surface-variant)",
       },
       "&[data-on] .radio": {
         borderColor: "#7c5cff",
-        boxShadow: "inset 0 0 0 4px var(--md-sys-color-surface-container-high)",
+        boxShadow: "inset 0 0 0 3.5px var(--md-sys-color-surface-container-high)",
         background: "#7c5cff",
       },
-      "& .meta": { flex: 1, display: "flex", flexDirection: "column", gap: "2px" },
-      "& .meta strong": { display: "flex", alignItems: "center", gap: "8px", fontSize: "14.5px", fontWeight: 700 },
-      "& .meta small": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
+      "& .meta": { flex: 1 },
+      "& .meta strong": { display: "flex", alignItems: "center", gap: "6px", fontSize: "13.5px", fontWeight: 700 },
       "& .save": {
-        padding: "2px 7px",
+        padding: "2px 6px",
         borderRadius: "999px",
-        fontSize: "11px",
+        fontSize: "10.5px",
         fontWeight: 700,
         color: "#10b981",
         background: "rgba(16, 185, 129, 0.16)",
       },
-      "& .price": { fontSize: "15px", fontWeight: 800 },
+      "& .price": { fontSize: "13.5px", fontWeight: 800 },
     },
-    "& .note": { margin: "12px 0 0", fontSize: "12.5px", color: "var(--md-sys-color-on-surface-variant)", textAlign: "center" },
+    "& .summary-price": {
+      display: "flex",
+      alignItems: "baseline",
+      justifyContent: "space-between",
+      paddingTop: "4px",
+      "& span": { fontSize: "12.5px", color: "var(--md-sys-color-on-surface-variant)" },
+      "& strong": { fontSize: "22px", fontWeight: 900 },
+    },
+    "& .agree": {
+      display: "flex",
+      alignItems: "flex-start",
+      gap: "8px",
+      fontSize: "11.5px",
+      lineHeight: 1.4,
+      color: "var(--md-sys-color-on-surface-variant)",
+      cursor: "pointer",
+      "& input": { marginTop: "2px", accentColor: "#7c5cff" },
+    },
+    "& .note": { margin: 0, fontSize: "12.5px", color: "var(--md-sys-color-on-surface-variant)" },
     "& .foot": {
       display: "flex",
       justifyContent: "flex-end",
@@ -1780,7 +2062,7 @@ const GiftSheet = styled("div", {
       borderTop: "1px solid var(--gangio-divider)",
     },
     "& .back": {
-      height: "40px",
+      height: "38px",
       padding: "0 14px",
       border: "none",
       borderRadius: "10px",
@@ -1793,7 +2075,7 @@ const GiftSheet = styled("div", {
       display: "inline-flex",
       alignItems: "center",
       gap: "6px",
-      height: "40px",
+      height: "38px",
       padding: "0 18px",
       border: "none",
       borderRadius: "10px",

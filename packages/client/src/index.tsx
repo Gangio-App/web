@@ -31,6 +31,7 @@ import { StateContext, SyncWorker, useState } from "@revolt/state";
 import { FloatingManager, LoadTheme } from "@revolt/ui";
 import { TagCardHost } from "@revolt/app/interface/ServerTagCard";
 import { GenesisCardHost } from "@revolt/app/interface/GenesisCard";
+import { GenesisGiftPopupHost } from "./interface/GenesisGiftPopup";
 
 /* @refresh reload */
 import "@revolt/ui/styles";
@@ -153,6 +154,7 @@ function MountContext(props: { children?: JSX.Element }) {
                 <FloatingManager />
                 <TagCardHost />
                 <GenesisCardHost />
+                <GenesisGiftPopupHost />
                 <UpdatePrompt />
               </QueryClientProvider>
             </VoiceContext>

@@ -427,6 +427,47 @@ export async function refreshNames() {
 // which renders as a card the recipient can claim.
 
 export const GIFT_MESSAGE = /^gangio:gift\/([a-f0-9]{16})$/;
+export const GENESIS_GIFT_MESSAGE = /^gangio:genesis-gift\/([a-f0-9]{16})$/;
+
+export interface GenesisGiftPending {
+  id: string;
+  from: string;
+  from_name: string;
+  from_username: string | null;
+  days: number;
+  at: string;
+}
+
+export interface GenesisGiftInfo {
+  id: string;
+  from: string;
+  from_name: string;
+  to: string;
+  days: number;
+  status: "pending" | "claimed" | "refunded";
+  mine: boolean;
+  at: string;
+}
+
+async function billingGiftCall<T>(path: string, token: string | undefined, body: Record<string, unknown> = {}) {
+  const res = await fetch(`/api/billing/public/gift/${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token, ...body }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error ?? "Request failed");
+  return data as T;
+}
+
+export const pendingGenesisGifts = (token: string | undefined) =>
+  billingGiftCall<{ gifts: GenesisGiftPending[] }>("pending", token);
+export const sentGenesisGift = (token: string | undefined, to: string) =>
+  billingGiftCall<{ gift: { id: string; days: number; status: string } | null }>("sent", token, { to });
+export const genesisGiftInfo = (token: string | undefined, id: string) =>
+  billingGiftCall<GenesisGiftInfo>("info", token, { id });
+export const claimGenesisGift = (token: string | undefined, id: string) =>
+  billingGiftCall<{ ok: true; days: number; until: string; from: string }>("claim", token, { id });
 
 export interface GiftOptions {
   balance: number;

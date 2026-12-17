@@ -75,33 +75,34 @@ export function Friends() {
 
   return (
     <Base>
-      <Header placement="primary">
-        <HeaderIcon>
-          <Symbol>group</Symbol>
-        </HeaderIcon>
-        <Trans>Friends</Trans>
-        <Tabs>
-          <i class="sep" />
-          <For each={tabs()}>
-            {(item) => (
-              <button type="button" data-on={tab() === item.id ? "" : undefined} onClick={() => setTab(item.id)}>
-                {item.label}
-                <Show when={item.count}>
-                  <b>{item.count}</b>
-                </Show>
-              </button>
-            )}
-          </For>
-          <button type="button" class="add" data-on={tab() === "add" ? "" : undefined} onClick={() => setTab("add")}>
-            <Symbol size={18}>person_add</Symbol>
-            <Trans>Add Friend</Trans>
-          </button>
-        </Tabs>
-      </Header>
+      <MainCol>
+        <Header placement="primary">
+          <HeaderIcon>
+            <Symbol>group</Symbol>
+          </HeaderIcon>
+          <Trans>Friends</Trans>
+          <Tabs>
+            <i class="sep" />
+            <For each={tabs()}>
+              {(item) => (
+                <button type="button" data-on={tab() === item.id ? "" : undefined} onClick={() => setTab(item.id)}>
+                  {item.label}
+                  <Show when={item.count}>
+                    <b>{item.count}</b>
+                  </Show>
+                </button>
+              )}
+            </For>
+            <button type="button" class="add" data-on={tab() === "add" ? "" : undefined} onClick={() => setTab("add")}>
+              <Symbol size={18}>person_add</Symbol>
+              <Trans>Add Friend</Trans>
+            </button>
+          </Tabs>
+        </Header>
 
-      <main class={main()}>
-        <Body>
-          <Column use:scrollable>
+        <main class={main()}>
+          <Body>
+            <Column use:scrollable>
             <Show when={tab() !== "add"} fallback={<AddFriend />}>
               <Search>
                 <Symbol size={18}>search</Symbol>
@@ -131,11 +132,12 @@ export function Friends() {
               </Show>
             </Show>
           </Column>
-          <Side>
-            <ActiveNow />
-          </Side>
         </Body>
       </main>
+      </MainCol>
+      <Side>
+        <ActiveNow />
+      </Side>
     </Base>
   );
 }
@@ -392,7 +394,11 @@ function Empty(props: { tab: Tab; searching: boolean; onAdd: () => void }) {
 }
 
 const Base = styled("div", {
-  base: { width: "100%", display: "flex", flexDirection: "column", minHeight: 0 },
+  base: { width: "100%", display: "flex", flexDirection: "row", minHeight: 0 },
+});
+
+const MainCol = styled("div", {
+  base: { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", minHeight: 0 },
 });
 
 const Tabs = styled("div", {
