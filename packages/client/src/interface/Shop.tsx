@@ -132,6 +132,14 @@ export function Shop() {
   const [cart, setCart] = createSignal<ShopItem[]>([]);
   const [cartOpen, setCartOpen] = createSignal(false);
   const [cartBusy, setCartBusy] = createSignal(false);
+  const [cartDone, setCartDone] = createSignal(false);
+  const [sortOpen, setSortOpen] = createSignal(false);
+
+  const SORT_OPTIONS: { id: "featured" | "low" | "high"; label: () => string }[] = [
+    { id: "featured", label: () => t`Featured` },
+    { id: "low", label: () => t`Price: low to high` },
+    { id: "high", label: () => t`Price: high to low` },
+  ];
 
   const inCart = (id: string) => cart().some((i) => i.id === id);
   const toggleCart = (item: ShopItem) => {
@@ -153,12 +161,11 @@ export function Shop() {
         bought++;
       }
       setCart([]);
-      setCartOpen(false);
+      setCartDone(true);
       refreshFrames();
       refreshNameplates();
       refreshProfileFrames();
       refreshNames();
-      say(t`Purchased ${bought} items!`);
     } catch (e) {
       if (bought > 0) setCart((prev) => prev.slice(bought));
       say((e as Error).message, true);
@@ -696,7 +703,14 @@ export function Shop() {
               )}
             </Show>
             <Tooltip content={() => t`Cart`} placement="bottom" aria={t`Cart`}>
-              <button class="ghost" type="button" onClick={() => setCartOpen(true)}>
+              <button
+                class="ghost"
+                type="button"
+                onClick={() => {
+                  setCartDone(false);
+                  setCartOpen(true);
+                }}
+              >
                 <Symbol size={16}>shopping_cart</Symbol>
                 <span><Trans>Cart</Trans></span>
                 <Show when={cart().length > 0}>
@@ -716,11 +730,15 @@ export function Shop() {
 
       <main class={main()}>
         <Scroll>
+          <ShopBackdrop aria-hidden="true">
+            <img src="/assets/web/genesis_page/genesis_page_header_bg.webp" alt="" draggable={false} />
+            <span class="fade" />
+          </ShopBackdrop>
 
           <Show when={profile()} fallback={<Skeleton />}>
             {(p) => (
               <>
-              <Inner>
+              <Inner style={{ position: "relative" }}>
               <Show
                 when={openBundle()}
                 keyed
@@ -885,14 +903,41 @@ export function Shop() {
                         <Trans>Genesis: 10% off everything</Trans>
                       </span>
                     </Show>
-                    <label class="sort">
-                      <Symbol size={18}>swap_vert</Symbol>
-                      <select value={sort()} onChange={(e) => setSort(e.currentTarget.value as never)}>
-                        <option value="featured">{t`Featured`}</option>
-                        <option value="low">{t`Price: low to high`}</option>
-                        <option value="high">{t`Price: high to low`}</option>
-                      </select>
-                    </label>
+                    <div class="sort-wrap">
+                      <button
+                        type="button"
+                        class="sort-btn"
+                        aria-expanded={sortOpen()}
+                        onClick={() => setSortOpen((v) => !v)}
+                      >
+                        <Symbol size={17}>swap_vert</Symbol>
+                        <span>{(SORT_OPTIONS.find((o) => o.id === sort()) ?? SORT_OPTIONS[0]).label()}</span>
+                        <Symbol size={17}>expand_more</Symbol>
+                      </button>
+                      <Show when={sortOpen()}>
+                        <div class="sort-menu" role="listbox">
+                          <For each={SORT_OPTIONS}>
+                            {(opt) => (
+                              <button
+                                type="button"
+                                role="option"
+                                aria-selected={sort() === opt.id}
+                                data-on={sort() === opt.id ? "" : undefined}
+                                onClick={() => {
+                                  setSort(opt.id);
+                                  setSortOpen(false);
+                                }}
+                              >
+                                <span>{opt.label()}</span>
+                                <Show when={sort() === opt.id}>
+                                  <Symbol size={16}>check</Symbol>
+                                </Show>
+                              </button>
+                            )}
+                          </For>
+                        </div>
+                      </Show>
+                    </div>
                   </Toolbar>
                 </Show>
 
@@ -1296,39 +1341,70 @@ export function Shop() {
               </div>
               <div class="body">
                 <Show
-                  when={cart().length > 0}
+                  when={!cartDone()}
                   fallback={
-                    <div class="empty">
-                      <Symbol size={34}>shopping_cart</Symbol>
-                      <strong><Trans>Your cart is empty</Trans></strong>
-                      <span><Trans>Add frames, nameplates, or styles to buy them all at once.</Trans></span>
+                    <div class="done">
+                      <span class="check"><Symbol size={28} fill>check</Symbol></span>
+                      <strong><Trans>All yours!</Trans></strong>
+                      <span><Trans>Your new items are in your collection.</Trans></span>
                     </div>
                   }
                 >
-                  <For each={cart()}>
-                    {(item) => (
-                      <div class="row">
-                        <div class="info">
-                          <strong>{item.name}</strong>
-                          <span>
-                            <Coin size={14} /> {priceOf(item).toLocaleString()}
-                          </span>
-                        </div>
-                        <button type="button" class="rem" aria-label={t`Remove`} onClick={() => toggleCart(item)}>
-                          <Symbol size={17}>delete</Symbol>
-                        </button>
+                  <Show
+                    when={cart().length > 0}
+                    fallback={
+                      <div class="empty">
+                        <Symbol size={34}>shopping_cart</Symbol>
+                        <strong><Trans>Your cart is empty</Trans></strong>
+                        <span><Trans>Add frames, nameplates, or styles to buy them all at once.</Trans></span>
                       </div>
-                    )}
-                  </For>
+                    }
+                  >
+                    <For each={cart()}>
+                      {(item) => (
+                        <div class="row">
+                          <div class="info">
+                            <strong>{item.name}</strong>
+                            <span>
+                              <Coin size={14} /> {priceOf(item).toLocaleString()}
+                            </span>
+                          </div>
+                          <button type="button" class="rem" aria-label={t`Remove`} onClick={() => toggleCart(item)}>
+                            <Symbol size={17}>delete</Symbol>
+                          </button>
+                        </div>
+                      )}
+                    </For>
+                  </Show>
                 </Show>
               </div>
-              <Show when={cart().length > 0}>
+              <Show when={cartDone()}>
+                <div class="foot">
+                  <button
+                    type="button"
+                    class="buy"
+                    onClick={() => {
+                      setCartDone(false);
+                      setCartOpen(false);
+                    }}
+                  >
+                    <Trans>Done</Trans>
+                  </button>
+                </div>
+              </Show>
+              <Show when={!cartDone() && cart().length > 0}>
                 <div class="foot">
                   <div class="tot">
                     <span><Trans>Total</Trans></span>
                     <strong>
                       <Coin size={17} /> {cartTotal().toLocaleString()}
                     </strong>
+                  </div>
+                  <div class="after">
+                    <span><Trans>Balance after purchase</Trans></span>
+                    <span>
+                      <Coin size={13} /> {Math.max(0, (profile()?.balance ?? 0) - cartTotal()).toLocaleString()}
+                    </span>
                   </div>
                   <div class="btns">
                     <button type="button" class="clear" onClick={() => setCart([])}>
@@ -1348,7 +1424,7 @@ export function Shop() {
                           when={cartTotal() <= (profile()?.balance ?? 0)}
                           fallback={<Trans>Not enough coins</Trans>}
                         >
-                          <Trans>Buy haul</Trans>
+                          <Trans>Purchase</Trans>
                         </Show>
                       </Show>
                     </button>
@@ -1612,15 +1688,17 @@ const HeaderBar = styled("div", {
       _hover: { background: "rgba(255,255,255,0.14)" },
     },
     "& .ghost .badge": {
-      display: "inline-grid",
-      placeItems: "center",
-      minWidth: "17px",
-      height: "17px",
+      display: "inline-flex",
+      alignItems: "center",
+      justifyContent: "center",
+      minWidth: "18px",
+      height: "18px",
       padding: "0 5px",
       borderRadius: "999px",
       fontStyle: "normal",
       fontSize: "11px",
       fontWeight: 800,
+      lineHeight: 1,
       color: "#fff",
       background: "var(--md-sys-color-primary)",
     },
@@ -1941,27 +2019,61 @@ const Toolbar = styled("div", {
       color: "var(--md-sys-color-primary)",
       "& img": { width: "16px", height: "16px" },
     },
-    "& .sort": {
+    "& .sort-wrap": {
+      position: "relative",
       marginLeft: "auto",
+    },
+    "& .sort-btn": {
       display: "inline-flex",
       alignItems: "center",
-      gap: "4px",
-      height: "30px",
-      padding: "0 6px 0 10px",
+      gap: "6px",
+      height: "32px",
+      padding: "0 10px 0 12px",
+      border: "1px solid var(--gangio-divider)",
       borderRadius: "999px",
-      color: "var(--md-sys-color-outline)",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "12.5px",
+      fontWeight: 700,
+      color: "var(--md-sys-color-on-surface)",
       background: "var(--md-sys-color-surface-container)",
-      "& select": {
+      _hover: { background: "var(--md-sys-color-surface-container-high)" },
+    },
+    "& .sort-menu": {
+      position: "absolute",
+      top: "calc(100% + 6px)",
+      right: 0,
+      zIndex: 30,
+      minWidth: "190px",
+      padding: "6px",
+      borderRadius: "14px",
+      display: "flex",
+      flexDirection: "column",
+      gap: "2px",
+      background: "var(--md-sys-color-surface-container)",
+      boxShadow: "0 18px 44px -12px rgba(0,0,0,0.65), inset 0 0 0 1px var(--gangio-divider)",
+      "& button": {
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: "10px",
+        width: "100%",
+        padding: "8px 10px",
         border: "none",
-        outline: "none",
+        borderRadius: "9px",
         cursor: "pointer",
+        textAlign: "left",
         font: "inherit",
-        fontSize: "12.5px",
-        fontWeight: 700,
+        fontSize: "13px",
+        fontWeight: 600,
         color: "var(--md-sys-color-on-surface)",
         background: "transparent",
+        _hover: { background: "var(--md-sys-color-surface-container-high)" },
+        "&[data-on]": {
+          color: "var(--md-sys-color-primary)",
+          background: "color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent)",
+        },
       },
-      "& option": { background: "var(--md-sys-color-surface-container)" },
     },
   },
 });
@@ -2279,6 +2391,27 @@ const Gift = styled("button", {
   },
 });
 
+const ShopBackdrop = styled("div", {
+  base: {
+    position: "relative",
+    height: "150px",
+    marginBottom: "-126px",
+    overflow: "hidden",
+    pointerEvents: "none",
+    "& img": {
+      width: "100%",
+      height: "100%",
+      objectFit: "cover",
+      opacity: 0.42,
+    },
+    "& .fade": {
+      position: "absolute",
+      inset: 0,
+      background: "linear-gradient(180deg, rgba(16, 14, 24, 0.15) 0%, var(--md-sys-color-surface) 95%)",
+    },
+  },
+});
+
 const CartOverlay = styled("div", {
   base: {
     position: "fixed",
@@ -2337,7 +2470,7 @@ const CartDialog = styled("div", {
       flexDirection: "column",
       gap: "8px",
     },
-    "& .empty": {
+    "& .empty, & .done": {
       padding: "28px 12px",
       display: "flex",
       flexDirection: "column",
@@ -2345,8 +2478,18 @@ const CartDialog = styled("div", {
       textAlign: "center",
       gap: "6px",
       color: "var(--md-sys-color-on-surface-variant)",
-      "& strong": { color: "var(--md-sys-color-on-surface)", fontSize: "15px" },
+      "& strong": { color: "var(--md-sys-color-on-surface)", fontSize: "16px" },
       "& span": { fontSize: "13px", maxWidth: "280px" },
+    },
+    "& .done .check": {
+      width: "48px",
+      height: "48px",
+      borderRadius: "50%",
+      display: "grid",
+      placeItems: "center",
+      marginBottom: "4px",
+      color: "#fff",
+      background: "#10b981",
     },
     "& .row": {
       display: "flex",
@@ -2379,6 +2522,14 @@ const CartDialog = styled("div", {
       gap: "12px",
       "& .tot": { display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "14px" },
       "& .tot strong": { display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "18px", fontWeight: 900 },
+      "& .after": {
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        fontSize: "12.5px",
+        color: "var(--md-sys-color-on-surface-variant)",
+        "& span:last-child": { display: "inline-flex", alignItems: "center", gap: "4px", fontWeight: 700 },
+      },
       "& .btns": { display: "flex", gap: "8px", justifyContent: "flex-end" },
       "& .clear": {
         height: "38px",

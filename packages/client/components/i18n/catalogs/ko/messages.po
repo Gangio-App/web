@@ -1569,6 +1569,10 @@ msgstr ""
 msgid "All your Genesis boosts are in use"
 msgstr ""
 
+#: src/interface/Shop.tsx
+msgid "All yours!"
+msgstr ""
+
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Allow"
@@ -1886,6 +1890,7 @@ msgstr ""
 msgid "Badges you can get"
 msgstr ""
 
+#: src/interface/Shop.tsx
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Balance after purchase"
 msgstr ""
@@ -2186,8 +2191,8 @@ msgstr ""
 #~ msgstr ""
 
 #: src/interface/Shop.tsx
-msgid "Buy haul"
-msgstr ""
+#~ msgid "Buy haul"
+#~ msgstr ""
 
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Buy with Gang Coins"
@@ -2684,6 +2689,10 @@ msgstr ""
 
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 msgid "Choose badge"
+msgstr ""
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Choose channel icon"
 msgstr ""
 
 #: components/app/interface/settings/server/ServerTagSettings.tsx
@@ -3405,8 +3414,8 @@ msgid "Create a category"
 msgstr ""
 
 #: components/modal/modals/CreateChannel.tsx
-msgid "Create a channel"
-msgstr ""
+#~ msgid "Create a channel"
+#~ msgstr ""
 
 #: components/app/interface/settings/server/invites/ListServerInvites.tsx
 msgid "Create a channel before inviting others!"
@@ -3497,14 +3506,16 @@ msgstr ""
 #: src/interface/navigation/channels/ServerSidebar.tsx
 #: src/interface/navigation/channels/ServerSidebar.tsx
 #: src/interface/navigation/channels/ServerSidebar.tsx
+#: components/modal/modals/CreateChannel.tsx
+#: components/modal/modals/CreateChannel.tsx
 #: components/app/menus/ServerSidebarContextMenu.tsx
 #: components/app/menus/ChannelContextMenu.tsx
 msgid "Create channel"
 msgstr "채널 만들기"
 
 #: components/modal/modals/CreateChannel.tsx
-msgid "Create Channel"
-msgstr ""
+#~ msgid "Create Channel"
+#~ msgstr ""
 
 #: components/app/interface/settings/user/Account.tsx
 msgid "Create codes"
@@ -3977,6 +3988,10 @@ msgstr ""
 msgid "Desktop notifications"
 msgstr ""
 
+#: components/modal/modals/CreateChannel.tsx
+msgid "Destination URL"
+msgstr ""
+
 #: components/app/interface/settings/user/bots/MyBots.tsx
 msgid "Developer documentation"
 msgstr ""
@@ -4203,6 +4218,7 @@ msgstr ""
 #~ msgid "Donated to Stoat"
 #~ msgstr ""
 
+#: src/interface/Shop.tsx
 #: src/interface/Shop.tsx
 #: src/interface/GenesisGiftPopup.tsx
 #: src/interface/Genesis.tsx
@@ -4470,6 +4486,7 @@ msgstr ""
 #: components/ui/components/features/messaging/composition/picker/EmojiPicker.tsx
 #: components/ui/components/features/messaging/composition/picker/EmojiPicker.tsx
 #: components/ui/components/features/messaging/composition/picker/CompositionMediaPicker.tsx
+#: components/modal/modals/CreateChannel.tsx
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/server/Engagement.tsx
 msgid "Emoji"
@@ -5783,8 +5800,12 @@ msgid "Hang out in voice with {goal} different friends"
 msgstr ""
 
 #: components/modal/modals/CreateChannel.tsx
-msgid "Hang out with voice, video and screen sharing"
+msgid "Hang out with voice, video and screen share"
 msgstr ""
+
+#: components/modal/modals/CreateChannel.tsx
+#~ msgid "Hang out with voice, video and screen sharing"
+#~ msgstr ""
 
 #: components/auth/src/AuthPage.tsx
 msgid "Hang out with your gang."
@@ -6071,6 +6092,10 @@ msgstr ""
 #: components/app/interface/settings/server/Overview.tsx
 #: components/app/interface/settings/channel/Overview.tsx
 msgid "Icon"
+msgstr ""
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Icons"
 msgstr ""
 
 #: components/modal/modals/CreateServer.tsx
@@ -6822,9 +6847,9 @@ msgstr ""
 msgid "Limit DMs to friends only."
 msgstr ""
 
-#: components/modal/modals/CreateInvite.tsx
-#~ msgid "Link"
-#~ msgstr ""
+#: components/modal/modals/CreateChannel.tsx
+msgid "Link"
+msgstr ""
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Listen"
@@ -7106,7 +7131,12 @@ msgid "Max level reached. Thank you, boosters!"
 msgstr ""
 
 #: components/ui/components/features/messaging/composition/picker/CompositionMediaPicker.tsx
+#: components/modal/modals/CreateChannel.tsx
 msgid "Media"
+msgstr ""
+
+#: src/interface/channels/ChannelPage.tsx
+msgid "Media channel · Share images, videos, and clips"
 msgstr ""
 
 #: components/modal/modals/EditPassword.tsx
@@ -7338,8 +7368,8 @@ msgid "Messages, 14 days"
 msgstr ""
 
 #: components/modal/modals/CreateChannel.tsx
-msgid "Messages, images, GIFs and links"
-msgstr ""
+#~ msgid "Messages, images, GIFs and links"
+#~ msgstr ""
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Messaging"
@@ -8388,6 +8418,10 @@ msgstr ""
 msgid "only pinned messages"
 msgstr ""
 
+#: components/modal/modals/CreateChannel.tsx
+msgid "Only selected members and roles will be able to view this channel."
+msgstr ""
+
 #: components/app/interface/settings/server/Overview.tsx
 #~ msgid "Only server owners with privileged access can change this setting."
 #~ msgstr ""
@@ -8429,6 +8463,10 @@ msgstr ""
 #: src/interface/Genesis.tsx
 #: components/modal/modals/ShopGift.tsx
 msgid "Open DM"
+msgstr ""
+
+#: src/interface/channels/ChannelPage.tsx
+msgid "Open external link"
 msgstr ""
 
 #: src/interface/FamilyCenterInfo.tsx
@@ -8993,6 +9031,10 @@ msgstr ""
 msgid "Post poll"
 msgstr ""
 
+#: components/modal/modals/CreateChannel.tsx
+msgid "Posts built around images and videos"
+msgstr ""
+
 #: components/app/interface/settings/user/voice/VoiceProcessingOptions.tsx
 #~ msgid "Powered by RNNoise"
 #~ msgstr ""
@@ -9099,6 +9141,10 @@ msgstr ""
 msgid "Private category"
 msgstr ""
 
+#: components/modal/modals/CreateChannel.tsx
+msgid "Private channel"
+msgstr ""
+
 #: components/markdown/plugins/anchors.tsx
 msgid "Private Channel"
 msgstr ""
@@ -9173,6 +9219,7 @@ msgstr ""
 
 #: src/interface/ShopBundles.tsx
 #: src/interface/Shop.tsx
+#: src/interface/Shop.tsx
 #: src/interface/Genesis.tsx
 msgid "Purchase"
 msgstr ""
@@ -9182,8 +9229,8 @@ msgid "Purchase complete"
 msgstr ""
 
 #: src/interface/Shop.tsx
-msgid "Purchased {bought} items!"
-msgstr ""
+#~ msgid "Purchased {bought} items!"
+#~ msgstr ""
 
 #: src/interface/Shop.tsx
 msgid "Purchasing…"
@@ -9635,6 +9682,7 @@ msgstr "인증 메일 재전송"
 #: src/interface/Shop.tsx
 #: components/ui/components/utils/Form2.tsx
 #: components/modal/modals/ResetBotToken.tsx
+#: components/modal/modals/CreateChannel.tsx
 #: components/auth/src/flows/FlowReset.tsx
 #: components/auth/src/flows/FlowConfirmReset.tsx
 #: components/app/interface/vibes/TypingVibeSettings.tsx
@@ -10053,6 +10101,10 @@ msgstr ""
 msgid "Search friends"
 msgstr ""
 
+#: components/modal/modals/CreateChannel.tsx
+msgid "Search icons"
+msgstr ""
+
 #: components/app/interface/settings/user/Language.tsx
 msgid "Search languages"
 msgstr ""
@@ -10253,6 +10305,10 @@ msgstr ""
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Send messages in channels"
+msgstr ""
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Send messages, images, GIFs and emoji"
 msgstr ""
 
 #: src/interface/Friends.tsx
@@ -10658,6 +10714,10 @@ msgstr ""
 
 #: components/rtc/room/OutfitPanel.tsx
 msgid "Short"
+msgstr ""
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Shortcut to an external website"
 msgstr ""
 
 #. placeholder {0}: item.name
@@ -13899,6 +13959,10 @@ msgstr ""
 
 #: components/app/interface/settings/user/Account.tsx
 msgid "Your messages, servers, friends, coins and Genesis stay as they are while it's off."
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Your new items are in your collection."
 msgstr ""
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx

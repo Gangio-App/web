@@ -1656,6 +1656,10 @@ msgstr ""
 msgid "All your Genesis boosts are in use"
 msgstr "Tüm Genesis takviyelerin kullanımda"
 
+#: src/interface/Shop.tsx
+msgid "All yours!"
+msgstr ""
+
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Allow"
@@ -1986,6 +1990,7 @@ msgstr "Kazanılan rozet"
 msgid "Badges you can get"
 msgstr ""
 
+#: src/interface/Shop.tsx
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Balance after purchase"
 msgstr "Satın alma sonrası bakiye"
@@ -2310,8 +2315,8 @@ msgstr "Hepsini al: {0}"
 #~ msgstr ""
 
 #: src/interface/Shop.tsx
-msgid "Buy haul"
-msgstr ""
+#~ msgid "Buy haul"
+#~ msgstr ""
 
 #: src/interface/ShopBundles.tsx
 #~ msgid "Buy the bundle"
@@ -2820,6 +2825,10 @@ msgstr "Bir kullanıcı adı seçin"
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 msgid "Choose badge"
 msgstr "Rozet seç"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Choose channel icon"
+msgstr ""
 
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 msgid "Choose colour"
@@ -3559,8 +3568,8 @@ msgid "Create a category"
 msgstr "Kategori oluştur"
 
 #: components/modal/modals/CreateChannel.tsx
-msgid "Create a channel"
-msgstr "Kanal oluştur"
+#~ msgid "Create a channel"
+#~ msgstr "Kanal oluştur"
 
 #: components/app/interface/settings/server/invites/ListServerInvites.tsx
 msgid "Create a channel before inviting others!"
@@ -3651,14 +3660,16 @@ msgstr "Kategori Oluştur"
 #: src/interface/navigation/channels/ServerSidebar.tsx
 #: src/interface/navigation/channels/ServerSidebar.tsx
 #: src/interface/navigation/channels/ServerSidebar.tsx
+#: components/modal/modals/CreateChannel.tsx
+#: components/modal/modals/CreateChannel.tsx
 #: components/app/menus/ServerSidebarContextMenu.tsx
 #: components/app/menus/ChannelContextMenu.tsx
 msgid "Create channel"
 msgstr "Kanal oluştur"
 
 #: components/modal/modals/CreateChannel.tsx
-msgid "Create Channel"
-msgstr "Kanal Oluştur"
+#~ msgid "Create Channel"
+#~ msgstr "Kanal Oluştur"
 
 #: components/app/interface/settings/user/Account.tsx
 msgid "Create codes"
@@ -4145,6 +4156,10 @@ msgstr "Masaüstü"
 msgid "Desktop notifications"
 msgstr "Masaüstü bildirimleri"
 
+#: components/modal/modals/CreateChannel.tsx
+msgid "Destination URL"
+msgstr ""
+
 #: components/app/interface/settings/user/bots/MyBots.tsx
 msgid "Developer documentation"
 msgstr "Geliştirici belgeleri"
@@ -4361,6 +4376,7 @@ msgstr "Gangio'ya Bağış Yapıldı"
 #~ msgid "Donated to Stoat"
 #~ msgstr ""
 
+#: src/interface/Shop.tsx
 #: src/interface/Shop.tsx
 #: src/interface/GenesisGiftPopup.tsx
 #: src/interface/Genesis.tsx
@@ -4636,6 +4652,7 @@ msgstr "e-posta şifre kullanıcı adı iki adımlı doğrulama 2fa sil devre d�
 #: components/ui/components/features/messaging/composition/picker/EmojiPicker.tsx
 #: components/ui/components/features/messaging/composition/picker/EmojiPicker.tsx
 #: components/ui/components/features/messaging/composition/picker/CompositionMediaPicker.tsx
+#: components/modal/modals/CreateChannel.tsx
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/server/Engagement.tsx
 msgid "Emoji"
@@ -5974,8 +5991,12 @@ msgid "Hang out in voice with {goal} different friends"
 msgstr "{goal} farklı arkadaşınla seste takıl"
 
 #: components/modal/modals/CreateChannel.tsx
-msgid "Hang out with voice, video and screen sharing"
-msgstr "Ses, görüntü ve ekran paylaşımıyla takılın"
+msgid "Hang out with voice, video and screen share"
+msgstr ""
+
+#: components/modal/modals/CreateChannel.tsx
+#~ msgid "Hang out with voice, video and screen sharing"
+#~ msgstr "Ses, görüntü ve ekran paylaşımıyla takılın"
 
 #: components/auth/src/AuthPage.tsx
 msgid "Hang out with your gang."
@@ -6270,6 +6291,10 @@ msgstr "Ben bir gencim"
 #: components/app/interface/settings/channel/Overview.tsx
 msgid "Icon"
 msgstr "Simge"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Icons"
+msgstr ""
 
 #: components/modal/modals/CreateServer.tsx
 msgid "ideas"
@@ -7055,9 +7080,9 @@ msgstr "Açık"
 msgid "Limit DMs to friends only."
 msgstr "DM'leri sadece arkadaşlarla sınırla."
 
-#: components/modal/modals/CreateInvite.tsx
-#~ msgid "Link"
-#~ msgstr "Bağlantı"
+#: components/modal/modals/CreateChannel.tsx
+msgid "Link"
+msgstr "Bağlantı"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Listen"
@@ -7354,8 +7379,13 @@ msgstr "Maksimum seviyeye ulaşıldı. Teşekkürler boostçular!"
 #~ msgstr "Mayıs"
 
 #: components/ui/components/features/messaging/composition/picker/CompositionMediaPicker.tsx
+#: components/modal/modals/CreateChannel.tsx
 msgid "Media"
 msgstr "Medya"
+
+#: src/interface/channels/ChannelPage.tsx
+msgid "Media channel · Share images, videos, and clips"
+msgstr ""
 
 #: components/modal/modals/EditPassword.tsx
 msgid "Medium"
@@ -7586,8 +7616,8 @@ msgid "Messages, 14 days"
 msgstr "Mesajlar, 14 gün"
 
 #: components/modal/modals/CreateChannel.tsx
-msgid "Messages, images, GIFs and links"
-msgstr "Mesajlar, görseller, GIF'ler ve bağlantılar"
+#~ msgid "Messages, images, GIFs and links"
+#~ msgstr "Mesajlar, görseller, GIF'ler ve bağlantılar"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Messaging"
@@ -8677,6 +8707,10 @@ msgstr "Yalnızca eklediğin kişiler ve moderatörler görebilir."
 msgid "only pinned messages"
 msgstr "yalnızca sabitlenmiş mesajlar"
 
+#: components/modal/modals/CreateChannel.tsx
+msgid "Only selected members and roles will be able to view this channel."
+msgstr ""
+
 #: components/app/interface/settings/server/Overview.tsx
 #~ msgid "Only server owners with privileged access can change this setting."
 #~ msgstr "Bu ayarı yalnızca ayrıcalıklı erişime sahip sunucu sahipleri değiştirebilir."
@@ -8719,6 +8753,10 @@ msgstr "Geliştirici Sayfasını Aç"
 #: components/modal/modals/ShopGift.tsx
 msgid "Open DM"
 msgstr "DM'i aç"
+
+#: src/interface/channels/ChannelPage.tsx
+msgid "Open external link"
+msgstr ""
 
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Open Family Center"
@@ -9297,6 +9335,10 @@ msgstr "Popüler"
 msgid "Post poll"
 msgstr "Anketi paylaş"
 
+#: components/modal/modals/CreateChannel.tsx
+msgid "Posts built around images and videos"
+msgstr ""
+
 #: components/app/interface/settings/user/voice/VoiceProcessingOptions.tsx
 #~ msgid "Powered by RNNoise"
 #~ msgstr "RNNoise tarafından desteklenir"
@@ -9403,6 +9445,10 @@ msgstr "Özel arama"
 msgid "Private category"
 msgstr "Özel kategori"
 
+#: components/modal/modals/CreateChannel.tsx
+msgid "Private channel"
+msgstr ""
+
 #: components/markdown/plugins/anchors.tsx
 msgid "Private Channel"
 msgstr "Özel Kanal"
@@ -9477,6 +9523,7 @@ msgstr "Nabız"
 
 #: src/interface/ShopBundles.tsx
 #: src/interface/Shop.tsx
+#: src/interface/Shop.tsx
 #: src/interface/Genesis.tsx
 msgid "Purchase"
 msgstr "Satın al"
@@ -9486,8 +9533,8 @@ msgid "Purchase complete"
 msgstr "Satın alma tamamlandı"
 
 #: src/interface/Shop.tsx
-msgid "Purchased {bought} items!"
-msgstr ""
+#~ msgid "Purchased {bought} items!"
+#~ msgstr ""
 
 #: src/interface/Shop.tsx
 msgid "Purchasing…"
@@ -9961,6 +10008,7 @@ msgstr "Tekrar doğrulama gönder"
 #: src/interface/Shop.tsx
 #: components/ui/components/utils/Form2.tsx
 #: components/modal/modals/ResetBotToken.tsx
+#: components/modal/modals/CreateChannel.tsx
 #: components/auth/src/flows/FlowReset.tsx
 #: components/auth/src/flows/FlowConfirmReset.tsx
 #: components/app/interface/vibes/TypingVibeSettings.tsx
@@ -10393,6 +10441,10 @@ msgstr "Grup ara..."
 msgid "Search friends"
 msgstr "Arkadaş ara"
 
+#: components/modal/modals/CreateChannel.tsx
+msgid "Search icons"
+msgstr ""
+
 #: components/app/interface/settings/user/Language.tsx
 msgid "Search languages"
 msgstr "Dillerde ara"
@@ -10602,6 +10654,10 @@ msgstr "Kanala mesaj gönder"
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Send messages in channels"
 msgstr "Kanallara mesaj gönder"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Send messages, images, GIFs and emoji"
+msgstr ""
 
 #: src/interface/Friends.tsx
 #: components/app/interface/settings/user/FamilyCenter.tsx
@@ -11021,6 +11077,10 @@ msgstr "Mağaza ürünleri"
 #: components/rtc/room/OutfitPanel.tsx
 msgid "Short"
 msgstr "Kısa"
+
+#: components/modal/modals/CreateChannel.tsx
+msgid "Shortcut to an external website"
+msgstr ""
 
 #. placeholder {0}: item.name
 #: components/app/interface/settings/user/profile/BadgeSettings.tsx
@@ -14328,6 +14388,10 @@ msgstr "Mesajınız çok uzun, lütfen bazı karakterleri kaldırın ve tekrar d
 #: components/app/interface/settings/user/Account.tsx
 msgid "Your messages, servers, friends, coins and Genesis stay as they are while it's off."
 msgstr "Kapalıyken mesajların, sunucuların, arkadaşların, coin'lerin ve Genesis'in olduğu gibi kalır."
+
+#: src/interface/Shop.tsx
+msgid "Your new items are in your collection."
+msgstr ""
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 msgid "Your own pick"

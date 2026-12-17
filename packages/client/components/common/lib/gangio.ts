@@ -1014,6 +1014,59 @@ export async function saveInviteBg(token: string | undefined, server: string, bo
   return r;
 }
 
+/* ---------- channel metadata (Link / Media kinds & custom icons) ---------- */
+
+export interface ChannelMeta {
+  kind?: "link" | "media";
+  url?: string;
+  icon?: string;
+  color?: string;
+}
+
+const [channelMeta, setChannelMeta] = createSignal<Record<string, Record<string, ChannelMeta>>>({});
+const channelMetaAt = new Map<string, number>();
+
+export function channelMetaFor(serverId?: string) {
+  if (!serverId) return undefined;
+  const at = channelMetaAt.get(serverId) ?? 0;
+  if (Date.now() - at > 60_000) {
+    channelMetaAt.set(serverId, Date.now());
+    void refreshChannelMeta(serverId);
+  }
+  return channelMeta()[serverId];
+}
+
+export async function refreshChannelMeta(serverId: string) {
+  try {
+    const res = await fetch(`/api/social/public/channel-meta/${serverId}`, { cache: "no-store" });
+    if (res.ok) {
+      const body = (await res.json()) as { channels: Record<string, ChannelMeta> };
+      setChannelMeta((all) => ({ ...all, [serverId]: body.channels || {} }));
+    }
+  } catch {
+    // ignore
+  }
+}
+
+export async function saveChannelMeta(
+  token: string | undefined,
+  serverId: string,
+  channelId: string,
+  meta: ChannelMeta,
+) {
+  const res = await fetch("/api/social/public/channel-meta/set", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token, server: serverId, channel: channelId, ...meta }),
+  });
+  const body = (await res.json().catch(() => ({}))) as { meta?: ChannelMeta; error?: string };
+  if (!res.ok) throw new Error(body.error ?? "Couldn't save channel settings");
+  setChannelMeta((all) => ({
+    ...all,
+    [serverId]: { ...(all[serverId] || {}), [channelId]: body.meta ?? meta },
+  }));
+}
+
 /* ---------- role icons (boost Level 1) ---------- */
 
 export type RoleIconData =

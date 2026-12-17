@@ -27,7 +27,7 @@ import {
   moveOrInvite,
   readUserDrag,
 } from "@revolt/common/lib/voiceMove";
-import { boostFor, perksFor, serverBoostLevel } from "@revolt/common/lib/gangio";
+import { boostFor, channelMetaFor, perksFor, serverBoostLevel } from "@revolt/common/lib/gangio";
 import { KeybindAction, createKeybind } from "@revolt/keybinds";
 import { TextWithEmoji } from "@revolt/markdown";
 import { useModals } from "@revolt/modal";
@@ -992,7 +992,16 @@ function Entry(
       }}
       onDrop={onDrop}
     >
-    <a href={`/server/${props.channel.serverId}/channel/${props.channel.id}`}>
+    <a
+      href={`/server/${props.channel.serverId}/channel/${props.channel.id}`}
+      onClick={(e) => {
+        const meta = channelMetaFor(props.channel.serverId)?.[props.channel.id];
+        if (meta?.kind === "link" && meta.url) {
+          e.preventDefault();
+          window.open(meta.url, "_blank", "noopener,noreferrer");
+        }
+      }}
+    >
       <div class={channelStack}>
         <div
           class={`chrow ${channelRow}`}
@@ -1005,16 +1014,33 @@ function Entry(
           use:floating={props.menuGenerator(props.channel)}
         >
           <span class="icon">
-            <Show
-              when={props.channel.icon}
-              fallback={
-                <Symbol size={19}>
-                  {props.channel.isVoice ? "volume_up" : "tag"}
-                </Symbol>
+            {(() => {
+              const meta = channelMetaFor(props.channel.serverId)?.[props.channel.id];
+              if (meta?.icon) {
+                if (meta.icon.startsWith("emoji:")) {
+                  return <span style={{ "font-size": "16px", "line-height": 1 }}>{meta.icon.slice(6)}</span>;
+                }
+                return <Symbol size={19} style={meta.color ? { color: meta.color } : undefined}>{meta.icon}</Symbol>;
               }
-            >
-              <ChannelIcon src={props.channel.iconURL} />
-            </Show>
+              return (
+                <Show
+                  when={props.channel.icon}
+                  fallback={
+                    <Symbol size={19} style={meta?.color ? { color: meta.color } : undefined}>
+                      {props.channel.isVoice
+                        ? "volume_up"
+                        : meta?.kind === "link"
+                          ? "link"
+                          : meta?.kind === "media"
+                            ? "photo_library"
+                            : "tag"}
+                    </Symbol>
+                  }
+                >
+                  <ChannelIcon src={props.channel.iconURL} />
+                </Show>
+              );
+            })()}
           </span>
           <span class="name">
             <span class={nameWithLock}>
