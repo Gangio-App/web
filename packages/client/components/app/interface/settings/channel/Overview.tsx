@@ -6,12 +6,18 @@ import type { API } from "stoat.js";
 
 import { useClient } from "@revolt/client";
 import { CONFIGURATION } from "@revolt/common";
-import { setChannelSlowmode, slowmodeFor } from "@revolt/common/lib/gangio";
+import {
+  channelMetaFor,
+  saveChannelMeta,
+  setChannelSlowmode,
+  slowmodeFor,
+} from "@revolt/common/lib/gangio";
 import { useModals } from "@revolt/modal";
 import { useState } from "@revolt/state";
 import { CircularProgress, Form2 } from "@revolt/ui";
 import { styled } from "styled-system/jsx";
 
+import { ChannelIconPicker } from "../../ChannelIconPicker";
 import { SaveBar } from "../SaveBar";
 import { Dropdown } from "../_layout/Dropdown";
 import { TextArea, TextInput } from "../_layout/Fields";
@@ -30,9 +36,21 @@ export default function ChannelOverview(props: ChannelSettingsProps) {
   const state = useState();
   const currentSlowmode = () =>
     String(slowmodeFor(props.channel.id) || props.channel.slowMode || 0);
+  const currentMeta = () =>
+    props.channel.serverId
+      ? channelMetaFor(props.channel.serverId)?.[props.channel.id]
+      : undefined;
+  const fallbackChannelIcon = () => {
+    const kind = currentMeta()?.kind;
+    if (kind === "link") return "link";
+    if (kind === "media") return "photo_library";
+    if (props.channel.isVoice) return "volume_up";
+    return "tag";
+  };
 
   /* eslint-disable solid/reactivity */
   // we want to take the initial value only
+  const initialMeta = currentMeta();
   const editGroup = createFormGroup({
     name: createFormControl(props.channel.name),
     description: createFormControl(props.channel.description || ""),
@@ -40,14 +58,21 @@ export default function ChannelOverview(props: ChannelSettingsProps) {
     icon: createFormControl<string | File[] | null>(
       props.channel.animatedIconURL,
     ),
+    customIcon: createFormControl<string | null>(initialMeta?.icon ?? null),
+    customColor: createFormControl<string | null>(initialMeta?.color ?? null),
+    linkUrl: createFormControl(initialMeta?.url ?? ""),
   });
   /* eslint-enable solid/reactivity */
 
   function onReset() {
+    const meta = currentMeta();
     editGroup.controls.name.setValue(props.channel.name);
     editGroup.controls.description.setValue(props.channel.description || "");
     editGroup.controls.slowMode.setValue(currentSlowmode());
     editGroup.controls.icon.setValue(props.channel.animatedIconURL ?? null);
+    editGroup.controls.customIcon.setValue(meta?.icon ?? null);
+    editGroup.controls.customColor.setValue(meta?.color ?? null);
+    editGroup.controls.linkUrl.setValue(meta?.url ?? "");
     for (const control of Object.values(editGroup.controls)) control.markDirty(false);
   }
 
@@ -104,12 +129,40 @@ export default function ChannelOverview(props: ChannelSettingsProps) {
       }
     }
 
-    const onlySlowmode =
+    if (
+      (editGroup.controls.customIcon.isDirty ||
+        editGroup.controls.customColor.isDirty ||
+        editGroup.controls.linkUrl.isDirty) &&
+      props.channel.serverId
+    ) {
+      const existing = currentMeta();
+      await saveChannelMeta(
+        state.auth.getSession()?.token,
+        props.channel.serverId,
+        props.channel.id,
+        {
+          ...(existing?.kind ? { kind: existing.kind } : {}),
+          ...(existing?.kind === "link"
+            ? { url: editGroup.controls.linkUrl.value.trim() }
+            : existing?.url
+              ? { url: existing.url }
+              : {}),
+          ...(editGroup.controls.customIcon.value
+            ? { icon: editGroup.controls.customIcon.value }
+            : {}),
+          ...(editGroup.controls.customColor.value
+            ? { color: editGroup.controls.customColor.value }
+            : {}),
+        },
+      );
+    }
+
+    const onlyMetaOrSlowmode =
       !changes.name &&
       changes.description === undefined &&
       !changes.icon &&
       !changes.remove!.length;
-    if (!onlySlowmode) await props.channel.edit(changes);
+    if (!onlyMetaOrSlowmode) await props.channel.edit(changes);
   }
 
   const submit = Form2.useSubmitHandler(editGroup, onSubmit, onReset);
@@ -170,8 +223,38 @@ export default function ChannelOverview(props: ChannelSettingsProps) {
                   editGroup.controls.description.markDirty(true);
                 }}
               />
+              <Show when={currentMeta()?.kind === "link"}>
+                <TextInput
+                  label={t`Destination URL`}
+                  maxLength={512}
+                  placeholder="https://example.com"
+                  value={editGroup.controls.linkUrl.value}
+                  onInput={(e) => {
+                    editGroup.controls.linkUrl.setValue(e.currentTarget.value);
+                    editGroup.controls.linkUrl.markDirty(true);
+                  }}
+                />
+              </Show>
             </div>
           </div>
+          <SettingsRow
+            icon="mood"
+            title={<Trans>Sidebar icon & color</Trans>}
+            description={<Trans>Custom symbol or emoji and accent color shown in the channel list.</Trans>}
+            control={
+              <ChannelIconPicker
+                icon={editGroup.controls.customIcon.value}
+                color={editGroup.controls.customColor.value}
+                fallbackIcon={fallbackChannelIcon()}
+                onChange={(ic, col) => {
+                  editGroup.controls.customIcon.setValue(ic);
+                  editGroup.controls.customIcon.markDirty(true);
+                  editGroup.controls.customColor.setValue(col);
+                  editGroup.controls.customColor.markDirty(true);
+                }}
+              />
+            }
+          />
         </SettingsCard>
       </SettingsSection>
 

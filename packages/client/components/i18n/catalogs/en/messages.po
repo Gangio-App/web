@@ -1488,6 +1488,10 @@ msgstr "activity streamer mode bio visibility data request"
 msgid "Add"
 msgstr "Add"
 
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Add a caption for your media post…"
+msgstr "Add a caption for your media post…"
+
 #: components/app/interface/settings/CategorySettings.tsx
 #: components/app/interface/settings/server/Engagement.tsx
 msgid "Add a channel"
@@ -2870,7 +2874,7 @@ msgstr "Choose a username"
 msgid "Choose badge"
 msgstr "Choose badge"
 
-#: components/modal/modals/CreateChannel.tsx
+#: components/app/ChannelIconPicker.tsx
 msgid "Choose channel icon"
 msgstr "Choose channel icon"
 
@@ -3895,6 +3899,10 @@ msgstr "Custom invite link"
 #~ msgid "Custom status"
 #~ msgstr "Custom status"
 
+#: components/app/interface/settings/channel/Overview.tsx
+msgid "Custom symbol or emoji and accent color shown in the channel list."
+msgstr "Custom symbol or emoji and accent color shown in the channel list."
+
 #: components/app/interface/settings/user/Native.tsx
 #~ msgid "Custom window frame"
 #~ msgstr "Custom window frame"
@@ -4214,6 +4222,7 @@ msgid "Desktop notifications"
 msgstr "Desktop notifications"
 
 #: components/modal/modals/CreateChannel.tsx
+#: components/app/interface/settings/channel/Overview.tsx
 msgid "Destination URL"
 msgstr "Destination URL"
 
@@ -4715,7 +4724,7 @@ msgstr "email password username two-factor 2fa mfa delete disable"
 #: components/ui/components/features/messaging/composition/picker/EmojiPicker.tsx
 #: components/ui/components/features/messaging/composition/picker/EmojiPicker.tsx
 #: components/ui/components/features/messaging/composition/picker/CompositionMediaPicker.tsx
-#: components/modal/modals/CreateChannel.tsx
+#: components/app/ChannelIconPicker.tsx
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/server/Engagement.tsx
 msgid "Emoji"
@@ -6411,7 +6420,7 @@ msgstr "I'm a teen"
 msgid "Icon"
 msgstr "Icon"
 
-#: components/modal/modals/CreateChannel.tsx
+#: components/app/ChannelIconPicker.tsx
 msgid "Icons"
 msgstr "Icons"
 
@@ -7506,8 +7515,8 @@ msgid "Media"
 msgstr "Media"
 
 #: src/interface/channels/ChannelPage.tsx
-msgid "Media channel · Share images, videos, and clips"
-msgstr "Media channel · Share images, videos, and clips"
+#~ msgid "Media channel · Share images, videos, and clips"
+#~ msgstr "Media channel · Share images, videos, and clips"
 
 #: components/modal/modals/EditPassword.tsx
 msgid "Medium"
@@ -7516,6 +7525,10 @@ msgstr "Medium"
 #: components/modal/modals/CreateServer.tsx
 msgid "Meeting Room"
 msgstr "Meeting Room"
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Member"
+msgstr "Member"
 
 #: components/app/interface/settings/server/Overview.tsx
 msgid "Member banned"
@@ -8126,6 +8139,10 @@ msgstr "New line"
 msgid "New login location. Check your email to approve it."
 msgstr "New login location. Check your email to approve it."
 
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "New media post"
+msgstr "New media post"
+
 #: components/app/interface/settings/server/Insights.tsx
 msgid "New members per day"
 msgstr "New members per day"
@@ -8360,6 +8377,10 @@ msgstr "No invites yet"
 #: components/app/interface/settings/server/Boost.tsx
 msgid "no level yet"
 msgstr "no level yet"
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "No media posts yet"
+msgstr "No media posts yet"
 
 #: src/interface/channels/text/TextSearchSidebar.tsx
 msgid "No messages found"
@@ -9478,6 +9499,10 @@ msgstr "Popular"
 msgid "Post poll"
 msgstr "Post poll"
 
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Posting…"
+msgstr "Posting…"
+
 #: components/modal/modals/CreateChannel.tsx
 msgid "Posts built around images and videos"
 msgstr "Posts built around images and videos"
@@ -10155,9 +10180,9 @@ msgstr "Resend verification"
 #: src/interface/Shop.tsx
 #: components/ui/components/utils/Form2.tsx
 #: components/modal/modals/ResetBotToken.tsx
-#: components/modal/modals/CreateChannel.tsx
 #: components/auth/src/flows/FlowReset.tsx
 #: components/auth/src/flows/FlowConfirmReset.tsx
+#: components/app/ChannelIconPicker.tsx
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/CategorySettings.tsx
 #: components/app/interface/settings/_layout/Range.tsx
@@ -10594,7 +10619,7 @@ msgstr "Search for groups..."
 msgid "Search friends"
 msgstr "Search friends"
 
-#: components/modal/modals/CreateChannel.tsx
+#: components/app/ChannelIconPicker.tsx
 msgid "Search icons"
 msgstr "Search icons"
 
@@ -11136,6 +11161,10 @@ msgstr "Share camera or screen in voice call"
 msgid "Share ideas in GitHub discussions."
 msgstr "Share ideas in GitHub discussions."
 
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Share images or videos to start this media gallery."
+msgstr "Share images or videos to start this media gallery."
+
 #: components/app/interface/settings/user/DataPrivacy.tsx
 #: components/app/interface/settings/user/DataPrivacy.tsx
 msgid "Share my activity"
@@ -11371,6 +11400,10 @@ msgstr "Shown to people who joined in the last 7 days."
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "Shows how close the server is to its next level, right under the server name."
 msgstr "Shows how close the server is to its next level, right under the server name."
+
+#: components/app/interface/settings/channel/Overview.tsx
+msgid "Sidebar icon & color"
+msgstr "Sidebar icon & color"
 
 #: components/auth/src/flows/FlowLogin.tsx
 msgid "Sign in to pick up where your gang left off."

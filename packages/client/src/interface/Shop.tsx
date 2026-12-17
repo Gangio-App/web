@@ -730,15 +730,19 @@ export function Shop() {
 
       <main class={main()}>
         <Scroll>
-          <ShopBackdrop aria-hidden="true">
-            <img src="/assets/web/genesis_page/genesis_page_header_bg.webp" alt="" draggable={false} />
-            <span class="fade" />
-          </ShopBackdrop>
 
           <Show when={profile()} fallback={<Skeleton />}>
             {(p) => (
               <>
-              <Inner style={{ position: "relative" }}>
+              <Show when={!openBundle()}>
+                <ShopHero
+                  balance={<CountUp value={p().balance} />}
+                  clock={<MidnightClock />}
+                  genesis={!!p().genesis_discount}
+                  onGenesis={() => navigate("/genesis")}
+                />
+              </Show>
+              <Inner>
               <Show
                 when={openBundle()}
                 keyed

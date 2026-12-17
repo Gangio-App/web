@@ -1460,6 +1460,10 @@ msgstr "etkinlik yayıncı modu biyografi görünürlük veri talebi gizlilik"
 msgid "Add"
 msgstr "Ekle"
 
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Add a caption for your media post…"
+msgstr ""
+
 #: components/app/interface/settings/CategorySettings.tsx
 #: components/app/interface/settings/server/Engagement.tsx
 msgid "Add a channel"
@@ -2826,7 +2830,7 @@ msgstr "Bir kullanıcı adı seçin"
 msgid "Choose badge"
 msgstr "Rozet seç"
 
-#: components/modal/modals/CreateChannel.tsx
+#: components/app/ChannelIconPicker.tsx
 msgid "Choose channel icon"
 msgstr ""
 
@@ -3842,6 +3846,10 @@ msgstr "Özel davet linki"
 #~ msgid "Custom status"
 #~ msgstr "Özel durum"
 
+#: components/app/interface/settings/channel/Overview.tsx
+msgid "Custom symbol or emoji and accent color shown in the channel list."
+msgstr ""
+
 #: components/app/interface/settings/user/Native.tsx
 #~ msgid "Custom window frame"
 #~ msgstr "Özel pencere çerçevesi"
@@ -4157,6 +4165,7 @@ msgid "Desktop notifications"
 msgstr "Masaüstü bildirimleri"
 
 #: components/modal/modals/CreateChannel.tsx
+#: components/app/interface/settings/channel/Overview.tsx
 msgid "Destination URL"
 msgstr ""
 
@@ -4652,7 +4661,7 @@ msgstr "e-posta şifre kullanıcı adı iki adımlı doğrulama 2fa sil devre d�
 #: components/ui/components/features/messaging/composition/picker/EmojiPicker.tsx
 #: components/ui/components/features/messaging/composition/picker/EmojiPicker.tsx
 #: components/ui/components/features/messaging/composition/picker/CompositionMediaPicker.tsx
-#: components/modal/modals/CreateChannel.tsx
+#: components/app/ChannelIconPicker.tsx
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/server/Engagement.tsx
 msgid "Emoji"
@@ -6292,7 +6301,7 @@ msgstr "Ben bir gencim"
 msgid "Icon"
 msgstr "Simge"
 
-#: components/modal/modals/CreateChannel.tsx
+#: components/app/ChannelIconPicker.tsx
 msgid "Icons"
 msgstr ""
 
@@ -7384,8 +7393,8 @@ msgid "Media"
 msgstr "Medya"
 
 #: src/interface/channels/ChannelPage.tsx
-msgid "Media channel · Share images, videos, and clips"
-msgstr ""
+#~ msgid "Media channel · Share images, videos, and clips"
+#~ msgstr ""
 
 #: components/modal/modals/EditPassword.tsx
 msgid "Medium"
@@ -7394,6 +7403,10 @@ msgstr "Orta"
 #: components/modal/modals/CreateServer.tsx
 msgid "Meeting Room"
 msgstr "Toplantı Odası"
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Member"
+msgstr ""
 
 #: components/app/interface/settings/server/Overview.tsx
 msgid "Member banned"
@@ -8000,6 +8013,10 @@ msgstr "Yeni satır"
 msgid "New login location. Check your email to approve it."
 msgstr "Yeni giriş konumu. Onaylamak için e-postanı kontrol et."
 
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "New media post"
+msgstr ""
+
 #: components/app/interface/settings/server/Insights.tsx
 msgid "New members per day"
 msgstr "Günlük yeni üyeler"
@@ -8234,6 +8251,10 @@ msgstr "Henüz davet yok"
 #: components/app/interface/settings/server/Boost.tsx
 msgid "no level yet"
 msgstr "henüz seviye yok"
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "No media posts yet"
+msgstr ""
 
 #: src/interface/channels/text/TextSearchSidebar.tsx
 msgid "No messages found"
@@ -9335,6 +9356,10 @@ msgstr "Popüler"
 msgid "Post poll"
 msgstr "Anketi paylaş"
 
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Posting…"
+msgstr ""
+
 #: components/modal/modals/CreateChannel.tsx
 msgid "Posts built around images and videos"
 msgstr ""
@@ -10008,9 +10033,9 @@ msgstr "Tekrar doğrulama gönder"
 #: src/interface/Shop.tsx
 #: components/ui/components/utils/Form2.tsx
 #: components/modal/modals/ResetBotToken.tsx
-#: components/modal/modals/CreateChannel.tsx
 #: components/auth/src/flows/FlowReset.tsx
 #: components/auth/src/flows/FlowConfirmReset.tsx
+#: components/app/ChannelIconPicker.tsx
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/CategorySettings.tsx
 #: components/app/interface/settings/_layout/Range.tsx
@@ -10441,7 +10466,7 @@ msgstr "Grup ara..."
 msgid "Search friends"
 msgstr "Arkadaş ara"
 
-#: components/modal/modals/CreateChannel.tsx
+#: components/app/ChannelIconPicker.tsx
 msgid "Search icons"
 msgstr ""
 
@@ -10983,6 +11008,10 @@ msgstr "Sesli aramada kamera veya ekran paylaş"
 msgid "Share ideas in GitHub discussions."
 msgstr "Fikirlerini GitHub tartışmalarında paylaş."
 
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Share images or videos to start this media gallery."
+msgstr ""
+
 #: components/app/interface/settings/user/DataPrivacy.tsx
 #: components/app/interface/settings/user/DataPrivacy.tsx
 msgid "Share my activity"
@@ -11214,6 +11243,10 @@ msgstr "Son 7 günde katılanlara gösterilir."
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "Shows how close the server is to its next level, right under the server name."
 msgstr "Sunucunun bir sonraki seviyeye ne kadar yakın olduğunu sunucu adının hemen altında gösterir."
+
+#: components/app/interface/settings/channel/Overview.tsx
+msgid "Sidebar icon & color"
+msgstr ""
 
 #: components/auth/src/flows/FlowLogin.tsx
 msgid "Sign in to pick up where your gang left off."

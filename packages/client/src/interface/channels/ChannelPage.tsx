@@ -10,6 +10,7 @@ import { Navigate, useParams } from "@revolt/routing";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { AgeGate } from "./AgeGate";
+import { MediaChannel } from "./media/MediaChannel";
 import { TextChannel } from "./text/TextChannel";
 
 /**
@@ -66,15 +67,12 @@ export const ChannelPage: Component = () => {
                 <Show
                   when={meta()?.kind === "link" && meta()?.url}
                   fallback={
-                    <>
-                      <Show when={meta()?.kind === "media"}>
-                        <MediaBanner>
-                          <Symbol size={18}>photo_library</Symbol>
-                          <span><Trans>Media channel · Share images, videos, and clips</Trans></span>
-                        </MediaBanner>
-                      </Show>
-                      <TextChannel channel={channel()} />
-                    </>
+                    <Show
+                      when={meta()?.kind === "media"}
+                      fallback={<TextChannel channel={channel()} />}
+                    >
+                      <MediaChannel channel={channel()} />
+                    </Show>
                   }
                 >
                   <LinkView>

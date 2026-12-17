@@ -911,6 +911,7 @@ function Entry(
   const inCall = () => props.channel.id === voice.channel()?.id;
 
   const client = useClient();
+  const { openModal } = useModals();
   const { t } = useLingui();
 
   /** Voice channel our roles can't join (only a move gets us in) */
@@ -998,7 +999,20 @@ function Entry(
         const meta = channelMetaFor(props.channel.serverId)?.[props.channel.id];
         if (meta?.kind === "link" && meta.url) {
           e.preventDefault();
-          window.open(meta.url, "_blank", "noopener,noreferrer");
+          try {
+            const url = new URL(meta.url);
+            if (state.linkSafety.isTrusted(url)) {
+              window.open(meta.url, "_blank", "noopener,noreferrer");
+            } else {
+              openModal({
+                type: "link_warning",
+                url,
+                display: meta.url,
+              });
+            }
+          } catch {
+            window.open(meta.url, "_blank", "noopener,noreferrer");
+          }
         }
       }}
     >
