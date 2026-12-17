@@ -16,6 +16,8 @@ export function CreateSheet(props: {
   subtitle: JSX.Element;
   children: JSX.Element;
   submitText: JSX.Element;
+  /** Cancel button text; pass null to hide it */
+  cancelText?: JSX.Element | null;
   canSubmit: boolean;
   busy?: boolean;
   onCancel: () => void;
@@ -44,9 +46,11 @@ export function CreateSheet(props: {
       <div class="body">{props.children}</div>
 
       <footer>
-        <button type="button" class="ghost" onClick={props.onCancel}>
-          <Trans>Cancel</Trans>
-        </button>
+        <Show when={props.cancelText !== null}>
+          <button type="button" class="ghost" onClick={props.onCancel}>
+            {props.cancelText ?? <Trans>Cancel</Trans>}
+          </button>
+        </Show>
         <button type="submit" class="go" disabled={!props.canSubmit || props.busy}>
           <Show when={props.busy} fallback={props.submitText}>
             <Symbol size={18}>progress_activity</Symbol>

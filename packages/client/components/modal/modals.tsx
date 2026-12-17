@@ -7,6 +7,7 @@ import { AddBotModal } from "./modals/AddBot";
 import { AddFriendModal } from "./modals/AddFriend";
 import { AddMembersToGroupModal } from "./modals/AddMembersToGroup";
 import { BadgesModal } from "./modals/Badges";
+import { BadgeSettingsModal } from "./modals/BadgeSettingsModal";
 import { BanMemberModal } from "./modals/BanMember";
 import { ConfirmEmailModal } from "./modals/ConfirmEmail";
 import { BanNonMemberModal } from "./modals/BanNonMember";
@@ -151,6 +152,8 @@ export function RenderModal(props: ActiveModal & { onClose: () => void }) {
       return <ConfirmEmailModal {...modalProps} />;
     case "badges":
       return <BadgesModal {...modalProps} />;
+    case "badge_settings":
+      return <BadgeSettingsModal {...modalProps} />;
     case "emoji_preview":
       return <EmojiPreviewModal {...modalProps} />;
     case "error2":

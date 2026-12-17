@@ -19,7 +19,7 @@ import { genesisTierIcon, useGenesisTier, useGenesisTierName } from "@revolt/app
 import { boosterFor } from "@revolt/common/lib/gangio";
 import { useModals } from "@revolt/modal";
 import { useState } from "@revolt/state";
-import { Column } from "@revolt/ui";
+import { Avatar } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 /** Order keys by the saved order; keys not saved yet keep their place at the end */
@@ -28,7 +28,7 @@ function orderKeys(keys: string[], order: string[]) {
   return [...keys].sort((a, b) => (rank.get(a) ?? Number.MAX_SAFE_INTEGER) - (rank.get(b) ?? Number.MAX_SAFE_INTEGER));
 }
 
-/** Colour family of a badge, as "r, g, b" for the card glow */
+/** Colour family of a badge, for the tile tint */
 function tintOf(key: string) {
   if (key === "genesis") return "124, 92, 255";
   if (key === "booster") return "244, 127, 255";
@@ -37,8 +37,8 @@ function tintOf(key: string) {
 }
 
 /**
- * Edit badges: hide, show and reorder the badges on your profile, and see the
- * badges you can still get (Genesis, server booster)
+ * Edit badges: a live profile preview, a tile grid to drag, hide and reorder
+ * badges, and the badges you can still get (Genesis, server booster).
  */
 export function BadgeSettings() {
   const { t, i18n } = useLingui();
@@ -59,6 +59,8 @@ export function BadgeSettings() {
   const [ready, setReady] = createSignal(false);
   const [saving, setSaving] = createSignal(false);
   const [error, setError] = createSignal<string>();
+  const [dragging, setDragging] = createSignal<string>();
+  const [dragOrder, setDragOrder] = createSignal<string[]>();
 
   onMount(() => loadBadgePrefs(me().id));
 
@@ -85,6 +87,14 @@ export function BadgeSettings() {
       order(),
     );
     const byKey = new Map(built.map((b) => [b.key, b]));
+    return keys.map((k) => byKey.get(k)).filter((b): b is BadgeInfo => !!b);
+  });
+
+  /** Tiles in the order shown: the drag preview while dragging, else the saved order */
+  const shownItems = createMemo<BadgeInfo[]>(() => {
+    const keys = dragOrder();
+    if (!keys) return allItems();
+    const byKey = new Map(allItems().map((b) => [b.key, b]));
     return keys.map((k) => byKey.get(k)).filter((b): b is BadgeInfo => !!b);
   });
 
@@ -120,6 +130,56 @@ export function BadgeSettings() {
     void persist(hidden(), keys);
   }
 
+  function startDrag(event: DragEvent, key: string) {
+    if (saving()) {
+      event.preventDefault();
+      return;
+    }
+    event.dataTransfer?.setData("text/plain", key);
+    if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
+    setDragging(key);
+    setDragOrder(allItems().map((b) => b.key));
+  }
+
+  function dragOver(event: DragEvent, key: string) {
+    const active = dragging();
+    if (!active || active === key) return;
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+    const current = dragOrder();
+    if (!current) return;
+    const from = current.indexOf(active);
+    const to = current.indexOf(key);
+    if (from < 0 || to < 0 || from === to) return;
+    const next = [...current];
+    next.splice(from, 1);
+    next.splice(to, 0, active);
+    setDragOrder(next);
+  }
+
+  function endDrag() {
+    const active = dragging();
+    const next = dragOrder();
+    setDragging(undefined);
+    setDragOrder(undefined);
+    if (!active || !next) return;
+    const saved = allItems().map((b) => b.key);
+    if (next.join("|") !== saved.join("|")) {
+      void persist(hidden(), next);
+    }
+  }
+
+  function viewBadges() {
+    const items = visibleItems();
+    if (!items.length) return;
+    modals.openModal({
+      type: "badges",
+      owner: me().displayName ?? me().username,
+      items,
+      selected: items[0].key,
+    });
+  }
+
   const art = (item: BadgeInfo, size: number) => (
     <Show when={!item.shield} fallback={<BiSolidShield size={size} />}>
       <img src={item.src} width={size} height={size} style={item.filter ? { filter: item.filter } : undefined} alt="" />
@@ -135,160 +195,157 @@ export function BadgeSettings() {
   }
 
   return (
-    <Column>
-      <Intro>
-        <div class="text">
-          <p>
-            <Trans>Use the arrows to change the order. Hide the ones you do not want others to see.</Trans>
-          </p>
+    <Content>
+      <Preview aria-label={t`Profile preview`}>
+        <div class="banner" />
+        <div class="who">
+          <Avatar src={me().animatedAvatarURL} size={48} fallback={me().displayName ?? me().username} />
+          <div class="names">
+            <strong>{me().displayName ?? me().username}</strong>
+            <span>{me().username}</span>
+          </div>
         </div>
-        <span class="status" data-busy={saving() ? "" : undefined}>
+        <div class="row">
           <Show
-            when={saving()}
+            when={visibleItems().length > 0}
             fallback={
-              <>
-                <Symbol size={15} fill>
-                  check_circle
-                </Symbol>
-                <Trans>Saved</Trans>
-              </>
+              <span class="none">
+                <Trans>No badges shown</Trans>
+              </span>
             }
           >
-            <Symbol size={15}>progress_activity</Symbol>
-            <Trans>Saving…</Trans>
-          </Show>
-        </span>
-      </Intro>
-
-      <Show
-        when={allItems().length > 0}
-        fallback={
-          <Empty>
-            <Symbol size={26}>military_tech</Symbol>
-            <span>
-              <Trans>You do not have any badges yet.</Trans>
-            </span>
-          </Empty>
-        }
-      >
-        <Preview>
-          <span class="label">
-            <Trans>Preview on your profile</Trans>
-            <em>{t`${shownCount()} of ${allItems().length} shown`}</em>
-          </span>
-          <div class="row">
-            <Show
-              when={visibleItems().length > 0}
-              fallback={
-                <span class="none">
-                  <Trans>No badges shown</Trans>
+            <For each={visibleItems()}>
+              {(item) => (
+                <span class="badge" aria-label={item.name}>
+                  {art(item, 22)}
                 </span>
+              )}
+            </For>
+          </Show>
+        </div>
+      </Preview>
+
+      <div>
+        <div class="label">
+          <span>
+            <Trans>Your badges</Trans>
+          </span>
+          <small>
+            <Show
+              when={saving()}
+              fallback={
+                <>
+                  {t`${shownCount()} of ${allItems().length} shown`}
+                </>
               }
             >
-              <For each={visibleItems()}>
-                {(item) => (
-                  <span
-                    class="badge"
-                    aria-label={item.name}
-                    use:floating={{
-                      tooltip: {
-                        placement: "top",
-                        aria: item.name,
-                        content: () => (
-                          <Tip>
-                            <b>{item.name}</b>
-                            <Show when={(item.tip ?? item.label) !== item.name}>
-                              <span>{item.tip ?? item.label}</span>
-                            </Show>
-                          </Tip>
-                        ),
-                      },
-                    }}
-                  >
-                    {art(item, 26)}
-                  </span>
-                )}
-              </For>
+              <Trans>Saving…</Trans>
             </Show>
-          </div>
-        </Preview>
+          </small>
+        </div>
 
-        <Grid>
-          <For each={allItems()}>
-            {(item, index) => {
-              const isHidden = () => hidden().includes(item.key);
-              const pos = () => allItems().findIndex((b) => b.key === item.key);
-              return (
-                <Tile
-                  data-hidden={isHidden() ? "" : undefined}
-                  style={{ "--tint": tintOf(item.key), "animation-delay": `${Math.min(index(), 12) * 30}ms` }}
-                >
-                  <span
-                    class="art"
-                    use:floating={{
-                      tooltip: {
-                        placement: "top",
-                        aria: item.name,
-                        content: () => (
-                          <Tip>
-                            <b>{item.name}</b>
-                            <Show when={(item.tip ?? item.label) !== item.name}>
-                              <span>{item.tip ?? item.label}</span>
-                            </Show>
-                          </Tip>
-                        ),
-                      },
+        <Show
+          when={allItems().length > 0}
+          fallback={
+            <Empty>
+              <Symbol size={24}>military_tech</Symbol>
+              <span>
+                <Trans>You do not have any badges yet.</Trans>
+              </span>
+            </Empty>
+          }
+        >
+          <Grid role="list" aria-label={t`Your badges`}>
+            <For each={shownItems()}>
+              {(item) => {
+                const isHidden = () => hidden().includes(item.key);
+                const pos = () => shownItems().findIndex((b) => b.key === item.key);
+                return (
+                  <Tile
+                    role="listitem"
+                    draggable={!saving()}
+                    data-hidden={isHidden() ? "" : undefined}
+                    data-dragging={dragging() === item.key ? "" : undefined}
+                    style={{ "--tint": tintOf(item.key) }}
+                    onDragStart={(event) => startDrag(event, item.key)}
+                    onDragOver={(event) => dragOver(event, item.key)}
+                    onDrop={(event) => {
+                      event.preventDefault();
+                      endDrag();
                     }}
+                    onDragEnd={endDrag}
                   >
-                    {art(item, 48)}
-                  </span>
-                  <span class="name">{item.name}</span>
+                    <span
+                      class="art"
+                      use:floating={{
+                        tooltip: {
+                          placement: "top",
+                          aria: item.name,
+                          content: () => (
+                            <Tip>
+                              <b>{item.name}</b>
+                              <Show when={(item.tip ?? item.label) !== item.name}>
+                                <span>{item.tip ?? item.label}</span>
+                              </Show>
+                            </Tip>
+                          ),
+                        },
+                      }}
+                    >
+                      {art(item, 28)}
+                    </span>
 
-                  <button
-                    type="button"
-                    class="eye"
-                    role="switch"
-                    aria-checked={!isHidden()}
-                    aria-label={isHidden() ? t`Show ${item.name} on profile` : t`Hide ${item.name} on profile`}
-                    disabled={saving()}
-                    onClick={() => toggle(item.key)}
-                  >
-                    <Symbol size={16} fill>
-                      {isHidden() ? "visibility_off" : "visibility"}
-                    </Symbol>
-                  </button>
-
-                  <span class="arrows">
                     <button
                       type="button"
-                      aria-label={t`Move ${item.name} earlier`}
-                      disabled={pos() === 0 || saving()}
-                      onClick={() => move(item.key, -1)}
+                      class="eye"
+                      role="switch"
+                      aria-checked={!isHidden()}
+                      aria-label={isHidden() ? t`Show ${item.name} on profile` : t`Hide ${item.name} on profile`}
+                      disabled={saving()}
+                      onClick={() => toggle(item.key)}
                     >
-                      <Symbol size={17}>chevron_left</Symbol>
+                      <Symbol size={14} fill>
+                        {isHidden() ? "visibility_off" : "visibility"}
+                      </Symbol>
                     </button>
-                    <button
-                      type="button"
-                      aria-label={t`Move ${item.name} later`}
-                      disabled={pos() === allItems().length - 1 || saving()}
-                      onClick={() => move(item.key, 1)}
-                    >
-                      <Symbol size={17}>chevron_right</Symbol>
-                    </button>
-                  </span>
-                </Tile>
-              );
-            }}
-          </For>
-        </Grid>
-      </Show>
+
+                    <span class="arrows">
+                      <button
+                        type="button"
+                        aria-label={t`Move ${item.name} earlier`}
+                        disabled={pos() === 0 || saving()}
+                        onClick={() => move(item.key, -1)}
+                      >
+                        <Symbol size={14}>chevron_left</Symbol>
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={t`Move ${item.name} later`}
+                        disabled={pos() === allItems().length - 1 || saving()}
+                        onClick={() => move(item.key, 1)}
+                      >
+                        <Symbol size={14}>chevron_right</Symbol>
+                      </button>
+                    </span>
+                  </Tile>
+                );
+              }}
+            </For>
+          </Grid>
+
+          <ViewButton type="button" disabled={visibleItems().length === 0} onClick={viewBadges}>
+            <Symbol size={17}>visibility</Symbol>
+            <Trans>View badges</Trans>
+          </ViewButton>
+        </Show>
+      </div>
 
       <Show when={error()}>
         <ErrorText>{error()}</ErrorText>
       </Show>
 
       <Show when={!hasGenesis() || !hasBooster()}>
-        <Section>
+        <div class="earn">
           <h3>
             <Trans>Badges you can get</Trans>
           </h3>
@@ -296,7 +353,7 @@ export function BadgeSettings() {
             <Show when={!hasGenesis()}>
               <EarnItem>
                 <span class="art">
-                  <img src={genesisTierIcon(1)} width={34} height={34} alt="" />
+                  <img src={genesisTierIcon(1)} width={32} height={32} alt="" />
                 </span>
                 <span class="text">
                   <strong>Genesis</strong>
@@ -306,14 +363,14 @@ export function BadgeSettings() {
                 </span>
                 <EarnButton type="button" onClick={openGenesis}>
                   <Trans>Get Genesis</Trans>
-                  <Symbol size={16}>arrow_forward</Symbol>
+                  <Symbol size={15}>arrow_forward</Symbol>
                 </EarnButton>
               </EarnItem>
             </Show>
             <Show when={!hasBooster()}>
               <EarnItem>
                 <span class="art">
-                  <img src="/assets/web/boosted.webp" width={34} height={34} alt="" />
+                  <img src="/assets/web/boosted.webp" width={32} height={32} alt="" />
                 </span>
                 <span class="text">
                   <strong>
@@ -326,9 +383,9 @@ export function BadgeSettings() {
               </EarnItem>
             </Show>
           </EarnList>
-        </Section>
+        </div>
       </Show>
-    </Column>
+    </Content>
   );
 }
 
@@ -347,33 +404,88 @@ const Tip = styled("span", {
   },
 });
 
-const Intro = styled("div", {
+const Content = styled("div", {
   base: {
     display: "flex",
-    alignItems: "flex-start",
-    justifyContent: "space-between",
-    gap: "12px",
-    marginBottom: "14px",
-    "& .text": { minWidth: 0 },
-    "& p": { margin: 0, fontSize: "13px", lineHeight: 1.4, color: "var(--md-sys-color-on-surface-variant)" },
-    "& .status": {
-      display: "inline-flex",
+    flexDirection: "column",
+    gap: "14px",
+    maxHeight: "min(60vh, 520px)",
+    overflowY: "auto",
+    paddingRight: "2px",
+    "& .label": {
+      display: "flex",
+      alignItems: "baseline",
+      justifyContent: "space-between",
+      gap: "8px",
+      margin: "0 2px 8px",
+      fontSize: "11px",
+      fontWeight: 800,
+      letterSpacing: "0.06em",
+      textTransform: "uppercase",
+      color: "var(--md-sys-color-outline)",
+      "& small": {
+        fontSize: "12px",
+        fontWeight: 600,
+        letterSpacing: 0,
+        textTransform: "none",
+        color: "var(--md-sys-color-on-surface-variant)",
+      },
+    },
+  },
+});
+
+const Preview = styled("div", {
+  base: {
+    position: "relative",
+    overflow: "hidden",
+    borderRadius: "16px",
+    background: "var(--md-sys-color-surface-container-high)",
+    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent)",
+    "& .banner": {
+      height: "46px",
+      background:
+        "radial-gradient(90% 160% at 12% 0%, rgba(124, 92, 255, 0.45), transparent 65%), linear-gradient(120deg, #2a2348, #1c1f36 55%, #24304a)",
+    },
+    "& .who": {
+      display: "flex",
+      alignItems: "flex-end",
+      gap: "10px",
+      marginTop: "-22px",
+      padding: "0 14px",
+      "& > div:first-child": {
+        borderRadius: "50%",
+        boxShadow: "0 0 0 4px var(--md-sys-color-surface-container-high)",
+      },
+    },
+    "& .names": { display: "flex", flexDirection: "column", minWidth: 0, paddingBottom: "4px" },
+    "& .names strong": {
+      fontSize: "15px",
+      fontWeight: 800,
+      lineHeight: 1.25,
+      color: "var(--md-sys-color-on-surface)",
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap",
+    },
+    "& .names span": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& .row": {
+      display: "flex",
+      flexWrap: "wrap",
       alignItems: "center",
-      gap: "5px",
-      flexShrink: 0,
-      marginTop: "2px",
-      padding: "4px 9px",
-      borderRadius: "999px",
-      fontSize: "11.5px",
-      fontWeight: 700,
-      color: "#10b981",
-      background: "color-mix(in srgb, #10b981 12%, transparent)",
+      gap: "6px",
+      minHeight: "30px",
+      padding: "10px 14px 12px",
     },
-    "& .status[data-busy]": {
-      color: "var(--md-sys-color-on-surface-variant)",
-      background: "color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
-      "& svg": { animation: "spin 1s linear infinite" },
+    "& .badge": {
+      display: "grid",
+      placeItems: "center",
+      width: "26px",
+      height: "26px",
+      borderRadius: "8px",
+      background: "color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent)",
+      filter: "drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3))",
     },
+    "& .none": { fontSize: "12.5px", color: "var(--md-sys-color-on-surface-variant)" },
   },
 });
 
@@ -383,127 +495,87 @@ const Empty = styled("div", {
     flexDirection: "column",
     alignItems: "center",
     gap: "8px",
-    padding: "28px 16px",
-    borderRadius: "18px",
-    fontSize: "13.5px",
+    padding: "24px 16px",
+    borderRadius: "14px",
+    fontSize: "13px",
     color: "var(--md-sys-color-on-surface-variant)",
     background: "var(--md-sys-color-surface-container)",
   },
 });
 
 const ErrorText = styled("div", {
-  base: { fontSize: "13px", fontWeight: 600, color: "var(--md-sys-color-error)", marginTop: "10px" },
+  base: { fontSize: "13px", fontWeight: 600, color: "var(--md-sys-color-error)" },
 });
 
-const Preview = styled("div", {
-  base: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "10px",
-    padding: "12px 14px",
-    marginBottom: "12px",
-    borderRadius: "16px",
-    background:
-      "radial-gradient(90% 140% at 0% 0%, rgba(124, 92, 255, 0.14), transparent 60%), linear-gradient(180deg, color-mix(in srgb, var(--md-sys-color-surface-container-high) 90%, transparent), color-mix(in srgb, var(--md-sys-color-surface-container) 76%, transparent))",
-    boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.06)",
-    "& .label": {
-      display: "flex",
-      alignItems: "baseline",
-      justifyContent: "space-between",
-      gap: "10px",
-      fontSize: "11.5px",
-      fontWeight: 800,
-      letterSpacing: "0.06em",
-      textTransform: "uppercase",
-      color: "var(--md-sys-color-outline)",
-      "& em": { fontStyle: "normal", fontWeight: 600, letterSpacing: 0, textTransform: "none", fontSize: "12px" },
-    },
-    "& .row": { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px", minHeight: "30px" },
-    "& .badge": {
-      display: "grid",
-      placeItems: "center",
-      width: "32px",
-      height: "32px",
-      borderRadius: "10px",
-      background: "color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent)",
-      filter: "drop-shadow(0 3px 5px rgba(0, 0, 0, 0.3))",
-    },
-    "& .none": { fontSize: "12.5px", color: "var(--md-sys-color-on-surface-variant)" },
-  },
-});
-
-const Grid = styled("div", {
+const Grid = styled("ul", {
   base: {
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(96px, 1fr))",
+    gridTemplateColumns: "repeat(auto-fill, minmax(56px, 1fr))",
     gap: "8px",
+    margin: 0,
+    padding: 0,
+    listStyle: "none",
   },
 });
 
-const Tile = styled("div", {
+const Tile = styled("li", {
   base: {
     position: "relative",
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "7px",
-    minHeight: "118px",
-    padding: "14px 8px 12px",
-    borderRadius: "18px",
+    display: "grid",
+    placeItems: "center",
+    aspectRatio: "1",
+    borderRadius: "14px",
+    cursor: "grab",
     background:
-      "radial-gradient(110% 85% at 50% 0%, rgba(var(--tint), 0.2), transparent 62%), linear-gradient(180deg, color-mix(in srgb, var(--md-sys-color-surface-container-high) 90%, transparent), color-mix(in srgb, var(--md-sys-color-surface-container) 76%, transparent))",
-    boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.06), 0 10px 22px -18px rgba(0, 0, 0, 0.7)",
-    transition: "transform 0.18s cubic-bezier(.34,1.56,.64,1), box-shadow 0.18s, opacity 0.18s",
-    animation: "gangioRise 0.4s cubic-bezier(.2,.8,.2,1) backwards",
+      "radial-gradient(110% 90% at 50% 0%, rgba(var(--tint), 0.16), transparent 65%), var(--md-sys-color-surface-container-high)",
+    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent)",
+    transition: "background 0.15s, transform 0.15s, opacity 0.15s, box-shadow 0.15s",
     _hover: {
-      transform: "translateY(-2px)",
-      boxShadow: "inset 0 0 0 1px rgba(var(--tint), 0.38), 0 16px 28px -18px rgba(0, 0, 0, 0.8)",
+      background:
+        "radial-gradient(110% 90% at 50% 0%, rgba(var(--tint), 0.24), transparent 65%), var(--md-sys-color-surface-container-highest)",
+      boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 14%, transparent)",
     },
+    _active: { cursor: "grabbing" },
     _focusWithin: { boxShadow: "inset 0 0 0 1.5px var(--md-sys-color-primary)" },
+    "&[data-dragging]": { opacity: 0.4, transform: "scale(0.94)" },
     "& .art": {
       display: "grid",
       placeItems: "center",
-      width: "64px",
-      height: "64px",
-      filter: "drop-shadow(0 8px 10px rgba(0, 0, 0, 0.38))",
-      transition: "transform 0.25s cubic-bezier(.34,1.56,.64,1), opacity 0.18s",
+      width: "30px",
+      height: "30px",
+      pointerEvents: "none",
+      filter: "drop-shadow(0 4px 6px rgba(0, 0, 0, 0.32))",
+      transition: "opacity 0.15s, transform 0.2s cubic-bezier(.34,1.56,.64,1)",
     },
-    "&:hover .art": { transform: "scale(1.06) rotate(-3deg)" },
-    "& .name": {
-      maxWidth: "100%",
-      fontSize: "12.5px",
-      fontWeight: 700,
-      textAlign: "center",
-      overflow: "hidden",
-      textOverflow: "ellipsis",
-      whiteSpace: "nowrap",
+    "&:hover .art": { transform: "scale(1.08)" },
+    "&[data-hidden]": {
+      "& .art": { opacity: 0.35 },
+      "& .eye": { opacity: 1 },
     },
 
     "& .eye": {
       position: "absolute",
-      top: "6px",
-      right: "6px",
+      top: "3px",
+      right: "3px",
       display: "grid",
       placeItems: "center",
-      width: "27px",
-      height: "27px",
+      width: "22px",
+      height: "22px",
       border: "none",
       borderRadius: "50%",
       cursor: "pointer",
       color: "var(--md-sys-color-on-surface-variant)",
-      background: "color-mix(in srgb, var(--md-sys-color-surface) 86%, transparent)",
-      boxShadow: "0 2px 6px rgba(0, 0, 0, 0.3)",
-      backdropFilter: "blur(6px)",
-      opacity: 0.7,
-      transition: "opacity 0.12s, color 0.12s, background 0.12s, transform 0.12s",
-      _hover: { opacity: 1, transform: "scale(1.08)" },
-      _disabled: { cursor: "default", opacity: 0.4 },
+      background: "var(--md-sys-color-surface-container-lowest)",
+      boxShadow: "0 1px 4px rgba(0, 0, 0, 0.35)",
+      opacity: 0,
+      transition: "opacity 0.12s, color 0.12s",
+      _hover: { color: "var(--md-sys-color-on-surface)" },
+      _disabled: { cursor: "default" },
     },
     "& .arrows": {
       position: "absolute",
-      insetInline: "6px",
-      bottom: "6px",
+      insetInline: "3px",
+      bottom: "3px",
       display: "flex",
       justifyContent: "space-between",
       opacity: 0,
@@ -512,48 +584,52 @@ const Tile = styled("div", {
       "& button": {
         display: "grid",
         placeItems: "center",
-        width: "25px",
-        height: "25px",
+        width: "22px",
+        height: "22px",
         border: "none",
         borderRadius: "50%",
         cursor: "pointer",
         pointerEvents: "auto",
-        color: "var(--md-sys-color-on-surface)",
-        background: "color-mix(in srgb, var(--md-sys-color-surface) 88%, transparent)",
-        boxShadow: "0 2px 6px rgba(0, 0, 0, 0.35)",
-        backdropFilter: "blur(6px)",
-        transition: "background 0.12s, color 0.12s",
-        _hover: { color: "#fff", background: "#7C5CFF" },
+        color: "var(--md-sys-color-on-surface-variant)",
+        background: "var(--md-sys-color-surface-container-lowest)",
+        boxShadow: "0 1px 4px rgba(0, 0, 0, 0.35)",
+        transition: "color 0.12s",
+        _hover: { color: "var(--md-sys-color-on-surface)" },
         _disabled: { visibility: "hidden" },
       },
     },
     "&:hover .eye, &:focus-within .eye, &:hover .arrows, &:focus-within .arrows": { opacity: 1 },
-    "&[data-hidden]": {
-      opacity: 0.55,
-      boxShadow: "inset 0 0 0 1px rgba(var(--tint), 0.2)",
-      "& .art": { opacity: 0.45, filter: "grayscale(0.7)" },
-      "& .eye": {
-        opacity: 1,
-        color: "var(--md-sys-color-on-surface)",
-        background: "color-mix(in srgb, var(--md-sys-color-surface) 95%, transparent)",
-      },
-    },
     "@media (hover: none)": {
       "& .eye, & .arrows": { opacity: 1 },
     },
   },
 });
 
-const Section = styled("div", {
+const ViewButton = styled("button", {
   base: {
-    marginTop: "20px",
-    "& > h3": {
-      margin: "0 0 6px",
-      fontSize: "16px",
-      fontWeight: 700,
-      letterSpacing: "-0.005em",
-      color: "var(--md-sys-color-on-surface)",
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "7px",
+    width: "100%",
+    height: "38px",
+    marginTop: "10px",
+    border: "none",
+    borderRadius: "12px",
+    cursor: "pointer",
+    font: "inherit",
+    fontSize: "13.5px",
+    fontWeight: 700,
+    color: "var(--md-sys-color-on-surface)",
+    background: "var(--md-sys-color-surface-container-highest)",
+    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
+    transition: "background 0.14s, transform 0.14s, box-shadow 0.14s",
+    _hover: {
+      background: "color-mix(in srgb, #7C5CFF 16%, var(--md-sys-color-surface-container-highest))",
+      boxShadow: "inset 0 0 0 1px rgba(124, 92, 255, 0.4)",
     },
+    _active: { transform: "scale(0.98)" },
+    _disabled: { opacity: 0.45, cursor: "default" },
   },
 });
 
@@ -564,30 +640,30 @@ const EarnList = styled("div", {
 const EarnItem = styled("div", {
   base: {
     display: "grid",
-    gridTemplateColumns: "44px minmax(0, 1fr) auto",
+    gridTemplateColumns: "40px minmax(0, 1fr) auto",
     alignItems: "center",
-    gap: "12px",
-    paddingBlock: "12px",
+    gap: "10px",
+    paddingBlock: "10px",
     borderTop: "1px solid color-mix(in srgb, var(--md-sys-color-on-surface) 9%, transparent)",
     "& .art": {
       display: "grid",
       placeItems: "center",
-      width: "44px",
-      height: "44px",
+      width: "40px",
+      height: "40px",
       borderRadius: "12px",
       background: "color-mix(in srgb, var(--md-sys-color-surface-container-high) 88%, transparent)",
       boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.05)",
       "& img": { opacity: 0.6 },
     },
     "& .text": { display: "flex", flexDirection: "column", gap: "2px", minWidth: 0 },
-    "& .text strong": { fontSize: "15px", fontWeight: 600, color: "var(--md-sys-color-on-surface)" },
+    "& .text strong": { fontSize: "14px", fontWeight: 700, color: "var(--md-sys-color-on-surface)" },
     "& .text span": {
-      fontSize: "13px",
+      fontSize: "12.5px",
       lineHeight: 1.4,
       color: "var(--md-sys-color-on-surface-variant)",
     },
-    "@media (max-width: 560px)": {
-      gridTemplateColumns: "44px minmax(0, 1fr)",
+    "@media (max-width: 440px)": {
+      gridTemplateColumns: "40px minmax(0, 1fr)",
       "& button": { gridColumn: "2", justifySelf: "start" },
     },
   },
@@ -597,14 +673,14 @@ const EarnButton = styled("button", {
   base: {
     display: "inline-flex",
     alignItems: "center",
-    gap: "6px",
-    height: "34px",
-    padding: "0 13px",
+    gap: "5px",
+    height: "32px",
+    padding: "0 11px",
     border: "none",
     borderRadius: "10px",
     cursor: "pointer",
     font: "inherit",
-    fontSize: "13px",
+    fontSize: "12.5px",
     fontWeight: 700,
     color: "var(--md-sys-color-on-surface)",
     background: "var(--md-sys-color-surface-container-highest)",

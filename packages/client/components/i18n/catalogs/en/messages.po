@@ -3767,7 +3767,7 @@ msgstr "Customisation"
 msgid "Customise"
 msgstr "Customise"
 
-#: components/modal/modals/ProfileCustomize.tsx
+#: components/modal/modals/BadgeSettingsModal.tsx
 msgid "Customize your badges"
 msgstr "Customize your badges"
 
@@ -4293,6 +4293,7 @@ msgstr "Donated to Gangio"
 #: components/modal/modals/ShopCheckout.tsx
 #: components/modal/modals/ReportContent.tsx
 #: components/modal/modals/CreateInvite.tsx
+#: components/modal/modals/BadgeSettingsModal.tsx
 msgid "Done"
 msgstr "Done"
 
@@ -4321,6 +4322,10 @@ msgstr "Download the app"
 #: src/interface/Downloads.tsx
 msgid "Download the native app for Windows or macOS."
 msgstr "Download the native app for Windows or macOS."
+
+#: components/modal/modals/BadgeSettingsModal.tsx
+msgid "Drag a badge to change its place. Hide the ones you do not want others to see."
+msgstr "Drag a badge to change its place. Hide the ones you do not want others to see."
 
 #: components/app/interface/settings/user/profile/BadgeSettings.tsx
 #~ msgid "Drag nothing — use the arrows to change the order. Hide the badges you do not want others to see."
@@ -9220,8 +9225,8 @@ msgid "Preview coming up"
 msgstr "Preview coming up"
 
 #: components/app/interface/settings/user/profile/BadgeSettings.tsx
-msgid "Preview on your profile"
-msgstr "Preview on your profile"
+#~ msgid "Preview on your profile"
+#~ msgstr "Preview on your profile"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
 msgid "Preview Paused"
@@ -9335,6 +9340,10 @@ msgstr "Profile frames"
 #: components/app/interface/settings/user/profile/EditProfile.tsx
 #~ msgid "Profile picture, banner, display name and bio."
 #~ msgstr "Profile picture, banner, display name and bio."
+
+#: components/app/interface/settings/user/profile/BadgeSettings.tsx
+msgid "Profile preview"
+msgstr "Profile preview"
 
 #: src/interface/FamilyCenterInfo.tsx
 #: components/app/interface/settings/UserSettings.tsx
@@ -10094,7 +10103,6 @@ msgid "Save to your notes"
 msgstr "Save to your notes"
 
 #: components/ui/components/features/messaging/elements/SaveMedia.tsx
-#: components/app/interface/settings/user/profile/BadgeSettings.tsx
 msgid "Saved"
 msgstr "Saved"
 
@@ -12730,8 +12738,8 @@ msgid "Use the 6-digit code from your authenticator app."
 msgstr "Use the 6-digit code from your authenticator app."
 
 #: components/app/interface/settings/user/profile/BadgeSettings.tsx
-msgid "Use the arrows to change the order. Hide the ones you do not want others to see."
-msgstr "Use the arrows to change the order. Hide the ones you do not want others to see."
+#~ msgid "Use the arrows to change the order. Hide the ones you do not want others to see."
+#~ msgstr "Use the arrows to change the order. Hide the ones you do not want others to see."
 
 #: components/app/interface/settings/user/profile/BadgeSettings.tsx
 #~ msgid "Use the arrows to change the order. Tap the eye to hide or show a badge."
@@ -12905,6 +12913,10 @@ msgstr "Videos"
 #: src/interface/Discover.tsx
 msgid "View"
 msgstr "View"
+
+#: components/app/interface/settings/user/profile/BadgeSettings.tsx
+msgid "View badges"
+msgstr "View badges"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "View Channel"
@@ -14012,8 +14024,9 @@ msgid "Your account is verified"
 msgstr "Your account is verified"
 
 #: components/app/interface/settings/user/profile/BadgeSettings.tsx
-#~ msgid "Your badges"
-#~ msgstr "Your badges"
+#: components/app/interface/settings/user/profile/BadgeSettings.tsx
+msgid "Your badges"
+msgstr "Your badges"
 
 #: src/interface/Genesis.tsx
 msgid "Your boosts"

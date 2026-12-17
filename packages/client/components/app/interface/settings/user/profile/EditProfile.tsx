@@ -46,7 +46,7 @@ export function EditProfile() {
             title={<Trans>Edit badges</Trans>}
             description={<Trans>Show, hide and reorder your badges. See the badges you can get.</Trans>}
             chevron
-            onClick={() => openModal({ type: "profile_customize", section: "badges" })}
+            onClick={() => openModal({ type: "badge_settings" })}
           />
         </SettingsCard>
       </SettingsSection>

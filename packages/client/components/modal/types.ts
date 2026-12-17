@@ -202,8 +202,11 @@ export type Modals =
       channel: Channel;
     }
   | {
+      type: "badge_settings";
+    }
+  | {
       type: "profile_customize";
-      section: "frame" | "name" | "vibe" | "servers" | "badges";
+      section: "frame" | "name" | "vibe" | "servers";
     }
   | {
       type: "forward_message";
