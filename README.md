@@ -1,104 +1,149 @@
 <div align="center">
+
+<img src="packages/client/public/favicon.svg" alt="Gangio" width="88" height="88" />
+
+<img src="packages/client/public/logo.svg" alt="Gangio" width="260" />
+
 # Gangio Web
 
-The official web client powering https://gangio.pro, built with <a href="https://www.solidjs.com/">Solid.js</a> 💖. <br/>
-</div>
-<br/>
+The official web client for [Gangio](https://gangio.pro), built with [Solid.js](https://www.solidjs.com/) and TypeScript.
 
-## Setup
+[Website](https://gangio.pro) · [GitHub](https://github.com/Gangio-App) · [Report a bug](https://github.com/Gangio-App/web/issues)
+
+![Solid.js](https://img.shields.io/badge/Solid.js-1.9-2C4F7C?logo=solid&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)
+![License](https://img.shields.io/badge/License-AGPL--3.0-b865a6)
+
+</div>
+
+---
+
+## What is Gangio Web?
+
+Gangio Web is the browser and desktop front end of Gangio. It includes chat, communities, voice and video calls, profiles, badges, the shop, Genesis and more.
+
+It uses:
+
+- **Solid.js** for the UI
+- **TypeScript** for the code
+- **Panda CSS** for styles
+- **Lingui** for translations
+- **stoat.js** for the API client
+- **Vite** for the build
+
+## Getting started
+
+### Requirements
+
+- [mise](https://mise.jdx.dev/) (installs Node, pnpm and the other tools)
+- Git
+
+### Install and run locally
 
 ```bash
-# clone the repository
-git clone --recursive https://github.com/stoatchat/for-web client
-cd client
+# clone the repository with its assets
+git clone --recursive https://github.com/Gangio-App/web.git
+cd web
 
-# update submodules if you pull new changes
-# git submodule init && git submodule update
-
-# install all packages
-mise install:frozen
-
-# build deps:
+# install tools and packages
+mise install
 mise build:deps
 
-# or build a specific dep (e.g. stoat.js updates):
-# pnpm --filter stoat.js run build
-
-# customise the .env
+# set up the environment
 cp packages/client/.env.example packages/client/.env
 
-# run dev server
+# start the dev server
 mise dev
-
-# run all CI checks locally
-mise check
 ```
 
-Finally, navigate to http://local.revolt.chat:5173.
+Open the URL that Vite prints in the terminal (usually http://localhost:5173).
 
-### Pulling in Stoat's brand assets
-
-If you want to pull in Stoat brand assets after pulling, run the following:
+You can also run commands with pnpm directly:
 
 ```bash
-# update the assets
-git -c submodule."packages/client/assets".update=checkout submodule update --init packages/client/assets
+pnpm --filter stoat.js build
+pnpm --filter client exec vite --host
 ```
 
-You can switch back to the fallback assets by running deinit and continuing as normal:
+### Environment
 
-```bash
-# deinit submodule which clears directory
-git submodule deinit packages/client/assets
-```
+Edit `packages/client/.env` to point the client at your backend:
 
-### Using the official backend
-
-By default, the client connects to a backend running on the same host (localhost).
-
-If you want the client to connect to the official hosted backend instead, open the .env file at /packages/client/.env and comment out the local URL varaibles like this:
 ```env
-# connect to local Stoat instance
-#VITE_API_URL=http://localhost:14702
-#VITE_WS_URL=ws://localhost:14703
-#VITE_MEDIA_URL=http://localhost:14704
-#VITE_PROXY_URL=http://localhost:14705
-
+VITE_API_URL=http://localhost:14702
+VITE_WS_URL=ws://localhost:14703
+VITE_MEDIA_URL=http://localhost:14704
+VITE_PROXY_URL=http://localhost:14705
 ```
 
-## Deployment Guide
+Other options, such as the hCaptcha site key and Sentry DSN, are listed in `.env.example`.
 
-### Build the app
+### Checks
 
 ```bash
-# install packages
-mise install:frozen
-
-# build dependencies
-mise build:deps
-
-# build for web
-mise build
-
-# ... when building for Stoat production
-mise build:prod
+mise check   # install, build, lint, type check, format and e2e tests
+mise lint
+mise format
+mise test
 ```
 
-You can now deploy the directory `packages/client/dist`.
+## Docker
 
-### Routing Information
+The Docker image is built by GitHub Actions on every push to `main` and pushed to `ghcr.io/gangio-app/web:latest`.
 
-The app currently needs the following routes:
+```bash
+# build the image locally (needs the git submodules)
+git submodule update --init --recursive
+docker build -t gangio-web .
 
-- `/login`
-- `/pwa`
-- `/dev`
-- `/discover`
-- `/settings`
-- `/invite`
-- `/bot`
-- `/friends`
-- `/server`
-- `/channel`
+# run it
+docker run -p 5000:5000 \
+  -e VITE_API_URL=https://gangio.chromemt2.fun/api \
+  -e VITE_WS_URL=wss://gangio.chromemt2.fun/ws \
+  -e VITE_MEDIA_URL=https://gangio.chromemt2.fun/autumn \
+  -e VITE_PROXY_URL=https://gangio.chromemt2.fun/january \
+  gangio-web
+```
 
-This corresponds to [Content.tsx#L33](packages/client/src/index.tsx).
+The image runs on port `5000`. The `VITE_*` variables are injected at container start, so one image can be used for different servers.
+
+## Project structure
+
+```text
+web/
+├── packages/
+│   ├── client/                    # the web app (Solid.js)
+│   │   ├── src/                   # routes and app shell
+│   │   ├── components/            # UI, modals, settings, features
+│   │   ├── public/                # logo, favicon and static assets
+│   │   └── scripts/               # asset copy scripts
+│   ├── stoat.js/                  # API client
+│   ├── solid-livekit-components/  # voice and video UI
+│   └── js-lingui-solid/           # Lingui plugins for Solid
+├── docker/                        # runtime server for the built app
+├── Dockerfile
+├── BUILD_NUMBER                   # counted build number, e.g. 044
+└── package.json                   # app version, e.g. 0.4.2
+```
+
+## Versioning
+
+The version is shown as **`0.4.2 build 044`**:
+
+- `package.json` holds the SemVer version (`0.4.2`).
+- `BUILD_NUMBER` holds the build count (`044`). Increase it by one for each release.
+- The build ID and `version.json` are generated at build time.
+
+After pushing a new build number:
+
+1. Wait for the **Build and Push Docker Image** workflow to finish.
+2. On the server, pull the image and restart the web container:
+
+```bash
+docker compose pull web
+docker compose up -d web
+```
+
+## License
+
+Gangio Web is licensed under the [GNU Affero General Public License v3.0](LICENSE).
