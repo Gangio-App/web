@@ -1,4 +1,4 @@
-import { Match, Switch } from "solid-js";
+import { Match, Show, Switch } from "solid-js";
 
 import { Handler } from "mdast-util-to-hast";
 import { cva } from "styled-system/css";

@@ -113,6 +113,10 @@ export function ServerRoleEditor(props: { context: Server; roleId: string }) {
   const token = () => state.auth.getSession()?.token;
 
   const currentIcon = () => roleIconsFor(props.context.id)?.[props.roleId];
+  const isSelectedEmoji = (emojiId: string) => {
+    const icon = currentIcon();
+    return icon?.type === "emoji" && icon.emoji === emojiId;
+  };
   const [iconBusy, setIconBusy] = createSignal(false);
   const [iconError, setIconError] = createSignal<string>();
   const [unicodeDraft, setUnicodeDraft] = createSignal("");
@@ -361,7 +365,7 @@ export function ServerRoleEditor(props: { context: Server; roleId: string }) {
                         <button
                           type="button"
                           class="emoji-tile"
-                          data-on={currentIcon()?.type === "emoji" && currentIcon()?.emoji === emoji.id ? "" : undefined}
+                          data-on={isSelectedEmoji(emoji.id) ? "" : undefined}
                           disabled={iconBusy()}
                           onClick={() => applyIcon({ type: "emoji", emoji: emoji.id })}
                         >
