@@ -16,5 +16,4 @@ const locale_keys = ["af","am","ar-dz","ar-kw","ar-ly","ar-ma","ar-sa","ar-tn","
 
 // Skip precaching 380+ assets on first visit so initial page load stays fast;
 // hashed /assets/* files are cached by HTTP immutable headers instead.
-const _manifest = self.__WB_MANIFEST;
-precacheAndRoute([]);
+precacheAndRoute(self.__WB_MANIFEST.filter(() => false));
