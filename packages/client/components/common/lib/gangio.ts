@@ -967,6 +967,56 @@ export async function saveInviteBg(token: string | undefined, server: string, bo
   return r;
 }
 
+/* ---------- role icons (boost Level 1) ---------- */
+
+export type RoleIconData =
+  | { type: "unicode"; unicode: string }
+  | { type: "emoji"; emoji: string }
+  | { type: "image"; url: string };
+
+export type RoleIconInput =
+  | { type: "unicode"; unicode: string }
+  | { type: "emoji"; emoji: string }
+  | { type: "image"; image: string }
+  | null;
+
+const [roleIcons, setRoleIcons] = createSignal<Record<string, Record<string, RoleIconData>>>({});
+const roleIconsAt = new Map<string, number>();
+
+/** Role icons of a server (loads them the first time; refetches after a minute) */
+export function roleIconsFor(serverId?: string) {
+  if (!serverId) return undefined;
+  const at = roleIconsAt.get(serverId) ?? 0;
+  if (Date.now() - at > 60_000) {
+    roleIconsAt.set(serverId, Date.now());
+    void refreshRoleIcons(serverId);
+  }
+  return roleIcons()[serverId];
+}
+
+export async function refreshRoleIcons(serverId: string) {
+  try {
+    const res = await fetch(`/api/social/public/role-icons/${serverId}`, { cache: "no-store" });
+    if (res.ok) {
+      const body = (await res.json()) as { icons: Record<string, RoleIconData> };
+      setRoleIcons((all) => ({ ...all, [serverId]: body.icons || {} }));
+    }
+  } catch {
+    // ignore
+  }
+}
+
+export async function saveRoleIcon(
+  token: string | undefined,
+  server: string,
+  role: string,
+  icon: RoleIconInput,
+) {
+  const r = await socialCall<{ icons: Record<string, RoleIconData> }>("role-icons/set", token, { server, role, icon });
+  setRoleIcons((all) => ({ ...all, [server]: r.icons || {} }));
+  return r.icons || {};
+}
+
 /** Which special Gangio message a content string is, if any */
 export function specialMessageKind(content?: string | null): "gift" | "poll" | "forward" | undefined {
   if (!content || !content.startsWith("gangio:")) return undefined;

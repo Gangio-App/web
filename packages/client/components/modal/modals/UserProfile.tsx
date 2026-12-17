@@ -11,6 +11,7 @@ import { useNavigate } from "@revolt/routing";
 import { Markdown } from "@revolt/markdown";
 import { Dialog, DialogProps, Profile, Avatar, OverflowingText, NameGlow, UserStatus } from "@revolt/ui";
 import { ServerTag } from "@revolt/app/interface/ServerTag";
+import { UserRoleIcon } from "@revolt/app/interface/RoleIcon";
 import { useClient } from "@revolt/client";
 
 import { useModals } from "..";
@@ -371,6 +372,7 @@ export function UserProfileModal(
 
             <IdentitySection>
               <DisplayName>
+                <UserRoleIcon userId={props.user.id} size={20} />
                 <NameGlow userId={props.user.id}>
                   {props.user.displayName || props.user.username}
                 </NameGlow>
@@ -976,6 +978,9 @@ const IdentitySection = styled("div", {
 
 const DisplayName = styled("h1", {
   base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "6px",
     fontSize: "24px",
     fontWeight: "900",
     color: "var(--md-sys-color-on-surface)",

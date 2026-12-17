@@ -31,6 +31,7 @@ import {
   typography,
 } from "@revolt/ui";
 import { ServerTag } from "@revolt/app/interface/ServerTag";
+import { RoleIcon } from "@revolt/app/interface/RoleIcon";
 import { GenesisIcon } from "@revolt/app/interface/GenesisIcon";
 import { BotTag } from "@revolt/app/interface/BotTag";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
@@ -812,6 +813,9 @@ function Member(props: { user?: User; member?: ServerMember }) {
         />
         <NameStatusStack>
           <div class="name-row">
+            <Show when={props.member}>
+              <RoleIcon serverId={props.member?.id.server} roleIds={props.member?.roles} size={16} />
+            </Show>
             {/* styled name fonts are wide: shrink the name to fit next to the tags */}
             <FitText style={{ "font-size": "15px", "line-height": "1.25", "font-weight": 600 }}>
               <Username

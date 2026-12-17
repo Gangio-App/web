@@ -7,6 +7,8 @@ import { Plugin } from "unified";
 import { visit } from "unist-util-visit";
 
 import { UserContextMenu } from "@revolt/app";
+import { RoleIcon as GangioRoleIcon } from "@revolt/app/interface/RoleIcon";
+import { roleIconsFor } from "@revolt/common/lib/gangio";
 import { useClient } from "@revolt/client";
 import { useSmartParams } from "@revolt/routing";
 import { Avatar, ColouredText, iconSize } from "@revolt/ui";
@@ -48,6 +50,7 @@ export function RenderMention(props: {
 
 export function UserMention(props: { userId: string; disabled?: boolean }) {
   const user = useUser(() => props.userId);
+  const params = useSmartParams();
 
   return (
     <Switch
@@ -76,6 +79,7 @@ export function UserMention(props: { userId: string; disabled?: boolean }) {
           }
         >
           <Avatar size={16} src={user().avatar} fallback={user().username} />
+          <GangioRoleIcon serverId={params().serverId} roleIds={user().member?.roles} size={14} />
           <ColouredText colour={user().colour!}>{user().username}</ColouredText>
         </div>
       </Match>
@@ -96,12 +100,19 @@ export function RoleMention(props: { roleId: string }) {
     >
       <Match when={role()}>
         <div class={mention()}>
-          <RoleIcon
-            style={{
-              background:
-                role()!.colour ?? "var(--md-sys-color-outline-variant)",
-            }}
-          />
+          <Show
+            when={roleIconsFor(params().serverId)?.[props.roleId]}
+            fallback={
+              <RoleIconDot
+                style={{
+                  background:
+                    role()!.colour ?? "var(--md-sys-color-outline-variant)",
+                }}
+              />
+            }
+          >
+            <GangioRoleIcon serverId={params().serverId} roleId={props.roleId} size={14} />
+          </Show>
           <ColouredText colour={role()!.colour!}>{role()!.name}</ColouredText>
         </div>
       </Match>
@@ -109,7 +120,7 @@ export function RoleMention(props: { roleId: string }) {
   );
 }
 
-const RoleIcon = styled("div", {
+const RoleIconDot = styled("div", {
   base: {
     margin: "1px",
     width: "14px",

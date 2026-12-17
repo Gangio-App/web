@@ -10,6 +10,7 @@ import { useClient } from "@revolt/client";
 import { FORWARD_MESSAGE, GIFT_MESSAGE, OFFICIAL_ACCOUNT_ID, POLL_MESSAGE, frameFor, superBurst, superReact, supersFor } from "@revolt/common/lib/gangio";
 import { OfficialTag } from "@revolt/app/interface/OfficialTag";
 import { ServerTag } from "@revolt/app/interface/ServerTag";
+import { RoleIcon } from "@revolt/app/interface/RoleIcon";
 import { GenesisIcon } from "@revolt/app/interface/GenesisIcon";
 import { BotTag } from "@revolt/app/interface/BotTag";
 import { useTime } from "@revolt/i18n";
@@ -147,6 +148,13 @@ export function Message(props: Props) {
               props.message.masquerade ? undefined : props.message.authorId
             }
           />
+          <Show when={!props.message.masquerade && props.message.member}>
+            <RoleIcon
+              serverId={props.message.channel?.serverId}
+              roleIds={props.message.member?.roles}
+              size={18}
+            />
+          </Show>
           <Show when={!props.message.masquerade}>
             <ServerTag userId={props.message.authorId} />
             <GenesisIcon userId={props.message.authorId} size={14} />

@@ -1,12 +1,14 @@
 import { createFormControl, createFormGroup } from "solid-forms";
-import { For, Show, createMemo, createSignal } from "solid-js";
+import { For, Show, createMemo, createSignal, onMount } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { API, Server, ServerRole } from "stoat.js";
 import { styled } from "styled-system/jsx";
 
 import { useClient } from "@revolt/client";
-import { serverBoostLevel } from "@revolt/common/lib/gangio";
+import { useState } from "@revolt/state";
+import { refreshRoleIcons, roleIconsFor, saveRoleIcon, serverBoostLevel } from "@revolt/common/lib/gangio";
+import type { RoleIconInput } from "@revolt/common/lib/gangio";
 import { useModals } from "@revolt/modal";
 import { Avatar, CircularProgress, ColouredText, Form2 } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
@@ -107,6 +109,53 @@ export function ServerRoleEditor(props: { context: Server; roleId: string }) {
   const submit = Form2.useSubmitHandler(editGroup, onSubmit);
 
   const me = () => client().user;
+  const state = useState();
+  const token = () => state.auth.getSession()?.token;
+
+  const currentIcon = () => roleIconsFor(props.context.id)?.[props.roleId];
+  const [iconBusy, setIconBusy] = createSignal(false);
+  const [iconError, setIconError] = createSignal<string>();
+  const [unicodeDraft, setUnicodeDraft] = createSignal("");
+  onMount(() => {
+    void refreshRoleIcons(props.context.id);
+  });
+
+  async function applyIcon(icon: RoleIconInput) {
+    setIconBusy(true);
+    setIconError();
+    try {
+      await saveRoleIcon(token(), props.context.id, props.roleId, icon);
+    } catch (e) {
+      setIconError((e as Error).message);
+    } finally {
+      setIconBusy(false);
+    }
+  }
+
+  function pickIcon(file?: File) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) return setIconError(t`Pick an image file`);
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const size = 128;
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = size;
+      const ctx = canvas.getContext("2d")!;
+      const scale = Math.min(size / img.width, size / img.height);
+      const w = img.width * scale;
+      const h = img.height * scale;
+      ctx.imageSmoothingEnabled = scale < 1;
+      ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+      URL.revokeObjectURL(url);
+      void applyIcon({ type: "image", image: canvas.toDataURL("image/png") });
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      setIconError(t`That image couldn't be read`);
+    };
+    img.src = url;
+  }
 
   return (
     <Page>
@@ -241,6 +290,104 @@ export function ServerRoleEditor(props: { context: Server; roleId: string }) {
             </div>
           </Callout>
         </Show>
+
+        <SettingsSection id="icon" title={<Trans>Role icon</Trans>} description={<Trans>Shown next to the name in chat, the member list, profiles and mentions. Unlocks at boost Level 1.</Trans>}>
+          <SettingsCard>
+            <div class="pad">
+              <Show when={level() < 1}>
+                <Callout>
+                  <span>
+                    <Symbol size={22}>rocket_launch</Symbol>
+                  </span>
+                  <div>
+                    <strong>
+                      <Trans>Role icons</Trans>
+                    </strong>
+                    <Trans>Role icons unlock when this server reaches boost Level 1.</Trans>{" "}
+                    <a onClick={() => navigate("boost")}>
+                      <Trans>See boosts</Trans>
+                    </a>
+                  </div>
+                </Callout>
+              </Show>
+
+              <div class="icon-row">
+                <div class="current">
+                  <Show when={currentIcon()} fallback={<span class="none"><Trans>None</Trans></span>}>
+                    {(data) => (
+                      <Show
+                        when={data().type !== "unicode"}
+                        fallback={<span class="glyph">{(data() as { unicode: string }).unicode}</span>}
+                      >
+                        <img
+                          src={
+                            data().type === "emoji"
+                              ? `/autumn/emojis/${(data() as { emoji: string }).emoji}`
+                              : (data() as { url: string }).url
+                          }
+                          alt=""
+                        />
+                      </Show>
+                    )}
+                  </Show>
+                </div>
+                <div class="icon-actions">
+                  <button type="button" class="icon-btn" disabled={iconBusy() || level() < 1} onClick={() => applyIcon(null)}>
+                    <Trans>Remove</Trans>
+                  </button>
+                </div>
+              </div>
+
+              <Show when={level() >= 1}>
+                <div class="icon-group">
+                  <span class="label"><Trans>Unicode emoji</Trans></span>
+                  <div class="emoji-input">
+                    <input
+                      value={unicodeDraft()}
+                      placeholder="😀"
+                      onInput={(e) => setUnicodeDraft(e.currentTarget.value)}
+                    />
+                    <button type="button" class="icon-btn" disabled={iconBusy() || !unicodeDraft().trim()} onClick={() => applyIcon({ type: "unicode", unicode: unicodeDraft().trim() })}>
+                      <Trans>Set</Trans>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="icon-group">
+                  <span class="label"><Trans>Server emoji</Trans></span>
+                  <div class="emoji-grid">
+                    <For each={props.context.emojis ?? []}>
+                      {(emoji) => (
+                        <button
+                          type="button"
+                          class="emoji-tile"
+                          data-on={currentIcon()?.type === "emoji" && currentIcon()?.emoji === emoji.id ? "" : undefined}
+                          disabled={iconBusy()}
+                          onClick={() => applyIcon({ type: "emoji", emoji: emoji.id })}
+                        >
+                          <img src={emoji.url} alt={emoji.name} />
+                        </button>
+                      )}
+                    </For>
+                  </div>
+                </div>
+
+                <div class="icon-group">
+                  <span class="label"><Trans>Upload image</Trans></span>
+                  <label class="upload-tile">
+                    <Symbol size={20}>add_photo_alternate</Symbol>
+                    <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => { pickIcon(e.currentTarget.files?.[0]); e.currentTarget.value = ""; }} />
+                  </label>
+                  <small><Trans>PNG, JPEG or WebP, up to 256 KB.</Trans></small>
+                </div>
+              </Show>
+
+              <Show when={iconError()}>
+                <p class="err">{iconError()}</p>
+              </Show>
+            </div>
+          </SettingsCard>
+        </SettingsSection>
 
         <SettingsCard>
           <SettingsRow
@@ -407,5 +554,23 @@ const Page = styled("div", {
     },
     "& .preset[data-on]": { color: "#fff", boxShadow: "0 0 0 2px var(--md-sys-color-surface-container), 0 0 0 4px var(--md-sys-color-on-surface)" },
     "& .danger": { color: "var(--md-sys-color-error)" },
+    "& .icon-row": { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px" },
+    "& .current": { display: "grid", placeItems: "center", width: "44px", height: "44px", borderRadius: "12px", background: "var(--md-sys-color-surface-container-high)", overflow: "hidden" },
+    "& .current img": { width: "100%", height: "100%", objectFit: "contain" },
+    "& .current .glyph": { fontSize: "28px" },
+    "& .current .none": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& .icon-actions": { display: "flex", gap: "8px" },
+    "& .icon-btn": { height: "32px", padding: "0 12px", border: "none", borderRadius: "8px", cursor: "pointer", font: "inherit", fontSize: "13px", fontWeight: 700, color: "var(--md-sys-color-on-surface)", background: "var(--md-sys-color-surface-container-high)" },
+    "& .icon-btn:disabled": { opacity: 0.5, cursor: "default" },
+    "& .icon-group": { display: "flex", flexDirection: "column", gap: "8px" },
+    "& .emoji-input": { display: "flex", gap: "8px" },
+    "& .emoji-input input": { flex: "1", height: "36px", padding: "0 12px", border: "none", borderRadius: "10px", background: "var(--md-sys-color-surface-container-high)", color: "var(--md-sys-color-on-surface)", font: "inherit", fontSize: "16px" },
+    "& .emoji-grid": { display: "flex", flexWrap: "wrap", gap: "6px" },
+    "& .emoji-tile": { display: "grid", placeItems: "center", width: "36px", height: "36px", border: "none", borderRadius: "10px", cursor: "pointer", background: "var(--md-sys-color-surface-container-high)" },
+    "& .emoji-tile[data-on]": { boxShadow: "0 0 0 2px var(--md-sys-color-primary)" },
+    "& .emoji-tile img": { width: "24px", height: "24px", objectFit: "contain" },
+    "& .upload-tile": { display: "grid", placeItems: "center", width: "44px", height: "44px", borderRadius: "12px", cursor: "pointer", background: "var(--md-sys-color-surface-container-high)", color: "var(--md-sys-color-on-surface-variant)" },
+    "& .upload-tile input": { display: "none" },
+    "& .err": { color: "var(--md-sys-color-error)", fontSize: "13px" },
   },
 });
