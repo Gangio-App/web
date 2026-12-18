@@ -1,3 +1,4 @@
+import { previewAt } from "@revolt/common/lib/previewAt";
 import { Match, Show, Switch } from "solid-js";
 
 import { File, ImageEmbed, Message, VideoEmbed } from "stoat.js";
@@ -61,7 +62,14 @@ export function Attachment(props: { file: File; message?: Message }) {
               })
             }
             loading="lazy"
-            src={props.file.createFileURL()}
+            decoding="async"
+            src={props.file.contentType === "image/gif"
+              ? props.file.createFileURL()
+              : previewAt(props.file.createFileURL(), window.devicePixelRatio > 1 ? 960 : 512)}
+            onError={(e) => {
+              const src = props.file.createFileURL();
+              if (src && e.currentTarget.getAttribute("src") !== src) e.currentTarget.src = src;
+            }}
             use:floating={{
               contextMenu: () => (
                 <MessageContextMenu message={props.message} file={props.file} />

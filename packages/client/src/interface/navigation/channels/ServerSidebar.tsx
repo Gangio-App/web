@@ -25,6 +25,7 @@ import {
   LockedVoiceChannelIcon,
 } from "../../../../components/app/ChannelTypeIcon";
 import { useClient } from "@revolt/client";
+import { previewAt } from "@revolt/common/lib/previewAt";
 import {
   canMoveMembers,
   draggedUser,
@@ -126,8 +127,9 @@ export const ServerSidebar = (props: Props) => {
 
   // TODO: this does not filter visible channels at the moment because the state for categories is not stored anywhere
   /** Gets a list of channels that are currently not hidden inside a closed category */
+  const orderedChannels = createMemo(() => props.server.orderedChannels);
   const visibleChannels = () =>
-    props.server.orderedChannels.flatMap((category) => category.channels);
+    orderedChannels().flatMap((category) => category.channels);
 
   // TODO: when navigating channels, we want to add aria-keyshortcuts={localized-shortcut} to the next/previous channels
   // https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-keyshortcuts
@@ -195,7 +197,7 @@ export const ServerSidebar = (props: Props) => {
       return;
     }
 
-    const normalisedCategories = props.server.orderedChannels.map(
+    const normalisedCategories = orderedChannels().map(
       (category) => ({
         ...category,
         channels: category.channels.map((channel) => channel.id),
@@ -252,7 +254,7 @@ export const ServerSidebar = (props: Props) => {
             placement="secondary"
            
             style={{
-              background: `url('${props.server.bannerURL}')`,
+              background: `url('${previewAt(props.server.bannerURL, 512)}')`,
             }}
           >
             <ServerInfo
@@ -277,7 +279,7 @@ export const ServerSidebar = (props: Props) => {
           dragHandles
           type="category"
           disabled={noOrdering()}
-          items={props.server.orderedChannels}
+          items={orderedChannels()}
           onChange={(ids) => handleOrdering({ type: "categories", ids })}
         >
           {(entry) => (

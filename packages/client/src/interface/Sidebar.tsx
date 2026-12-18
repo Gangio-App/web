@@ -1,5 +1,7 @@
+import { useMessageCache } from "@revolt/app/interface/channels/text/MessageCache";
+import { channelMetaFor } from "@revolt/common/lib/gangio";
 import { isRequestChannel } from "@revolt/common/lib/messageRequests";
-import { Component, JSX, Match, Show, Switch, createMemo } from "solid-js";
+import { Component, JSX, Match, Show, Switch, createMemo, onCleanup } from "solid-js";
 
 import { Channel, Server as ServerI } from "stoat.js";
 
@@ -35,12 +37,50 @@ export const Sidebar = (props: {
 
   const params = useParams<{ server: string }>();
   const location = useLocation();
+  const messages = useMessageCache();
+  const servers = createMemo(() => state.ordering.orderedServers(client()));
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let target: HTMLAnchorElement | undefined;
+  function cancel() {
+    clearTimeout(timer);
+    target = undefined;
+  }
+  onCleanup(cancel);
+
+  // The server rail also links to the last active channel in each server.
+  function intent(event: PointerEvent | FocusEvent) {
+    const link = (event.target as Element).closest("a");
+    const immediate = event.type === "pointerdown";
+    if (!immediate && target === link) return;
+    cancel();
+    if (!(link instanceof HTMLAnchorElement) || link.origin !== window.location.origin ||
+        link.pathname === location.pathname || document.hidden ||
+        (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    const match = /^\/(?:server\/([^/]+)\/)?channel\/([^/]+)\/?$/.exec(link.pathname);
+    if (!match) return;
+    target = link;
+    const warm = () => {
+      if (document.hidden || !link.isConnected) return;
+      const channel = client().channels.get(match[2]);
+      if (!channel || (channel.serverId || undefined) !== match[1] ||
+          (channel.type === "DirectMessage" && isRequestChannel(channel.id))) return;
+      const kind = channelMetaFor(channel.serverId)?.[channel.id]?.kind;
+      if (kind === "link" || kind === "media") return;
+      messages?.preload(channel);
+      void import("./channels/ChannelPage").catch(() => {});
+    };
+    if (immediate) warm();
+    else timer = setTimeout(warm, 80);
+  }
+
 
   return (
     <div style={{ display: "flex", "flex-direction": "column", "flex-shrink": 0, "min-height": 0 }}>
-    <div style={{ display: "flex", flex: 1, "min-height": 0 }}>
+    <div onPointerOver={intent} onPointerDown={intent} onPointerLeave={cancel}
+      onFocusIn={intent} onFocusOut={cancel}
+      style={{ display: "flex", flex: 1, "min-height": 0 }}>
       <ServerList
-        orderedServers={state.ordering.orderedServers(client())}
+        orderedServers={servers()}
         setServerOrder={state.ordering.setServerOrder}
         unreadConversations={state.ordering
           .orderedConversations(client())

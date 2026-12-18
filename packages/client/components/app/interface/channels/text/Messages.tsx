@@ -38,10 +38,7 @@ import {
 import { Message } from "./Message";
 import { useMessageCache } from "./MessageCache";
 
-/**
- * Initial fetch limit
- */
-const INITIAL_FETCH_LIMIT = 30;
+import { INITIAL_FETCH_LIMIT } from "./RecentHistory";
 
 /**
  * Fetch limit
@@ -227,12 +224,7 @@ export function Messages(props: Props) {
       if (useExistingState) {
         messages = existingState.messages;
       } else {
-        messages = await props.channel
-          .fetchMessagesWithUsers({
-            limit: INITIAL_FETCH_LIMIT,
-            nearby,
-          })
-          .then(({ messages }) => messages);
+        messages = await cache!.load(props.channel, nearby);
       }
 
       // Cancel if we've been pre-empted
@@ -279,7 +271,7 @@ export function Messages(props: Props) {
       setFetching();
 
       // If we're not at the end, restore scroll position
-      if (existingState && !existingState.atEnd) {
+      if (useExistingState && !existingState.atEnd) {
         setTimeout(() =>
           listRef?.scrollTo({
             top: existingState.scrollTop!,

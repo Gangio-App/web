@@ -1,3 +1,4 @@
+import { previewAt } from "@revolt/common/lib/previewAt";
 import { JSXElement, Show } from "solid-js";
 
 import { css } from "styled-system/css";
@@ -164,7 +165,14 @@ export function Avatar(props: Props) {
                 </FallbackBase>
               }
             >
-              <Image src={props.src} draggable={false} />
+              <Image
+                src={previewAt(props.src, (props.size ?? 32) * 2)}
+                decoding="async"
+                draggable={false}
+                onError={(e) => {
+                  if (props.src && e.currentTarget.getAttribute("src") !== props.src) e.currentTarget.src = props.src;
+                }}
+              />
             </Show>
           </Shape>
         </foreignObject>

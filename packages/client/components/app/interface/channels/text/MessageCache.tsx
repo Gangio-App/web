@@ -13,6 +13,8 @@ import { Channel, Client, Message } from "stoat.js";
 import { useClientLifecycle } from "@revolt/client";
 import { State } from "@revolt/client/Controller";
 
+import { RecentHistory } from "./RecentHistory";
+
 type ChannelState = {
   messages: Message[];
   atStart: boolean;
@@ -23,23 +25,28 @@ type ChannelState = {
 const CacheContext = createContext<{
   manage(channel: Channel, state: ChannelState): void;
   unmanage(channel: Channel): ChannelState | void;
-  // preload(channel: Channel): void; :: future optimisation feature
+  preload(channel: Channel): void;
+  load(channel: Channel, nearby?: string): Promise<Message[]>;
 }>();
 
 /**
- * Persistent message & channel state cache
+ * Session-scoped message and channel state cache
  */
 export function MessageCache(props: { client: Client; children: JSX.Element }) {
   const lifecycle = useClientLifecycle();
-  const cache: Record<string, ChannelState> = {};
+  const cache = new Map<string, ChannelState>();
+  const recent = new RecentHistory();
+  const owners = new WeakMap<ChannelState, Channel>();
 
   /**
    * Handle incoming messages
    * @param message Message object
    */
   function onMessage(message: Message) {
-    const entry = cache[message.channelId];
+    recent.invalidate(message.channelId);
+    const entry = cache.get(message.channelId);
     if (entry?.atEnd) {
+      if (entry.messages.length >= 50) entry.atStart = false;
       entry.messages = [message, ...entry.messages].slice(0, 50);
     }
   }
@@ -48,7 +55,8 @@ export function MessageCache(props: { client: Client; children: JSX.Element }) {
    * Handle deleted messages
    */
   function onMessageDelete(message: { id: string; channelId: string }) {
-    const entry = cache[message.channelId];
+    recent.invalidate(message.channelId);
+    const entry = cache.get(message.channelId);
     if (entry) {
       entry.messages = entry.messages.filter((msg) => msg.id !== message.id);
     }
@@ -71,9 +79,8 @@ export function MessageCache(props: { client: Client; children: JSX.Element }) {
       () => lifecycle.lifecycle.state(),
       (state) => {
         if (state === State.Connected) {
-          for (const key of Object.keys(cache)) {
-            delete cache[key];
-          }
+          cache.clear();
+          recent.clear();
         }
       },
       { defer: true },
@@ -83,15 +90,24 @@ export function MessageCache(props: { client: Client; children: JSX.Element }) {
   return (
     <CacheContext.Provider
       value={{
+        preload(channel) {
+          if (!cache.has(channel.id) && lifecycle.lifecycle.state() === State.Connected) {
+            recent.warm(channel);
+          }
+        },
+        load: (channel, nearby) => recent.load(channel, nearby),
         manage(channel, state) {
-          cache[channel.id] = state;
+          if (cache.size >= 32) cache.delete(cache.keys().next().value!);
+          owners.set(state, channel);
+          cache.set(channel.id, state);
         },
         unmanage(channel) {
-          if (cache[channel.id]) {
-            const state = cache[channel.id];
-            delete cache[channel.id];
-            return state;
-          }
+          const state = cache.get(channel.id);
+          cache.delete(channel.id);
+          if (!state || owners.get(state) !== channel) return;
+          if (channel.type === "TextChannel" &&
+              !channel.havePermission("ViewChannel", "ReadMessageHistory")) return;
+          return state;
         },
       }}
     >
