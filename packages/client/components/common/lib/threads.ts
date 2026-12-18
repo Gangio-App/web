@@ -83,8 +83,12 @@ async function call<T>(path: string, token: string | undefined, body: Record<str
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ token, ...body }),
   });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error ?? "Something went wrong");
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data) {
+    throw new Error(data?.error ?? (res.status === 401
+      ? "Your session expired. Sign in again."
+      : "Threads are unavailable right now. Try again shortly."));
+  }
   return data as T;
 }
 

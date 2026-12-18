@@ -432,7 +432,7 @@ class Voice {
         deviceId: this.#settings.preferredAudioInputDevice,
         echoCancellation: this.#settings.echoCancellation,
         noiseSuppression: this.#settings.noiseSupression === "browser",
-        autoGainControl: true,
+        autoGainControl: this.#settings.autoGainControl,
         channelCount: 1,
         sampleRate: 48000,
       },

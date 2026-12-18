@@ -5,12 +5,13 @@ import {
   Switch,
   createEffect,
   createSignal,
+  createMemo,
   on,
   onCleanup,
 } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
-import { keepPreviousData, useQuery } from "@tanstack/solid-query";
+import { useQuery } from "@tanstack/solid-query";
 import type { Message as StoatMessage } from "stoat.js";
 
 import type { SearchQuery } from "./searchFilters";
@@ -89,16 +90,26 @@ export function TextSearchSidebar(props: {
   const navigate = useNavigate();
   const [sort, setSort] = createSignal<Sort>(props.query.sort ?? "Latest");
 
+  const [selection, selectChannel] = createSignal({ origin: "", id: "" });
+  const targets = createMemo(() => [
+    props.channel,
+    ...(props.channel.server?.channels ?? []).filter(c =>
+      c.id !== props.channel.id && c.type === "TextChannel" &&
+      c.havePermission("ViewChannel", "ReadMessageHistory")),
+  ]);
+  const scope = createMemo(() => selection().origin === props.channel.id
+    ? targets().find(c => c.id === selection().id) ?? props.channel
+    : props.channel);
+
   const query = useQuery(() => ({
-    queryKey: ["search", props.channel.id, props.query, sort()],
+    queryKey: ["search", scope().id, props.query, sort()],
     queryFn: () => {
       const { from, has, ...api } = props.query;
-      return props.channel
+      return scope()
         .searchWithUsers({ ...api, sort: sort() })
         .then((result) => result.messages.filter((m) => matchesExtra(m, from, has)));
     },
-    // keep showing the previous results while the next query loads
-    placeholderData: keepPreviousData,
+
     staleTime: 30_000,
   }));
 
@@ -193,6 +204,19 @@ export function TextSearchSidebar(props: {
 
       <Progress data-active={query.isFetching ? "" : undefined} />
 
+      <Show when={targets().length > 1}>
+        <label style={{ display: "flex", "align-items": "center", gap: "10px", padding: "10px 16px 0", "font-size": "13px" }}>
+          Search in
+          <select
+            style={{ flex: 1, "min-width": "0", padding: "7px", background: "var(--md-sys-color-surface-container-high)", color: "inherit", "border-radius": "8px" }}
+            onChange={e => selectChannel({ origin: props.channel.id, id: e.currentTarget.value })}
+          >
+            <For each={targets()}>{c =>
+              <option value={c.id} selected={scope().id === c.id}>#{c.name}</option>
+            }</For>
+          </select>
+        </label>
+      </Show>
       <Chips>
         <For each={SORTS}>
           {(item) => (
@@ -207,6 +231,9 @@ export function TextSearchSidebar(props: {
       </Chips>
 
       <Switch>
+        <Match when={query.isError}>
+          <Center><button onClick={() => query.refetch()}>Search failed. Retry</button></Center>
+        </Match>
         <Match when={query.isPending}>
           <Center>
             <CircularProgress />

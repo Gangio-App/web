@@ -17,6 +17,7 @@ export interface TypeVoice {
   preferredAudioInputDevice?: string;
   preferredAudioOutputDevice?: string;
 
+  autoGainControl: boolean;
   echoCancellation: boolean;
   noiseSupression: NoiseSuppresionState;
 
@@ -51,6 +52,7 @@ export class Voice extends AbstractStore<"voice", TypeVoice> {
    */
   default(): TypeVoice {
     return {
+      autoGainControl: true,
       echoCancellation: true,
       noiseSupression: "browser",
       inputVolume: 1.0,
@@ -74,6 +76,7 @@ export class Voice extends AbstractStore<"voice", TypeVoice> {
       data.preferredAudioOutputDevice = input.preferredAudioOutputDevice;
     }
 
+    if (typeof input.autoGainControl === "boolean") data.autoGainControl = input.autoGainControl;
     if (typeof input.echoCancellation === "boolean") {
       data.echoCancellation = input.echoCancellation;
     }
@@ -208,6 +211,14 @@ export class Voice extends AbstractStore<"voice", TypeVoice> {
    */
   get preferredAudioOutputDevice(): string | undefined {
     return this.get().preferredAudioInputDevice;
+  }
+
+  get autoGainControl(): boolean {
+    return this.get().autoGainControl ?? true;
+  }
+
+  set autoGainControl(value: boolean) {
+    this.set("autoGainControl", value);
   }
 
   /**

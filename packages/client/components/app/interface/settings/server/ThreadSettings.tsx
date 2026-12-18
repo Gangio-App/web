@@ -21,7 +21,20 @@ export function ThreadSettings(props: ServerSettingsProps) {
   const state = useState();
   const token = () => state.auth.getSession()?.token;
 
-  const [saved, { mutate }] = createResource(() => threadSettings(token(), props.server.id).catch(() => null));
+  const [loadError, setLoadError] = createSignal("");
+  const [saved, { mutate, refetch }] = createResource(
+    () => token() && { token: token(), server: props.server.id },
+    async (source) => {
+      if (!source) return null;
+      setLoadError("");
+      try {
+        return await threadSettings(source.token, source.server);
+      } catch (e) {
+        setLoadError(e instanceof Error ? e.message : "Could not load thread settings.");
+        return null;
+      }
+    },
+  );
   const [draft, setDraft] = createSignal<ThreadRoleSettings>();
   const current = () => draft() ?? saved() ?? {};
   const dirty = () => !!draft() && JSON.stringify(draft()) !== JSON.stringify(saved());
@@ -58,7 +71,10 @@ export function ThreadSettings(props: ServerSettingsProps) {
 
   return (
     <Show when={saved() !== undefined} fallback={<Muted><Trans>Loading…</Trans></Muted>}>
-      <Show when={saved()} fallback={<Muted><Trans>You need Manage Server to change this.</Trans></Muted>}>
+      <Show when={saved()} fallback={<Muted>
+        <span role="alert">{loadError() || "Could not load thread settings."}</span>{" "}
+        <button type="button" onClick={() => refetch()}>Retry</button>
+      </Muted>}>
         <Wrap>
           <Callout>
             <Trans>

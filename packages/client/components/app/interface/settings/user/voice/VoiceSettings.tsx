@@ -137,6 +137,17 @@ export function VoiceSettings() {
             }
           />
           <SettingsRow
+            icon="graphic_eq"
+            title="Automatic microphone gain"
+            description="Balance your microphone volume automatically. Rejoin voice to apply."
+            control={
+              <Toggle
+                checked={state.voice.autoGainControl}
+                onChange={(v) => (state.voice.autoGainControl = v)}
+              />
+            }
+          />
+          <SettingsRow
             icon="spatial_audio_off"
             title={<Trans>Echo cancellation</Trans>}
             description={<Trans>Stops others hearing themselves through your speakers.</Trans>}
