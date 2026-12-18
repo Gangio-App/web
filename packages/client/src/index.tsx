@@ -3,13 +3,12 @@
  */
 import "./sentry";
 
-import { JSX, onMount } from "solid-js";
+import { JSX, lazy, onMount } from "solid-js";
 import { render } from "solid-js/web";
 
 import { attachDevtoolsOverlay } from "@solid-devtools/overlay";
 import { Navigate, Route, Router, useParams } from "@solidjs/router";
 import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
-import "material-symbols";
 import "mdui/mdui.css";
 import { PublicBot, PublicChannelInvite } from "stoat.js";
 
@@ -39,30 +38,31 @@ import "@revolt/ui/styles";
 import "@fontsource/boldonse/400.css";
 
 import AuthPage from "./Auth";
-import Interface from "./Interface";
 import "./index.css";
-import { AcceptableUse } from "./interface/AcceptableUse";
-import { CommunityGuidelines } from "./interface/CommunityGuidelines";
-import { Contact } from "./interface/Contact";
-import { Cookies } from "./interface/Cookies";
-import { DevelopmentPage } from "./interface/Development";
-import { Discover } from "./interface/Discover";
-import { DownloadPage } from "./interface/DownloadPage";
-import { Friends } from "./interface/Friends";
-import { HomePage } from "./interface/Home";
-import { Privacy } from "./interface/Privacy";
-import { Safety } from "./interface/Safety";
-import { Shop } from "./interface/Shop";
-import { FamilyCenterInfo } from "./interface/FamilyCenterInfo";
-import { MessageRequests } from "./interface/MessageRequests";
-import { GangCoins } from "./interface/GangCoins";
-import { Genesis } from "./interface/Genesis";
-import { ServerHome } from "./interface/ServerHome";
-import { PaidServices } from "./interface/PaidServices";
-import { Terms } from "./interface/Terms";
-import { ChannelPage } from "./interface/channels/ChannelPage";
 import "./serviceWorkerInterface";
 import { UpdatePrompt } from "./UpdatePrompt";
+
+const Interface = lazy(() => import("./Interface"));
+const AcceptableUse = lazy(() => import("./interface/AcceptableUse").then(m => ({ default: m.AcceptableUse })));
+const CommunityGuidelines = lazy(() => import("./interface/CommunityGuidelines").then(m => ({ default: m.CommunityGuidelines })));
+const Contact = lazy(() => import("./interface/Contact").then(m => ({ default: m.Contact })));
+const Cookies = lazy(() => import("./interface/Cookies").then(m => ({ default: m.Cookies })));
+const DevelopmentPage = lazy(() => import("./interface/Development").then(m => ({ default: m.DevelopmentPage })));
+const Discover = lazy(() => import("./interface/Discover").then(m => ({ default: m.Discover })));
+const DownloadPage = lazy(() => import("./interface/DownloadPage").then(m => ({ default: m.DownloadPage })));
+const Friends = lazy(() => import("./interface/Friends").then(m => ({ default: m.Friends })));
+const HomePage = lazy(() => import("./interface/Home").then(m => ({ default: m.HomePage })));
+const Privacy = lazy(() => import("./interface/Privacy").then(m => ({ default: m.Privacy })));
+const Safety = lazy(() => import("./interface/Safety").then(m => ({ default: m.Safety })));
+const Shop = lazy(() => import("./interface/Shop").then(m => ({ default: m.Shop })));
+const FamilyCenterInfo = lazy(() => import("./interface/FamilyCenterInfo").then(m => ({ default: m.FamilyCenterInfo })));
+const MessageRequests = lazy(() => import("./interface/MessageRequests").then(m => ({ default: m.MessageRequests })));
+const GangCoins = lazy(() => import("./interface/GangCoins").then(m => ({ default: m.GangCoins })));
+const Genesis = lazy(() => import("./interface/Genesis").then(m => ({ default: m.Genesis })));
+const ServerHome = lazy(() => import("./interface/ServerHome").then(m => ({ default: m.ServerHome })));
+const PaidServices = lazy(() => import("./interface/PaidServices").then(m => ({ default: m.PaidServices })));
+const Terms = lazy(() => import("./interface/Terms").then(m => ({ default: m.Terms })));
+const ChannelPage = lazy(() => import("./interface/channels/ChannelPage").then(m => ({ default: m.ChannelPage })));
 
 attachDevtoolsOverlay();
 

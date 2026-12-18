@@ -1,9 +1,7 @@
 import { ComponentProps, JSX, createEffect, createSignal, on } from "solid-js";
 
 import "katex/dist/katex.min.css";
-import { all } from "lowlight";
 import { html } from "property-information";
-import rehypeHighlight from "rehype-highlight";
 import rehypeKatex from "rehype-katex";
 import remarkBreaks from "remark-breaks";
 import remarkGfm from "remark-gfm";
@@ -225,10 +223,24 @@ const htmlPipeline = HTML_UNIFIED_PLUGINS.reduce(
     strict: false,
     output: "html",
     errorColor: "var(--md-sys-color-error)",
-  })
-  .use(rehypeHighlight, {
-    languages: all,
   });
+
+export type MarkdownPipeline = typeof htmlPipeline;
+
+// Render plain code immediately. Only messages with a language fence subscribe.
+const [highlighter, setHighlighter] = createSignal<MarkdownPipeline>();
+let loading: Promise<void> | undefined;
+function pipelineFor(content: string) {
+  if (!/(?:`{3,}|~{3,})[ \t]*[^\s`~]/.test(content)) return htmlPipeline;
+  loading ??= import("./highlight").then(({ withHighlight }) => {
+    const pipeline = withHighlight(htmlPipeline);
+    setHighlighter(() => pipeline);
+  }).catch(() => {
+    // Network failures leave readable, unhighlighted code.
+    loading = undefined;
+  });
+  return highlighter() ?? htmlPipeline;
+}
 
 const replyPipeline = unified()
   .use(remarkParse)
@@ -301,7 +313,8 @@ export function Markdown(props: MarkdownProps) {
     const file = new VFile();
     file.value = sanitise(content);
 
-    const hastNode = htmlPipeline.runSync(htmlPipeline.parse(file), file);
+    const pipeline = pipelineFor(content);
+    const hastNode = pipeline.runSync(pipeline.parse(file), file);
 
     if (hastNode.type !== "root") {
       throw new TypeError("Expected a `root` node");
@@ -330,8 +343,8 @@ export function Markdown(props: MarkdownProps) {
   // If it ever updates, re-render the whole tree:
   createEffect(
     on(
-      () => props.content,
-      (content) => setChildren(render(content)),
+      () => [props.content, pipelineFor(props.content ?? "")] as const,
+      ([content]) => setChildren(render(content)),
       { defer: true },
     ),
   );

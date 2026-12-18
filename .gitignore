@@ -9,3 +9,6 @@ dist
 .vercel
 
 .idea
+
+/packages/client/symbols.generated.svg
+/packages/client/symbols.generated.json

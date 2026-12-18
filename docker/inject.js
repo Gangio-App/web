@@ -50,4 +50,17 @@ for (const file of files) {
   }
 }
 
+// sirv negotiates these sidecars. Compress the final bytes after env injection.
+const { brotliCompressSync, constants, gzipSync } = require("node:zlib");
+for (const file of files) {
+  if (!/^assets\/.*\.(js|css|svg|json)$/.test(file)) continue;
+  const path = join(OUT_DIR, file);
+  const bytes = readFileSync(path);
+  if (bytes.length < 1024) continue;
+  writeFileSync(path + ".gz", gzipSync(bytes));
+  writeFileSync(path + ".br", brotliCompressSync(bytes, {
+    params: { [constants.BROTLI_PARAM_QUALITY]: 5 },
+  }));
+}
+
 console.log("Injection complete.");

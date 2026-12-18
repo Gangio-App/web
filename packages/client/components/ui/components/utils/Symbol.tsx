@@ -1,8 +1,10 @@
-import { JSX, createMemo, splitProps } from "solid-js";
+import { JSX, Show, createMemo, splitProps } from "solid-js";
 
 import { css } from "styled-system/css";
 import { splitCssProps, styled } from "styled-system/jsx";
 import { HTMLStyledProps } from "styled-system/types";
+
+import { symbolUrl } from "./symbolUrl";
 
 interface Props {
   /**
@@ -43,6 +45,7 @@ interface Props {
 
 export function Symbol(rawProps: Props & HTMLStyledProps<"span">) {
   const [local, props] = splitProps(rawProps, [
+    "children",
     "fill",
     "fontSize",
     "grade",
@@ -64,6 +67,16 @@ export function Symbol(rawProps: Props & HTMLStyledProps<"span">) {
     );
   });
 
+  const href = createMemo(() => {
+    const name = local.children;
+    if (typeof name !== "string") return;
+    if (!local.type || local.type === "outlined") {
+      const url = symbolUrl(name.trim(), local.fill);
+      if (url) return url;
+    }
+    void import("material-symbols");
+  });
+
   const memoFontVarSettings = createMemo(() => {
     return `"FILL" ${local.fill ? 1 : 0}, "wght" 400, "GRAD" ${local.grade ?? 0}${
       (local.opticalSize ?? "auto") === "auto"
@@ -77,12 +90,23 @@ export function Symbol(rawProps: Props & HTMLStyledProps<"span">) {
       class={`material-symbols-${local.type ?? "outlined"} ${memoClassName()}`}
       style={{
         display: "block",
+        "line-height": 1,
         "font-variation-settings": memoFontVarSettings(),
-        "font-size": local.size ? `${local.size}px` : undefined,
+        "font-size": local.size
+          ? `${local.size}px`
+          : typeof local.fontSize === "number"
+            ? local.fontSize + "px"
+            : local.fontSize ?? "24px",
       }}
       aria-hidden="true"
       {...restProps}
       // @codegen directives props=props include=floating
-    />
+    >
+      <Show when={href()} fallback={local.children}>
+        <svg width="1em" height="1em" fill="currentColor" style={{ display: "block" }}>
+          <use href={href()} />
+        </svg>
+      </Show>
+    </styled.span>
   );
 }

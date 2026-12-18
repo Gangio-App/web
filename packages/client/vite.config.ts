@@ -11,6 +11,10 @@ import solidSvg from "vite-plugin-solid-svg";
 
 import codegenPlugin from "./codegen.plugin";
 
+import { generateSymbols } from "./symbolSprite";
+
+generateSymbols(__dirname);
+
 const base = process.env.BASE_PATH ?? "/";
 
 // This build's id: the app polls /version.json and offers to update when it changes

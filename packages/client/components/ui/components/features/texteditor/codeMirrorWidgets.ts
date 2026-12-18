@@ -1,3 +1,4 @@
+import { symbolUrl } from "../../utils/symbolUrl";
 import {
   Decoration,
   DecorationSet,
@@ -199,9 +200,7 @@ class UserMentionWidget extends WidgetType {
       image.src = avatar;
       mention.appendChild(image);
     } else {
-      const icon = document.createElement("span");
-      icon.innerText = "at";
-      icon.classList.add("material-symbols-outlined");
+      const icon = mentionIcon("at");
       mention.appendChild(icon);
     }
 
@@ -211,6 +210,18 @@ class UserMentionWidget extends WidgetType {
 
     return mention;
   }
+}
+
+function mentionIcon(name: string) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("width", "1em");
+  svg.setAttribute("height", "1em");
+  svg.setAttribute("fill", "currentColor");
+  svg.classList.add("material-symbols-outlined");
+  const use = document.createElementNS(svg.namespaceURI, "use");
+  use.setAttribute("href", symbolUrl(name)!);
+  svg.appendChild(use);
+  return svg;
 }
 
 class ChannelMentionWidget extends WidgetType {
@@ -230,9 +241,7 @@ class ChannelMentionWidget extends WidgetType {
     mention.classList.add("cm-mention-widget");
     mention.contentEditable = "false";
 
-    const icon = document.createElement("span");
-    icon.innerText = "tag";
-    icon.classList.add("material-symbols-outlined");
+    const icon = mentionIcon("tag");
     mention.appendChild(icon);
 
     const name = document.createElement("span");
