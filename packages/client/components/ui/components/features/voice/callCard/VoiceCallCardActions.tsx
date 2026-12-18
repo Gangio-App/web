@@ -55,7 +55,7 @@ export function VoiceCallCardActions(props: { size: "xs" | "sm"; /** More button
   }
 
   return (
-    <Actions>
+    <Actions data-call-actions="">
       <SplitAction data-off={voice.microphone() ? undefined : ""}>
         <IconButton
           size={props.size}
@@ -112,7 +112,7 @@ export function VoiceCallCardActions(props: { size: "xs" | "sm"; /** More button
         </IconButton>
         <MenuChevron label={t`Output options`} />
       </SplitAction>
-      <SplitAction>
+      <SplitAction data-active={voice.video() ? "" : undefined}>
       <IconButton
         size={props.size}
         variant={isVideoEnabled() && voice.video() ? "filled" : "tonal"}
@@ -136,7 +136,7 @@ export function VoiceCallCardActions(props: { size: "xs" | "sm"; /** More button
       </IconButton>
       <MenuChevron label={t`Camera options`} />
       </SplitAction>
-      <SplitAction>
+      <SplitAction data-active={voice.screenshare() ? "" : undefined}>
         <IconButton
           size={props.size}
           variant={isVideoEnabled() && voice.screenshare() ? "filled" : "tonal"}

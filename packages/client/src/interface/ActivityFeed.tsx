@@ -107,7 +107,7 @@ export function ActiveNow() {
       <Show
         when={people().length || calls().length}
         fallback={
-          <Quiet>
+          <Quiet data-quiet="">
             <strong>
               <Trans>It's quiet for now…</Trans>
             </strong>

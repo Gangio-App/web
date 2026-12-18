@@ -162,7 +162,7 @@ export const ServerList = (props: Props) => {
           href="/app"
           use:floating={{
             tooltip: {
-              content: t`You have ${homeNotifications()} pending friend requests.`,
+              content: homeNotifications() ? t`You have ${homeNotifications()} pending friend requests.` : "Home",
               placement: "right",
             },
           }}

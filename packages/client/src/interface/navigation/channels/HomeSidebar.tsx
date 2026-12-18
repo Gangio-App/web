@@ -79,7 +79,7 @@ export const HomeSidebar = (props: Props) => {
   return (
     <SidebarBase>
       <div ref={scrollTargetElement} use:invisibleScrollable>
-        <List>
+        <List data-inbox-nav="">
           <FindButton type="button" onClick={() => window.dispatchEvent(new Event("gangio:quick-switcher"))}>
             <Symbol size={18}>search</Symbol>
             <span class="text">
@@ -104,7 +104,7 @@ export const HomeSidebar = (props: Props) => {
             </MenuButton>
           </a>
 
-          <div style={{ height: "5px" }} />
+          <div style={{ height: "3px" }} />
 
           <a href="/friends">
             <MenuButton
@@ -124,7 +124,7 @@ export const HomeSidebar = (props: Props) => {
             </MenuButton>
           </a>
 
-          <div style={{ height: "5px" }} />
+          <div style={{ height: "3px" }} />
 
           <a href="/message-requests">
             <MenuButton
@@ -142,7 +142,7 @@ export const HomeSidebar = (props: Props) => {
             </MenuButton>
           </a>
 
-          <div style={{ height: "5px" }} />
+          <div style={{ height: "3px" }} />
 
           {/* paid things stand out a little: a faint violet wash behind the row */}
           <a href="/genesis" class={highlight} data-shine="">
@@ -155,7 +155,7 @@ export const HomeSidebar = (props: Props) => {
             </MenuButton>
           </a>
 
-          <div style={{ height: "5px" }} />
+          <div style={{ height: "3px" }} />
 
           <a href="/shop" class={highlight}>
             <MenuButton
@@ -169,7 +169,7 @@ export const HomeSidebar = (props: Props) => {
             </MenuButton>
           </a>
 
-          <div style={{ height: "5px" }} />
+          <div style={{ height: "3px" }} />
 
           <Switch
             fallback={
@@ -204,9 +204,9 @@ export const HomeSidebar = (props: Props) => {
             </Match>
           </Switch>
 
-          <div style={{ height: "5px" }} />
+          <div style={{ height: "3px" }} />
 
-          <Category>
+          <Category data-dm-heading="">
             <Trans>Direct Messages</Trans>
             <a
               class={css({
@@ -260,7 +260,7 @@ export const HomeSidebar = (props: Props) => {
  */
 const SidebarTitle = styled("p", {
   base: {
-    paddingBlock: "calc(var(--gap-md) + 15px)",
+    paddingBlock: "14px 9px",
     paddingInline: "var(--gap-md)",
 
     ...typography.raw({ class: "title" }),
