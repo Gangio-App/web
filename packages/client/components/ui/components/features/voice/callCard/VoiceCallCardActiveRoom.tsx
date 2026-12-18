@@ -116,9 +116,20 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
     return member?.displayName ?? user?.displayName ?? user?.username ?? "…";
   };
 
+  const [idle, setIdle] = createSignal(false);
+  let hide: ReturnType<typeof setTimeout>;
+  const wake = () => {
+    clearTimeout(hide);
+    setIdle(false);
+    hide = setTimeout(() => setIdle(true), 2600);
+  };
+  wake();
+  onCleanup(() => clearTimeout(hide));
+
   return (
-    <Room>
-      <TopBar>
+    <Room data-call-room="" data-idle={idle() ? "" : undefined}
+      onPointerMove={wake} onPointerDown={wake} onKeyDown={wake} onFocusIn={wake}>
+      <TopBar data-hud="">
         <Show when={channel()?.server}>
           <Segmented role="tablist" aria-label={t`Call view`}>
             <span class="thumb" data-at={roomView() ? "1" : "0"} />
@@ -251,7 +262,7 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
         </Show>
       </Area>
 
-      <Controls>
+      <Controls data-hud="" data-dock="">
         <VoiceCallCardStatus channel={props.channel} />
         <VoiceCallCardActions
           size="sm"
@@ -706,7 +717,7 @@ function Participants() {
       when={staged()}
       keyed
       fallback={
-        <Fitted
+        <Fitted data-voice-grid=""
           ref={grid.ref}
           style={{
             "--tile-w": `${grid.size().width}px`,

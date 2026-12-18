@@ -333,6 +333,7 @@ function SelfPopout(props: { anchor: HTMLDivElement; banner?: string; bio?: stri
       const until = Date.now() + durationMs;
       localStorage.setItem("gangio_status_timer", String(until));
       revertTimeout = window.setTimeout(() => {
+        if (localStorage.getItem("gangio_status_timer") !== String(until)) return;
         localStorage.removeItem("gangio_status_timer");
         user()?.edit({ status: { presence: "Online" } });
       }, durationMs);
@@ -574,8 +575,12 @@ const Panel = styled("div", {
     display: "flex",
     alignItems: "center",
     gap: "4px",
-    // a card floating over both columns, not a strip glued to them
-    margin: "0 8px 8px",
+    alignSelf: "stretch",
+    contain: "inline-size",
+    minWidth: 0,
+    minHeight: "56px",
+    boxSizing: "border-box",
+    margin: "0 8px max(8px, env(safe-area-inset-bottom))",
     padding: "6px",
     borderRadius: "16px",
     overflow: "hidden",
@@ -636,7 +641,8 @@ const Panel = styled("div", {
       _hover: { background: "color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)" },
     },
     "& .me[data-open]": { background: "rgba(255, 255, 255, 0.1)" },
-    "& .who": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", lineHeight: 1.25 },
+    "& .me > svg": { flexShrink: 0 },
+    "& .who": { overflow: "hidden", flex: 1, minWidth: 0, display: "flex", flexDirection: "column", lineHeight: 1.25 },
     "& .name": { display: "flex", alignItems: "center", gap: "5px", minWidth: 0, fontSize: "14px", fontWeight: 700 },
     "& .name > :first-child": { minWidth: 0 },
     "& .sub": { position: "relative", height: "16px", overflow: "hidden", fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
@@ -651,10 +657,12 @@ const Panel = styled("div", {
     "& .sub .handle": { transform: "translateY(100%)", opacity: 0 },
     "& .me:hover .sub .status": { transform: "translateY(-100%)", opacity: 0 },
     "& .me:hover .sub .handle": { transform: "translateY(0)", opacity: 1 },
-    "& .tools": { display: "flex", alignItems: "center", gap: "2px", flexShrink: 0 },
+    "& .tools": { position: "relative", marginLeft: "auto", display: "flex", alignItems: "center", gap: "2px", flexShrink: 0 },
     "& .tool": {
       display: "grid",
       placeItems: "center",
+      padding: 0,
+      flexShrink: 0,
       width: "32px",
       height: "32px",
       border: "none",

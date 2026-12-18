@@ -31,7 +31,7 @@ import {
   draggedUser,
   endUserDrag,
   moveOrInvite,
-  readUserDrag,
+  isUserDrag,
 } from "@revolt/common/lib/voiceMove";
 import { boostFor, channelMetaFor, perksFor, serverBoostLevel } from "@revolt/common/lib/gangio";
 import { KeybindAction, createKeybind } from "@revolt/keybinds";
@@ -952,6 +952,8 @@ function Entry(
       props.channel.isVoice &&
       !!dragged &&
       dragged.serverId === props.channel.serverId &&
+      dragged.sourceChannelId !== props.channel.id &&
+      props.channel.havePermission("Connect") &&
       canMoveMembers(props.channel.server)
     );
   };
@@ -966,18 +968,23 @@ function Entry(
   onCleanup(() => clearTimeout(noteTimer));
 
   async function onDrop(event: DragEvent) {
+    const dragged = draggedUser();
+    if (!dragged || !droppable() || !isUserDrag(event)) return;
     event.preventDefault();
     setOver(false);
-    const dragged = readUserDrag(event);
     endUserDrag();
-    if (!dragged) return;
     const name = dragged.name;
     try {
+      if (dragged.sourceChannelId && dragged.id === client().user?.id) {
+        await voice.connect(props.channel);
+        return;
+      }
       const result = await moveOrInvite(
         client(),
         props.channel,
         dragged.id,
         t`Come hang out with us in voice:`,
+        dragged.sourceChannelId,
       );
       flash(
         result === "moved"
@@ -1009,7 +1016,9 @@ function Entry(
       data-drop={droppable() ? "" : undefined}
       data-over={droppable() && over() ? "" : undefined}
       onDragOver={(event) => {
-        if (!droppable()) return;
+        if (!droppable() || !isUserDrag(event)) return;
+        // The layout and document file collector otherwise overwrite "move".
+        event.stopPropagation();
         event.preventDefault();
         if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
         setOver(true);

@@ -91,8 +91,8 @@ export class User {
   get status():
     | { text?: string | null; presence?: Presence | null }
     | undefined {
-    // TODO: issue with API, upstream fix required #319
-    if (!this.online)
+    // Our own selected status remains authoritative across delayed presence events.
+    if (!this.online && this.id !== this.#collection.client.user?.id)
       return { text: undefined, presence: "Invisible" as const };
     return this.#collection.getUnderlyingObject(this.id).status;
   }
@@ -182,7 +182,7 @@ export class User {
    * Presence
    */
   get presence(): Presence {
-    return this.online ? (this.status?.presence ?? "Online") : "Invisible";
+    return this.status?.presence ?? "Online";
   }
 
   /**
@@ -251,6 +251,14 @@ export class User {
       }`,
       data,
     );
+    const presence = data.status?.presence;
+    if (presence && this.id === this.#collection.client.user?.id) {
+      const current = this.#collection.getUnderlyingObject(this.id);
+      this.#collection.updateUnderlyingObject(this.id, {
+        status: { ...current.status, ...data.status, presence },
+        online: presence !== "Invisible",
+      });
+    }
   }
 
   /**

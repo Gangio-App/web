@@ -75,7 +75,7 @@ export const Sidebar = (props: {
 
 
   return (
-    <div style={{ display: "flex", "flex-direction": "column", "flex-shrink": 0, "min-height": 0 }}>
+    <div style={{ display: "flex", "flex-direction": "column", "flex-shrink": 0, "min-height": 0, height: "100%" }}>
     <div onPointerOver={intent} onPointerDown={intent} onPointerLeave={cancel}
       onFocusIn={intent} onFocusOut={cancel}
       style={{ display: "flex", flex: 1, "min-height": 0 }}>
@@ -104,21 +104,18 @@ export const Sidebar = (props: {
           !location.pathname.startsWith("/discover")
         }
       >
+        <div data-channel-column="">
         <Switch fallback={<Home />}>
           <Match when={params.server}>
             <Server />
           </Match>
         </Switch>
+          <div data-account-dock="" style={{ "flex-shrink": 0, "min-width": 0, contain: "inline-size" }}>
+            <UserPanel />
+          </div>
+        </div>
       </Show>
     </div>
-      <Show
-        when={
-          state.layout.getSectionState(LAYOUT_SECTIONS.PRIMARY_SIDEBAR, true) &&
-          !location.pathname.startsWith("/discover")
-        }
-      >
-        <UserPanel />
-      </Show>
     </div>
   );
 };

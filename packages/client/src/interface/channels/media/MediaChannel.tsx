@@ -1,3 +1,4 @@
+import { previewAt } from "@revolt/common/lib/previewAt";
 import { For, Show, createEffect, createMemo, createSignal, onCleanup, onMount } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
@@ -225,7 +226,7 @@ export function MediaChannel(props: { channel: Channel }) {
   }
 
   return (
-    <Shell>
+    <Shell data-media-feed="">
       <TopBar>
         <ChannelHeader channel={props.channel} />
       </TopBar>
@@ -341,7 +342,7 @@ export function MediaChannel(props: { channel: Channel }) {
                 </ComposerCard>
               }
             >
-              <SearchCard>
+              <SearchCard data-search="">
                 <Symbol size={18}>search</Symbol>
                 <input
                   value={query()}
@@ -374,7 +375,7 @@ export function MediaChannel(props: { channel: Channel }) {
               </FilterRow>
             </Show>
 
-            <Grid data-list={viewMode() === "list" ? "" : undefined}>
+            <Grid data-post-grid="" data-list={viewMode() === "list" ? "" : undefined}>
               <Show
                 when={mediaPosts().length > 0 || !loaded()}
                 fallback={
@@ -409,7 +410,7 @@ export function MediaChannel(props: { channel: Channel }) {
                         <div class="media">
                           <Show
                             when={isVideo()}
-                            fallback={<img src={url()} alt={parsed().title} loading="lazy" />}
+                            fallback={<img src={previewAt(url(), 512)} alt={parsed().title} decoding="async" loading="lazy" />}
                           >
                             <video src={url()} preload="metadata" muted />
                           </Show>
@@ -419,11 +420,11 @@ export function MediaChannel(props: { channel: Channel }) {
                         </div>
                         <div class="info">
                           <strong class="title">{parsed().title || t`Untitled`}</strong>
-                          <span class="sub">
-                            {author()?.displayName || author()?.username || t`Member`}
-                          </span>
                           <div class="foot">
-                            <Avatar size={18} src={author()?.animatedAvatarURL} fallback={author()?.displayName} />
+                            <div class="byline">
+                              <Avatar size={18} src={author()?.animatedAvatarURL} fallback={author()?.displayName} />
+                              <span>{author()?.displayName || author()?.username || t`Member`}</span>
+                            </div>
                             <span class="replies">
                               <Symbol size={14}>chat_bubble</Symbol>
                               {replyCount() === 1 ? t`1 message` : t`${replyCount()} messages`}
@@ -451,7 +452,7 @@ export function MediaChannel(props: { channel: Channel }) {
             const postReplies = () => repliesFor(post().id);
 
             return (
-              <SidePanel>
+              <SidePanel data-post-detail="">
                 <div class="panel-head">
                   <strong>{parsed().title || t`Media post`}</strong>
                   <div class="head-acts">

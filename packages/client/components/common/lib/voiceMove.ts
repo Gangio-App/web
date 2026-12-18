@@ -14,6 +14,7 @@ import type { Channel, Client, Server } from "stoat.js";
 export interface DraggedUser {
   id: string;
   serverId: string;
+  sourceChannelId?: string;
   name: string;
   avatar?: string;
 }
@@ -91,15 +92,6 @@ export const endUserDrag = () => setDraggedUser(undefined);
 export const isUserDrag = (event: DragEvent) =>
   !!event.dataTransfer?.types.includes(MIME);
 
-/** The person carried by a drop event */
-export function readUserDrag(event: DragEvent): DraggedUser | undefined {
-  try {
-    return JSON.parse(event.dataTransfer?.getData(MIME) || "null") ?? undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 /**
  * Move `userId` into `channel`, or invite them if they aren't in voice.
  * @param inviteText Message sent to people who aren't in voice (already translated)
@@ -109,13 +101,16 @@ export async function moveOrInvite(
   channel: Channel,
   userId: string,
   inviteText: string,
+  sourceChannelId?: string,
 ): Promise<"moved" | "invited" | "already"> {
   const server = channel.server;
-  const current = voiceChannelOf(server, userId);
+  // LiveKit can show a participant before the API participant list catches up.
+  // A drag from a voice row must never turn into a DM invitation.
+  const currentId = sourceChannelId ?? voiceChannelOf(server, userId)?.id;
 
-  if (current?.id === channel.id) return "already";
+  if (currentId === channel.id) return "already";
 
-  if (current) {
+  if (currentId) {
     await client.api.patch(
       `/servers/${server!.id as ""}/members/${userId as ""}`,
       { voice_channel: channel.id },

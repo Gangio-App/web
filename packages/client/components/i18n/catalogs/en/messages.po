@@ -14799,3 +14799,39 @@ msgstr "Your username"
 #: components/app/interface/settings/server/Insights.tsx
 msgid "your-name"
 msgstr "your-name"
+
+#: components/auth/src/flows/FlowLogin.tsx
+msgid "Incorrect email or password. Please try again."
+msgstr "Incorrect email or password. Please try again."
+
+#: components/auth/src/flows/FlowLogin.tsx
+msgid "This account is banned. Contact support if you think this is a mistake."
+msgstr "This account is banned. Contact support if you think this is a mistake."
+
+#: components/auth/src/flows/FlowLogin.tsx
+msgid "Sign-in is blocked. Contact support for help."
+msgstr "Sign-in is blocked. Contact support for help."
+
+#: components/auth/src/flows/FlowLogin.tsx
+msgid "Verify your email first. Use Resend verification if you need a new email."
+msgstr "Verify your email first. Use Resend verification if you need a new email."
+
+#: components/auth/src/flows/FlowLogin.tsx
+msgid "Too many login attempts. Wait a few minutes and try again."
+msgstr "Too many login attempts. Wait a few minutes and try again."
+
+#: components/auth/src/flows/FlowLogin.tsx
+msgid "This account is disabled. Contact support for help."
+msgstr "This account is disabled. Contact support for help."
+
+#: components/auth/src/flows/FlowLogin.tsx
+msgid "Your login expired. Enter your email and password again."
+msgstr "Your login expired. Enter your email and password again."
+
+#: components/auth/src/flows/FlowLogin.tsx
+msgid "Could not sign in. Check your connection and try again."
+msgstr "Could not sign in. Check your connection and try again."
+
+#: components/auth/src/flows/FlowLogin.tsx
+msgid "Approval is still pending. Open the link in your email, then try again."
+msgstr "Approval is still pending. Open the link in your email, then try again."

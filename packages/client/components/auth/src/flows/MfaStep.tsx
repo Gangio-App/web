@@ -162,7 +162,7 @@ export function MfaStep(props: { request: MfaRequest }) {
         </Show>
 
         <Show when={failed()}>
-          <p class="error">
+          <p class="error" role="alert">
             <Symbol size={16}>error</Symbol>
             <Show
               when={mode() === "Totp"}

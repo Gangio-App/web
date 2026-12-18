@@ -1,3 +1,5 @@
+import { loginErrorType } from "@revolt/client/loginError";
+import { useLingui } from "@lingui-solid/solid/macro";
 import { Match, Show, Switch, createSignal, onCleanup } from "solid-js";
 import { useSearchParams } from "@solidjs/router";
 
@@ -31,6 +33,40 @@ import { MfaRequest, MfaStep } from "./MfaStep";
  */
 export default function FlowLogin() {
   const state = useState();
+  const { t } = useLingui();
+  const [problem, setProblem] = createSignal<string>();
+  const [pending, setPending] = createSignal(false);
+
+  function describe(type: string) {
+    switch (type) {
+      case "InvalidCredentials":
+      case "UnknownUser":
+      case "InvalidPassword":
+        return t`Incorrect email or password. Please try again.`;
+      case "Banned":
+      case "AccountBanned":
+      case "BannedAccount":
+        return t`This account is banned. Contact support if you think this is a mistake.`;
+      case "Blacklisted":
+      case "BlockedByShield":
+        return t`Sign-in is blocked. Contact support for help.`;
+      case "UnverifiedAccount":
+        return t`Verify your email first. Use Resend verification if you need a new email.`;
+      case "LockedOut":
+      case "TooManyRequests":
+      case "RateLimited":
+        return t`Too many login attempts. Wait a few minutes and try again.`;
+      case "DisabledAccount":
+      case "AccountDisabled":
+      case "Disabled":
+        return t`This account is disabled. Contact support for help.`;
+      case "InvalidSession":
+      case "InvalidTicket":
+        return t`Your login expired. Enter your email and password again.`;
+      default:
+        return t`Could not sign in. Check your connection and try again.`;
+    }
+  }
   const modals = useModals();
   const { lifecycle, isLoggedIn, login, selectUsername } = useClientLifecycle();
   const [searchParams] = useSearchParams();
@@ -71,9 +107,7 @@ export default function FlowLogin() {
    * Listen for Steam login messages
    */
   const handleMessage = (event: MessageEvent) => {
-    console.debug("Received message from popup:", event.data);
     if (event.data?.type === "STEAM_LOGIN_SUCCESS") {
-      console.info("Steam login success, setting session:", event.data.session);
       const { session } = event.data;
       // Mark session as invalid initially so lifecycle can connect
       const createdSession = {
@@ -96,7 +130,10 @@ export default function FlowLogin() {
    * @param data Form Data
    */
   async function performLogin(data: FormData) {
-    const email = data.get("email") as string;
+    if (pending()) return;
+    setPending(true);
+    setProblem();
+    const email = (data.get("email") as string).trim();
     const password = data.get("password") as string;
 
     try {
@@ -107,6 +144,7 @@ export default function FlowLogin() {
             error,
             resolve: (response) => {
               if (!response) setMfa(undefined);
+              else setIpCheck(undefined);
               resolve(response);
             },
           }),
@@ -115,12 +153,14 @@ export default function FlowLogin() {
     } catch (err) {
       // "Back to login" from the 2FA step is not an error
       if (err === "Cancelled") return;
-      const dataErr = (err as { response?: { data?: { type?: string } }; type?: string } | undefined);
-      const errType = dataErr?.response?.data?.type ?? dataErr?.type;
+      const errType = loginErrorType(err);
+      setMfa(undefined);
       if (errType === "IpAuthorizationRequired") {
+        if (ipCheck()) setProblem(t`Approval is still pending. Open the link in your email, then try again.`);
         setIpCheck(data);
         return;
       }
+      setIpCheck(undefined);
       // Authifier answers DisabledAccount once the password checks out
       if (/Disabled/.test(String(errType ?? ""))) {
         // turned off by its owner less than 60 days ago? offer to bring it back
@@ -139,8 +179,9 @@ export default function FlowLogin() {
           return;
         }
       }
-      throw err;
+      setProblem(describe(errType));
     } finally {
+      setPending(false);
       setMfa(undefined);
     }
   }
@@ -197,9 +238,12 @@ export default function FlowLogin() {
                   </a>
                 </Row>
               </Column>
-              <Primary type="submit">
+              <Primary type="submit" disabled={pending()}>
                 <Trans>Log in</Trans>
               </Primary>
+              <Show when={problem()}>
+                <div role="alert" style={{ padding: "12px", "border-radius": "12px", background: "#ff99991a", color: "var(--md-sys-color-error)" }}>{problem()}</div>
+              </Show>
             </Form>
 
             <AltLink>
@@ -235,11 +279,8 @@ export default function FlowLogin() {
               onClick={async () => {
                 const data = ipCheck()!;
                 setRetrying(true);
-                setIpCheck(undefined);
                 try {
                   await performLogin(data);
-                } catch {
-                  setIpCheck(data);
                 } finally {
                   setRetrying(false);
                 }
@@ -247,7 +288,8 @@ export default function FlowLogin() {
             >
               <Trans>I approved it, log in</Trans>
             </Primary>
-            <button type="button" class="back" onClick={() => setIpCheck(undefined)}>
+            <Show when={problem()}><p role="alert">{problem()}</p></Show>
+            <button type="button" class="back" disabled={retrying()} onClick={() => { setProblem(); setIpCheck(undefined); }}>
               <Trans>Back to login</Trans>
             </button>
           </IpCheck>

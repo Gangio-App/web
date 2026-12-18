@@ -39,6 +39,7 @@ import "@fontsource/boldonse/400.css";
 
 import AuthPage from "./Auth";
 import "./index.css";
+import "./channelSurfaces.css";
 import "./serviceWorkerInterface";
 import { UpdatePrompt } from "./UpdatePrompt";
 

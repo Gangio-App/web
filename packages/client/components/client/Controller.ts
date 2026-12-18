@@ -1,3 +1,4 @@
+import { loginErrorType } from "./loginError";
 import { Accessor, Setter, createSignal } from "solid-js";
 
 import { detect } from "detect-browser";
@@ -567,7 +568,8 @@ export default class ClientController {
             friendly_name,
           });
         } catch (err) {
-          console.error("Failed login:", err);
+          // Only a rejected second factor should keep the ticket flow open.
+          if (!["InvalidCredentials", "InvalidToken", "InvalidMFA", "InvalidMFACode", "DisallowedMFAMethod"].includes(loginErrorType(err))) throw err;
           lastError = err;
         }
       }
@@ -578,9 +580,11 @@ export default class ClientController {
     }
 
     if (session.result === "Disabled") {
-      // TODO
-      alert("Account is disabled, run special logic here.");
-      return;
+      throw { type: "DisabledAccount" };
+    }
+
+    if (session.result !== "Success" || !session.token || !session.user_id || !session._id) {
+      throw session;
     }
 
     const createdSession = {

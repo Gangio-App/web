@@ -220,12 +220,14 @@ function CommonUser(props: {
         startUserDrag(event, {
           id: rest.userId,
           serverId: rest.channel!.serverId,
+          sourceChannelId: rest.channel!.id,
           name: user().username,
           avatar: user().avatar,
         });
       }}
       onDragEnd={endUserDrag}
       style={{
+        cursor: canDrag() ? "grab" : undefined,
         opacity: draggedUser()?.id === rest.userId ? 0.4 : 1,
         transition: "opacity 0.15s ease",
       }}

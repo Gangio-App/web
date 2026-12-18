@@ -23,7 +23,7 @@ export function VoiceCallCardPreview(props: { channel: Channel; chat?: StageChat
   const locked = () => !props.channel.havePermission("Connect");
 
   return (
-    <Screen>
+    <Screen data-voice-preview="">
       <Show when={props.chat}>
         {(chat) => (
           <ChatButton
