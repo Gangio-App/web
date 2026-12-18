@@ -1,12 +1,15 @@
-import { createSignal, onMount } from "solid-js";
+import { Show, createSignal, onMount } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 import { ulid } from "ulid";
 
+import { saveChannelMeta } from "@revolt/common/lib/gangio";
+import { useState } from "@revolt/state";
 import { Dialog, DialogProps } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
+import { ChannelIconPicker } from "../../app/ChannelIconPicker";
 import { useModals } from "..";
 import { Modals } from "../types";
 
@@ -19,8 +22,11 @@ export function CreateCategoryModal(
   props: DialogProps & Modals & { type: "create_category" },
 ) {
   const { t } = useLingui();
+  const state = useState();
   const { showError } = useModals();
   const [name, setName] = createSignal("");
+  const [iconPick, setIconPick] = createSignal<string | null>(null);
+  const [iconColor, setIconColor] = createSignal<string | null>(null);
   const [busy, setBusy] = createSignal(false);
 
   let input!: HTMLInputElement;
@@ -29,16 +35,24 @@ export function CreateCategoryModal(
   async function onSubmit() {
     setBusy(true);
     try {
+      const catId = ulid();
       await props.server.edit({
         categories: [
           ...(props.server.categories ?? []),
           {
-            id: ulid(),
+            id: catId,
             title: name().trim(),
             channels: [],
           },
         ],
       });
+
+      if (iconPick() || iconColor()) {
+        await saveChannelMeta(state.auth.getSession()?.token, props.server.id, catId, {
+          ...(iconPick() ? { icon: iconPick()! } : {}),
+          ...(iconColor() ? { color: iconColor()! } : {}),
+        });
+      }
 
       props.onClose();
     } catch (error) {
@@ -64,17 +78,30 @@ export function CreateCategoryModal(
           <FieldLabel>
             <Trans>Category name</Trans>
           </FieldLabel>
-          <NameField>
-            <Symbol size={20}>folder</Symbol>
-            <input
-              ref={input}
-              value={name()}
-              maxLength={32}
-              placeholder={t`e.g. 🎮 Gaming`}
-              onInput={(event) => setName(event.currentTarget.value)}
+          <div style={{ display: "flex", "align-items": "center", gap: "8px" }}>
+            <ChannelIconPicker
+              icon={iconPick()}
+              color={iconColor()}
+              fallbackIcon="folder"
+              onChange={(ic, col) => {
+                setIconPick(ic);
+                setIconColor(col);
+              }}
             />
-            <span class="count">{32 - name().length}</span>
-          </NameField>
+            <NameField style={{ flex: 1 }}>
+              <Symbol size={20} style={iconColor() ? { color: iconColor()! } : undefined}>
+                {iconPick() && !iconPick()!.startsWith("emoji:") ? iconPick()! : "folder"}
+              </Symbol>
+              <input
+                ref={input}
+                value={name()}
+                maxLength={32}
+                placeholder={t`e.g. Gaming`}
+                onInput={(event) => setName(event.currentTarget.value)}
+              />
+              <span class="count">{32 - name().length}</span>
+            </NameField>
+          </div>
         </div>
 
         <div>
@@ -84,6 +111,15 @@ export function CreateCategoryModal(
           <Preview>
             <div class="cat">
               <Symbol size={16}>expand_more</Symbol>
+              <Show when={iconPick()}>
+                {(ic) =>
+                  ic().startsWith("emoji:") ? (
+                    <span style={{ "font-size": "13px", "line-height": 1 }}>{ic().slice(6)}</span>
+                  ) : (
+                    <Symbol size={14} style={iconColor() ? { color: iconColor()! } : undefined}>{ic()}</Symbol>
+                  )
+                }
+              </Show>
               <span class="title">{name().trim() || t`New category`}</span>
               <span class="line" />
             </div>

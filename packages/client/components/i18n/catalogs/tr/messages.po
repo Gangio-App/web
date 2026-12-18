@@ -2556,6 +2556,10 @@ msgstr "Kategoriler kanalları kenar çubuğunda gruplar."
 msgid "Category"
 msgstr "Kategori"
 
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Category icon & color"
+msgstr ""
+
 #: components/modal/modals/CreateCategory.tsx
 #: components/app/interface/settings/CategorySettings.tsx
 msgid "Category name"
@@ -3389,6 +3393,7 @@ msgid "Cool"
 msgstr "Havalı"
 
 #: src/interface/Genesis.tsx
+#: src/interface/channels/media/MediaChannel.tsx
 #: components/modal/modals/MFAEnableTOTP.tsx
 #: components/modal/modals/CreateInvite.tsx
 #: components/app/interface/settings/user/Referrals.tsx
@@ -3440,6 +3445,7 @@ msgid "Copy key"
 msgstr "Anahtarı kopyala"
 
 #: src/interface/channels/Threads.tsx
+#: src/interface/channels/media/MediaChannel.tsx
 #: components/app/menus/MessageContextMenu.tsx
 #: components/app/menus/MessageContextMenu.tsx
 #: components/app/menus/ChannelContextMenu.tsx
@@ -3866,6 +3872,7 @@ msgstr "Özel davet linki"
 #~ msgid "Custom status"
 #~ msgstr "Özel durum"
 
+#: components/app/interface/settings/CategorySettings.tsx
 #: components/app/interface/settings/channel/Overview.tsx
 msgid "Custom symbol or emoji and accent color shown in the channel list."
 msgstr ""
@@ -4132,6 +4139,15 @@ msgstr "Mesaj silinsin mi?"
 #: src/interface/channels/Threads.tsx
 msgid "Delete my messages"
 msgstr "Mesajlarımı sil"
+
+#: src/interface/channels/media/MediaChannel.tsx
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Delete post"
+msgstr ""
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Delete reply"
+msgstr ""
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Delete role"
@@ -4496,8 +4512,12 @@ msgid "Duration"
 msgstr "Süre"
 
 #: components/modal/modals/CreateCategory.tsx
-msgid "e.g. 🎮 Gaming"
-msgstr "ör. 🎮 Oyun"
+#~ msgid "e.g. 🎮 Gaming"
+#~ msgstr "ör. 🎮 Oyun"
+
+#: components/modal/modals/CreateCategory.tsx
+msgid "e.g. Gaming"
+msgstr ""
 
 #: components/app/interface/settings/server/Boost.tsx
 #~ msgid "Each boost adds {days} days for everyone in the server."
@@ -5981,6 +6001,7 @@ msgstr "Gradyan"
 msgid "Greet new members with a short message and point them to the right channels. They see it once, the first time they open the server."
 msgstr "Yeni üyeleri kısa bir mesajla karşıla ve doğru kanallara yönlendir. Sunucuyu ilk açtıklarında bir kez görürler."
 
+#: src/interface/channels/media/MediaChannel.tsx
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
 msgid "Grid"
 msgstr "Izgara"
@@ -7121,6 +7142,10 @@ msgstr "DM'leri sadece arkadaşlarla sınırla."
 msgid "Link"
 msgstr "Bağlantı"
 
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "List"
+msgstr ""
+
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Listen"
 msgstr "Dinle"
@@ -7200,8 +7225,8 @@ msgid "Locked animations come with vibe packs in the Gang Shop."
 msgstr "Kilitli animasyonlar Gang Mağazası'ndaki hava paketleriyle gelir."
 
 #: src/interface/navigation/channels/ServerSidebar.tsx
-msgid "Locked: you can only join if someone moves you"
-msgstr "Kilitli: yalnızca biri seni taşırsa katılabilirsin"
+#~ msgid "Locked: you can only join if someone moves you"
+#~ msgstr "Kilitli: yalnızca biri seni taşırsa katılabilirsin"
 
 #: components/auth/src/flows/FlowLogin.tsx
 #: components/auth/src/flows/FlowCreate.tsx
@@ -9697,6 +9722,10 @@ msgstr "Tepki Ver"
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "React to messages with emoji"
 msgstr "Mesajlara emoji ile tepki ver"
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "React to post"
+msgstr ""
 
 #: src/interface/GangCoins.tsx
 msgid "React with a burst of particles for {cost} coins. Everyone in the channel sees it."

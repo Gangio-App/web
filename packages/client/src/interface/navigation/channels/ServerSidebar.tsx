@@ -19,6 +19,11 @@ import { css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
 import { BoostGoal } from "@revolt/app/interface/BoostGoal";
+import {
+  LockedLinkChannelIcon,
+  LockedTextChannelIcon,
+  LockedVoiceChannelIcon,
+} from "../../../../components/app/ChannelTypeIcon";
 import { useClient } from "@revolt/client";
 import {
   canMoveMembers,
@@ -715,6 +720,8 @@ function Category(
   const unreadInside = () =>
     !isOpen() && props.category.channels.some((channel) => channel.unread);
 
+  const catMeta = () => channelMetaFor(props.server.id)?.[props.category.id];
+
   return (
     <CategorySection data-default={props.category.id === "default" ? "" : undefined}>
       <Show when={props.category.id !== "default"}>
@@ -729,7 +736,20 @@ function Category(
             <span class="chev">
               <Symbol size={16}>expand_more</Symbol>
             </span>
-            <span class="title">{props.category.title}</span>
+            <Show when={catMeta()?.icon}>
+              {(ic) =>
+                ic().startsWith("emoji:") ? (
+                  <span style={{ "font-size": "13px", "line-height": 1 }}>{ic().slice(6)}</span>
+                ) : (
+                  <Symbol size={14} style={catMeta()?.color ? { color: catMeta()!.color } : undefined}>
+                    {ic()}
+                  </Symbol>
+                )
+              }
+            </Show>
+            <span class="title" style={catMeta()?.color ? { color: catMeta()!.color } : undefined}>
+              {props.category.title}
+            </span>
             <Show when={unreadInside()}>
               <span class="dot" />
             </Show>
@@ -1039,15 +1059,28 @@ function Entry(
                 <Show
                   when={props.channel.icon}
                   fallback={
-                    <Symbol size={19} style={meta()?.color ? { color: meta()!.color } : undefined}>
-                      {props.channel.isVoice
-                        ? "volume_up"
-                        : meta()?.kind === "link"
-                          ? "link"
-                          : meta()?.kind === "media"
-                            ? "photo_library"
-                            : "tag"}
-                    </Symbol>
+                    <Show
+                      when={locked()}
+                      fallback={
+                        <Symbol size={19} style={meta()?.color ? { color: meta()!.color } : undefined}>
+                          {props.channel.isVoice
+                            ? "volume_up"
+                            : meta()?.kind === "link"
+                              ? "link"
+                              : meta()?.kind === "media"
+                                ? "photo_library"
+                                : "tag"}
+                        </Symbol>
+                      }
+                    >
+                      {props.channel.isVoice ? (
+                        <LockedVoiceChannelIcon size={19} style={meta()?.color ? { color: meta()!.color } : undefined} />
+                      ) : meta()?.kind === "link" ? (
+                        <LockedLinkChannelIcon size={19} style={meta()?.color ? { color: meta()!.color } : undefined} />
+                      ) : (
+                        <LockedTextChannelIcon size={19} style={meta()?.color ? { color: meta()!.color } : undefined} />
+                      )}
+                    </Show>
                   }
                 >
                   <ChannelIcon src={props.channel.iconURL} />
@@ -1070,19 +1103,6 @@ function Entry(
               <OverflowingText>
                 <TextWithEmoji content={props.channel.name!} />
               </OverflowingText>
-              <Show when={locked()}>
-                <span
-                  class="lock"
-                  use:floating={{
-                    tooltip: {
-                      placement: "top",
-                      content: t`Locked: you can only join if someone moves you`,
-                    },
-                  }}
-                >
-                  <Symbol size={14}>lock</Symbol>
-                </span>
-              </Show>
             </span>
           </span>
           <Show when={alertState()}>
@@ -1135,10 +1155,9 @@ function Entry(
               </Show>
           </span>
         </div>
-
-        <VoiceChannelPreview channel={props.channel} />
       </div>
     </a>
+      <VoiceChannelPreview channel={props.channel} />
       <Show when={props.channel.type === "TextChannel"}>
         <ThreadRows parent={props.channel} currentId={props.currentId} />
       </Show>

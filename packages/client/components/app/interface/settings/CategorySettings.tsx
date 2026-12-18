@@ -4,11 +4,13 @@ import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { Channel, Server } from "stoat.js";
 import { styled } from "styled-system/jsx";
 
+import { channelMetaFor, saveChannelMeta } from "@revolt/common/lib/gangio";
 import { useModals } from "@revolt/modal";
 import { useState } from "@revolt/state";
 import { CircularProgress, ColouredText } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
+import { ChannelIconPicker } from "../../ChannelIconPicker";
 import { SettingsConfiguration } from ".";
 import { SaveBar } from "./SaveBar";
 import { Dropdown } from "./_layout/Dropdown";
@@ -104,6 +106,24 @@ function CategoryOverview(props: { ctx: CategoryContext }) {
     return category ? t`Now in ${category}` : undefined;
   };
 
+  const currentCatMeta = () => channelMetaFor(props.ctx.server.id)?.[props.ctx.categoryId];
+
+  async function saveCategoryIcon(icon: string | null, color: string | null) {
+    try {
+      await saveChannelMeta(
+        state.auth.getSession()?.token,
+        props.ctx.server.id,
+        props.ctx.categoryId,
+        {
+          ...(icon ? { icon } : {}),
+          ...(color ? { color } : {}),
+        },
+      );
+    } catch (err) {
+      showError(err);
+    }
+  }
+
   return (
     <Page>
       <SettingsSection id="overview" title={<Trans>Category</Trans>} description={<Trans>Categories group channels in the sidebar.</Trans>}>
@@ -118,6 +138,19 @@ function CategoryOverview(props: { ctx: CategoryContext }) {
               onKeyDown={(e) => e.key === "Enter" && dirty() && saveName()}
             />
           </div>
+          <SettingsRow
+            icon="mood"
+            title={<Trans>Category icon & color</Trans>}
+            description={<Trans>Custom symbol or emoji and accent color shown in the channel list.</Trans>}
+            control={
+              <ChannelIconPicker
+                icon={currentCatMeta()?.icon ?? null}
+                color={currentCatMeta()?.color ?? null}
+                fallbackIcon="folder"
+                onChange={(ic, col) => void saveCategoryIcon(ic, col)}
+              />
+            }
+          />
           <SettingsRow
             icon="unfold_less"
             title={<Trans>Collapsed in my sidebar</Trans>}

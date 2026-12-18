@@ -28,7 +28,7 @@ export const CHANNEL_ICON_SETS: { label: string; icons: string[] }[] = [
     icons: [
       "tag", "chat", "forum", "help", "campaign", "notifications",
       "assignment", "description", "info", "link", "push_pin", "language",
-      "alternate_email", "home", "photo_library", "image", "movie", "music_note",
+      "alternate_email", "home", "folder", "bookmark",
     ],
   },
   {
@@ -36,7 +36,23 @@ export const CHANNEL_ICON_SETS: { label: string; icons: string[] }[] = [
     icons: [
       "waving_hand", "group", "person_add", "shield", "verified", "star",
       "lock", "smart_toy", "settings", "history", "workspace_premium", "redeem",
-      "celebration", "calendar_month", "confirmation_number", "favorite", "sports_esports", "bolt",
+      "celebration", "calendar_month", "confirmation_number", "favorite",
+    ],
+  },
+  {
+    label: "Gaming & Media",
+    icons: [
+      "sports_esports", "stadia_controller", "emoji_events", "military_tech",
+      "photo_library", "image", "movie", "music_note", "headphones", "mic",
+      "videocam", "palette", "tv", "podcasts", "rocket_launch", "bolt",
+    ],
+  },
+  {
+    label: "Nature & Objects",
+    icons: [
+      "local_fire_department", "auto_awesome", "diamond", "crown", "eco",
+      "pets", "dark_mode", "wb_sunny", "water_drop", "public", "flight",
+      "local_cafe", "school", "code", "terminal", "key",
     ],
   },
 ];
@@ -45,6 +61,7 @@ export const CHANNEL_EMOJI_ICONS = [
   "💬", "📢", "📌", "🎮", "🎵", "🎨", "📸", "🎬",
   "🔗", "🔥", "⭐", "💎", "👑", "🛡️", "🤖", "🎉",
   "💜", "🚀", "⚡", "🌍", "📝", "❓", "🔒", "🏆",
+  "🎧", "🎤", "🎭", "🍕", "☕", "🌸", "🐾", "✨",
 ];
 
 export interface ChannelIconPickerProps {

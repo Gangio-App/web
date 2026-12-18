@@ -2600,6 +2600,10 @@ msgstr "Categories group channels in the sidebar."
 msgid "Category"
 msgstr "Category"
 
+#: components/app/interface/settings/CategorySettings.tsx
+msgid "Category icon & color"
+msgstr "Category icon & color"
+
 #: components/modal/modals/CreateCategory.tsx
 #: components/app/interface/settings/CategorySettings.tsx
 msgid "Category name"
@@ -3438,6 +3442,7 @@ msgid "Cool"
 msgstr "Cool"
 
 #: src/interface/Genesis.tsx
+#: src/interface/channels/media/MediaChannel.tsx
 #: components/modal/modals/MFAEnableTOTP.tsx
 #: components/modal/modals/CreateInvite.tsx
 #: components/app/interface/settings/user/Referrals.tsx
@@ -3489,6 +3494,7 @@ msgid "Copy key"
 msgstr "Copy key"
 
 #: src/interface/channels/Threads.tsx
+#: src/interface/channels/media/MediaChannel.tsx
 #: components/app/menus/MessageContextMenu.tsx
 #: components/app/menus/MessageContextMenu.tsx
 #: components/app/menus/ChannelContextMenu.tsx
@@ -3919,6 +3925,7 @@ msgstr "Custom invite link"
 #~ msgid "Custom status"
 #~ msgstr "Custom status"
 
+#: components/app/interface/settings/CategorySettings.tsx
 #: components/app/interface/settings/channel/Overview.tsx
 msgid "Custom symbol or emoji and accent color shown in the channel list."
 msgstr "Custom symbol or emoji and accent color shown in the channel list."
@@ -4185,6 +4192,15 @@ msgstr "Delete message?"
 #: src/interface/channels/Threads.tsx
 msgid "Delete my messages"
 msgstr "Delete my messages"
+
+#: src/interface/channels/media/MediaChannel.tsx
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Delete post"
+msgstr "Delete post"
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Delete reply"
+msgstr "Delete reply"
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Delete role"
@@ -4555,8 +4571,12 @@ msgid "Duration"
 msgstr "Duration"
 
 #: components/modal/modals/CreateCategory.tsx
-msgid "e.g. 🎮 Gaming"
-msgstr "e.g. 🎮 Gaming"
+#~ msgid "e.g. 🎮 Gaming"
+#~ msgstr "e.g. 🎮 Gaming"
+
+#: components/modal/modals/CreateCategory.tsx
+msgid "e.g. Gaming"
+msgstr "e.g. Gaming"
 
 #: components/app/interface/settings/server/Boost.tsx
 #~ msgid "Each boost adds {days} days for everyone in the server."
@@ -6084,6 +6104,7 @@ msgstr "Gradient"
 msgid "Greet new members with a short message and point them to the right channels. They see it once, the first time they open the server."
 msgstr "Greet new members with a short message and point them to the right channels. They see it once, the first time they open the server."
 
+#: src/interface/channels/media/MediaChannel.tsx
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
 msgid "Grid"
 msgstr "Grid"
@@ -7243,6 +7264,10 @@ msgstr "Limit DMs to friends only."
 msgid "Link"
 msgstr "Link"
 
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "List"
+msgstr "List"
+
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Listen"
 msgstr "Listen"
@@ -7322,8 +7347,8 @@ msgid "Locked animations come with vibe packs in the Gang Shop."
 msgstr "Locked animations come with vibe packs in the Gang Shop."
 
 #: src/interface/navigation/channels/ServerSidebar.tsx
-msgid "Locked: you can only join if someone moves you"
-msgstr "Locked: you can only join if someone moves you"
+#~ msgid "Locked: you can only join if someone moves you"
+#~ msgstr "Locked: you can only join if someone moves you"
 
 #: components/auth/src/flows/FlowLogin.tsx
 #: components/auth/src/flows/FlowCreate.tsx
@@ -9848,6 +9873,10 @@ msgstr "React"
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "React to messages with emoji"
 msgstr "React to messages with emoji"
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "React to post"
+msgstr "React to post"
 
 #: src/interface/GangCoins.tsx
 msgid "React with a burst of particles for {cost} coins. Everyone in the channel sees it."
