@@ -913,9 +913,15 @@ function Entry(
   const client = useClient();
   const { t } = useLingui();
 
-  /** Voice channel our roles can't join (only a move gets us in) */
+  const meta = () => channelMetaFor(props.channel.serverId)?.[props.channel.id];
+
+  /** Voice channel our roles can't join, or private server channel (@default denied ViewChannel) */
   const locked = () =>
-    props.channel.isVoice && !props.channel.havePermission("Connect");
+    (props.channel.isVoice && !props.channel.havePermission("Connect")) ||
+    (!props.channel.isVoice &&
+      !!props.channel.serverId &&
+      Number(props.channel.defaultPermissions?.d ?? 0) !== 0 &&
+      (Number(props.channel.defaultPermissions?.d ?? 0) & 1048576) !== 0);
 
   // drop someone here to move them in (or invite them if they aren't in voice)
   const droppable = () => {
@@ -1027,24 +1033,18 @@ function Entry(
           use:floating={props.menuGenerator(props.channel)}
         >
           <span class="icon">
-            {(() => {
-              const meta = channelMetaFor(props.channel.serverId)?.[props.channel.id];
-              if (meta?.icon) {
-                if (meta.icon.startsWith("emoji:")) {
-                  return <span style={{ "font-size": "16px", "line-height": 1 }}>{meta.icon.slice(6)}</span>;
-                }
-                return <Symbol size={19} style={meta.color ? { color: meta.color } : undefined}>{meta.icon}</Symbol>;
-              }
-              return (
+            <Show
+              when={meta()?.icon}
+              fallback={
                 <Show
                   when={props.channel.icon}
                   fallback={
-                    <Symbol size={19} style={meta?.color ? { color: meta.color } : undefined}>
+                    <Symbol size={19} style={meta()?.color ? { color: meta()!.color } : undefined}>
                       {props.channel.isVoice
                         ? "volume_up"
-                        : meta?.kind === "link"
+                        : meta()?.kind === "link"
                           ? "link"
-                          : meta?.kind === "media"
+                          : meta()?.kind === "media"
                             ? "photo_library"
                             : "tag"}
                     </Symbol>
@@ -1052,8 +1052,18 @@ function Entry(
                 >
                   <ChannelIcon src={props.channel.iconURL} />
                 </Show>
-              );
-            })()}
+              }
+            >
+              {(ic) =>
+                ic().startsWith("emoji:") ? (
+                  <span style={{ "font-size": "16px", "line-height": 1 }}>{ic().slice(6)}</span>
+                ) : (
+                  <Symbol size={19} style={meta()?.color ? { color: meta()!.color } : undefined}>
+                    {ic()}
+                  </Symbol>
+                )
+              }
+            </Show>
           </span>
           <span class="name">
             <span class={nameWithLock}>

@@ -213,7 +213,9 @@ msgstr "{0} members"
 #~ msgstr "{0} members online"
 
 #. placeholder {0}: s()!.count
+#. placeholder {0}: replyCount()
 #: src/interface/channels/Threads.tsx
+#: src/interface/channels/media/MediaChannel.tsx
 msgid "{0} messages"
 msgstr "{0} messages"
 
@@ -854,6 +856,7 @@ msgid "1 member wears this tag"
 msgstr "1 member wears this tag"
 
 #: src/interface/channels/Threads.tsx
+#: src/interface/channels/media/MediaChannel.tsx
 msgid "1 message"
 msgstr "1 message"
 
@@ -2472,6 +2475,7 @@ msgid "Can we disconnect?"
 msgstr "Can we disconnect?"
 
 #: src/interface/Genesis.tsx
+#: src/interface/channels/media/MediaChannel.tsx
 #: components/rtc/room/OutfitPanel.tsx
 #: components/modal/modals/TimeoutMember.tsx
 #: components/modal/modals/SignOutSessions.tsx
@@ -2549,8 +2553,8 @@ msgid "Cape"
 msgstr "Cape"
 
 #: src/interface/channels/media/MediaChannel.tsx
-msgid "Caption"
-msgstr "Caption"
+#~ msgid "Caption"
+#~ msgstr "Caption"
 
 #: src/interface/Genesis.tsx
 msgid "Card details go straight to our payment partner, Polar. Gangio never sees them."
@@ -3052,6 +3056,8 @@ msgstr "clips-and-highlights"
 #: src/interface/channels/Threads.tsx
 #: src/interface/channels/text/TextSearchSidebar.tsx
 #: src/interface/channels/text/PinnedSidebar.tsx
+#: src/interface/channels/media/MediaChannel.tsx
+#: src/interface/channels/media/MediaChannel.tsx
 #: components/rtc/room/OutfitPanel.tsx
 #: components/modal/modals/UserProfileRoles.tsx
 #: components/modal/modals/UserProfileMutualGroups.tsx
@@ -3756,8 +3762,8 @@ msgid "Create invites for others to use"
 msgstr "Create invites for others to use"
 
 #: src/interface/channels/media/MediaChannel.tsx
-msgid "Create media post"
-msgstr "Create media post"
+#~ msgid "Create media post"
+#~ msgstr "Create media post"
 
 #: components/modal/modals/CreateServer.tsx
 msgid "Create my own"
@@ -6526,10 +6532,9 @@ msgstr "in {0}"
 msgid "In {channelName} in {serverName}"
 msgstr "In {channelName} in {serverName}"
 
-#. placeholder {0}: props.channel.name
 #: src/interface/channels/media/MediaChannel.tsx
-msgid "in #{0}"
-msgstr "in #{0}"
+#~ msgid "in #{0}"
+#~ msgstr "in #{0}"
 
 #: src/interface/Friends.tsx
 msgid "In a call"
@@ -7541,6 +7546,10 @@ msgstr "Media"
 #~ msgid "Media channel · Share images, videos, and clips"
 #~ msgstr "Media channel · Share images, videos, and clips"
 
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Media post"
+msgstr "Media post"
+
 #: components/modal/modals/EditPassword.tsx
 msgid "Medium"
 msgstr "Medium"
@@ -8245,7 +8254,6 @@ msgid "new-channel"
 msgstr "new-channel"
 
 #: src/interface/channels/text/TextSearchSidebar.tsx
-#: src/interface/channels/media/MediaChannel.tsx
 msgid "Newest"
 msgstr "Newest"
 
@@ -8789,7 +8797,6 @@ msgid "OK"
 msgstr "OK"
 
 #: src/interface/channels/text/TextSearchSidebar.tsx
-#: src/interface/channels/media/MediaChannel.tsx
 msgid "Oldest"
 msgstr "Oldest"
 
@@ -9737,8 +9744,8 @@ msgid "Publish post"
 msgstr "Publish post"
 
 #: src/interface/channels/media/MediaChannel.tsx
-#~ msgid "Publishing…"
-#~ msgstr "Publishing…"
+msgid "Publishing…"
+msgstr "Publishing…"
 
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 msgid "Pulse"
@@ -10680,8 +10687,8 @@ msgid "Search languages"
 msgstr "Search languages"
 
 #: src/interface/channels/media/MediaChannel.tsx
-msgid "Search media posts…"
-msgstr "Search media posts…"
+#~ msgid "Search media posts…"
+#~ msgstr "Search media posts…"
 
 #: src/interface/channels/Threads.tsx
 msgid "Search members"
@@ -10690,6 +10697,10 @@ msgstr "Search members"
 #: src/interface/channels/ChannelHeader.tsx
 msgid "Search messages"
 msgstr "Search messages"
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Search or create a post…"
+msgstr "Search or create a post…"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Search permissions"
@@ -10829,6 +10840,11 @@ msgstr "Send a gift"
 #: components/modal/modals/SendGift.tsx
 msgid "Send a gift to {name}"
 msgstr "Send a gift to {name}"
+
+#. placeholder {0}: parsed().title || props.channel.name
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Send a message in \"{0}\""
+msgstr "Send a message in \"{0}\""
 
 #. placeholder {0}: cooldown()
 #: components/modal/modals/ConfirmEmail.tsx
@@ -11630,6 +11646,14 @@ msgstr "Something went wrong, please try again later."
 #: components/auth/src/flows/FlowCreate.tsx
 msgid "Sorry, you need to be 13 or older to use Gangio."
 msgstr "Sorry, you need to be 13 or older to use Gangio."
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Sort: Newest"
+msgstr "Sort: Newest"
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Sort: Oldest"
+msgstr "Sort: Oldest"
 
 #: components/app/interface/settings/user/Notifications.tsx
 msgid "Sound volume"
@@ -12661,8 +12685,8 @@ msgstr "Timeout Members"
 #~ msgstr "Tip: For best results, use Borderless Fullscreen. Audio capture is currently optimized for Entire Screen sharing."
 
 #: src/interface/channels/media/MediaChannel.tsx
-msgid "Title"
-msgstr "Title"
+#~ msgid "Title"
+#~ msgstr "Title"
 
 #. placeholder {0}: until()
 #: components/app/interface/settings/user/Account.tsx
@@ -13054,6 +13078,10 @@ msgstr "Until I change it"
 #: components/app/menus/shared/NotificationContextMenu.tsx
 msgid "Until I turn it back on"
 msgstr "Until I turn it back on"
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Untitled"
+msgstr "Untitled"
 
 #: src/interface/Home.tsx
 #~ msgid "Up late"
@@ -14025,8 +14053,8 @@ msgid "Write a caption or description…"
 msgstr "Write a caption or description…"
 
 #: src/interface/channels/media/MediaChannel.tsx
-msgid "Write a reply…"
-msgstr "Write a reply…"
+#~ msgid "Write a reply…"
+#~ msgstr "Write a reply…"
 
 #: src/interface/Genesis.tsx
 msgid "year"
