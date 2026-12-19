@@ -93,3 +93,62 @@
   [data-inbox-nav] > a > div {height:33px}
   [data-inbox-nav] > p:first-of-type {padding-block:8px}
 }
+
+/* The quick switcher, conversation header and activity heading share a baseline. */
+[data-dm-search], [data-activity-panel] [data-activity-heading] {
+  display:flex;align-items:center;box-sizing:border-box;flex:none;
+  height:var(--gangio-header-height);border-bottom:1px solid var(--gangio-divider);
+}
+[data-dm-search] {padding-inline:10px}
+[data-dm-search] button {min-width:0;border-radius:8px;box-shadow:inset 0 0 0 1px var(--gangio-divider)}
+[data-activity-panel] {
+  width:clamp(256px,21vw,340px);box-sizing:border-box;flex-shrink:0;
+  padding:0 16px 16px;overflow:auto;scrollbar-width:thin;
+  border-inline-start:1px solid var(--gangio-divider);
+  background:var(--md-sys-color-surface-container-low);
+}
+[data-activity-panel] [data-activity-heading] {
+  margin:0 -16px 6px;padding:0 16px;font-size:16px;font-weight:700;
+}
+[data-account-dock] [data-np] .plate.np {mask-image:linear-gradient(90deg,transparent 5%,#0002 32%,#0007 70%,#0001 98%)!important}
+[data-account-dock] .tools {background:var(--md-sys-color-surface-container-low)}
+[data-account-dock] .state[data-bars]:not([data-bars="0"]) {color:var(--gangio-voice-ok)}
+[data-channel-column] .custom-channel-icon {display:inline-grid;place-items:center;flex:none;width:18px;height:18px;line-height:1}
+[data-channel-column] .custom-channel-icon img {max-width:18px;max-height:18px}
+[data-channel-column] .chrow {gap:7px}
+[data-channel-column] .chrow[data-state=selected] {color:var(--md-sys-color-on-surface);background:var(--gangio-row-selected)}
+[data-channel-column] .chrow .name {overflow:hidden}
+
+.gangio-pins {
+  position:fixed;z-index:1000;width:min(496px,calc(100vw - 20px));height:min(610px,calc(100dvh - 86px));
+  background:var(--md-sys-color-surface-container-high);color:var(--md-sys-color-on-surface);
+  border:1px solid var(--gangio-divider);border-radius:16px;box-shadow:0 12px 40px #0004;
+  overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;outline:none;
+}
+.gangio-pins>div {width:100%;min-height:100%;padding:0 12px 14px;box-sizing:border-box}
+.gangio-pins>div>:first-child {position:sticky;top:0;z-index:1;background:var(--md-sys-color-surface-container-high);padding:14px 0}
+.gangio-pins>div>:nth-child(2) {padding-inline:0;flex:1}
+.gangio-pins>div>:nth-child(2)>div {flex-shrink:0}
+@media (prefers-reduced-motion:no-preference){.gangio-pins{animation:tile-enter .14s ease-out}}
+
+.gangio-message-prompt {
+  margin:auto;position:fixed;inset:0;width:min(438px,calc(100vw - 28px));box-sizing:border-box;
+  max-height:calc(100dvh - 32px);overflow:auto;border-radius:16px;border:1px solid var(--gangio-divider);
+  padding:20px;background:var(--md-sys-color-surface-container-high);color:var(--md-sys-color-on-surface);
+  box-shadow:0 16px 54px #0005;font:inherit;
+}
+.gangio-message-prompt::backdrop {background:#08090db0}
+.gangio-message-prompt h2 {margin:0;font-size:19px;font-weight:700}
+.gangio-message-prompt p {margin:10px 0 14px;font-size:14px;color:var(--md-sys-color-on-surface-variant)}
+.gangio-message-prompt :is(blockquote,select) {margin:0 0 14px;padding:12px;width:100%;box-sizing:border-box;overflow:auto;max-height:160px;overflow-wrap:anywhere;white-space:pre-wrap;background:var(--md-sys-color-surface-container);border-radius:9px;color:inherit;border:1px solid var(--gangio-divider)}
+.gangio-message-prompt footer {display:flex;justify-content:flex-end;gap:8px}
+.gangio-message-prompt button {padding:9px 16px;border:0;border-radius:8px;background:var(--gangio-control);color:inherit;cursor:pointer;font:inherit;font-weight:600}
+.gangio-message-prompt button:last-child {color:var(--gangio-on-action);background:var(--gangio-action)}
+
+.gangio-message-prompt blockquote strong {display:block;margin-bottom:5px}
+.gangio-pins [data-no-pins] {justify-content:center}
+.gangio-pins [data-pin-card] {position:relative;border-radius:11px}
+@media (hover:hover) and (pointer:fine) {
+  .gangio-pins [data-pin-actions] {position:absolute;top:6px;right:6px;border:0;padding:4px;opacity:0;pointer-events:none;border-radius:9px;background:var(--md-sys-color-surface-container)}
+  .gangio-pins [data-pin-card]:is(:hover,:focus-within) [data-pin-actions] {opacity:1;pointer-events:auto}
+}

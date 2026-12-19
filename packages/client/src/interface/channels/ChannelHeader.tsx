@@ -1,3 +1,5 @@
+import { Portal } from "solid-js/web";
+import { PinnedSidebar } from "./text/PinnedSidebar";
 import {
   Accessor,
   For,
@@ -73,6 +75,11 @@ export function ChannelHeader(props: Props) {
   const { t } = useLingui();
   const state = useState();
   const voice = useVoice();
+  let pinAnchor!: HTMLSpanElement;
+  const [pins, setPins] = createSignal<string>();
+  createEffect(() => {
+    if (pins() && pins() !== props.channel.id) setPins(undefined);
+  });
 
   const searchValue = () => {
     if (!props.sidebarState) return null;
@@ -382,25 +389,20 @@ export function ChannelHeader(props: Props) {
       </Show>
 
       <Show when={props.sidebarState}>
-        <IconButton
-          use:floating={{
-            tooltip: {
-              placement: "bottom",
-              content: t`View pinned messages`,
-            },
-          }}
-          onPress={() =>
-            props.sidebarState!().state === "pins"
-              ? props.setSidebarState!({
-                  state: "default",
-                })
-              : props.setSidebarState!({
-                  state: "pins",
-                })
-          }
-        >
-          <MdKeep />
-        </IconButton>
+        <span ref={pinAnchor} style={{ display: "inline-flex" }}>
+          <IconButton
+            aria-label={t`View pinned messages`}
+            use:floating={{ tooltip: { placement: "bottom", content: t`View pinned messages` } }}
+            onPress={() => setPins(pins() ? undefined : props.channel.id)}
+          >
+            <MdKeep />
+          </IconButton>
+        </span>
+        <Show when={pins() === props.channel.id}>
+          <Portal>
+            <PinnedSidebar channel={props.channel} anchor={pinAnchor} onClose={() => setPins(undefined)} />
+          </Portal>
+        </Show>
       </Show>
 
       <Show when={props.sidebarState && props.channel.type !== "SavedMessages"}>

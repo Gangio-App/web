@@ -43,7 +43,6 @@ import { isRequestChannel } from "@revolt/common/lib/messageRequests";
 import { RequestBar } from "../../MessageRequests";
 import { ThreadPanel } from "../Threads";
 import { MemberSidebar } from "./MemberSidebar";
-import { PinnedSidebar } from "./PinnedSidebar";
 import { TextSearchSidebar } from "./TextSearchSidebar";
 import { parseSearch } from "./searchFilters";
 import { RecapCard } from "./RecapCard";
@@ -55,9 +54,6 @@ export type SidebarState =
   | {
       state: "search";
       query: string;
-    }
-  | {
-      state: "pins";
     }
   | {
       /** a thread open beside the channel */
@@ -454,12 +450,6 @@ export function TextChannel(props: ChannelPageProps) {
                   onClose={() => setSidebarState({ state: "default" })}
                 />
               </Match>
-              <Match when={sidebarState().state === "pins"}>
-                <PinnedSidebar
-                  channel={props.channel}
-                  onClose={() => setSidebarState({ state: "default" })}
-                />
-              </Match>
             </Switch>
 
             <Show when={sidebarState().state !== "default"}>
@@ -520,7 +510,7 @@ const sidebar = cva({
     // background: "var(--colours-sidebar-channels-background)",
   },
   variants: {
-    // pins and search: on narrow windows they lie over the chat instead of squeezing it
+    // Search results: on narrow windows they lie over the chat instead of squeezing it
     panel: {
       true: {
         "@media (max-width: 1100px)": {

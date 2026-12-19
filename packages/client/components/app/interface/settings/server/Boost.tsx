@@ -195,6 +195,8 @@ export function ServerBoost(props: ServerSettingsProps) {
     }
   }
 
+  const { closeAll: closeBoost } = useModals();
+  const goToWallet = useNavigate();
   const [amount, setAmount] = createSignal(1000);
   const [custom, setCustom] = createSignal(false);
   const [thanks, setThanks] = createSignal(false);
@@ -404,6 +406,18 @@ export function ServerBoost(props: ServerSettingsProps) {
               </div>
               <div class="give">
                 <div class="chips">
+                  <button
+                    class="chip"
+                    data-on={!custom() && amount() === pool().goal ? "" : undefined}
+                    onClick={() => {
+                      setCustom(false);
+                      setAmount(pool().goal);
+                      setConfirm(false);
+                      setError();
+                    }}
+                  >
+                    1 boost · {pool().goal.toLocaleString()} GC
+                  </button>
                   <For each={CHIPS}>
                     {(c) => (
                       <button
@@ -443,6 +457,11 @@ export function ServerBoost(props: ServerSettingsProps) {
                     />
                   </Show>
                 </div>
+                <Show when={short()}>
+                  <button class="chip" onClick={() => { closeBoost(); goToWallet("/gang-coins"); }}>
+                    Get Gang Coins
+                  </button>
+                </Show>
                 <BoostButton data-confirm={confirm() ? "" : undefined} disabled={busy() || short()} onClick={boost}>
                   <i class="sheen" />
                   <img src={BOOST_BADGE} alt="" />

@@ -1,4 +1,4 @@
-import { For, Match, Show, Switch } from "solid-js";
+import { For, Match, Show, Switch, onMount, onCleanup } from "solid-js";
 
 import { useLingui } from "@lingui-solid/solid/macro";
 import { Trans } from "@lingui-solid/solid/macro";
@@ -7,6 +7,7 @@ import { Channel } from "stoat.js";
 import { css } from "styled-system/css";
 
 import { Message } from "@revolt/app";
+import { useModals } from "@revolt/modal";
 import { useNavigate } from "@revolt/routing";
 import { CircularProgress } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
@@ -33,15 +34,44 @@ import {
 /**
  * Pinned messages panel
  */
-export function PinnedSidebar(props: { channel: Channel; onClose: () => void }) {
+export function PinnedSidebar(props: { channel: Channel; anchor: HTMLElement; onClose: () => void }) {
   const { t } = useLingui();
   const navigate = useNavigate();
+  const { showError } = useModals();
+  let popup!: HTMLDivElement;
+  onMount(() => {
+    const place = () => {
+      const r = props.anchor.getBoundingClientRect();
+      popup.style.right = Math.max(10, Math.min(innerWidth - popup.offsetWidth - 10, innerWidth - r.right)) + "px";
+      popup.style.top = Math.max(10, Math.min(innerHeight - popup.offsetHeight - 10, r.bottom + 8)) + "px";
+    };
+    const outside = (e: PointerEvent) => {
+      if (!popup.contains(e.target as Node) && !props.anchor.contains(e.target as Node)) props.onClose();
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      props.onClose();
+      props.anchor.querySelector("button")?.focus({ preventScroll: true });
+    };
+    place();
+    popup.focus({ preventScroll: true });
+    document.addEventListener("pointerdown", outside, true);
+    document.addEventListener("keydown", escape, true);
+    window.addEventListener("resize", place);
+    onCleanup(() => {
+      document.removeEventListener("pointerdown", outside, true);
+      document.removeEventListener("keydown", escape, true);
+      window.removeEventListener("resize", place);
+    });
+  });
   const client = useQueryClient();
 
   const key = () => ["search", props.channel.id, { pinned: true }, "pins"];
 
   const query = useQuery(() => ({
     queryKey: key(),
+    refetchOnMount: "always",
     queryFn: () =>
       props.channel
         .searchWithUsers({ pinned: true, sort: "Latest" })
@@ -53,7 +83,7 @@ export function PinnedSidebar(props: { channel: Channel; onClose: () => void }) 
     return t`${count} pinned in this channel`;
   };
 
-  const canUnpin = () => props.channel.havePermission("ManageMessages");
+  const canUnpin = () => props.channel.type === "DirectMessage" || props.channel.havePermission("ManageMessages");
 
   async function unpin(message: { unpin: () => Promise<unknown> }) {
     await message.unpin();
@@ -61,6 +91,7 @@ export function PinnedSidebar(props: { channel: Channel; onClose: () => void }) 
   }
 
   return (
+    <div class="gangio-pins" ref={popup} tabIndex={-1} role="dialog" aria-label={t`Pinned messages`}>
     <Panel>
       <Header>
         <HeaderIcon>
@@ -80,13 +111,16 @@ export function PinnedSidebar(props: { channel: Channel; onClose: () => void }) 
       </Header>
 
       <Switch>
+        <Match when={query.isError}>
+          <Center><ActionButton onClick={() => query.refetch()}>Could not load pins. Retry</ActionButton></Center>
+        </Match>
         <Match when={query.isPending}>
           <Center>
             <CircularProgress />
           </Center>
         </Match>
         <Match when={query.data && query.data.length === 0}>
-          <Empty>
+          <Empty data-no-pins="">
             <EmptyIcon>
               <Symbol size={26}>keep</Symbol>
             </EmptyIcon>
@@ -105,17 +139,17 @@ export function PinnedSidebar(props: { channel: Channel; onClose: () => void }) 
           <List>
             <For each={query.data}>
               {(message) => (
-                <Card>
+                <Card data-pin-card="">
                   <Body>
                     <Message message={message} isLink />
                   </Body>
-                  <Actions>
-                    <ActionButton onClick={() => navigate(message.path)}>
+                  <Actions data-pin-actions="">
+                    <ActionButton onClick={() => { props.onClose(); navigate(message.path); }}>
                       <Symbol size={16}>arrow_outward</Symbol>
                       <Trans>Jump</Trans>
                     </ActionButton>
                     <Show when={canUnpin()}>
-                      <ActionButton data-danger onClick={() => unpin(message)}>
+                      <ActionButton data-danger onClick={() => unpin(message).catch(showError)}>
                         <Symbol size={16}>keep_off</Symbol>
                         <Trans>Unpin</Trans>
                       </ActionButton>
@@ -128,5 +162,6 @@ export function PinnedSidebar(props: { channel: Channel; onClose: () => void }) 
         </Match>
       </Switch>
     </Panel>
+    </div>
   );
 }

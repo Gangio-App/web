@@ -80,22 +80,6 @@
 .home-links button:only-child, .home-links button:last-child:nth-child(odd) {grid-column: 1/-1}
 .home-live {
   height: 100%;
-  width: clamp(244px, 28cqw, 310px);
-  box-sizing: border-box;
-  overflow: auto;
-  scrollbar-width: thin;
-  border-inline-start: 1px solid var(--edge);
-  padding: 20px 16px;
-  background: var(--md-sys-color-surface-container-low);
-}
-.home-live h3 {font-size: 16px; font-weight: 700}
-.home-live [data-quiet] {
-  padding: 16px 4px;
-  text-align: start;
-  background: transparent;
-  border-radius: 0;
-  border-top: 1px solid var(--edge);
-  gap: 6px;
 }
 @container shortcuts (width < 490px) {
   .home-links {gap: 6px}

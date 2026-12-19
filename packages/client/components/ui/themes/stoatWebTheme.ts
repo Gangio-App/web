@@ -6,7 +6,11 @@ import { SelectedTheme } from "@revolt/state/stores/Theme";
  * @returns CSS Variables
  */
 export function createStoatWebVariables(theme: SelectedTheme) {
+  const branded = theme.accent.toLowerCase() === "#7c5cff" && theme.contrast === 0 && theme.variant === "tonal_spot";
   return {
+    "--gangio-action": branded ? "#7049ed" : "var(--md-sys-color-primary)",
+    "--gangio-on-action": branded ? "#ffffff" : "var(--md-sys-color-on-primary)",
+    "--gangio-voice-ok": theme.darkMode ? "#36d9a1" : "#07694e",
     // helper variables
     "--unset-fg": "var(--md-sys-color-on-surface-variant)",
     "--unset-bg": "var(--md-sys-color-surface-container-high)",

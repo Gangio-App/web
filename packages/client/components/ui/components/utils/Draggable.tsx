@@ -62,12 +62,14 @@ export function Draggable<T>(props: Props<T>) {
   createEffect(() => setDragDisabled(props.dragHandles || false));
 
   createEffect(() => {
-    const newContainerItems = props.items.map((item) => ({
-      id: item.id,
-      item,
-    }));
-
-    setContainerItems(newContainerItems);
+    const items = props.items;
+    // Solid keys For by reference. Keep surviving rows mounted on filter changes.
+    setContainerItems(previous => {
+      const byItem = new Map(previous.map(row => [row.item, row]));
+      const next = items.map(item => byItem.get(item) ?? { id: item.id, item });
+      return previous.length === next.length && next.every((row, i) => row === previous[i])
+        ? previous : next;
+    });
   });
 
   /**
@@ -97,7 +99,7 @@ export function Draggable<T>(props: Props<T>) {
         type: props.type,
         items: containerItems,
         dragDisabled: isDisabled,
-        flipDurationMs: 150,
+        flipDurationMs: props.type === "channels" || props.type === "category" ? 0 : 150,
         // the item under the cursor: lifted card with an accent ring
         transformDraggedElement: (el?: HTMLElement) => {
           if (!el) return;

@@ -135,7 +135,7 @@ export function Friends() {
         </Body>
       </main>
       </MainCol>
-      <Side>
+      <Side data-activity-panel="">
         <ActiveNow />
       </Side>
     </Base>

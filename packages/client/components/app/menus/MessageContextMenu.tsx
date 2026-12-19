@@ -1,3 +1,9 @@
+import { NEW_THREAD_EVENT, isThread } from "@revolt/common/lib/threads";
+import { messagePrompt } from "./MessageActions";
+import MdForum from "@material-design-icons/svg/outlined/forum.svg?component-solid";
+import MdBookmark from "@material-design-icons/svg/outlined/bookmark_border.svg?component-solid";
+import MdSpeak from "@material-design-icons/svg/outlined/volume_up.svg?component-solid";
+import MdTranslate from "@material-design-icons/svg/outlined/translate.svg?component-solid";
 import { For, Match, Show, Switch } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
@@ -216,6 +222,41 @@ export function MessageContextMenu(props: { message?: Message; file?: File }) {
             </For>
           </QuickReactions>
         </Show>
+        <Show when={props.message!.content}>
+          <ContextMenuButton icon={MdTranslate} onClick={() => messagePrompt(props.message!, "translate", () => {})}>
+            Translate
+          </ContextMenuButton>
+          <Show when={"speechSynthesis" in window}>
+            <ContextMenuButton icon={MdSpeak} onClick={() => {
+              const synth = window.speechSynthesis;
+              if (synth.speaking) return synth.cancel();
+              const utterance = new SpeechSynthesisUtterance(props.message!.content);
+              const local = synth.getVoices().find(v => v.localService && v.lang.split("-")[0] === navigator.language.split("-")[0]);
+              if (local) utterance.voice = local;
+              synth.speak(utterance);
+            }}>
+              {window.speechSynthesis?.speaking ? "Stop speaking" : "Speak message"}
+            </ContextMenuButton>
+          </Show>
+        </Show>
+        <Show when={props.message!.channel?.type === "TextChannel" && !isThread(props.message!.channel)}>
+          <ContextMenuButton icon={MdForum} onClick={() => {
+            const message = props.message!;
+            window.dispatchEvent(new CustomEvent(NEW_THREAD_EVENT, {
+              detail: { channelId: message.channelId, link: location.origin + message.path },
+            }));
+          }}>
+            <Trans>Create thread</Trans>
+          </ContextMenuButton>
+        </Show>
+        <Show when={props.message!.channel?.type !== "SavedMessages"}>
+          <ContextMenuButton icon={MdBookmark} onClick={() => {
+            const message = props.message!;
+            messagePrompt(message, "bookmark", () => {
+              void user()!.openDM().then(notes => notes.sendMessage(location.origin + message.path)).catch(showError);
+            });
+          }}>Bookmark message</ContextMenuButton>
+        </Show>
         <Show when={props.message!.channel?.havePermission("SendMessage")}>
           <ContextMenuButton icon={MdReply} onClick={reply}>
             <Trans>Reply</Trans>
@@ -295,12 +336,12 @@ export function MessageContextMenu(props: { message?: Message; file?: File }) {
         >
           <ContextMenuButton
             icon={MdPin}
-            onClick={() => {
-              if (props.message!.pinned) {
-                props.message!.unpin().catch(showError);
-              } else {
-                props.message!.pin().catch(showError);
-              }
+            onClick={(event) => {
+              const message = props.message!;
+              if (message.pinned) return void message.unpin().catch(showError);
+              const pin = () => void message.pin().catch(showError);
+              if (event.shiftKey) pin();
+              else messagePrompt(message, "pin", pin);
             }}
           >
             <Switch fallback={<Trans>Pin message</Trans>}>

@@ -131,13 +131,17 @@ export function ThreadsButton(props: { channel: Channel; openPanel?: (id: string
   const client = useClient();
   const [open, setOpen] = createSignal(false);
   const [creating, setCreating] = createSignal(false);
+  const [origin, setOrigin] = createSignal("");
   let btn!: HTMLButtonElement;
 
   // the parent when we're inside a thread
   const parent = () => threadParent(props.channel, client()) ?? props.channel;
 
   onMount(() => {
-    const go = () => {
+    const go = (event: Event) => {
+      const detail = (event as CustomEvent).detail;
+      if (detail?.channelId && detail.channelId !== props.channel.id) return;
+      setOrigin(detail?.link ?? "");
       setCreating(true);
       setOpen(true);
     };
@@ -153,6 +157,7 @@ export function ThreadsButton(props: { channel: Channel; openPanel?: (id: string
           data-on={open() ? "" : undefined}
           aria-label={t`Threads`}
           onClick={() => {
+            setOrigin("");
             setCreating(false);
             setOpen((v) => !v);
           }}
@@ -174,6 +179,7 @@ export function ThreadsButton(props: { channel: Channel; openPanel?: (id: string
             }
           >
             <NewThread
+              origin={origin()}
               parent={parent()}
               onBack={() => setCreating(false)}
               onDone={(id) => {
@@ -362,14 +368,14 @@ function ThreadList(props: { parent: Channel; onCreate: () => void; onPick: () =
   );
 }
 
-function NewThread(props: { parent: Channel; onBack: () => void; onDone: (id: string) => void }) {
+function NewThread(props: { origin?: string; parent: Channel; onBack: () => void; onDone: (id: string) => void }) {
   const { t } = useLingui();
   const token = useToken();
   const client = useClient();
   const navigate = useNavigate();
   const perms = usePerms(() => props.parent.serverId);
   const [name, setName] = createSignal("");
-  const [message, setMessage] = createSignal("");
+  const [message, setMessage] = createSignal(props.origin ?? "");
   const [priv, setPriv] = createSignal(false);
   const [busy, setBusy] = createSignal(false);
   const [error, setError] = createSignal<string>();

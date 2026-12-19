@@ -10,6 +10,8 @@ import {
   createMemo,
   createSignal,
   onCleanup,
+  createEffect,
+  on,
 } from "solid-js";
 import { Portal } from "solid-js/web";
 
@@ -112,7 +114,17 @@ type OrderingEvent =
 /**
  * Display server information and channels
  */
+const channelOffsets = new WeakMap<Server, number>();
+
 export const ServerSidebar = (props: Props) => {
+  let list!: HTMLDivElement;
+  const state = useState();
+  const hideMuted = () => state.layout.getSectionState("hide-muted:" + props.server.id);
+  createEffect(on(() => [props.server, props.channelId] as const, ([server]) => {
+    const top = channelOffsets.get(server) ?? 0;
+    const frame = requestAnimationFrame(() => { list.scrollTop = top; });
+    onCleanup(() => cancelAnimationFrame(frame));
+  }));
   const navigate = useNavigate();
   const { openModal } = useModals();
 
@@ -125,7 +137,7 @@ export const ServerSidebar = (props: Props) => {
       "ManagePermissions",
     );
 
-  // TODO: this does not filter visible channels at the moment because the state for categories is not stored anywhere
+  // Category visibility is applied inside each Category.
   /** Gets a list of channels that are currently not hidden inside a closed category */
   const orderedChannels = createMemo(() => props.server.orderedChannels);
   const visibleChannels = () =>
@@ -188,7 +200,7 @@ export const ServerSidebar = (props: Props) => {
     }
   });
 
-  const noOrdering = () => !props.server.havePermission("ManageChannel");
+  const noOrdering = () => hideMuted() || !props.server.havePermission("ManageChannel");
 
   let heldEvent: OrderingEvent & { type: "category" } = null!;
   function handleOrdering(event: OrderingEvent) {
@@ -271,8 +283,11 @@ export const ServerSidebar = (props: Props) => {
         {(perks) => <BoostGoal perks={perks()} onClick={() => openModal({ type: "server_boost", server: props.server })} />}
       </Show>
       <div
+        ref={list}
         use:invisibleScrollable
-        style={{ "flex-grow": 1 }}
+        onScroll={() => channelOffsets.set(props.server, list.scrollTop)}
+        onPointerDown={() => channelOffsets.set(props.server, list.scrollTop)}
+        style={{ "flex-grow": 1, "min-height": "0", "overflow-anchor": "none" }}
         use:floating={props.menuGenerator(props.server)}
       >
         <Draggable
@@ -708,6 +723,9 @@ function Category(
     props.category.channels.filter(
       (channel) =>
         !isThread(channel) &&
+        (!state.layout.getSectionState("hide-muted:" + props.server.id) ||
+          !state.notifications.isChannelMuted(channel) || channel.id === props.channelId ||
+          threadInfo(client().channels.get(props.channelId ?? ""))?.parent === channel.id) &&
         (props.category.id === "default" ||
         isOpen() ||
         channel.unread ||
@@ -912,7 +930,7 @@ function Entry(
 ) {
   const state = useState();
   const voice = useVoice();
-  const { openModal } = useModals();
+  const { openModal, showError } = useModals();
 
   const canEditChannel = createMemo(() =>
     (["ManageChannel", "ManagePermissions", "ManageWebhooks"] as const).some(
@@ -1032,8 +1050,14 @@ function Entry(
     >
     <a
       href={`/server/${props.channel.serverId}/channel/${props.channel.id}`}
+      aria-current={props.active ? "page" : undefined}
       onClick={(e) => {
         const meta = channelMetaFor(props.channel.serverId)?.[props.channel.id];
+        if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        if (props.channel.isVoice && meta?.kind !== "link" && !inCall() &&
+            props.channel.havePermission("Connect") && !props.channel.mature && !props.channel.server?.mature) {
+          void voice.connect(props.channel).catch(showError);
+        }
         if (meta?.kind === "link" && meta.url) {
           e.preventDefault();
           try {
@@ -1065,51 +1089,22 @@ function Entry(
           use:floating={props.menuGenerator(props.channel)}
         >
           <span class="icon">
-            <Show
-              when={meta()?.icon}
-              fallback={
-                <Show
-                  when={props.channel.icon}
-                  fallback={
-                    <Show
-                      when={locked()}
-                      fallback={
-                        <Symbol size={19} style={meta()?.color ? { color: meta()!.color } : undefined}>
-                          {props.channel.isVoice
-                            ? "volume_up"
-                            : meta()?.kind === "link"
-                              ? "link"
-                              : meta()?.kind === "media"
-                                ? "photo_library"
-                                : "tag"}
-                        </Symbol>
-                      }
-                    >
-                      {props.channel.isVoice ? (
-                        <LockedVoiceChannelIcon size={19} style={meta()?.color ? { color: meta()!.color } : undefined} />
-                      ) : meta()?.kind === "link" ? (
-                        <LockedLinkChannelIcon size={19} style={meta()?.color ? { color: meta()!.color } : undefined} />
-                      ) : (
-                        <LockedTextChannelIcon size={19} style={meta()?.color ? { color: meta()!.color } : undefined} />
-                      )}
-                    </Show>
-                  }
-                >
-                  <ChannelIcon src={props.channel.iconURL} />
-                </Show>
-              }
-            >
-              {(ic) =>
-                ic().startsWith("emoji:") ? (
-                  <span style={{ "font-size": "16px", "line-height": 1 }}>{ic().slice(6)}</span>
-                ) : (
-                  <Symbol size={19} style={meta()?.color ? { color: meta()!.color } : undefined}>
-                    {ic()}
-                  </Symbol>
-                )
-              }
-            </Show>
+            <Switch fallback={
+              <Symbol size={20}>{props.channel.isVoice ? "volume_up" :
+                meta()?.kind === "media" ? "photo_library" : meta()?.kind === "link" ? "link" : "tag"}</Symbol>
+            }>
+              <Match when={locked() && props.channel.isVoice}><LockedVoiceChannelIcon size={20} /></Match>
+              <Match when={locked() && meta()?.kind === "link"}><LockedLinkChannelIcon size={20} /></Match>
+              <Match when={locked()}><LockedTextChannelIcon size={20} /></Match>
+            </Switch>
           </span>
+          <Show when={meta()?.icon || props.channel.icon}>
+            <span class="custom-channel-icon" style={{ color: meta()?.color ?? "inherit" }}>
+              <Show when={meta()?.icon} fallback={<ChannelIcon src={props.channel.iconURL} />}>
+                {(ic) => ic().startsWith("emoji:") ? ic().slice(6) : <Symbol size={17}>{ic()}</Symbol>}
+              </Show>
+            </span>
+          </Show>
           <span class="name">
             <span class={nameWithLock}>
               <OverflowingText>

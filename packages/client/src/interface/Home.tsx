@@ -114,7 +114,7 @@ export function HomePage() {
           </div>
         </div>
       </div>
-      <aside class="home-live"><ActiveNow /></aside>
+      <aside class="home-live" data-activity-panel=""><ActiveNow /></aside>
     </div>
   );
 }

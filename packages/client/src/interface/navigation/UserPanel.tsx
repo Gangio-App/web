@@ -608,8 +608,7 @@ const Panel = styled("div", {
       borderRadius: "inherit",
     },
     "& .plate.np": { opacity: 1, maskImage: "none", isolation: "isolate" },
-    // light text and icons over the darkened nameplate, in any theme
-    "&[data-np]": { color: "#fff", "--md-sys-color-on-surface": "#fff", "--md-sys-color-on-surface-variant": "rgba(255, 255, 255, 0.78)" },
+    // The plate fades out under the account controls. Inherit the actual theme ink.
     "&[data-plate]::after": {
       content: '""',
       position: "absolute",

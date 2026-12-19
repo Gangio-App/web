@@ -11,6 +11,8 @@ import { useState } from "@revolt/state";
 import { useLingui } from "@lingui-solid/solid/macro";
 import { iconSize } from "@revolt/ui/components/utils";
 
+import { NEW_THREAD_EVENT, isThread } from "@revolt/common/lib/threads";
+import MdForum from "@material-design-icons/svg/outlined/forum.svg?component-solid";
 import MdDelete from "@material-design-icons/svg/outlined/delete.svg?component-solid";
 import MdEdit from "@material-design-icons/svg/outlined/edit.svg?component-solid";
 import MdEmojiEmotions from "@material-design-icons/svg/outlined/emoji_emotions.svg?component-solid";
@@ -110,6 +112,17 @@ export function MessageToolbar(props: { message?: Message }) {
             </div>
           )}
         </CompositionMediaPicker>
+      </Show>
+      <Show when={props.message?.channel?.type === "TextChannel" && !isThread(props.message?.channel)}>
+        <button type="button" class={tool()} aria-label={t`Create thread`}
+          style={{ background: "transparent", border: "none", padding: "0" }}
+          onClick={() => window.dispatchEvent(new CustomEvent(NEW_THREAD_EVENT, {
+            detail: { channelId: props.message!.channelId, link: location.origin + props.message!.path },
+          }))}
+          use:floating={{ tooltip: { placement: "top", content: t`Create thread` } }}
+        >
+          <MdForum {...iconSize(19)} />
+        </button>
       </Show>
       <Show when={props.message?.author?.self}>
         <div

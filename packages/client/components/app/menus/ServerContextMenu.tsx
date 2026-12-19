@@ -10,6 +10,10 @@ import { useState } from "@revolt/state";
 import { Column, Text, Time } from "@revolt/ui";
 
 import MdAlternateEmail from "@material-design-icons/svg/outlined/alternate_email.svg?component-solid";
+import MdAdd from "@material-design-icons/svg/outlined/add.svg?component-solid";
+import MdFolder from "@material-design-icons/svg/outlined/create_new_folder.svg?component-solid";
+import MdBoost from "@material-design-icons/svg/outlined/rocket_launch.svg?component-solid";
+import MdHide from "@material-design-icons/svg/outlined/visibility_off.svg?component-solid";
 import MdBadge from "@material-design-icons/svg/outlined/badge.svg?component-solid";
 import MdFace from "@material-design-icons/svg/outlined/face.svg?component-solid";
 import MdLogout from "@material-design-icons/svg/outlined/logout.svg?component-solid";
@@ -278,6 +282,21 @@ export function ServerContextMenu(props: { server: Server }) {
           <Trans>Create invite</Trans>
         </ContextMenuButton>
       </Show>
+      <Show when={props.server.havePermission("ManageChannel")}>
+        <ContextMenuButton icon={MdAdd} onClick={() => openModal({ type: "create_channel", server: props.server })}>
+          <Trans>Create channel</Trans>
+        </ContextMenuButton>
+        <ContextMenuButton icon={MdFolder} onClick={() => openModal({ type: "create_category", server: props.server })}>
+          <Trans>Create category</Trans>
+        </ContextMenuButton>
+      </Show>
+      <ContextMenuButton icon={MdBoost} onClick={() => openModal({ type: "server_boost", server: props.server })}>
+        <Trans>Server Boost</Trans>
+      </ContextMenuButton>
+      <ContextMenuButton icon={MdHide} onClick={() => state.layout.toggleSectionState("hide-muted:" + props.server.id)}>
+        {state.layout.getSectionState("hide-muted:" + props.server.id) ? "Show muted channels" : "Hide muted channels"}
+      </ContextMenuButton>
+      <ContextMenuDivider />
       <Show when={permissionEditIdentity()}>
         <ContextMenuButton icon={MdFace} onClick={editIdentity}>
           <Trans>Edit your identity</Trans>

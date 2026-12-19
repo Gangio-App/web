@@ -183,8 +183,8 @@ const button = cva({
         "--color": "var(--md-sys-color-primary)",
       },
       filled: {
-        background: "var(--md-sys-color-primary)",
-        "--color": "var(--md-sys-color-on-primary)",
+        background: "var(--gangio-action)",
+        "--color": "var(--gangio-on-action)",
       },
       tonal: {
         background: "var(--gangio-control)",

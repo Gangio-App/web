@@ -171,8 +171,8 @@ const Base = styled("div", {
     },
 
     // the send button lives in the box, violet once there's something to send
-    "& .send[data-ready] button": { color: "var(--md-sys-color-on-primary)", background: "var(--md-sys-color-primary)" },
-    "& .send[data-ready] button:hover": { background: "var(--md-sys-color-primary)", filter: "brightness(1.06)" },
+    "& .send[data-ready] button": { color: "var(--gangio-on-action)", background: "var(--gangio-action)" },
+    "& .send[data-ready] button:hover": { background: "var(--gangio-action)", filter: "brightness(1.06)" },
 
     "& .slow": {
       alignSelf: "center",

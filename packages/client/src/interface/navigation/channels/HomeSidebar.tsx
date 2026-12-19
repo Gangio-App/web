@@ -78,8 +78,7 @@ export const HomeSidebar = (props: Props) => {
 
   return (
     <SidebarBase>
-      <div ref={scrollTargetElement} use:invisibleScrollable>
-        <List data-inbox-nav="">
+      <div data-dm-search="">
           <FindButton type="button" onClick={() => window.dispatchEvent(new Event("gangio:quick-switcher"))}>
             <Symbol size={18}>search</Symbol>
             <span class="text">
@@ -88,6 +87,9 @@ export const HomeSidebar = (props: Props) => {
             <kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl"}</kbd>
             <kbd>K</kbd>
           </FindButton>
+      </div>
+      <div ref={scrollTargetElement} use:invisibleScrollable>
+        <List data-inbox-nav="">
           <SidebarTitle>
             <Trans>Conversations</Trans>
           </SidebarTitle>
@@ -625,7 +627,7 @@ const FindButton = styled("button", {
     gap: "8px",
     width: "100%",
     height: "36px",
-    margin: "8px 0 4px",
+    margin: "0",
     padding: "0 8px 0 10px",
     border: "none",
     borderRadius: "10px",

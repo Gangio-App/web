@@ -101,7 +101,7 @@ export function ActiveNow() {
 
   return (
     <Base>
-      <h3>
+      <h3 data-activity-heading="">
         <Trans>Active now</Trans>
       </h3>
       <Show
