@@ -450,7 +450,8 @@ const previewUser = cva({
     display: "flex",
     gap: "var(--gap-md)",
     alignItems: "center",
-    borderRadius: "var(--borderRadius-md)",
+    borderRadius: "7px",
+    _hover: { background: "var(--gangio-row-hover)" },
 
     "& .av": {
       display: "inline-flex",
@@ -465,7 +466,7 @@ const previewUser = cva({
         color: "var(--md-sys-color-on-surface)",
 
         "& .av": {
-          boxShadow: "0 0 0 2px var(--md-sys-color-primary), 0 0 10px 1px color-mix(in srgb, var(--md-sys-color-primary) 55%, transparent)",
+          boxShadow: "0 0 0 2px var(--brand-presence-online)",
         },
       },
     },

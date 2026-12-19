@@ -135,7 +135,7 @@ const base = cva({
 
     padding: "2px 0",
     background: "transparent",
-    borderRadius: "var(--borderRadius-md)",
+    borderRadius: "6px",
     minHeight: "1em",
 
     transition: "background-color var(--transitions-fast)",
@@ -156,7 +156,8 @@ const base = cva({
     },
     mentioned: {
       true: {
-        background: "var(--md-sys-color-primary-container)",
+        background: "color-mix(in srgb, var(--md-sys-color-primary) 10%, transparent)",
+        "&:hover": { background: "color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent)" },
       },
     },
     highlight: {
@@ -187,10 +188,6 @@ const base = cva({
       },
       false: {
         marginTop: "var(--message-group-spacing) !important",
-
-        "&:hover": {
-          background: "var(--md-sys-color-surface-container)",
-        },
       },
       hide: {},
     },
@@ -198,7 +195,11 @@ const base = cva({
   defaultVariants: {
     isLink: false,
     sendStatus: "sent",
+    mentioned: false,
   },
+  compoundVariants: [
+    { isLink: false, mentioned: false, css: { "&:hover": { background: "var(--gangio-row-hover)" } } },
+  ],
 });
 
 /**

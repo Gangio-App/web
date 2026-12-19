@@ -391,6 +391,7 @@ const ServerListBase = styled("div", {
   base: {
     display: "flex",
     flexDirection: "column",
+    background: "var(--md-sys-color-surface-container-lowest)",
 
     fill: "var(--md-sys-color-on-surface)",
   },

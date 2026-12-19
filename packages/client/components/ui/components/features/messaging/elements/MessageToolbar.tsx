@@ -159,9 +159,9 @@ const Base = styled("div", {
 
     display: "none",
     "&[data-open]": { display: "flex" },
-    borderRadius: "12px",
+    borderRadius: "9px",
     background: "var(--md-sys-color-surface-container-high)",
-    boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 8px 20px rgba(0, 0, 0, 0.35)",
+    boxShadow: "inset 0 0 0 1px var(--gangio-divider), 0 4px 12px #0002",
     fill: "var(--md-sys-color-on-surface-variant)",
     animation: "gangioPopIn 0.12s ease-out",
   },
@@ -174,11 +174,11 @@ const tool = cva({
     placeItems: "center",
     width: "32px",
     height: "32px",
-    borderRadius: "9px",
+    borderRadius: "6px",
     transition: "background 0.12s, fill 0.12s",
     _hover: {
       fill: "var(--md-sys-color-on-surface)",
-      background: "var(--md-sys-color-surface-container-highest)",
+      background: "var(--gangio-row-selected)",
     },
   },
   variants: {

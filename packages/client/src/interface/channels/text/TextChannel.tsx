@@ -273,7 +273,7 @@ export function TextChannel(props: ChannelPageProps) {
           style={
             voiceRoom()
               ? { "flex-direction": "row", gap: "var(--gap-md)", padding: 0, background: "transparent" }
-              : undefined
+              : { background: "var(--gangio-chat)" }
           }
         >
           <Show when={voiceRoom()}>
@@ -578,8 +578,8 @@ const chatPanel = css({
   minHeight: 0,
   flexDirection: "column",
   overflow: "hidden",
-  borderRadius: "var(--borderRadius-xl)",
-  background: "var(--md-sys-color-surface-container-lowest)",
+  borderRadius: "12px",
+  background: "var(--gangio-chat)",
 });
 
 const SpotlightBar = styled("div", {

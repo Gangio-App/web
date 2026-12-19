@@ -80,13 +80,7 @@
   [data-call-room] [data-dock] [data-call-actions] :is(button:not(.chevron)) {width:38px!important;height:38px!important}
   [data-call-room] [data-voice-grid] .slot:only-child {width:min(96%,var(--tile-w))}
 }
-[data-channel-column] {--nav-accent:var(--md-sys-color-primary);--nav-ink:var(--md-sys-color-on-surface);box-shadow:inset -1px 0 color-mix(in srgb,var(--nav-ink) 8%,transparent)}
-[data-channel-column] .chrow {border-radius:9px;transition:background .15s,color .15s,box-shadow .15s}
-[data-channel-column] .chrow[data-state=selected] {
-  background:linear-gradient(105deg,color-mix(in srgb,var(--nav-accent) 15%,transparent),color-mix(in srgb,var(--nav-ink) 6%,transparent));
-  box-shadow:inset 3px 0 color-mix(in srgb,var(--nav-accent) 80%,transparent)
-}
-[data-channel-column] .chrow[data-state=selected] .icon {color:var(--nav-accent)}
+[data-channel-column] {--nav-ink:var(--md-sys-color-on-surface);box-shadow:inset -1px 0 color-mix(in srgb,var(--nav-ink) 8%,transparent)}
 [data-inbox-nav] > a {display:block;border-radius:10px;transition:background-color .15s}
 [data-inbox-nav] > a:hover {background:color-mix(in srgb,var(--nav-ink) 4%,transparent)}
 [data-inbox-nav] > a > div {height:37px}

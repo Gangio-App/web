@@ -29,7 +29,7 @@ const Base = styled("div", {
     overscrollBehavior: "contain",
     scrollbarWidth: "thin",
     "& > *": { flexShrink: 0 },
-    borderRadius: "15px",
+    borderRadius: "11px",
     background: "var(--md-sys-color-surface-container-high)",
     color: "var(--md-sys-color-on-surface)",
     fill: "var(--md-sys-color-on-surface)",
@@ -55,7 +55,7 @@ export function ContextMenu(props: ComponentProps<typeof Base>) {
 export const ContextMenuDivider = styled("div", {
   base: {
     height: "1px",
-    margin: "4px 6px",
+    margin: "4px 5px",
     background: "var(--gangio-divider)",
     // no line at the very top/bottom, or twice in a row when a group is empty
     "&:first-child, &:last-child, & + &": { display: "none" },
@@ -67,9 +67,9 @@ export const ContextMenuItem = styled("a", {
     display: "flex",
     gap: "10px",
     alignItems: "center",
-    minHeight: "34px",
-    padding: "7px 10px",
-    borderRadius: "7px",
+    minHeight: "32px",
+    padding: "6px 9px",
+    borderRadius: "6px",
     fontSize: "14px",
     fontWeight: 500,
     lineHeight: "18px",
@@ -77,11 +77,11 @@ export const ContextMenuItem = styled("a", {
     fill: "var(--md-sys-color-on-surface-variant)",
     transition: "background var(--transitions-fast), color var(--transitions-fast)",
 
-    "&:hover": {
+    "&:is(:hover, :focus-visible)": {
       color: "var(--md-sys-color-on-surface)",
       fill: "var(--md-sys-color-on-surface)",
       background:
-        "color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
+        "var(--gangio-row-selected)",
     },
 
     // label first, icon on the right
@@ -96,7 +96,7 @@ export const ContextMenuItem = styled("a", {
     selected: {
       true: {
         background:
-          "color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
+          "var(--gangio-row-selected)",
       },
       false: {},
     },
@@ -110,10 +110,7 @@ export const ContextMenuItem = styled("a", {
         cursor: "pointer",
         display: "flex",
         alignItems: "center",
-        gap: "var(--gap-md)",
-        "& span": {
-          marginTop: "1px",
-        },
+        gap: "10px",
       },
     },
     _titleCase: {
@@ -124,7 +121,7 @@ export const ContextMenuItem = styled("a", {
       true: {
         fill: "var(--md-sys-color-error)",
         color: "var(--md-sys-color-error)",
-        "&:hover": {
+        "&:is(:hover, :focus-visible)": {
           fill: "var(--md-sys-color-error)",
           color: "var(--md-sys-color-error)",
           background: "color-mix(in srgb, var(--md-sys-color-error) 12%, transparent)",

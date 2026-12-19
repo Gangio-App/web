@@ -104,7 +104,7 @@ export function Button(props: Props) {
       ? style.groupActive !== (style.group === "standard")
         ? "round"
         : "square"
-      : style.shape;
+      : style.shape ?? (!style.size || ["sm", "xs", "normal", "small"].includes(style.size) ? "soft" : "round");
 
   const variant = () =>
     style.group ? (style.groupActive ? "filled" : "tonal") : style.variant;
@@ -159,12 +159,15 @@ const button = cva({
     alignItems: "center",
     justifyContent: "center",
 
-    fontWeight: 500,
+    fontWeight: 600,
     fontFamily: "inherit",
 
     cursor: "pointer",
     border: "none",
-    transition: "var(--transitions-medium) all",
+    transition: "background-color var(--transitions-fast), box-shadow var(--transitions-fast), color var(--transitions-fast), border-radius var(--transitions-medium)",
+    "&:focus-visible": { outline: "2px solid var(--md-sys-color-primary)", outlineOffset: "3px" },
+    "&:hover:not(:disabled, [aria-disabled=true])": { boxShadow: "inset 0 0 0 80px var(--gangio-row-hover)" },
+    "&:active:not(:disabled, [aria-disabled=true])": { boxShadow: "inset 0 0 0 80px rgb(0 0 0 / 10%)" },
 
     color: "var(--color)",
     fill: "var(--color)",
@@ -184,8 +187,8 @@ const button = cva({
         "--color": "var(--md-sys-color-on-primary)",
       },
       tonal: {
-        background: "var(--md-sys-color-secondary-container)",
-        "--color": "var(--md-sys-color-on-secondary-container)",
+        background: "var(--gangio-control)",
+        "--color": "var(--md-sys-color-on-surface)",
       },
       outlined: {
         border: "1px solid var(--md-sys-color-outline-variant)",
@@ -247,6 +250,7 @@ const button = cva({
      * Expressive shapes
      */
     shape: {
+      soft: { borderRadius: "9px" },
       round: {
         borderRadius: "var(--borderRadius-full)",
       },

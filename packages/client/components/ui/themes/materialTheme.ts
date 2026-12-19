@@ -175,7 +175,7 @@ function generateMaterialYouScheme(
       break;
   }
 
-  return {
+  const colours: MaterialColours = {
     primary: hexFromArgb(scheme.primary),
     "on-primary": hexFromArgb(scheme.onPrimary),
     "primary-container": hexFromArgb(scheme.primaryContainer),
@@ -227,5 +227,26 @@ function generateMaterialYouScheme(
 
     scrim: hexFromArgb(scheme.scrim),
     shadow: hexFromArgb(scheme.shadow),
+  };
+
+  // Keep the default dark surfaces neutral. User palettes and contrast
+  // preferences continue to use the generated Material scheme.
+  if (!darkMode || contrast !== 0 || variant !== "tonal_spot" || accent.toLowerCase() !== "#7c5cff") {
+    return colours;
+  }
+  return {
+    ...colours,
+    surface: "#17191e",
+    "surface-dim": "#15171c",
+    "surface-bright": "#373b45",
+    "surface-container-lowest": "#13151a",
+    "surface-container-low": "#1b1d24",
+    "surface-container": "#21242c",
+    "surface-container-high": "#292c35",
+    "surface-container-highest": "#333741",
+    "on-surface": "#f2f3f7",
+    "on-surface-variant": "#babecb",
+    outline: "#969caa",
+    "outline-variant": "#414550",
   };
 }

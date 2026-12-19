@@ -810,8 +810,8 @@ const CategorySection = styled("div", {
   base: {
     display: "flex",
     flexDirection: "column",
-    gap: "4px",
-    paddingBlock: "6px 2px",
+    gap: "2px",
+    paddingBlock: "10px 2px",
 
     // channels sit straight under the category header, no rail
     "& > .rail": {
@@ -830,18 +830,18 @@ const CategoryBase = styled("div", {
     alignItems: "center",
     gap: "4px",
     height: "28px",
-    padding: "0 8px 0 10px",
+    padding: "0 13px 0 16px",
 
     cursor: "pointer",
     userSelect: "none",
-    fontSize: "11.5px",
-    fontWeight: 800,
-    letterSpacing: "0.06em",
-    textTransform: "uppercase",
-    color: "var(--md-sys-color-on-surface-variant)",
+    fontSize: "13px",
+    fontWeight: 600,
+    color: "var(--gangio-nav-label)",
     transition: "color 0.12s",
 
     "& .chev": {
+      order: 1,
+      marginInlineStart: "4px",
       display: "grid",
       placeItems: "center",
       width: "16px",
@@ -850,6 +850,7 @@ const CategoryBase = styled("div", {
       transform: "rotate(-90deg)",
     },
     "& .title": {
+      flex: 1,
       minWidth: 0,
       overflow: "hidden",
       textOverflow: "ellipsis",
@@ -888,7 +889,7 @@ const CategoryBase = styled("div", {
       _hover: { background: "color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent)" },
     },
 
-    _hover: {
+    "&:is(:hover, :focus-within)": {
       color: "var(--md-sys-color-on-surface)",
       "& .add": { opacity: 1 },
       "& .line": { background: "var(--md-sys-color-outline-variant)" },
@@ -1193,15 +1194,15 @@ const channelRow = css({
   display: "flex",
   alignItems: "center",
   gap: "8px",
-  height: "38px",
+  height: "34px",
   margin: "0 8px",
-  padding: "0 8px 0 10px",
-  borderRadius: "10px",
+  padding: "0 8px",
+  borderRadius: "7px",
   cursor: "pointer",
   userSelect: "none",
   fontSize: "15px",
   fontWeight: 500,
-  color: "var(--md-sys-color-on-surface-variant)",
+  color: "var(--gangio-nav-label)",
   fill: "currentColor",
   transition: "background var(--transitions-fast), color var(--transitions-fast)",
 
@@ -1210,7 +1211,7 @@ const channelRow = css({
     placeItems: "center",
     width: "20px",
     flexShrink: 0,
-    opacity: 0.75,
+    opacity: 0.9,
   },
   "& .name": { flex: 1, minWidth: 0 },
   "& .alert": { display: "flex", flexShrink: 0 },
@@ -1235,7 +1236,7 @@ const channelRow = css({
 
   _hover: {
     color: "var(--md-sys-color-on-surface)",
-    background: "color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent)",
+    background: "var(--gangio-row-hover)",
     "& .actions": { display: "flex" },
     "& .alert": { display: "none" },
   },
@@ -1262,11 +1263,11 @@ const channelRow = css({
   // selected: a calm grey fill, not a coloured block
   "&[data-state=selected]": {
     color: "var(--md-sys-color-on-surface)",
-    background: "color-mix(in srgb, var(--md-sys-color-on-surface) 11%, transparent)",
+    background: "var(--gangio-row-selected)",
     "& .icon": { opacity: 1 },
   },
   "&[data-call] .icon": {
-    color: "var(--md-sys-color-primary)",
+    color: "var(--brand-presence-online)",
     opacity: 1,
   },
   "&[data-call][data-state=selected] .icon": {
@@ -1371,18 +1372,18 @@ const threadList = css({
     height: "32px",
     paddingLeft: "22px",
     paddingRight: "8px",
-    borderRadius: "10px",
+    borderRadius: "7px",
     fontSize: "14px",
     fontWeight: 500,
     textDecoration: "none",
     color: "var(--md-sys-color-on-surface-variant)",
     transition: "background 0.12s, color 0.12s",
-    _hover: { color: "var(--md-sys-color-on-surface)", background: "var(--md-sys-color-surface-container-high)" },
+    _hover: { color: "var(--md-sys-color-on-surface)", background: "var(--gangio-row-hover)" },
   },
   "& .thread[data-active]": {
     color: "var(--md-sys-color-on-surface)",
     fontWeight: 700,
-    background: "var(--md-sys-color-surface-container-highest)",
+    background: "var(--gangio-row-selected)",
   },
   "& .thread[data-unread]": { color: "var(--md-sys-color-on-surface)", fontWeight: 700 },
   // the corner that hooks each thread onto its channel

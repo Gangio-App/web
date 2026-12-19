@@ -129,7 +129,7 @@ const Base = styled("div", {
     gap: "2px",
     paddingInline: "6px 8px",
     paddingBlock: "6px",
-    borderRadius: "16px",
+    borderRadius: "12px",
 
     background: "var(--md-sys-color-surface-container-high)",
     color: "var(--md-sys-color-on-surface)",
@@ -138,7 +138,7 @@ const Base = styled("div", {
 
     // typing: the edge picks up the accent
     "&:focus-within": {
-      boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-primary) 55%, transparent)",
+      boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 24%, transparent)",
     },
 
     // icons sit quiet until you reach for them
@@ -171,8 +171,8 @@ const Base = styled("div", {
     },
 
     // the send button lives in the box, violet once there's something to send
-    "& .send[data-ready] button": { color: "#fff", background: "#7C5CFF" },
-    "& .send[data-ready] button:hover": { background: "#7C5CFF", filter: "brightness(1.08)" },
+    "& .send[data-ready] button": { color: "var(--md-sys-color-on-primary)", background: "var(--md-sys-color-primary)" },
+    "& .send[data-ready] button:hover": { background: "var(--md-sys-color-primary)", filter: "brightness(1.06)" },
 
     "& .slow": {
       alignSelf: "center",
