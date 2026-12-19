@@ -1,3 +1,9 @@
+.rail-unit, .rail-unit * {
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.rail-unit[data-moving] { opacity: .48; cursor: grabbing }
+.rail-unit[data-drop]::after { z-index: 4 }
 .rail-unit {
   width: 56px;
   position: relative;

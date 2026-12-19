@@ -168,7 +168,7 @@ export function ServerContextMenu(props: { server: Server }) {
       <ContextMenuSubMenu symbol={MdFolder} buttonContent="Move to folder">
         <ContextMenuButton icon={MdFolder} onClick={()=>state.ordering.newFolder(client(),props.server.id,props.server.name)}>New folder</ContextMenuButton>
         <For each={state.ordering.folders().filter(f=>f.id!==folder()?.id && f.ids.some(id=>client().servers.get(id)))}>{f=>
-          <ContextMenuButton icon={MdFolder} onClick={()=>state.ordering.move(client(),props.server.id,f.id,"inside")}>{f.name || f.ids.map(id=>client().servers.get(id)?.name).filter(Boolean).join(", ")}</ContextMenuButton>
+          <ContextMenuButton icon={MdFolder} onClick={()=>{ const id = f.id; state.ordering.move(client(),props.server.id,id,"inside"); state.layout.setSectionState("rail:"+id,true); }}>{f.name || f.ids.map(id=>client().servers.get(id)?.name).filter(Boolean).join(", ")}</ContextMenuButton>
         }</For>
         <Show when={folder()}><ContextMenuButton icon={MdLogout} onClick={()=>state.ordering.ungroup(client(),props.server.id)}>Remove from folder</ContextMenuButton></Show>
       </ContextMenuSubMenu>

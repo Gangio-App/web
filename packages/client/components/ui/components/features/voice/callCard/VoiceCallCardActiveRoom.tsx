@@ -2,7 +2,7 @@ import { createEffect, createMemo, Match, Show, Switch, createSignal, onCleanup,
 
 /** The 3D voice room (three.js), loaded only when someone opens it */
 const VoiceRoom = lazy(() => import("@revolt/rtc/room/VoiceRoom"));
-/** Chess in the call (chess.js), loaded when someone opens the board */
+/** Chess in the call */
 const ChessStage = lazy(() => import("@revolt/rtc/chess/ChessStage"));
 
 /**
@@ -209,10 +209,10 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
             <Show when={channel()}>
               <GamesButton
                 chess={chessOpen()}
-                watch={watchOpen()}
+                watch={watchOpen() || watching()}
                 attention={!chessOpen() && (challenges().length > 0 || myTurn())}
-                onChess={() => setChessOpen(!chessOpen())}
-                onWatch={() => setWatchOpen(!watchOpen())}
+                onChess={() => { setWatchOpen(false); setChessOpen(!chessOpen()); }}
+                onWatch={() => { setChessOpen(false); if (watching()) setRoomView(false); else setWatchOpen(!watchOpen()); }}
               />
             </Show>
           }
@@ -275,10 +275,6 @@ const PillButton = styled("button", {
   },
 });
 
-/**
- * Games and activities for everyone in the call, in one button next to the
- * call controls
- */
 function GamesButton(props: {
   chess: boolean;
   watch: boolean;
@@ -287,141 +283,28 @@ function GamesButton(props: {
   onWatch: () => void;
 }) {
   const { t } = useLingui();
-  const [open, setOpen] = createSignal(false);
-  let wrap!: HTMLDivElement;
-  const away = (e: PointerEvent) => {
-    if (open() && !wrap.contains(e.target as Node)) setOpen(false);
-  };
-  document.addEventListener("pointerdown", away);
-  onCleanup(() => document.removeEventListener("pointerdown", away));
-
-  const Item = (p: { icon: string; title: string; text: string; on: boolean; onClick: () => void }) => (
-    <button
-      type="button"
-      class="item"
-      data-on={p.on ? "" : undefined}
-      onClick={() => {
-        setOpen(false);
-        p.onClick();
-      }}
-    >
-      <span class="icon">
-        <Symbol size={22}>{p.icon}</Symbol>
-      </span>
-      <span class="text">
-        <strong>{p.title}</strong>
-        <span>{p.text}</span>
-      </span>
-      <Show when={p.on}>
-        <span class="live">{t`Open`}</span>
-      </Show>
-    </button>
-  );
-
   return (
-    <GamesWrap ref={wrap} onKeyDown={e => { if (e.key === "Escape") { setOpen(false); wrap.querySelector("button")?.focus(); } }}>
-      <IconButton
-        size="sm"
-        variant={props.chess || props.watch || open() ? "filled" : "tonal"}
-        onPress={() => setOpen(!open())}
-        use:floating={{ tooltip: { placement: "top", content: t`Games and activities` } }}
-      >
-        <Symbol>stadia_controller</Symbol>
-      </IconButton>
-      <Show when={props.attention}>
-        <span class="dot" />
-      </Show>
-      <Show when={open()}>
-        <div class="menu">
-          <span class="label">{t`Play together`}</span>
-          <Item icon="chess" title={t`Chess`} text={t`Challenge someone, climb the leaderboard, run tournaments`} on={props.chess} onClick={props.onChess} />
-          <Item icon="smart_display" title={t`Watch together`} text={t`Watch a YouTube video in sync with everyone`} on={props.watch} onClick={props.onWatch} />
-        </div>
-      </Show>
-    </GamesWrap>
+    <>
+      <div style={{position:"relative"}} data-active={props.chess ? "" : undefined}>
+        <IconButton size="sm" variant={props.chess ? "filled" : "tonal"}
+          aria-label={t`Chess`} aria-pressed={props.chess} onPress={props.onChess}
+          use:floating={{ tooltip: { placement: "top", content: props.chess ? t`Close chess` : t`Chess` } }}>
+          <Symbol>chess</Symbol>
+        </IconButton>
+        <Show when={props.attention}>
+          <span style={{position:"absolute",top:"3px",right:"3px",width:"9px",height:"9px","border-radius":"50%",background:"#e5484d","pointer-events":"none"}} />
+        </Show>
+      </div>
+      <div data-active={props.watch ? "" : undefined}>
+        <IconButton size="sm" variant={props.watch ? "filled" : "tonal"}
+          aria-label={t`Watch together`} aria-pressed={props.watch} onPress={props.onWatch}
+          use:floating={{ tooltip: { placement: "top", content: t`Watch together` } }}>
+          <Symbol>smart_display</Symbol>
+        </IconButton>
+      </div>
+    </>
   );
 }
-
-const GamesWrap = styled("div", {
-  base: {
-    position: "relative",
-    "& > .dot": {
-      position: "absolute",
-      top: "4px",
-      right: "4px",
-      width: "9px",
-      height: "9px",
-      borderRadius: "50%",
-      background: "#e5484d",
-      boxShadow: "0 0 0 2px var(--md-sys-color-surface-container)",
-      pointerEvents: "none",
-    },
-    "& .menu": {
-      position: "absolute",
-      bottom: "calc(100% + 14px)",
-      right: "-44px",
-      zIndex: 20,
-      maxHeight: "min(360px,55dvh)",
-      overflowY: "auto",
-      width: "min(320px,74cqw)",
-      display: "flex",
-      flexDirection: "column",
-      gap: "2px",
-      padding: "8px",
-      borderRadius: "16px",
-      background: "var(--md-sys-color-surface-container)",
-      border: "1px solid var(--gangio-divider)",
-      boxShadow: "0 18px 40px -14px rgba(0, 0, 0, 0.65)",
-      animation: "gangioPopIn 0.22s cubic-bezier(.34,1.56,.64,1)",
-    },
-    "& .label": {
-      padding: "4px 8px 6px",
-      fontSize: "11px",
-      fontWeight: 800,
-      letterSpacing: "0.06em",
-      textTransform: "uppercase",
-      color: "var(--md-sys-color-on-surface-variant)",
-    },
-    "& .item": {
-      display: "flex",
-      alignItems: "center",
-      gap: "12px",
-      padding: "8px",
-      border: "none",
-      borderRadius: "12px",
-      cursor: "pointer",
-      font: "inherit",
-      textAlign: "left",
-      color: "var(--md-sys-color-on-surface)",
-      background: "transparent",
-      width: "100% !important",
-      height: "auto !important",
-      _hover: { background: "var(--md-sys-color-surface-container-high)" },
-    },
-    "& .item .icon": {
-      flexShrink: 0,
-      width: "40px",
-      height: "40px",
-      borderRadius: "12px",
-      display: "grid",
-      placeItems: "center",
-      color: "var(--md-sys-color-primary)",
-      background: "color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent)",
-    },
-    "& .item .text": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "2px" },
-    "& .item strong": { fontSize: "14px" },
-    "& .item .text span": { fontSize: "12.5px", lineHeight: 1.3, color: "var(--md-sys-color-on-surface-variant)" },
-    "& .item .live": {
-      flexShrink: 0,
-      padding: "2px 8px",
-      borderRadius: "999px",
-      fontSize: "11px",
-      fontWeight: 800,
-      color: "#10b981",
-      background: "color-mix(in srgb, #10b981 14%, transparent)",
-    },
-  },
-});
 
 const ChessInvite = styled("div", {
   base: {

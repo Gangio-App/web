@@ -183,46 +183,82 @@ export function FolderRail(props: {
     );
     return [...new Set(props.servers.map((s) => parents.get(s.id) ?? s.id))];
   });
-  let source = "";
   const [hover, setHover] = createSignal<{ id: string; zone: DropZone }>();
-  function zone(e: DragEvent, id: string): DropZone {
-    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const y = (e.clientY - rect.top) / rect.height;
-    if (folder(source)) return y < 0.5 ? "before" : "after";
-    return y < 0.24 ? "before" : y > 0.76 ? "after" : "inside";
+  const [moving, setMoving] = createSignal("");
+  let cancelDrag: (() => void) | undefined;
+  onCleanup(() => cancelDrag?.());
+
+  function startDrag(e: PointerEvent, source: string) {
+    if (e.button !== 0 || !e.isPrimary || e.pointerType === "touch") return;
+    cancelDrag?.();
+    const tile = e.currentTarget as HTMLElement;
+    const pointer = e.pointerId;
+    let active = false;
+    function targetAt(event: PointerEvent) {
+      const row = document.elementFromPoint(event.clientX, event.clientY)
+        ?.closest<HTMLElement>("[data-rail-id]");
+      const id = row?.dataset.railId;
+      if (!row || !id || id === source) return;
+      const rect = row.getBoundingClientRect();
+      const y = (event.clientY - rect.top) / rect.height;
+      const zone: DropZone = folder(source) ? (y < .5 ? "before" : "after")
+        : y < .2 ? "before" : y > .8 ? "after" : "inside";
+      return { id, zone };
+    }
+    function move(event: PointerEvent) {
+      if (event.pointerId !== pointer) return;
+      if (!active) {
+        if (Math.hypot(event.clientX - e.clientX, event.clientY - e.clientY) < 5) return;
+        active = true;
+        tile.setPointerCapture(pointer);
+        setMoving(source);
+      }
+      event.preventDefault();
+      setHover(targetAt(event));
+      let list = tile.parentElement;
+      while (list && list.scrollHeight <= list.clientHeight) list = list.parentElement;
+      if (list) {
+        const bounds = list.getBoundingClientRect();
+        if (event.clientY < bounds.top + 24) list.scrollTop -= 12;
+        else if (event.clientY > bounds.bottom - 24) list.scrollTop += 12;
+      }
+    }
+    function cancel() {
+      window.removeEventListener("pointermove", move, true);
+      window.removeEventListener("pointerup", end, true);
+      window.removeEventListener("pointercancel", cancel, true);
+      window.removeEventListener("blur", cancel);
+      window.removeEventListener("keydown", key);
+      if (tile.hasPointerCapture(pointer)) tile.releasePointerCapture(pointer);
+      setMoving("");
+      setHover();
+      cancelDrag = undefined;
+    }
+    function key(event: KeyboardEvent) { if (event.key === "Escape") cancel(); }
+    function end(event: PointerEvent) {
+      if (event.pointerId !== pointer) return;
+      const drop = active && targetAt(event);
+      cancel();
+      if (!active) return;
+      const block = (click: MouseEvent) => { click.preventDefault(); click.stopImmediatePropagation(); };
+      window.addEventListener("click", block, { capture: true, once: true });
+      setTimeout(() => window.removeEventListener("click", block, true), 0);
+      if (drop) o.move(client(), source, drop.id, drop.zone);
+    }
+    cancelDrag = cancel;
+    window.addEventListener("pointermove", move, true);
+    window.addEventListener("pointerup", end, true);
+    window.addEventListener("pointercancel", cancel, true);
+    window.addEventListener("blur", cancel);
+    window.addEventListener("keydown", key);
   }
   function drag(id: string) {
     return {
-      draggable: true,
-      get "data-drop"() {
-        return hover()?.id === id ? hover()?.zone : undefined;
-      },
-      onDragStart(e: DragEvent) {
-        e.stopPropagation();
-        source = id;
-        e.dataTransfer!.effectAllowed = "move";
-        e.dataTransfer!.setData("application/x-gangio-rail", id);
-      },
-      onDragOver(e: DragEvent) {
-        if (source && source !== id) {
-          e.preventDefault();
-          setHover({ id, zone: zone(e, id) });
-        }
-      },
-      onDragLeave() {
-        if (hover()?.id === id) setHover();
-      },
-      onDragEnd() {
-        source = "";
-        setHover();
-      },
-      onDrop(e: DragEvent) {
-        if (!source) return;
-        e.preventDefault();
-        o.move(client(), source, id, zone(e, id));
-        source = "";
-        setHover();
-      },
+      "data-rail-id": id,
+      get "data-moving"() { return moving() === id ? "" : undefined; },
+      get "data-drop"() { return hover()?.id === id ? hover()?.zone : undefined; },
+      onDragStart(e: DragEvent) { e.preventDefault(); },
+      onPointerDown(e: PointerEvent) { startDrag(e, id); },
     };
   }
   function Activity(p: { servers: Server[] }) {
