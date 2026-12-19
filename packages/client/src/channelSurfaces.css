@@ -209,3 +209,25 @@
 }
 .gangio-message-prompt textarea {box-sizing:border-box;width:100%;padding:12px;resize:vertical;font:inherit;color:inherit;background:var(--md-sys-color-surface-container);border-radius:8px;border:1px solid var(--gangio-divider)}
 .gangio-message-prompt button:disabled {opacity:.55;cursor:default}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-call-room] [data-dock] [data-call-actions] button:not(.chevron) {
+    transition: transform 120ms ease-out, background-color 160ms, filter 140ms, translate 150ms ease-out;
+  }
+  [data-call-room] [data-call-actions] button[aria-pressed="true"] svg {
+    animation: call-activate 210ms ease-out;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  [data-call-room] [data-dock] [data-call-actions] button:not(.chevron):enabled:hover:not(:active) {
+    translate: 0 -2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-call-room] [data-dock] button:active { transform: none }
+}
+@keyframes call-activate {
+  from { scale: .88 }
+  60% { scale: 1.08 }
+  to { scale: 1 }
+}
