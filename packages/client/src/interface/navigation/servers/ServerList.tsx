@@ -16,7 +16,7 @@ import { Avatar, Column, Text, Time, Unreads, UserStatus } from "@revolt/ui";
 
 
 import { Tooltip } from "../../../../components/ui/components/floating";
-import { Draggable } from "../../../../components/ui/components/utils/Draggable";
+import { FolderRail, DownloadMenu } from "./FolderRail";
 
 import { UserMenu } from "./UserMenu";
 import { frameFor } from "@revolt/common/lib/gangio";
@@ -161,6 +161,7 @@ export const ServerList = (props: Props) => {
           })}
           href="/app"
           use:floating={{
+            contextMenu: !window.native ? () => <DownloadMenu /> : undefined,
             tooltip: {
               content: homeNotifications() ? t`You have ${homeNotifications()} pending friend requests.` : "Home",
               placement: "right",
@@ -240,11 +241,7 @@ export const ServerList = (props: Props) => {
           </a>
         </Show>
         <LineDivider />
-        <Draggable
-          type="servers"
-          items={props.orderedServers}
-          onChange={props.setServerOrder}
-        >
+        <FolderRail servers={props.orderedServers} selected={props.selectedServer()}>
           {(entry) => (
             <Tooltip
               placement="right"
@@ -298,7 +295,7 @@ export const ServerList = (props: Props) => {
                 })}
                 use:floating={props.menuGenerator(entry.item)}
               >
-                <a href={state.layout.getLastActiveServerPath(entry.item.id)}>
+                <a draggable={false} href={state.layout.getLastActiveServerPath(entry.item.id)}>
                   <Avatar
                     shape="rounded-square"
                     size={42}
@@ -328,7 +325,7 @@ export const ServerList = (props: Props) => {
               </div>
             </Tooltip>
           )}
-        </Draggable>
+        </FolderRail>
         <Tooltip placement="right" content={t`Create or join a server`}>
           <a
             class={entryContainer({ tool: true })}
@@ -371,9 +368,9 @@ export const ServerList = (props: Props) => {
         </a>
       </Tooltip>
       {/* settings live in the user panel; on the web, a way to the desktop app instead */}
-      <Show when={!window.native}>
+      <Show when={!window.native && !state.ordering.hiddenDownload()}>
         <Tooltip placement="right" content={t`Download the app`}>
-          <a class={entryContainer()} href="/download">
+          <a class={entryContainer()} href="/download" use:floating={{contextMenu:()=> <DownloadMenu />}}>
             <RailTile data-kind="download">
               <Symbol size={24}>download</Symbol>
             </RailTile>

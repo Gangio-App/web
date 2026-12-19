@@ -55,6 +55,7 @@ export function PinnedSidebar(props: { channel: Channel; anchor: HTMLElement; on
       props.anchor.querySelector("button")?.focus({ preventScroll: true });
     };
     place();
+    popup.style.visibility = "visible";
     popup.focus({ preventScroll: true });
     document.addEventListener("pointerdown", outside, true);
     document.addEventListener("keydown", escape, true);
@@ -71,7 +72,8 @@ export function PinnedSidebar(props: { channel: Channel; anchor: HTMLElement; on
 
   const query = useQuery(() => ({
     queryKey: key(),
-    refetchOnMount: "always",
+    staleTime: 0,
+    refetchOnWindowFocus: false,
     queryFn: () =>
       props.channel
         .searchWithUsers({ pinned: true, sort: "Latest" })
@@ -91,7 +93,7 @@ export function PinnedSidebar(props: { channel: Channel; anchor: HTMLElement; on
   }
 
   return (
-    <div class="gangio-pins" ref={popup} tabIndex={-1} role="dialog" aria-label={t`Pinned messages`}>
+    <div class="gangio-pins" style={{visibility:"hidden"}} ref={popup} tabIndex={-1} role="dialog" aria-label={t`Pinned messages`}>
     <Panel>
       <Header>
         <HeaderIcon>
@@ -101,7 +103,7 @@ export function PinnedSidebar(props: { channel: Channel; anchor: HTMLElement; on
           <Title>
             <Trans>Pinned messages</Trans>
           </Title>
-          <Show when={query.data}>
+          <Show when={query.data} fallback={<Sub>Loading pins…</Sub>}>
             <Sub>{pinnedCount()}</Sub>
           </Show>
         </div>

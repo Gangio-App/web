@@ -43,7 +43,7 @@ export function createStoatWebVariables(theme: SelectedTheme) {
     "--gangio-row-hover": theme.darkMode ? "rgb(255 255 255 / 5%)" : "rgb(0 0 0 / 5%)",
     "--gangio-row-selected": theme.darkMode ? "rgb(255 255 255 / 8.5%)" : "rgb(0 0 0 / 9%)",
     "--gangio-nav-label": "color-mix(in srgb, var(--md-sys-color-on-surface-variant) 72%, var(--md-sys-color-outline))",
-    "--gangio-chat": theme.darkMode ? "var(--md-sys-color-surface-container)" : "var(--md-sys-color-surface)",
+    "--gangio-chat": "var(--md-sys-color-surface)",
     "--gangio-control": "color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent)",
 
     // brand

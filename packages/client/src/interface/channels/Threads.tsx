@@ -1,4 +1,5 @@
 import { For, Match, Show, Switch, createEffect, createMemo, createSignal, on, onCleanup, onMount } from "solid-js";
+import { useQuery } from "@tanstack/solid-query";
 import { Portal } from "solid-js/web";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
@@ -58,21 +59,25 @@ function useToken() {
 
 // ---------- shared state: what you may do per server, and who's in each thread ----------
 
-const [permsMap, setPermsMap] = createSignal<Record<string, ThreadPerms>>({});
-const permsLoading = new Set<string>();
-/** Your thread permissions in a server (fetched once, then cached) */
 function usePerms(serverId: () => string | undefined) {
   const token = useToken();
-  createEffect(() => {
+  const client = useClient();
+  const q = useQuery(() => {
     const id = serverId();
-    if (!id || permsMap()[id] || permsLoading.has(id)) return;
-    permsLoading.add(id);
-    threadPerms(token(), id)
-      .then((p) => setPermsMap((m) => ({ ...m, [id]: p })))
-      .catch(() => {})
-      .finally(() => permsLoading.delete(id));
+    const me = client().user?.id;
+    const roles = id ? client().servers.get(id)?.member?.roles : undefined;
+    return {
+      queryKey: ["thread-permissions", id, me, roles],
+      enabled: !!(id && me && token()),
+      queryFn: () => threadPerms(token(), id!),
+      staleTime: 15000,
+      retry: 1,
+    };
   });
-  return () => permsMap()[serverId() ?? ""] as ThreadPerms | undefined;
+  return Object.assign(() => q.data as ThreadPerms | undefined, {
+    failed: () => q.isError,
+    retry: () => void q.refetch(),
+  });
 }
 
 type Members = { members: string[]; creator: string; private: boolean };
@@ -213,17 +218,20 @@ function ThreadList(props: { parent: Channel; onCreate: () => void; onPick: () =
   // a plain signal, not createResource: reading a resource here suspends the
   // whole channel view (it blanked to a spinner every time the list opened)
   const [data, setData] = createSignal<{ threads: ThreadStat[] }>();
-  createEffect(
-    on(
-      () => props.parent.serverId,
-      (server) => {
-        if (!server) return;
-        listThreads(token(), server)
-          .then(setData)
-          .catch(() => setData({ threads: [] }));
-      },
-    ),
-  );
+  const [reload, retry] = createSignal(0);
+  const [listError, setListError] = createSignal<string>();
+  createEffect(() => {
+    const server = props.parent.serverId;
+    reload();
+    setData();
+    setListError();
+    if (!server) return;
+    let active = true;
+    onCleanup(() => { active = false; });
+    listThreads(token(), server)
+      .then(result => { if (active) setData(result); })
+      .catch(e => { if (active) setListError(e?.message || "Could not load threads"); });
+  });
   const perms = usePerms(() => props.parent.serverId);
   const stat = (id: string) => data()?.threads.find((s) => s.id === id);
 
@@ -305,6 +313,7 @@ function ThreadList(props: { parent: Channel; onCreate: () => void; onPick: () =
           <Trans>Threads</Trans>
         </strong>
         <span class="grow" />
+        <Show when={perms.failed()}><button onClick={perms.retry}>Retry permissions</button></Show>
         <Show when={perms()?.create || perms()?.private}>
           <button class="primary" onClick={props.onCreate}>
             <Trans>Create thread</Trans>
@@ -329,8 +338,10 @@ function ThreadList(props: { parent: Channel; onCreate: () => void; onPick: () =
           <span class="error">{error()}</span>
         </Show>
         <div class="list">
+          <Show when={!data() && !listError()}><span role="status">Loading threads…</span></Show>
+          <Show when={listError()}><span class="error">{listError()}</span><button onClick={() => retry(n => n + 1)}>Retry</button></Show>
           <Show
-            when={rows().length}
+            when={rows().length || !data()}
             fallback={
               <div class="empty">
                 <span class="ico">
@@ -384,22 +395,24 @@ function NewThread(props: { origin?: string; parent: Channel; onBack: () => void
   // only private threads allowed: start there
   createEffect(() => perms() && !perms()!.create && perms()!.private && setPriv(true));
 
+  const [created, setCreated] = createSignal<string>();
   async function create() {
     if (!name().trim() || busy()) return;
     setBusy(true);
     setError();
     try {
-      const { id } = await createThread(token(), props.parent.id, name().trim(), { private: priv() });
+      const id = created() ?? (await createThread(token(), props.parent.id, name().trim(), { private: priv() })).id;
+      setCreated(id);
       const channel = await waitForChannel(client(), id);
       const first = message().trim();
       if (first) {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        await (client().api as any).post(`/channels/${id}/messages`, { content: first }).catch(() => {});
+        await (client().api as any).post(`/channels/${id}/messages`, { content: first });
       }
       props.onDone(id);
       navigate(channel ? threadHref(channel, client()) : `/server/${props.parent.serverId}/channel/${id}`);
     } catch (e) {
-      setError((e as Error).message);
+      setError((created() ? "Thread created. The first message did not send. " : "") + (e as Error).message);
       setBusy(false);
     }
   }
@@ -429,6 +442,7 @@ function NewThread(props: { origin?: string; parent: Channel; onBack: () => void
           </span>
           <input
             ref={input}
+            disabled={busy() || !!created()}
             maxLength={100}
             placeholder={t`New thread`}
             value={name()}
@@ -454,7 +468,7 @@ function NewThread(props: { origin?: string; parent: Channel; onBack: () => void
             }}
           />
         </label>
-        <Show when={perms()?.private}>
+        <Show when={perms()?.private && !created()}>
           <button
             type="button"
             class="toggle"
@@ -480,7 +494,7 @@ function NewThread(props: { origin?: string; parent: Channel; onBack: () => void
           <span class="error">{error()}</span>
         </Show>
         <button class="primary wide" disabled={!name().trim() || busy()} onClick={create}>
-          <Show when={busy()} fallback={<Trans>Create thread</Trans>}>
+          <Show when={busy()} fallback={created() ? "Retry first message" : <Trans>Create thread</Trans>}>
             <Trans>Creating…</Trans>
           </Show>
         </button>

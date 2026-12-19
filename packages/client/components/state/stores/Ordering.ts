@@ -1,5 +1,13 @@
-import { Client } from "stoat.js";
 import { isThread } from "@revolt/common/lib/threads";
+import { batch } from "solid-js";
+import { Client } from "stoat.js";
+import {
+  type DropZone,
+  type RailFolder,
+  makeFolder,
+  moveRail,
+  normalizeFolders,
+} from "./rail";
 
 import { State } from "..";
 
@@ -10,6 +18,9 @@ export interface TypeOrdering {
    * Ordered list of server IDs
    */
   servers: string[];
+  folders: RailFolder[];
+  pinnedDMs: string[];
+  hideDownload: boolean;
 }
 
 /**
@@ -38,6 +49,9 @@ export class Ordering extends AbstractStore<"ordering", TypeOrdering> {
   default(): TypeOrdering {
     return {
       servers: [],
+      folders: [],
+      pinnedDMs: [],
+      hideDownload: false,
     };
   }
 
@@ -55,6 +69,9 @@ export class Ordering extends AbstractStore<"ordering", TypeOrdering> {
       }
     }
 
+    if (Array.isArray(input.pinnedDMs)) ordering.pinnedDMs = input.pinnedDMs.filter(id => typeof id === "string");
+    ordering.folders = normalizeFolders(input.folders);
+    ordering.hideDownload = input.hideDownload === true;
     return ordering;
   }
 
@@ -84,6 +101,51 @@ export class Ordering extends AbstractStore<"ordering", TypeOrdering> {
    * Set server ordering
    * @param ids List of IDs
    */
+  isPinnedDM(id: string) {
+    return this.get().pinnedDMs?.includes(id) ?? false;
+  }
+  toggleDM(id: string) {
+    const ids = this.get().pinnedDMs ?? [];
+    this.set("pinnedDMs", ids.includes(id) ? ids.filter(item => item !== id) : [...ids, id]);
+  }
+  folders() {
+    return this.get().folders ?? [];
+  }
+  hiddenDownload() {
+    return !!this.get().hideDownload;
+  }
+  hideDownload(value: boolean) {
+    this.set("hideDownload", value);
+  }
+  saveFolders(folders: RailFolder[]) {
+    this.set("folders", normalizeFolders(folders));
+  }
+  move(client: Client, source: string, target: string, zone: DropZone) {
+    const order = this.orderedServers(client).map((s) => s.id);
+    const newRail = moveRail(order, this.folders(), source, target, zone);
+    if (newRail.order === order) return;
+    batch(() => {
+      this.setServerOrder(newRail.order);
+      this.saveFolders(newRail.folders);
+    });
+  }
+  ungroup(client: Client, id: string) {
+    const parent = this.folders().find((f) => f.ids.includes(id));
+    if (!parent) return;
+    if (parent.ids.length === 1)
+      this.saveFolders(this.folders().filter((f) => f.id !== parent.id));
+    else this.move(client, id, parent.id, "after");
+  }
+  newFolder(client: Client, id: string, name: string) {
+    const folder = makeFolder([id], name);
+    batch(() => {
+      this.ungroup(client, id);
+      this.saveFolders([...this.folders(), folder]);
+    });
+    window.dispatchEvent(
+      new CustomEvent("edit-rail-folder", { detail: folder.id }),
+    );
+  }
   setServerOrder(ids: string[]) {
     this.set("servers", ids);
   }
@@ -102,7 +164,7 @@ export class Ordering extends AbstractStore<"ordering", TypeOrdering> {
             // private threads are groups too, but they live in their server
             (channel.type === "Group" && !isThread(channel)),
         )
-        .sort((a, b) => +b.updatedAt - +a.updatedAt) ?? []
+        .sort((a, b) => Number(this.isPinnedDM(b.id)) - Number(this.isPinnedDM(a.id)) || +b.updatedAt - +a.updatedAt) ?? []
     );
   }
 }

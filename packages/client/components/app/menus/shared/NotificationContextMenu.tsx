@@ -19,7 +19,7 @@ import MdRadioButtonUnchecked from "@material-symbols/svg-400/outlined/radio_but
 
 import { ContextMenuButton, ContextMenuSubMenu } from "../ContextMenu";
 
-export function NotificationContextMenu(props: { channel: Channel }) {
+export function NotificationContextMenu(props: { channel: Channel; dmName?: string }) {
   const state = useState();
 
   return (
@@ -35,7 +35,7 @@ export function NotificationContextMenu(props: { channel: Channel }) {
             _titleCase={false}
           >
             <Column gap="none">
-              <Trans>Unmute Channel</Trans>
+              {props.dmName ? "Unmute @" + props.dmName : <Trans>Unmute Channel</Trans>}
               <Show
                 when={state.notifications.getChannelMute(props.channel)?.until}
               >
@@ -56,18 +56,21 @@ export function NotificationContextMenu(props: { channel: Channel }) {
         }
       >
         <ContextMenuSubMenu
-          onClick={() => state.notifications.setChannelMute(props.channel, {})}
-          buttonContent={<Trans>Mute Channel</Trans>}
+          onClick={props.dmName ? undefined : () => state.notifications.setChannelMute(props.channel, {})}
+          buttonContent={props.dmName ? "Mute @" + props.dmName : <Trans>Mute Channel</Trans>}
           symbol={MdDoNotDisturbOn}
         >
           <For
             each={
               [
                 [15, <Trans>For 15 minutes</Trans>],
+                [30, <Trans>For 30 minutes</Trans>],
                 [60, <Trans>For 1 hour</Trans>],
                 [180, <Trans>For 3 hours</Trans>],
+                [240, <Trans>For 4 hours</Trans>],
                 [480, <Trans>For 8 hours</Trans>],
                 [1440, <Trans>For 24 hours</Trans>],
+                [4320, <Trans>For 3 days</Trans>],
                 [undefined, <Trans>Until I turn it back on</Trans>],
               ] as const
             }

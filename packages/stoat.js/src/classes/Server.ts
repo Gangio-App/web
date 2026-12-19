@@ -386,8 +386,16 @@ export class Server {
    * @returns The newly-created channel
    */
   async createChannel(data: DataCreateServerChannel): Promise<Channel> {
+    return this.#createChannel(data);
+  }
+
+  async createPrivateChannel(data: DataCreateServerChannel, roles: string[]): Promise<Channel> {
+    return this.#createChannel(data, roles);
+  }
+
+  async #createChannel(data: DataCreateServerChannel, privateRoles?: string[]): Promise<Channel> {
     const channel = await this.#collection.client.api.post(
-      `/servers/${this.id as ""}/channels`,
+      (privateRoles ? `/servers/${this.id}/channels/private?roles=${encodeURIComponent(privateRoles.join(","))}` : `/servers/${this.id}/channels`) as `/servers/${""}/channels`,
       data,
     );
 

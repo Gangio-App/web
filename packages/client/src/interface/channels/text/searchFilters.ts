@@ -18,23 +18,39 @@ export function ulidAt(ms: number) {
 /** "2026-12-14" or "today" / "yesterday" as the start of that day, local time */
 function day(input: string): number | undefined {
   const now = new Date();
-  if (input === "today") return new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  if (input === "today")
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   if (input === "yesterday")
-    return new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1).getTime();
+    return new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() - 1,
+    ).getTime();
   const match = input.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
   if (!match) return undefined;
-  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  const date = new Date(
+    Number(match[1]),
+    Number(match[2]) - 1,
+    Number(match[3]),
+  );
   return Number.isNaN(date.getTime()) ? undefined : date.getTime();
 }
 
+function nextDay(at: number) {
+  const d = new Date(at);
+  return d.setDate(d.getDate() + 1);
+}
+
 export type SearchQuery = Omit<API.DataMessageSearch, "include_users"> & {
-  /** Only messages by this username (checked on the results) */
+  mentions?: string;
+  filename?: string;
+  in?: string;
   from?: string;
-  /** Only messages with this kind of content (checked on the results) */
-  has?: "image" | "video" | "file" | "link" | "embed";
+
+  has?: "image" | "video" | "file" | "sound" | "link" | "embed";
 };
 
-const HAS = ["image", "video", "file", "link", "embed"] as const;
+const HAS = ["image", "video", "file", "sound", "link", "embed"] as const;
 
 /**
  * Turn the search box text into a search request.
@@ -53,17 +69,28 @@ export function parseSearch(text: string): SearchQuery {
     }
 
     switch (key.toLowerCase()) {
+      case "mentions":
+        query.mentions = value.replace(/^@/, "");
+        break;
+      case "in":
+        query.in = value.replace(/^#/, "");
+        break;
+      case "filename":
+        query.filename = value;
+        break;
       case "from":
         query.from = value.replace(/^@/, "");
         break;
       case "has":
-        if ((HAS as readonly string[]).includes(value)) query.has = value as SearchQuery["has"];
+        if ((HAS as readonly string[]).includes(value))
+          query.has = value as SearchQuery["has"];
         else words.push(part);
         break;
       case "sort":
         if (value === "relevance") query.sort = "Relevance";
         else if (value === "oldest") query.sort = "Oldest";
-        else if (value === "latest" || value === "newest") query.sort = "Latest";
+        else if (value === "latest" || value === "newest")
+          query.sort = "Latest";
         else words.push(part);
         break;
       case "pinned":
@@ -79,7 +106,7 @@ export function parseSearch(text: string): SearchQuery {
         const at = day(value);
         // after a day means from the end of that day
         if (at === undefined) words.push(part);
-        else query.after = ulidAt(at + 24 * 60 * 60 * 1000);
+        else query.after = ulidAt(nextDay(at));
         break;
       }
       case "on":
@@ -88,7 +115,7 @@ export function parseSearch(text: string): SearchQuery {
         if (at === undefined) words.push(part);
         else {
           query.after = ulidAt(at - 1);
-          query.before = ulidAt(at + 24 * 60 * 60 * 1000);
+          query.before = ulidAt(nextDay(at));
         }
         break;
       }

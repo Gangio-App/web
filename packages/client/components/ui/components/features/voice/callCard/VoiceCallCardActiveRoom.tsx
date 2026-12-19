@@ -38,7 +38,7 @@ import { useState } from "@revolt/state";
 import { Markdown } from "@revolt/markdown";
 import { useUser } from "@revolt/markdown/users";
 import { InRoom, useVoice } from "@revolt/rtc";
-import { muteRoomAsk, roomAsk, roomAskMuted, roomView, setRoomAsk, setRoomView } from "@revolt/rtc/room/view";
+import { roomView, setRoomView } from "@revolt/rtc/room/view";
 import { activityFor, setMyActivity } from "@revolt/common/lib/gangio";
 import { Avatar, IconButton } from "@revolt/ui/components/design";
 import { OverflowingText } from "@revolt/ui/components/utils";
@@ -55,7 +55,7 @@ import type { StageChat } from "./VoiceCallCard";
 import { Channel, Message as MessageInterface } from "stoat.js";
 
 /**
- * Call stage (active): top bar, fitted tiles or a focused stage, controls
+ * Call stage with a shared bottom bar for chat, controls and room view.
  */
 export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: StageChat }) {
   const voice = useVoice();
@@ -71,8 +71,7 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
     if (id !== roomViewCall) {
       roomViewCall = id;
       setRoomView(false);
-      // offer the 3D room when joining a server voice channel
-      setRoomAsk(!!id && !!voice.channel()?.server && !roomAskMuted());
+
     }
   });
   const client = useClient();
@@ -127,53 +126,10 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
   onCleanup(() => clearTimeout(hide));
 
   return (
-    <Room data-call-room="" data-idle={idle() ? "" : undefined}
+    <Room data-call-room="" data-chess={chessOpen() ? "" : undefined} data-idle={idle() ? "" : undefined}
+      data-spatial={roomView() && !chessOpen() ? "" : undefined}
       onPointerMove={wake} onPointerDown={wake} onKeyDown={wake} onFocusIn={wake}>
-      <TopBar data-hud="">
-        <Show when={channel()?.server}>
-          <Segmented role="tablist" aria-label={t`Call view`}>
-            <span class="thumb" data-at={roomView() ? "1" : "0"} />
-            <button
-              type="button"
-              role="tab"
-              aria-selected={!roomView()}
-              title={t`Everyone's video`}
-              onClick={() => setRoomView(false)}
-            >
-              <Symbol size={18}>grid_view</Symbol>
-              <span>{t`Grid`}</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={roomView()}
-              title={t`Walk around the 3D room`}
-              onClick={() => {
-                setRoomAsk(false);
-                setRoomView(true);
-              }}
-            >
-              <Symbol size={18}>view_in_ar</Symbol>
-              <span>{t`3D Room`}</span>
-            </button>
-          </Segmented>
-        </Show>
-        <Show when={props.chat}>
-          {(chat) => (
-            <PillButton
-              type="button"
-              data-on={chat().open() ? "" : undefined}
-              title={chat().open() ? t`Hide chat` : t`Show chat`}
-              onClick={() => chat().toggle()}
-            >
-              <Symbol size={18}>{chat().open() ? "right_panel_close" : "chat"}</Symbol>
-              <Show when={chat().unread?.()}>
-                <span class="dot" />
-              </Show>
-            </PillButton>
-          )}
-        </Show>
-      </TopBar>
+
 
       <Show when={channel()}>
         {(c) => (
@@ -187,43 +143,7 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
         )}
       </Show>
 
-      <Area>
-        <Show when={roomAsk() && !roomView() && channel()?.server}>
-          <AskRoom role="dialog" aria-label={t`Join the 3D room?`}>
-            <div class="icon">
-              <Symbol size={26}>view_in_ar</Symbol>
-            </div>
-            <div class="text">
-              <strong>{t`Join the 3D room?`}</strong>
-              <span>{t`Walk around, sit together and watch streams on the big screen.`}</span>
-            </div>
-            <div class="actions">
-              <button
-                type="button"
-                class="primary"
-                onClick={() => {
-                  setRoomAsk(false);
-                  setRoomView(true);
-                }}
-              >
-                {t`Join 3D Room`}
-              </button>
-              <button type="button" onClick={() => setRoomAsk(false)}>
-                {t`Stay on grid`}
-              </button>
-              <button
-                type="button"
-                class="link"
-                onClick={() => {
-                  muteRoomAsk();
-                  setRoomAsk(false);
-                }}
-              >
-                {t`Don't ask again`}
-              </button>
-            </div>
-          </AskRoom>
-        </Show>
+      <Area data-call-stage="">
         <Show when={!chessOpen() && challenges()[0]}>
           {(g) => (
             <ChessInvite>
@@ -262,8 +182,27 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
         </Show>
       </Area>
 
-      <Controls data-hud="" data-dock="">
-        <VoiceCallCardStatus channel={props.channel} />
+      <footer data-call-footer="" data-hud="">
+        <div class="call-start">
+        <Show when={props.chat}>
+          {(chat) => (
+            <PillButton
+              type="button"
+              data-on={chat().open() ? "" : undefined}
+              title={chat().open() ? t`Hide chat` : t`Show chat`}
+              onClick={() => chat().toggle()}
+            >
+              <Symbol size={18}>{chat().open() ? "right_panel_close" : "chat"}</Symbol>
+              <Show when={chat().unread?.()}>
+                <span class="dot" />
+              </Show>
+            </PillButton>
+          )}
+        </Show>
+
+          <VoiceCallCardStatus channel={props.channel} />
+        </div>
+        <Controls data-dock="">
         <VoiceCallCardActions
           size="sm"
           extra={
@@ -278,7 +217,21 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
             </Show>
           }
         />
-      </Controls>
+        </Controls>
+        <div class="call-end">
+          <Show when={channel()?.server}>
+            <button type="button" class="view-mode" aria-pressed={roomView() && !chessOpen()}
+              title={chessOpen() || roomView() ? t`Back to grid` : t`Enter 3D Room`}
+              onClick={() => {
+                if (chessOpen()) { setChessOpen(false); setRoomView(false); }
+                else setRoomView(!roomView());
+              }}>
+              <Symbol size={20}>{roomView() || chessOpen() ? "grid_view" : "view_in_ar"}</Symbol>
+              <span class="view-label">{roomView() || chessOpen() ? t`Grid` : t`3D Room`}</span>
+            </button>
+          </Show>
+        </div>
+      </footer>
     </Room>
   );
 }
@@ -291,63 +244,6 @@ const Room = styled("div", {
     flexDirection: "column",
     gap: "var(--gap-sm)",
     padding: "var(--gap-md)",
-  },
-});
-
-const TopBar = styled("div", {
-  base: {
-    flexShrink: 0,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "flex-end",
-    gap: "8px",
-    minHeight: "36px",
-  },
-});
-
-/** Grid / Room switch: one pill, a sliding thumb under the active side */
-const Segmented = styled("div", {
-  base: {
-    position: "relative",
-    display: "grid",
-    gridTemplateColumns: "1fr 1fr",
-    padding: "3px",
-    borderRadius: "999px",
-    background: "var(--md-sys-color-surface-container-high)",
-
-    "& .thumb": {
-      position: "absolute",
-      top: "3px",
-      bottom: "3px",
-      left: "3px",
-      width: "calc(50% - 3px)",
-      borderRadius: "999px",
-      background: "var(--md-sys-color-primary)",
-      transition: "transform 0.25s cubic-bezier(.2,.8,.2,1)",
-    },
-    "& .thumb[data-at='1']": { transform: "translateX(100%)" },
-
-    "& button": {
-      position: "relative",
-      display: "inline-flex",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: "6px",
-      height: "30px",
-      padding: "0 14px",
-      border: "none",
-      borderRadius: "999px",
-      cursor: "pointer",
-      font: "inherit",
-      fontSize: "13px",
-      fontWeight: 700,
-      color: "var(--md-sys-color-on-surface-variant)",
-      background: "transparent",
-      transition: "color 0.2s",
-      _hover: { color: "var(--md-sys-color-on-surface)" },
-    },
-    "& button[aria-selected=true]": { color: "var(--md-sys-color-on-primary)" },
-    "@media (max-width: 560px)": { "& button span": { display: "none" }, "& button": { padding: "0 12px" } },
   },
 });
 
@@ -423,7 +319,7 @@ function GamesButton(props: {
   );
 
   return (
-    <GamesWrap ref={wrap}>
+    <GamesWrap ref={wrap} onKeyDown={e => { if (e.key === "Escape") { setOpen(false); wrap.querySelector("button")?.focus(); } }}>
       <IconButton
         size="sm"
         variant={props.chess || props.watch || open() ? "filled" : "tonal"}
@@ -463,10 +359,11 @@ const GamesWrap = styled("div", {
     "& .menu": {
       position: "absolute",
       bottom: "calc(100% + 14px)",
-      left: "50%",
-      transform: "translateX(-50%)",
+      right: "-44px",
       zIndex: 20,
-      width: "320px",
+      maxHeight: "min(360px,55dvh)",
+      overflowY: "auto",
+      width: "min(320px,74cqw)",
       display: "flex",
       flexDirection: "column",
       gap: "2px",
@@ -621,8 +518,8 @@ function useFit(count: () => number) {
 
   const ref = (el: HTMLElement) => {
     observer?.disconnect();
-    observer = new ResizeObserver(() =>
-      setBox({ w: el.clientWidth, h: el.clientHeight }),
+    observer = new ResizeObserver(([entry]) =>
+      setBox({ w: entry.contentRect.width, h: entry.contentRect.height }),
     );
     observer.observe(el);
   };
@@ -1217,7 +1114,7 @@ function UserTile() {
                 width: "100%",
                 height: "100%",
                 "will-change": "auto",
-                ...(isLocal(participant) && track.source === Track.Source.Camera
+                ...(isLocal(participant) && track?.source === Track.Source.Camera
                   ? { transform: "scaleX(-1)" }
                   : {}),
                 opacity: isLocal(participant) && voice.previewPaused() ? 0.3 : 1,
@@ -1266,9 +1163,10 @@ function UserTile() {
             class="top-controls"
             style={{
               position: "absolute",
-              top: "var(--gap-md)",
-              right: "var(--gap-md)",
-              zIndex: 40,
+              bottom: "16px",
+              left: "16px",
+              "pointer-events": showOverlay() ? "auto" : "none",
+              "z-index": 40,
               opacity: showOverlay() ? 1 : 0,
               transition: "opacity 0.3s ease",
             }}
@@ -1277,7 +1175,7 @@ function UserTile() {
               variant="standard" 
               size="sm" 
               onPress={() => setIsChatOpen(!isChatOpen())}
-              style={{ background: isChatOpen() ? "var(--md-sys-color-primary)" : "rgba(0,0,0,0.5)", color: "#fff" }}
+              aria-label={isChatOpen() ? "Close chat" : "Open chat"}
             >
               <Symbol>{isChatOpen() ? "chat_bubble" : "chat"}</Symbol>
             </IconButton>
@@ -1287,7 +1185,7 @@ function UserTile() {
             class="controls-container"
             style={{
               position: "absolute",
-              bottom: "60px",
+              bottom: "16px",
               left: "50%",
               transform: "translateX(-50%)",
               "z-index": 20,
@@ -1591,9 +1489,10 @@ function ScreenshareTile() {
             class="top-controls"
             style={{
               position: "absolute",
-              top: "var(--gap-md)",
-              right: "var(--gap-md)",
-              zIndex: 40,
+              bottom: "16px",
+              left: "16px",
+              "pointer-events": showOverlay() ? "auto" : "none",
+              "z-index": 40,
               opacity: showOverlay() ? 1 : 0,
               transition: "opacity 0.3s ease",
             }}
@@ -1602,7 +1501,7 @@ function ScreenshareTile() {
               variant="standard" 
               size="sm" 
               onPress={() => setIsChatOpen(!isChatOpen())}
-              style={{ background: isChatOpen() ? "var(--md-sys-color-primary)" : "rgba(0,0,0,0.5)", color: "#fff" }}
+              aria-label={isChatOpen() ? "Close chat" : "Open chat"}
             >
               <Symbol>{isChatOpen() ? "chat_bubble" : "chat"}</Symbol>
             </IconButton>
@@ -1612,7 +1511,7 @@ function ScreenshareTile() {
             class="controls-container"
             style={{
               position: "absolute",
-              bottom: "60px",
+              bottom: "16px",
               left: "50%",
               transform: "translateX(-50%)",
               "z-index": 20,
@@ -1801,66 +1700,4 @@ const PausedSubtext = styled("div", {
     marginTop: "2px",
     textShadow: "0 1px 2px rgba(0,0,0,0.5)",
   }
-});
-
-/** "Join the 3D room?" card over the grid when a call starts */
-const AskRoom = styled("div", {
-  base: {
-    position: "absolute",
-    left: "50%",
-    bottom: "16px",
-    transform: "translateX(-50%)",
-    zIndex: 5,
-    display: "flex",
-    alignItems: "center",
-    gap: "14px",
-    width: "max-content",
-    maxWidth: "calc(100% - 32px)",
-    padding: "12px 12px 12px 14px",
-    borderRadius: "16px",
-    color: "var(--md-sys-color-on-surface)",
-    background: "var(--md-sys-color-surface-container-high)",
-    boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.07), 0 16px 40px rgba(0,0,0,0.45)",
-    animation: "gangioPopIn 0.2s ease-out",
-    flexWrap: "wrap",
-    "& .icon": {
-      display: "grid",
-      placeItems: "center",
-      width: "44px",
-      height: "44px",
-      flexShrink: 0,
-      borderRadius: "12px",
-      color: "var(--md-sys-color-primary)",
-      background: "color-mix(in srgb, var(--md-sys-color-primary) 16%, transparent)",
-    },
-    "& .text": { display: "flex", flexDirection: "column", gap: "2px", minWidth: "180px", flex: 1 },
-    "& strong": { fontSize: "15px", fontWeight: 700 },
-    "& .text span": { fontSize: "13px", color: "var(--md-sys-color-on-surface-variant)" },
-    "& .actions": { display: "flex", alignItems: "center", gap: "8px" },
-    "& button": {
-      height: "36px",
-      padding: "0 14px",
-      border: "none",
-      borderRadius: "10px",
-      font: "inherit",
-      fontSize: "13px",
-      fontWeight: 700,
-      cursor: "pointer",
-      color: "var(--md-sys-color-on-surface)",
-      background: "var(--md-sys-color-surface-container-highest)",
-      transition: "filter 0.15s",
-      _hover: { filter: "brightness(1.12)" },
-    },
-    "& button.primary": {
-      color: "var(--md-sys-color-on-primary)",
-      background: "var(--md-sys-color-primary)",
-    },
-    "& button.link": {
-      padding: "0 6px",
-      background: "transparent",
-      color: "var(--md-sys-color-on-surface-variant)",
-      fontWeight: 600,
-      _hover: { color: "var(--md-sys-color-on-surface)", filter: "none" },
-    },
-  },
 });

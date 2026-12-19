@@ -419,8 +419,27 @@ class Voice {
     await room.localParticipant.setCameraEnabled(true, capture, publish);
   }
 
-  async connect(channel: Channel, auth?: { url: string; token: string }) {
-    this.disconnect();
+  #joinVersion = 0;
+  #pendingJoin?: { id: string; promise: Promise<void> };
+
+  connect(channel: Channel, auth?: { url: string; token: string }) {
+    if (!auth && this.#pendingJoin?.id === channel.id) return this.#pendingJoin.promise;
+    const version = ++this.#joinVersion;
+    const promise = this.#join(channel, version, auth).finally(() => {
+      if (this.#pendingJoin?.promise === promise) this.#pendingJoin = undefined;
+    });
+    this.#pendingJoin = { id: channel.id, promise };
+    return promise;
+  }
+
+  async #join(channel: Channel, version: number, auth?: { url: string; token: string }) {
+    if (!auth) {
+      const node = await pickVoiceNode();
+      if (version !== this.#joinVersion) throw new Error("Call cancelled");
+      auth = await channel.joinCall(node);
+    }
+    if (version !== this.#joinVersion) throw new Error("Call cancelled");
+    this.#leaveRoom();
 
     const encryption = callEncryptionSupported() ? new CallEncryption() : undefined;
     this.#encryption?.destroy();
@@ -438,10 +457,6 @@ class Voice {
       },
       audioOutput: {
         deviceId: this.#settings.preferredAudioOutputDevice,
-      },
-      // Room-level defaults — these are overridden per-call in toggleScreenshare
-      screenShareCaptureDefaults: {
-        resolution: { width: 1920, height: 1080, frameRate: 30 },
       },
       videoCaptureDefaults: {
         resolution: VideoPresets.h720.resolution,
@@ -473,7 +488,16 @@ class Voice {
     });
 
     if (encryption) {
-      await encryption.attach(room);
+      try {
+        await encryption.attach(room);
+      } catch (error) {
+        encryption.destroy();
+        throw error;
+      }
+      if (version !== this.#joinVersion) {
+        encryption.destroy();
+        throw new Error("Call cancelled");
+      }
       room.on(RoomEvent.EncryptionError, (e) => console.warn("[e2ee]", e));
     }
 
@@ -540,16 +564,22 @@ class Voice {
       if (this.#readyForParticipantSounds) void playSound("user_leave_voice");
     });
 
-    if (!auth) {
-      auth = await channel.joinCall(await pickVoiceNode());
+    try {
+      await room.connect(auth.url, auth.token, { autoSubscribe: false });
+      if (version !== this.#joinVersion) throw new Error("Call cancelled");
+    } catch (error) {
+      if (this.room() === room) this.#leaveRoom();
+      throw error;
     }
-
-    await room.connect(auth.url, auth.token, {
-      autoSubscribe: false,
-    });
   }
 
   disconnect() {
+    this.#joinVersion++;
+    this.#pendingJoin = undefined;
+    this.#leaveRoom();
+  }
+
+  #leaveRoom() {
     const room = this.room();
     if (!room) return;
 

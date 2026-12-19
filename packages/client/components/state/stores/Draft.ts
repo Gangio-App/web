@@ -543,9 +543,9 @@ export class Draft extends AbstractStore<"draft", TypeDraft> {
     }
 
     // We should not mention ourselves, otherwise use previous mention state
-    const shouldMention =
-      message.authorId !== selfId &&
-      this.state.layout.getSectionState(LAYOUT_SECTIONS.MENTION_REPLY);
+    const preference = this.state.notifications.alerts(message.server?.id).reply;
+    const shouldMention = message.authorId !== selfId &&
+      (preference ? preference === "yes" : this.state.layout.getSectionState(LAYOUT_SECTIONS.MENTION_REPLY));
 
     // Update the draft with new reply
     this.setDraft(message.channelId, (data) => ({

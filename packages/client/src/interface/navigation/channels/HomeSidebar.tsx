@@ -5,7 +5,9 @@ import { Channel } from "stoat.js";
 import { css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
-import { ChannelContextMenu, UserContextMenu } from "@revolt/app";
+import { useState } from "@revolt/state";
+import MdPin from "@material-design-icons/svg/outlined/push_pin.svg?component-solid";
+import { ChannelContextMenu } from "@revolt/app";
 import { useClient } from "@revolt/client";
 import { GENNIE_ID, OFFICIAL_ACCOUNT_ID, frameFor } from "@revolt/common/lib/gangio";
 import { messageRequests } from "@revolt/common/lib/messageRequests";
@@ -331,6 +333,7 @@ function Entry(
     "href"
   >*/,
 ) {
+  const state = useState();
   const [local, remote] = splitProps(props, ["channel", "active"]);
 
   const { t } = useLingui();
@@ -475,14 +478,7 @@ function Entry(
         }
         use:floating={{
           contextMenu: () =>
-            local.channel.type === "DirectMessage" ? (
-              <UserContextMenu
-                user={local.channel.recipient!}
-                channel={local.channel}
-              />
-            ) : (
-              <ChannelContextMenu channel={local.channel} />
-            ),
+            <ChannelContextMenu channel={local.channel} />,
         }}
       >
         <Show when={local.channel.type === "DirectMessage"}>
@@ -508,6 +504,7 @@ function Entry(
               <div class={css({ display: "flex", alignItems: "center", gap: "5px", minWidth: 0 })}>
                 {/* styled name fonts are wide: shrink the name to fit next to the tag and gem */}
                 <FitText style={{ "font-size": "13px", "line-height": "1.25" }}>
+                  <Show when={state.ordering.isPinnedDM(local.channel.id)}><MdPin {...iconSize("15px")} aria-label="Pinned DM" /></Show>
                   <NameGlow userId={local.channel?.recipient?.id}>
                     {local.channel?.recipient?.displayName}
                   </NameGlow>

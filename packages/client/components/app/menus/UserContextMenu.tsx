@@ -22,6 +22,7 @@ import MdAddCircleOutline from "@material-design-icons/svg/outlined/add_circle_o
 import MdAdminPanelSettings from "@material-design-icons/svg/outlined/admin_panel_settings.svg?component-solid";
 import MdAlternateEmail from "@material-design-icons/svg/outlined/alternate_email.svg?component-solid";
 import MdAssignmentInd from "@material-design-icons/svg/outlined/assignment_ind.svg?component-solid";
+import MdPin from "@material-design-icons/svg/outlined/push_pin.svg?component-solid";
 import MdBadge from "@material-design-icons/svg/outlined/badge.svg?component-solid";
 import MdBlock from "@material-design-icons/svg/outlined/block.svg?component-solid";
 import MdCancel from "@material-design-icons/svg/outlined/cancel.svg?component-solid";
@@ -45,6 +46,7 @@ import {
   ContextMenuSubMenu,
 } from "./ContextMenu";
 import { canMoveMembers, moveOrInvite, voiceChannelOf } from "@revolt/common/lib/voiceMove";
+import { dmDialog } from "./dmDialog";
 import { NotificationContextMenu } from "./shared/NotificationContextMenu";
 
 /**
@@ -56,6 +58,7 @@ export function UserContextMenu(props: {
   member?: ServerMember;
   contextMessage?: Message;
   inVoice?: boolean;
+  dmList?: boolean;
 }) {
   // TODO: if we take serverId instead, we could dynamically fetch server member here
   // same for the floating menu I guess?
@@ -251,8 +254,8 @@ export function UserContextMenu(props: {
       .catch(showError);
   }
 
-  return (
-    <ContextMenu class="UserContextMenu">
+  const actions = () => (
+    <>
       <Show when={props.inVoice && !props.user.self}>
         <ContextMenuButton
           onMouseDown={(e) => e.stopImmediatePropagation()}
@@ -334,6 +337,7 @@ export function UserContextMenu(props: {
         <ContextMenuDivider />
       </Show>
 
+      <Show when={!props.dmList}>
       <ContextMenuButton
         icon={<Symbol size={18}>account_circle</Symbol>}
         onClick={() => openModal({ type: "user_profile", user: props.user })}
@@ -344,6 +348,7 @@ export function UserContextMenu(props: {
         <ContextMenuButton icon={MdClose} onClick={closeDm}>
           <Trans>Close chat</Trans>
         </ContextMenuButton>
+      </Show>
       </Show>
       <Show when={props.channel?.type === "TextChannel"}>
         <ContextMenuButton icon={MdAlternateEmail} onClick={mention}>
@@ -365,9 +370,9 @@ export function UserContextMenu(props: {
           (props.user.permission & UserPermission.SendMessage) !== 0
         }
       >
-        <ContextMenuButton icon={MdChat} onClick={openDm}>
+        <Show when={!props.dmList}><ContextMenuButton icon={MdChat} onClick={openDm}>
           <Trans>Message</Trans>
-        </ContextMenuButton>
+        </ContextMenuButton></Show>
         <ContextMenuButton icon={<Symbol size={16}>redeem</Symbol>} onClick={sendGift}>
           <Trans>Send a gift</Trans>
         </ContextMenuButton>
@@ -412,7 +417,7 @@ export function UserContextMenu(props: {
         <ContextMenuDivider />
       </Show>
 
-      <Show when={props.channel?.type === "DirectMessage"}>
+      <Show when={!props.dmList && props.channel?.type === "DirectMessage"}>
         <NotificationContextMenu channel={props.channel!} />
         <ContextMenuDivider />
       </Show>
@@ -545,11 +550,35 @@ export function UserContextMenu(props: {
           <Trans>Admin Panel</Trans>
         </ContextMenuButton>
       </Show>
-      <Show when={state.settings.getValue("advanced:copy_id")}>
+      <Show when={!props.dmList && state.settings.getValue("advanced:copy_id")}>
         <ContextMenuButton icon={MdBadge} onClick={copyId}>
           <Trans>Copy user ID</Trans>
         </ContextMenuButton>
       </Show>
+    </>
+  );
+
+  const dm = props.channel;
+  if (!props.dmList || !dm) return <ContextMenu class="UserContextMenu">{actions()}</ContextMenu>;
+  const user = props.user;
+  const icon = (name: string) => <Symbol size={18}>{name}</Symbol>;
+  const prompt = (kind: "note" | "delete") =>
+    dmDialog(kind, dm, user, client().user!.id, state.auth.getSession()?.token, () => client().user?.id);
+  return (
+    <ContextMenu class="UserContextMenu">
+      <ContextMenuButton icon={icon("person")} onClick={() => openModal({type:"user_profile",user})}>View profile</ContextMenuButton>
+      <ContextMenuButton icon={icon("edit_note")} onClick={() => prompt("note")}>Add or edit note</ContextMenuButton>
+      <ContextMenuSubMenu buttonContent="User actions" icon={icon("more_horiz")}>{actions()}</ContextMenuSubMenu>
+      <ContextMenuDivider />
+      <ContextMenuButton icon={MdPin} onClick={() => state.ordering.toggleDM(dm.id)}>{state.ordering.isPinnedDM(dm.id) ? "Unpin DM" : "Pin DM"}</ContextMenuButton>
+      <ContextMenuDivider />
+      <ContextMenuButton destructive icon={icon("delete")} onClick={() => prompt("delete")}>Delete my messages</ContextMenuButton>
+      <ContextMenuButton destructive icon={MdClose} onClick={closeDm}>Close DM</ContextMenuButton>
+      <ContextMenuDivider />
+      <ContextMenuButton icon={MdBadge} onClick={copyId}>Copy user ID</ContextMenuButton>
+      <ContextMenuButton icon={icon("tag")} onClick={() => navigator.clipboard.writeText(dm.id).catch(showError)}>Copy channel ID</ContextMenuButton>
+      <ContextMenuDivider />
+      <NotificationContextMenu channel={dm} dmName={user.username} />
     </ContextMenu>
   );
 }

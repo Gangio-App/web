@@ -26,10 +26,13 @@ import {
 } from "./ContextMenu";
 import { NotificationContextMenu } from "./shared/NotificationContextMenu";
 
-/**
- * Context menu for channels
- */
+import { UserContextMenu } from "./UserContextMenu";
+
+/** Context menu for channels */
 export function ChannelContextMenu(props: { channel: Channel }) {
+  if (props.channel.type === "DirectMessage" && props.channel.recipient) {
+    return <UserContextMenu dmList user={props.channel.recipient} channel={props.channel} />;
+  }
   const state = useState();
   const navigate = useNavigate();
   const { openModal } = useModals();

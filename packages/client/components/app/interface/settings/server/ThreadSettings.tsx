@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/solid-query";
 import { For, Show, createResource, createSignal } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
@@ -22,6 +23,7 @@ export function ThreadSettings(props: ServerSettingsProps) {
   const token = () => state.auth.getSession()?.token;
 
   const [loadError, setLoadError] = createSignal("");
+  const cache = useQueryClient();
   const [saved, { mutate, refetch }] = createResource(
     () => token() && { token: token(), server: props.server.id },
     async (source) => {
@@ -55,6 +57,7 @@ export function ThreadSettings(props: ServerSettingsProps) {
     setError();
     try {
       await saveThreadSettings(token(), props.server.id, draft()!);
+      void cache.invalidateQueries({queryKey:["thread-permissions",props.server.id]});
       mutate(draft());
       setDraft();
     } catch (e) {

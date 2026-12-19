@@ -16,6 +16,7 @@ import {
 import { Portal } from "solid-js/web";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
+import { Permission } from "stoat.js";
 import type { API, Channel, Server, ServerFlags } from "stoat.js";
 import { css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
@@ -541,6 +542,7 @@ function ServerHeaderMenu(props: { server: Server; canManageServer: boolean }) {
 
   return (
     <div class="menu">
+      <Item icon="notifications" label="Privacy and notifications" onClick={() => openModal({type:"settings",config:"server",context:props.server,page:"preferences"})} />
       <Item
         tone="boost"
         icon="rocket_launch"
@@ -956,13 +958,15 @@ function Entry(
 
   const meta = () => channelMetaFor(props.channel.serverId)?.[props.channel.id];
 
-  /** Voice channel our roles can't join, or private server channel (@default denied ViewChannel) */
-  const locked = () =>
-    (props.channel.isVoice && !props.channel.havePermission("Connect")) ||
-    (!props.channel.isVoice &&
-      !!props.channel.serverId &&
-      Number(props.channel.defaultPermissions?.d ?? 0) !== 0 &&
-      (Number(props.channel.defaultPermissions?.d ?? 0) & 1048576) !== 0);
+  const locked = () => {
+    const channel = props.channel;
+    if (!channel.server) return false;
+    const restricted = (bit: bigint) =>
+      !!((channel.defaultPermissions?.d ?? 0n) & bit) ||
+      !((BigInt(channel.server!.defaultPermissions) | (channel.defaultPermissions?.a ?? 0n)) & bit);
+    return restricted(BigInt(Permission.ViewChannel)) ||
+      (channel.isVoice && (restricted(BigInt(Permission.Connect)) || !channel.havePermission("Connect")));
+  };
 
   // drop someone here to move them in (or invite them if they aren't in voice)
   const droppable = () => {

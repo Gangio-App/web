@@ -4,20 +4,20 @@ import {
   Show,
   Switch,
   createEffect,
-  createSignal,
   createMemo,
+  createSignal,
   on,
   onCleanup,
 } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
-import { useQuery } from "@tanstack/solid-query";
-import type { Message as StoatMessage } from "stoat.js";
+import { useClient } from "@revolt/client";
+import { useInfiniteQuery } from "@tanstack/solid-query";
 
-import type { SearchQuery } from "./searchFilters";
 import { API, Channel } from "stoat.js";
 import { css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
+import type { SearchQuery } from "./searchFilters";
 
 import { Message } from "@revolt/app";
 import { useNavigate } from "@revolt/routing";
@@ -45,39 +45,6 @@ import {
 
 type Sort = NonNullable<API.DataMessageSearch["sort"]>;
 
-/** Filters the server can't do, applied to the results */
-function matchesExtra(message: StoatMessage, from?: string, has?: SearchQuery["has"]) {
-  if (from) {
-    const names = [message.author?.username, message.author?.displayName, message.username]
-      .filter(Boolean)
-      .map((n) => n!.toLowerCase());
-    if (!names.some((n) => n === from || n.startsWith(from))) return false;
-  }
-  if (has) {
-    const files = message.attachments ?? [];
-    const type = (f: { contentType?: string; metadata?: { type?: string } }) =>
-      (f.metadata?.type ?? f.contentType ?? "").toLowerCase();
-    switch (has) {
-      case "image":
-        if (!files.some((f) => type(f).includes("image"))) return false;
-        break;
-      case "video":
-        if (!files.some((f) => type(f).includes("video"))) return false;
-        break;
-      case "file":
-        if (!files.length) return false;
-        break;
-      case "link":
-        if (!/https?:\/\//.test(message.content ?? "")) return false;
-        break;
-      case "embed":
-        if (!message.embeds?.length) return false;
-        break;
-    }
-  }
-  return true;
-}
-
 /**
  * Message search sidebar
  */
@@ -93,29 +60,110 @@ export function TextSearchSidebar(props: {
   const [selection, selectChannel] = createSignal({ origin: "", id: "" });
   const targets = createMemo(() => [
     props.channel,
-    ...(props.channel.server?.channels ?? []).filter(c =>
-      c.id !== props.channel.id && c.type === "TextChannel" &&
-      c.havePermission("ViewChannel", "ReadMessageHistory")),
+    ...(props.channel.server?.channels ?? []).filter(
+      (c) =>
+        c.id !== props.channel.id &&
+        c.type === "TextChannel" &&
+        c.havePermission("ViewChannel", "ReadMessageHistory"),
+    ),
   ]);
-  const scope = createMemo(() => selection().origin === props.channel.id
-    ? targets().find(c => c.id === selection().id) ?? props.channel
-    : props.channel);
+  const scope = createMemo(() =>
+    selection().origin === props.channel.id
+      ? (targets().find((c) => c.id === selection().id) ?? props.channel)
+      : props.channel,
+  );
 
-  const query = useQuery(() => ({
-    queryKey: ["search", scope().id, props.query, sort()],
-    queryFn: () => {
-      const { from, has, ...api } = props.query;
-      return scope()
-        .searchWithUsers({ ...api, sort: sort() })
-        .then((result) => result.messages.filter((m) => matchesExtra(m, from, has)));
-    },
-
-    staleTime: 30_000,
-  }));
+  const client = useClient();
+  const wholeServer = () =>
+    !!props.channel.server &&
+    selection().origin === props.channel.id &&
+    selection().id === "*";
+  const memberIds = (name?: string) => {
+    if (!name) return undefined;
+    if (/^[0-9a-z]{26}$/i.test(name)) return [name.toUpperCase()];
+    const server = props.channel.server;
+    const matches = (n?: string | null) => n?.toLowerCase().startsWith(name);
+    const ids = server
+      ? client()
+          .serverMembers.filter(
+            (m) =>
+              m.id.server === server.id &&
+              [m.user?.username, m.user?.displayName, m.nickname].some(matches),
+          )
+          .map((m) => m.id.user)
+      : client()
+          .users.filter((user) =>
+            [user.username, user.displayName].some(matches),
+          )
+          .map((u) => u.id);
+    if (!ids.length || ids.length > 100)
+      throw new Error("Choose a more specific username or use a user ID.");
+    return ids;
+  };
+  const query = useInfiniteQuery(() => {
+    const { from, mentions, in: channelName, ...params } = props.query;
+    const dest = channelName
+      ? targets().find(
+          (c) =>
+            c.name?.toLowerCase() === channelName ||
+            c.id.toLowerCase() === channelName,
+        )
+      : scope();
+    const server = !channelName && wholeServer();
+    const order = sort();
+    return {
+      queryKey: [
+        "message-search",
+        client().user?.id,
+        dest?.id,
+        server,
+        props.query,
+        order,
+        server && targets().map((c) => c.id),
+      ],
+      initialPageParam: "",
+      retry: false,
+      gcTime: 0,
+      refetchOnWindowFocus: false,
+      queryFn: async ({ pageParam }) => {
+        if (!dest) throw new Error("No accessible channel with that name.");
+        if (
+          dest.server &&
+          [from, mentions].some((name) => name && !/^[0-9a-z]{26}$/i.test(name))
+        ) {
+          await dest.server.syncMembers();
+        }
+        const request = {
+          ...params,
+          limit: 50,
+          sort: order,
+          server_scope: server,
+          authors: memberIds(from),
+          mentions: memberIds(mentions),
+          ...(pageParam
+            ? order === "Oldest"
+              ? { after: pageParam }
+              : { before: pageParam }
+            : {}),
+        };
+        return (await dest.searchWithUsers(request)).messages;
+      },
+      getNextPageParam: (page) =>
+        page.length === 50 ? page[49].id : undefined,
+    };
+  });
+  const results = createMemo(() => query.data?.pages.flat() ?? []);
 
   const resultsLabel = () => {
-    const count = query.data?.length ?? 0;
-    const text = props.query.query ?? props.query.from ?? props.query.has ?? "";
+    const count = results().length;
+    const text =
+      props.query.query ??
+      props.query.from ??
+      props.query.mentions ??
+      props.query.filename ??
+      props.query.has ??
+      "";
+    if (!text) return t`${count} messages`;
     return t`${count} for “${text}”`;
   };
 
@@ -165,7 +213,11 @@ export function TextSearchSidebar(props: {
     list = el;
     observer?.disconnect();
     observer = new MutationObserver(() => requestAnimationFrame(paint));
-    observer.observe(el, { childList: true, subtree: true, characterData: true });
+    observer.observe(el, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
     requestAnimationFrame(paint);
   }
   onCleanup(() => observer?.disconnect());
@@ -191,7 +243,13 @@ export function TextSearchSidebar(props: {
           <Title>
             <Trans>Search results</Trans>
           </Title>
-          <Sub class={css({ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" })}>
+          <Sub
+            class={css({
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            })}
+          >
             <Show when={query.data} fallback={<Trans>Searching…</Trans>}>
               {resultsLabel()}
             </Show>
@@ -204,16 +262,46 @@ export function TextSearchSidebar(props: {
 
       <Progress data-active={query.isFetching ? "" : undefined} />
 
-      <Show when={targets().length > 1}>
-        <label style={{ display: "flex", "align-items": "center", gap: "10px", padding: "10px 16px 0", "font-size": "13px" }}>
+      <Show when={targets().length > 1 && !props.query.in}>
+        <label
+          style={{
+            display: "flex",
+            "align-items": "center",
+            gap: "10px",
+            padding: "10px 16px 0",
+            "font-size": "13px",
+          }}
+        >
           Search in
           <select
-            style={{ flex: 1, "min-width": "0", padding: "7px", background: "var(--md-sys-color-surface-container-high)", color: "inherit", "border-radius": "8px" }}
-            onChange={e => selectChannel({ origin: props.channel.id, id: e.currentTarget.value })}
+            style={{
+              flex: 1,
+              "min-width": "0",
+              padding: "7px",
+              background: "var(--md-sys-color-surface-container-high)",
+              color: "inherit",
+              "border-radius": "8px",
+            }}
+            onChange={(e) =>
+              selectChannel({
+                origin: props.channel.id,
+                id: e.currentTarget.value,
+              })
+            }
           >
-            <For each={targets()}>{c =>
-              <option value={c.id} selected={scope().id === c.id}>#{c.name}</option>
-            }</For>
+            <option value="*" selected={wholeServer()}>
+              This server
+            </option>
+            <For each={targets()}>
+              {(c) => (
+                <option
+                  value={c.id}
+                  selected={!wholeServer() && scope().id === c.id}
+                >
+                  #{c.name}
+                </option>
+              )}
+            </For>
           </select>
         </label>
       </Show>
@@ -232,14 +320,17 @@ export function TextSearchSidebar(props: {
 
       <Switch>
         <Match when={query.isError}>
-          <Center><button onClick={() => query.refetch()}>Search failed. Retry</button></Center>
+          <Center>
+            {query.error?.message ?? "Search failed"}
+            <button onClick={() => query.refetch()}>Retry</button>
+          </Center>
         </Match>
         <Match when={query.isPending}>
           <Center>
             <CircularProgress />
           </Center>
         </Match>
-        <Match when={query.data && query.data.length === 0}>
+        <Match when={query.data && !results().length}>
           <Empty>
             <EmptyIcon>
               <Symbol size={26}>search_off</Symbol>
@@ -254,9 +345,14 @@ export function TextSearchSidebar(props: {
         </Match>
         <Match when={query.data}>
           <List ref={attachList} class={highlightStyle}>
-            <For each={query.data}>
+            <For each={results()}>
               {(message) => (
                 <Card>
+                  <Show when={wholeServer() || props.query.in}>
+                    <small style={{ padding: "8px 12px" }}>
+                      #{message.channel?.name}
+                    </small>
+                  </Show>
                   <Body>
                     <Message message={message} isLink />
                   </Body>
@@ -269,6 +365,14 @@ export function TextSearchSidebar(props: {
                 </Card>
               )}
             </For>
+            <Show when={query.hasNextPage}>
+              <ActionButton
+                disabled={query.isFetchingNextPage}
+                onClick={() => void query.fetchNextPage()}
+              >
+                Load more
+              </ActionButton>
+            </Show>
           </List>
         </Match>
       </Switch>

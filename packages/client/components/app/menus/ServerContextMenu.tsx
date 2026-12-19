@@ -49,6 +49,7 @@ export function ServerContextMenu(props: { server: Server }) {
   /**
    * Mark server as read
    */
+  const folder = () => state.ordering.folders().find(f=>f.ids.includes(props.server.id));
   function markAsRead() {
     props.server.ack();
   }
@@ -164,6 +165,13 @@ export function ServerContextMenu(props: { server: Server }) {
 
   return (
     <ContextMenu>
+      <ContextMenuSubMenu symbol={MdFolder} buttonContent="Move to folder">
+        <ContextMenuButton icon={MdFolder} onClick={()=>state.ordering.newFolder(client(),props.server.id,props.server.name)}>New folder</ContextMenuButton>
+        <For each={state.ordering.folders().filter(f=>f.id!==folder()?.id && f.ids.some(id=>client().servers.get(id)))}>{f=>
+          <ContextMenuButton icon={MdFolder} onClick={()=>state.ordering.move(client(),props.server.id,f.id,"inside")}>{f.name || f.ids.map(id=>client().servers.get(id)?.name).filter(Boolean).join(", ")}</ContextMenuButton>
+        }</For>
+        <Show when={folder()}><ContextMenuButton icon={MdLogout} onClick={()=>state.ordering.ungroup(client(),props.server.id)}>Remove from folder</ContextMenuButton></Show>
+      </ContextMenuSubMenu>
       <Show when={props.server.unread}>
         <ContextMenuButton icon={MdMarkChatRead} onClick={markAsRead}>
           <Trans>Mark as read</Trans>
@@ -277,6 +285,9 @@ export function ServerContextMenu(props: { server: Server }) {
       </ContextMenuSubMenu>
       <ContextMenuDivider />
 
+      <ContextMenuButton icon={MdNotificationSettings} onClick={() => openModal({type:"settings",config:"server",context:props.server,page:"preferences"})}>
+        Privacy and notifications
+      </ContextMenuButton>
       <Show when={permissionInviteOthers()}>
         <ContextMenuButton icon={MdPersonAdd} onClick={createInvite}>
           <Trans>Create invite</Trans>

@@ -70,7 +70,8 @@ interface Props {
  * Common channel header component
  */
 export function ChannelHeader(props: Props) {
-  const { openModal } = useModals();
+  const { openModal, showError } = useModals();
+  const [ringing, setRinging] = createSignal(false);
   const client = useClient();
   const { t } = useLingui();
   const state = useState();
@@ -97,6 +98,10 @@ export function ChannelHeader(props: Props) {
   let searchTimer: ReturnType<typeof setTimeout> | undefined;
   onCleanup(() => clearTimeout(searchTimer));
 
+  const [history, setHistory] = createSignal<string[]>([]);
+  function remember(text: string) {
+    if (text.length >= 2) setHistory(old => [text, ...old.filter(x => x !== text)].slice(0, 5));
+  }
   function onSearchInput(value: string) {
     clearTimeout(searchTimer);
     searchTimer = setTimeout(() => {
@@ -120,13 +125,25 @@ export function ChannelHeader(props: Props) {
 
   // filter hints under the box while it is focused
   const [hintsAt, setHintsAt] = createSignal<{ left: number; top: number; width: number }>();
+  createEffect(() => {
+    void props.channel.id;
+    setHistory([]);
+    setHintsAt();
+    clearTimeout(searchTimer);
+  });
+  let hintBox: HTMLDivElement | undefined;
   const showHints = () => {
     if (!searchInput) return;
-    const r = searchInput.getBoundingClientRect();
-    const width = Math.max(r.width, 340);
+    const r = (searchInput.parentElement ?? searchInput).getBoundingClientRect();
+    const width = Math.min(window.innerWidth - 16, Math.max(r.width, 340));
     // keep it on screen when the box sits near the right edge
-    setHintsAt({ left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)), top: r.bottom + 6, width });
+    setHintsAt({ left: Math.max(8, Math.min(r.right - width, window.innerWidth - width - 8)), top: r.bottom + 6, width });
   };
+  createEffect(() => {
+    if (!hintsAt()) return;
+    window.addEventListener("resize", showHints);
+    onCleanup(() => window.removeEventListener("resize", showHints));
+  });
   function addFilter(filter: string) {
     if (!searchInput) return;
     const current = searchInput.value.trim();
@@ -282,34 +299,39 @@ export function ChannelHeader(props: Props) {
                 return;
               }
 
+              if (ringing()) return;
+              const target = props.channel;
+              const start = target.voiceParticipants.size === 0;
+              setRinging(true);
               try {
                 // Call the backend API to initiate the call and notify recipients
-                await fetch("/api/call/start", {
+                const response = start && await fetch("/api/call/start", {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({
-                    channelId: props.channel.id,
+                    channelId: target.id,
                     userId: client()?.user?.id,
                   }),
                 });
 
                 // Connect to the voice channel locally
-                voice.connect(props.channel);
+                if (response && !response.ok) throw new Error(t`Could not ring this person. Please try again.`);
+                await voice.connect(target);
 
                 // Only send message if no one is in it
-                if (props.channel.voiceParticipants.size === 0) {
+                if (start) {
                   const startTime = Date.now();
-                  const msg = await props.channel.sendMessage({
+                  const msg = await target.sendMessage({
                     content: `[CALL_START_EVENT:${startTime}]`,
                   });
                   
                   // Best-effort duration tracker: wait for call to start, then wait for it to empty
-                  let hasConnected = false;
+                  let hasConnected = target.voiceParticipants.size > 0;
                   const checkInterval = setInterval(() => {
-                    const currentParticipants = props.channel.voiceParticipants.size;
+                    const currentParticipants = target.voiceParticipants.size;
                     if (!hasConnected && currentParticipants > 0) {
                       hasConnected = true;
-                    } else if (hasConnected && currentParticipants === 0) {
+                    } else if ((hasConnected || Date.now() - startTime > 60000) && currentParticipants === 0) {
                       clearInterval(checkInterval);
                       const duration = Math.floor((Date.now() - startTime) / 1000);
                       msg.edit({ content: `[CALL_END_EVENT:${startTime}:${duration}]` }).catch(() => {});
@@ -317,9 +339,9 @@ export function ChannelHeader(props: Props) {
                   }, 3000);
                 }
               } catch (err) {
-                console.error("Failed to start calling:", err);
-                // Fallback to direct connection if API fails
-                voice.connect(props.channel);
+                showError(err);
+              } finally {
+                setRinging(false);
               }
             }}
             variant={voice.channel()?.id === props.channel.id ? "tonal" : "standard"}
@@ -393,7 +415,7 @@ export function ChannelHeader(props: Props) {
           <IconButton
             aria-label={t`View pinned messages`}
             use:floating={{ tooltip: { placement: "bottom", content: t`View pinned messages` } }}
-            onPress={() => setPins(pins() ? undefined : props.channel.id)}
+            onPress={() => { dismissFloatingElements(); setPins(pins() ? undefined : props.channel.id); }}
           >
             <MdKeep />
           </IconButton>
@@ -479,14 +501,26 @@ export function ChannelHeader(props: Props) {
             placeholder={t`Search messages`}
             onInput={(e) => onSearchInput(e.currentTarget.value)}
             onFocus={showHints}
-            onBlur={() => setTimeout(() => setHintsAt(), 150)}
+            onTransitionEnd={() => { if (hintsAt()) showHints(); }}
+            onBlur={e => { if (!hintBox?.contains(e.relatedTarget as Node)) setHintsAt(); }}
             onKeyDown={(e) => {
-              if (e.key === "Escape") clearSearch();
+              if (e.key === "ArrowDown" && hintsAt() && hintBox) { e.preventDefault(); hintBox.querySelector("button")?.focus(); }
+              if (e.key === "Escape") { clearSearch(); setHintsAt(); }
+              if (e.key === "Enter") { remember(e.currentTarget.value.trim()); setHintsAt(); e.currentTarget.blur(); }
             }}
           />
           <Show when={hintsAt()}>
             {(at) => (
-              <SearchHints
+              <Portal><SearchHints ref={hintBox}
+                onFocusOut={e=>{ if(e.relatedTarget !== searchInput && !hintBox?.contains(e.relatedTarget as Node)) setHintsAt(); }}
+                onKeyDown={e=>{
+                  if(e.key === "Escape"){ e.stopPropagation(); searchInput?.focus(); setHintsAt(); }
+                  if(e.key === "ArrowDown" || e.key === "ArrowUp"){
+                    e.preventDefault();
+                    const buttons=Array.from(e.currentTarget.querySelectorAll("button"));
+                    buttons.at((buttons.indexOf(e.target as HTMLButtonElement)+(e.key==="ArrowDown"?1:-1))%buttons.length)?.focus();
+                  }
+                }}
                 style={{ left: `${at().left}px`, top: `${at().top}px`, width: `${at().width}px` }}
                 onMouseDown={(e) => e.preventDefault()}
               >
@@ -496,8 +530,11 @@ export function ChannelHeader(props: Props) {
                 </div>
                 <For
                   each={[
-                    { key: "from:", hint: t`a username` },
-                    { key: "has:", hint: t`image, video, file, link or embed` },
+                    { key: "from:", hint: t`a username or user ID` },
+                    { key: "mentions:", hint: "a username or user ID" },
+                    { key: "in:", hint: "a channel name or ID" },
+                    { key: "filename:", hint: "part of an attachment name" },
+                    { key: "has:", hint: t`image, video, sound, file, link or embed` },
                     { key: "pinned:true", label: "pinned:", hint: t`only pinned messages` },
                     { key: "on:", hint: t`a day, like today or 2026-12-14` },
                     { key: "before:", hint: t`sent before a day` },
@@ -513,7 +550,15 @@ export function ChannelHeader(props: Props) {
                     </button>
                   )}
                 </For>
-              </SearchHints>
+                <Show when={history().length}>
+                  <div class="title">Recent searches <button type="button" onClick={() => setHistory([])}>Clear</button></div>
+                  <For each={history()}>{text => <button type="button" onClick={() => {
+                    searchInput!.value = text;
+                    onSearchInput(text);
+                    setHintsAt();
+                  }}>{text}</button>}</For>
+                </Show>
+              </SearchHints></Portal>
             )}
           </Show>
           <Show when={searchValue()}>
@@ -570,7 +615,10 @@ const descriptionLink = css({
 const SearchHints = styled("div", {
   base: {
     position: "fixed",
-    zIndex: 60,
+    zIndex: 1000,
+    maxHeight: "min(420px, 65dvh)",
+    overflowY: "auto",
+    boxSizing: "border-box",
     display: "flex",
     flexDirection: "column",
     gap: "1px",

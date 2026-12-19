@@ -26,6 +26,7 @@ import { ColouredText } from "@revolt/ui";
 
 import { SettingsConfiguration } from ".";
 import { ChannelPermissionsEditor } from "./channel/permissions/ChannelPermissionsEditor";
+import { ServerPreferences, Moderation, Audit } from "./server/Community";
 import Overview from "./server/Overview";
 import { ServerBoost } from "./server/Boost";
 import { BoostPerks } from "./server/BoostPerks";
@@ -90,6 +91,9 @@ const Config: SettingsConfiguration<Server> = {
     }
 
     switch (id) {
+      case "preferences": return <ServerPreferences server={server} />;
+      case "audit": return <Audit server={server} />;
+      case "members": return <Moderation server={server} />;
       case "overview":
         return <Overview server={server} />;
       case "emojis":
@@ -137,6 +141,8 @@ const Config: SettingsConfiguration<Server> = {
         {
           title: <TextWithEmoji content={server.name} />,
           entries: [
+            { id: "preferences", icon: <BiSolidEnvelope size={20}/>, title: "Privacy and notifications" },
+            { id: "audit", hidden: !server.havePermission("ManageServer"), icon: <BiSolidBarChartAlt2 size={20}/>, title: "Audit log" },
             {
               hidden: !server.havePermission("ManageServer"),
               id: "overview",
@@ -210,15 +216,14 @@ const Config: SettingsConfiguration<Server> = {
         },
         {
           hidden:
-            !server.havePermission("ManageServer") &&
-            !server.havePermission("BanMembers"),
+            !server.orPermission("ManageServer","KickMembers","BanMembers","TimeoutMembers"),
           title: <Trans>User Management</Trans>,
           entries: [
             {
-              hidden: true,
+              hidden: !server.orPermission("ManageServer","KickMembers","BanMembers","TimeoutMembers"),
               id: "members",
               icon: <BiSolidGroup size={20} />,
-              title: <Trans>Members</Trans>,
+              title: <Trans>Moderation</Trans>,
             },
             {
               hidden: !(

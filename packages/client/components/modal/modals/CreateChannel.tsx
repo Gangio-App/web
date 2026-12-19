@@ -1,7 +1,7 @@
 import { For, Show, createSignal, onMount } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
-import { Permission } from "stoat.js";
+
 import { styled } from "styled-system/jsx";
 
 import { saveChannelMeta } from "@revolt/common/lib/gangio";
@@ -32,6 +32,7 @@ export function CreateChannelModal(
   const [name, setName] = createSignal("");
   const [kind, setKind] = createSignal<ChannelKind>("Text");
   const [linkUrl, setLinkUrl] = createSignal("");
+  const [allowedRoles, setAllowedRoles] = createSignal<string[]>([]);
   const [isPrivate, setIsPrivate] = createSignal(false);
   const [iconPick, setIconPick] = createSignal<string | null>(null);
   const [iconColor, setIconColor] = createSignal<string | null>(null);
@@ -71,17 +72,10 @@ export function CreateChannelModal(
   async function onSubmit() {
     setBusy(true);
     try {
-      const apiType = kind() === "Voice" ? "Voice" : "Text";
-      const channel = await props.server.createChannel({
-        type: apiType,
-        name: name().trim(),
-      });
-
-      if (isPrivate()) {
-        const baseDefault = Number(props.server.defaultPermissions ?? 0);
-        const privateDefault = baseDefault & ~Number(Permission.ViewChannel);
-        await channel.setPermissions(undefined, privateDefault);
-      }
+      const data = { type: kind() === "Voice" ? "Voice" as const : "Text" as const, name: name().trim() };
+      const channel = isPrivate()
+        ? await props.server.createPrivateChannel(data, allowedRoles())
+        : await props.server.createChannel(data);
 
       if (kind() === "Link" || kind() === "Media" || iconPick() || iconColor()) {
         await saveChannelMeta(state.auth.getSession()?.token, props.server.id, channel.id, {
@@ -224,7 +218,7 @@ export function CreateChannelModal(
               <Symbol size={16}>lock</Symbol>
               <Trans>Private channel</Trans>
             </strong>
-            <span><Trans>Only selected members and roles will be able to view this channel.</Trans></span>
+            <span><Trans>Only the owner and selected roles can view this channel.</Trans></span>
           </div>
           <SwitchBtn
             type="button"
@@ -236,6 +230,14 @@ export function CreateChannelModal(
             <span class="knob" />
           </SwitchBtn>
         </PrivateRow>
+        <Show when={isPrivate()}>
+          <div style={{display:"grid",gap:"8px","max-height":"150px",overflow:"auto"}}>
+            <For each={[...props.server.roles.entries()]}>{([id, role]) =>
+              <label><input type="checkbox" checked={allowedRoles().includes(id)}
+                onChange={e => setAllowedRoles(old => e.currentTarget.checked ? [...old, id] : old.filter(v => v !== id))}/> {role.name}</label>
+            }</For>
+          </div>
+        </Show>
 
         <Show when={categories().length}>
           <div>

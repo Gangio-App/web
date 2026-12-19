@@ -37,7 +37,9 @@ export interface MuteState {
   until?: number;
 }
 
+export type ServerAlerts = { mobileOff?: boolean; mass?: boolean; roles?: boolean; silent?: boolean; reply?: "yes" | "no" };
 export interface TypeNotificationOptions {
+  alerts: Record<string, ServerAlerts>;
   /**
    * Per-server settings
    */
@@ -97,6 +99,7 @@ export class NotificationOptions extends AbstractStore<
    */
   default(): TypeNotificationOptions {
     return {
+      alerts: {},
       server: {},
       channel: {},
       server_mutes: {},
@@ -171,7 +174,14 @@ export class NotificationOptions extends AbstractStore<
       }
     }
 
+    const alerts: Record<string, ServerAlerts> = {};
+    for (const [id, value] of Object.entries(input.alerts ?? {})) {
+      if (!/^[A-Z0-9]{26}$/.test(id) || !value) continue;
+      alerts[id] = {mobileOff: value.mobileOff === true, mass: value.mass === true, roles: value.roles === true, silent: value.silent === true,
+        reply: value.reply === "yes" || value.reply === "no" ? value.reply : undefined};
+    }
     return {
+      alerts,
       server,
       channel,
       server_mutes,
@@ -195,9 +205,19 @@ export class NotificationOptions extends AbstractStore<
    * @param channel Channel
    * @returns Notification state
    */
+  alerts(id?: string): ServerAlerts {
+    return (id && this.get().alerts?.[id]) || {};
+  }
+
+  updateAlerts(id: string, patch: ServerAlerts) {
+    this.set("alerts", { ...this.get().alerts, [id]: {...this.alerts(id), ...patch} });
+  }
+
   computeForChannel(channel: Channel) {
+    const category = channel.server?.categories?.find(c => c.channels.includes(channel.id));
     return (
       this.get().channel[channel.id] ??
+      (category && this.get().channel["category-" + channel.serverId + "-" + category.id]) ??
       this.computeForServer(channel.server) ??
       DEFAULT_STATES[channel.type]
     );
@@ -235,6 +255,14 @@ export class NotificationOptions extends AbstractStore<
    * @param channel Channel
    * @param state State
    */
+  category(server: Server, id: string) {
+    return this.get().channel["category-" + server.id + "-" + id];
+  }
+
+  setCategory(server: Server, id: string, value: NotificationState | undefined) {
+    this.set("channel", "category-" + server.id + "-" + id, value);
+  }
+
   setChannel(channel: Channel, state: NotificationState | undefined) {
     this.set("channel", channel.id, state);
   }

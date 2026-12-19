@@ -331,7 +331,7 @@ export default function VoiceRoom(props: {
           </Loading>
         </Show>
 
-        <Bottom>
+        <Bottom data-room-overlay="">
           <Prompt>
             <Switch>
               <Match when={hint() === "sit"}>
@@ -366,7 +366,7 @@ export default function VoiceRoom(props: {
               </Match>
             </Switch>
           </Prompt>
-          <Dock>
+          <Dock data-room-tools="" role="group" aria-label={t`Room controls`}>
             <div class="group">
               <button type="button" use:floating={tip(t`Wave`, "room_wave")} onClick={() => emote("wave")}>
                 <span class="emoji">👋</span>
@@ -419,7 +419,7 @@ export default function VoiceRoom(props: {
         </Bottom>
 
         <Show when={help()}>
-          <Help>
+          <Help data-room-help="">
             <strong>
               <Trans>Controls</Trans>
             </strong>
@@ -618,7 +618,7 @@ const Dock = styled("div", {
     },
     "& button[data-on]": { color: "#fff", background: "var(--md-sys-color-primary)" },
     "& .emoji": { fontSize: "18px", lineHeight: 1 },
-    "@media (max-width: 640px)": { "& button span:not(.emoji)": { display: "none" } },
+    "& button:focus-visible": { outline: "2px solid white" },
   },
 });
 

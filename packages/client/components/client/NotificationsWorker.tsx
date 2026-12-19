@@ -83,13 +83,17 @@ export function NotificationsWorker() {
     const us = client().user!;
     setMentionSelf(us.id);
 
-    // Lightweight message sounds (separate toggles for sent vs received).
-    void playSound(message.author?.self ? "message_sent" : "message_received");
+    const prefs = state.notifications.alerts(message.server?.id);
+    const mentioned = message.mentionIds?.includes(us.id) ||
+      (!prefs.roles && message.roleMentions?.some(role => role.assigned)) ||
+      (!prefs.mass && !!(message.flags & ((1 << 2) | (1 << 3))));
+    if (message.author?.self) void playSound("message_sent");
+    if (message.author?.relationship === "Blocked" || state.notifications.isMuted(message.channel)) return;
 
     // @everyone / @online: the client library only counts direct mentions,
     // so put these in the inbox's mentions ourselves
     if (
-      message.mentioned &&
+      mentioned &&
       !message.author?.self &&
       !message.mentionIds?.includes(us.id) &&
       message.channel &&
@@ -127,7 +131,7 @@ export function NotificationsWorker() {
       case "none":
         return; // ignore if muted/none
       case "mention":
-        if (!message.mentioned) return; // ignore if not mentioned
+        if (!mentioned) return; // ignore if not mentioned
     }
 
     // DMs and groups can be switched off as a whole
@@ -137,10 +141,12 @@ export function NotificationsWorker() {
     )
       return;
 
+    if (!prefs.silent && us.status?.presence !== "Busy") void playSound("message_received");
+
     // Ignore if we're busy or focused
     if (
       us.status?.presence === "Busy" ||
-      (us.status?.presence === "Focus" && !message.mentioned)
+      (us.status?.presence === "Focus" && !mentioned)
     )
       return;
 
