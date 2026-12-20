@@ -17,6 +17,7 @@ export function ServerBoostModal(
       onClose={props.onClose}
       title={<Trans>Server Boost</Trans>}
       minWidth={680}
+      fitViewport
     >
       <ServerBoost server={props.server} />
     </Dialog>

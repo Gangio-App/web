@@ -59,7 +59,10 @@ export function PolicyNotice() {
       <dialog class="policy-update" aria-labelledby="policy-heading"
         ref={el => queueMicrotask(() => { if (el.isConnected && !el.open) el.showModal(); })}
         onCancel={event => event.preventDefault()}>
-        <small>Gangio · {entry().version}</small>
+        <header class="policy-intro">
+          <small>Gangio · {entry().version}</small>
+          <img src="/policy-art.svg" alt="" width="110" height="76" />
+        </header>
         <h2 id="policy-heading">Updates to our Terms and policies</h2>
         <p>{entry().summary}</p>
         <div class="policy-links">

@@ -29,6 +29,7 @@ type Props = DialogProps & {
   scrimBackground?: string;
 
   minWidth?: number;
+  fitViewport?: boolean;
   padding?: number;
   /** Content sizes itself: no width cap, no box styling, no scrim padding */
   wide?: boolean;
@@ -60,6 +61,7 @@ export function Dialog(props: Props) {
         overflow={!props.wide}
         onClick={props.onClose}
         style={{
+          ...(props.fitViewport && { padding: "12px" }),
           "--background": props.scrimBackground
             ? `url('${props.scrimBackground}'), rgba(0, 0, 0, 0.6)`
             : "rgba(0, 0, 0, 0.6)",
@@ -85,6 +87,12 @@ export function Dialog(props: Props) {
                     ? `${props.minWidth}px`
                     : undefined,
                   padding: props.padding !== undefined ? `${props.padding}px` : undefined,
+                  ...(props.fitViewport && {
+                    "min-width": "0",
+                    width: `min(${props.minWidth ?? 560}px, 100vw - 24px)`,
+                    "max-width": "none",
+                    padding: "clamp(12px, 3vw, 24px)",
+                  }),
                   ...(props.wide
                     ? { "max-width": "none", background: "transparent", "border-radius": "0" }
                     : {}),

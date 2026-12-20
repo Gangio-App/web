@@ -166,7 +166,7 @@ export function BoostPerks(props: ServerSettingsProps) {
                 </Show>
               </h3>
               <small>
-                <Trans>People see this behind your invite when they're asked to join. Pick a wide image; we crop it to 16:9.</Trans>
+                <Trans>This image appears on your invite page and in shared link previews. Choose a wide image for a 16:9 crop.</Trans>
               </small>
 
               <Show when={bgLocked()}>

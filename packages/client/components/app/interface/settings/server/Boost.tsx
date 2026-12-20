@@ -130,13 +130,14 @@ const GenesisRow = styled("div", {
   base: {
     display: "flex",
     alignItems: "center",
-    gap: "14px",
+    gap: "12px",
+    flexWrap: "wrap",
     padding: "14px 16px",
     borderRadius: "14px",
     background: "var(--md-sys-color-surface-container-high)",
     boxShadow: "inset 0 0 0 1px color-mix(in srgb, #7C5CFF 35%, transparent)",
     "& > img": { width: "34px", height: "34px", flexShrink: 0 },
-    "& .text": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "2px" },
+    "& .text": { flex: "1 1 160px", minWidth: 0, display: "flex", flexDirection: "column", gap: "2px" },
     "& strong": { fontSize: "15px", fontWeight: 700 },
     "& span": { fontSize: "13px", color: "var(--md-sys-color-on-surface-variant)" },
     "& button": {
@@ -314,7 +315,7 @@ export function ServerBoost(props: ServerSettingsProps) {
     ][l - 1];
 
   return (
-    <Show when={status()} fallback={<Muted><Trans>Loading…</Trans></Muted>}>
+    <Show when={status()} fallback={<Muted><Trans>Loadingâ€¦</Trans></Muted>}>
       {(s) => (
         <Page>
           {/* Hero */}
@@ -330,7 +331,7 @@ export function ServerBoost(props: ServerSettingsProps) {
                 <h2>{props.server.name}</h2>
                 <span class="sub">
                   <Show when={count()} fallback={<Trans>No boosts yet. Be the first!</Trans>}>
-                    {countText()} · <Show when={level()} fallback={<Trans>no level yet</Trans>}>{levelTitle(level())}</Show>
+                    {countText()} Â· <Show when={level()} fallback={<Trans>no level yet</Trans>}>{levelTitle(level())}</Show>
                   </Show>
                 </span>
               </div>
@@ -372,7 +373,7 @@ export function ServerBoost(props: ServerSettingsProps) {
               <span class="next">
                 {nextText()}
                 <Show when={s().expires}>
-                  <span class="until"> · {untilText()}</span>
+                  <span class="until"> Â· {untilText()}</span>
                 </Show>
               </span>
             </div>
@@ -416,7 +417,7 @@ export function ServerBoost(props: ServerSettingsProps) {
                       setError();
                     }}
                   >
-                    1 boost · {pool().goal.toLocaleString()} GC
+                    1 boost Â· {pool().goal.toLocaleString()} GC
                   </button>
                   <For each={CHIPS}>
                     {(c) => (
@@ -513,7 +514,7 @@ export function ServerBoost(props: ServerSettingsProps) {
                       <span class="booster" style={{ "animation-delay": `${i() * 40}ms` }}>
                         <Avatar size={28} src={u()?.animatedAvatarURL} fallback={u()?.displayName} />
                         <span class="who">
-                          <NameGlow userId={id}>{u()?.displayName ?? u()?.username ?? "…"}</NameGlow>
+                          <NameGlow userId={id}>{u()?.displayName ?? u()?.username ?? "â€¦"}</NameGlow>
                         </span>
                         <Show when={gave()}>
                           <span class="gave">
@@ -638,19 +639,19 @@ const Hero = styled("div", {
     overflow: "hidden",
     display: "flex",
     flexDirection: "column",
-    gap: "22px",
-    padding: "22px 22px 18px",
+    gap: "16px",
+    padding: "clamp(12px, 3vw, 20px)",
     borderRadius: "22px",
     color: "#ecfdf5",
-    background: "#08201a",
-    boxShadow: "inset 0 0 0 1px rgba(52, 211, 153, 0.16), 0 20px 50px -30px rgba(16, 185, 129, 0.7)",
+    background: "linear-gradient(145deg, #30294e, #1d1d2b 68%)",
+    boxShadow: "inset 0 0 0 1px #ffffff18",
     "& .bg": {
       position: "absolute",
       inset: 0,
       backgroundImage: "var(--banner, none)",
       backgroundSize: "cover",
       backgroundPosition: "center",
-      opacity: 0.22,
+      opacity: 0.12,
       filter: "blur(18px) saturate(1.3)",
       transform: "scale(1.15)",
     },
@@ -661,16 +662,16 @@ const Hero = styled("div", {
       width: "340px",
       height: "340px",
       borderRadius: "50%",
-      background: "radial-gradient(circle, rgba(52, 211, 153, 0.32), transparent 62%)",
-      animation: "gangioBob 6s ease-in-out infinite",
+      background: "radial-gradient(circle, rgba(124, 92, 255, 0.32), transparent 62%)",
+
       pointerEvents: "none",
     },
     "& .head": { position: "relative", display: "flex", alignItems: "center", gap: "14px" },
     "& .title": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column" },
     "& .eyebrow": { fontSize: "11px", fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: EMERALD },
-    "& h2": { fontSize: "22px", fontWeight: 800, letterSpacing: "-0.02em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" },
+    "& h2": { fontSize: "clamp(17px, 3vw, 21px)", fontWeight: 750, letterSpacing: "-0.02em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" },
     "& .sub": { fontSize: "13px", color: "rgba(236, 253, 245, 0.72)" },
-    "& .badge": { position: "relative", width: "64px", height: "64px", flexShrink: 0 },
+    "& .badge": { position: "relative", width: "clamp(38px, 7vw, 54px)", aspectRatio: "1", flexShrink: 0 },
     "& .badge img": {
       width: "100%",
       height: "100%",
@@ -689,7 +690,7 @@ const Hero = styled("div", {
     "&[data-pop] .badge": { animation: "gangioPop 0.5s ease-out" },
     "& .foot": { position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" },
     "& .next": { fontSize: "13px", fontWeight: 600, color: "rgba(236, 253, 245, 0.85)" },
-    "& .until": { fontWeight: 500, color: "rgba(236, 253, 245, 0.55)" },
+    "& .until": { fontWeight: 500, color: "rgba(226, 224, 245, 0.755)" },
     "@media (prefers-reduced-motion: reduce)": { "& .badge img, & .aura": { animation: "none" } },
   },
 });
@@ -698,7 +699,7 @@ const Progress = styled("div", {
   base: {
     position: "relative",
     height: "44px",
-    margin: "0 10px 0 4px",
+    margin: "0 20px 0 4px",
     "& .track": {
       position: "absolute",
       left: 0,
@@ -732,7 +733,7 @@ const Progress = styled("div", {
       width: "24px",
       height: "24px",
       borderRadius: "50%",
-      color: "rgba(236, 253, 245, 0.55)",
+      color: "rgba(226, 224, 245, 0.755)",
       background: "#12332a",
       boxShadow: "0 0 0 3px #08201a",
       transition: "background 0.3s, color 0.3s, transform 0.3s",
@@ -751,25 +752,24 @@ const Pool = styled("div", {
     gap: "8px",
     padding: "14px",
     borderRadius: "16px",
-    background: "rgba(255, 255, 255, 0.05)",
+    background: "#13131fb3",
     boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.06)",
     backdropFilter: "blur(8px)",
-    "& .row": { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px" },
+    "& .row": { display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px" },
     "& .label": { fontSize: "11px", fontWeight: 800, letterSpacing: "0.09em", textTransform: "uppercase", color: "rgba(236, 253, 245, 0.6)" },
     "& .amt": { display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "13px", fontVariantNumeric: "tabular-nums" },
     "& .amt b": { fontWeight: 800, color: "#ecfdf5" },
-    "& .amt span": { color: "rgba(236, 253, 245, 0.5)" },
+    "& .amt span": { color: "rgba(226, 224, 245, 0.75)" },
     "& .bar": { height: "8px", borderRadius: "999px", background: "rgba(255, 255, 255, 0.08)", overflow: "hidden" },
     "& .fill": {
       height: "100%",
       borderRadius: "999px",
-      backgroundImage: "linear-gradient(90deg, #f59e0b, #fcd34d, #f59e0b)",
-      backgroundSize: "200% 100%",
-      boxShadow: "0 0 10px rgba(252, 211, 77, 0.6)",
+      backgroundImage: "linear-gradient(90deg, #805fff, #bba8ff)",
+
       transition: "width 0.9s cubic-bezier(.22,1,.36,1)",
-      animation: "gangioShimmer 3s linear infinite",
+
     },
-    "& .hint": { fontSize: "12px", color: "rgba(236, 253, 245, 0.62)", transition: "color 0.2s" },
+    "& .hint": { fontSize: "12px", color: "rgba(226, 224, 245, 0.8)", transition: "color 0.2s" },
     "&[data-thanks] .hint": { color: "#fcd34d", fontWeight: 700 },
     "& .wallet": {
       display: "inline-flex",
@@ -777,7 +777,7 @@ const Pool = styled("div", {
       gap: "5px",
       flexShrink: 0,
       fontSize: "12px",
-      color: "rgba(236, 253, 245, 0.62)",
+      color: "rgba(226, 224, 245, 0.8)",
       fontVariantNumeric: "tabular-nums",
     },
     "& .wallet b": { color: "#ecfdf5", fontWeight: 800 },
@@ -786,7 +786,7 @@ const Pool = styled("div", {
     "& .chips": { display: "flex", gap: "6px", flexWrap: "wrap" },
     "& .chip": {
       minWidth: "52px",
-      height: "34px",
+      height: "38px",
       padding: "0 12px",
       borderRadius: "10px",
       border: "none",
@@ -799,7 +799,7 @@ const Pool = styled("div", {
       _hover: { background: "rgba(255, 255, 255, 0.12)", transform: "translateY(-1px)" },
       _active: { transform: "scale(0.95)" },
     },
-    "& .chip[data-on]": { color: "#052e22", background: EMERALD },
+    "& .chip[data-on]": { color: "#221a41", background: "#c5b7ff" },
     "& .chip.input": {
       width: "96px",
       outline: "none",
@@ -821,23 +821,26 @@ const BoostButton = styled("button", {
     display: "inline-flex",
     alignItems: "center",
     gap: "8px",
-    height: "46px",
+    minHeight: "46px",
+    maxWidth: "100%",
+    justifyContent: "center",
+    flex: "1 1 auto",
     padding: "0 6px 0 12px",
     borderRadius: "14px",
     border: "none",
     cursor: "pointer",
     fontWeight: 800,
     fontSize: "14px",
-    color: "#064e3b",
-    background: "linear-gradient(180deg, #ffffff, #ecfdf5)",
-    boxShadow: "0 0 0 1px rgba(52, 211, 153, 0.35), 0 8px 26px -6px rgba(52, 211, 153, 0.65), 0 0 18px rgba(52, 211, 153, 0.25)",
+    color: "#fff",
+    background: "linear-gradient(180deg, #805cff, #6541d9)",
+    boxShadow: "inset 0 1px 0 #ffffff35",
     transition: "transform 0.15s cubic-bezier(.34,1.56,.64,1), box-shadow 0.2s, filter 0.15s",
     _hover: {
       transform: "translateY(-1px)",
-      boxShadow: "0 0 0 1px rgba(52, 211, 153, 0.55), 0 10px 32px -6px rgba(52, 211, 153, 0.85), 0 0 26px rgba(52, 211, 153, 0.35)",
+      boxShadow: "inset 0 1px 0 #ffffff35",
     },
     _active: { transform: "scale(0.97)" },
-    _disabled: { cursor: "default", transform: "none", filter: "grayscale(0.7)", opacity: 0.55, boxShadow: "none" },
+    _disabled: { cursor: "default", transform: "none", background: "#343444", color: "#cccbdc", boxShadow: "none" },
     "& > img": { width: "24px", height: "24px", filter: "drop-shadow(0 2px 4px rgba(6, 78, 59, 0.35))" },
     "& .price": {
       display: "inline-flex",
@@ -849,7 +852,7 @@ const BoostButton = styled("button", {
       borderRadius: "10px",
       fontVariantNumeric: "tabular-nums",
       color: "#ecfdf5",
-      background: "#065f46",
+      background: "#21164e80",
     },
     "& .sheen": {
       position: "absolute",

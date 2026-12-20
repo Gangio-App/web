@@ -49,12 +49,12 @@ const Interface = (props: { children: JSX.Element }) => {
   const viewport = matchMedia("(max-width: 768px)");
   const [mobile, setMobile] = createSignal(viewport.matches);
   const [browsing, setBrowsing] = createSignal(false);
-  const resize = () => { setMobile(viewport.matches); setBrowsing(false); };
+  const resize = () => { setMobile(viewport.matches); };
   viewport.addEventListener("change", resize);
   onCleanup(() => viewport.removeEventListener("change", resize));
   createEffect(() => {
     const path = location.pathname;
-    setBrowsing(/^\/server\/[^/]+\/?$/.test(path));
+    setBrowsing(mobile() && /^\/(?:app|server\/[^/]+)\/?$/.test(path));
   });
   let edge: {x:number; y:number} | undefined;
   const conversation = () => /\/channel\//.test(location.pathname);

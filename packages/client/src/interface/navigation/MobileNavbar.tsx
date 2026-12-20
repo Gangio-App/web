@@ -19,6 +19,8 @@ export function MobileNavbar(props: { browsing: boolean; onBrowse: (open: boolea
   function home() {
     if (location.pathname.startsWith("/server/") || location.pathname.startsWith("/discover")) {
       navigate("/app");
+      props.onBrowse(true);
+      return;
     }
     props.onBrowse(!props.browsing);
   }

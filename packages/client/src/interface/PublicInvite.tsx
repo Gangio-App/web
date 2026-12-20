@@ -3,6 +3,7 @@ import { Match, Show, Switch, createResource } from "solid-js";
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
+import { inviteBgURL } from "@revolt/common/lib/gangio";
 import { CONFIGURATION } from "@revolt/common";
 import { useNavigate } from "@revolt/routing";
 import { CircularProgress } from "@revolt/ui";
@@ -15,6 +16,7 @@ interface InviteFile {
 interface InviteData {
   type: "Server" | "Group";
   code: string;
+  server_id?: string;
   server_name?: string;
   server_icon?: InviteFile;
   server_banner?: InviteFile;
@@ -49,7 +51,12 @@ export function PublicInvite(props: { code: string }) {
 
   const name = () => invite()?.server_name ?? invite()?.channel_name ?? "";
   const icon = () => media("icons", invite()?.server_icon);
-  const banner = () => media("banners", invite()?.server_banner);
+  const banner = () => {
+    const server = invite()?.server_id;
+    const fallback = media("banners", invite()?.server_banner);
+    return [server && /^[A-Z0-9]{26}$/.test(server) && inviteBgURL(server), fallback]
+      .filter(Boolean).map(url => 'url("' + url + '")').join(", ");
+  };
   const initials = () =>
     name()
       .split(/\s+/)
@@ -70,11 +77,11 @@ export function PublicInvite(props: { code: string }) {
   return (
     <Page>
       <Show when={banner()}>
-        <div class="banner" style={{ "background-image": `url("${banner()}")` }} />
+        <div class="banner" style={{ "background-image": banner() }} />
       </Show>
 
       <a class="brand" href="/">
-        <img src="/logo.svg" alt="Gangio" />
+        <img src="/gangio-wordmark.svg" alt="Gangio" />
       </a>
 
       <Card>
@@ -168,9 +175,7 @@ const Page = styled("div", {
       inset: 0,
       backgroundSize: "cover",
       backgroundPosition: "center",
-      opacity: 0.18,
-      filter: "blur(18px)",
-      transform: "scale(1.08)",
+      opacity: 0.74,
     },
     "& .brand": {
       position: "absolute",
@@ -178,7 +183,7 @@ const Page = styled("div", {
       left: "28px",
       height: "28px",
     },
-    "& .brand img": { height: "28px" },
+    "& .brand img": { height: "28px", filter: "brightness(0) invert(1) drop-shadow(0 1px 5px #0006)" },
   },
 });
 
