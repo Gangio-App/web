@@ -255,3 +255,43 @@
 @keyframes rail-reveal {
   from { opacity: 0; translate: 0 -5px }
 }
+
+.rail-drag-preview, .rail-drag-preview * { pointer-events: none !important }
+.rail-drag-preview:not([hidden]) {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 48px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(230px, 85vw);
+  padding: 6px 13px 6px 6px;
+  border-radius: 15px;
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  border: 1px solid var(--gangio-divider);
+  box-shadow: 0 6px 18px #0004;
+  will-change: transform;
+}
+.rail-drag-preview strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+.rail-drag-folder {
+  flex: none;
+  display: grid;
+  place-content: center;
+  grid-template-columns: repeat(2, 14px);
+  gap: 2px;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--folder) 24%, transparent);
+}
+.rail-drag-folder:has(> :only-child) { grid-template-columns: auto }

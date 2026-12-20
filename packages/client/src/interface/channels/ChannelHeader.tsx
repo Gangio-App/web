@@ -304,19 +304,8 @@ export function ChannelHeader(props: Props) {
               const start = target.voiceParticipants.size === 0;
               setRinging(true);
               try {
-                // Call the backend API to initiate the call and notify recipients
-                const response = start && await fetch("/api/call/start", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({
-                    channelId: target.id,
-                    userId: client()?.user?.id,
-                  }),
-                });
-
-                // Connect to the voice channel locally
-                if (response && !response.ok) throw new Error(t`Could not ring this person. Please try again.`);
                 await voice.connect(target);
+                if (voice.channel()?.id !== target.id) return;
 
                 // Only send message if no one is in it
                 if (start) {

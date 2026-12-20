@@ -185,6 +185,12 @@ export function FolderRail(props: {
   });
   const [hover, setHover] = createSignal<{ id: string; zone: DropZone }>();
   const [moving, setMoving] = createSignal("");
+  const previewFolder = () => folder(moving());
+  const previewServers = createMemo(() => {
+    const group = previewFolder();
+    return props.servers.filter(s => group ? group.ids.includes(s.id) : s.id === moving());
+  });
+  let preview!: HTMLDivElement;
   let cancelDrag: (() => void) | undefined;
   onCleanup(() => cancelDrag?.());
 
@@ -194,6 +200,12 @@ export function FolderRail(props: {
     const tile = e.currentTarget as HTMLElement;
     const pointer = e.pointerId;
     let active = false;
+    let width = 0;
+    // Keep native link and image previews out of this pointer gesture.
+    function preventNative(event: DragEvent) {
+      if (tile.contains(event.target as Node)) event.preventDefault();
+    }
+    window.addEventListener("dragstart", preventNative, true);
     function targetAt(event: PointerEvent) {
       const row = document.elementFromPoint(event.clientX, event.clientY)
         ?.closest<HTMLElement>("[data-rail-id]");
@@ -212,8 +224,13 @@ export function FolderRail(props: {
         active = true;
         tile.setPointerCapture(pointer);
         setMoving(source);
+        width = preview.offsetWidth;
       }
       event.preventDefault();
+      const x = event.clientX + width + 20 < window.innerWidth
+        ? event.clientX + 16 : Math.max(4, event.clientX - width - 16);
+      const y = Math.max(4, Math.min(event.clientY - 24, window.innerHeight - 52));
+      preview.style.transform = "translate3d(" + x + "px," + y + "px,0)";
       setHover(targetAt(event));
       let list = tile.parentElement;
       while (list && list.scrollHeight <= list.clientHeight) list = list.parentElement;
@@ -224,6 +241,7 @@ export function FolderRail(props: {
       }
     }
     function cancel() {
+      window.removeEventListener("dragstart", preventNative, true);
       window.removeEventListener("pointermove", move, true);
       window.removeEventListener("pointerup", end, true);
       window.removeEventListener("pointercancel", cancel, true);
@@ -457,6 +475,27 @@ export function FolderRail(props: {
   }
   return (
     <>
+      <Portal>
+        <div ref={preview} class="rail-drag-preview" aria-hidden="true" hidden={!moving()}>
+          <Show when={moving()}>
+            <Show when={previewFolder()} keyed fallback={
+              <Show when={previewServers()[0]} keyed>{s =>
+                <Avatar shape="rounded-square" size={34} src={s.iconURL} fallback={s.name} />
+              }</Show>
+            }>{group =>
+              <div class="rail-drag-folder" style={{ "--folder": group.color }}>
+                <Show when={group.showIcon || state.layout.getSectionState("rail:" + group.id, false)}
+                  fallback={<For each={previewServers().slice(0, 4)}>{s =>
+                    <Avatar shape="rounded-square" size={14} src={s.iconURL} fallback={s.name} />
+                  }</For>}>
+                  <Symbol size={22} fill>{group.icon}</Symbol>
+                </Show>
+              </div>
+            }</Show>
+            <strong>{previewFolder()?.name || previewServers().map(s => s.name).join(", ")}</strong>
+          </Show>
+        </div>
+      </Portal>
       <For each={ids()}>
         {(id) => (
           <Show

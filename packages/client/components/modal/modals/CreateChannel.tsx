@@ -69,10 +69,11 @@ export function CreateChannelModal(
     return true;
   };
 
+  const [seats, setSeats] = createSignal(0);
   async function onSubmit() {
     setBusy(true);
     try {
-      const data = { type: kind() === "Voice" ? "Voice" as const : "Text" as const, name: name().trim() };
+      const data = { ...(kind() === "Voice" && seats() ? { voice: { max_users: seats() } } : {}), type: kind() === "Voice" ? "Voice" as const : "Text" as const, name: name().trim() };
       const channel = isPrivate()
         ? await props.server.createPrivateChannel(data, allowedRoles())
         : await props.server.createChannel(data);
@@ -195,6 +196,16 @@ export function CreateChannelModal(
           </NameRow>
         </div>
 
+        <Show when={kind() === "Voice"}>
+          <label>Room capacity
+            <select style={{display:"block",width:"100%",padding:"10px","border-radius":"10px",background:"var(--md-sys-color-surface-container-high)",color:"inherit"}}
+              value={seats()} onChange={e => setSeats(Number(e.currentTarget.value))}>
+              <For each={[0,2,3,4,5,6,8,10,12,16,20,25,32,50,99]}>{n =>
+                <option value={n}>{n ? n + " people" : "Unlimited"}</option>
+              }</For>
+            </select>
+          </label>
+        </Show>
         <Show when={kind() === "Link"}>
           <div>
             <FieldLabel>

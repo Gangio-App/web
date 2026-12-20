@@ -339,6 +339,10 @@ export class Channel {
    *
    * NB. subject to change as vc(2) goes to production
    */
+  get voiceLimit(): number | undefined {
+    return this.#collection.getUnderlyingObject(this.id).voice?.maxUsers;
+  }
+
   get isVoice(): boolean {
     return (
       this.type === "DirectMessage" ||

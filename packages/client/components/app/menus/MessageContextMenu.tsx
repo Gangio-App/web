@@ -54,7 +54,7 @@ import {
 /**
  * Context menu for messages
  */
-export function MessageContextMenu(props: { message?: Message; file?: File }) {
+export function MessageContextMenu(props: { message?: Message; file?: File; onReply?: () => void; onEdit?: () => void; postUrl?: string }) {
   const user = useUser();
   const state = useState();
   const client = useClient();
@@ -65,6 +65,7 @@ export function MessageContextMenu(props: { message?: Message; file?: File }) {
    * Reply to this message
    */
   function reply() {
+    if (props.onReply) return props.onReply();
     state.draft.addReply(props.message!, user()!.id);
   }
 
@@ -152,6 +153,7 @@ export function MessageContextMenu(props: { message?: Message; file?: File }) {
    * Copy message link to clipboard
    */
   function copyLink() {
+    if (props.postUrl) return void navigator.clipboard.writeText(props.postUrl);
     navigator.clipboard.writeText(
       `${location.origin}${
         props.message!.server ? `/server/${props.message!.server?.id}` : ""
@@ -323,7 +325,7 @@ export function MessageContextMenu(props: { message?: Message; file?: File }) {
         >
           <ContextMenuButton
             icon={MdEdit}
-            onClick={() => state.draft.setEditingMessage(props.message!)}
+            onClick={() => props.onEdit ? props.onEdit() : state.draft.setEditingMessage(props.message!)}
           >
             <Trans>Edit message</Trans>
           </ContextMenuButton>

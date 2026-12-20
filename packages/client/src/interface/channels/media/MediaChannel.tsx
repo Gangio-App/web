@@ -11,6 +11,8 @@ import { useState } from "@revolt/state";
 import { Avatar } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
+import { useSearchParams } from "@revolt/routing";
+import { MessageContextMenu } from "@revolt/app/menus/MessageContextMenu";
 import { ChannelHeader } from "../ChannelHeader";
 
 const QUICK_REACTIONS = ["❤️", "👍", "🔥", "😂", "😮", "🎉"];
@@ -47,7 +49,21 @@ export function MediaChannel(props: { channel: Channel }) {
   const [error, setError] = createSignal<string>();
 
   // Right-hand split panel state
-  const [selectedId, setSelectedId] = createSignal<string | null>(null);
+  const [params, setParams] = useSearchParams();
+  const selectedId = () => typeof params.post === "string" && /^[A-Z0-9]{26}$/.test(params.post) ? params.post : null;
+  const setSelectedId = (id: string | null) => setParams({post: id || undefined}, {scroll:false,replace:!id});
+  const postUrl = (id: string) => location.origin + "/server/" + props.channel.serverId + "/channel/" + props.channel.id + "?post=" + id;
+  let replyInput: HTMLInputElement | undefined;
+  const [editing, setEditing] = createSignal<Message>();
+  const [editText, setEditText] = createSignal("");
+  const messageMenu = (msg: Message, parent: string) => (
+    <MessageContextMenu message={msg} postUrl={postUrl(parent)}
+      onReply={() => {
+        if (selectedId() !== parent) setSelectedId(parent);
+        requestAnimationFrame(() => replyInput?.focus());
+      }}
+      onEdit={() => {setEditText(msg.content ?? ""); setEditing(msg);}} />
+  );
   const [mediaIdx, setMediaIdx] = createSignal(0);
   const [replyText, setReplyText] = createSignal("");
   const [replyBusy, setReplyBusy] = createSignal(false);
@@ -58,21 +74,58 @@ export function MediaChannel(props: { channel: Channel }) {
 
   const [messages, setMessages] = createSignal<Message[]>([]);
   const [loaded, setLoaded] = createSignal(false);
+  const [cursor, setCursor] = createSignal<string>();
+  const [paging, setPaging] = createSignal(false);
+  const [historyError, setHistoryError] = createSignal(false);
+  let generation = 0;
+  async function loadPage(channel: Channel, version: number, before?: string) {
+    setPaging(true);
+    setHistoryError(false);
+    try {
+      const page = await channel.fetchMessages({limit:80, sort:"Latest", before});
+      if (version !== generation) return;
+      setMessages(prev => {
+        const known = new Set(prev.map(m => m.id));
+        return [...prev, ...page.filter(m => !known.has(m.id))].sort((a,b) => b.id.localeCompare(a.id));
+      });
+      setCursor(page.length === 80 ? page[page.length - 1].id : undefined);
+    } catch {
+      if (version === generation) setHistoryError(true);
+    } finally {
+      if (version === generation) {
+        setLoaded(true);
+        setPaging(false);
+      }
+    }
+  }
 
   createEffect(() => {
-    const id = props.channel.id;
+    const channel = props.channel;
+    setCursor();
     setLoaded(false);
-    setSelectedId(null);
+    setMessages([]);
+    setEditing(undefined);
     setComposerOpen(false);
-    props.channel
-      .fetchMessages({ limit: 80 })
-      .then((res) => {
-        if (props.channel.id === id) {
-          setMessages(res ?? []);
-          setLoaded(true);
-        }
-      })
-      .catch(() => setLoaded(true));
+    void loadPage(channel, ++generation);
+  });
+
+  createEffect(() => {
+    const id = selectedId();
+    const channel = props.channel;
+    setMediaIdx(0);
+    setReplyText("");
+    setReactOpen(false);
+    if (!id || !loaded()) return;
+    let stale = false;
+    onCleanup(() => { stale = true; });
+    const cached = client().messages.get(id); // Also handles posts outside the latest page.
+    if (cached?.channelId === channel.id && cached.attachments?.length) {
+      appendMessage(cached);
+      return;
+    }
+    channel.fetchMessage(id).then(msg => {
+      if (!stale && msg.channelId === channel.id && msg.attachments?.length) appendMessage(msg);
+    }).catch(() => { if (!stale) setSelectedId(null); });
   });
 
   const appendMessage = (msg: Message) => {
@@ -83,14 +136,14 @@ export function MediaChannel(props: { channel: Channel }) {
     const onMsg = (msg: Message) => {
       if (msg.channelId === props.channel.id) appendMessage(msg);
     };
-    const onDel = (msg: Message) => {
+    const onDel = (msg: Pick<Message, "id" | "channelId">) => {
       if (msg.channelId === props.channel.id) {
         setMessages((prev) => prev.filter((m) => m.id !== msg.id));
         if (selectedId() === msg.id) setSelectedId(null);
       }
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !editing()) {
         if (reactOpen()) setReactOpen(false);
         else if (composerOpen() && !busy()) setComposerOpen(false);
         else if (selectedId()) setSelectedId(null);
@@ -124,10 +177,8 @@ export function MediaChannel(props: { channel: Channel }) {
   }
 
   function copyPostLink() {
-    const url = props.channel.serverId
-      ? `${location.origin}/server/${props.channel.serverId}/channel/${props.channel.id}`
-      : location.href;
-    navigator.clipboard.writeText(url);
+    if (!selectedId()) return;
+    navigator.clipboard.writeText(postUrl(selectedId()!));
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   }
@@ -375,6 +426,25 @@ export function MediaChannel(props: { channel: Channel }) {
               </FilterRow>
             </Show>
 
+            <Show when={editing()} keyed>{msg =>
+              <dialog class="gangio-message-prompt" ref={el => queueMicrotask(() => { if (el.isConnected) el.showModal(); })}
+                onClose={() => setEditing(undefined)} aria-label="Edit message">
+                <h2>Edit message</h2>
+                <textarea rows={5} value={editText()} onInput={e => setEditText(e.currentTarget.value)} />
+                <footer>
+                  <button type="button" onClick={() => setEditing(undefined)}>Cancel</button>
+                  <button type="button" disabled={!editText().trim() || busy()} onClick={async () => {
+                    setBusy(true);
+                    try {
+                      await msg.edit({content:editText().trim()});
+                      setMessages(prev => [...prev]);
+                      setEditing(undefined);
+                    } catch (error) { window.alert(error instanceof Error ? error.message : "Could not save your edit."); }
+                    finally { setBusy(false); }
+                  }}>Save</button>
+                </footer>
+              </dialog>
+            }</Show>
             <Grid data-post-grid="" data-list={viewMode() === "list" ? "" : undefined}>
               <Show
                 when={mediaPosts().length > 0 || !loaded()}
@@ -394,13 +464,14 @@ export function MediaChannel(props: { channel: Channel }) {
                   {(msg) => {
                     const first = () => msg.attachments?.[0];
                     const isVideo = () => first()?.metadata?.type === "Video";
-                    const url = () => first()?.url ?? `/autumn/attachments/${first()?.id}`;
-                    const author = () => msg.author ?? client().users.get(msg.authorId);
+                    const url = () => first()?.createFileURL() ?? `/autumn/attachments/${first()?.id}`;
+                    const author = () => msg.author ?? client().users.get(msg.authorId ?? "");
                     const parsed = () => parsePost(msg);
                     const replyCount = () => repliesFor(msg.id).length;
                     return (
                       <PostCard
                         type="button"
+                        use:floating={{contextMenu: () => messageMenu(msg, msg.id)}}
                         data-active={selectedId() === msg.id ? "" : undefined}
                         onClick={() => {
                           setMediaIdx(0);
@@ -437,6 +508,14 @@ export function MediaChannel(props: { channel: Channel }) {
                 </For>
               </Show>
             </Grid>
+            <Show when={cursor() || historyError()}>
+              <FilterRow>
+                <button class="sort-pill" type="button" disabled={paging()}
+                  onClick={() => void loadPage(props.channel, generation, cursor())}>
+                  {paging() ? "Loading…" : historyError() ? "Retry loading posts" : "Load older posts and replies"}
+                </button>
+              </FilterRow>
+            </Show>
           </FeedInner>
         </FeedScroller>
 
@@ -446,8 +525,8 @@ export function MediaChannel(props: { channel: Channel }) {
             const atts = () => post().attachments ?? [];
             const active = () => atts()[mediaIdx()] ?? atts()[0];
             const isVideo = () => active()?.metadata?.type === "Video";
-            const url = () => active()?.url ?? `/autumn/attachments/${active()?.id}`;
-            const author = () => post().author ?? client().users.get(post().authorId);
+            const url = () => active()?.createFileURL() ?? `/autumn/attachments/${active()?.id}`;
+            const author = () => post().author ?? client().users.get(post().authorId ?? "");
             const parsed = () => parsePost(post());
             const postReplies = () => repliesFor(post().id);
 
@@ -474,7 +553,7 @@ export function MediaChannel(props: { channel: Channel }) {
                 </div>
 
                 <div class="panel-scroll">
-                  <div class="op-block">
+                  <div class="op-block" use:floating={{contextMenu: () => messageMenu(post(), post().id)}}>
                     <div class="op-meta">
                       <Avatar size={32} src={author()?.animatedAvatarURL} fallback={author()?.displayName} />
                       <span class="name">{author()?.displayName || author()?.username || t`Member`}</span>
@@ -493,7 +572,7 @@ export function MediaChannel(props: { channel: Channel }) {
                               alt={parsed().title}
                               style={{ cursor: "zoom-in" }}
                               onClick={() =>
-                                active() && openModal({ type: "image_viewer", attachment: active()! })
+                                active() && openModal({ type: "image_viewer", file: active()! })
                               }
                             />
                           }
@@ -523,7 +602,7 @@ export function MediaChannel(props: { channel: Channel }) {
                       <div class="rx-row">
                         <For each={[...post().reactions.entries()]}>
                           {([emoji, users]) => {
-                            const mine = () => !!client().user?.id && users.has(client().user.id);
+                            const mine = () => users.has(client().user?.id ?? "");
                             return (
                               <button
                                 type="button"
@@ -582,9 +661,9 @@ export function MediaChannel(props: { channel: Channel }) {
                     >
                       <For each={postReplies()}>
                         {(rep) => {
-                          const rAuthor = () => rep.author ?? client().users.get(rep.authorId);
+                          const rAuthor = () => rep.author ?? client().users.get(rep.authorId ?? "");
                           return (
-                            <div class="rep">
+                            <div class="rep" use:floating={{contextMenu: () => messageMenu(rep, post().id)}}>
                               <Avatar size={28} src={rAuthor()?.animatedAvatarURL} fallback={rAuthor()?.displayName} />
                               <div class="rbody">
                                 <strong>{rAuthor()?.displayName || rAuthor()?.username || t`Member`}</strong>
@@ -616,6 +695,7 @@ export function MediaChannel(props: { channel: Channel }) {
                   }}
                 >
                   <input
+                    ref={replyInput}
                     value={replyText()}
                     placeholder={t`Send a message in "${parsed().title || props.channel.name}"`}
                     onInput={(e) => setReplyText(e.currentTarget.value)}

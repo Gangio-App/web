@@ -425,7 +425,10 @@ class Voice {
   connect(channel: Channel, auth?: { url: string; token: string }) {
     if (!auth && this.#pendingJoin?.id === channel.id) return this.#pendingJoin.promise;
     const version = ++this.#joinVersion;
-    const promise = this.#join(channel, version, auth).finally(() => {
+    const promise = this.#join(channel, version, auth).catch(error => {
+      // A newer selection or an explicit hang-up supersedes this attempt.
+      if (version === this.#joinVersion) throw error;
+    }).finally(() => {
       if (this.#pendingJoin?.promise === promise) this.#pendingJoin = undefined;
     });
     this.#pendingJoin = { id: channel.id, promise };
@@ -544,6 +547,13 @@ class Voice {
     });
 
     room.addListener("disconnected", (reason?: DisconnectReason) => {
+      if (this.room() !== room) return;
+      // Issuing a token for the next room can evict this session first.
+      // Clean up just the old room without cancelling the pending join.
+      if (this.#pendingJoin && this.#pendingJoin.id !== channel.id) {
+        this.#leaveRoom();
+        return;
+      }
       // kicked from the channel by someone with Move Members: leave properly
       if (reason === DisconnectReason.PARTICIPANT_REMOVED) {
         void playSound("user_leave_voice");
@@ -571,6 +581,10 @@ class Voice {
       if (this.room() === room) this.#leaveRoom();
       throw error;
     }
+  }
+
+  switchingFrom(id: string) {
+    return this.channel()?.id === id && !!this.#pendingJoin && this.#pendingJoin.id !== id;
   }
 
   disconnect() {
@@ -843,10 +857,10 @@ export function VoiceContext(props: { children: JSX.Element }) {
     const c = client();
     if (!c) return;
     const onMove = async (move: { from: string; to: string; node: string; token: string }) => {
-      if (voice.channel()?.id !== move.from) return;
+      if (voice.channel()?.id !== move.from || voice.switchingFrom(move.from)) return;
       const target = c.channels.get(move.to);
       const url = await nodeUrl(move.node);
-      if (!target || !url) return;
+      if (!target || !url || voice.channel()?.id !== move.from || voice.switchingFrom(move.from)) return;
 
       // looking at the old channel's call? follow the move
       const viewingOld = location.pathname.includes(move.from);

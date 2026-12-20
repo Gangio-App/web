@@ -80,7 +80,7 @@ export function InboxModal(props: DialogProps & Modals & { type: "inbox" }) {
       .filter((channel: any) => {
         if (channel.type !== "DirectMessage" || !channel.unread) return false;
         const last = client().messages.get(channel.lastMessageId);
-        return !!last?.contentPlain?.includes("/invite/");
+        return !!last && last.authorId === channel.recipient?.id && last.authorId !== client().user?.id && !!last.contentPlain?.includes("/invite/");
       })
       .sort(byLatest),
   );

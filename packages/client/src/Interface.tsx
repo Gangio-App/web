@@ -1,6 +1,6 @@
-import { JSX, Match, Show, Switch, createEffect, createMemo } from "solid-js";
+import { JSX, Match, Show, Switch, createEffect, createMemo, onCleanup } from "solid-js";
 
-import { Server } from "stoat.js";
+import { Server, type Channel } from "stoat.js";
 import { styled } from "styled-system/jsx";
 
 import { ChannelContextMenu, ServerContextMenu } from "@revolt/app";
@@ -195,61 +195,23 @@ const Interface = (props: { children: JSX.Element }) => {
     const cl = client();
     if (!cl || !cl.user) return;
 
-    // Use current protocol for WS connection
-    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const host = window.location.host;
-    const ws = new WebSocket(`${protocol}//${host}/api/call/?userId=${cl.user.id}`);
-
-    // Request notification permission on mount
-    if (Notification.permission === "default") {
-      Notification.requestPermission();
-    }
-
-    ws.onmessage = (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        if (data.type === "CALL_INITIATED") {
-          const channel = cl.channels.get(data.channelId);
-          const caller = cl.users.get(data.callerId);
-
-          if (channel) {
-            // Show the modal regardless of focus
-            openModal({
-              type: "incoming_call",
-              channel,
-              caller,
-            });
-
-            // Show a browser notification if not focused and allowed by settings
-            const notifyCalls = localStorage.getItem("notify_incoming_calls") !== "0";
-            if (
-              Notification.permission === "granted" &&
-              notifyCalls
-            ) {
-              const notification = new Notification(t`Incoming Call`, {
-                body: t`Incoming call from ${caller?.username || "Unknown"}`,
-                icon: caller?.avatarURL,
-                tag: `call:${data.channelId}`,
-                badge: "/assets/web/android-chrome-512x512.png",
-              });
-
-              notification.onclick = () => {
-                window.focus();
-                openModal({
-                  type: "incoming_call",
-                  channel,
-                  caller,
-                });
-              };
-            }
-          }
-        }
-      } catch (e) {
-        console.error("Failed to process call event:", e);
-      }
+    // Only live joins on the authenticated gateway can ring a recipient.
+    // Hydrating the participant list after reconnect must stay silent.
+    const lastRing = new Map<string, number>();
+    const ring = (channel: Channel, userId: string) => {
+      const me = cl.user;
+      if (!me || channel.type !== "DirectMessage" || userId === me.id ||
+          !channel.recipientIds.has(userId) || channel.voiceParticipants.has(me.id) ||
+          state.notifications.isMuted(channel) || localStorage.getItem("notify_incoming_calls") === "0") return;
+      const caller = cl.users.get(userId);
+      if (!caller || caller.relationship === "Blocked" || caller.relationship === "BlockedOther" ||
+          me.status?.presence === "Busy" || me.status?.presence === "Focus") return;
+      if (Date.now() - (lastRing.get(channel.id) ?? 0) < 5000) return;
+      lastRing.set(channel.id, Date.now());
+      openModal({type: "incoming_call", channel, caller});
     };
-
-    return () => ws.close();
+    cl.on("voiceJoin", ring);
+    onCleanup(() => { cl.off("voiceJoin", ring); });
   });
 
   createEffect(() => {

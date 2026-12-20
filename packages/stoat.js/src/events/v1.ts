@@ -967,7 +967,7 @@ export async function handleEvent(
           event.state.id,
           new VoiceParticipant(client, event.state),
         );
-        // todo: event
+        client.emit("voiceJoin", channel, event.state.id);
       }
       break;
     }

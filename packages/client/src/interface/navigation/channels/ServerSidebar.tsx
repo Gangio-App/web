@@ -40,7 +40,7 @@ import { boostFor, channelMetaFor, perksFor, serverBoostLevel } from "@revolt/co
 import { KeybindAction, createKeybind } from "@revolt/keybinds";
 import { TextWithEmoji } from "@revolt/markdown";
 import { useModals } from "@revolt/modal";
-import { useNavigate } from "@revolt/routing";
+import { useNavigate, useSearchParams } from "@revolt/routing";
 import { useVoice } from "@revolt/rtc";
 import { useState } from "@revolt/state";
 import {
@@ -1116,6 +1116,11 @@ function Entry(
               </OverflowingText>
             </span>
           </span>
+          <Show when={props.channel.isVoice && props.channel.voiceLimit}>
+            <small style={{"font-variant-numeric":"tabular-nums","font-size":"12px","white-space":"nowrap"}}>
+              {props.channel.voiceParticipants.size} / {props.channel.voiceLimit}
+            </small>
+          </Show>
           <Show when={alertState()}>
             <span class="alert">
               <Unreads
@@ -1170,6 +1175,9 @@ function Entry(
     </a>
       <VoiceChannelPreview channel={props.channel} />
       <Show when={props.channel.type === "TextChannel"}>
+        <Show when={meta()?.kind === "media" && props.currentId === props.channel.id}>
+          <MediaPostRow parent={props.channel} />
+        </Show>
         <ThreadRows parent={props.channel} currentId={props.currentId} />
       </Show>
       <Show when={note()}>
@@ -1330,6 +1338,24 @@ const ChannelIcon = styled("img", {
 /**
  * Open threads under their channel, hooked on with a little corner line
  */
+function MediaPostRow(props: {parent: Channel}) {
+  const [params] = useSearchParams();
+  const client = useClient();
+  const post = createMemo(() => {
+    if (typeof params.post !== "string") return;
+    const message = client().messages.get(params.post);
+    return message?.channelId === props.parent.id && message.attachments?.length ? message : undefined;
+  });
+  return <Show when={post()}>{msg =>
+    <div class={threadList}>
+      <a class="thread" data-active="true" href={props.parent.path + "?post=" + msg().id}>
+        <span class="hook" />
+        <span class="name">{msg().content?.split("\n")[0] || msg().attachments?.[0]?.filename}</span>
+      </a>
+    </div>
+  }</Show>;
+}
+
 function ThreadRows(props: { parent: Channel; currentId?: string }) {
   const client = useClient();
   const threads = createMemo(() =>

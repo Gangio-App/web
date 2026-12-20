@@ -54,6 +54,7 @@ export default function ChannelOverview(props: ChannelSettingsProps) {
   const editGroup = createFormGroup({
     name: createFormControl(props.channel.name),
     description: createFormControl(props.channel.description || ""),
+    seats: createFormControl(String(props.channel.voiceLimit ?? 0)),
     slowMode: createFormControl(currentSlowmode()),
     icon: createFormControl<string | File[] | null>(
       props.channel.animatedIconURL,
@@ -68,6 +69,7 @@ export default function ChannelOverview(props: ChannelSettingsProps) {
     const meta = currentMeta();
     editGroup.controls.name.setValue(props.channel.name);
     editGroup.controls.description.setValue(props.channel.description || "");
+    editGroup.controls.seats.setValue(String(props.channel.voiceLimit ?? 0));
     editGroup.controls.slowMode.setValue(currentSlowmode());
     editGroup.controls.icon.setValue(props.channel.animatedIconURL ?? null);
     editGroup.controls.customIcon.setValue(meta?.icon ?? null);
@@ -157,7 +159,12 @@ export default function ChannelOverview(props: ChannelSettingsProps) {
       );
     }
 
+    if (props.channel.isVoice && editGroup.controls.seats.isDirty) {
+      const limit = Number(editGroup.controls.seats.value);
+      changes.voice = limit ? { max_users: limit } : {};
+    }
     const onlyMetaOrSlowmode =
+      !changes.voice &&
       !changes.name &&
       changes.description === undefined &&
       !changes.icon &&
@@ -264,6 +271,18 @@ export default function ChannelOverview(props: ChannelSettingsProps) {
         description={<Trans>Control how fast people can talk and who can see this channel.</Trans>}
       >
         <SettingsCard>
+          <Show when={isVoice()}>
+            <SettingsRow icon="groups" title="Room capacity"
+              description="Members who manage channels can join a full room."
+              control={<Dropdown width="150px" label="Room capacity"
+                value={editGroup.controls.seats.value}
+                options={[...new Set([0,2,3,4,5,6,8,10,12,16,20,25,32,50,99,props.channel.voiceLimit ?? 0])].map(n => ({value:String(n),label:n ? n + " people" : "Unlimited"}))}
+                onChange={value => {
+                  editGroup.controls.seats.setValue(value);
+                  editGroup.controls.seats.markDirty(true);
+                }} />}
+            />
+          </Show>
           <Show when={!isVoice()}>
             <SettingsRow
               icon="timer"
