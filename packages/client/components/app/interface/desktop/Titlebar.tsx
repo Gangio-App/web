@@ -1,5 +1,4 @@
-import { Match, Show, Switch, createEffect, createSignal, createMemo } from "solid-js";
-import { Motion, Presence } from "solid-motionone";
+import { Match, Show, Switch, createEffect, createSignal, createMemo, onCleanup } from "solid-js";
 
 import { css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
@@ -109,188 +108,182 @@ export function Titlebar() {
     setIsMaximised((t) => !t);
   }
 
+  // Avoid flashing a notice for routine initial handshakes.
+  const [slowConnection, setSlowConnection] = createSignal(false);
+  createEffect(() => {
+    setSlowConnection(false);
+    if (lifecycle.state() !== State.Connecting) return;
+    const timer = setTimeout(() => setSlowConnection(true), 800);
+    onCleanup(() => clearTimeout(timer));
+  });
+  const showStatus = () => isDisconnected() &&
+    (lifecycle.state() !== State.Connecting || slowConnection());
+
   return (
-    <Presence>
-      <Show
-        when={
-          (window.native && window.desktopConfig?.get().customFrame) ||
-          isDisconnected()
-        }
-      >
-        <Motion.div
-          initial={{ height: 0 }}
-          animate={{ height: "29px" }}
-          exit={{ height: 0 }}
+    <Show when={(window.native && window.desktopConfig?.get().customFrame) || showStatus()}>
+      <Base disconnected={showStatus()}>
+        <Title
+          style={{
+            "-webkit-user-select": "none",
+            "-webkit-app-region": "drag",
+          }}
         >
-          <Base disconnected={isDisconnected()}>
-            <Title
-              style={{
-                "-webkit-user-select": "none",
-                "-webkit-app-region": "drag",
-              }}
-            >
-              <Wordmark
-                class={css({
-                  height: "18px",
-                  marginBlockStart: "1px",
-                })}
-              />{" "}
-              <Show when={import.meta.env.DEV}>
-                <MdBuild {...symbolSize(16)} />
+          <Wordmark
+            class={css({
+              height: "18px",
+              marginBlockStart: "1px",
+            })}
+          />{" "}
+          <Show when={import.meta.env.DEV}>
+            <MdBuild {...symbolSize(16)} />
+          </Show>
+        </Title>
+        <DragHandle
+          style={{
+            "-webkit-user-select": "none",
+            "-webkit-app-region": "drag",
+          }}
+        >
+          <AbsoluteCenter>
+            <ContextContainer>
+              <Show when={context()}>
+                {(ctx: any) => (
+                  <>
+                    <Show
+                      when={typeof ctx.icon === "string"}
+                      fallback={ctx.icon}
+                    >
+                      <Avatar
+                        src={ctx.icon as string}
+                        fallback={ctx.name}
+                        size={16}
+                        shape="rounded-square"
+                      />
+                    </Show>
+                    <ContextName>{ctx.name}</ContextName>
+                  </>
+                )}
               </Show>
-            </Title>
-            <DragHandle
-              style={{
-                "-webkit-user-select": "none",
-                "-webkit-app-region": "drag",
-              }}
-            >
-              <AbsoluteCenter>
-                <ContextContainer>
-                  <Show when={context()}>
-                    {(ctx: any) => (
-                      <>
-                        <Show
-                          when={typeof ctx.icon === "string"}
-                          fallback={ctx.icon}
-                        >
-                          <Avatar
-                            src={ctx.icon as string}
-                            fallback={ctx.name}
-                            size={16}
-                            shape="rounded-square"
-                          />
-                        </Show>
-                        <ContextName>{ctx.name}</ContextName>
-                      </>
-                    )}
-                  </Show>
-                </ContextContainer>
-
-                <Show when={lifecycle.state() !== State.Connected}>
-                  <StatusText>
-                    <Switch>
-                      <Match when={lifecycle.state() === State.Connecting}>
-                        Connecting
-                      </Match>
-                      <Match when={lifecycle.state() === State.Disconnected}>
-                        Disconnected
-                        <a
-                          onClick={() =>
-                            lifecycle.transition({
-                              type: TransitionType.Retry,
-                            })
-                          }
-                          style={{ "-webkit-app-region": "no-drag", cursor: "pointer" }}
-                        >
-                          <strong> (reconnect now)</strong>
-                        </a>
-                      </Match>
-                      <Match when={lifecycle.state() === State.Reconnecting}>
-                        Reconnecting
-                      </Match>
-                      <Match when={lifecycle.state() === State.Offline}>
-                        Device is offline
-                        <a
-                          onClick={() =>
-                            lifecycle.transition({
-                              type: TransitionType.Retry,
-                            })
-                          }
-                          style={{ "-webkit-app-region": "no-drag", cursor: "pointer" }}
-                        >
-                          <strong> (reconnect now)</strong>
-                        </a>
-                      </Match>
-                    </Switch>
-                  </StatusText>
-                </Show>
-              </AbsoluteCenter>
-
-              <Show when={pendingUpdate() || desktopUpdateReady() || desktopUpdateDownloading()}>
-                <div style={{ "-webkit-app-region": "no-drag" }}>
-                  <Button
-                    size="sm"
-                    disabled={desktopUpdateDownloading()}
-                    onPress={() => {
-                      if (desktopUpdateReady()) {
-                        window.native.restartToUpdate();
-                      } else {
-                        pendingUpdate()?.();
+            </ContextContainer>
+            <Show when={showStatus()}>
+              <StatusText>
+                <Switch>
+                  <Match when={lifecycle.state() === State.Connecting}>
+                    Connecting
+                  </Match>
+                  <Match when={lifecycle.state() === State.Disconnected}>
+                    Disconnected
+                    <a
+                      onClick={() =>
+                        lifecycle.transition({
+                          type: TransitionType.Retry,
+                        })
                       }
-                    }}
-                  >
-                    <Switch>
-                      <Match when={desktopUpdateDownloading()}>
-                        Downloading...
-                      </Match>
-                      <Match when={desktopUpdateReady()}>
-                        Restart to Update
-                      </Match>
-                      <Match when={true}>
-                        Update
-                      </Match>
-                    </Switch>
-                  </Button>
-                </div>
-              </Show>
-            </DragHandle>
-
-            <ActionsArea>
-              <ActionAreaButton
-                style={{ "-webkit-app-region": "no-drag" }}
-                onClick={(e) => {
-                  const rect = e.currentTarget.getBoundingClientRect();
-                  openModal({
-                    type: "inbox",
-                    anchor: {
-                      top: rect.bottom + 6,
-                      right: Math.max(8, window.innerWidth - rect.right - 8),
-                    },
-                  });
+                      style={{ "-webkit-app-region": "no-drag", cursor: "pointer" }}
+                    >
+                      <strong> (reconnect now)</strong>
+                    </a>
+                  </Match>
+                  <Match when={lifecycle.state() === State.Reconnecting}>
+                    Reconnecting
+                  </Match>
+                  <Match when={lifecycle.state() === State.Offline}>
+                    Device is offline
+                    <a
+                      onClick={() =>
+                        lifecycle.transition({
+                          type: TransitionType.Retry,
+                        })
+                      }
+                      style={{ "-webkit-app-region": "no-drag", cursor: "pointer" }}
+                    >
+                      <strong> (reconnect now)</strong>
+                    </a>
+                  </Match>
+                </Switch>
+              </StatusText>
+            </Show>
+          </AbsoluteCenter>
+          <Show when={pendingUpdate() || desktopUpdateReady() || desktopUpdateDownloading()}>
+            <div style={{ "-webkit-app-region": "no-drag" }}>
+              <Button
+                size="sm"
+                disabled={desktopUpdateDownloading()}
+                onPress={() => {
+                  if (desktopUpdateReady()) {
+                    window.native.restartToUpdate();
+                  } else {
+                    pendingUpdate()?.();
+                  }
                 }}
               >
-                <Ripple />
-                <MdInbox {...symbolSize(20)} />
-              </ActionAreaButton>
-              <ActionAreaButton
-                style={{ "-webkit-app-region": "no-drag" }}
-                onClick={() => openModal({ type: "changelog" })}
+                <Switch>
+                  <Match when={desktopUpdateDownloading()}>
+                    Downloading...
+                  </Match>
+                  <Match when={desktopUpdateReady()}>
+                    Restart to Update
+                  </Match>
+                  <Match when={true}>
+                    Update
+                  </Match>
+                </Switch>
+              </Button>
+            </div>
+          </Show>
+        </DragHandle>
+        <ActionsArea>
+          <ActionAreaButton
+            style={{ "-webkit-app-region": "no-drag" }}
+            onClick={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              openModal({
+                type: "inbox",
+                anchor: {
+                  top: rect.bottom + 6,
+                  right: Math.max(8, window.innerWidth - rect.right - 8),
+                },
+              });
+            }}
+          >
+            <Ripple />
+            <MdInbox {...symbolSize(20)} />
+          </ActionAreaButton>
+          <ActionAreaButton
+            style={{ "-webkit-app-region": "no-drag" }}
+            onClick={() => openModal({ type: "changelog" })}
+          >
+            <Ripple />
+            <MdHelp {...symbolSize(20)} />
+          </ActionAreaButton>
+          <Show when={window.native}>
+            <Separator />
+            <Action onClick={window.native.minimise}>
+              <Ripple />
+              <MdMinimize {...symbolSize(18)} />
+            </Action>
+            <Action onClick={maximise}>
+              <Ripple />
+              <Show
+                when={isMaximised()}
+                fallback={<MdExpandContent {...symbolSize(16)} />}
               >
-                <Ripple />
-                <MdHelp {...symbolSize(20)} />
-              </ActionAreaButton>
-
-              <Show when={window.native}>
-                <Separator />
-                <Action onClick={window.native.minimise}>
-                  <Ripple />
-                  <MdMinimize {...symbolSize(18)} />
-                </Action>
-                <Action onClick={maximise}>
-                  <Ripple />
-                  <Show
-                    when={isMaximised()}
-                    fallback={<MdExpandContent {...symbolSize(16)} />}
-                  >
-                    <MdCollapseContent {...symbolSize(16)} />
-                  </Show>
-                </Action>
-                <Action
-                  onClick={window.native.close}
-                  class={css({
-                    _hover: { bg: "var(--md-sys-color-error) !important", color: "white" },
-                  })}
-                >
-                  <Ripple />
-                  <MdClose {...symbolSize(18)} />
-                </Action>
+                <MdCollapseContent {...symbolSize(16)} />
               </Show>
-            </ActionsArea>
-          </Base>
-        </Motion.div>
-      </Show>
-    </Presence>
+            </Action>
+            <Action
+              onClick={window.native.close}
+              class={css({
+                _hover: { bg: "var(--md-sys-color-error) !important", color: "white" },
+              })}
+            >
+              <Ripple />
+              <MdClose {...symbolSize(18)} />
+            </Action>
+          </Show>
+        </ActionsArea>
+      </Base>
+    </Show>
   );
 }
 

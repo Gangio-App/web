@@ -8,6 +8,7 @@ import { useClient } from "@revolt/client";
 import { activityFor, frameFor, watchActivity, liveFetch } from "@revolt/common/lib/gangio";
 import { useModals } from "@revolt/modal";
 import { useNavigate } from "@revolt/routing";
+import { VoiceTime } from "./VoiceTime";
 import { useVoice } from "@revolt/rtc";
 import { Avatar, UserStatus } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
@@ -131,6 +132,7 @@ export function ActiveNow() {
 function CallCard(props: { channel: Channel; users: User[] }) {
   const navigate = useNavigate();
   const voice = useVoice();
+  const client = useClient();
   const inCall = () => voice.channel()?.id === props.channel.id;
 
   return (
@@ -152,6 +154,7 @@ function CallCard(props: { channel: Channel; users: User[] }) {
           </strong>
           <span>{props.channel.server?.name ?? props.users.map((u) => u.displayName).join(", ")}</span>
         </div>
+        <VoiceTime channel={props.channel} userId={inCall() ? client().user?.id : undefined} />
       </div>
       <div class="bottom">
         <div class="faces">

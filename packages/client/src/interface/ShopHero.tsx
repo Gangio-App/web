@@ -1,3 +1,4 @@
+import "./shopHeader.css";
 import { JSX, Show, onCleanup, onMount } from "solid-js";
 
 import { Trans } from "@lingui-solid/solid/macro";
@@ -37,7 +38,7 @@ export function ShopHero(props: {
   });
 
   return (
-    <Stage ref={stage}>
+    <Stage ref={stage} data-shop-header={props.title == null ? "" : undefined}>
       <div class="art" aria-hidden="true">
         <img src={ART} alt="" draggable={false} />
         <span class="vignette" />
@@ -54,7 +55,7 @@ export function ShopHero(props: {
       <div class="copy">
         <h1>{props.title ?? <Trans>Gang Shop</Trans>}</h1>
         <p class="lead">
-          {props.lead ?? <Trans>Frames, name styles and typing vibes to make your profile yours. Earn coins by hanging out.</Trans>}
+          {props.lead ?? <Trans>Customize your profile with avatar frames, name styles and typing effects.</Trans>}
         </p>
         <div class="chips">
           <span class="wallet">

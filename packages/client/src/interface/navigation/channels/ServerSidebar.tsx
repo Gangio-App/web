@@ -57,6 +57,7 @@ import {
   symbolSize,
   typography,
 } from "@revolt/ui";
+import { VoiceTime } from "../../VoiceTime";
 import { VoiceChannelPreview } from "@revolt/ui/components/features/voice/VoiceChannelPreview";
 import { createDragHandle } from "@revolt/ui/components/utils/Draggable";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
@@ -1116,6 +1117,9 @@ function Entry(
               </OverflowingText>
             </span>
           </span>
+          <Show when={props.channel.isVoice && props.channel.voiceParticipants.size > 0}>
+            <VoiceTime channel={props.channel} />
+          </Show>
           <Show when={props.channel.isVoice && props.channel.voiceLimit}>
             <small style={{"font-variant-numeric":"tabular-nums","font-size":"12px","white-space":"nowrap"}}>
               {props.channel.voiceParticipants.size} / {props.channel.voiceLimit}

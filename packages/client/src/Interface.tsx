@@ -297,7 +297,7 @@ const Interface = (props: { children: JSX.Element }) => {
               }}
               data-phone-pane={mobile() ? browsing() ? "list" : "page" : undefined}
               disconnected={isDisconnected()}
-              style={{ "flex-grow": 1, "min-height": 0 }}
+              style={{ flex: "1 1 0%", "min-height": 0 }}
               onDragOver={(e) => {
                 if (e.dataTransfer) e.dataTransfer.dropEffect = "none";
               }}
@@ -351,7 +351,6 @@ const Interface = (props: { children: JSX.Element }) => {
 const Layout = styled("div", {
   base: {
     display: "flex",
-    height: "100%",
     minWidth: 0,
 
     "@media (max-width: 768px)": {

@@ -29,6 +29,7 @@
 </script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Group chat, voice and video for friends | Gangio","url":"https://gangio.chromemt2.fun/","description":"Talk, stream games and share clips with friends on Gangio. Join a voice channel, build your own server or hang out in a 3D room.","isPartOf":{"@type":"WebSite","name":"Gangio","url":"https://gangio.chromemt2.fun","publisher":{"@type":"Organization","name":"XCENT, LLC"}}}</script>
 <link rel="stylesheet" href="/site/night.css?v=068">
+<style>@media(max-width: 700px){.home .intro .actions .dark{display:none}}</style>
 </head>
 <body id="top" class="home">
 <header class="wrap">
@@ -380,29 +381,6 @@
 </div>
 </div>
 </footer>
-<script>
-(()=>{
- const ua=navigator.userAgent, platform=navigator.userAgentData?.platform||navigator.platform||'';
- const ios=/iPhone|iPad|iPod/.test(ua)||(/Mac/.test(platform)&&navigator.maxTouchPoints>1);
- const id=ios?'ios':/Android/.test(ua)?'android':/Win/.test(platform)?'windows':/Mac/.test(platform)?'mac':/Linux/.test(platform)?'linux':'';
- const mobile=ios||id==='android'||navigator.userAgentData?.mobile||/Mobile/.test(ua);
- const dl=document.body.classList.contains('download');
- const destination='/download';
- const button=document.querySelector('.actions .white');
- if(button && (!dl||mobile)){
-  button.classList.remove('os');
-  button.textContent=({windows:'Download for Windows',mac:'Download for Mac',ios:'Download iOS beta',android:'Android · Coming soon',linux:'View Linux options'})[id]||'Download';
-  button.href=destination;
- }
- if(mobile){
-  document.body.classList.add('portable');
-  document.querySelectorAll('header .btn,.end .btn').forEach(a=>{a.textContent='Download';a.href=destination});
-  const secondary=document.querySelector('.actions .dark');
-  if(secondary) secondary.remove();
-  const copy=document.querySelector('.home .intro p');
-  if(copy)copy.textContent='Jump into voice, watch the final round or send a clip to the group chat.';
- }
-})();
-</script>
+
 </body>
 </html>

@@ -5,6 +5,7 @@ import { styled } from "styled-system/jsx";
 
 import { useModals } from "@revolt/modal";
 import { useNavigate } from "@revolt/routing";
+import { VoiceTime } from "../VoiceTime";
 import { useVoice } from "@revolt/rtc";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import { roomView } from "@revolt/rtc/room/view";
@@ -130,6 +131,9 @@ export function VoiceConnected() {
                 <Trans>Connecting…</Trans>
               </Match>
             </Switch>
+            <Show when={!connecting() && voice.channel()}>{channel =>
+              <VoiceTime channel={channel()} userId={client().user?.id} />
+            }</Show>
           </button>
           <button
             class="icon"
