@@ -17,14 +17,16 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:image" content="https://gangio.chromemt2.fun/site/cover.jpg">
 <meta property="og:image:alt" content="Friends gaming together with Gangio on desktop and phone">
-<link rel="icon" href="/site/app.png">
+<link rel="icon" href="/site/favicon.ico">
+<link rel="apple-touch-icon" href="/site/app.png?v=purple">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#322092">
+<meta name="theme-color" content="#0b071c">
 <link rel="preload" href="/site/head.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site/launch.css?v=7">
 <script defer src="/site/launch.js?v=7">
 </script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Voice, video and streaming | Gangio","url":"https://gangio.chromemt2.fun/features/voice","description":"Talk, turn on your camera or let friends watch your screen. Jump between the call grid and a 3D room.","isPartOf":{"@type":"WebSite","name":"Gangio","url":"https://gangio.chromemt2.fun","publisher":{"@type":"Organization","name":"XCENT, LLC"}}}</script>
+<link rel="stylesheet" href="/site/night.css?v=068">
 </head>
 <body id="top" class="voice">
 <header class="wrap">
@@ -47,7 +49,7 @@
 </nav>
 <a class="btn white" href="/app">Open Gangio</a>
 </header>
-<div class="sky">
+<div class="sky"><div class="orbit" aria-hidden="true"><i></i></div>
 <div class="hero wrap">
 <div class="intro">
 <h1>Join the<br>
@@ -179,7 +181,7 @@
 <div class="overlap">
 <span aria-hidden="true" class="toy t2">
 </span>
-<img class="desk" loading="lazy" decoding="async" src="/site/chat-2026.png" alt="Gangio desktop app">
+<div class="workstation"><div class="display"><img class="desk" loading="lazy" decoding="async" src="/site/chat-2026.png" alt="Gangio desktop app"></div><div class="notebook"><div class="lid"><img src="/site/lounge.webp" loading="lazy" alt="Gangio voice lounge on a laptop"><span>● &nbsp; Lounge</span></div></div></div>
 <div class="phone">
 <img class="" decoding="async" src="/site/ios.webp" alt="Gangio on iPhone">
 </div>
@@ -226,7 +228,7 @@
 <a href="/discover/servers">Discover servers</a>
 <a href="/guidelines">Guidelines</a>
 <a href="/safety">Safety center</a>
-<a href="/contact">Contact</a>
+<a href="/contact">Contact &amp; company</a>
 </details>
 <details open>
 <summary>Resources</summary>
@@ -237,6 +239,7 @@
 <details open>
 <summary>Policies</summary>
 <a href="/terms">Terms of service</a>
+<a href="/paid-services">Paid services</a>
 <a href="/privacy">Privacy policy</a>
 <a href="/cookies">Cookie policy</a>
 <a href="/acceptable-use">Acceptable use</a>
@@ -248,5 +251,29 @@
 </div>
 </div>
 </footer>
+<script>
+(()=>{
+ const ua=navigator.userAgent, platform=navigator.userAgentData?.platform||navigator.platform||'';
+ const ios=/iPhone|iPad|iPod/.test(ua)||(/Mac/.test(platform)&&navigator.maxTouchPoints>1);
+ const id=ios?'ios':/Android/.test(ua)?'android':/Win/.test(platform)?'windows':/Mac/.test(platform)?'mac':/Linux/.test(platform)?'linux':'';
+ const mobile=ios||id==='android'||navigator.userAgentData?.mobile||/Mobile/.test(ua);
+ const dl=document.body.classList.contains('download');
+ const destination='/download';
+ const button=document.querySelector('.actions .white');
+ if(button && (!dl||mobile)){
+  button.classList.remove('os');
+  button.textContent=({windows:'Download for Windows',mac:'Download for Mac',ios:'Download iOS beta',android:'Android · Coming soon',linux:'View Linux options'})[id]||'Download';
+  button.href=destination;
+ }
+ if(mobile){
+  document.body.classList.add('portable');
+  document.querySelectorAll('header .btn,.end .btn').forEach(a=>{a.textContent='Download';a.href=destination});
+  const secondary=document.querySelector('.actions .dark');
+  if(secondary) secondary.remove();
+  const copy=document.querySelector('.home .intro p');
+  if(copy)copy.textContent='Jump into voice, watch the final round or send a clip to the group chat.';
+ }
+})();
+</script>
 </body>
 </html>

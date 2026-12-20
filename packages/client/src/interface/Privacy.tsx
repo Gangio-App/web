@@ -1,6 +1,6 @@
 import { LegalLayout } from "./legal/LegalLayout";
 
-const LAST_UPDATED = "May 14, 2026";
+const LAST_UPDATED = "December 20, 2026";
 
 export function Privacy() {
   return (
@@ -12,7 +12,7 @@ export function Privacy() {
       summary="Gangio doesn't sell your data and doesn't use ads. We collect only what's needed to run the service, keep it safe and improve it. You can delete your account at any time, and we honor data-subject requests under GDPR, UK GDPR, CCPA/CPRA and similar laws."
     >
       <p>
-        This Privacy Policy explains how Gangio (&quot;Gangio&quot;,
+        This Privacy Policy explains how XCENT, LLC (&quot;Gangio&quot;,
         &quot;we&quot;, &quot;us&quot;) handles personal data when you use
         our websites, desktop and mobile apps, and APIs (the
         &quot;Service&quot;). It applies in addition to our{" "}
@@ -22,8 +22,8 @@ export function Privacy() {
 
       <h2>1. Who is the data controller?</h2>
       <p>
-        For users worldwide, Gangio acts as the data controller for the
-        personal data described below. You can reach us at any time via the{" "}
+        XCENT, LLC, the operator of Gangio, acts as the data controller for the
+        personal data described below. Our Delaware registered office is 131 Continental Dr, Suite 305, Newark, DE 19713, USA. We record your account ID, policy version and acceptance time when you agree to a policy update. You can reach us at any time via the{" "}
         <a href="/contact">contact</a> page.
       </p>
 

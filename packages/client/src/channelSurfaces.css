@@ -231,3 +231,4 @@
   60% { scale: 1.08 }
   to { scale: 1 }
 }
+[data-navigation-rail]>[data-account-dock]{padding:6px 8px max(6px,env(safe-area-inset-bottom));background:var(--md-sys-color-surface-container-low)} [data-phone-pane] [data-account-dock]{padding-bottom:0}

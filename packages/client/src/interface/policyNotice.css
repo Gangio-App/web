@@ -1,0 +1,12 @@
+.policy-update{margin:auto;padding:26px;width:min(460px,92vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;border:1px solid #ffffff20;border-radius:20px;background:linear-gradient(155deg,#362968,#1f1e2c 36%);color:white;box-shadow:0 20px 70px #0007}
+.policy-update::backdrop{background:#080613bf}
+.policy-update h2{font-size:23px;line-height:1.2;margin:14px 0}
+.policy-update p{font-size:15px;line-height:1.5;color:#dedbeb;margin:16px 0;overflow-wrap:anywhere}
+.policy-links{background:#ffffff09;border-radius:12px;padding:0 14px}
+.policy-links a{display:block;color:#c9beff;padding:12px 0;font-weight:600}
+.policy-links a+a{border-top:1px solid #ffffff12}
+.policy-links a:after{content:"↗";float:right}
+.policy-actions{display:flex;gap:12px}
+.policy-actions button{border:0;border-radius:12px;min-height:46px;color:white;background:#393745;padding:0 18px;font:inherit;cursor:pointer}
+.policy-actions button:last-child{flex:1;background:#6744df;font-weight:700}
+.policy-update :focus-visible{outline:2px solid white;outline-offset:2px}

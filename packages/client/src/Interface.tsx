@@ -1,4 +1,4 @@
-import { JSX, Match, Show, Switch, createEffect, createMemo, onCleanup } from "solid-js";
+import { createSignal, JSX, Match, Show, Switch, createEffect, createMemo, onCleanup } from "solid-js";
 
 import { Server, type Channel } from "stoat.js";
 import { styled } from "styled-system/jsx";
@@ -28,6 +28,8 @@ import { TwoFactorReminder } from "@revolt/app/interface/TwoFactorReminder";
 import { PublicInvite } from "./interface/PublicInvite";
 import { DownloadBar } from "./interface/DownloadBar";
 import { Landing } from "./interface/Landing";
+import { MobileMenu } from "./interface/navigation/MobileMenu";
+import { PolicyNotice } from "./interface/PolicyNotice";
 import { Sidebar } from "./interface/Sidebar";
 import { MobileNavbar } from "./interface/navigation/MobileNavbar";
 import { QuickSwitcher } from "./interface/QuickSwitcher";
@@ -44,6 +46,18 @@ const Interface = (props: { children: JSX.Element }) => {
   const { openModal } = useModals();
   const { isLoggedIn, lifecycle } = useClientLifecycle();
   const location = useLocation();
+  const viewport = matchMedia("(max-width: 768px)");
+  const [mobile, setMobile] = createSignal(viewport.matches);
+  const [browsing, setBrowsing] = createSignal(false);
+  const resize = () => { setMobile(viewport.matches); setBrowsing(false); };
+  viewport.addEventListener("change", resize);
+  onCleanup(() => viewport.removeEventListener("change", resize));
+  createEffect(() => {
+    const path = location.pathname;
+    setBrowsing(/^\/server\/[^/]+\/?$/.test(path));
+  });
+  let edge: {x:number; y:number} | undefined;
+  const conversation = () => /\/channel\//.test(location.pathname);
   const { pathname } = location;
   const params = useSmartParams();
 
@@ -268,7 +282,20 @@ const Interface = (props: { children: JSX.Element }) => {
             <Navigate href="/login" />
           </Match>
           <Match when={lifecycle.loadedOnce()}>
+            <PolicyNotice />
+            <MobileMenu.Provider value={{ mobile, open: () => setBrowsing(true) }}>
             <Layout
+              onTouchStart={e => {
+                const touch=e.touches[0];
+                edge=mobile() && e.touches.length===1 && touch.clientX<28 && !browsing()
+                  ? {x:touch.clientX,y:touch.clientY} : undefined;
+              }}
+              onTouchEnd={e => {
+                const touch=e.changedTouches[0];
+                if (edge && touch.clientX-edge.x>68 && Math.abs(touch.clientY-edge.y)<40) setBrowsing(true);
+                edge=undefined;
+              }}
+              data-phone-pane={mobile() ? browsing() ? "list" : "page" : undefined}
               disconnected={isDisconnected()}
               style={{ "flex-grow": 1, "min-height": 0 }}
               onDragOver={(e) => {
@@ -277,6 +304,8 @@ const Interface = (props: { children: JSX.Element }) => {
               onDrop={(e) => e.preventDefault()}
             >
               <Sidebar
+                mobile={mobile()}
+                onSelect={() => setBrowsing(false)}
                 menuGenerator={(target) => ({
                   contextMenu: () => {
                     return (
@@ -301,7 +330,10 @@ const Interface = (props: { children: JSX.Element }) => {
               </Content>
             </Layout>
 
-            <MobileNavbar />
+            <Show when={mobile() && (browsing() || !conversation())}>
+              <MobileNavbar browsing={browsing()} onBrowse={setBrowsing} />
+            </Show>
+            </MobileMenu.Provider>
           </Match>
         </Switch>
 
@@ -323,7 +355,8 @@ const Layout = styled("div", {
     minWidth: 0,
 
     "@media (max-width: 768px)": {
-      paddingBottom: "64px",
+      overflow: "hidden",
+      height: "auto",
     },
   },
   variants: {

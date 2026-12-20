@@ -1,6 +1,6 @@
 import { LegalLayout } from "./legal/LegalLayout";
 
-const LAST_UPDATED = "May 14, 2026";
+const LAST_UPDATED = "December 20, 2026";
 
 export function Safety() {
   return (
@@ -12,7 +12,7 @@ export function Safety() {
       summary="Use blocking, muting and report tools whenever you need them. Owners and moderators have moderation tools at the server level. If you or someone you know is in crisis, contact a local emergency number or one of the helplines listed below."
     >
       <p>
-        Safety is foundational to Gangio. This page is a quick guide to the
+        You must be at least 13 to use Gangio, or older if your country requires it. If you are under 18, a parent or legal guardian must review and agree to the <a href="/terms">Terms</a> on your behalf. This page is a quick guide to the
         protections available to you, the responsibilities of moderators
         and our team, and the external resources that can help when
         something serious happens.

@@ -1,5 +1,6 @@
 import { BiRegularChevronLeft, BiRegularChevronRight } from "solid-icons/bi";
-import { JSX, Match, Switch } from "solid-js";
+import { MobileMenu } from "../navigation/MobileMenu";
+import { useContext, JSX, Match, Switch } from "solid-js";
 
 import { useLingui } from "@lingui-solid/solid/macro";
 import { css } from "styled-system/css";
@@ -14,13 +15,14 @@ import { LAYOUT_SECTIONS } from "@revolt/state/stores/Layout";
  */
 export function HeaderIcon(props: { children: JSX.Element }) {
   const state = useState();
+  const menu = useContext(MobileMenu);
   const { t } = useLingui();
 
   return (
     <div
       class={container}
       onClick={() =>
-        state.layout.toggleSectionState(LAYOUT_SECTIONS.PRIMARY_SIDEBAR, true)
+        menu?.mobile() ? menu.open() : state.layout.toggleSectionState(LAYOUT_SECTIONS.PRIMARY_SIDEBAR, true)
       }
       use:floating={{
         tooltip: {
@@ -31,7 +33,7 @@ export function HeaderIcon(props: { children: JSX.Element }) {
     >
       <Switch fallback={<BiRegularChevronRight size={20} />}>
         <Match
-          when={state.layout.getSectionState(
+          when={menu?.mobile() || state.layout.getSectionState(
             LAYOUT_SECTIONS.PRIMARY_SIDEBAR,
             true,
           )}

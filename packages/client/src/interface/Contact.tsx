@@ -8,6 +8,8 @@ export function Contact() {
       tagline="The fastest ways to reach the team."
       summary="For most questions, the GitHub issue tracker or our Bluesky DMs are the quickest path. Use email for legal, privacy, security or law-enforcement matters that can't be discussed in public."
     >
+      <h2>Company information</h2>
+      <p>XCENT, LLC operates Gangio. Its registered office in Delaware is 131 Continental Dr, Suite 305, Newark, DE 19713, USA.</p>
       <h2>General questions and bug reports</h2>
       <p>
         Open an issue or discussion on{" "}

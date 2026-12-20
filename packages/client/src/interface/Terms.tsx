@@ -1,6 +1,6 @@
 import { LegalLayout } from "./legal/LegalLayout";
 
-const LAST_UPDATED = "May 14, 2026";
+const LAST_UPDATED = "December 20, 2026";
 
 export function Terms() {
   return (
@@ -15,7 +15,7 @@ export function Terms() {
         These Terms of Service (the &quot;Terms&quot;) govern your access to and
         use of the Gangio websites, desktop and mobile applications, APIs, and
         any related services (together, the &quot;Service&quot;) provided by
-        Gangio (&quot;Gangio&quot;, &quot;we&quot;, &quot;us&quot; or
+        XCENT, LLC, a Delaware limited liability company operating Gangio (&quot;Gangio&quot;, &quot;we&quot;, &quot;us&quot; or
         &quot;our&quot;). By creating an account or otherwise using the Service
         you agree to these Terms and to our{" "}
         <a href="/privacy">Privacy Policy</a>,{" "}
@@ -180,7 +180,7 @@ export function Terms() {
 
       <h2>15. Contact</h2>
       <p>
-        Questions about these Terms? Visit our <a href="/contact">contact</a>{" "}
+        Our Delaware registered office is 131 Continental Dr, Suite 305, Newark, DE 19713, USA. Questions about these Terms? Visit our <a href="/contact">contact</a>{" "}
         page or open an issue on <a href="https://github.com/Gangio-App" target="_blank" rel="noopener noreferrer">GitHub</a>.
       </p>
     </LegalLayout>

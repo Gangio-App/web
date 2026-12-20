@@ -25,6 +25,8 @@ import { UserPanel } from "./navigation/UserPanel";
  * Left-most channel navigation sidebar
  */
 export const Sidebar = (props: {
+  mobile: boolean;
+  onSelect: () => void;
   /**
    * Menu generator TODO FIXME: remove
    */
@@ -75,7 +77,7 @@ export const Sidebar = (props: {
 
 
   return (
-    <div style={{ display: "flex", "flex-direction": "column", "flex-shrink": 0, "min-height": 0, height: "100%" }}>
+    <div data-navigation-rail="" style={{ display: "flex", "flex-direction": "column", "flex-shrink": 0, "min-height": 0, height: "100%" }}>
     <div onPointerOver={intent} onPointerDown={intent} onPointerLeave={cancel}
       onFocusIn={intent} onFocusOut={cancel}
       style={{ display: "flex", flex: 1, "min-height": 0 }}>
@@ -100,22 +102,27 @@ export const Sidebar = (props: {
       />
       <Show
         when={
-          state.layout.getSectionState(LAYOUT_SECTIONS.PRIMARY_SIDEBAR, true) &&
+          props.mobile || state.layout.getSectionState(LAYOUT_SECTIONS.PRIMARY_SIDEBAR, true) &&
           !location.pathname.startsWith("/discover")
         }
       >
-        <div data-channel-column="">
+        <div data-channel-column="" onClick={e => {
+          if (props.mobile && e.target instanceof Element && e.target.closest("a[href]")) props.onSelect();
+        }}>
         <Switch fallback={<Home />}>
           <Match when={params.server}>
             <Server />
           </Match>
         </Switch>
-          <div data-account-dock="" style={{ "flex-shrink": 0, "min-width": 0, contain: "inline-size" }}>
-            <UserPanel />
-          </div>
+
         </div>
       </Show>
     </div>
+    <Show when={props.mobile || (state.layout.getSectionState(LAYOUT_SECTIONS.PRIMARY_SIDEBAR, true) && !location.pathname.startsWith("/discover"))}>
+          <div data-account-dock="" style={{ "flex-shrink": 0, "min-width": 0, contain: "inline-size" }}>
+            <UserPanel />
+          </div>
+    </Show>
     </div>
   );
 };

@@ -7,17 +7,15 @@ import { styled } from "styled-system/jsx";
 import { Titlebar } from "@revolt/app/interface/desktop/Titlebar";
 import { useLocation } from "@revolt/routing";
 import { useState } from "@revolt/state";
-import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import MdDarkMode from "@material-design-icons/svg/filled/dark_mode.svg?component-solid";
 
-import streamVideo from "../../../assets/web/landing/video-stream_gangioHD_Homepage.mp4?url";
 import Wordmark from "../../../public/assets/web/wordmark.svg?component-solid";
 
 import { FlowBase } from "./flows/Flow";
 
 /**
- * Authentication page: a showcase on the left, the form on the right
+ * Authentication page: single-column sign-in and registration
  */
 export function AuthPage(props: { children: JSX.Element }) {
   const state = useState();
@@ -43,35 +41,6 @@ export function AuthPage(props: { children: JSX.Element }) {
         </Top>
 
         <Shell>
-          <Showcase>
-            <video src={streamVideo} autoplay muted loop playsinline />
-            <div class="shade" />
-            <div class="copy">
-              <span class="kicker">
-                <Trans>Free for everyone</Trans>
-              </span>
-              <h1>
-                <Trans>Hang out with your gang.</Trans>
-              </h1>
-              <p>
-                <Trans>Voice, video and chat for your friends and communities, all in one place.</Trans>
-              </p>
-              <ul>
-                <li>
-                  <i class="ic"><Symbol size={18} fill>headset_mic</Symbol></i>
-                  <Trans>Crystal clear voice and screen sharing</Trans>
-                </li>
-                <li>
-                  <i class="ic"><Symbol size={18} fill>groups</Symbol></i>
-                  <Trans>Servers, boosts and Server Tags</Trans>
-                </li>
-                <li>
-                  <i class="ic"><Symbol size={18} fill>storefront</Symbol></i>
-                  <Trans>Earn Gang Coins and style your profile</Trans>
-                </li>
-              </ul>
-            </div>
-          </Showcase>
           <FlowBase>
             <FlowStage>{props.children}</FlowStage>
           </FlowBase>
@@ -234,7 +203,7 @@ const Shell = styled("div", {
     display: "flex",
     alignItems: "stretch",
     width: "100%",
-    maxWidth: "980px",
+    maxWidth: "470px",
     margin: "auto",
     borderRadius: "28px",
     overflow: "hidden",
@@ -242,73 +211,6 @@ const Shell = styled("div", {
     boxShadow: "0 30px 80px -30px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.05)",
     animation: "gangioFadeUp 0.45s cubic-bezier(.22,1,.36,1) both",
     mdDown: { maxWidth: "440px" },
-  },
-});
-
-const Showcase = styled("div", {
-  base: {
-    position: "relative",
-    flex: "1 1 52%",
-    minHeight: "560px",
-    overflow: "hidden",
-    color: "#fff",
-    background: "#0b0b10",
-    "& video": {
-      position: "absolute",
-      inset: 0,
-      width: "100%",
-      height: "100%",
-      objectFit: "cover",
-      opacity: 0.55,
-      filter: "saturate(1.1)",
-    },
-    "& .shade": {
-      position: "absolute",
-      inset: 0,
-      background:
-        "linear-gradient(180deg, rgba(8, 8, 12, 0.15) 0%, rgba(8, 8, 12, 0.55) 45%, rgba(8, 8, 12, 0.92) 100%), radial-gradient(60% 50% at 20% 100%, rgba(16, 185, 129, 0.35), transparent 70%)",
-    },
-    "& .copy": {
-      position: "absolute",
-      left: "36px",
-      right: "36px",
-      bottom: "36px",
-      display: "flex",
-      flexDirection: "column",
-      gap: "10px",
-    },
-    "& .kicker": {
-      alignSelf: "flex-start",
-      padding: "4px 10px",
-      borderRadius: "999px",
-      fontSize: "11px",
-      fontWeight: 800,
-      letterSpacing: "0.1em",
-      textTransform: "uppercase",
-      color: "#6ee7b7",
-      background: "rgba(16, 185, 129, 0.16)",
-      boxShadow: "inset 0 0 0 1px rgba(110, 231, 183, 0.3)",
-    },
-    "& h1": { margin: 0, fontSize: "34px", lineHeight: 1.1, fontWeight: 900, letterSpacing: "-0.02em" },
-    "& p": { margin: 0, fontSize: "15px", lineHeight: 1.5, opacity: 0.8 },
-    "& ul": { listStyle: "none", margin: "8px 0 0", padding: 0, display: "flex", flexDirection: "column", gap: "8px" },
-    "& li": { display: "flex", alignItems: "center", gap: "10px", fontSize: "14px", fontWeight: 600 },
-    "& li .ic": {
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      flexShrink: 0,
-      width: "32px",
-      height: "32px",
-      borderRadius: "10px",
-      fontStyle: "normal",
-      color: "#fff",
-      background: "rgba(255, 255, 255, 0.1)",
-      boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.12)",
-      backdropFilter: "blur(6px)",
-    },
-    "& li .ic span": { display: "block", lineHeight: 1, color: "#fff" },
-    mdDown: { display: "none" },
   },
 });
 

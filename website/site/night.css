@@ -1,0 +1,141 @@
+/* Space preview. All production assets and interactions are shared. */
+:root{color-scheme:dark;--space:#0b081b;--stardust:#dad3f2}
+body{background:var(--space);color:#faf8ff}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:url(stars.svg),radial-gradient(ellipse at 12% 35%,#33146975,transparent 58%),radial-gradient(ellipse at 90% 86%,#49249750,transparent 54%);opacity:.72}
+body .sky,.genesis .sky{background:none}
+.orbit{
+ background:linear-gradient(to bottom,#09071d99,transparent 28%,transparent 77%,var(--space)),
+ radial-gradient(ellipse at 72% 54%,#733edf9e,transparent 50%),
+ linear-gradient(115deg,#11082dc4,#1e0e4559),url(/site/galaxy.webp) center/cover
+}
+.sky:before,.sky:after{background-image:url(stars.svg);background-size:840px 660px;opacity:.87;animation:none;mask-image:linear-gradient(black 62%,transparent 90%)}
+.sky:after{display:none}
+.orbit{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;mask-image:linear-gradient(black 68%,transparent 100%)}
+.orbit:before{content:"";position:absolute;top:82%;left:-24%;width:165%;aspect-ratio:2;border-radius:50%;rotate:-10deg;box-shadow:0 -1px 1px #e6deff,0 -5px 16px #9568ffcf,0 -25px 90px #6137ef9c,inset 0 15px 40px #844aea80;background:linear-gradient(180deg,#291364,#0b081b 24%);mask-image:linear-gradient(black,transparent 25%)}
+.orbit i{position:absolute;left:34%;top:19%;height:2px;width:135px;border-radius:100%;background:linear-gradient(90deg,transparent,#efeaff);rotate:28deg;animation:comet 13s ease-out infinite;opacity:0}
+@keyframes comet{0%,62%{opacity:0;translate:-100px -54px}64%{opacity:.9}72%,100%{opacity:0;translate:280px 149px}}
+header.scrolled,nav#links[style]{background:#100a25ea}
+.halo{border-color:#e4d7ff70;box-shadow:0 0 26px #a987ff44,inset 0 0 30px #a987ff2b}
+.feature,.member{border:1px solid #d6c6ff29;box-shadow:0 30px 70px -32px #000b,inset 0 1px #ffffff0d}
+.feature{--nebula:#422577;--glint:#d7baff;background:radial-gradient(ellipse at 83% 64%,var(--nebula),transparent 74%),#17112f}
+.feature:nth-child(odd){background:radial-gradient(ellipse at 14% 64%,var(--nebula),transparent 74%),#17112f}
+.f1{--nebula:#40358d;--glint:#c3c6ff}
+.f2{--nebula:#1c505d;--glint:#8cf2d7}
+.f3{--nebula:#612859;--glint:#ffc5e0}
+.f4{--nebula:#263d80;--glint:#b4d7ff}
+.story strong,.story a{color:var(--glint)}
+.story a:hover{color:white}
+main p{color:var(--stardust)}
+.beam{background:linear-gradient(105deg,#562bc2,#884cfa 55%,#4723ac)}
+.platform,.platform section{border-color:#c3aeff2e}
+.platform small,.installs>p a{color:#c3afff}
+.ink{background:#6542d6}
+.matrix{background:#1b1534;border-color:#39305d;box-shadow:0 24px 70px #08051ca1}
+.matrix :is(th,td){border-color:#41385e}
+.matrix tr>:last-child{background:#362767;color:#e8ddff}
+.matrix tbody tr:hover td{background:#2b2049}
+.matrix tbody tr:hover td:last-child{background:#483389}
+footer{background:radial-gradient(ellipse at 50% 140%,#411b86,transparent 74%),#100b24;border-top:1px solid #c6afff21}
+@media(max-width:920px){
+ .orbit:before{top:42%;width:230%;left:-70%}
+ .orbit{background-position:center,center,center,65% center}
+ .sky:before{background-size:660px auto}
+ .feature,.feature:nth-child(odd){background:radial-gradient(ellipse at 50% 92%,var(--nebula),transparent 72%),#17112f}
+}
+
+main>.stack:first-child{padding-top:clamp(38px,4.4vw,74px)}
+/* Violet sky and bright feature panels */
+body{background:#21144e}
+body:before{background:url(stars.svg),radial-gradient(ellipse at 2% 16%,#6838cc,transparent 58%),radial-gradient(ellipse at 90% 85%,#5133ac,transparent 66%)}
+.orbit{background:radial-gradient(ellipse at 75% 65%,#b4a1ff 0,#805bff 24%,transparent 62%),radial-gradient(ellipse at 10% 110%,#5836e4,transparent 76%),linear-gradient(130deg,#17103f,#4834b8)}
+.orbit:before{opacity:.52}
+.home .feature,.home .feature:nth-child(odd),.feature,.feature:nth-child(odd){
+ background:radial-gradient(ellipse at 18% 80%,var(--wash,#d6caff),transparent 80%),#fbfaff;
+ color:#1e163b;border:1px solid #ffffffcf;box-shadow:0 24px 58px -22px #0903238c,inset 0 1px 0 white
+}
+.f1{--wash:#d0daff}.f2{--wash:#b8f5e1}.f3{--wash:#ffd7e8}.f4{--wash:#c6eaff}
+.story p{color:#383052}.story strong,.story a{color:#4d2dab}.story a:hover{color:#311580}
+.feature .demo>small{color:#473d68}.feature .demo .broadcast{color:white}
+.feature .server>div,.chat,.contacts{color:#fff}
+.workstation{position:relative;aspect-ratio:1.55;isolation:isolate;container-type:inline-size}
+.display{position:absolute;width:85%;right:5%;top:0;padding:1.2% 1.2% 2.8%;border-radius:1.9cqw;background:linear-gradient(120deg,#302841,#0d0918 70%);box-shadow:0 0 0 1px #cec9ff99,0 1.3cqw 2cqw #110c305e}
+.display .desk{border:0;border-radius:.65cqw;box-shadow:none}
+.display:before,.display:after{content:"";position:absolute;left:50%;translate:-50%;z-index:-1;background:linear-gradient(100deg,#514775,#d1c9ef 54%,#8075ac)}
+.display:before{width:18%;height:28%;top:96%;clip-path:polygon(17% 0,83% 0,100% 100%,0 100%)}
+.display:after{width:36%;height:3%;top:123%;border-radius:1cqw;box-shadow:0 .7cqw 1cqw #1008267a}
+.notebook{width:51%;position:absolute;left:0;bottom:0;filter:drop-shadow(0 1.5cqw 1.4cqw #11062b91);transition:transform .35s}
+.notebook:hover{transform:translateY(-3%)}
+.lid{position:relative;margin-inline:6%;padding:2.2% 1.5% 1.8%;border-radius:1.6cqw 1.6cqw 0 0;background:#110d22;box-shadow:0 0 0 1px #b6aad8}
+.lid img{width:100%;aspect-ratio:1.66;object-fit:cover;border-radius:.55cqw}
+.lid span{position:absolute;bottom:9%;left:5%;padding:.4cqw 1cqw;font:700 1.6cqw Body;background:#120d23da;color:#99ffde;border-radius:.6cqw}
+.notebook:after{content:"";display:block;height:1.6cqw;border-radius:.3cqw .3cqw 2cqw 2cqw;background:linear-gradient(90deg,#bdb2df,#eeeaff 10%,#a9a0bb 42%,#655e82 43% 57%,#c4bcdc 58%,#ece7ff 92%,#a79dc7)}
+.overlap .phone{width:19%;bottom:-1%;right:0}
+.overlap .toy{width:19%;top:-12%;left:0}
+.portable header .btn{white-space:nowrap}
+@media(min-width:921px) and (max-width:1230px){.hero .actions .btn{font-size:14px;padding-inline:14px}}
+@media(max-width:920px){.orbit{background:radial-gradient(ellipse at 75% 31%,#9c84ff,#7654f6 28%,transparent 66%),linear-gradient(155deg,#211656,#4223a5 80%)}.overlap{margin-top:24px}.portable .hero .actions{margin-inline:auto;width:min(100%,320px)}.portable .hero .btn{width:100%}}
+body{background:linear-gradient(180deg,#21144e 0%,#21144e 65%,#100b24 100%)}
+body:before{mask-image:linear-gradient(black 55%,transparent)}
+footer{border:0;background:radial-gradient(ellipse at 50% 140%,#411b86,transparent 74%)}
+.download [hidden]{display:none}
+.download .hero{padding-block:26px 15px}
+.download h1 em{margin-top:.1em;display:inline-block;text-transform:lowercase;letter-spacing:-.05em;line-height:1.55;font-size:1.13em}
+.download .intro p{margin:18px 0 30px}
+.download .flight{width:100%;aspect-ratio:1.3}
+.download .flight .spirit{width:67%;right:-2%;top:0}
+.flight .workstation{position:absolute;width:74%;bottom:3%;left:0;transform:rotate(-5deg)}
+.download .flight .phone{width:24%;left:auto;right:5%;bottom:3%;transform:rotate(9deg)}
+.droid{aspect-ratio: .48;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4%;background:radial-gradient(ellipse at 80% 10%,#a66cff,transparent 60%),linear-gradient(135deg,#402097,#170d38);container-type:inline-size;color:white}
+.droid:before{content:"";position:absolute;top:3%;width:7%;aspect-ratio:1;border-radius:50%;background:#130e20}
+.droid img{width:44%;border-radius:24%}.droid b{font-size:16cqw}.droid small{color:white;font-size:10cqw}
+.download .pair{display:flex;justify-content:center;align-items:center;position:relative;padding-block:5%}
+.download .pair .phone{width:38%;margin:0;rotate:-15deg}
+.download .pair .droid{margin-left:-5%;rotate:0deg;translate:0 6%}
+.download:not([data-device=android]) .flight .droid,.download[data-device=android] .flight .phone:not(.droid){display:none}
+
+
+.download .picker{justify-content:center;gap:12px;scroll-margin-top:85px}
+.download .picker a{padding:10px 15px;border-radius:14px;background:#1f184f8c}
+.download .picker a:after{display:none}
+.download .picker a:hover,.download .picker a[aria-current=true]{background:white;color:#392278}
+.download .installs{padding-top:0}
+.download .platform{align-items:center;padding:56px 0}
+.platform section{padding:24px 12px}
+.platform section.chosen{background:#ffffff0b;border-radius:22px;border:1px solid #ffffff2e;padding:22px}
+.platform section.chosen small{color:#92ffdc}
+.platform section p{margin:12px 0 18px;font-size:16px}
+@media(min-width:921px) and (max-width:1200px){.download .hero .actions .btn{font-size:13px;padding:14px 12px}}
+@media(max-width:920px){
+.download .flight{width:min(90%,420px);margin-bottom:8px}
+.download .platform{padding:36px 0;gap:16px}
+.download .platform>div:first-child{width:min(90%,430px);margin:auto}
+.download .platform h2{text-align:center}
+.download .pair{padding-block:0 8%}
+.download .pair .phone{width:31%}
+.download .picker{gap:7px}.download .picker a{padding:9px;font-size:13px}
+.download .hero{padding-top:8px}.download .intro p{margin:8px 0 24px}
+}
+.flight .workstation .notebook{display:none}
+
+.flight .workstation{width:77%;bottom:0;left:0;transform:rotate(-5deg);aspect-ratio:1.75}
+.flight .workstation .display{width:92%;right:4%;padding:1.7% 1.5%;border-radius:2cqw 2cqw 0 0}
+.flight .display:before{display:none}
+.flight .display:after{top:100%;width:110%;height:4%;border-radius:0 0 2cqw 2cqw}
+.download h1 em{margin-top:0}
+.flight .workstation{width:71%;left:-2%;bottom:2%}
+.download .intro{container-type:inline-size}
+.download h1{font-size:min(17cqw,10svh);line-height:1.32}
+.download h1 em{font-size:64%;text-transform:uppercase;letter-spacing:-.03em;line-height:1.4;vertical-align:top;margin-top:.12em}
+.download .intro p{margin:0 0 30px}
+.download .flight .spirit{width:62%;top:0;right:3%}
+.download .flight .phone{width:20%;bottom:4%;right:5%;left:auto}
+.download .flight .workstation{width:72%;left:0;bottom:5%}
+@media(max-width:920px){
+.download .intro{width:100%}
+.download h1{font-size:min(9vw,54px)}
+.download h1 br:first-of-type{display:none}
+.download h1 em{font-size:93%}
+.download .intro p{margin:8px 0 22px}
+.download .flight{width:min(92%,460px);margin-bottom:20px}
+}
+.download .flight .spirit{top:-5%;right:1%}.download .flight .phone{bottom:1%;right:3%}
