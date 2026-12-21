@@ -13,7 +13,6 @@ import { useNavigate, useSearchParams } from "@revolt/routing";
 import { Avatar, Header, UserStatus, main } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
-import { floating } from "../../components/ui/directives";
 import { ActiveNow } from "./ActivityFeed";
 import { HeaderIcon } from "./common/CommonHeader";
 
@@ -180,8 +179,8 @@ function Person(props: { user: User }) {
   };
 
   return (
+    <div style={{ display: "contents" }} use:floating={{ contextMenu: () => <UserContextMenu user={props.user} /> }}>
     <Row
-      ref={(el: HTMLElement) => floating(el, () => ({ contextMenu: () => <UserContextMenu user={props.user} /> }))}
       onClick={() => openModal({ type: "user_profile", user: props.user })}
     >
       <Avatar
@@ -215,12 +214,13 @@ function Person(props: { user: User }) {
             <IconAction title={t`Message`} onClick={run(message)}>
               <Symbol size={20}>chat_bubble</Symbol>
             </IconAction>
+            <span style={{ display: "inline-flex" }} use:floating={{ contextMenu: () => <UserContextMenu user={props.user} />, contextMenuHandler: "click" }}>
             <IconAction
               title={t`More`}
-              ref={(el: HTMLElement) => floating(el, () => ({ contextMenu: () => <UserContextMenu user={props.user} />, contextMenuHandler: "click" as const }))}
             >
               <Symbol size={20}>more_vert</Symbol>
             </IconAction>
+            </span>
           </Match>
           <Match when={props.user.relationship === "Incoming"}>
             <IconAction data-tone="green" title={t`Accept`} onClick={run(() => props.user.addFriend())}>
@@ -243,6 +243,7 @@ function Person(props: { user: User }) {
         </Switch>
       </div>
     </Row>
+    </div>
   );
 }
 
