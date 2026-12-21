@@ -458,13 +458,15 @@ const Tabs = styled("div", {
 });
 
 const Body = styled("div", {
-  base: { display: "flex", height: "100%", minHeight: 0 },
+  base: { display: "flex", flex: 1, minHeight: 0 },
 });
 
 const Column = styled("div", {
   base: {
     flex: 1,
     minWidth: 0,
+    minHeight: 0,
+    overflowY: "auto",
     padding: "16px 20px 40px",
     display: "flex",
     flexDirection: "column",
