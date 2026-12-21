@@ -286,6 +286,7 @@ export const ServerSidebar = (props: Props) => {
       </Show>
       <div
         ref={list}
+        class={channelListScroll}
         use:invisibleScrollable
         onScroll={() => channelOffsets.set(props.server, list.scrollTop)}
         onPointerDown={() => channelOffsets.set(props.server, list.scrollTop)}
@@ -611,6 +612,28 @@ function ServerHeaderMenu(props: { server: Server; canManageServer: boolean }) {
     </div>
   );
 }
+
+// slim pill scrollbar that only appears while the pointer is over the channel list
+const channelListScroll = css({
+  overflowY: "auto",
+  overflowX: "hidden",
+  "&::-webkit-scrollbar": { width: "10px" },
+  "&::-webkit-scrollbar-button": { display: "none" },
+  "&::-webkit-scrollbar-track": { background: "transparent" },
+  "&::-webkit-scrollbar-thumb": {
+    minHeight: "40px",
+    border: "3px solid transparent",
+    borderRadius: "999px",
+    backgroundClip: "padding-box",
+    backgroundColor: "transparent",
+  },
+  "&:hover::-webkit-scrollbar-thumb": {
+    backgroundColor: "color-mix(in srgb, var(--md-sys-color-on-surface) 30%, transparent)",
+  },
+  "&::-webkit-scrollbar-thumb:hover": {
+    backgroundColor: "color-mix(in srgb, var(--md-sys-color-primary) 70%, transparent)",
+  },
+});
 
 const HeaderMenu = styled("div", {
   base: {
