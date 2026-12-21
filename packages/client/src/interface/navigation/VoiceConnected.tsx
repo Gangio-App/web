@@ -46,6 +46,10 @@ export function VoiceConnected() {
     const room = voice.room();
     // only while a game is running (Steam now-playing), never over the desktop or other apps
     if (!bridge || !room || !overlayEnabled() || connecting() || !playingNow()) return;
+    // reading everyone's receive state here re-runs this effect when somebody deafens or undeafens
+    const channel = voice.channel();
+    const receiving = new Map<string, boolean>();
+    channel?.voiceParticipants.forEach((v, id) => receiving.set(id, v.isReceiving()));
     const update = () => {
       const participants = [room.localParticipant, ...room.remoteParticipants.values()];
       const where = voice.channel() ? (() => {
@@ -58,7 +62,7 @@ export function VoiceConnected() {
           name: profile?.displayName || profile?.username || p.name || p.identity,
           avatar: profile?.avatarURL ?? profile?.defaultAvatarURL,
           muted: !p.isMicrophoneEnabled,
-          deafened: p.isLocal && voice.deafen(),
+          deafened: p.isLocal ? voice.deafen() : receiving.get(p.identity) === false,
           sharing: p.isScreenShareEnabled,
           video: p.isCameraEnabled,
           speaking: p.isSpeaking,
