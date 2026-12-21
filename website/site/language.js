@@ -15,6 +15,9 @@
     const heading = document.querySelector('.download .intro h1');
     if (heading && language === "tr") heading.innerHTML = '<span lang="en">Gangio</span> <br><em>her yerde</em>';
     const title = document.querySelector('.intro h1');
+    if (title && language === 'tr' && document.body.classList.contains('home')) {
+      title.innerHTML = 'Gang’in <em style="display:block;margin-left:0">burada.</em>';
+    }
     if (title?.textContent.trim() === 'Genesis') title.lang = 'en';
     for (const attr of ['alt','aria-label','title']) {
       document.querySelectorAll('['+attr+']').forEach(el => el.setAttribute(attr,translate(el.getAttribute(attr))));
