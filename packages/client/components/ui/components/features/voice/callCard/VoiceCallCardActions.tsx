@@ -303,185 +303,342 @@ function SpeakerMenu() {
   );
 }
 
-/** Section title in the call quality menus */
-const menuTitle = {
-  padding: "8px 12px",
-  "font-size": "11px",
-  "font-weight": "bold",
-  color: "var(--md-sys-color-on-surface-variant)",
-  "text-transform": "uppercase",
-} as const;
+const GENESIS_MARK = "/assets/badges/genesis-tier-1.svg";
 
-/** "Genesis" tag on a quality you need Genesis for */
-function GenesisTag() {
+/** Close the open menu, then go buy Genesis */
+function useGenesisLink() {
+  const navigate = useNavigate();
+  return () => {
+    // the menu closes on an outside mousedown
+    document.dispatchEvent(new MouseEvent("mousedown"));
+    navigate("/genesis");
+  };
+}
+
+/** One row of options: picked one filled, Genesis ones carry the mark and open the Genesis page */
+function Chips<T extends string | number>(props: {
+  options: { value: T; label: string; locked?: boolean }[];
+  value: T;
+  onPick: (value: T) => void;
+  onLocked: () => void;
+}) {
   return (
-    <span
-      style={{
-        "margin-left": "8px",
-        padding: "1px 6px",
-        "border-radius": "999px",
-        "font-size": "10px",
-        "font-weight": 800,
-        color: "#7C5CFF",
-        background: "color-mix(in srgb, #7C5CFF 16%, transparent)",
+    <ChipRow>
+      <For each={props.options}>
+        {(o) => (
+          <button
+            type="button"
+            class="chip"
+            data-on={o.value === props.value && !o.locked ? "" : undefined}
+            data-locked={o.locked ? "" : undefined}
+            onClick={(e) => {
+              if (o.locked) return props.onLocked();
+              e.stopPropagation();
+              props.onPick(o.value);
+            }}
+          >
+            {o.label}
+            <Show when={o.locked}>
+              <img src={GENESIS_MARK} alt="Genesis" width={14} height={14} />
+            </Show>
+          </button>
+        )}
+      </For>
+    </ChipRow>
+  );
+}
+
+function SwitchRow(props: { label: string; on: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      class="switch-row"
+      role="switch"
+      aria-checked={props.on}
+      onClick={(e) => {
+        e.stopPropagation();
+        props.onToggle();
       }}
     >
-      Genesis
-    </span>
+      <span>{props.label}</span>
+      <i data-on={props.on ? "" : undefined} />
+    </button>
+  );
+}
+
+/** Shown to everyone without Genesis, under the options that need it */
+function Upsell(props: { text: string; onGo: () => void }) {
+  const { t } = useLingui();
+  return (
+    <button type="button" class="upsell" onClick={props.onGo}>
+      <img src={GENESIS_MARK} alt="" width={22} height={22} />
+      <span>{props.text}</span>
+      <b>{t`Get Genesis`}</b>
+    </button>
   );
 }
 
 function CameraMenu() {
   const voice = useVoice();
-  const navigate = useNavigate();
+  const goGenesis = useGenesisLink();
   const { t } = useLingui();
-  const options: { label: string; value: CameraQuality }[] = [
-    { label: "1080p 60 FPS", value: "1080p60" },
-    { label: "1080p", value: "1080p" },
-    { label: "720p", value: "720p" },
-    { label: "360p", value: "360p" },
-  ];
   const locked = (q: CameraQuality) => !voice.genesis() && GENESIS_CAMERA_QUALITIES.includes(q);
-  const active = () =>
-    locked(voice.cameraQuality()) ? "720p" : voice.cameraQuality();
+  const active = () => (locked(voice.cameraQuality()) ? "720p" : voice.cameraQuality());
+  const options: { value: CameraQuality; label: string }[] = [
+    { value: "360p", label: "360p" },
+    { value: "720p", label: "720p" },
+    { value: "1080p", label: "1080p" },
+    { value: "1080p60", label: "1080p 60" },
+  ];
 
   return (
     <ContextMenu>
-      <div style={menuTitle}>{t`Camera quality`}</div>
-      <For each={options}>
-        {(o) => (
-          <ContextMenuButton
-            icon={() => (
-              <Symbol>{locked(o.value) ? "lock" : o.value === active() ? "radio_button_checked" : "radio_button_unchecked"}</Symbol>
-            )}
-            onClick={() => (locked(o.value) ? navigate("/genesis") : voice.setCameraQuality(o.value))}
-          >
-            {o.label}
-            <Show when={locked(o.value)}>
-              <GenesisTag />
-            </Show>
-          </ContextMenuButton>
-        )}
-      </For>
+      <Panel>
+        <section>
+          <h4>{t`Camera quality`}</h4>
+          <Chips<CameraQuality>
+            value={active()}
+            options={options.map((o) => ({ ...o, locked: locked(o.value) }))}
+            onPick={(q) => voice.setCameraQuality(q)}
+            onLocked={goGenesis}
+          />
+        </section>
+        <Show when={!voice.genesis()}>
+          <Upsell text={t`Unlock 1080p and 60 FPS`} onGo={goGenesis} />
+        </Show>
+      </Panel>
     </ContextMenu>
   );
 }
 
 function ScreenshareMenu() {
   const voice = useVoice();
-  const navigate = useNavigate();
+  const goGenesis = useGenesisLink();
   const { t } = useLingui();
   const lockedRes = (r: ScreenShareResolution) => !voice.genesis() && GENESIS_SCREEN_RESOLUTIONS.includes(r);
   const lockedFps = (f: ScreenShareFrameRate) => !voice.genesis() && GENESIS_FRAME_RATES.includes(f);
   const current = () => voice.allowedScreen(voice.screenshareResolution(), voice.screenshareFrameRate());
-  
+
   const resolutions: { label: string; value: ScreenShareResolution }[] = [
-    { label: "4K (2160p)", value: "4k" },
-    { label: "Ultra (1440p)", value: "ultra" },
-    { label: "High (1080p)", value: "high" },
-    { label: "Medium (720p)", value: "medium" },
-    { label: "Low (360p)", value: "low" },
+    { label: "360p", value: "low" },
+    { label: "720p", value: "medium" },
+    { label: "1080p", value: "high" },
+    { label: "1440p", value: "ultra" },
+    { label: "4K", value: "4k" },
   ];
-
-  const frameRates: { label: string; value: ScreenShareFrameRate }[] = [
-    { label: "60 FPS", value: 60 },
-    { label: "30 FPS", value: 30 },
-    { label: "24 FPS", value: 24 },
-    { label: "15 FPS", value: 15 },
-  ];
-
-  const update = (res?: ScreenShareResolution, fps?: ScreenShareFrameRate, audio?: boolean) => {
-    if (audio !== undefined) {
-      voice.setScreenAudio(audio);
-      return;
-    }
-    voice.setScreenQuality(res ?? voice.screenshareResolution(), fps ?? voice.screenshareFrameRate());
-  };
+  const frameRates: ScreenShareFrameRate[] = [15, 24, 30, 60];
+  const presets = () =>
+    [
+      { value: "gaming" as const, label: t`Gaming`, hint: t`Smooth motion` },
+      { value: "screen" as const, label: t`Screen share`, hint: t`Sharp text` },
+      { value: "custom" as const, label: t`Custom`, hint: t`Your own pick` },
+    ];
 
   return (
     <ContextMenu>
-      <div style={menuTitle}>{t`Preset`}</div>
-      <For each={[
-        { value: "gaming" as const, label: t`Gaming`, hint: t`Smooth motion` },
-        { value: "screen" as const, label: t`Screen share`, hint: t`Sharp text` },
-        { value: "custom" as const, label: t`Custom`, hint: t`Your own pick` },
-      ]}>
-        {(p) => (
-          <ContextMenuButton
-            icon={() => (
-              <Symbol>{voice.screenPreset() === p.value ? "radio_button_checked" : "radio_button_unchecked"}</Symbol>
+      <Panel>
+        <Segments>
+          <For each={presets()}>
+            {(p) => (
+              <button
+                type="button"
+                title={p.hint}
+                data-on={voice.screenPreset() === p.value ? "" : undefined}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  voice.setScreenPreset(p.value);
+                }}
+              >
+                {p.label}
+              </button>
             )}
-            onClick={() => voice.setScreenPreset(p.value)}
-          >
-            {p.label}
-            <span style={{ "margin-left": "8px", opacity: 0.6, "font-size": "12px" }}>{p.hint}</span>
-          </ContextMenuButton>
-        )}
-      </For>
-      <div style={{ "border-top": "1px solid var(--md-sys-color-outline-variant)", "margin-top": "4px", "padding-top": "4px" }} />
-      <div style={menuTitle}>{t`Resolution`}</div>
-      <For each={resolutions}>
-        {(res: { label: string; value: ScreenShareResolution }) => (
-          <ContextMenuButton
-            icon={() => (
-              <Symbol>
-                {lockedRes(res.value) ? "lock" : res.value === current().resolution ? "radio_button_checked" : "radio_button_unchecked"}
-              </Symbol>
-            )}
-            onClick={() => (lockedRes(res.value) ? navigate("/genesis") : update(res.value))}
-          >
-            {res.label}
-            <Show when={lockedRes(res.value)}>
-              <GenesisTag />
-            </Show>
-          </ContextMenuButton>
-        )}
-      </For>
-      <div style={{ "border-top": "1px solid var(--md-sys-color-outline-variant)", "margin-top": "4px", "padding-top": "4px" }} />
-      <div style={menuTitle}>{t`Frame Rate`}</div>
-      <For each={frameRates}>
-        {(fps: { label: string; value: ScreenShareFrameRate }) => (
-          <ContextMenuButton
-            icon={() => (
-              <Symbol>
-                {lockedFps(fps.value) ? "lock" : fps.value === current().frameRate ? "radio_button_checked" : "radio_button_unchecked"}
-              </Symbol>
-            )}
-            onClick={() => (lockedFps(fps.value) ? navigate("/genesis") : update(undefined, fps.value))}
-          >
-            {fps.label}
-            <Show when={lockedFps(fps.value)}>
-              <GenesisTag />
-            </Show>
-          </ContextMenuButton>
-        )}
-      </For>
-      <div style={{ "border-top": "1px solid var(--md-sys-color-outline-variant)", "margin-top": "4px", "padding-top": "4px" }} />
-      <ContextMenuButton 
-        icon={() => <Symbol>{voice.screenshareAudio() ? "check_box" : "check_box_outline_blank"}</Symbol>}
-        onClick={() => update(undefined, undefined, !voice.screenshareAudio())}
-      >
-        {t`Include System Audio`}
-      </ContextMenuButton>
-      <div style={{ "border-top": "1px solid var(--md-sys-color-outline-variant)", "margin-top": "4px", "padding-top": "4px" }} />
-      <ContextMenuButton 
-        icon={() => <Symbol>{voice.previewPaused() ? "play_circle" : "pause_circle"}</Symbol>}
-        onClick={() => voice.togglePreviewPause()}
-      >
-        {voice.previewPaused() ? t`Resume Preview` : t`Pause Preview`}
-      </ContextMenuButton>
-      <ContextMenuButton
-        icon={() => <Symbol>{voice.autoPausePreview() ? "check_box" : "check_box_outline_blank"}</Symbol>}
-        onClick={() => voice.setAutoPausePreview(!voice.autoPausePreview())}
-      >
-        {t`Pause preview when Gangio isn't focused`}
-      </ContextMenuButton>
-      <ContextMenuButton
-        icon={() => <Symbol>{voice.showOwnShare() ? "check_box" : "check_box_outline_blank"}</Symbol>}
-        onClick={() => voice.setShowOwnShare(!voice.showOwnShare())}
-      >
-        {t`Show my screen share`}
-      </ContextMenuButton>
+          </For>
+        </Segments>
+
+        <section>
+          <h4>{t`Resolution`}</h4>
+          <Chips<ScreenShareResolution>
+            value={current().resolution}
+            options={resolutions.map((r) => ({ ...r, locked: lockedRes(r.value) }))}
+            onPick={(r) => voice.setScreenQuality(r, voice.screenshareFrameRate())}
+            onLocked={goGenesis}
+          />
+        </section>
+
+        <section>
+          <h4>{t`Frame Rate`}</h4>
+          <Chips<ScreenShareFrameRate>
+            value={current().frameRate}
+            options={frameRates.map((f) => ({ value: f, label: `${f} FPS`, locked: lockedFps(f) }))}
+            onPick={(f) => voice.setScreenQuality(voice.screenshareResolution(), f)}
+            onLocked={goGenesis}
+          />
+        </section>
+
+        <Show when={!voice.genesis()}>
+          <Upsell text={t`Unlock 1440p, 4K and 60 FPS`} onGo={goGenesis} />
+        </Show>
+
+        <section class="switches">
+          <SwitchRow label={t`Include System Audio`} on={voice.screenshareAudio()} onToggle={() => voice.setScreenAudio(!voice.screenshareAudio())} />
+          <SwitchRow label={t`Pause preview`} on={voice.previewPaused()} onToggle={() => voice.togglePreviewPause()} />
+          <SwitchRow
+            label={t`Pause preview when Gangio isn't focused`}
+            on={voice.autoPausePreview()}
+            onToggle={() => voice.setAutoPausePreview(!voice.autoPausePreview())}
+          />
+          <SwitchRow label={t`Show my screen share`} on={voice.showOwnShare()} onToggle={() => voice.setShowOwnShare(!voice.showOwnShare())} />
+        </section>
+      </Panel>
     </ContextMenu>
   );
 }
+
+/** Call quality menus: one compact panel of chips and switches instead of a tall list */
+const Panel = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "12px",
+    width: "292px",
+    padding: "6px",
+    "& h4": {
+      margin: "0 0 6px",
+      fontSize: "11px",
+      fontWeight: 700,
+      letterSpacing: "0.06em",
+      textTransform: "uppercase",
+      color: "var(--md-sys-color-on-surface-variant)",
+    },
+    "& .switches": {
+      display: "flex",
+      flexDirection: "column",
+      gap: "1px",
+      paddingTop: "8px",
+      borderTop: "1px solid var(--gangio-divider)",
+    },
+    "& .switch-row": {
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: "12px",
+      height: "32px",
+      padding: "0 6px",
+      border: "none",
+      borderRadius: "8px",
+      font: "inherit",
+      fontSize: "13px",
+      textAlign: "left",
+      cursor: "pointer",
+      color: "var(--md-sys-color-on-surface)",
+      background: "transparent",
+      transition: "background 0.12s",
+      _hover: { background: "color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent)" },
+    },
+    "& .switch-row i": {
+      position: "relative",
+      flexShrink: 0,
+      width: "30px",
+      height: "18px",
+      borderRadius: "9px",
+      background: "color-mix(in srgb, var(--md-sys-color-on-surface) 22%, transparent)",
+      transition: "background 0.15s",
+    },
+    "& .switch-row i::after": {
+      content: '""',
+      position: "absolute",
+      top: "2px",
+      left: "2px",
+      width: "14px",
+      height: "14px",
+      borderRadius: "50%",
+      background: "#fff",
+      transition: "transform 0.15s cubic-bezier(.2,.8,.2,1)",
+    },
+    "& .switch-row i[data-on]": { background: "#7C5CFF" },
+    "& .switch-row i[data-on]::after": { transform: "translateX(12px)" },
+    "& .upsell": {
+      display: "flex",
+      alignItems: "center",
+      gap: "10px",
+      padding: "8px 10px",
+      border: "none",
+      borderRadius: "10px",
+      font: "inherit",
+      fontSize: "13px",
+      textAlign: "left",
+      cursor: "pointer",
+      color: "var(--md-sys-color-on-surface)",
+      background: "color-mix(in srgb, #7C5CFF 14%, transparent)",
+      boxShadow: "inset 0 0 0 1px color-mix(in srgb, #7C5CFF 35%, transparent)",
+      transition: "background 0.15s",
+      _hover: { background: "color-mix(in srgb, #7C5CFF 22%, transparent)" },
+    },
+    "& .upsell span": { flex: 1, lineHeight: 1.3 },
+    "& .upsell b": { flexShrink: 0, color: "#a996ff", fontWeight: 700 },
+  },
+});
+
+const Segments = styled("div", {
+  base: {
+    display: "flex",
+    gap: "2px",
+    padding: "3px",
+    borderRadius: "10px",
+    background: "var(--md-sys-color-surface-container-lowest, rgba(0,0,0,0.25))",
+    "& button": {
+      flex: 1,
+      height: "28px",
+      border: "none",
+      borderRadius: "8px",
+      font: "inherit",
+      fontSize: "13px",
+      fontWeight: 600,
+      cursor: "pointer",
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "transparent",
+      transition: "background 0.15s, color 0.15s",
+      _hover: { color: "var(--md-sys-color-on-surface)" },
+    },
+    "& button[data-on]": {
+      color: "var(--md-sys-color-on-surface)",
+      background: "var(--md-sys-color-surface-container-highest)",
+    },
+  },
+});
+
+const ChipRow = styled("div", {
+  base: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "6px",
+    "& .chip": {
+      display: "inline-flex",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: "5px",
+      flex: "1 0 auto",
+      minWidth: "54px",
+      height: "32px",
+      padding: "0 10px",
+      border: "none",
+      borderRadius: "8px",
+      font: "inherit",
+      fontSize: "13px",
+      fontWeight: 600,
+      fontVariantNumeric: "tabular-nums",
+      cursor: "pointer",
+      color: "var(--md-sys-color-on-surface)",
+      background: "var(--md-sys-color-surface-container-highest)",
+      transition: "background 0.12s, color 0.12s, transform 0.1s",
+      _hover: { background: "color-mix(in srgb, var(--md-sys-color-on-surface) 14%, var(--md-sys-color-surface-container-highest))" },
+      _active: { transform: "scale(0.96)" },
+    },
+    "& .chip[data-on]": { color: "#fff", background: "#7C5CFF" },
+    "& .chip[data-locked]": {
+      color: "var(--md-sys-color-on-surface-variant)",
+      boxShadow: "inset 0 0 0 1px color-mix(in srgb, #7C5CFF 40%, transparent)",
+    },
+    "& .chip img": { flexShrink: 0 },
+  },
+});
