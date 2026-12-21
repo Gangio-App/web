@@ -2,7 +2,7 @@ import { createSignal } from "solid-js";
 declare global {
   interface Window {
     gangioVoiceOverlay?: {
-      update(rows: { name:string; muted:boolean; speaking:boolean }[]):void;
+      update(rows: Record<string, unknown>[]):void;
     };
   }
 }

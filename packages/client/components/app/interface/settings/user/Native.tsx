@@ -111,7 +111,7 @@ export default function Native() {
             <SettingsRow
               icon="sports_esports"
               title={<Trans>In-game voice overlay</Trans>}
-              description={<Trans>Show speakers over games during calls. Toggle with Ctrl+Shift+O or ⌘+Shift+O on Mac.</Trans>}
+              description={<Trans>Show who is talking over your game during a call. Appears while Steam reports you in a game; hide it with Ctrl+Shift+O or ⌘+Shift+O on Mac.</Trans>}
               control={<Toggle checked={overlayEnabled()} onChange={toggleOverlay} />}
             />
           </Show>

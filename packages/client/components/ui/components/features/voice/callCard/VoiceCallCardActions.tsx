@@ -333,7 +333,7 @@ function Chips<T extends string | number>(props: {
             data-locked={o.locked ? "" : undefined}
             onClick={(e) => {
               if (o.locked) return props.onLocked();
-              e.stopPropagation();
+              e.stopImmediatePropagation();
               props.onPick(o.value);
             }}
           >
@@ -356,7 +356,7 @@ function SwitchRow(props: { label: string; on: boolean; onToggle: () => void }) 
       role="switch"
       aria-checked={props.on}
       onClick={(e) => {
-        e.stopPropagation();
+        e.stopImmediatePropagation();
         props.onToggle();
       }}
     >
@@ -445,7 +445,7 @@ function ScreenshareMenu() {
                 title={p.hint}
                 data-on={voice.screenPreset() === p.value ? "" : undefined}
                 onClick={(e) => {
-                  e.stopPropagation();
+                  e.stopImmediatePropagation();
                   voice.setScreenPreset(p.value);
                 }}
               >

@@ -12,6 +12,7 @@ import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import { roomView } from "@revolt/rtc/room/view";
 import { useClient } from "@revolt/client";
 import { useGenesisTier } from "@revolt/app/interface/GenesisIcon";
+import { playingNow } from "./GameNow";
 
 /**
  * Shown above your user panel while you are in a voice channel or call:
@@ -43,15 +44,25 @@ export function VoiceConnected() {
   createEffect(() => {
     const bridge = window.gangioVoiceOverlay;
     const room = voice.room();
-    if (!bridge || !room || !overlayEnabled() || connecting()) return;
+    // only while a game is running (Steam now-playing), never over the desktop or other apps
+    if (!bridge || !room || !overlayEnabled() || connecting() || !playingNow()) return;
     const update = () => {
       const participants = [room.localParticipant, ...room.remoteParticipants.values()];
-      bridge.update(participants.sort((a,b) => Number(b.isSpeaking)-Number(a.isSpeaking)).slice(0,6).map(p => {
+      const where = voice.channel() ? (() => {
+        const ch = voice.channel()!;
+        return { channel: ch.name ?? ch.recipient?.displayName ?? "Call", server: ch.server?.name };
+      })() : undefined;
+      bridge.update(participants.sort((a,b) => Number(b.isSpeaking)-Number(a.isSpeaking)).slice(0,8).map(p => {
         const profile = client().users.get(p.identity);
         return {
           name: profile?.displayName || profile?.username || p.name || p.identity,
+          avatar: profile?.avatarURL ?? profile?.defaultAvatarURL,
           muted: !p.isMicrophoneEnabled,
+          deafened: p.isLocal && voice.deafen(),
+          sharing: p.isScreenShareEnabled,
+          video: p.isCameraEnabled,
           speaking: p.isSpeaking,
+          ...where,
         };
       }));
     };

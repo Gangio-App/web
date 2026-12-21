@@ -1,4 +1,5 @@
-import { createResource, createSignal, For, Show, createEffect, onCleanup } from "solid-js";
+import { createSignal, For, Show, createEffect, onCleanup, onMount } from "solid-js";
+import { createStore, reconcile } from "solid-js/store";
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 import { Dialog, DialogProps, Button } from "@revolt/ui";
@@ -24,33 +25,41 @@ export function DesktopScreenshareModal(props: DialogProps & Modals & { type: "d
     if ((window as any).native?.getDesktopSources) {
       return await (window as any).native.getDesktopSources({ 
         types: ["window", "screen"], 
-        thumbnailSize: { width: 400, height: 400 }, 
+        thumbnailSize: { width: 480, height: 270 }, 
         fetchWindowIcons: true 
       });
     }
     return [];
   };
 
-  const [sources, { refetch }] = createResource<DesktopSource[]>(fetchSources);
+  // sources live in a keyed store: a refresh only swaps thumbnails in place, so cards never
+  // re-mount, flicker or lose the selection while you are choosing
+  const [sources, setSources] = createStore<DesktopSource[]>([]);
+  const [loaded, setLoaded] = createSignal(false);
+  const [picked, setPicked] = createSignal<string>();
 
-  // Auto-refresh sources every 3 seconds while modal is open
-  createEffect(() => {
-    const interval = setInterval(() => refetch(), 3000);
+  const refresh = async () => {
+    try {
+      const next = (await fetchSources()) as DesktopSource[];
+      setSources(reconcile(next, { key: "id", merge: true }));
+    } finally {
+      setLoaded(true);
+    }
+  };
+  onMount(() => {
+    void refresh();
+    const interval = setInterval(() => void refresh(), 5000);
     onCleanup(() => clearInterval(interval));
   });
 
   const filteredSources = () => {
-    if (!sources()) return [];
-    if (tab() === "Applications") {
-      // Filter for windows, making sure we don't accidentally hide anything
-      return sources()!.filter(s => s.id.startsWith("window"));
-    } else {
-      return sources()!.filter(s => s.id.startsWith("screen"));
-    }
+    return sources.filter((s) => s.id.startsWith(tab() === "Applications" ? "window" : "screen"));
   };
 
-  const handleSelect = (id: string, name?: string) => {
-    props.callback(id, name);
+  const start = (id = picked()) => {
+    const source = sources.find((s) => s.id === id);
+    if (!source) return false;
+    props.callback(source.id, source.name);
     props.onClose();
   };
 
@@ -69,8 +78,11 @@ export function DesktopScreenshareModal(props: DialogProps & Modals & { type: "d
       show={props.show}
       onClose={handlePropClose}
       title={<Trans>Share your screen</Trans>}
-      actions={[{ text: t`Cancel`, onClick: handleClose }]}
-      minWidth={720}
+      actions={[
+        { text: t`Cancel`, onClick: handleClose },
+        { text: t`Start sharing`, isDisabled: !sources.some((s) => s.id === picked()), onClick: () => start() ?? false },
+      ]}
+      minWidth={900}
     >
       <Wrap>
         <Segments role="tablist">
@@ -81,7 +93,7 @@ export function DesktopScreenshareModal(props: DialogProps & Modals & { type: "d
                 role="tab"
                 aria-selected={tab() === id}
                 data-on={tab() === id ? "" : undefined}
-                onClick={() => setTab(id)}
+                onClick={() => { setTab(id); setPicked(undefined); }}
               >
                 {id === "Applications" ? t`Applications` : t`Entire Screen`}
               </button>
@@ -99,7 +111,7 @@ export function DesktopScreenshareModal(props: DialogProps & Modals & { type: "d
         </Tip>
 
         <Show
-          when={sources.latest}
+          when={loaded()}
           fallback={
             <Empty>
               <Trans>Loading sources…</Trans>
@@ -120,7 +132,12 @@ export function DesktopScreenshareModal(props: DialogProps & Modals & { type: "d
                   const hasThumb = () => !!source.thumbnailDataUrl && source.thumbnailDataUrl.length > 30;
                   const hasIcon = () => !!source.appIconDataUrl && source.appIconDataUrl.length > 30;
                   return (
-                    <Source type="button" onClick={() => handleSelect(source.id, source.name)}>
+                    <Source
+                      type="button"
+                      data-picked={picked() === source.id ? "" : undefined}
+                      onClick={() => setPicked(source.id)}
+                      onDblClick={() => start(source.id)}
+                    >
                       <div class="shot">
                         <Show when={hasThumb()} fallback={<Symbol size={40}>screenshot_monitor</Symbol>}>
                           <img
@@ -157,11 +174,11 @@ export function DesktopScreenshareModal(props: DialogProps & Modals & { type: "d
 
 const Wrap = styled("div", {
   base: {
-    width: "min(720px, 86vw)",
-    height: "min(500px, 66vh)",
+    width: "min(900px, 88vw)",
+    height: "min(560px, 68vh)",
     display: "flex",
     flexDirection: "column",
-    gap: "12px",
+    gap: "14px",
     minHeight: 0,
   },
 });
@@ -171,14 +188,14 @@ const Segments = styled("div", {
     display: "flex",
     gap: "4px",
     padding: "4px",
-    borderRadius: "12px",
+    borderRadius: "14px",
     background: "var(--md-sys-color-surface-container-highest)",
-    alignSelf: "flex-start",
 
     "& button": {
-      padding: "7px 18px",
-      borderRadius: "9px",
-      fontSize: "14px",
+      flex: "1 1 0",
+      padding: "10px 16px",
+      borderRadius: "10px",
+      fontSize: "15px",
       fontWeight: 600,
       cursor: "pointer",
       background: "transparent",
@@ -186,7 +203,7 @@ const Segments = styled("div", {
       transition: "background .15s, color .15s",
     },
     "& button:hover": { color: "var(--md-sys-color-on-surface)" },
-    "& button[data-on]": { background: "#7C5CFF", color: "#fff" },
+    "& button[data-on]": { background: "var(--md-sys-color-surface-container-low)", color: "var(--md-sys-color-on-surface)" },
   },
 });
 
@@ -195,8 +212,9 @@ const Tip = styled("div", {
     display: "flex",
     alignItems: "flex-start",
     gap: "8px",
-    fontSize: "13px",
-    lineHeight: 1.4,
+    padding: "0 4px",
+    fontSize: "12.5px",
+    lineHeight: 1.45,
     color: "var(--md-sys-color-on-surface-variant)",
     "& svg, & span:first-child": { flexShrink: 0, marginTop: "1px" },
   },
@@ -218,10 +236,10 @@ const Grid = styled("div", {
     minHeight: 0,
     overflowY: "auto",
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))",
+    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
     gridAutoRows: "max-content",
-    gap: "12px",
-    paddingRight: "4px",
+    gap: "18px 16px",
+    padding: "2px 6px 6px 2px",
   },
 });
 
@@ -229,46 +247,46 @@ const Source = styled("button", {
   base: {
     display: "flex",
     flexDirection: "column",
-    gap: "8px",
-    padding: "6px 6px 10px",
-    borderRadius: "14px",
+    gap: "9px",
+    minWidth: 0,
+    padding: 0,
     cursor: "pointer",
     textAlign: "left",
-    background: "var(--md-sys-color-surface-container)",
-    boxShadow: "inset 0 0 0 1px var(--md-sys-color-outline-variant)",
-    transition: "box-shadow .15s, background .15s",
+    background: "transparent",
 
-    "&:hover": {
-      background: "var(--md-sys-color-surface-container-high)",
-      boxShadow: "inset 0 0 0 2px #7C5CFF",
-    },
     "& .shot": {
       position: "relative",
       aspectRatio: "16 / 9",
-      borderRadius: "9px",
+      padding: "4px",
+      borderRadius: "12px",
       overflow: "hidden",
-      background: "var(--md-sys-color-surface-container-highest)",
+      background: "#000",
       display: "grid",
       placeItems: "center",
       color: "var(--md-sys-color-on-surface-variant)",
+      boxShadow: "inset 0 0 0 2px rgba(255,255,255,.14)",
+      transition: "box-shadow .14s",
     },
-    "& .shot > img:first-child": { width: "100%", height: "100%", objectFit: "cover" },
+    "&:hover .shot": { boxShadow: "inset 0 0 0 2px rgba(255,255,255,.3)" },
+    "&[data-picked] .shot": { boxShadow: "inset 0 0 0 3px #7C5CFF" },
+    "& .shot > img:first-child": { width: "100%", height: "100%", objectFit: "contain", borderRadius: "8px" },
     "& .app": {
       position: "absolute",
-      right: "6px",
-      bottom: "6px",
+      right: "10px",
+      bottom: "10px",
       width: "24px",
       height: "24px",
       borderRadius: "6px",
     },
     "& .name": {
-      padding: "0 6px",
-      fontSize: "13px",
+      padding: "0 4px",
+      fontSize: "14.5px",
       fontWeight: 600,
       color: "var(--md-sys-color-on-surface)",
       whiteSpace: "nowrap",
       overflow: "hidden",
       textOverflow: "ellipsis",
     },
+    "&[data-picked] .name": { color: "#fff" },
   },
 });

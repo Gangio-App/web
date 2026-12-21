@@ -11789,8 +11789,8 @@ msgid "Show send message button"
 msgstr "Show send message button"
 
 #: components/app/interface/settings/user/Native.tsx
-msgid "Show speakers over games during calls. Toggle with Ctrl+Shift+O or ⌘+Shift+O on Mac."
-msgstr "Show speakers over games during calls. Toggle with Ctrl+Shift+O or ⌘+Shift+O on Mac."
+#~ msgid "Show speakers over games during calls. Toggle with Ctrl+Shift+O or ⌘+Shift+O on Mac."
+#~ msgstr "Show speakers over games during calls. Toggle with Ctrl+Shift+O or ⌘+Shift+O on Mac."
 
 #: components/app/interface/settings/user/Native.tsx
 msgid "Show that you're on Gangio in your Discord rich presence."
@@ -11823,6 +11823,10 @@ msgstr "Show what you're listening to on your profile."
 #: components/app/interface/settings/user/DataPrivacy.tsx
 msgid "Show what you're watching or streaming, like \"Watching YouTube\", and appear in your friends' Active now."
 msgstr "Show what you're watching or streaming, like \"Watching YouTube\", and appear in your friends' Active now."
+
+#: components/app/interface/settings/user/Native.tsx
+msgid "Show who is talking over your game during a call. Appears while Steam reports you in a game; hide it with Ctrl+Shift+O or ⌘+Shift+O on Mac."
+msgstr "Show who is talking over your game during a call. Appears while Steam reports you in a game; hide it with Ctrl+Shift+O or ⌘+Shift+O on Mac."
 
 #: components/app/interface/settings/user/Integrations.tsx
 msgid "Show your current games on your profile."
@@ -12195,6 +12199,10 @@ msgstr "Start in the tray"
 #: src/interface/QuickSwitcher.tsx
 msgid "Start searches with"
 msgstr "Start searches with"
+
+#: components/modal/modals/DesktopScreenshare.tsx
+msgid "Start sharing"
+msgstr "Start sharing"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
 #~ msgid "Start the call"
