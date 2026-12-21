@@ -1,0 +1,786 @@
+ui.eyebrow:: Informacje prawne
+ui.updated:: Ostatnia aktualizacja
+ui.policies:: Polityki
+ui.toc:: Spis treści
+ui.short:: W skrócie
+ui.helpt:: Pytania do tej strony?
+ui.helpd:: Nasz zespół czyta każdą wiadomość wysłaną na adresy ze strony kontaktowej.
+ui.helpb:: Skontaktuj się z nami
+ui.prev:: Poprzednia
+ui.next:: Następna
+ui.nav.terms:: Regulamin
+ui.navd.terms:: Twoja umowa z Gangio.
+ui.nav.privacy:: Polityka prywatności
+ui.navd.privacy:: Co zbieramy i dlaczego.
+ui.nav.paid-services:: Gang Coins i zasady sklepu
+ui.navd.paid-services:: Monety, przedmioty ze sklepu, prezenty i boosty.
+ui.nav.cookies:: Polityka plików cookie
+ui.navd.cookies:: Jak używamy plików cookie i pamięci lokalnej.
+ui.nav.acceptable-use:: Zasady dopuszczalnego użytkowania
+ui.navd.acceptable-use:: Co wolno, a czego nie wolno.
+ui.nav.guidelines:: Zasady społeczności
+ui.navd.guidelines:: Jak dbamy o zdrowe społeczności.
+ui.nav.safety:: Centrum bezpieczeństwa
+ui.navd.safety:: Narzędzia, zgłoszenia i materiały.
+ui.nav.contact:: Kontakt
+ui.navd.contact:: Napisz do zespołu.
+ui.skip:: Przejdź do treści
+ui.tools:: Dostępność
+ui.toolst:: Wygląd i dostępność
+ui.size:: Rozmiar tekstu
+ui.contrast:: Wysoki kontrast
+ui.spacing:: Większe odstępy
+ui.readable:: Czytelna czcionka
+ui.underline:: Podkreślaj linki
+ui.motion:: Ogranicz animacje
+ui.reset:: Przywróć domyślne
+ui.l.theme:: Motyw
+ui.l.themelight:: Jasny
+ui.l.themeauto:: Automatyczny
+ui.l.themedark:: Ciemny
+ui.l.sizedown:: Mniejszy
+ui.l.sizeup:: Większy
+ui.l.top:: Do góry
+h.1b09hn6:: Regulamin
+h.1hzae0r:: Umowa między Tobą a Gangio, gdy korzystasz z naszych usług.
+h.betjl8:: Korzystaj z Gangio z szacunkiem: nie łam prawa, nie krzywdź innych i nie próbuj zakłócać działania platformy. Możemy zawiesić konta, które nadużywają usługi. Twoje dane należą do Ciebie, ale udzielasz nam licencji na przechowywanie i wyświetlanie publikowanych treści, aby usługa mogła działać.
+h.1ervl7w:: Niniejszy Regulamin („Regulamin”) określa zasady dostępu do stron internetowych, aplikacji na komputery i urządzenia mobilne, interfejsów API oraz powiązanych usług Gangio (łącznie „Usługa”) oraz korzystania z nich. Usługę świadczy XCENT, LLC, spółka z ograniczoną odpowiedzialnością z siedzibą w stanie Delaware, prowadząca Gangio („Gangio”, „my”, „nas” lub „nasz”). Zakładając konto lub w inny sposób korzystając z Usługi, akceptujesz niniejszy Regulamin oraz naszą <a href="/privacy">Politykę prywatności</a>, <a href="/acceptable-use">Zasady dopuszczalnego użytkowania</a> i <a href="/guidelines">Zasady społeczności</a>.
+h.s91brb:: 1. Uprawnienia do korzystania
+h.qi1ozs:: Aby korzystać z Gangio, musisz mieć ukończone co najmniej 13 lat (lub więcej, jeśli w Twoim kraju obowiązuje wyższy wiek zgody cyfrowej). Jeśli nie masz 18 lat, potwierdzasz, że rodzic lub opiekun prawny zapoznał się z Regulaminem i zaakceptował go w Twoim imieniu. W każdej chwili możemy wymagać weryfikacji wieku i zawiesić konta, co do których mamy uzasadnione powody sądzić, że nie spełniają wymogów.
+h.6fplrj:: 2. Twoje konto
+h.ud59vs:: Odpowiadasz za ochronę danych logowania oraz za wszystkie działania wykonane z Twojego konta. W razie podejrzenia nieuprawnionego dostępu niezwłocznie powiadom nas przez <a href="/contact">stronę kontaktową</a>. Nie wolno Ci podszywać się pod inną osobę, przekazywać konta komuś innemu ani prowadzić wielu kont w celu obejścia sankcji.
+h.11r1vhz:: 3. Licencja na korzystanie z Usługi
+h.1i3hw4u:: Pod warunkiem przestrzegania Regulaminu Gangio udziela Ci ograniczonej, osobistej, niewyłącznej, nieprzenoszalnej i odwołalnej licencji na korzystanie z Usługi. Kod źródłowy Usługi jest otwarty i objęty odrębną licencją; nic w niniejszym dokumencie nie ogranicza praw przyznanych tą licencją.
+h.jnhfs7:: 4. Treści użytkownika
+h.eg9cma:: Zachowujesz prawa do wiadomości, nagrań głosowych, wideo, plików, awatarów i innych materiałów, które tworzysz lub przesyłasz („Treści użytkownika”). Aby jednak Usługa mogła działać, udzielasz Gangio ogólnoświatowej, bezpłatnej, niewyłącznej licencji z prawem do udzielania sublicencji na hostowanie, przechowywanie, przesyłanie, powielanie, modyfikowanie (w celach technicznych, np. tworzenia miniatur lub transkodowania), wyświetlanie i rozpowszechnianie Twoich Treści użytkownika wyłącznie w celu prowadzenia, świadczenia i ulepszania Usługi.
+h.1dj90k8:: Za swoje Treści użytkownika odpowiadasz wyłącznie Ty. Oświadczasz, że posiadasz wszelkie prawa niezbędne do udzielenia tej licencji oraz że Twoje Treści użytkownika nie naruszają prawa ani praw osób trzecich.
+h.j8aiox:: 5. Dopuszczalne użytkowanie
+h.1vse3ra:: Korzystanie z Usługi podlega naszym <a href="/acceptable-use">Zasadom dopuszczalnego użytkowania</a> i <a href="/guidelines">Zasadom społeczności</a>. Zobowiązujesz się nie:
+h.1k08lod:: publikować treści niezgodnych z prawem, nękających, szerzących nienawiść, grożących, zniesławiających, o charakterze seksualnym z udziałem małoletnich ani nawołujących do przemocy;
+h.pwqy9g:: rozsyłać złośliwego oprogramowania, próbować uzyskać nieuprawniony dostęp, przeprowadzać ataków typu denial-of-service ani w inny sposób zakłócać Usługi;
+h.1i1qyj7:: wysyłać spamu, stosować phishingu, scrapować danych ani korzystać z Usługi za pomocą zautomatyzowanych środków poza naszymi oficjalnymi interfejsami API;
+h.s1l7ev:: podszywać się pod osobę lub podmiot ani wprowadzać w błąd co do swojej przynależności;
+h.1e1yejf:: odsprzedawać, sublicencjonować ani komercyjnie wykorzystywać Usługi bez naszej pisemnej zgody.
+h.8n6141:: 6. Serwery i społeczności
+h.w9h8ji:: Serwery, społeczności i kanały utworzone w Gangio są prowadzone przez ich właścicieli i moderatorów. Gangio nie odpowiada za decyzje moderacyjne właścicieli społeczności. Jeśli prowadzisz społeczność, musisz egzekwować w swojej przestrzeni nasze Zasady społeczności i obowiązujące prawo.
+h.kkr2i:: 7. Głos, wideo i transmisje na żywo
+h.1t20zko:: Ruch głosowy, wideo i udostępniania ekranu w czasie rzeczywistym jest przetwarzany przez naszą infrastrukturę medialną. Biorąc udział w rozmowie, zgadzasz się na kierowanie i tymczasowe przetwarzanie niezbędne do dostarczenia mediów innym uczestnikom. Za nagrywanie rozmów odpowiada użytkownik, który rozpoczyna nagranie, i może ono podlegać lokalnym przepisom o zgodzie.
+h.g87vc:: 8. Subskrypcje, darowizny i płatności
+h.1ub5k73:: Korzystanie z Gangio jest bezpłatne. Opcjonalne funkcje lub ulepszenia poziomu społeczności mogą być w przyszłości oferowane odpłatnie. Darowizny przekazywane za pośrednictwem partnerów, takich jak Buy Me a Coffee, są dobrowolne, bezzwrotne i nie podlegają niniejszemu Regulaminowi.
+h.12wvd5k:: 9. Zawieszenie i zakończenie
+h.1r8pkln:: Możemy zawiesić lub zakończyć Twój dostęp do Usługi, z powiadomieniem lub bez, jeśli mamy uzasadnione powody sądzić, że naruszyłeś(-aś) niniejszy Regulamin, nasze zasady lub prawo. Konto możesz usunąć w dowolnym momencie w ustawieniach konta. Postanowienia Regulaminu, które ze swej natury powinny obowiązywać po zakończeniu, pozostają w mocy (w tym dotyczące własności, zwolnienia z odpowiedzialności, ograniczenia odpowiedzialności i rozstrzygania sporów).
+h.licfya:: 10. Wyłączenie gwarancji
+h.19nw1ai:: Usługa jest świadczona <strong>„W STANIE, W JAKIM JEST”</strong> oraz <strong>„W MIARĘ DOSTĘPNOŚCI”</strong>. W maksymalnym zakresie dozwolonym przez prawo Gangio wyłącza wszelkie gwarancje, wyraźne lub dorozumiane, w tym gwarancje przydatności handlowej, przydatności do określonego celu, nienaruszania praw oraz dostępności lub poprawności treści.
+h.1f4qbgp:: 11. Ograniczenie odpowiedzialności
+h.1jt6ye6:: W maksymalnym zakresie dozwolonym przez prawo Gangio oraz jego podmioty powiązane, dyrektorzy, pracownicy i przedstawiciele nie ponoszą odpowiedzialności za szkody pośrednie, przypadkowe, szczególne, wtórne, wzorcowe ani karne, ani za utratę zysków, przychodów, danych, renomy lub spodziewanych oszczędności wynikające z korzystania z Usługi lub z nią związane. Nasza łączna odpowiedzialność z tytułu jakiegokolwiek roszczenia wynikającego z niniejszego Regulaminu nie przekroczy wyższej z kwot: (a) kwoty zapłaconej Gangio w ciągu 12 miesięcy poprzedzających roszczenie lub (b) stu dolarów amerykańskich (100 USD).
+h.1hrczpx:: 12. Zwolnienie z odpowiedzialności
+h.1um3gc8:: Zobowiązujesz się bronić Gangio, zwolnić je z odpowiedzialności i zabezpieczyć je przed wszelkimi roszczeniami, zobowiązaniami, szkodami, stratami i kosztami (w tym uzasadnionymi kosztami prawnymi) wynikającymi z Twoich Treści użytkownika, korzystania z Usługi w sposób naruszający Regulamin lub naruszenia przez Ciebie prawa lub praw osób trzecich albo z nimi związanymi.
+h.t41t5t:: 13. Zmiany Usługi lub Regulaminu
+h.1gh80jn:: Możemy od czasu do czasu zmieniać Usługę i niniejszy Regulamin. W razie istotnych zmian zapewnimy odpowiednie powiadomienie (np. e-mailem lub banerem w aplikacji). Dalsze korzystanie po dacie wejścia zmiany w życie oznacza jej akceptację.
+h.1y5s8pj:: 14. Prawo właściwe
+h.sjv6s8:: Niniejszy Regulamin podlega prawu jurysdykcji, w której ma siedzibę Gangio, z wyłączeniem norm kolizyjnych. Obowiązkowe prawa konsumenckie wynikające z prawa Twojego kraju zamieszkania pozostają nienaruszone.
+h.17in93v:: 15. Kontakt
+h.ilwiww:: Nasza zarejestrowana siedziba w stanie Delaware: 131 Continental Dr, Suite 305, Newark, DE 19713, USA. Masz pytania dotyczące Regulaminu? Odwiedź <a href="/contact">stronę kontaktową</a> lub otwórz zgłoszenie na <a href="https://github.com/Gangio-App" target="_blank" rel="noopener noreferrer">GitHubie</a>.
+h.ab2tcv:: Polityka prywatności
+h.q1xthf:: Co zbieramy, dlaczego to zbieramy i jakie masz możliwości kontroli.
+h.ckfm8g:: Gangio nie sprzedaje Twoich danych i nie wyświetla reklam. Zbieramy tylko to, co potrzebne do prowadzenia usługi, zapewnienia jej bezpieczeństwa i rozwoju. Konto możesz usunąć w dowolnym momencie, a wnioski osób, których dane dotyczą, realizujemy na podstawie RODO, UK GDPR, CCPA/CPRA i podobnych przepisów.
+h.1v2k4l2:: Niniejsza Polityka prywatności wyjaśnia, jak XCENT, LLC („Gangio”, „my”, „nas”) przetwarza dane osobowe, gdy korzystasz z naszych stron internetowych, aplikacji na komputery i urządzenia mobilne oraz interfejsów API („Usługa”). Obowiązuje obok naszego <a href="/terms">Regulaminu</a> i <a href="/cookies">Polityki plików cookie</a>.
+h.1kxlz6u:: 1. Kto jest administratorem danych?
+h.1p1f1ve:: XCENT, LLC, operator Gangio, jest administratorem danych osobowych opisanych poniżej. Nasza zarejestrowana siedziba w stanie Delaware: 131 Continental Dr, Suite 305, Newark, DE 19713, USA. Gdy akceptujesz aktualizację polityki, zapisujemy identyfikator Twojego konta, wersję polityki i czas akceptacji. Możesz się z nami skontaktować w każdej chwili przez <a href="/contact">stronę kontaktową</a>.
+h.1fk88on:: 2. Informacje, które zbieramy
+h.1dpi41a:: a. Informacje, które podajesz
+h.1pbh4pm:: <strong>Dane konta:</strong> adres e-mail, nazwa użytkownika, skrót hasła oraz (opcjonalnie) nazwa wyświetlana i awatar.
+h.10n4npt:: <strong>Dane profilu:</strong> opis, status, banery i inne informacje profilowe, którymi zdecydujesz się podzielić.
+h.1xilt1s:: <strong>Treści, które udostępniasz:</strong> wiadomości, załączniki, rozmowy głosowe i wideo, ustawienia serwerów, konfiguracje ról i podobne treści, które tworzysz lub przesyłasz.
+h.m4tyni:: <strong>Komunikacja z pomocą techniczną:</strong> treść wiadomości, które do nas wysyłasz, w tym zgłoszeń błędów.
+h.1wf5tz5:: b. Informacje zbierane automatycznie
+h.bopfvv:: <strong>Dane urządzenia i połączenia:</strong> adres IP, user-agent, system operacyjny, ustawienia regionalne, wersja aplikacji i przybliżona lokalizacja (kraj/region) – dla bezpieczeństwa, zapobiegania nadużyciom i routingu.
+h.1dnng9q:: <strong>Dane o użytkowaniu:</strong> zdarzenia takie jak logowanie, liczba wysłanych wiadomości, korzystanie z funkcji i raporty o błędach.
+h.6iflwv:: <strong>Metadane mediów w czasie rzeczywistym:</strong> kodek, przepływność, utrata pakietów i podobne dane diagnostyczne. Ruch głosowy i wideo <strong>nie jest przechowywany</strong>, chyba że sam uruchomisz funkcję nagrywania.
+h.qg9g1r:: c. Informacje od stron trzecich
+h.x1bol0:: Jeśli logujesz się przez zewnętrznego dostawcę tożsamości (tam, gdzie jest to obsługiwane) lub łączysz zewnętrzną integrację, otrzymujemy dane, które te usługi nam przekazują za Twoją zgodą.
+h.zhckvq:: 3. Jak wykorzystujemy Twoje informacje
+h.1o8gjds:: prowadzenia, utrzymywania i ulepszania Usługi;
+h.m8aml4:: uwierzytelniania kont oraz zapobiegania oszustwom, spamowi i nadużyciom;
+h.1hkkjnt:: kierowania wiadomości, głosu i wideo do właściwych uczestników;
+h.1p9s2f0:: odpowiadania na zgłoszenia do pomocy technicznej i wypełniania obowiązków prawnych;
+h.1s1jzvm:: wysyłania powiadomień związanych z usługą (opcjonalne e-maile możesz wyłączyć w dowolnym momencie);
+h.10rhbjw:: prowadzenia zbiorczych analiz dotyczących korzystania z funkcji i kondycji platformy.
+h.1uojvz:: 4. Podstawy prawne (EOG / Wielka Brytania)
+h.v1i3d6:: Tam, gdzie stosuje się RODO lub UK GDPR, opieramy się na następujących podstawach prawnych: (a) <strong>umowa</strong> – aby świadczyć żądaną Usługę; (b) <strong>prawnie uzasadnione interesy</strong> – aby Usługa była bezpieczna i rozwijana; (c) <strong>zgoda</strong> – w przypadku funkcji opcjonalnych, takich jak newslettery e-mail lub nieistotne pliki cookie; (d) <strong>obowiązek prawny</strong> – gdy musimy przestrzegać obowiązującego prawa.
+h.3wqxri:: 5. Udostępnianie
+h.wx437m:: Nie sprzedajemy ani nie wynajmujemy Twoich danych osobowych. Udostępniamy je wyłącznie:
+h.gb762e:: <strong>Dostawcom usług</strong>, którzy hostują infrastrukturę, dostarczają media (np. serwery SFU/TURN), wysyłają e-maile transakcyjne, zapewniają raportowanie błędów lub wykonują inne zadania operacyjne na podstawie umowy wymagającej poufności i ochrony danych;
+h.cakd7u:: <strong>Innym użytkownikom</strong> – treści publikowane na serwerze lub kanale są widoczne dla jego członków;
+h.13bl9js:: <strong>Podmiotom uprawnionym prawnie</strong>, gdy jest to wymagane do wykonania prawidłowego nakazu prawnego lub ochrony praw, mienia lub bezpieczeństwa Gangio, naszych użytkowników lub opinii publicznej;
+h.rte5rx:: <strong>Następcom prawnym</strong> w związku z fuzją, przejęciem lub sprzedażą aktywów, z zastrzeżeniem poufności.
+h.1prn565:: 6. Przekazywanie danych za granicę
+h.v6kfqr:: Gangio działa globalnie. Dane osobowe mogą być przekazywane do krajów innych niż Twój i tam przetwarzane. Gdy przekazujemy dane osobowe z EOG, Wielkiej Brytanii lub Szwajcarii, stosujemy odpowiednie zabezpieczenia, takie jak standardowe klauzule umowne.
+h.1yms462:: 7. Okres przechowywania
+h.1rxweqa:: Dane konta przechowujemy tak długo, jak Twoje konto jest aktywne. Wiadomości są przechowywane do czasu ich usunięcia przez Ciebie lub właściciela społeczności. Kopie zapasowe mogą istnieć przez ograniczony czas po usunięciu (zwykle do 30 dni) na potrzeby odtwarzania po awarii. Zbiorcze, zanonimizowane dane mogą być przechowywane bezterminowo.
+h.hxwzs9:: 8. Twoje prawa
+h.1snjko1:: W zależności od miejsca zamieszkania masz prawo dostępu do swoich danych osobowych, ich poprawiania, usuwania, przenoszenia i ograniczenia przetwarzania oraz prawo sprzeciwu wobec niektórych form przetwarzania. Mieszkańcy EOG/Wielkiej Brytanii mogą złożyć skargę do lokalnego organu ochrony danych. Mieszkańcom Kalifornii przysługują prawa wynikające z CCPA/CPRA. Aby skorzystać z któregokolwiek z praw, odwiedź <a href="/contact">stronę kontaktową</a> lub użyj opcji usunięcia konta w aplikacji.
+h.1uohknp:: 9. Dzieci
+h.14a9yd5:: Usługa nie jest skierowana do dzieci poniżej 13. roku życia (ani poniżej wieku zgody cyfrowej obowiązującego w Twoim kraju). Jeśli dowiemy się, że zebraliśmy dane osobowe dziecka bez zgody rodzica, usuniemy je. Rodzice/opiekunowie mogą się z nami skontaktować w każdej chwili.
+h.1oo8op0:: 10. Bezpieczeństwo
+h.1hgn1c8:: Stosujemy standardowe w branży środki techniczne i organizacyjne, w tym TLS podczas transmisji, szyfrowane przechowywanie haseł, zasadę najmniejszych uprawnień i ciągły monitoring. Żaden system nie jest w 100% bezpieczny; wybierz silne, unikalne hasło i włącz uwierzytelnianie wieloskładnikowe, gdy jest dostępne.
+h.1j026i2:: 11. Pliki cookie i podobne technologie
+h.15ba26b:: Szczegóły dotyczące plików cookie i technologii pamięci lokalnej, których używamy, oraz sposobów ich kontrolowania znajdziesz w naszej <a href="/cookies">Polityce plików cookie</a>.
+h.1y2qjet:: 12. Zmiany
+h.18i45zb:: Możemy od czasu do czasu aktualizować niniejszą Politykę prywatności. Istotne zmiany zostaną ogłoszone w aplikacji lub e-mailem przed ich wejściem w życie.
+h.8d2d0t:: 13. Kontakt
+h.ddc6ff:: W sprawach prywatności, wniosków osób, których dane dotyczą, lub kontaktu z naszym inspektorem ochrony danych odwiedź <a href="/contact">stronę kontaktową</a>.
+h.4s7qi9:: Gang Coins i zasady sklepu
+h.1ibas46:: Jak działają Gang Coins, Gang Shop, prezenty i boosty serwerów.
+h.heomz6:: Gang Coins to bezpłatna nagroda w aplikacji bez wartości pieniężnej. Wydanie ich na przedmioty ze sklepu, prezenty lub boosty serwerów daje Ci licencję na używanie danego przedmiotu w Gangio, a nie jego własność. Wydatki są realizowane natychmiast i nie można ich cofnąć, z wyjątkiem przypadków wskazanych w tych zasadach (np. nieodebrane prezenty). Nadużycia, farmienie lub exploity mogą skutkować usunięciem monet i przedmiotów.
+h.hsqbw8:: Niniejsze zasady Gang Coins i sklepu („Zasady sklepu”) obowiązują, gdy zdobywasz, posiadasz lub wydajesz Gang Coins, kupujesz przedmioty w Gang Shop, wysyłasz lub odbierasz prezenty albo boostujesz serwer. Są częścią naszego <a href="/terms">Regulaminu</a> i <a href="/acceptable-use">Zasad dopuszczalnego użytkowania</a>. Jeśli cokolwiek tutaj jest sprzeczne z Regulaminem, w odniesieniu do Gang Shop pierwszeństwo mają niniejsze Zasady sklepu.
+h.1ge1las:: 1. Kto może korzystać ze sklepu
+h.16o3ula:: Musisz mieć ukończone co najmniej 13 lat (lub więcej, jeśli wymaga tego Twój kraj) i posiadać konto Gangio w dobrym stanie. Jeśli nie jesteś pełnoletni(-a) w miejscu zamieszkania, ze sklepu powinieneś(-nnaś) korzystać za zgodą rodzica lub opiekuna.
+h.50nvik:: 2. Czym są Gang Coins
+h.1hwl7tf:: <strong>Nagroda, nie pieniądze.</strong> Gang Coins zdobywa się, korzystając z Gangio (codzienne odbieranie, czat, czas na głosowym, zaproszenia i jednorazowe wyzwania). Nie są walutą, nie mają wartości pieniężnej ani rzeczywistej i nie stanowią Twojej własności.
+h.1dzs187:: <strong>Brak wypłat.</strong> Gang Coins nie można sprzedawać, wymieniać na pieniądze ani na cokolwiek poza Gangio, ani przekazywać innym osobom, z wyjątkiem funkcji prezentów opisanej poniżej.
+h.13yt4gx:: <strong>Limity zdobywania.</strong> O tym, ile monet możesz zdobyć, decydują dzienne limity i inne zasady. Możemy w każdej chwili zmieniać sposób zdobywania monet, ich ilości i limity.
+h.1r6vttk:: <strong>Pomyłki.</strong> Jeśli monety lub przedmioty trafią na Twoje konto przez błąd lub pomyłkę, możemy je usunąć.
+h.1579l6w:: 3. Kupowanie przedmiotów
+h.l0n5t8:: <strong>Licencja, nie własność.</strong> Gdy wydajesz monety na przedmiot (np. ramkę awatara lub styl nazwy), otrzymujesz osobistą, ograniczoną, nieprzenoszalną i odwołalną licencję na korzystanie z niego w Gangio. Nie stajesz się właścicielem przedmiotu ani grafiki.
+h.wq0320:: <strong>Natychmiastowa dostawa.</strong> Przedmioty trafiają na Twoje konto zaraz po potwierdzeniu zakupu. Ponieważ dostawa jest natychmiastowa, zakupów nie można anulować ani zwrócić, chyba że niniejsze zasady lub prawo stanowią inaczej.
+h.12oamg5:: <strong>Ceny i dostępność.</strong> Ceny są wyświetlane w Gang Coins przed potwierdzeniem. Możemy w każdej chwili dodawać, zmieniać, przemianowywać, zmieniać ceny lub wycofywać przedmioty. Jeśli przedmiot, który posiadasz, zostanie wycofany, postaramy się, aby nadal działał na Twoim koncie, ale nie możemy obiecać, że będzie dostępny na zawsze.
+h.8urog4:: 4. Prezenty
+h.1gqx4ol:: Możesz podarować znajomemu monety lub przedmioty ze sklepu. Monety opuszczają Twój portfel w chwili wysłania prezentu.
+h.1uafqrq:: Jeśli prezent nie zostanie odebrany w ciągu 14 dni, wygasa, a monety wracają do nadawcy. Odebranego prezentu nie można zwrócić.
+h.pvuf7w:: Nie możesz podarować przedmiotu osobie, która już go posiada.
+h.1d8elsr:: Zabronione jest używanie prezentów do przenoszenia monet między własnymi kontami, sprzedaży monet lub przedmiotów albo płacenia za cokolwiek poza Gangio.
+h.hbks9j:: 5. Boosty serwerów
+h.1xmpo3r:: Monety wpłacone do puli boostów serwera są zużywane na utrzymanie boosta tego serwera. Każdy boost trwa 30 dni. Wpłat nie można przenieść na inny serwer ani zwrócić, także w razie usunięcia serwera, opuszczenia go przez Ciebie lub usunięcia Cię z niego. Korzyści z boostów zależą od poziomu serwera i mogą się z czasem zmieniać.
+h.1oumycg:: 6. Wyzwania i nagrody
+h.1clhued:: Od czasu do czasu organizujemy wyzwania (na przykład „Kup swój pierwszy przedmiot ze sklepu”), za które wypłacamy premię w Gang Coins. Każde wyzwanie wypłaca nagrodę raz na osobę. To my decydujemy, kiedy wyzwanie jest ukończone, i możemy je w każdej chwili zmienić lub zakończyć.
+h.9uurms:: 7. Uczciwa gra
+h.1v01der:: Farmienie monet za pomocą botów, skryptów, spamu, wielu kont lub exploitów narusza niniejsze zasady i nasze <a href="/acceptable-use">Zasady dopuszczalnego użytkowania</a>. Jeśli wykryjemy nadużycia, możemy usunąć monety i przedmioty, zresetować portfele lub zawiesić konta.
+h.1tus8c:: 8. Gdy Twoje konto wygasa
+h.f34c2h:: Jeśli usuniesz konto lub zostanie ono zamknięte za naruszenie naszych zasad, Twoje Gang Coins, przedmioty i prezenty przepadają. Nie są zwracane ani przenoszone na inne konto.
+h.1snvvvk:: 9. Zmiany tych zasad
+h.6gepu5:: Możemy aktualizować niniejsze Zasady sklepu. Gdy zmiany będą istotne, poinformujemy Cię w aplikacji. Korzystanie ze sklepu po aktualizacji oznacza akceptację nowych zasad.
+h.1wl9w5u:: 10. Kontakt
+h.1hod1mj:: Pytania o sklep albo brakuje przedmiotu? <a href="/contact">Napisz do nas</a>, pomożemy.
+h.bg0a2v:: Polityka plików cookie
+h.3kwn9h:: Pliki cookie i technologie pamięci lokalnej używane przez Gangio oraz sposoby ich kontroli.
+h.6ikrf2:: Gangio używa tylko tych plików cookie i pamięci lokalnej, które są niezbędne, aby utrzymać Cię w stanie zalogowania i uruchomić aplikację. Nie używamy reklamowych plików cookie i nie sprzedajemy danych sieciom reklamowym.
+h.1up3wx4:: Niniejsza Polityka plików cookie opisuje pliki cookie, pamięć lokalną, IndexedDB i podobne technologie (łącznie „pliki cookie”) używane przez strony i aplikacje Gangio. Uzupełnia naszą <a href="/privacy">Politykę prywatności</a>.
+h.1ugjise:: 1. Czym są pliki cookie?
+h.zj0xbm:: Pliki cookie to niewielkie porcje danych zapisywane przez przeglądarkę lub aplikację na Twoim urządzeniu. Pozwalają usłudze zapamiętywać informacje między sesjami, na przykład czy jesteś zalogowany(-a) lub jaki motyw wybrano.
+h.shcrgy:: 2. Kategorie używanych przez nas plików cookie
+h.nzb2iw:: Niezbędne
+h.1dgdf41:: Są wymagane do działania Usługi. Obejmują tokeny uwierzytelniania, tokeny CSRF, aktywny wybór serwera/kanału i podstawowe flagi bezpieczeństwa. Nie możesz zrezygnować z niezbędnych plików cookie i nadal korzystać z Usługi.
+h.v6u1rq:: Funkcjonalne / preferencje
+h.19472c3:: Zapamiętują Twoje wybory, takie jak motyw, język, kolor akcentu, gęstość układu i ustawienia dostępności. Dzięki nim aplikacja jest naprawdę Twoja.
+h.1dx8sys:: Wydajność i diagnostyka
+h.t73fka:: Zbiorcza, zanonimizowana telemetria służy do wykrywania awarii, problemów z opóźnieniami i regresji funkcji. Dane te są powiązane z losowym identyfikatorem instalacji, a nie z Twoim kontem, i nigdy nie są sprzedawane.
+h.15zskjt:: Reklamy
+h.1ahpxsd:: <strong>Nie używamy reklamowych plików cookie.</strong> Nie wyświetlamy reklam w Gangio.
+h.a7mlro:: 3. Pamięć lokalna i IndexedDB
+h.1cpfyr:: Klienty webowe i desktopowe używają pamięci lokalnej i IndexedDB do buforowania wiadomości, załączników, wersji roboczych i stanu offline, aby aplikacja szybko się ładowała i przetrwała ponowne połączenia. Dane te możesz w każdej chwili wyczyścić w ustawieniach przeglądarki lub w aplikacji w sekcji Ustawienia → Pamięć.
+h.1c4l7kg:: 4. Pliki cookie stron trzecich
+h.d8w5og:: Możemy ładować zasoby od podwykonawców przetwarzania, takich jak sieci dostarczania treści. Gdy strony trzecie ustawiają pliki cookie, robią to jako podmioty przetwarzające na podstawie umowy z nami i wyłącznie w celach opisanych w tej polityce. Nie osadzamy reklamowych trackerów.
+h.m8l5bt:: 5. Zarządzanie plikami cookie
+h.tsg861:: Większość przeglądarek pozwala przeglądać, zarządzać i usuwać pliki cookie. Pamiętaj, że zablokowanie niezbędnych plików cookie spowoduje wylogowanie i może uszkodzić działanie aplikacji.
+h.qrb35k:: 6. Zmiany
+h.19g2b4g:: Jeśli dodamy nowe kategorie plików cookie, zaktualizujemy tę politykę i (gdy będzie to wymagane) poprosimy o Twoją zgodę w aplikacji.
+h.5sq84w:: Zasady dopuszczalnego użytkowania
+h.153cd2r:: Techniczne zasady, które sprawiają, że Gangio jest szybkie, bezpieczne i niezawodne dla wszystkich.
+h.15r0eeu:: Nie nadużywaj infrastruktury: żadnego spamu, scrapowania, złośliwego oprogramowania, ataków brute-force ani prób wyłączenia usługi. Korzystaj z oficjalnych API zgodnie z dokumentacją i przestrzegaj limitów zapytań. Za nadużycia możemy ograniczyć, zablokować lub zakończyć dostęp.
+h.1nenyu9:: Niniejsze Zasady dopuszczalnego użytkowania („ZDU”) określają, co wolno, a czego nie wolno robić na platformie Gangio z technicznego i operacyjnego punktu widzenia. Uzupełniają nasz <a href="/terms">Regulamin</a> i <a href="/guidelines">Zasady społeczności</a>.
+h.105lwfl:: 1. Działania zabronione
+h.uf2nq6:: <strong>Nadużywanie infrastruktury:</strong> ataki denial-of-service, zalewanie ruchem, celowe generowanie dużej liczby błędów lub inne próby przeciążenia jakiegokolwiek systemu Gangio.
+h.18nmp6z:: <strong>Nieuprawniony dostęp:</strong> sondowanie, skanowanie lub testowanie zabezpieczeń Usługi bez naszej uprzedniej pisemnej zgody (z wyjątkiem naszego programu zgłaszania podatności – patrz niżej).
+h.1moy9aj:: <strong>Złośliwe oprogramowanie i szkodliwy kod:</strong> rozpowszechnianie wirusów, trojanów, ransomware, spyware, koparek, zestawów exploitów lub jakiegokolwiek kodu zaprojektowanego do zakłócania, uszkadzania lub przejmowania kontroli nad systemami.
+h.1wxkena:: <strong>Spam i wiadomości masowe:</strong> wysyłanie niechcianych wiadomości, zaproszeń do znajomych, zaproszeń na serwery lub DM-ów na dużą skalę; wszelkie piramidy finansowe lub łańcuszki.
+h.wgdhb4:: <strong>Phishing i inżynieria społeczna:</strong> podszywanie się pod pracowników Gangio, wsparcie lub inne podmioty w celu oszukania użytkowników.
+h.185365y:: <strong>Scrapowanie i nieuprawniona automatyzacja:</strong> używanie botów, scraperów, przeglądarek headless lub innych automatów poza naszymi opublikowanymi API.
+h.16bv5zi:: <strong>Obchodzenie zabezpieczeń:</strong> omijanie limitów zapytań, blokad IP, środków egzekucyjnych, zawieszeń kont lub jakichkolwiek kontroli dostępu.
+h.1iwpuu4:: <strong>Nadużycia tożsamości:</strong> zakładanie kont przy użyciu skradzionych, fikcyjnych lub oszukańczych tożsamości.
+h.1adef82:: 2. Korzystanie z API i botów
+h.1jb4ghk:: Jeśli tworzysz rozwiązania oparte na Gangio, musisz używać naszego oficjalnego API i przestrzegać jego dokumentacji, w tym wymogów uwierzytelniania, zakresów uprawnień, limitów zapytań i podpisów webhooków. Boty muszą wyraźnie się identyfikować i respektować preferencje prywatności użytkowników (np. nie zbierać treści wiadomości od użytkowników, którzy nie wyrazili zgody).
+h.z0r2zx:: 3. Inżynieria wsteczna
+h.e17n11:: Z wyjątkiem przypadków wyraźnie dozwolonych przez obowiązujące prawo (w tym praw do interoperacyjności wynikających z prawa UE) nie wolno Ci poddawać inżynierii wstecznej, dekompilować, dezasemblować ani w inny sposób próbować uzyskać kodu źródłowego zamkniętych komponentów Usługi.
+h.2bzd2s:: 4. Self-hosting i forki
+h.1mzqxq6:: Gangio jest oprogramowaniem otwartym na licencjach wymienionych w naszych publicznych repozytoriach. Osoby hostujące na własnych serwerach i forki są mile widziane, ale muszą używać własnej infrastruktury i marki i nie mogą przedstawiać swojego wdrożenia jako oficjalnej usługi Gangio.
+h.19f3xot:: 5. Zgłaszanie podatności
+h.5w9fa7:: Z zadowoleniem przyjmujemy odpowiedzialne badania bezpieczeństwa. Zgłaszaj podatności prywatnie przez <a href="/contact">stronę kontaktową</a> (temat „Security”) lub otwierając prywatny advisory na naszym GitHubie. Nie uzyskuj dostępu do danych, które do Ciebie nie należą, i daj nam rozsądny czas na naprawę przed publicznym ujawnieniem.
+h.8gkofr:: 6. Egzekwowanie
+h.i1bodl:: Naruszenie ZDU może skutkować tymczasowym lub trwałym ograniczeniem dostępu, usunięciem naruszających treści, unieważnieniem kluczy API, blokadą na poziomie IP, zawieszeniem konta i, w stosownych przypadkach, zgłoszeniem organom ścigania. Możemy działać bez uprzedzenia, gdy jest to konieczne do ochrony Usługi lub jej użytkowników.
+h.ekt041:: Zasady społeczności
+h.5gyt78:: Zachowanie, którego oczekujemy od wszystkich korzystających z Gangio.
+h.1cq1eya:: Bądź życzliwy(-a), bądź bezpieczny(-a) i nie publikuj rzeczy, które ranią innych. Społeczności i moderatorzy mogą dodawać własne zasady. Poważne lub powtarzające się naruszenia mogą skutkować zawieszeniem lub usunięciem z platformy.
+h.1uoy4iq:: Gangio istnieje po to, by ludzie mogli się spotykać, budować społeczności i razem grać. Niniejsze Zasady społeczności obowiązują wszędzie w Gangio – na serwerach publicznych, w prywatnych DM-ach, rozmowach głosowych i wideo, nazwach użytkowników, awatarach i treściach profili. Uzupełniają nasz <a href="/terms">Regulamin</a> i <a href="/acceptable-use">Zasady dopuszczalnego użytkowania</a>.
+h.g1l0ft:: 1. Szanuj innych
+h.1f4fidc:: Zakaz nękania, mowy nienawiści i ukierunkowanych ataków ze względu na rasę, pochodzenie etniczne, narodowość, kastę, religię, płeć, tożsamość płciową, orientację seksualną, niepełnosprawność lub ciężką chorobę.
+h.1mgx95a:: Zakaz gróźb przemocą oraz treści gloryfikujących przemoc wobec osoby lub grupy.
+h.xa8qf0:: Zakaz doxxingu – ujawniania prywatnych informacji osobistych bez zgody.
+h.963370:: Zakaz skoordynowanego nękania i brigadingu. Jeśli to widzisz, zgłoś i odsuń się.
+h.vxoq0c:: 2. Chroń małoletnich
+h.b65ey4:: Mamy <strong>zerową tolerancję</strong> dla treści seksualizujących małoletnich. Materiały przedstawiające seksualne wykorzystywanie dzieci (CSAM) zgłaszamy organom ścigania oraz – tam, gdzie ma to zastosowanie – amerykańskiemu National Center for Missing &amp; Exploited Children (NCMEC). Groomowanie, sekstorsja lub próby kontaktu z małoletnimi w celach seksualnych skutkują natychmiastowym banem i zgłoszeniem odpowiednim organom.
+h.vcq48e:: 3. Nie gloryfikuj samookaleczeń
+h.iwkjuj:: Nie zezwalamy na treści promujące samookaleczenie lub samobójstwo, zachęcające do nich lub zawierające instrukcje. Jeśli Ty lub ktoś, kogo znasz, ma trudności, skontaktuj się z lokalną linią kryzysową – materiały znajdziesz w naszym <a href="/safety">Centrum bezpieczeństwa</a>.
+h.ghym8g:: 4. Żadnych treści nielegalnych ani niebezpiecznych
+h.codt01:: Zakaz promowania terroryzmu lub brutalnego ekstremizmu.
+h.qz9ble:: Zakaz sprzedaży i pośredniczenia w obrocie towarami regulowanymi (broń palna, narkotyki, przedmioty z kradzieży, usługi hakerskie itp.).
+h.jny6w5:: Zakaz złośliwego oprogramowania, exploitów i treści naruszających bezpieczeństwo innych systemów.
+h.1rux174:: 5. Treści dla dorosłych w przestrzeniach dla dorosłych
+h.7y3s0:: Treści o charakterze jednoznacznie seksualnym z udziałem zgadzających się dorosłych mogą pojawiać się wyłącznie na kanałach z ograniczeniem wiekowym utworzonych w tym celu, tam, gdzie zezwala na to lokalne prawo. Nigdy nie wolno ich publikować na kanałach publicznych, w zdjęciach profilowych, banerach, statusach, nazwach serwerów ani nazwach użytkowników.
+h.8rxu4:: 6. Nie spamuj i nie manipuluj platformą
+h.w66io1:: Zakaz wiadomości masowych, reklam, phishingu i oszustw.
+h.tzlt2e:: Zakaz fałszywego zaangażowania, manipulowania głosowaniami i skoordynowanych nieautentycznych zachowań.
+h.1fgap62:: Zakaz omijania banów (alternatywne konta, VPN do obchodzenia banów itp.).
+h.1bohlsd:: 7. Szanuj własność intelektualną
+h.1ft1nhl:: Nie udostępniaj treści naruszających prawa autorskie, znaki towarowe ani inne prawa własności intelektualnej. Jeśli uważasz, że treść w Gangio narusza Twoje prawa, wyślij zawiadomienie przez <a href="/contact">stronę kontaktową</a>.
+h.ipp986:: 8. Obowiązki serwerów i moderatorów
+h.jrrb69:: Jeśli prowadzisz społeczność w Gangio, odpowiadasz za treści publikowane w Twoich przestrzeniach. Musisz egzekwować te Zasady, szybko reagować na zgłoszenia nadużyć i nie tworzyć serwerów, których głównym celem jest łamanie Zasad.
+h.e9h6e0:: 9. Zgłaszanie
+h.q8jsvg:: Zgłaszaj naruszenia z poziomu aplikacji (kliknij wiadomość prawym przyciskiem myszy → Zgłoś) lub przez <a href="/contact">stronę kontaktową</a>. Im więcej informacji podasz (serwer, kanał, link do wiadomości, data/godzina), tym szybciej zadziałamy. Fałszywe zgłoszenia same mogą naruszać te Zasady.
+h.8o73xo:: 10. Egzekwowanie
+h.19o0xbd:: W zależności od wagi i aktualności naruszenia środki mogą obejmować ostrzeżenia, usunięcie treści, ograniczenia funkcji, tymczasowe zawieszenia, trwałe bany, zamknięcie serwerów i zgłoszenia do organów ścigania. Dążymy do proporcjonalności i spójności, a w razie wątpliwości stawiamy na ochronę osób poszkodowanych.
+h.xbaa77:: 11. Odwołania
+h.mdolnu:: Jeśli uważasz, że środek został zastosowany błędnie, możesz się odwołać, korzystając z e-maila wysyłanego wraz z decyzją lub przez <a href="/contact">stronę kontaktową</a>.
+h.1k602xw:: Centrum bezpieczeństwa
+h.y1jtcb:: Narzędzia, wskazówki i materiały, dzięki którym bezpiecznie korzystasz z Gangio.
+h.v0r92l:: Korzystaj z blokowania, wyciszania i zgłaszania zawsze, gdy tego potrzebujesz. Właściciele i moderatorzy mają narzędzia moderacji na poziomie serwera. Jeśli Ty lub ktoś, kogo znasz, jest w kryzysie, zadzwoń pod lokalny numer alarmowy lub skorzystaj z jednej z linii pomocy wymienionych poniżej.
+h.wqzfz9:: Aby korzystać z Gangio, musisz mieć co najmniej 13 lat lub więcej, jeśli wymaga tego Twój kraj. Jeśli nie masz 18 lat, rodzic lub opiekun prawny musi zapoznać się z <a href="/terms">Regulaminem</a> i zaakceptować go w Twoim imieniu. Ta strona to krótki przewodnik po dostępnych zabezpieczeniach, obowiązkach moderatorów i naszego zespołu oraz zewnętrznych materiałach, które mogą pomóc, gdy stanie się coś poważnego.
+h.1u9er3l:: Dla wszystkich
+h.808y3b:: Ustawienia prywatności
+h.1mw0po1:: Wybierz, kto może pisać do Ciebie DM-y (wszyscy, tylko znajomi lub nikt), w Ustawienia → Prywatność.
+h.1toa6o9:: Ogranicz, kto może dodać Cię do znajomych lub zobaczyć Twoją aktywność.
+h.1buxvc9:: Ukryj swój status online za pomocą trybu niewidocznego.
+h.kwvvt8:: Blokuj, wyciszaj i ignoruj
+h.10cv966:: <strong>Zablokuj</strong> kogoś, aby usunąć go z Twoich DM-ów i interakcji na serwerach w całym Gangio.
+h.lvtg6v:: <strong>Wycisz</strong> serwer, kanał lub DM, aby wyłączyć powiadomienia bez zrywania więzi.
+h.1rxih6w:: <strong>Ignoruj</strong> użytkownika, aby ukryć jego wiadomości bez powiadamiania go.
+h.lxn6v7:: Zgłaszanie nadużyć
+h.gukyls:: Kliknij wiadomość prawym przyciskiem myszy → Zgłoś. Możesz też zgłosić profil użytkownika lub serwer. Dodaj szczegóły – co widziałeś(-aś), kiedy i linki do wiadomości – aby pomóc nam szybciej zareagować. Zgłoszenia są poufne.
+h.ye9x78:: Dla właścicieli serwerów i moderatorów
+h.nctaff:: Określ jasne zasady i przypnij je na kanale #zasady. Odwołuj się do naszych <a href="/guidelines">Zasad społeczności</a>.
+h.hjip68:: Używaj <strong>ról i uprawnień</strong>, aby ograniczyć, kto może pisać, załączać pliki lub zapraszać innych.
+h.1u71xum:: Włącz poziomy <strong>weryfikacji</strong> (np. wymóg e-maila lub telefonu) dla nowych członków w społecznościach wysokiego ryzyka.
+h.xy6qtj:: Używaj <strong>trybu powolnego</strong>, filtrów <strong>automoderacji</strong> oraz ograniczeń linków i plików, aby ograniczać nadużycia i spam.
+h.1oq1h6n:: Prowadź kanał dziennika moderacji i szybko reaguj na zgłoszenia.
+h.lfgedu:: Bezpieczeństwo konta
+h.1x19xu:: Używaj unikalnego hasła i włącz uwierzytelnianie wieloskładnikowe.
+h.1nnozrd:: Zachowaj ostrożność wobec DM-ów z linkami do „darmowego Nitro”, „rozdań” lub stron logowania – Gangio nigdy nie poprosi o Twoje hasło poza oficjalnym ekranem logowania.
+h.uocko8:: Sprawdź aktywne sesje w Ustawienia → Bezpieczeństwo i zakończ te, których nie rozpoznajesz.
+h.1qa1aw5:: Pomoc w kryzysie
+h.h401ct:: Jeśli Ty lub ktoś, kogo znasz, jest w bezpośrednim niebezpieczeństwie, zadzwoń pod lokalny numer alarmowy. Możesz też skontaktować się z jedną z tych poufnych linii pomocy:
+h.h8t7d0:: <strong>USA:</strong><a href="https://988lifeline.org" target="_blank" rel="noopener noreferrer"> 988 Suicide &amp; Crisis Lifeline </a>
+h.1js4y2n:: <strong>Wielka Brytania i Irlandia:</strong><a href="https://www.samaritans.org" target="_blank" rel="noopener noreferrer"> Samaritans (116 123) </a>
+h.19egeyi:: <strong>Cały świat:</strong><a href="https://findahelpline.com" target="_blank" rel="noopener noreferrer"> findahelpline.com </a>
+h.m4ll6p:: <strong>Seksualne wykorzystywanie dzieci:</strong><a href="https://www.missingkids.org/gethelpnow/cybertipline" target="_blank" rel="noopener noreferrer"> NCMEC CyberTipline </a> – i prosimy, zgłoś to także nam przez <a href="/contact">stronę kontaktową</a>.
+h.1q3w882:: Wnioski organów ścigania
+h.1bbkrpw:: Wnioski organów ścigania o dane użytkowników należy wysyłać na adres e-mail podany na naszej <a href="/contact">stronie kontaktowej</a>. Odpowiadamy na prawidłowo doręczone postępowania prawne oraz wnioski o pilne ujawnienie danych zgodnie z obowiązującym prawem.
+h.w3fq2r:: Kontakt
+h.h9wmt2:: Najszybsze sposoby, by skontaktować się z zespołem.
+h.1zieid:: W większości spraw najszybszą drogą jest śledzenie zgłoszeń na GitHubie lub DM-y na Bluesky. E-maila używaj w sprawach prawnych, prywatności, bezpieczeństwa lub organów ścigania, których nie da się omawiać publicznie.
+h.qnixr6:: Informacje o firmie
+h.1t0egz1:: Gangio prowadzi XCENT, LLC. Zarejestrowana siedziba w stanie Delaware: 131 Continental Dr, Suite 305, Newark, DE 19713, USA.
+h.yycpwi:: Ogólne pytania i zgłoszenia błędów
+h.o84qrj:: Otwórz zgłoszenie lub dyskusję na <a href="https://github.com/Gangio-App" target="_blank" rel="noopener noreferrer"> naszym GitHubie </a> . Najpierw poszukaj – odpowiedź na Twoje pytanie może już istnieć.
+h.qe9a05:: Aktualności i luźna rozmowa
+h.1o9u2e0:: Obserwuj nas i pisz na Bluesky: <a href="https://bsky.app/profile/gangio.chat" target="_blank" rel="noopener noreferrer"> @gangio.chat </a> .
+h.inbfc7:: E-mail
+h.5rzeqw:: <strong>Wsparcie:</strong><a href="mailto:support@gangio.chat">support@gangio.chat</a>
+h.s05unq:: <strong>Prywatność i wnioski o dane:</strong><a href="mailto:privacy@gangio.chat">privacy@gangio.chat</a>
+h.14ppjtu:: <strong>Zaufanie i bezpieczeństwo:</strong><a href="mailto:trust@gangio.chat">trust@gangio.chat</a>
+h.i2bhl9:: <strong>Zgłaszanie podatności:</strong><a href="mailto:security@gangio.chat">security@gangio.chat</a> (prosimy o dołączenie kroków do odtworzenia i proof-of-concept).
+h.1mj53o:: <strong>Prasa i partnerstwa:</strong><a href="mailto:press@gangio.chat">press@gangio.chat</a>
+h.q1lvrx:: <strong>Organy ścigania:</strong><a href="mailto:legal@gangio.chat">legal@gangio.chat</a>
+h.u1213t:: Zgłaszanie użytkownika lub serwera
+h.zxr0la:: Najszybciej zgłosisz nadużycie w aplikacji – kliknij prawym przyciskiem wiadomość, profil lub serwer i wybierz <em>Zgłoś</em>. Jeśli nadużycie dotyczy czegoś poza Gangio (np. zgłoszenie dotyczące osoby, której nie ma już na platformie), napisz na <a href="mailto:trust@gangio.chat">trust@gangio.chat</a>.
+h.aqv14w:: Materiały prasowe
+h.xlgg12:: Szukasz naszego logo, zrzutów ekranu i kolorów marki? Napisz do nas na <a href="mailto:press@gangio.chat">press@gangio.chat</a>, a wyślemy najnowszy zestaw.
+h.1u0rshu:: Wesprzyj projekt
+h.k20be4:: Gangio jest bezpłatne, otwarte i bez reklam. Jeśli chcesz pomóc, by tak zostało: <a href="https://buymeacoffee.com/korybantes" target="_blank" rel="noopener noreferrer"> Buy me a coffee </a> .
+ui.nav.refunds:: Zasady zwrotów
+ui.navd.refunds:: Kiedy i jak odzyskać pieniądze.
+ui.nav.child-safety:: Bezpieczeństwo dzieci
+ui.navd.child-safety:: Jak chronimy osoby niepełnoletnie.
+ui.nav.legal-requests:: Wnioski prawne
+ui.navd.legal-requests:: Zgłoszenia, usuwanie treści i wnioski organów.
+ui.nav.open-source:: Open source
+ui.navd.open-source:: Licencje i podziękowania.
+h.1kerspn:: Korzystaj z Gangio kulturalnie: nie łam prawa, nie krzywdź innych i nie próbuj zepsuć platformy. Możemy zawieszać konta, które nadużywają usługi, a Ty możesz się odwołać. Twoje treści pozostają Twoje, ale udzielasz nam licencji potrzebnej do ich hostowania i wyświetlania. Funkcje płatne podlegają stronom Usługi płatne i Zasady zwrotów.
+h.2jrnlc:: Niniejszy Regulamin („Regulamin”) jest umową między Tobą a XCENT, LLC, spółką z ograniczoną odpowiedzialnością z Delaware, która prowadzi Gangio. Przeczytaj go uważnie. Tworząc konto lub korzystając z Usługi w jakikolwiek inny sposób, akceptujesz niniejszy Regulamin, naszą <a href="/privacy">Politykę prywatności</a>, naszą <a href="/acceptable-use">Politykę dopuszczalnego użytkowania</a>, nasze <a href="/guidelines">Zasady społeczności</a> oraz, jeśli coś kupujesz, <a href="/paid-services">Warunki Gang Coins i sklepu</a> oraz <a href="/refunds">Zasady zwrotów</a>. Jeśli ich nie akceptujesz, nie korzystaj z Gangio.
+h.7x1s0u:: 1. Kim jesteśmy i jak łączą się te dokumenty
+h.gl63l2:: <strong>1.1 Operator.</strong> Gangio, jego strony internetowe, aplikacje na komputery i urządzenia mobilne, interfejsy programistyczne (API), platforma botów, funkcje głosu, wideo i udostępniania ekranu, pokoje 3D, Gang Shop, Genesis i wszystkie powiązane usługi (łącznie „Usługa”) są prowadzone przez XCENT, LLC, 131 Continental Dr, Suite 305, Newark, DE 19713, USA („Gangio”, „my”, „nas” i „nasz”). „Ty” oznacza osobę korzystającą z Usługi lub firmę albo organizację, którą reprezentujesz.
+h.mu38wv:: <strong>1.2 Kontakt w sprawach prawnych.</strong> Zawiadomienia prawne, wnioski dotyczące prywatności i zgłoszenia usunięcia treści są obsługiwane przez <a href="/contact">stronę kontaktową</a>, która podaje właściwą skrzynkę dla każdej sprawy. Wnioski organów ścigania opisuje strona <a href="/legal-requests">Wnioski prawne</a>.
+h.dk0lf3:: <strong>1.3 Dokumenty tworzące umowę.</strong> Niniejszy Regulamin, Polityka prywatności, Polityka plików cookie, Polityka dopuszczalnego użytkowania, Zasady społeczności, strona Bezpieczeństwo dzieci, Warunki Gang Coins i sklepu, Zasady zwrotów oraz strona Wnioski prawne razem tworzą całą umowę między Tobą a nami dotyczącą Usługi. Jeśli dwa z nich są sprzeczne, Zasady społeczności mają pierwszeństwo w kwestii tego, jak musisz się zachowywać, Polityka prywatności w kwestii danych osobowych, a Warunki Gang Coins i sklepu oraz Zasady zwrotów w kwestii wszystkiego, co kupujesz.
+h.svioiq:: <strong>1.3.1 Akceptacja jest rejestrowana.</strong> Gdy akceptujesz niniejszy Regulamin, rejestrujemy identyfikator Twojego konta, zaakceptowaną wersję i czas. Samo przeglądanie publicznych stron Gangio bez konta również podlega niniejszemu Regulaminowi.
+h.1uk96g7:: 2. Definicje
+h.pdwqir:: <strong>Treść</strong> oznacza wszystko, co jest wysyłane, przesyłane lub wyświetlane za pośrednictwem Usługi, w tym tekst, obrazy, wideo, klipy, dźwięk, GIF-y, ankiety, nazwy, pseudonimy, nazwy serwerów i kanałów, awatary, banery i informacje profilowe.
+h.1p609gl:: <strong>Treść Użytkownika</strong> oznacza Treść, którą tworzysz, przesyłasz lub wysyłasz.
+h.1t8eu5y:: <strong>Serwer</strong> oznacza przestrzeń społeczności złożoną z kanałów, utworzoną i prowadzoną przez jej właściciela.
+h.1rsijvp:: <strong>Właściciel Serwera</strong> i <strong>Moderator</strong> oznaczają osoby, które utworzyły Serwer lub otrzymały w nim uprawnienia moderacyjne.
+h.1jqz24g:: <strong>DM</strong> oznacza rozmowę w wiadomościach bezpośrednich między dwiema lub więcej osobami.
+h.1y35dzz:: <strong>Genesis</strong> oznacza nasze płatne członkostwo we wszystkich jego poziomach.
+h.1bdch69:: <strong>Gang Coins</strong> oznacza bezpłatne punkty nagród w aplikacji opisane w Warunkach Gang Coins i sklepu.
+h.o951f7:: <strong>Gang Shop</strong> oznacza sklep w aplikacji, w którym Gang Coins wydaje się na przedmioty kosmetyczne, prezenty i podobne dobra cyfrowe.
+h.t56vra:: <strong>Boost</strong> oznacza Boost Serwera, czasowe ulepszenie Serwera.
+h.id3lvv:: <strong>Środek egzekwowania</strong> oznacza wszystko, co robimy, aby egzekwować niniejszy Regulamin, np. usunięcie Treści, ograniczenie funkcji, zawieszenie lub zbanowanie konta.
+h.1jmflhv:: 3. Uprawnienia i wiek
+h.1xkd25x:: <strong>3.1 Wiek minimalny.</strong> Aby mieć konto Gangio, musisz mieć co najmniej 13 lat, a jeśli minimalny wiek zgody cyfrowej w Twoim kraju jest wyższy, więcej. Przy rejestracji pytamy o datę urodzenia i musisz podać ją zgodnie z prawdą.
+h.op8j9h:: <strong>3.2 Użytkownicy poniżej 18 lat.</strong> Jeśli nie jesteś pełnoletni w miejscu zamieszkania, potwierdzasz, że rodzic lub opiekun prawny przeczytał niniejszy Regulamin i zgadza się na niego w Twoim imieniu. Konta osób niepełnoletnich mogą mieć ostrzejsze ustawienia domyślne (na przykład ograniczenia tego, kto może do nich pisać, i dotyczące przestrzeni dla dorosłych). Zobacz stronę <a href="/child-safety">Bezpieczeństwo dzieci</a>.
+h.4kz1sv:: <strong>3.3 Konta poniżej wieku minimalnego.</strong> Jeśli dowiemy się, że konto należy do osoby poniżej wieku minimalnego, zamkniemy je i usuniemy jego dane, z wyjątkiem tego, co musimy zachować z mocy prawa. Założenie konta z fałszywą datą urodzenia narusza niniejszy Regulamin.
+h.1quqi6c:: <strong>3.4 Osoby zbanowane.</strong> Jeśli Twoje konto zostało zbanowane na stałe, nie możesz wrócić z nowym kontem. Nie możesz korzystać z Usługi, jeśli podlegasz sankcjom lub ograniczeniom eksportowym, które sprawiają, że obsługa Ciebie byłaby dla nas niezgodna z prawem.
+h.s6q1bs:: <strong>3.5 Działanie w imieniu organizacji.</strong> Jeśli zakładasz konto lub Serwer dla firmy, klubu lub innej organizacji, potwierdzasz, że masz prawo zobowiązać ją do przestrzegania niniejszego Regulaminu.
+h.184g58x:: 4. Twoje konto
+h.ugqvvg:: <strong>4.1 Dbaj o bezpieczeństwo.</strong> Odpowiadasz za swoje dane logowania i wszystko, co dzieje się na Twoim koncie. Wybierz silne, unikalne hasło, nie udostępniaj go i włącz uwierzytelnianie wieloskładnikowe. Gdy wykryjemy logowanie z nietypowej lokalizacji, możemy poprosić o potwierdzenie go e-mailem, zanim je dopuścimy.
+h.7jemky:: <strong>4.2 Powiadom nas szybko.</strong> Jeśli uważasz, że ktoś włamał się na Twoje konto, zmień hasło i natychmiast powiadom nas przez <a href="/contact">stronę kontaktową</a>.
+h.1hrqh1k:: <strong>4.3 Zakaz sprzedaży i udostępniania.</strong> Nie możesz sprzedawać, wynajmować, pożyczać ani przenosić swojego konta, ani kupować cudzego. Gdy wykryjemy handel kontami, zamykamy oba konta.
+h.s7c337:: <strong>4.4 Jedna osoba, jedno konto.</strong> Możesz mieć więcej niż jedno konto tylko wtedy, gdy każde ma realny cel i żadne nie służy do obejścia ograniczenia, bana lub limitów Usługi.
+h.1h4ldh2:: <strong>4.5 Prawdziwe dane.</strong> Utrzymuj ważny adres e-mail, abyśmy mogli skontaktować się z Tobą w sprawie bezpieczeństwa, subskrypcji i środków egzekwowania.
+h.1winjti:: <strong>4.6 Dezaktywacja i usunięcie konta.</strong> Możesz dezaktywować lub usunąć konto w Ustawieniach. Dezaktywowane konto można przywrócić, logując się w ciągu 60 dni; po tym czasie zostaje usunięte. Usunięcie konta usuwa Twój profil i kończy Twoje członkostwo Genesis, Gang Coins i przedmioty, jak opisano w Warunkach Gang Coins i sklepu. Wiadomości opublikowane w Serwerach lub DM mogą pozostać widoczne dla innych, jak opisano w Polityce prywatności.
+h.64xbqx:: 5. Usługa i nasze prawo do jej zmiany
+h.efdbpx:: <strong>5.1 Czym jest Gangio.</strong> Gangio to platforma komunikacyjna z czatem tekstowym, wątkami, połączeniami głosowymi i wideo, udostępnianiem ekranu, Serwerami, DM, botami, pokojami 3D, katalogiem publicznych Serwerów, sklepem i płatnym członkostwem. Funkcje różnią się w zależności od platformy i konta.
+h.1gjnznu:: <strong>5.2 Głos i wideo.</strong> Strumienie głosu, wideo i udostępniania ekranu w czasie rzeczywistym są przekazywane między uczestnikami przez naszą infrastrukturę medialną i nie są przez nas nagrywane ani przechowywane. Wiadomości tekstowe są przechowywane na naszych serwerach, aby Usługa działała, i nie są szyfrowane end-to-end. Za nagrywanie połączenia odpowiada osoba, która rozpoczyna nagranie, i mogą obowiązywać przepisy o zgodzie.
+h.spuk2s:: <strong>5.3 Zmiany.</strong> Stale ulepszamy Gangio. Możemy dodawać, zmieniać, ograniczać lub usuwać funkcje oraz zmieniać sposób działania Genesis, Gang Coins, Gang Shop i Boostów. Jeśli zmiana pogorszy istotną część Usługi, za którą płacisz, powiadomimy Cię z wyprzedzeniem, a Ty możesz skorzystać z Zasad zwrotów.
+h.zuy3w8:: <strong>5.4 Limity.</strong> Aby Usługa była stabilna i uczciwa, stosujemy limity, takie jak liczba Serwerów, które konto może utworzyć lub do których może dołączyć, długość wiadomości, rozmiar przesyłanych plików, częstotliwość żądań i liczba botów. Niektóre limity są wyższe dla członków Genesis. Możemy dostosowywać limity w dowolnym momencie.
+h.1g0pnt4:: <strong>5.5 Usługi stron trzecich.</strong> Gangio opiera się na infrastrukturze i dostawcach usług, takich jak hosting, dostarczanie treści, wysyłka e-maili i przetwarzanie płatności. Kategorie są wymienione w Polityce prywatności. Linki do stron lub integracji stron trzecich nie są pod naszą kontrolą.
+h.1r43iz6:: <strong>5.6 Dostępność.</strong> Dążymy do niezawodnej Usługi, ale nie możemy obiecać, że będzie zawsze dostępna, nieprzerwana lub wolna od błędów. Możemy ją wyłączyć na czas konserwacji, z powodów bezpieczeństwa lub z powodu zdarzeń poza naszą kontrolą.
+h.1r5gaz0:: <strong>5.7 Funkcje beta i wczesne.</strong> Funkcje oznaczone jako beta, podgląd lub wczesny dostęp mogą się zmienić lub zniknąć i mogą nie działać zgodnie z opisem.
+h.1k5x7gv:: 6. Dopuszczalne użytkowanie i zasady społeczności
+h.1j6dk4v:: <strong>6.1 Zasady.</strong> Korzystanie z Usługi musi być zgodne z <a href="/acceptable-use">Polityką dopuszczalnego użytkowania</a> i <a href="/guidelines">Zasadami społeczności</a>. Pełna lista jest na tych stronach; w skrócie nie wolno Ci:
+h.1gds53v:: publikować ani udostępniać Treści, które są nielegalne lub nękają, grożą, zniesławiają albo poniżają ludzi za to, kim są;
+h.xd22z4:: publikować ani prosić o treści seksualne z udziałem małoletnich ani zbliżać się do małoletniego w celach seksualnych (zerowa tolerancja, zob. 6.2);
+h.ambxs:: gloryfikować przemocy, terroryzmu lub samookaleczenia ani udostępniać instrukcji do nich;
+h.w80wm1:: ujawniać prywatnych informacji innych osób ani udostępniać intymnych zdjęć bez zgody;
+h.17f9oja:: podszywać się pod osoby, marki, pracowników Gangio lub moderatorów;
+h.olkula:: spamować, prowadzić oszustw, phishingu ani fałszywych konkursów ani rozpowszechniać złośliwego oprogramowania;
+h.15xbp2b:: atakować, sondować, przeciążać ani omijać zabezpieczeń Usługi ani używać jej przez nieautoryzowaną automatyzację lub scraping;
+h.13hfowb:: naruszać praw autorskich, znaków towarowych ani innych praw;
+h.1ohi7rz:: omijać bana, ograniczenia, limitu szybkości ani innego środka egzekwowania;
+h.b4blz1:: <strong>6.2 Zerowa tolerancja.</strong> Treści seksualizujące dzieci i próby kontaktu z małoletnimi w celach seksualnych prowadzą do natychmiastowego stałego bana. Zabezpieczamy dowody i zgłaszamy je do National Center for Missing &amp; Exploited Children (NCMEC) oraz organów ścigania, gdy prawo na to pozwala lub tego wymaga.
+h.evzx5a:: <strong>6.3 Prawo lokalne.</strong> Niektóre kraje zakazują kategorii treści, które gdzie indziej są legalne. Możemy usunąć Treść lub ograniczyć do niej dostęp w kraju, w którym jest niezgodna z prawem, zamiast usuwać ją wszędzie, jeśli jest to technicznie możliwe i prawnie wystarczające.
+h.4ewi17:: <strong>6.4 Treści dla dorosłych.</strong> Treści dla dorosłych można udostępniać, o ile pozwala na to prawo lokalne, tylko w przestrzeniach do tego oznaczonych i objętych ograniczeniem wiekowym. Nigdy nie są dozwolone w awatarach, banerach, statusach, nazwach użytkowników, nazwach Serwerów ani kanałach publicznych.
+h.144stt7:: 7. Treść Użytkownika i licencja, której nam udzielasz
+h.1o8fosl:: <strong>7.1 Pozostaje Twoja.</strong> Zachowujesz własność swojej Treści Użytkownika i wszelkich praw własności intelektualnej do niej. Niniejszy Regulamin nie przenosi tych praw na nas.
+h.s4wyp0:: <strong>7.2 Licencja.</strong> Aby prowadzić Usługę, potrzebujemy pozwolenia na przetwarzanie Twojej Treści Użytkownika. Udzielasz Gangio ogólnoświatowej, bezpłatnej, niewyłącznej licencji, którą możemy przekazywać dalej wyłącznie naszym dostawcom usług w zakresie potrzebnym do prowadzenia Usługi, na hostowanie, przechowywanie, kopiowanie, tworzenie kopii zapasowych, przesyłanie, formatowanie, kodowanie, zmianę rozmiaru, tworzenie miniatur, skanowanie pod kątem nadużyć i wyświetlanie Twojej Treści Użytkownika w Usłudze z widocznością wybraną przez Ciebie lub Serwer, w którym ją opublikowałeś. Licencja ta jest ograniczona do prowadzenia, świadczenia, zabezpieczania i ulepszania Usługi.
+h.r4uy19:: <strong>7.3 Udostępnianie publiczne.</strong> Jeśli publikujesz Treść Użytkownika publicznie (na przykład publiczny wpis Serwera, publiczny profil lub awatar), możemy ją również pokazywać w miejscach takich jak katalog Serwerów, podglądy linków i nasze własne strony o Gangio oraz dostarczać ją przez sieci dostarczania treści. Nie pozwala nam to sprzedawać Twojej Treści Użytkownika ani zamieniać jej w reklamę.
+h.e13ug4:: <strong>7.4 Kiedy licencja wygasa.</strong> Licencja wygasa, gdy usuniesz Treść Użytkownika lub konto, z tym że kopie w kopiach zapasowych i pamięciach podręcznych mogą zniknąć dopiero po ograniczonym czasie, treści zacytowane lub zapisane przez innych pozostają ich, a my możemy zachować zapisy, których wymaga prawo lub które dotyczą dochodzenia lub sporu.
+h.1k9jsp0:: <strong>7.5 Twoje zapewnienia.</strong> Potwierdzasz, że jesteś właścicielem swojej Treści Użytkownika lub masz prawa potrzebne do jej udostępniania, że nie narusza ona niczyich praw ani żadnego prawa i że jest zgodna z niniejszym Regulaminem.
+h.brnkm0:: <strong>7.6 Treści innych użytkowników.</strong> Nie sprawdzamy wszystkiego, co jest publikowane, i nie popieramy Treści Użytkowników. Korzystasz z Gangio na własne ryzyko w odniesieniu do tego, co publikują inni. Korzystaj z narzędzi blokowania, wyciszania i zgłaszania.
+h.1fbugv:: <strong>7.7 Opinie.</strong> Jeśli wyślesz nam pomysły lub sugestie, możemy ich używać bez zobowiązań wobec Ciebie.
+h.1dcl8cy:: 8. Nasza własność intelektualna i oprogramowanie open source
+h.1f7lomz:: <strong>8.1 Nazwy i marka.</strong> Nazwa Gangio, logo, znak i elementy marki należą do nas. Nie możesz ich używać bez naszej pisemnej zgody w sposób sugerujący, że Cię wspieramy lub popieramy, albo który mógłby wprowadzać ludzi w błąd.
+h.vxmpe6:: <strong>8.2 Open source.</strong> Aplikacja webowa, serwer i aplikacja desktopowa Gangio są zbudowane na Stoat (dawniej Revolt), wolnym oprogramowaniu na licencji GNU Affero General Public License w wersji 3 (AGPLv3), oraz innych składnikach open source. Twoje prawa do oprogramowania wynikają z tych licencji, których niniejszy Regulamin nie ogranicza. Tekst licencji, kod źródłowy i podziękowania znajdziesz na stronie <a href="/open-source">Open Source</a>.
+h.1eshiuj:: <strong>8.3 Przedmioty, które kupujesz.</strong> Przedmioty kosmetyczne, dekoracje, odznaki i inne dobra cyfrowe, które otrzymujesz w Usłudze, są Ci licencjonowane, a nie sprzedawane. Zobacz Warunki Gang Coins i sklepu.
+h.190oht0:: <strong>8.4 Znaki stron trzecich.</strong> Nazwy gier, obrazy i marki pojawiające się w Usłudze należą do ich właścicieli.
+h.1g5f02p:: 9. Moderacja i egzekwowanie
+h.1m9z7j:: <strong>9.1 Brak ogólnego obowiązku monitorowania.</strong> Nie sprawdzamy Treści Użytkowników przed opublikowaniem i tego nie obiecujemy. Nie ogranicza to naszego prawa, ani obowiązku tam, gdzie nakłada go prawo, do reagowania na treści niezgodne z prawem lub regulaminem, gdy tylko się o nich dowiemy.
+h.1p1uh6c:: <strong>9.2 Co możemy zrobić.</strong> W zależności od powagi lub powtarzalności naruszenia możemy usunąć Treść lub ograniczyć jej zasięg, czasowo ograniczyć funkcję, ograniczyć, kto może kontaktować się z kontem, tymczasowo zawiesić konto, zbanować je na stałe, zablokować adresy sieciowe używane do obejścia bana, usunąć Serwer lub odebrać uprawnienia moderatora.
+h.1elz7ys:: <strong>9.3 Ostrzeżenia.</strong> Zwykle eskalujemy krok po kroku, ale możemy pominąć kroki i zbanować od razu przy poważnych naruszeniach, takich jak te z 6.2, przy groźbach przemocy oraz przy naruszeniach powtarzanych lub umyślnych.
+h.i93rbz:: <strong>9.4 Systemy automatyczne.</strong> Część wykrywania jest zautomatyzowana, np. wykrywanie spamu i nadużyć, skanowanie przesyłanych plików pod kątem znanych nielegalnych materiałów oraz filtry nazw. Gdy decyzję podejmuje system automatyczny, oferujemy przegląd przez człowieka w procesie odwoławczym.
+h.1syjqks:: <strong>9.5 Odwołania.</strong> Jeśli uważasz, że środek egzekwowania był błędem, odpowiedz na e-mail, który Ci w tej sprawie wysłaliśmy, lub napisz do nas przez <a href="/contact">stronę kontaktową</a> w ciągu 30 dni od decyzji, podając nazwę użytkownika i powód sprzeciwu. Osoba, która nie brała udziału w pierwotnej decyzji, ją rozpatrzy i poinformuje Cię o wyniku i uzasadnieniu. Decyzje dotyczące materiałów związanych z seksualnym wykorzystywaniem dzieci nie są uchylane w odwołaniu, z wyjątkiem sprostowania pomyłki co do tożsamości.
+h.1gcal1t:: <strong>9.6 Moderacja serwera.</strong> Właściciele Serwerów i Moderatorzy mogą dodawać własne zasady, usuwać członków i Treści oraz używać automatycznej moderacji w swoich Serwerach. Ich zasady nie mogą być luźniejsze niż niniejszy Regulamin i Zasady społeczności. Właściciele Serwerów odpowiadają za niezgodne z prawem Treści w swoich Serwerach od chwili, gdy się o nich dowiedzą. Gangio nie odpowiada za decyzje moderacyjne Właścicieli Serwerów.
+h.174qe3d:: <strong>9.7 Żądania platform.</strong> Możemy również usunąć Treść lub ograniczyć dostęp, ponieważ wymaga tego operator platformy lub sklepu z aplikacjami, przez który dystrybuowane jest Gangio.
+h.1fd2eje:: 10. Zgłaszanie Treści i zawiadomienia o naruszeniach
+h.fl6w0a:: <strong>10.1 Jak zgłosić.</strong> Użyj opcji Zgłoś przy wiadomości, profilu lub Serwerze albo napisz do nas przez <a href="/contact">stronę kontaktową</a>. Zgłoszenia są poufne. Zobacz też stronę <a href="/legal-requests">Wnioski prawne</a>.
+h.18j4n9f:: <strong>10.2 Co zawiera dobre zgłoszenie.</strong> Gdzie jest Treść (Serwer, kanał i link do wiadomości), jaką zasadę lub jakie prawo Twoim zdaniem narusza i jak możemy się z Tobą skontaktować. W przypadku roszczenia z tytułu praw autorskich potrzebujemy też wskazania utworu, oświadczenia, że jesteś właścicielem lub masz upoważnienie do działania w jego imieniu, oświadczenia, że w dobrej wierze uważasz użycie za nieautoryzowane, oraz oświadczenia, że informacje są prawdziwe.
+h.1iqam9a:: <strong>10.3 Nasza odpowiedź.</strong> Zgłoszenia rozpatrujemy tak szybko, jak to możliwe, a zgłoszenia dotyczące bezpieczeństwa dzieci i bezpośredniego zagrożenia w pierwszej kolejności. Możemy poprosić o więcej informacji.
+h.uuio2t:: <strong>10.4 Kontrzawiadomienie.</strong> Jeśli Twoja Treść została usunięta po zawiadomieniu o prawach autorskich i uważasz, że to pomyłka, możesz wysłać nam kontrzawiadomienie wyjaśniające, dlaczego Treść jest zgodna z prawem i że masz do niej prawa. Rozważymy je i możemy przywrócić Treść. Nie jesteśmy sądem i nie możemy rozstrzygnąć sporu o prawa między Tobą a zgłaszającym.
+h.1ac011l:: <strong>10.5 Powtarzający się naruszyciele.</strong> Zamykamy konta osób, które wielokrotnie naruszają prawa autorskie.
+h.pdz868:: <strong>10.6 Nadużywanie zgłoszeń.</strong> Świadome fałszywe zgłoszenia lub używanie zgłoszeń do uciszania ludzi naruszają niniejszy Regulamin.
+h.148z1q6:: 11. Genesis, Gang Coins, Gang Shop i płatności
+h.1lpl1cm:: <strong>11.1 Przegląd.</strong> Genesis to opcjonalne płatne członkostwo. Gang Coins to bezpłatne punkty nagród w aplikacji bez wartości pieniężnej. Gang Shop sprzedaje przedmioty kosmetyczne za Gang Coins. Boosty Serwera ulepszają Serwer na ograniczony czas. Szczegółowe zasady są w <a href="/paid-services">Warunkach Gang Coins i sklepu</a>, a zasady zwrotu pieniędzy w <a href="/refunds">Zasadach zwrotów</a>. Ta sekcja je podsumowuje.
+h.o6vwyo:: <strong>11.2 Licencja, nie własność.</strong> To, co uzyskujesz z Usługi za pieniądze lub Gang Coins, to ograniczona, osobista, nieprzenaszalna, odwołalna licencja na korzystanie z tego cyfrowego przedmiotu w Gangio. Nie jesteś jego właścicielem i nie można go sprzedać, wymienić ani zamienić na pieniądze, poza funkcją prezentów.
+h.1iby6hw:: <strong>11.3 Ceny i podatki.</strong> Ceny są pokazywane przed potwierdzeniem zakupu w walucie widocznej przy kasie. O ile kasa nie podaje inaczej, ceny zawierają wszelkie podatki od sprzedaży, VAT lub podobne podatki obowiązujące w Twoim kraju, a kasa pokazuje całkowitą kwotę, jaką zapłacisz.
+h.eix0y6:: <strong>11.4 Dostawcy płatności.</strong> Płatności obsługują zewnętrzni dostawcy płatności. Nie przechowujemy pełnych numerów kart. Twoja metoda płatności jest przechowywana u dostawcy i podlega jego warunkom. Dostawca obsługujący zakup jest pokazany przy kasie i na paragonie.
+h.u6gsrc:: <strong>11.5 Subskrypcje i odnawianie.</strong> Gdy Genesis jest sprzedawane jako subskrypcja, odnawia się automatycznie na ten sam okres, dopóki nie anulujesz, a kasa pokazuje cenę, okres i datę odnowienia, zanim wyrazisz zgodę. Możesz anulować w dowolnym momencie w Ustawieniach; anulowanie zaczyna obowiązywać na koniec opłaconego okresu. Karnety na czas określony i podarowane nie odnawiają się.
+h.ucotgj:: <strong>11.6 Zmiany cen.</strong> Jeśli zmienimy cenę istniejącej subskrypcji, powiadomimy Cię z wyprzedzeniem, a nowa cena obowiązuje od następnego odnowienia po okresie wypowiedzenia. Jeśli się nie zgadzasz, anuluj przed odnowieniem.
+h.eu1bf1:: <strong>11.7 Nieudane płatności.</strong> Jeśli płatność za odnowienie się nie powiedzie, dostawca płatności może ponowić próbę. Jeśli nadal nie można jej pobrać, Twoje członkostwo kończy się z końcem ostatniego opłaconego okresu.
+h.j0gpvy:: <strong>11.8 Zwroty i prawa odstąpienia.</strong> Przedmioty cyfrowe są dostarczane natychmiast. To, jak działają zwroty i ustawowe prawa odstąpienia, opisują Zasady zwrotów. Nic w niniejszym Regulaminie nie ogranicza obowiązkowych praw konsumenta w Twoim kraju.
+h.c285xf:: <strong>11.9 Obciążenia zwrotne.</strong> Jeśli zakwestionujesz płatność w banku, nie kontaktując się wcześniej z nami, możemy zawiesić korzyści powiązane z tą płatnością na czas trwania sporu. Wolimy najpierw rozwiązać to z Tobą.
+h.7qbicc:: <strong>11.10 Nadużywanie funkcji płatnych.</strong> Oszustwa, używanie skradzionych metod płatności, farmienie Gang Coins botami lub skryptami oraz wykorzystywanie błędów są zabronione i mogą prowadzić do usunięcia Gang Coins, przedmiotów i członkostw oraz zamknięcia konta.
+h.kdjhvn:: 12. Boty, deweloperzy i API
+h.1sq6k0r:: <strong>12.1 Boty.</strong> Możesz tworzyć boty i integracje wyłącznie przez oficjalne API i dokumentację. Konto bota musi jasno mówić, że jest botem, szanować ustawienia prywatności i limity szybkości oraz przestrzegać niniejszego Regulaminu. Odpowiadasz za to, co robi Twój bot.
+h.15dfwa:: <strong>12.2 Dane z API.</strong> Nie możesz używać danych uzyskanych przez API do budowania profili osób, odsprzedawania ich ani do celów, których zainteresowane osoby nie mogłyby rozsądnie oczekiwać.
+h.1omvm1s:: <strong>12.3 Cofnięcie.</strong> Możemy cofnąć klucze API i usunąć boty, które naruszają niniejszy Regulamin lub szkodzą Usłudze lub jej użytkownikom.
+h.kdov6g:: 13. Głos, wideo, streaming i nagrywanie
+h.12dy88y:: <strong>13.1 Zgoda na przetwarzanie.</strong> Biorąc udział w rozmowie, akceptujesz kierowanie i tymczasowe przetwarzanie potrzebne do dostarczenia mediów pozostałym uczestnikom, w tym przez serwery przekaźnikowe.
+h.5h040l:: <strong>13.2 Nagrywanie innych.</strong> Nie nagrywaj ani nie przechwytuj głosu, obrazu ani ekranu innych osób bez zgody, której wymaga prawo odpowiednich miejsc. Informuj ludzi, gdy nagrywasz.
+h.1cipa4a:: <strong>13.3 Co pokazujesz.</strong> Gdy udostępniasz ekran, wszystko, co na nim widać, mogą zobaczyć pozostali uczestnicy. Odpowiadasz za to, co pokazujesz, w tym za treści stron trzecich i powiadomienia, które mogą się pojawić.
+h.4xfg99:: <strong>13.4 Prawa do streamowanych materiałów.</strong> Nie streamuj ani nie udostępniaj materiałów, do których udostępniania nie masz praw.
+h.1dxs4fo:: 14. Prywatność i ochrona danych
+h.fdcaqy:: Nasza <a href="/privacy">Polityka prywatności</a> wyjaśnia, jakie dane osobowe zbieramy, dlaczego, kto je otrzymuje, jak długo je przechowujemy i jakie masz prawa. Nasza <a href="/cookies">Polityka plików cookie</a> obejmuje pliki cookie i pamięć lokalną. Odpowiadasz za dane osobowe innych osób, które wprowadzasz do Usługi, na przykład gdy prowadzisz Serwer lub budujesz bota.
+h.r4wp2f:: 15. Zawieszenie i zakończenie
+h.k4rt7m:: <strong>15.1 Przez Ciebie.</strong> Możesz w dowolnym momencie przestać korzystać z Gangio i usunąć konto (zob. 4.6).
+h.15bupo5:: <strong>15.2 Przez nas.</strong> Możemy zawiesić lub zakończyć Twój dostęp, natychmiast, z powiadomieniem lub bez, jeśli mamy uzasadnione podstawy sądzić, że naruszyłeś niniejszy Regulamin lub prawo, jeśli narażasz Usługę, jej użytkowników lub nas na ryzyko, jeśli wymaga tego prawo lub organ albo jeśli przestajemy oferować Usługę. Podamy powód, gdy możemy i gdy jest to zgodne z prawem.
+h.1fw6lwd:: <strong>15.3 Co dzieje się potem.</strong> Po zakończeniu Twoja licencja wygasa. Jeśli zakończyliśmy Twoje konto z powodu naruszenia zasad, Twoje członkostwo Genesis, Gang Coins, przedmioty i prezenty przepadają bez zwrotu, z wyjątkiem sytuacji, gdy prawo daje Ci do tego prawo. Jeśli zakończymy Twoje konto bez Twojej winy lub przestaniemy oferować Usługę, zwrócimy niewykorzystaną część tego, co zapłaciłeś, zgodnie z Zasadami zwrotów.
+h.17789jw:: <strong>15.4 Przetrwanie.</strong> Sekcje, które z natury powinny obowiązywać po zakończeniu, obowiązują nadal, w tym dotyczące Treści Użytkownika, własności intelektualnej, wyłączeń odpowiedzialności, odpowiedzialności, zwolnienia z odpowiedzialności, prawa właściwego i rozstrzygania sporów.
+h.zqq4ic:: 16. Wyłączenia gwarancji
+h.i9lqsx:: Usługa jest świadczona <strong>„tak jak jest”</strong> i <strong>„w miarę dostępności”</strong>. W najszerszym zakresie dozwolonym przez prawo wyłączamy wszelkie gwarancje, wyraźne lub dorozumiane, w tym przydatność handlową, przydatność do określonego celu, nienaruszanie praw oraz że Usługa będzie nieprzerwana, bezpieczna lub wolna od błędów albo że Treść jest dokładna lub bezpieczna. Nie odpowiadamy za Treść Użytkowników ani za zachowanie jakiegokolwiek użytkownika lub Właściciela Serwera. Niektóre jurysdykcje nie dopuszczają pewnych wyłączeń, więc część z nich może Cię nie dotyczyć.
+h.1h3evj3:: 17. Ograniczenie odpowiedzialności
+h.1kfr98e:: <strong>17.1 Wyłączenie.</strong> W najszerszym zakresie dozwolonym przez prawo Gangio, jego podmioty powiązane, dyrektorzy, pracownicy i przedstawiciele nie odpowiadają za szkody pośrednie, przypadkowe, szczególne, wynikowe, wzorcowe ani karne ani za utratę zysków, przychodów, danych, renomy lub oczekiwanych oszczędności wynikające z Usługi lub z nią związane.
+h.1q3n5fi:: <strong>17.2 Limit.</strong> Nasza łączna odpowiedzialność za wszystkie roszczenia związane z Usługą jest ograniczona do wyższej z kwot: (a) kwoty, którą nam zapłaciłeś w ciągu 12 miesięcy poprzedzających zdarzenie dające podstawę roszczenia, oraz (b) stu dolarów amerykańskich (100 USD).
+h.oetlv9:: <strong>17.3 Co pozostaje.</strong> Nic w niniejszym Regulaminie nie ogranicza odpowiedzialności, której nie można ograniczyć z mocy prawa, takiej jak odpowiedzialność za oszustwo, za śmierć lub uszkodzenie ciała spowodowane zaniedbaniem ani Twoich obowiązkowych praw konsumenta.
+h.3yk7hj:: 18. Zwolnienie z odpowiedzialności
+h.m752ln:: W zakresie dozwolonym przez prawo będziesz bronić i zwolnisz z odpowiedzialności Gangio i jego podmioty powiązane, dyrektorów, pracowników i przedstawicieli od roszczeń, szkód, strat i wydatków (w tym uzasadnionych kosztów prawnych) wynikających z Twojej Treści Użytkownika, korzystania z Usługi z naruszeniem niniejszego Regulaminu lub naruszenia przez Ciebie prawa lub praw innych. Nie dotyczy to konsumentów tam, gdzie taka klauzula jest niedozwolona.
+h.15zte9k:: 19. Prawo właściwe i spory
+h.kaauf8:: <strong>19.1 Prawo.</strong> Niniejszy Regulamin podlega prawu stanu Delaware, USA, bez względu na normy kolizyjne. Jeśli jesteś konsumentem, zachowujesz też ochronę wynikającą z obowiązkowych przepisów o ochronie konsumentów kraju, w którym mieszkasz.
+h.10r1sw4:: <strong>19.2 Najpierw porozmawiaj z nami.</strong> Zanim rozpoczniesz formalny spór, skontaktuj się z nami przez <a href="/contact">stronę kontaktową</a> i daj nam 30 dni na próbę nieformalnego rozwiązania.
+h.72y63q:: <strong>19.3 Sądy.</strong> O ile obowiązujące prawo nie daje Ci prawa do wystąpienia do sądów kraju zamieszkania, spory, których nie można rozwiązać nieformalnie, będą wnoszone do sądów stanowych lub federalnych w Delaware, a Ty i my akceptujemy ich jurysdykcję.
+h.12eo51:: <strong>19.4 Termin.</strong> W zakresie dozwolonym przez prawo roszczenie związane z Usługą musi zostać wniesione w ciągu roku od jego powstania.
+h.4k4ig:: <strong>19.5 Konsumenci w UE, Wielkiej Brytanii i gdzie indziej.</strong> Jeśli mieszkasz w Unii Europejskiej, możesz też skorzystać z platformy internetowego rozwiązywania sporów Komisji Europejskiej i organów ochrony konsumentów w swoim kraju.
+h.112r8sj:: 20. Zmiany niniejszego Regulaminu
+h.j1clav:: Możemy aktualizować niniejszy Regulamin. W przypadku istotnych zmian z odpowiednim wyprzedzeniem powiadomimy Cię przed ich wejściem w życie, na przykład e-mailem lub powiadomieniem w aplikacji, i pokażemy datę na górze tej strony. Jeśli po dacie wejścia w życie nadal korzystasz z Usługi, akceptujesz nowy Regulamin. Jeśli go nie akceptujesz, przestań korzystać z Usługi i, jeśli za coś płacisz, skorzystaj z Zasad zwrotów.
+h.s1y72y:: 21. Postanowienia ogólne
+h.sikak5:: <strong>21.1 Całość umowy.</strong> Niniejszy Regulamin i dokumenty, do których się odwołuje, stanowią całą umowę między Tobą a nami dotyczącą Usługi.
+h.1imhp8t:: <strong>21.2 Rozdzielność postanowień.</strong> Jeśli część niniejszego Regulaminu zostanie uznana za niewykonalną, reszta nadal obowiązuje, a ta część zostaje zastąpiona ważną, jak najbliższą pierwotnemu zamiarowi.
+h.jvep8u:: <strong>21.3 Brak zrzeczenia.</strong> Jeśli nie egzekwujemy jakiegoś prawa natychmiast, nie rezygnujemy z niego.
+h.jf1n8j:: <strong>21.4 Przeniesienie.</strong> Nie możesz przenosić swoich praw wynikających z niniejszego Regulaminu. My możemy przenieść swoje, na przykład w przypadku połączenia, przejęcia lub sprzedaży aktywów.
+h.h2r78:: <strong>21.5 Siła wyższa.</strong> Nie odpowiadamy za opóźnienie lub niewykonanie spowodowane zdarzeniami poza naszą rozsądną kontrolą.
+h.145u7yj:: <strong>21.6 Język.</strong> Możemy oferować tłumaczenia dla wygody. Jeśli tłumaczenie i tekst angielski się różnią, obowiązuje tekst angielski, chyba że prawo Twojego kraju wymaga inaczej.
+h.2rh4e0:: <strong>21.7 Zawiadomienia.</strong> Możemy powiadamiać Cię e-mailem na adres konta, powiadomieniem w Usłudze lub publikacją na tej stronie. Możesz się z nami kontaktować przez <a href="/contact">stronę kontaktową</a>.
+h.1j8ur1l:: <strong>21.8 Brak praw osób trzecich.</strong> Niniejszy Regulamin nie daje praw nikomu poza Tobą i nami, z wyjątkiem tego, że nasze podmioty powiązane mogą się na niego powoływać.
+h.1uhe5px:: 22. Kontakt
+h.16e8f0i:: Nasza siedziba to 131 Continental Dr, Suite 305, Newark, DE 19713, USA. Pytania o niniejszy Regulamin? Odwiedź <a href="/contact">stronę kontaktową</a> lub otwórz zgłoszenie na <a href="https://github.com/Gangio-App" target="_blank" rel="noopener noreferrer">GitHub</a>.
+h.12fixep:: Jakie dane osobowe zbiera Gangio, dlaczego, kto je widzi i jaką masz nad nimi kontrolę.
+h.vf7a6j:: Zbieramy to, czego potrzebujemy do prowadzenia Gangio: dane Twojego konta, wiadomości i pliki, podstawowe dane o urządzeniu i bezpieczeństwie oraz zapisy płatności, jeśli coś kupujesz. Nie sprzedajemy Twoich danych osobowych i nie wyświetlamy reklam opartych na Twoich prywatnych wiadomościach. Możesz uzyskać dostęp do swoich danych, wyeksportować je, poprawić i usunąć, a opcjonalną analitykę możesz wyłączyć w dowolnym momencie.
+h.orjc91:: Niniejsza Polityka prywatności wyjaśnia, jak XCENT, LLC („Gangio”, „my”), 131 Continental Dr, Suite 305, Newark, DE 19713, USA, przetwarza dane osobowe, gdy korzystasz z aplikacji, stron internetowych i powiązanych usług Gangio („Usługa”). Jesteśmy administratorem opisanych tu danych osobowych. Stanowi część naszego <a href="/terms">Regulaminu</a>. Pliki cookie i pamięć lokalna są wyjaśnione w <a href="/cookies">Polityce plików cookie</a>.
+h.bdd9a6:: 1. Podsumowanie najważniejszych punktów
+h.1mh84xa:: Zbieramy tylko to, czego potrzebuje Usługa, i wyjaśniamy każdą kategorię poniżej.
+h.sum0hd:: <strong>Nie sprzedajemy Twoich danych osobowych</strong> i nie używamy treści Twoich prywatnych wiadomości do reklam.
+h.ifebwb:: Wiadomości tekstowe są przechowywane na naszych serwerach i nie są szyfrowane end-to-end. Strumienie głosu, wideo i udostępniania ekranu są przekazywane na żywo i nie są przez nas nagrywane.
+h.13dfa98:: Możesz pobrać, poprawić lub usunąć swoje dane i sprzeciwić się niektórym rodzajom przetwarzania. Zob. sekcja 11.
+h.15fmn3d:: Gangio nie jest przeznaczone dla dzieci poniżej wieku minimalnego (sekcja 13).
+h.113tdrf:: 2. Dane, które zbieramy
+h.gvisqt:: <strong>2.1 Dane, które nam podajesz.</strong>
+h.jl85em:: <strong>Dane konta:</strong> nazwa użytkownika, nazwa wyświetlana, adres e-mail, hasło (przechowywane wyłącznie jako zasolony skrót), data urodzenia, awatar, baner, opis, zaimki i inne pola profilu, które wypełniasz, wybrany język i ustawienia.
+h.77sazj:: <strong>Treści:</strong> wiadomości, odpowiedzi, wątki, reakcje, pliki, obrazy, wideo, wiadomości głosowe, GIF-y i emoji, które wysyłasz, nazwy i ustawienia Serwerów i kanałów, role i uprawnienia, ankiety oraz składane przez Ciebie zgłoszenia.
+h.oej9c0:: <strong>Zakupy i nagrody:</strong> status członkostwa Genesis, saldo i historia Gang Coins, zakupy w sklepie, prezenty i boosty, które dajesz lub otrzymujesz, oraz paragony płatności i numery zamówień.
+h.82ggyd:: <strong>Komunikacja z nami:</strong> wiadomości do wsparcia, odwołania, opinie i wszystko inne, co nam wysyłasz, wraz z Twoim adresem e-mail.
+h.dx2a46:: <strong>2.2 Dane powstające podczas korzystania z Usługi.</strong>
+h.ynj2y2:: <strong>Dane o aktywności:</strong> w jakich Serwerach i kanałach jesteś, znajomi i blokady, obecność i status, które chcesz pokazywać, ustawienia powiadomień, znaczniki odczytu i liczniki obsługujące nagrody, takie jak codzienne zameldowania i czas głosu.
+h.1wyx7f1:: <strong>Dane techniczne i bezpieczeństwa:</strong> adres IP, typ urządzenia i przeglądarki, system operacyjny, wersja aplikacji, język, strefa czasowa, czas logowania, identyfikatory sesji i przybliżona lokalizacja wyprowadzona z adresu IP, używane do wykrywania nietypowych logowań i nadużyć.
+h.icsjz:: <strong>Dane połączeń głosowych i wideo:</strong> statystyki połączenia i jakości oraz adresy sieciowe potrzebne do skierowania połączenia. Sam dźwięk i obraz nie są nagrywane.
+h.mwkxt5:: <strong>Diagnostyka:</strong> informacje o awariach i błędach, które pomagają nam naprawiać usterki.
+h.ihbysl:: <strong>Zbiorcze statystyki użytkowania:</strong> liczniki tego, które części aplikacji są otwierane. Nie są powiązane z Twoim kontem ani z tym, co napisałeś, i można je wyłączyć (sekcja 7).
+h.1kc71rm:: <strong>2.3 Dane od innych.</strong> Inne osoby mogą przekazać nam dane o Tobie, na przykład gdy zgłaszają Twoje treści, zapraszają Cię, wysyłają Ci prezent lub wspominają o Tobie.
+h.d6y9jl:: <strong>2.4 Dane od dostawców płatności.</strong> Gdy płacisz, dostawca płatności informuje nas, czy płatność się powiodła, o kwocie, produkcie, kraju i numerze referencyjnym. Nie otrzymujemy Twojego pełnego numeru karty.
+h.abnu9n:: <strong>2.5 Czego nie zbieramy.</strong> Nie zbieramy dokładnej lokalizacji, kontaktów z Twojej książki adresowej ani identyfikatorów biometrycznych i nie czytamy rutynowo Twoich prywatnych wiadomości.
+h.p0k8ig:: 3. Dlaczego używamy Twoich danych i nasze podstawy prawne
+h.4cofj5:: Cel
+h.uy0v5i:: Przykłady
+h.1pwtfkn:: Podstawa prawna (gdzie obowiązuje RODO lub podobne przepisy)
+h.vmb7qe:: Świadczenie Usługi
+h.f86vx9:: Tworzenie Twojego konta, dostarczanie wiadomości i połączeń, wyświetlanie profilu, prowadzenie Serwerów, botów i powiadomień
+h.1ny1wc9:: Wykonanie umowy
+h.1wsv13h:: Płatności i członkostwo
+h.n9ynuz:: Przetwarzanie zakupów, stosowanie korzyści Genesis, prowadzenie zapisów, obsługa zwrotów
+h.11k800d:: Wykonanie umowy; obowiązek prawny
+h.g34jy4:: Bezpieczeństwo
+h.2sanoy:: Wykrywanie spamu i nadużyć, ochrona kont, egzekwowanie Regulaminu, obsługa zgłoszeń i odwołań, badanie oszustw
+h.5ht14n:: Prawnie uzasadnione interesy; obowiązek prawny
+h.jjtwmb:: Ulepszanie Usługi
+h.10w06xt:: Naprawa błędów, mierzenie, które funkcje działają, planowanie pojemności
+h.1ue5n06:: Prawnie uzasadnione interesy; zgoda, gdy jest wymagana
+h.1yu1lxx:: Komunikacja z Tobą
+h.1e8pc5w:: E-maile weryfikacyjne i bezpieczeństwa, paragony, ważne komunikaty o usłudze, odpowiedzi na Twoje pytania
+h.1rrit92:: Umowa; prawnie uzasadnione interesy
+h.1rhu06b:: Opcjonalne wiadomości marketingowe
+h.137he1p:: Wiadomości i oferty e-mailem, tylko jeśli wyrazisz zgodę
+h.1bwn5cj:: Zgoda, którą możesz wycofać w dowolnym momencie
+h.1er3kwx:: Zgodność z prawem
+h.oxpyrd:: Dokumenty podatkowe i księgowe, odpowiedzi na ważne wnioski prawne, ochrona naszych praw
+h.7yybt7:: Obowiązek prawny; prawnie uzasadnione interesy
+h.16odbon:: Gdy opieramy się na prawnie uzasadnionych interesach, ważymy je względem Twoich praw i interesów. Możesz nas zapytać o to ważenie.
+h.1qvvetk:: 4. Kto widzi Twoje dane
+h.1w93dyc:: <strong>4.1 Inni użytkownicy.</strong> Twoja nazwa użytkownika, awatar, baner, pola profilu, odznaki i oznaczenia członkostwa są widoczne dla osób, które mogą zobaczyć Twój profil. Wiadomości są widoczne dla osób w danej rozmowie, Serwerze lub kanale. Właściciele Serwerów i Moderatorzy mogą widzieć, co dzieje się w ich Serwerach, zgodnie ze swoimi uprawnieniami, i mogą prowadzić własne zapisy. Pamiętaj, że wszystko, co publikujesz w Serwerze, mogą skopiować jego członkowie.
+h.8l8lpf:: <strong>4.2 Dostawcy usług.</strong> Do prowadzenia Gangio korzystamy z zaufanych firm. Przetwarzają dane wyłącznie dla nas i na podstawie umów wymagających ochrony danych. Kategorie to:
+h.bftzdc:: hosting w chmurze, przechowywanie i dostarczanie treści;
+h.1d7cf2o:: przekazywanie mediów w czasie rzeczywistym dla głosu, wideo i udostępniania ekranu;
+h.10sf6cc:: wysyłka e-maili do weryfikacji, bezpieczeństwa i paragonów;
+h.dsetu2:: przetwarzanie płatności i obsługa podatków;
+h.q6nthd:: zapobieganie nadużyciom, np. skanowanie przesyłanych plików pod kątem znanych nielegalnych materiałów;
+h.y675w2:: monitorowanie błędów i wydajności.
+h.1b0vjic:: <strong>4.3 Ujawnienia prawne i dotyczące bezpieczeństwa.</strong> Możemy udostępnić dane, gdy w dobrej wierze uważamy, że wymaga tego prawo (na przykład ważne postanowienie sądu), aby chronić kogoś przed poważną krzywdą, zgłosić materiały związane z seksualnym wykorzystywaniem dzieci lub bronić naszych praw. O tym, jak obsługujemy wnioski, przeczytasz na stronie <a href="/legal-requests">Wnioski prawne</a>.
+h.hxeyiy:: <strong>4.4 Zmiany w firmie.</strong> Jeśli Gangio zostanie włączone w fuzję, przejęcie lub sprzedaż aktywów, dane osobowe mogą zostać przekazane w ich ramach. Powiadomimy Cię, a nowy właściciel będzie musiał przestrzegać tej polityki lub ponownie Cię zapytać.
+h.1akgd1j:: <strong>4.5 Za Twoją zgodą.</strong> Udostępniamy dane w inny sposób, jeśli o to poprosisz lub się zgodzisz, na przykład gdy łączysz aplikację strony trzeciej.
+h.rwz4fv:: <strong>4.6 Brak sprzedaży.</strong> Nie sprzedajemy Twoich danych osobowych i nie udostępniamy ich na potrzeby reklamy behawioralnej między kontekstami.
+h.q3gqj4:: 5. Gdzie przetwarzane są Twoje dane
+h.1k1cqm9:: Gangio jest prowadzone ze Stanów Zjednoczonych, a nasi dostawcy mogą przetwarzać dane w USA i innych krajach. Jeśli jesteś w Europejskim Obszarze Gospodarczym, Wielkiej Brytanii lub Szwajcarii, przekazywanie Twoich danych do krajów bez decyzji o odpowiednim stopniu ochrony jest chronione zabezpieczeniami takimi jak standardowe klauzule umowne Komisji Europejskiej. Kopię zabezpieczeń możesz uzyskać przez <a href="/contact">stronę kontaktową</a>.
+h.1dk2lzq:: 6. Jak długo przechowujemy dane
+h.hki9qd:: Dane
+h.igrg1d:: Jak długo
+h.1yrbark:: Konto i profil
+h.1d79lnv:: Dopóki istnieje Twoje konto. Po usunięciu jest usuwane w ciągu 30 dni, z wyjątkiem tego, co wymieniono poniżej.
+h.1i8nvw7:: Wiadomości i pliki
+h.1ix92ad:: Do czasu usunięcia przez Ciebie lub Właściciela Serwera albo usunięcia Serwera lub konta. Wiadomości, które wysłałeś w cudzych Serwerach i DM, mogą pozostać dla nich widoczne, przypisane do „usuniętego użytkownika”.
+h.xds86z:: Dezaktywowane konta
+h.1sz15bu:: Do 60 dni, potem usuwane, jeśli nie zostaną ponownie aktywowane.
+h.znmz0k:: Dzienniki logowania i bezpieczeństwa
+h.1xsrvpz:: Do 12 miesięcy.
+h.1gvkhl7:: Dokumenty płatności i podatkowe
+h.v0x32v:: Tak długo, jak wymaga prawo (zwykle do 7 lat).
+h.1di3blg:: Zgłoszenia, zapisy egzekwowania i odwołań
+h.1r1gzqs:: Do 3 lat po zamknięciu sprawy, dłużej, jeśli toczy się sprawa prawna. Zapisy o banach za poważne naruszenia są przechowywane, aby zbanowane osoby nie mogły wrócić.
+h.1cj8zq6:: Dowody dotyczące bezpieczeństwa dzieci
+h.1nyd8pi:: Tak długo, jak wymaga prawo lub potrzebuje tego śledztwo.
+h.c65xlw:: Kopie zapasowe
+h.1s9z2es:: Do 35 dni po usunięciu, po czym są nadpisywane.
+h.183sh10:: Rozmowy ze wsparciem
+h.1rlk8d4:: Do 3 lat.
+h.1602jyr:: Gdy powyższe okresy się kończą, usuwamy dane lub anonimizujemy je tak, aby nie mogły Cię zidentyfikować.
+h.6mz8ps:: 7. Analityka i Twoje wybory
+h.2lk9qp:: <strong>7.1 Statystyki użytkowania.</strong> Prowadzimy zbiorcze liczniki tego, które sekcje aplikacji są otwierane i jak długo, abyśmy mogli ulepszać Gangio. Nie zawierają nazw, identyfikatorów ani treści wiadomości, nie są powiązane z Twoim kontem i nie są używane do reklam. Wyłącz je w Ustawieniach, w sekcji Prywatność, lub, gdy jesteś wylogowany, linkiem na dole strony logowania.
+h.f0xb6o:: <strong>7.2 Marketing.</strong> Wysyłamy marketingowe e-maile tylko, jeśli wyrazisz zgodę, a każda wiadomość ma link do wypisania. Nadal będziemy wysyłać Ci komunikaty serwisowe, takie jak alerty bezpieczeństwa i paragony.
+h.1omvyex:: <strong>7.3 Widoczność profilu.</strong> W Ustawieniach wybierasz, ile ze swojego profilu, statusu i aktywności widzą inni oraz kto może do Ciebie pisać lub dzwonić.
+h.56hp02:: <strong>7.4 Powiadomienia.</strong> Powiadomieniami push i e-mail możesz zarządzać w Ustawieniach i w ustawieniach urządzenia.
+h.1domav3:: 8. Bezpieczeństwo
+h.dad38u:: Chronimy dane środkami takimi jak szyfrowanie podczas przesyłania (TLS), zahashowane hasła, kontrola dostępu, rejestrowanie dostępu administracyjnego i kontrole logowania, które mogą wymagać potwierdzenia e-mailem logowania z nietypowej lokalizacji. Żaden system nie jest idealnie bezpieczny. Używaj silnego, unikalnego hasła i włącz uwierzytelnianie wieloskładnikowe. Jeśli naruszenie dotknie Twoich danych osobowych, powiadomimy Ciebie i organy, jak wymaga prawo. Luki w zabezpieczeniach zgłaszaj przez <a href="/contact">stronę kontaktową</a>.
+h.1dsplag:: 9. Wiadomości i szyfrowanie
+h.y4hhxe:: Wiadomości tekstowe, pliki i dane profilu są szyfrowane podczas przesyłania i przechowywane na naszych serwerach, ale nie są szyfrowane end-to-end, więc technicznie możemy mieć do nich dostęp. Nie czytamy rutynowo prywatnych wiadomości. Możemy przeglądać konkretne treści, gdy zostaną zgłoszone, gdy jest to potrzebne do zapewnienia bezpieczeństwa Usługi, do zbadania nadużycia lub incydentu bezpieczeństwa albo gdy wymaga tego prawo.
+h.1t6qzgj:: 10. Decyzje zautomatyzowane
+h.o1plh8:: Używamy zautomatyzowanych narzędzi do wykrywania spamu, nadużyć, znanych nielegalnych materiałów i podejrzanych logowań. Mogą one prowadzić do ukrycia treści, ograniczenia funkcji lub ograniczenia konta. Zawsze możesz poprosić o przegląd takiej decyzji przez człowieka w procesie odwoławczym opisanym w Regulaminie.
+h.11aj6ah:: 11. Twoje prawa
+h.66hh5e:: W zależności od tego, gdzie mieszkasz, masz niektóre lub wszystkie z tych praw:
+h.n14za8:: <strong>Dostęp</strong> do danych osobowych, które o Tobie mamy, i otrzymanie ich kopii;
+h.sot16n:: <strong>Przenoszenie:</strong> otrzymanie swoich danych w uporządkowanym, powszechnie używanym formacie;
+h.1llojxf:: <strong>Sprostowanie</strong> nieprawidłowych danych (wiele pól możesz edytować bezpośrednio w Ustawieniach);
+h.k3rl00:: <strong>Usunięcie</strong> Twoich danych (konto możesz usunąć w Ustawieniach);
+h.1o1o4xw:: <strong>Ograniczenie</strong> lub <strong>sprzeciw</strong> wobec niektórego przetwarzania, w tym opartego na prawnie uzasadnionych interesach i marketingu bezpośredniego;
+h.128bz1y:: <strong>Wycofanie zgody</strong> w dowolnym momencie, bez wpływu na to, co było wcześniej;
+h.ip58cg:: <strong>Niepodleganie decyzji opartej wyłącznie na zautomatyzowanym przetwarzaniu</strong>, która wywołuje skutki prawne lub podobnie istotne;
+h.1tc26p1:: <strong>Złożenie skargi</strong> do organu ochrony danych.
+h.g4jll6:: <strong>11.1 Jak korzystać ze swoich praw.</strong> Użyj Ustawień, jeśli to możliwe, lub napisz do nas przez <a href="/contact">stronę kontaktową</a>, używając adresu e-mail swojego konta, abyśmy mogli sprawdzić, że to Ty. Odpowiadamy w ciągu miesiąca (lub w terminie określonym przez Twoje prawo). Możemy poprosić o więcej informacji w celu potwierdzenia tożsamości i możemy odmówić wniosków bezpodstawnych lub takich, które prawo pozwala nam odrzucić, i wyjaśnimy dlaczego.
+h.l8iwx5:: <strong>11.2 Kalifornia i inne stany USA.</strong> Jeśli mieszkasz w Kalifornii, Kolorado, Wirginii lub innym stanie z ustawą o prywatności, masz prawa, które te ustawy dają, w tym prawo do wiedzy, dostępu, poprawiania, usuwania i przenoszenia swoich danych oraz do rezygnacji ze sprzedaży lub udostępniania na potrzeby reklamy ukierunkowanej. Nie sprzedajemy ani nie udostępniamy danych osobowych w ten sposób. Nie będziemy Cię dyskryminować za korzystanie z praw. Możesz skorzystać z upoważnionego pełnomocnika.
+h.1wlcuer:: <strong>11.3 Mieszkańcy EOG, Wielkiej Brytanii i Szwajcarii.</strong> Masz powyższe prawa wynikające z RODO. Możesz złożyć skargę do lokalnego organu; w Wielkiej Brytanii jest to Information Commissioner's Office.
+h.1y04sh7:: <strong>11.4 Inne kraje.</strong> Jeśli Twój kraj daje Ci inne prawa (na przykład Brazylia, Kanada, Turcja lub Australia), szanujemy je.
+h.1xqac5k:: 12. Eksport i usunięcie danych
+h.1drwt81:: Możesz poprosić o eksport swoich danych przez <a href="/contact">stronę kontaktową</a>. Aby usunąć konto, przejdź do Ustawień, a następnie Moje konto. Usuwamy lub anonimizujemy Twoje dane osobowe, jak opisano w sekcji 6. Niektóre zapisy, takie jak płatności i sprawy bezpieczeństwa, są przechowywane z podanych tam powodów prawnych. Treści, które opublikowałeś w cudzych Serwerach i DM, mogą pozostać dla nich widoczne.
+h.1rt5w8k:: 13. Dzieci
+h.1z0xqm5:: Gangio nie jest dla dzieci poniżej wieku minimalnego z naszego Regulaminu (13 lat lub więcej, gdzie wymaga tego prawo lokalne). Nie zbieramy świadomie od nich danych osobowych. Jeśli stwierdzimy, że to zrobiliśmy, usuniemy konto i dane. Jeśli jesteś rodzicem lub opiekunem i uważasz, że Twoje dziecko przekazało nam dane, <a href="/contact">skontaktuj się z nami</a>. Dla użytkowników poniżej 18 lat stosujemy silniejsze domyślne ustawienia prywatności i bezpieczeństwa. Zobacz <a href="/child-safety">Bezpieczeństwo dzieci</a>.
+h.1kckvuk:: 14. Linki stron trzecich, boty i Serwery
+h.qkgrqp:: Serwery, boty i strony, do których docierasz przez Gangio, są prowadzone przez innych, z własnymi praktykami prywatności. Sprawdź, do czego bot lub aplikacja ma dostęp, zanim ją autoryzujesz. Nie odpowiadamy za to, co strony trzecie robią z danymi, które im bezpośrednio przekazujesz.
+h.1qxo7vl:: 15. Zmiany w tej polityce
+h.1x53sxy:: Możemy aktualizować tę politykę. Jeśli zmiana jest istotna, powiadomimy Cię z wyprzedzeniem, na przykład e-mailem lub w aplikacji. Data na górze pokazuje, kiedy była ostatnio aktualizowana.
+h.1fwvdws:: 16. Kontakt
+h.19e6vp5:: XCENT, LLC, 131 Continental Dr, Suite 305, Newark, DE 19713, USA. W sprawach prywatności lub aby skorzystać ze swoich praw, odwiedź <a href="/contact">stronę kontaktową</a>.
+h.1sfqw9m:: Jak działają Genesis, Gang Coins, Gang Shop, prezenty i Boosty Serwera.
+h.1skfd9s:: Gang Coins to bezpłatna nagroda w aplikacji bez wartości pieniężnej. Wydanie ich na przedmioty ze sklepu, prezenty lub Boosty Serwera daje Ci licencję na korzystanie z tego przedmiotu w Gangio, a nie własność. Wydatki są dostarczane natychmiast i nie można ich cofnąć, z wyjątkiem przypadków wskazanych w tych warunkach (jak niewykorzystane prezenty). Genesis to opcjonalne płatne członkostwo z własnymi zasadami odnawiania, anulowania i zwrotów. Nadużycia, farmienie lub wykorzystywanie błędów mogą prowadzić do usunięcia monet i przedmiotów.
+h.jgqi5f:: Niniejsze Warunki Gang Coins i sklepu („Warunki sklepu”) obowiązują, gdy zdobywasz, posiadasz lub wydajesz Gang Coins, kupujesz przedmioty w Gang Shop, wysyłasz lub otrzymujesz prezenty, boostujesz serwer albo kupujesz lub posiadasz członkostwo Genesis. Stanowią część naszego <a href="/terms">Regulaminu</a> i <a href="/acceptable-use">Polityki dopuszczalnego użytkowania</a>. Zwroty regulują <a href="/refunds">Zasady zwrotów</a>. Jeśli cokolwiek tutaj jest sprzeczne z Regulaminem, te Warunki sklepu mają pierwszeństwo w sprawach Gang Shop, Genesis i Gang Coins.
+h.1ym979j:: Musisz mieć co najmniej 13 lat (lub więcej, jeśli wymaga tego Twój kraj) i konto Gangio w dobrym stanie. Jeśli nie jesteś pełnoletni w miejscu zamieszkania, powinieneś korzystać ze sklepu za zgodą rodzica lub opiekuna. Osoby poniżej wieku, w którym mogą zgodnie z prawem zawierać umowy, mogą płacić tylko za zgodą rodzica lub opiekuna.
+h.kwpgjr:: <strong>Monety Genesis.</strong> Członkowie Genesis mogą otrzymywać pulę monet wraz z członkostwem. Te monety to zwykłe Gang Coins z tymi samymi zasadami.
+h.1n1kh2h:: <strong>Zdobyte monety nie wygasają, ale nie na zawsze.</strong> Monety pozostają na Twoim koncie, dopóki konto jest aktywne. Tracisz je, jeśli konto zostanie usunięte lub zakończone, jak opisano w sekcji 11.
+h.1hd2xpn:: <strong>Gdzie to widać.</strong> Przedmioty takie jak dekoracje, ramki i style nazw są pokazywane innym osobom w miejscach wybranych przez Gangio. Możemy ukryć przedmiot w miejscu, gdzie powoduje problem techniczny lub bezpieczeństwa.
+h.bz80cp:: 4. Genesis
+h.116wtn8:: <strong>4.1 Czym jest.</strong> Genesis to opcjonalne płatne członkostwo z kilkoma poziomami. Korzyści mogą obejmować znacznik Genesis obok Twojej nazwy, miesięczną pulę Gang Coins, Boosty Serwera, zniżki w Gang Shop, wyższe limity (na przykład dłuższe wiadomości, większe pliki i więcej serwerów) oraz dostęp do wyższej jakości połączeń. Co zawiera każdy poziom, pokazuje strona Genesis przed zakupem. Możemy dodawać, zmieniać lub przenosić korzyści między poziomami, a niektóre wymienione korzyści mogą być oznaczone jako „wkrótce”; korzyść oznaczona jako „wkrótce” nie jest częścią tego, co kupujesz, dopóki nie zostanie wydana.
+h.16b8ihp:: <strong>4.2 Cena i okres.</strong> Cena, waluta, długość okresu oraz, w przypadku subskrypcji, data odnowienia są pokazywane przy kasie przed zapłatą. O ile kasa nie podaje inaczej, ceny zawierają obowiązujące podatki.
+h.1tbqlpe:: <strong>4.3 Subskrypcje odnawiają się.</strong> Gdy Genesis jest oferowane jako subskrypcja, odnawia się automatycznie na ten sam okres po cenie pokazanej przy kasie, dopóki nie anulujesz. Zgadzasz się na to, rozpoczynając subskrypcję, a my lub dostawca płatności możemy przypomnieć Ci przed odnowieniem, gdy wymaga tego prawo.
+h.edxvq3:: <strong>4.4 Karnety na czas określony i prezenty.</strong> Karnet Genesis na określony okres, w tym podarowany, nie odnawia się i kończy się z końcem okresu. Jeśli kupisz lub otrzymasz karnet, mając już Genesis, zostanie dodany po bieżącym okresie, gdy system na to pozwala.
+h.2sz7xo:: <strong>4.5 Anulowanie.</strong> Możesz anulować subskrypcję w dowolnym momencie w Ustawieniach. Anulowanie zaczyna obowiązywać z końcem już opłaconego okresu; do tego czasu zachowujesz korzyści. Usunięcie konta również kończy subskrypcję.
+h.114ntmo:: <strong>4.6 Nieudane płatności.</strong> Jeśli odnowienia nie można pobrać, Twoje członkostwo kończy się z końcem ostatniego opłaconego okresu. Dostawca płatności może wcześniej spróbować ponownie.
+h.1efn1uu:: <strong>4.7 Zmiany cen.</strong> Jeśli zmienimy cenę istniejącej subskrypcji, powiadomimy Cię z wyprzedzeniem, a nowa cena obowiązuje od pierwszego odnowienia po powiadomieniu. Jeśli się nie zgadzasz, anuluj przed tym odnowieniem.
+h.a7l78q:: <strong>4.8 Obniżenie i koniec członkostwa.</strong> Gdy członkostwo się kończy, korzyści, które od niego zależą, ustają. Przedmioty, które zdobyłeś za Gang Coins, pozostają na Twoim koncie. Rzeczy zależne od poziomu, takie jak przekroczenie darmowego limitu, wracają do darmowego limitu; treści ponad nowym limitem nie są usuwane, ale możesz nie móc dodawać kolejnych, dopóki nie zejdziesz poniżej. Boost Serwera, który przyszedł z Genesis, może skończyć się razem z nim.
+h.10ddlhr:: <strong>4.9 Brak gwarancji.</strong> Genesis nie daje Ci żadnych praw wobec innych użytkowników, nie zwalnia z przestrzegania zasad i nie gwarantuje, że dana funkcja pozostanie.
+h.506q65:: 5. Prezenty
+h.1sk38wx:: Możesz podarować znajomemu monety, przedmioty ze sklepu lub Genesis. Monety opuszczają Twój portfel, gdy wysyłasz prezent.
+h.1ja7hwv:: Prezent Genesis opłacony pieniędzmi podlega Zasadom zwrotów, w tym ich zasadom dotyczącym niewykorzystanych prezentów.
+h.283il8:: 6. Boosty Serwera
+h.1cteijt:: Monety, które wpłacasz do puli boostów serwera, są zużywane na utrzymanie tego serwera w stanie boosta. Każdy boost trwa 30 dni. Wpłat nie można przenieść na inny serwer ani zwrócić, także jeśli serwer zostanie usunięty, opuścisz go lub zostaniesz usunięty. Korzyści z boosta zależą od poziomu serwera i mogą się zmieniać z czasem. Boosty dołączone do członkostwa Genesis można umieścić na serwerze ze strony Boost tego serwera i mogą się skończyć wraz z członkostwem. Boost należy do serwera, na którym został umieszczony, a Właściciela Serwera nie można zmusić do utrzymania boostera.
+h.qaiztb:: 7. Wyzwania i nagrody
+h.1ceosot:: Od czasu do czasu prowadzimy wyzwania (na przykład „Kup swój pierwszy przedmiot ze sklepu”), które wypłacają bonus w Gang Coins. Każde wyzwanie wypłaca raz na osobę. My decydujemy, kiedy wyzwanie jest ukończone, i możemy zmieniać lub kończyć wyzwania w dowolnym momencie.
+h.col32a:: 8. Płatności
+h.gxcip:: <strong>8.1 Dostawcy.</strong> Płatności za Genesis i inne płatne przedmioty są przetwarzane przez zewnętrznych dostawców płatności, a gdy kupujesz przez sklep z aplikacjami, przez ten sklep. Nie otrzymujemy ani nie przechowujemy pełnych numerów kart. Dostawca zakupu jest pokazany przy kasie i na paragonie.
+h.fr8an1:: <strong>8.2 Podatki.</strong> Podatki takie jak VAT lub podatek od sprzedaży są pokazywane przy kasie, tam gdzie obowiązują.
+h.1gmigva:: <strong>8.3 Paragony.</strong> Otrzymasz paragon e-mailem od nas lub od dostawcy płatności. Zachowaj go, jeśli będziesz musiał zapytać o obciążenie.
+h.2tnkdk:: <strong>8.4 Oszustwa.</strong> Możemy odmówić, anulować lub cofnąć zakupy, co do których mamy uzasadnione podstawy sądzić, że są oszukańcze, dokonane skradzionymi metodami płatności lub z naruszeniem tych warunków.
+h.wq23tv:: 9. Zwroty i odstąpienie
+h.1mv1nb6:: Genesis i inne płatne zakupy podlegają <a href="/refunds">Zasadom zwrotów</a>, które wyjaśniają również prawo odstąpienia dla konsumentów w UE i Wielkiej Brytanii. Zakupy dokonane za Gang Coins nie są zwracane w pieniądzach, ale mogą być cofnięte w przypadkach wymienionych w Zasadach zwrotów.
+h.6x78pu:: 10. Uczciwa gra
+h.v5mfd6:: Farmienie monet botami, skryptami, spamem, wieloma kontami lub błędami narusza te warunki i naszą <a href="/acceptable-use">Politykę dopuszczalnego użytkowania</a>. Jeśli znajdziemy nadużycie, możemy usunąć monety i przedmioty, zresetować portfele lub zawiesić konta. Używanie skradzionych metod płatności albo nadużywanie zwrotów i sporów płatniczych jest również nadużyciem.
+h.1yl5cvw:: 11. Jeśli Twoje konto się kończy
+h.18fqpyg:: Jeśli usuniesz konto lub zostanie ono zakończone za naruszenie zasad, Twoje Gang Coins, przedmioty i prezenty przepadają. Nie są zwracane ani przenoszone na inne konto. Jeśli konto zostanie dezaktywowane zamiast usunięte, wszystko jest przechowywane przez okres, w którym możesz je reaktywować. Jeśli zakończymy Twoje konto bez Twojej winy, Zasady zwrotów wyjaśniają, co jest zwracane.
+h.mtin1u:: 12. Zmiany tych warunków
+h.14imwdj:: Zasady zwrotów
+h.oo2g4i:: Kiedy i jak odzyskać pieniądze za Genesis, zakupy Gang Coins i boosty.
+h.2fsrce:: Jeśli mieszkasz w UE, Wielkiej Brytanii lub innym miejscu z ustawowym prawem odstąpienia, masz je. Gdzie indziej możesz poprosić o zwrot pierwszego zakupu Genesis w ciągu 7 dni, jeśli nie korzystałeś z jego korzyści, a zawsze zwracamy zakupy, za które pobrano opłatę omyłkowo, dwukrotnie lub które nie zadziałały. Możesz anulować subskrypcję w dowolnym momencie i korzystać z niej do końca opłaconego okresu.
+h.1uurne7:: Niniejsze Zasady zwrotów wyjaśniają, kiedy możesz odzyskać pieniądze za coś, co kupiłeś w Gangio, i jak o to poprosić. Stanowią część naszego <a href="/terms">Regulaminu</a> i działają razem z <a href="/paid-services">Warunkami Gang Coins i sklepu</a>. Same Gang Coins to bezpłatna nagroda w aplikacji i nie są kupowane, więc nie ma czego zwracać za zdobyte monety.
+h.1mbr1se:: 1. Co obejmuje ta polityka
+h.1t4drrx:: <strong>Genesis</strong>, nasze płatne członkostwo: subskrypcje, karnety na czas określony i podarowane karnety.
+h.1nfhlhu:: <strong>Boosty Serwera</strong> kupowane za pieniądze, gdzie są oferowane.
+h.1dh5sr2:: <strong>Inne płatne przedmioty cyfrowe</strong>, które możemy od czasu do czasu sprzedawać za pieniądze.
+h.yajm6q:: Przedmioty kupowane za Gang Coins w Gang Shop podlegają Warunkom Gang Coins i sklepu (zob. sekcja 7 poniżej).
+h.1a7nite:: 2. Twoje prawa ustawowe mają pierwszeństwo
+h.o8qtp8:: <strong>2.1</strong> Nic w tej polityce nie odbiera praw, które prawo Twojego kraju daje Ci jako konsumentowi. Tam, gdzie te prawa są lepsze niż ta polityka, mają zastosowanie.
+h.15yxut:: <strong>2.2 Konsumenci w UE, EOG i Wielkiej Brytanii: 14-dniowe prawo odstąpienia.</strong> Jeśli mieszkasz w Europejskim Obszarze Gospodarczym lub Wielkiej Brytanii, zwykle masz prawo odstąpić od zakupu na odległość w ciągu 14 dni bez podania przyczyny. Treści cyfrowe i usługi cyfrowe, które zaczynają się natychmiast, to szczególny przypadek: jeśli wyraźnie poprosisz nas o natychmiastowe rozpoczęcie i potwierdzisz, że tracisz prawo odstąpienia po rozpoczęciu usługi (prosimy o potwierdzenie tego przy kasie), prawo odstąpienia wygasa, gdy zaczniemy ją świadczyć. Jeśli 14 dni biegnie, a nie prosiłeś o natychmiastowe rozpoczęcie usługi, możesz odstąpić w tym czasie i otrzymać pełny zwrot. Jeśli poprosiłeś o natychmiastowe rozpoczęcie, a potem odstąpisz w ciągu 14 dni, płacisz proporcjonalną kwotę za to, z czego już skorzystałeś.
+h.hfi5ta:: <strong>2.3 Inne miejsca.</strong> Niektóre kraje i stany dają podobne lub inne prawa do anulowania lub zwrotu dla subskrypcji i dóbr cyfrowych. Prawa te obowiązują zgodnie z przepisami.
+h.eifudw:: <strong>2.4 Wadliwe lub niezgodne z opisem.</strong> Jeśli coś, co kupiłeś, nie działa, nie zostało dostarczone lub istotnie różni się od naszego opisu, masz prawo do naprawy lub zwrotu pieniędzy, niezależnie od tego, co jeszcze mówi ta polityka.
+h.9t6mwi:: 3. Subskrypcje
+h.1er56gz:: <strong>3.1 Anulowanie.</strong> Możesz anulować subskrypcję w dowolnym momencie w Ustawieniach. Anulowanie zatrzymuje następne odnowienie. Zachowujesz korzyści Genesis do końca już opłaconego okresu. Anulowanie samo w sobie nie jest zwrotem.
+h.11q4cjc:: <strong>3.2 Opłaty za odnowienie.</strong> Pokazujemy cenę, długość okresu i datę odnowienia, zanim rozpoczniesz subskrypcję, a przypomnienia o odnowieniu mogą być wysyłane, gdy wymaga tego prawo. Jeśli pobrano opłatę za odnowienie, którego nie chciałeś, skontaktuj się z nami w ciągu 7 dni od tej opłaty, a zwrócimy to odnowienie, jeśli nie korzystałeś z korzyści nowego okresu.
+h.1cp5sap:: <strong>3.3 Opłata po anulowaniu.</strong> Jeśli anulowałeś na czas i mimo to pobrano opłatę, zwracamy ją w całości.
+h.1tx7kge:: <strong>3.4 Zmiany cen.</strong> Jeśli podniesiemy cenę Twojej subskrypcji, powiadomimy Cię wcześniej. Jeśli anulujesz, zanim nowa cena zacznie obowiązywać, nie zostanie ona pobrana.
+h.165fry3:: 4. Kwalifikowanie do zwrotu poza prawami ustawowymi
+h.etg5vx:: <strong>4.1 Pierwszy zakup, 7 dni.</strong> Możesz poprosić o pełny zwrot pierwszego zakupu Genesis w ciągu 7 dni od zakupu, jeśli nie korzystałeś w istotny sposób z jego korzyści (na przykład nie odebrałeś miesięcznych Gang Coins, nie użyłeś korzyści Genesis danego poziomu, nie użyłeś dołączonych Boostów ani nie zacząłeś z niego obdarowywać).
+h.qwnf64:: <strong>4.2 Zawsze zwracane.</strong> Zwracamy w całości:
+h.1k3ji4s:: zakup, za który pobrano opłatę dwukrotnie, omyłkowo lub w błędnej kwocie;
+h.dx0wco:: zakup, który nie został dostarczony na Twoje konto i którego nie mogliśmy naprawić w rozsądnym czasie;
+h.1l3q5bt:: zakup dokonany na Twoim koncie bez Twojej zgody, jeśli szybko nas o tym powiadomisz i zabezpieczysz konto (zob. sekcja 6);
+h.7ly25f:: zakup dokonany przez osobę poniżej wieku, w którym może zawierać umowy, bez zgody rodzica lub opiekuna, gdy prawo daje prawo do zwrotu;
+h.zgifw9:: niewykorzystany okres płatnego członkostwa lub innego płatnego przedmiotu, gdy kończymy Twoje konto bez Twojej winy, przestajemy oferować Usługę lub usuwamy bądź istotnie pogarszamy to, za co zapłaciłeś.
+h.1cdk8xc:: <strong>4.3 Niezwracane.</strong> O ile prawo nie stanowi inaczej, nie zwracamy:
+h.1xk1z8u:: okresu Genesis, który jest już wykorzystywany, poza powyższymi przypadkami, ponieważ jest to usługa cyfrowa świadczona natychmiast;
+h.5rlowd:: zakupów, w przypadku których konto zostało zamknięte lub zbanowane za naruszenie zasad;
+h.18hlvaw:: korzyści, które wydałeś lub zużyłeś, takich jak Boosty już zastosowane na Serwerze, już wydane Gang Coins lub już odebrane prezenty;
+h.npqbfq:: zmiany zdania po wyżej wymienionych okresach;
+h.17xogn9:: różnic w cenie wynikających z przewalutowania, Twojego banku lub podatków wymaganych przez prawo.
+h.1xh68nz:: <strong>5.1</strong> Podarowany karnet Genesis lub prezent kupiony za pieniądze należy do odbiorcy po odebraniu. Jeśli prezent nie zostanie odebrany w ciągu 14 dni, wygasa; nadawca może poprosić nas o zwrot nieodebranego prezentu za zapłacone pieniądze, a gdy prezenty są robione za Gang Coins, monety automatycznie wracają do nadawcy.
+h.6db01s:: <strong>5.2</strong> Odebranego prezentu nie można zwrócić nadawcy, ale jeśli nie działa, odbiorca i nadawca mogą skontaktować się z nami zgodnie z sekcją 2.4.
+h.yf46fm:: 6. Nieautoryzowane zakupy i spory płatnicze
+h.j6pkqo:: <strong>6.1</strong> Jeśli zakup został dokonany na Twoim koncie lub karcie bez Twojej zgody, powiadom nas jak najszybciej przez <a href="/contact">stronę kontaktową</a>, zmień hasło i wyloguj się z innych sesji. Zbadamy sprawę i zwrócimy to, co uda nam się wykazać jako nieautoryzowane.
+h.1qw04kp:: <strong>6.2 Obciążenia zwrotne.</strong> Skontaktuj się z nami, zanim otworzysz spór w banku. Otwarty spór może prowadzić do zawieszenia korzyści powiązanych ze spornym zakupem do czasu rozstrzygnięcia, a spór rozstrzygnięty na Twoją korzyść kończy powiązane korzyści. Powtarzające się bezpodstawne spory mogą prowadzić do zamknięcia konta.
+h.173f8u6:: 7. Przedmioty kupione za Gang Coins
+h.1h1cw8l:: Gang Coins nie mają wartości pieniężnej, więc zakupy za nie nie są zwracane w pieniądzach. Zakup dokonany za Gang Coins może zostać cofnięty, a monety zwrócone, jeśli przedmiot nie został dostarczony, opłata została pobrana dwukrotnie lub był to błąd, który spowodowaliśmy. Nieodebrane prezenty zwracają swoje monety nadawcy po 14 dniach. Zobacz <a href="/paid-services">Warunki Gang Coins i sklepu</a>.
+h.kfd8uj:: 8. Jak poprosić o zwrot
+h.a96d1m:: Napisz do nas przez <a href="/contact">stronę kontaktową</a>, używając tego samego adresu e-mail co na koncie Gangio.
+h.e9qb7k:: Podaj nam nazwę użytkownika, co kupiłeś, kiedy oraz numer zamówienia lub paragonu, jeśli go masz.
+h.21p5wt:: Powiedz, dlaczego prosisz, abyśmy mogli naprawić problem, jeśli jest.
+h.hvcx1j:: Jeśli kupiłeś przez sklep z aplikacjami lub inną platformę, która sama pobiera płatność (na przykład Apple, Google lub platformę płatności), ta firma może mieć własny proces zwrotów, a w niektórych przypadkach tylko ona może zwrócić płatność. Powiemy Ci, jeśli tak jest, i jak się z nią skontaktować.
+h.1ve0lck:: 9. Jak obsługujemy Twoją prośbę
+h.1iiwkwy:: <strong>9.1 Czas.</strong> Odpowiadamy w ciągu 5 dni roboczych. Jeśli zatwierdzimy zwrot, rozpoczynamy go od razu.
+h.513hdl:: <strong>9.2 Ta sama metoda.</strong> Zwracamy na pierwotną metodę płatności. Banki i dostawcy płatności zwykle potrzebują 5 do 10 dni roboczych, aby to pokazać, czasem dłużej, zależnie od nich.
+h.2pppgu:: <strong>9.3 Co dzieje się z korzyściami.</strong> Gdy płatność jest zwracana, korzyści, które dawała, się kończą: członkostwo lub karnet Genesis, odznaka poziomu i korzyści, które z nim przyszły, oraz rzeczy od nich zależne. Przedmioty i Boosty, z których już skorzystałeś, są usuwane razem z nim w zakresie, w jakim pochodziły ze zwróconej płatności.
+h.1cuv2jo:: <strong>9.4 Zwroty częściowe.</strong> Gdy prawo pozwala Ci odstąpić, ale zacząłeś korzystać z usługi, możemy zwrócić część ceny, która pozostaje po odjęciu uczciwej kwoty za to, z czego skorzystałeś.
+h.1y6b05a:: <strong>9.5 Wyjaśnienie.</strong> Jeśli odmówimy, wyjaśnimy dlaczego. Możesz poprosić osobę niezaangażowaną o ponowne rozpatrzenie decyzji i zawsze możesz skorzystać ze swoich praw ustawowych oraz, jeśli jesteś konsumentem w UE, z platformy internetowego rozwiązywania sporów Komisji Europejskiej.
+h.1eqgaq8:: 10. Nadużycia
+h.1u3kr84:: Możemy odmówić zwrotów i podjąć inne działania zgodnie z Regulaminem, gdy występuje wyraźne nadużycie, takie jak wielokrotne kupowanie, używanie i zwracanie albo wnioski o zwrot oparte na fałszywych oświadczeniach.
+h.15ws8w5:: 11. Zmiany tej polityki
+h.189102n:: Możemy aktualizować te Zasady zwrotów. Do zakupu stosuje się wersję obowiązującą w chwili jego dokonania, chyba że nowa jest dla Ciebie lepsza. Istotne zmiany są ogłaszane z wyprzedzeniem.
+h.at0594:: 12. Kontakt
+h.1kf82vp:: Pytania o zwrot lub opłatę? <a href="/contact">Skontaktuj się z nami</a>, pomożemy.
+h.3ezhhd:: Bezpieczeństwo dzieci
+h.p8gjms:: Jak Gangio chroni małoletnich i co robimy w sprawie seksualnego wykorzystywania dzieci.
+h.156lez7:: Mamy zerową tolerancję dla materiałów przedstawiających seksualne wykorzystywanie dzieci i dla wszelkich seksualnych zbliżeń do małoletnich. Usuwamy je, banujemy konto, zabezpieczamy dowody i zgłaszamy organom. Małoletni otrzymują ostrzejsze ustawienia domyślne, a rodzice i opiekunowie mogą się z nami skontaktować w każdej chwili.
+h.1km72nn:: Ta strona opisuje, jak XCENT, LLC („Gangio”) dba o bezpieczeństwo dzieci i nastolatków w Gangio. Stanowi część naszego <a href="/terms">Regulaminu</a> i działa razem z <a href="/guidelines">Zasadami społeczności</a> i <a href="/safety">Centrum bezpieczeństwa</a>.
+h.14l1cjr:: 1. Nasze stanowisko
+h.2xx430:: <strong>1.1</strong> Seksualne wykorzystywanie dzieci każdego rodzaju jest w Gangio zabronione. Mamy wobec tego zerową tolerancję.
+h.q518bl:: <strong>1.2</strong> Obejmuje to wszelkie materiały wizualne, pisemne, dźwiękowe lub wygenerowane, które seksualizują osobę poniżej 18 lat, czy to prawdziwe zdjęcie lub wideo, rysunek, kreskówka, obraz wygenerowany komputerowo lub przez AI, opowieść, czy opisane jako żart. Udostępnianie, proszenie o, wymiana, linkowanie, reklamowanie lub omawianie, jak zdobyć takie materiały, jest objęte w ten sam sposób.
+h.1x5iuqy:: 2. Co jest niedozwolone
+h.100gc4x:: Materiały przedstawiające seksualne wykorzystywanie dzieci (CSAM) i wszelkie próby ich zdobycia, udostępnienia lub reklamowania.
+h.1ipq41f:: Grooming: zbliżanie się do małoletniego w celach seksualnych, proszenie małoletniego o seksualne zdjęcia lub spotkanie albo budowanie zaufania w celu wykorzystania.
+h.f7p8re:: Seksualizowane rozmowy o małoletnich, z nimi lub w ich obecności, w tym odgrywanie ról seksualizujące małoletnich.
+h.2v8nt3:: Sekstorsja: grożenie udostępnieniem zdjęć małoletniego, aby zmusić go do czegoś lub do zapłaty.
+h.1irb7hr:: Zachęcanie małoletnich do samookaleczania, udziału w niebezpiecznych wyzwaniach lub używania narkotyków, alkoholu lub tytoniu.
+h.4qv9pz:: Serwery, profile, awatary, banery lub nazwy seksualizujące małoletnich.
+h.4hlh5q:: Próby ustalenia wieku osoby w celu wybrania sobie małoletniego za cel.
+h.gc0ten:: 3. Co robimy, gdy to znajdziemy
+h.buazro:: Usuwamy treść i wszelkie kopie, które uda nam się znaleźć.
+h.1trgntw:: Banujemy konto na stałe i blokujemy używane adresy sieciowe, gdy możemy, oraz zamykamy Serwery istniejące w tym celu.
+h.155bv9k:: Zabezpieczamy dowody, jak wymaga prawo, oraz zgłoszenia do organów.
+h.16cb6sf:: Zgłaszamy oczywiste seksualne wykorzystywanie dzieci do National Center for Missing &amp; Exploited Children (NCMEC), jak wymaga prawo USA, i do innych właściwych organów oraz współpracujemy z ważnymi wnioskami organów ścigania.
+h.1lbl7s5:: Te bany nie są uchylane w odwołaniu, z wyjątkiem sprostowania pomyłki co do tożsamości.
+h.a9o5h7:: 4. Jak to znajdujemy
+h.11x5zy6:: <strong>Zgłoszenia:</strong> zgłoszenia użytkowników dotyczące bezpieczeństwa dzieci są rozpatrywane w pierwszej kolejności, całą dobę, gdy to możliwe.
+h.wjuiml:: <strong>Narzędzia automatyczne:</strong> przesyłane pliki są sprawdzane z bazami znanych nielegalnych materiałów i przez automatyczne wykrywanie wzorców nadużyć, a oznaczone treści trafiają do przeglądu przez człowieka.
+h.nwwyg1:: <strong>Proaktywny przegląd:</strong> nasz zespół bada Serwery i konta, które są zgłaszane lub wykazują sygnały ostrzegawcze.
+h.rhav89:: 5. Ochrona małoletnich
+h.1azc804:: <strong>5.1 Wiek minimalny.</strong> Musisz mieć co najmniej 13 lat lub więcej, gdzie wymaga tego prawo lokalne. Jeśli dowiemy się, że konto należy do kogoś młodszego, zamykamy je.
+h.jbfnu5:: <strong>5.2 Silniejsze ustawienia domyślne dla osób poniżej 18 lat.</strong> Konta, które deklarują, że należą do osoby poniżej 18 lat, otrzymują bezpieczniejsze ustawienia domyślne, na przykład filtr jednoznacznych obrazów w DM, ograniczony kontakt z obcymi i brak dostępu do przestrzeni z ograniczeniem wiekowym. Treści dla dorosłych nigdy nie mogą być pokazywane osobie poniżej 18 lat.
+h.1d39xia:: <strong>5.3 Przestrzenie z ograniczeniem wiekowym.</strong> Przestrzenie oznaczone dla dorosłych mogą otworzyć tylko osoby, które potwierdzą, że są wystarczająco dorosłe, a treści dla dorosłych nie są dozwolone na kanałach publicznych, w awatarach ani profilach.
+h.1diy0sq:: <strong>5.4 Narzędzia dla wszystkich.</strong> Możesz blokować osoby, wyciszać je, wyłączyć wiadomości bezpośrednie od osób, z którymi nie dzielisz Serwera, ograniczyć, kto może dodać Cię do znajomych, zgłosić każdą wiadomość i opuścić każdy Serwer.
+h.1quhroh:: <strong>5.5 Zasady Serwera.</strong> Właściciele Serwerów muszą przestrzegać tych zasad w swoich Serwerach i usuwać wszystko, co je łamie. Serwery, które tego nie robią, mogą zostać zamknięte.
+h.35vmjb:: 6. Rady dla młodych osób
+h.r29mwt:: Nie udostępniaj danych osobowych, takich jak adres, szkoła czy numer telefonu, osobom, których nie znasz.
+h.1y6cc9i:: Jeśli ktoś prosi o zdjęcia, prosi o zachowanie tajemnicy lub sprawia, że czujesz się niekomfortowo, przestań, nie odpowiadaj i powiedz zaufanemu dorosłemu.
+h.ffht3l:: Zablokuj i zgłoś tę osobę. Nie będziesz mieć kłopotów za to, że nam powiesz.
+h.1vg9hhm:: Jeśli jesteś w niebezpieczeństwie, natychmiast skontaktuj się z lokalnymi służbami ratunkowymi.
+h.1jl8drf:: 7. Rady dla rodziców i opiekunów
+h.o6na3y:: Porozmawiaj z dzieckiem o tym, z kim rozmawia i co udostępnia, i wspólnie ustalcie zasady.
+h.wnmb0a:: Przejrzyj z nim ustawienia prywatności i bezpieczeństwa i upewnij się, że jego konto ma prawidłową datę urodzenia.
+h.1ue7228:: Wiedz, jak zgłaszać i blokować. Pokaż mu, gdzie jest przycisk zgłoszenia.
+h.5uys55:: Jeśli uważasz, że Twoje dziecko zostało obrane za cel, zachowaj dowody (zrzuty ekranu z nazwami użytkowników i datami), zgłoś to nam i policji.
+h.1932rmr:: Możesz poprosić nas przez <a href="/contact">stronę kontaktową</a> o usunięcie konta dziecka lub zgłosić nam konto dziecka poniżej wieku minimalnego.
+h.uupnuw:: 8. Gdzie szukać pomocy
+h.w69bon:: Zgłoś nam: użyj opcji Zgłoś w aplikacji lub <a href="/contact">strony kontaktowej</a>.
+h.i94yvg:: Stany Zjednoczone: <a href="https://report.cybertip.org" target="_blank" rel="noopener noreferrer">NCMEC CyberTipline</a>. Jeśli dziecko jest w bezpośrednim niebezpieczeństwie, zadzwoń na lokalny numer alarmowy.
+h.1695sc1:: Gdzie indziej: sieć <a href="https://www.inhope.org" target="_blank" rel="noopener noreferrer">INHOPE</a> wymienia infolinie w wielu krajach.
+h.143exy4:: Jeśli potrzebujesz z kimś porozmawiać, poszukaj lokalnego telefonu zaufania dla dzieci.
+h.ht2grm:: 9. Kontakt
+h.12drla5:: W sprawach bezpieczeństwa dzieci odwiedź <a href="/contact">stronę kontaktową</a>. Pilne zgłoszenia bezpośredniego zagrożenia powinny najpierw trafić do służb ratunkowych.
+h.1ds4mlc:: Wnioski prawne
+h.1q1ssml:: Jak wysłać do Gangio zawiadomienie prawne, wniosek o usunięcie treści lub wniosek organu.
+h.1iec0mr:: Skorzystaj ze strony kontaktowej, aby dotrzeć do właściwego zespołu. Rozpatrujemy każdy ważny wniosek, wymagamy właściwej procedury prawnej przed udostępnieniem danych użytkowników, informujemy użytkowników o wnioskach, gdy prawo na to pozwala, i nie usuwamy treści bez uzasadnionego powodu.
+h.4sk037:: Ta strona wyjaśnia, jak osoby, firmy i organy mogą wysyłać wnioski prawne do XCENT, LLC („Gangio”). Uzupełnia sekcję 10 naszego <a href="/terms">Regulaminu</a> i naszą <a href="/privacy">Politykę prywatności</a>. Jeśli chcesz tylko zgłosić naruszenie zasad, takie jak nękanie, użyj przycisku Zgłoś w aplikacji.
+h.hxyivm:: 1. Co gdzie wysłać
+h.1058hua:: Wniosek
+h.14gwhko:: Gdzie
+h.11ladit:: Zawiadomienia o naruszeniu praw autorskich lub znaków towarowych
+h.1sef843:: <a href="/contact">Strona kontaktowa</a>, wybierz „Prawne”
+h.1d1i24j:: Treści, które są nielegalne w Twoim kraju
+h.1hopx42:: Wnioski organów o dane użytkowników
+h.hj3r6m:: <a href="/contact">Strona kontaktowa</a>, wybierz „Organy ścigania”
+h.1iwmo2g:: Wnioski użytkowników dotyczące prywatności i danych
+h.jpti08:: <a href="/contact">Strona kontaktowa</a>, wybierz „Prywatność”
+h.j7y3y0:: Nagłe sytuacje dotyczące bezpieczeństwa dzieci
+h.1j6ikpb:: Najpierw lokalne służby ratunkowe, potem <a href="/contact">strona kontaktowa</a>
+h.tsbf4b:: Doręczenie prawne
+h.9r32rw:: XCENT, LLC, 131 Continental Dr, Suite 305, Newark, DE 19713, USA, z kopią przez stronę kontaktową
+h.olkex8:: Nie możemy przyjmować doręczeń wyłącznie e-mailem, chyba że prawo Twojego kraju na to pozwala i uzgodniliśmy to wcześniej. Piszemy po angielsku; możemy poprosić o tłumaczenia.
+h.1pupbdy:: 2. Zawiadomienia o nielegalnych treściach i naruszeniu praw autorskich
+h.vzrxl0:: <strong>2.1 Co uwzględnić.</strong> Ważne zawiadomienie ma te części:
+h.1ql5za5:: Twoje imię i nazwisko, rolę i dane kontaktowe oraz firmę lub osobę, w imieniu której działasz;
+h.i1n07i:: dokładne linki lub lokalizacje treści (Serwer, kanał, link do wiadomości, identyfikator profilu), abyśmy mogli ją znaleźć;
+h.1wiewmt:: w przypadku praw autorskich opis utworu i miejsce, gdzie można go zobaczyć, a w przypadku znaków towarowych rejestrację;
+h.zxge3f:: dlaczego treść jest niezgodna z prawem lub narusza oraz jakiego prawa lub uprawnienia dotyczy;
+h.6bhp4w:: oświadczenie, że w dobrej wierze uważasz użycie za nieautoryzowane przez właściciela, jego przedstawiciela lub prawo;
+h.acf0ji:: oświadczenie, pod rygorem odpowiedzialności za fałszywe zeznania tam, gdzie wymaga tego prawo, że zawiadomienie jest prawdziwe i że jesteś właścicielem lub masz upoważnienie do działania w jego imieniu;
+h.1fcg086:: Twój fizyczny lub elektroniczny podpis.
+h.1i8ydcu:: <strong>2.2 Co robimy.</strong> Rozpatrujemy zawiadomienia i, jeśli są ważne, usuwamy lub ograniczamy treść, zwykle w ciągu kilku dni roboczych, szybciej w poważnych przypadkach. Informujemy użytkownika, który ją opublikował, i dajemy mu możliwość odpowiedzi. Niekompletne zawiadomienia mogą zostać zwrócone i możemy prosić o szczegóły. Nie usuwamy zgodnych z prawem treści tylko dlatego, że ktoś o to prosi.
+h.equna0:: <strong>2.3 Kontrzawiadomienia.</strong> Użytkownik, którego treść została usunięta, może wysłać kontrzawiadomienie wyjaśniające, dlaczego usunięcie było pomyłką. Jeśli jest ważne, możemy przywrócić treść, chyba że zgłaszający wszczyna postępowanie sądowe. Zobacz Regulamin, sekcja 10.
+h.24m3ge:: <strong>2.4 Powtarzający się naruszyciele.</strong> Zamykamy konta osób, które wielokrotnie naruszają.
+h.1vtem52:: <strong>2.5 Fałszywe zawiadomienia.</strong> Świadomie fałszywe lub nadużywające zawiadomienia naruszają Regulamin i mogą mieć dla nadawcy konsekwencje prawne.
+h.180jlid:: 3. Ograniczenia wynikające z prawa lokalnego
+h.gcc5ug:: Jeśli treść jest niezgodna z prawem tylko w jednym kraju, możemy ograniczyć do niej dostęp tam, zamiast usuwać ją wszędzie, gdy jest to technicznie możliwe i wystarczające. Przed działaniem sprawdzamy nakaz lub zawiadomienie, czy jest ważne i proporcjonalne oraz czy nie koliduje z prawami człowieka. Gdy możemy i prawo na to pozwala, informujemy dotkniętego użytkownika.
+h.1begj16:: 4. Wnioski organów o dane użytkowników
+h.oopdzj:: <strong>4.1 Wymagana procedura.</strong> Wymagamy ważnej procedury prawnej, zanim udostępnimy informacje o naszych użytkownikach. W Stanach Zjednoczonych oznacza to wezwanie, nakaz sądowy lub nakaz przeszukania odpowiedni do żądanych danych. Wnioski z innych krajów powinny przychodzić na podstawie umowy o wzajemnej pomocy prawnej lub innym zgodnym z prawem kanałem albo być wnioskiem ważnym według prawa, które nas obowiązuje.
+h.1d50wrg:: <strong>4.2 Co możemy udostępnić.</strong>
+h.115qv94:: <strong>Podstawowe informacje o abonencie</strong> (takie jak nazwa użytkownika, adres e-mail, data utworzenia i ostatnie adresy IP) na podstawie ważnego wezwania lub jego odpowiednika;
+h.1fzzga8:: <strong>Treści</strong> (takie jak wiadomości) tylko na podstawie ważnego nakazu przeszukania lub jego odpowiednika, którego prawo wymaga w tym celu.
+h.urhz6a:: <strong>4.3 Przegląd.</strong> Sprawdzamy, czy każdy wniosek jest ważny, wąski i konkretny. Odrzucamy lub kwestionujemy wnioski, które są zbyt szerokie, nie mają podstawy prawnej lub kolidują z prawami użytkowników. Udostępniamy tylko to, czego wniosek prawnie wymaga i co posiadamy.
+h.liz9gj:: <strong>4.4 Informowanie użytkownika.</strong> Informujemy użytkownika o wniosku o jego dane, zanim je przekażemy, chyba że jest to prawnie zabronione, wniosek jest nagły lub dotyczy bezpieczeństwa dzieci albo poinformowanie mogłoby narazić kogoś na ryzyko.
+h.1cji4gp:: <strong>4.5 Sytuacje nagłe.</strong> Jeśli w dobrej wierze uważamy, że grozi bezpośrednie niebezpieczeństwo śmierci lub poważnego uszczerbku, możemy udostępnić organom ograniczone informacje bez czekania na procedurę. Wysyłaj wnioski nagłe oznaczone „nagłe”, z faktami wskazującymi na zagrożenie.
+h.uni0nc:: <strong>4.6 Zabezpieczenie.</strong> Na ważny wniosek organu możemy przechowywać określone dane konta przez 90 dni, z możliwością jednokrotnego przedłużenia, podczas gdy uzyskiwana jest procedura prawna.
+h.1l4wbtv:: <strong>4.7 Zgłoszenia dotyczące bezpieczeństwa dzieci.</strong> Zgłaszamy seksualne wykorzystywanie dzieci do National Center for Missing &amp; Exploited Children, jak wymaga prawo, i przekazujemy mu to, czego wymaga prawo.
+h.1cun3t0:: 5. Przejrzystość
+h.ru9shq:: Możemy publikować informacje o otrzymywanych wnioskach prawnych i sposobie ich obsługi, w formie podsumowania, w miarę rozwoju naszej usługi.
+h.4ctcn2:: 6. Wnioski użytkowników dotyczące ich danych
+h.108m8j9:: Użytkownicy, którzy chcą zobaczyć, wyeksportować lub usunąć swoje dane, powinni postępować zgodnie z sekcją 11 <a href="/privacy">Polityki prywatności</a>. Możemy poprosić o potwierdzenie tożsamości.
+h.7g58o4:: 7. Kontakt
+h.1djbg17:: Skorzystaj ze <a href="/contact">strony kontaktowej</a>. Podaj wystarczająco dużo szczegółów, abyśmy mogli działać, i używaj tego samego języka i tematu w każdej sprawie, aby trafiła do właściwego zespołu.
+h.p0ykdq:: Open Source
+h.1prp3sq:: Gangio jest zbudowane na wolnym oprogramowaniu. Oto licencje, kod źródłowy i podziękowania.
+h.29qeir:: Aplikacja webowa, serwer i aplikacja desktopowa Gangio są zbudowane na Stoat (dawniej Revolt), wolnym oprogramowaniu na licencji GNU AGPLv3. Możesz przeczytać licencję, pobrać kod źródłowy i zobaczyć, z jakich innych prac open source korzystamy.
+h.1e5sepv:: Gangio nie istniałoby bez ludzi, którzy tworzą i udostępniają wolne oprogramowanie. Ta strona wymienia główne licencje i podziękowania dla oprogramowania i zasobów w Gangio. Nazwa Gangio, logo i grafiki należą do XCENT, LLC i nie są objęte tymi licencjami, chyba że zaznaczono inaczej.
+h.1dw7lsy:: 1. Stoat (dawniej Revolt) i licencja AGPLv3
+h.wqypl0:: <strong>1.1</strong> Aplikacja webowa, usługi backendowe i aplikacja desktopowa Gangio są zbudowane na <a href="https://stoat.chat" target="_blank" rel="noopener noreferrer">Stoat</a> (dawniej znanym jako Revolt), platformie czatu open source. Oprogramowanie Stoat jest licencjonowane na <strong>GNU Affero General Public License, wersja 3 (AGPLv3)</strong>, tak samo nasze zmiany w nim.
+h.pngpd7:: <strong>1.2 Twoje prawa.</strong> AGPLv3 daje Ci prawo do używania, badania, zmieniania i udostępniania oprogramowania. Jeśli uruchamiasz zmodyfikowaną wersję dla innych przez sieć, musisz zaoferować im kod źródłowy swojej wersji na tej samej licencji. Pełny tekst licencji przeczytasz tutaj: <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener noreferrer">gnu.org/licenses/agpl-3.0.html</a>.
+h.6awmrl:: <strong>1.3 Kod źródłowy.</strong> Kod źródłowy Gangio jest dostępny na <a href="https://github.com/Gangio-App" target="_blank" rel="noopener noreferrer">GitHub</a>. Jeśli nie możesz znaleźć kodu źródłowego czegoś, z czego korzystasz, zapytaj nas przez <a href="/contact">stronę kontaktową</a>, a pomożemy.
+h.2v76w6:: <strong>1.4 Czego licencja nie obejmuje.</strong> AGPLv3 obejmuje oprogramowanie. Nie daje Ci prawa do używania naszej nazwy, logo ani marki w sposób sugerujący, że Cię popieramy, i nie zmienia <a href="/terms">Regulaminu</a>, który obowiązuje przy korzystaniu z hostowanej Usługi.
+h.1cwd4vp:: <strong>1.5 Prawa autorskie.</strong> Prawa autorskie do oryginalnego oprogramowania należą do deweloperów i współtwórców Stoat / Revolt, a prawa autorskie do naszych zmian do ich autorów. Informacje o licencji w plikach źródłowych pozostają na miejscu.
+h.944kbr:: 2. Inne komponenty open source
+h.15eukx1:: Gangio używa wielu innych bibliotek open source, każda na własnej licencji (takiej jak MIT, Apache 2.0, BSD i ISC). Ich informacje są zawarte w naszych repozytoriach kodu źródłowego i w aplikacjach. Niektóre z najbardziej widocznych:
+h.lfl1tz:: <strong>SolidJS</strong>, framework interfejsu (licencja MIT);
+h.1czgw9x:: <strong>Panda CSS</strong>, do stylów (licencja MIT);
+h.1ig4wi2:: <strong>Lingui</strong>, do tłumaczeń (licencja MIT);
+h.r4r5w:: <strong>Twemoji</strong>, grafiki emoji, prawa autorskie Twitter, Inc. i inni współtwórcy, licencja CC BY 4.0;
+h.140ejoj:: <strong>Emojibase</strong>, nazwy i słowa kluczowe emoji (licencja MIT);
+h.13jksv6:: <strong>Material Symbols</strong>, ikony Google (licencja Apache 2.0).
+h.15wv3tz:: Pełną listę zależności i ich licencji można znaleźć w plikach blokad i plikach licencji repozytoriów.
+h.10gi3m3:: 3. Czcionki i grafiki
+h.1ig2p4b:: Niektóre używane przez nas czcionki to czcionki open source na licencji SIL Open Font License. Ilustracje, pokoje 3D, dekoracje awatarów, odznaki i przedmioty sklepowe są tworzone przez nas lub artystów, z którymi współpracujemy, i licencjonowane Tobie wyłącznie do użytku w Gangio, jak opisano w <a href="/paid-services">Warunkach Gang Coins i sklepu</a>.
+h.c05fox:: 4. Informacje o platformach i znakach towarowych
+h.1n6w3hw:: Robot Android jest powielony lub zmodyfikowany na podstawie utworu stworzonego i udostępnionego przez Google i używany zgodnie z warunkami opisanymi w licencji Creative Commons 3.0 Uznanie autorstwa.
+h.uz9wvd:: Apple, logo Apple, iPhone, iPad, Mac, macOS i App Store są znakami towarowymi Apple Inc., zastrzeżonymi w USA i innych krajach.
+h.1fvol6v:: Google Play i logo Google Play są znakami towarowymi Google LLC.
+h.1gpx5q1:: Windows i Microsoft Store są znakami towarowymi grupy firm Microsoft.
+h.1km1f64:: Wszystkie pozostałe nazwy i logo są znakami towarowymi ich właścicieli. Ich użycie tutaj nie oznacza, że nas popierają.
+h.1laofoj:: 5. Zgłaszanie problemu z licencją
+h.1t6bx4w:: Jeśli uważasz, że pominęliśmy podziękowanie lub naruszyliśmy licencję, daj nam znać przez <a href="/contact">stronę kontaktową</a>. Szybko to sprawdzimy i poprawimy.
+h.1xv69f:: 6. Współtworzenie
+h.1rjna8m:: Wkład w kod, zgłoszenia błędów i tłumaczenia są mile widziane. Zobacz naszą <a href="https://github.com/Gangio-App" target="_blank" rel="noopener noreferrer">organizację na GitHub</a>, aby dowiedzieć się, jak wziąć udział. Wnosząc wkład, zgadzasz się, że jest on licencjonowany na tej samej licencji co projekt, do którego trafia.

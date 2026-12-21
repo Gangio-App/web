@@ -1883,8 +1883,9 @@ msgstr "Uygulama Ayarları"
 msgid "Appearance"
 msgstr "Görünüm"
 
-#~ msgid "Applications"
-#~ msgstr "Uygulamalar"
+#: components/modal/modals/DesktopScreenshare.tsx
+msgid "Applications"
+msgstr "Uygulamalar"
 
 #: components/app/interface/settings/server/roles/ServerRoleOverview.tsx
 msgid "Applies to all members. Mention Everyone lets someone ping them all."
@@ -2274,6 +2275,10 @@ msgid "Bot ID"
 msgstr "Bot ID"
 
 #: src/interface/Discover.tsx
+msgid "bots"
+msgstr "botlar"
+
+#: src/interface/Discover.tsx
 msgid "Bots"
 msgstr "Botlar"
 
@@ -2516,6 +2521,7 @@ msgstr "Bağlantıyı kesebilir miyiz?"
 #: components/modal/modals/Invite.tsx
 #: components/modal/modals/ForwardMessage.tsx
 #: components/modal/modals/EditCategory.tsx
+#: components/modal/modals/DesktopScreenshare.tsx
 #: components/modal/modals/DeleteServer.tsx
 #: components/modal/modals/DeleteRole.tsx
 #: components/modal/modals/DeleteMessage.tsx
@@ -3017,6 +3023,7 @@ msgstr "Takma adı temizle"
 msgid "Clear overrides"
 msgstr "Geçersiz kılmaları temizle"
 
+#: src/interface/Discover.tsx
 #: src/interface/channels/ChannelHeader.tsx
 #: components/ui/components/features/messaging/composition/picker/CompositionMediaPicker.tsx
 msgid "Clear search"
@@ -3625,6 +3632,10 @@ msgstr "İstatistikler yüklenemedi"
 #: components/auth/src/flows/Form.tsx
 msgid "Couldn't load the check. Disable blockers for this site and try again."
 msgstr "Doğrulama yüklenemedi. Bu site için engelleyicileri kapatıp tekrar dene."
+
+#: src/interface/Discover.tsx
+msgid "Couldn't load the directory."
+msgstr "Dizin yüklenemedi."
 
 #: components/app/interface/settings/user/bots/MyBots.tsx
 msgid "Couldn't load your bots"
@@ -5034,8 +5045,9 @@ msgstr "Devam etmek için şifreni gir."
 msgid "Enter your preferred username."
 msgstr "Tercih ettiğiniz kullanıcı adınızı girin."
 
-#~ msgid "Entire Screen"
-#~ msgstr "Tüm Ekran"
+#: components/modal/modals/DesktopScreenshare.tsx
+msgid "Entire Screen"
+msgstr "Tüm Ekran"
 
 #: src/interface/GenesisShowcase.tsx
 msgid "Entrance sounds in voice"
@@ -5581,6 +5593,10 @@ msgstr "Meyve Salatası"
 #: components/ui/components/features/messaging/elements/MediaPlayer.tsx
 msgid "Full screen"
 msgstr "Tam ekran"
+
+#: components/modal/modals/DesktopScreenshare.tsx
+msgid "Game missing or black when you click away? Switch it to Borderless Fullscreen. Audio sharing works in the Gangio desktop app."
+msgstr "Başka yere tıklayınca oyun kayboluyor ya da siyah mı görünüyor? Çerçevesiz tam ekrana geç. Ses paylaşımı Gangio masaüstü uygulamasında çalışır."
 
 #: components/rtc/chess/ChessStage.tsx
 msgid "Game over"
@@ -7358,6 +7374,10 @@ msgstr "Önizleme yükleniyor…"
 #~ msgid "Loading sources..."
 #~ msgstr "Kaynaklar yükleniyor..."
 
+#: components/modal/modals/DesktopScreenshare.tsx
+msgid "Loading sources…"
+msgstr "Kaynaklar yükleniyor…"
+
 #: src/interface/Shop.tsx
 #~ msgid "Loading the shop…"
 #~ msgstr "Mağaza yükleniyor…"
@@ -7366,7 +7386,6 @@ msgstr "Önizleme yükleniyor…"
 msgid "Loading your decorations…"
 msgstr "Süslemelerin yükleniyor…"
 
-#: src/interface/Discover.tsx
 #: src/interface/channels/media/MediaChannel.tsx
 #: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
 #: components/app/interface/settings/server/ThreadSettings.tsx
@@ -7667,6 +7686,10 @@ msgstr "Üye ayrıldı"
 msgid "Member Since"
 msgstr "Üyelik Tarihi"
 
+#: src/interface/Discover.tsx
+msgid "members"
+msgstr "üye"
+
 #: components/modal/modals/CreateGroup.tsx
 #: components/app/interface/settings/server/Insights.tsx
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
@@ -7694,8 +7717,8 @@ msgid "Members lose this role and its permissions. This can't be undone."
 msgstr "Üyeler bu rolü ve izinlerini kaybeder. Bu geri alınamaz."
 
 #: src/interface/Discover.tsx
-msgid "Members:"
-msgstr "Üyeler:"
+#~ msgid "Members:"
+#~ msgstr "Üyeler:"
 
 #: src/interface/GenesisWelcome.tsx
 msgid "Membership active"
@@ -8804,6 +8827,10 @@ msgstr "Son 7 günde yeni bir şey yok."
 msgid "Nothing pinned yet"
 msgstr "Henüz sabitlenmiş bir şey yok"
 
+#: components/modal/modals/DesktopScreenshare.tsx
+msgid "Nothing to share here yet."
+msgstr "Burada paylaşılacak bir şey yok."
+
 #: src/interface/channels/Threads.tsx
 #: src/interface/channels/Threads.tsx
 msgid "Notification settings"
@@ -9864,6 +9891,14 @@ msgstr "Zararlı içerik yayıyor"
 #: components/app/interface/settings/user/bots/MyBots.tsx
 msgid "Public"
 msgstr "Herkese açık"
+
+#: src/interface/Discover.tsx
+msgid "Public bots that add music, moderation, games and more to your server."
+msgstr "Sunucuna müzik, moderasyon, oyun ve daha fazlasını ekleyen herkese açık botlar."
+
+#: src/interface/Discover.tsx
+msgid "Public servers to hang out, play and build things together."
+msgstr "Birlikte takılmak, oynamak ve bir şeyler kurmak için herkese açık sunucular."
 
 #: src/interface/channels/media/MediaChannel.tsx
 msgid "Publish post"
@@ -11321,6 +11356,10 @@ msgid "Server tag of {serverName}"
 msgstr "{serverName} sunucu etiketi"
 
 #: src/interface/Discover.tsx
+msgid "servers"
+msgstr "sunucu"
+
+#: src/interface/Discover.tsx
 msgid "Servers"
 msgstr "Sunucular"
 
@@ -11479,6 +11518,7 @@ msgstr "Bağlantını paylaş. Arkadaşların kaydolunca özel profil rozetleri 
 
 #: src/interface/navigation/VoiceConnected.tsx
 #: src/interface/navigation/VoiceConnected.tsx
+#: components/modal/modals/DesktopScreenshare.tsx
 msgid "Share your screen"
 msgstr "Ekranını paylaş"
 
@@ -13120,6 +13160,11 @@ msgstr "Pantolon"
 msgid "Try a different word, or check the spelling."
 msgstr "Başka bir kelime dene ya da yazımı kontrol et."
 
+#: src/interface/Discover.tsx
+msgid "Try a different word, or clear the search."
+msgstr "Başka bir kelime dene ya da aramayı temizle."
+
+#: src/interface/Discover.tsx
 #: components/app/interface/settings/user/Referrals.tsx
 msgid "Try again"
 msgstr "Tekrar dene"

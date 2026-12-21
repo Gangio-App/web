@@ -1919,8 +1919,9 @@ msgstr "App Settings"
 msgid "Appearance"
 msgstr "Appearance"
 
-#~ msgid "Applications"
-#~ msgstr "Applications"
+#: components/modal/modals/DesktopScreenshare.tsx
+msgid "Applications"
+msgstr "Applications"
 
 #: components/app/interface/settings/server/roles/ServerRoleOverview.tsx
 msgid "Applies to all members. Mention Everyone lets someone ping them all."
@@ -2315,6 +2316,10 @@ msgid "Bot ID"
 msgstr "Bot ID"
 
 #: src/interface/Discover.tsx
+msgid "bots"
+msgstr "bots"
+
+#: src/interface/Discover.tsx
 msgid "Bots"
 msgstr "Bots"
 
@@ -2557,6 +2562,7 @@ msgstr "Can we disconnect?"
 #: components/modal/modals/Invite.tsx
 #: components/modal/modals/ForwardMessage.tsx
 #: components/modal/modals/EditCategory.tsx
+#: components/modal/modals/DesktopScreenshare.tsx
 #: components/modal/modals/DeleteServer.tsx
 #: components/modal/modals/DeleteRole.tsx
 #: components/modal/modals/DeleteMessage.tsx
@@ -3055,6 +3061,7 @@ msgstr "Clear nickname"
 msgid "Clear overrides"
 msgstr "Clear overrides"
 
+#: src/interface/Discover.tsx
 #: src/interface/channels/ChannelHeader.tsx
 #: components/ui/components/features/messaging/composition/picker/CompositionMediaPicker.tsx
 msgid "Clear search"
@@ -3672,6 +3679,10 @@ msgstr "Couldn't load statistics"
 #: components/auth/src/flows/Form.tsx
 msgid "Couldn't load the check. Disable blockers for this site and try again."
 msgstr "Couldn't load the check. Disable blockers for this site and try again."
+
+#: src/interface/Discover.tsx
+msgid "Couldn't load the directory."
+msgstr "Couldn't load the directory."
 
 #: components/app/interface/settings/user/bots/MyBots.tsx
 msgid "Couldn't load your bots"
@@ -5082,8 +5093,9 @@ msgstr "Enter your password to continue."
 msgid "Enter your preferred username."
 msgstr "Enter your preferred username."
 
-#~ msgid "Entire Screen"
-#~ msgstr "Entire Screen"
+#: components/modal/modals/DesktopScreenshare.tsx
+msgid "Entire Screen"
+msgstr "Entire Screen"
 
 #: src/interface/GenesisShowcase.tsx
 msgid "Entrance sounds in voice"
@@ -5645,6 +5657,10 @@ msgstr "Fruit Salad"
 #: components/ui/components/features/messaging/elements/MediaPlayer.tsx
 msgid "Full screen"
 msgstr "Full screen"
+
+#: components/modal/modals/DesktopScreenshare.tsx
+msgid "Game missing or black when you click away? Switch it to Borderless Fullscreen. Audio sharing works in the Gangio desktop app."
+msgstr "Game missing or black when you click away? Switch it to Borderless Fullscreen. Audio sharing works in the Gangio desktop app."
 
 #: components/rtc/chess/ChessStage.tsx
 msgid "Game over"
@@ -7465,6 +7481,10 @@ msgstr "Loading preview…"
 #~ msgid "Loading sources..."
 #~ msgstr "Loading sources..."
 
+#: components/modal/modals/DesktopScreenshare.tsx
+msgid "Loading sources…"
+msgstr "Loading sources…"
+
 #: src/interface/Shop.tsx
 #~ msgid "Loading the shop…"
 #~ msgstr "Loading the shop…"
@@ -7473,7 +7493,6 @@ msgstr "Loading preview…"
 msgid "Loading your decorations…"
 msgstr "Loading your decorations…"
 
-#: src/interface/Discover.tsx
 #: src/interface/channels/media/MediaChannel.tsx
 #: components/app/interface/settings/user/profile/AvatarFrameSettings.tsx
 #: components/app/interface/settings/server/ThreadSettings.tsx
@@ -7774,6 +7793,10 @@ msgstr "Member left"
 msgid "Member Since"
 msgstr "Member Since"
 
+#: src/interface/Discover.tsx
+msgid "members"
+msgstr "members"
+
 #: components/modal/modals/CreateGroup.tsx
 #: components/app/interface/settings/server/Insights.tsx
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
@@ -7801,8 +7824,8 @@ msgid "Members lose this role and its permissions. This can't be undone."
 msgstr "Members lose this role and its permissions. This can't be undone."
 
 #: src/interface/Discover.tsx
-msgid "Members:"
-msgstr "Members:"
+#~ msgid "Members:"
+#~ msgstr "Members:"
 
 #: src/interface/GenesisWelcome.tsx
 msgid "Membership active"
@@ -8916,6 +8939,10 @@ msgstr "Nothing new in the last 7 days."
 msgid "Nothing pinned yet"
 msgstr "Nothing pinned yet"
 
+#: components/modal/modals/DesktopScreenshare.tsx
+msgid "Nothing to share here yet."
+msgstr "Nothing to share here yet."
+
 #: src/interface/channels/Threads.tsx
 #: src/interface/channels/Threads.tsx
 msgid "Notification settings"
@@ -9993,6 +10020,14 @@ msgstr "Promotes harm"
 #: components/app/interface/settings/user/bots/MyBots.tsx
 msgid "Public"
 msgstr "Public"
+
+#: src/interface/Discover.tsx
+msgid "Public bots that add music, moderation, games and more to your server."
+msgstr "Public bots that add music, moderation, games and more to your server."
+
+#: src/interface/Discover.tsx
+msgid "Public servers to hang out, play and build things together."
+msgstr "Public servers to hang out, play and build things together."
 
 #: src/interface/channels/media/MediaChannel.tsx
 msgid "Publish post"
@@ -11453,6 +11488,10 @@ msgid "Server tag of {serverName}"
 msgstr "Server tag of {serverName}"
 
 #: src/interface/Discover.tsx
+msgid "servers"
+msgstr "servers"
+
+#: src/interface/Discover.tsx
 msgid "Servers"
 msgstr "Servers"
 
@@ -11611,6 +11650,7 @@ msgstr "Share your link. When friends sign up, you earn exclusive profile badges
 
 #: src/interface/navigation/VoiceConnected.tsx
 #: src/interface/navigation/VoiceConnected.tsx
+#: components/modal/modals/DesktopScreenshare.tsx
 msgid "Share your screen"
 msgstr "Share your screen"
 
@@ -13226,6 +13266,11 @@ msgstr "Trousers"
 msgid "Try a different word, or check the spelling."
 msgstr "Try a different word, or check the spelling."
 
+#: src/interface/Discover.tsx
+msgid "Try a different word, or clear the search."
+msgstr "Try a different word, or clear the search."
+
+#: src/interface/Discover.tsx
 #: components/app/interface/settings/user/Referrals.tsx
 msgid "Try again"
 msgstr "Try again"

@@ -1,0 +1,786 @@
+ui.eyebrow:: Rechtliches
+ui.updated:: Zuletzt aktualisiert
+ui.policies:: Richtlinien
+ui.toc:: Inhalt
+ui.short:: Kurz gesagt
+ui.helpt:: Fragen zu dieser Seite?
+ui.helpd:: Unser Team liest jede Nachricht an die Adressen auf der Kontaktseite.
+ui.helpb:: Kontakt aufnehmen
+ui.prev:: Zurück
+ui.next:: Weiter
+ui.nav.terms:: Nutzungsbedingungen
+ui.navd.terms:: Ihre Vereinbarung mit Gangio.
+ui.nav.privacy:: Datenschutzerklärung
+ui.navd.privacy:: Was wir erheben und warum.
+ui.nav.paid-services:: Gang Coins & Shop-Bedingungen
+ui.navd.paid-services:: Coins, Shop-Artikel, Geschenke und Boosts.
+ui.nav.cookies:: Cookie-Richtlinie
+ui.navd.cookies:: Wie wir Cookies und lokalen Speicher nutzen.
+ui.nav.acceptable-use:: Richtlinie zur akzeptablen Nutzung
+ui.navd.acceptable-use:: Was hier erlaubt ist und was nicht.
+ui.nav.guidelines:: Community-Richtlinien
+ui.navd.guidelines:: Wie wir Communities gesund halten.
+ui.nav.safety:: Sicherheitszentrum
+ui.navd.safety:: Tools, Meldungen und Ressourcen.
+ui.nav.contact:: Kontakt
+ui.navd.contact:: Erreichen Sie das Team.
+ui.skip:: Zum Inhalt springen
+ui.tools:: Barrierefreiheit
+ui.toolst:: Darstellung & Barrierefreiheit
+ui.size:: Schriftgröße
+ui.contrast:: Hoher Kontrast
+ui.spacing:: Mehr Abstand
+ui.readable:: Gut lesbare Schrift
+ui.underline:: Links unterstreichen
+ui.motion:: Bewegung reduzieren
+ui.reset:: Zurücksetzen
+ui.l.theme:: Design
+ui.l.themelight:: Hell
+ui.l.themeauto:: Automatisch
+ui.l.themedark:: Dunkel
+ui.l.sizedown:: Kleiner
+ui.l.sizeup:: Größer
+ui.l.top:: Nach oben
+h.1b09hn6:: Nutzungsbedingungen
+h.1hzae0r:: Die Vereinbarung zwischen Ihnen und Gangio bei der Nutzung unserer Dienste.
+h.betjl8:: Nutzen Sie Gangio respektvoll: Verstoßen Sie nicht gegen Gesetze, schaden Sie anderen nicht und versuchen Sie nicht, die Plattform zu stören. Missbräuchliche Konten können wir sperren. Ihre Daten gehören Ihnen, Sie räumen uns jedoch eine Lizenz ein, die von Ihnen veröffentlichten Inhalte zu speichern und anzuzeigen, damit der Dienst funktioniert.
+h.1ervl7w:: Diese Nutzungsbedingungen (die „Bedingungen“) regeln Ihren Zugang zu und Ihre Nutzung der Gangio-Websites, Desktop- und Mobilanwendungen, APIs und aller zugehörigen Dienste (zusammen der „Dienst“), die von XCENT, LLC, einer Gesellschaft mit beschränkter Haftung nach dem Recht von Delaware, bereitgestellt werden und Gangio betreibt („Gangio“, „wir“, „uns“ oder „unser“). Mit der Erstellung eines Kontos oder der sonstigen Nutzung des Dienstes stimmen Sie diesen Bedingungen sowie unserer <a href="/privacy">Datenschutzerklärung</a>, unserer <a href="/acceptable-use">Richtlinie zur akzeptablen Nutzung</a> und unseren <a href="/guidelines">Community-Richtlinien</a> zu.
+h.s91brb:: 1. Berechtigung
+h.qi1ozs:: Sie müssen mindestens 13 Jahre alt sein (bzw. das in Ihrem Land geltende höhere Mindestalter für die digitale Einwilligung erreicht haben), um Gangio zu nutzen. Sind Sie unter 18, bestätigen Sie, dass ein Elternteil oder gesetzlicher Vormund diese Bedingungen geprüft und in Ihrem Namen akzeptiert hat. Wir können jederzeit eine Altersverifizierung verlangen und Konten sperren, bei denen wir begründet annehmen, dass die Voraussetzungen nicht erfüllt sind.
+h.6fplrj:: 2. Ihr Konto
+h.ud59vs:: Sie sind für den Schutz Ihrer Zugangsdaten und für alle Handlungen verantwortlich, die über Ihr Konto erfolgen. Informieren Sie uns bei Verdacht auf unbefugten Zugriff unverzüglich über die <a href="/contact">Kontaktseite</a>. Sie dürfen sich nicht als eine andere Person ausgeben, Ihr Konto an andere übertragen oder mehrere Konten betreiben, um Sanktionen zu umgehen.
+h.11r1vhz:: 3. Lizenz zur Nutzung des Dienstes
+h.1i3hw4u:: Sofern Sie diese Bedingungen einhalten, gewährt Ihnen Gangio eine beschränkte, persönliche, nicht ausschließliche, nicht übertragbare und widerrufliche Lizenz zur Nutzung des Dienstes. Der Quellcode des Dienstes ist Open Source und separat lizenziert; nichts hierin schränkt die durch diese Lizenz gewährten Rechte ein.
+h.jnhfs7:: 4. Nutzerinhalte
+h.eg9cma:: Sie behalten das Eigentum an den Nachrichten, Sprachaufnahmen, Videos, Dateien, Avataren und sonstigen Materialien, die Sie erstellen oder hochladen („Nutzerinhalte“). Um den Dienst zu betreiben, räumen Sie Gangio jedoch eine weltweite, gebührenfreie, nicht ausschließliche und unterlizenzierbare Lizenz ein, Ihre Nutzerinhalte zu hosten, zu speichern, zu übertragen, zu vervielfältigen, zu verändern (zu technischen Zwecken wie Vorschaubildern oder Transkodierung), anzuzeigen und zu verbreiten, und zwar ausschließlich zum Betrieb, zur Bereitstellung und zur Verbesserung des Dienstes.
+h.1dj90k8:: Für Ihre Nutzerinhalte sind allein Sie verantwortlich. Sie versichern, dass Sie über alle zur Einräumung dieser Lizenz erforderlichen Rechte verfügen und dass Ihre Nutzerinhalte weder gegen Gesetze noch gegen Rechte Dritter verstoßen.
+h.j8aiox:: 5. Akzeptable Nutzung
+h.1vse3ra:: Die Nutzung des Dienstes unterliegt unserer <a href="/acceptable-use">Richtlinie zur akzeptablen Nutzung</a> und unseren <a href="/guidelines">Community-Richtlinien</a>. Sie verpflichten sich, Folgendes zu unterlassen:
+h.1k08lod:: Inhalte zu veröffentlichen, die rechtswidrig, belästigend, hasserfüllt, bedrohlich, diffamierend oder sexuell explizit unter Beteiligung Minderjähriger sind oder zu Gewalt aufrufen;
+h.pwqy9g:: Schadsoftware zu verbreiten, sich unbefugt Zugang zu verschaffen, Denial-of-Service-Angriffe durchzuführen oder den Dienst anderweitig zu stören;
+h.1i1qyj7:: Spam zu versenden, Phishing zu betreiben, Daten auszulesen oder den Dienst mit automatisierten Mitteln außerhalb unserer offiziellen APIs zu nutzen;
+h.s1l7ev:: sich als eine andere Person oder Organisation auszugeben oder Ihre Zugehörigkeit falsch darzustellen;
+h.1e1yejf:: den Dienst ohne unsere schriftliche Zustimmung weiterzuverkaufen, unterzulizenzieren oder kommerziell zu verwerten.
+h.8n6141:: 6. Server und Communities
+h.w9h8ji:: Auf Gangio erstellte Server, Communities und Kanäle werden von ihren Eigentümern und Moderatoren betrieben. Gangio ist nicht für die Moderationsentscheidungen von Community-Betreibern verantwortlich. Wenn Sie eine Community betreiben, müssen Sie in Ihrem Bereich unsere Community-Richtlinien und das geltende Recht durchsetzen.
+h.kkr2i:: 7. Sprache, Video und Livestreaming
+h.1t20zko:: Echtzeit-Sprach-, Video- und Bildschirmfreigabedaten werden über unsere Medieninfrastruktur verarbeitet. Mit der Teilnahme an einem Anruf willigen Sie in die Weiterleitung und vorübergehende Verarbeitung ein, die erforderlich ist, um Medien an andere Teilnehmer zu übermitteln. Für die Aufzeichnung von Anrufen ist die Person verantwortlich, die die Aufzeichnung startet; es können lokale Einwilligungsgesetze gelten.
+h.g87vc:: 8. Abonnements, Spenden und Zahlungen
+h.1ub5k73:: Gangio ist kostenlos nutzbar. Optionale Funktionen oder Upgrades für Communities können künftig kostenpflichtig angeboten werden. Spenden über Partner wie Buy Me a Coffee sind freiwillig, nicht erstattungsfähig und unterliegen nicht diesen Bedingungen.
+h.12wvd5k:: 9. Sperrung und Kündigung
+h.1r8pkln:: Wir können Ihren Zugang zum Dienst mit oder ohne Vorankündigung sperren oder beenden, wenn wir begründet annehmen, dass Sie gegen diese Bedingungen, unsere Richtlinien oder geltendes Recht verstoßen haben. Sie können Ihr Konto jederzeit in den Kontoeinstellungen löschen. Bestimmungen dieser Bedingungen, die ihrer Natur nach über die Beendigung hinaus gelten sollen, bleiben bestehen (darunter Eigentum, Freistellung, Haftungsbeschränkung und Streitbeilegung).
+h.licfya:: 10. Haftungsausschluss
+h.19nw1ai:: Der Dienst wird <strong>„WIE BESEHEN“</strong> und <strong>„WIE VERFÜGBAR“</strong> bereitgestellt. Soweit gesetzlich zulässig, schließt Gangio sämtliche ausdrücklichen oder stillschweigenden Gewährleistungen aus, einschließlich der Gewährleistung der Marktgängigkeit, der Eignung für einen bestimmten Zweck, der Nichtverletzung von Rechten sowie der Verfügbarkeit oder Richtigkeit von Inhalten.
+h.1f4qbgp:: 11. Haftungsbeschränkung
+h.1jt6ye6:: Soweit gesetzlich zulässig, haften Gangio sowie seine verbundenen Unternehmen, Geschäftsführer, Mitarbeiter und Beauftragten nicht für mittelbare, zufällige, besondere, Folge-, Straf- oder exemplarische Schäden oder für entgangenen Gewinn, Umsatz, Daten, Firmenwert oder erwartete Einsparungen, die sich aus Ihrer Nutzung des Dienstes ergeben oder damit zusammenhängen. Unsere Gesamthaftung für Ansprüche aus diesen Bedingungen übersteigt nicht den höheren der folgenden Beträge: (a) den Betrag, den Sie in den 12 Monaten vor dem Anspruch an Gangio gezahlt haben, oder (b) einhundert US-Dollar (100 US-$).
+h.1hrczpx:: 12. Freistellung
+h.1um3gc8:: Sie verpflichten sich, Gangio gegen sämtliche Ansprüche, Verbindlichkeiten, Schäden, Verluste und Kosten (einschließlich angemessener Anwaltsgebühren) zu verteidigen, freizustellen und schadlos zu halten, die sich aus Ihren Nutzerinhalten, Ihrer vertragswidrigen Nutzung des Dienstes oder Ihrem Verstoß gegen Gesetze oder Rechte Dritter ergeben oder damit in Zusammenhang stehen.
+h.t41t5t:: 13. Änderungen des Dienstes oder der Bedingungen
+h.1gh80jn:: Wir können den Dienst und diese Bedingungen von Zeit zu Zeit ändern. Bei wesentlichen Änderungen informieren wir Sie angemessen (z. B. per E-Mail oder In-App-Banner). Die fortgesetzte Nutzung nach Inkrafttreten der Änderung gilt als Zustimmung.
+h.1y5s8pj:: 14. Anwendbares Recht
+h.sjv6s8:: Diese Bedingungen unterliegen dem Recht des Staates, in dem Gangio seinen Sitz hat, unter Ausschluss der Kollisionsnormen. Zwingende Verbraucherschutzrechte nach dem Recht Ihres Wohnsitzlandes bleiben unberührt.
+h.17in93v:: 15. Kontakt
+h.ilwiww:: Unser eingetragener Sitz in Delaware ist 131 Continental Dr, Suite 305, Newark, DE 19713, USA. Fragen zu diesen Bedingungen? Besuchen Sie unsere <a href="/contact">Kontaktseite</a> oder eröffnen Sie ein Issue auf <a href="https://github.com/Gangio-App" target="_blank" rel="noopener noreferrer">GitHub</a>.
+h.ab2tcv:: Datenschutzerklärung
+h.q1xthf:: Was wir erheben, warum wir es erheben und welche Kontrollmöglichkeiten Sie haben.
+h.ckfm8g:: Gangio verkauft Ihre Daten nicht und nutzt keine Werbung. Wir erheben nur, was nötig ist, um den Dienst zu betreiben, sicher zu halten und zu verbessern. Sie können Ihr Konto jederzeit löschen, und wir bearbeiten Betroffenenanfragen nach DSGVO, UK GDPR, CCPA/CPRA und ähnlichen Gesetzen.
+h.1v2k4l2:: Diese Datenschutzerklärung beschreibt, wie XCENT, LLC („Gangio“, „wir“, „uns“) personenbezogene Daten verarbeitet, wenn Sie unsere Websites, Desktop- und Mobil-Apps und APIs (der „Dienst“) nutzen. Sie gilt zusätzlich zu unseren <a href="/terms">Nutzungsbedingungen</a> und unserer <a href="/cookies">Cookie-Richtlinie</a>.
+h.1kxlz6u:: 1. Wer ist Verantwortlicher?
+h.1p1f1ve:: XCENT, LLC, die Betreiberin von Gangio, ist Verantwortliche für die nachfolgend beschriebenen personenbezogenen Daten. Unser eingetragener Sitz in Delaware ist 131 Continental Dr, Suite 305, Newark, DE 19713, USA. Wenn Sie einer Richtlinienänderung zustimmen, speichern wir Ihre Konto-ID, die Richtlinienversion und den Zeitpunkt der Zustimmung. Sie erreichen uns jederzeit über die <a href="/contact">Kontaktseite</a>.
+h.1fk88on:: 2. Informationen, die wir erheben
+h.1dpi41a:: a. Informationen, die Sie angeben
+h.1pbh4pm:: <strong>Kontodaten:</strong> E-Mail-Adresse, Benutzername, Passwort-Hash und (optional) Anzeigename und Avatar.
+h.10n4npt:: <strong>Profildaten:</strong> Biografie, Status, Banner und weitere Profilangaben, die Sie teilen möchten.
+h.1xilt1s:: <strong>Inhalte, die Sie teilen:</strong> Nachrichten, Anhänge, Sprach- und Videoanrufe, Servereinstellungen, Rollenkonfigurationen und ähnliche Inhalte, die Sie erstellen oder hochladen.
+h.m4tyni:: <strong>Support-Kommunikation:</strong> der Inhalt von Nachrichten, die Sie uns senden, einschließlich Fehlerberichten.
+h.1wf5tz5:: b. Automatisch erhobene Informationen
+h.bopfvv:: <strong>Geräte- und Verbindungsdaten:</strong> IP-Adresse, User-Agent, Betriebssystem, Sprache, App-Version und grober Standort (Land/Region) für Sicherheit, Missbrauchsprävention und Routing.
+h.1dnng9q:: <strong>Nutzungsdaten:</strong> Ereignisse wie Anmeldungen, Anzahl gesendeter Nachrichten, Funktionsnutzung und Fehlerberichte.
+h.6iflwv:: <strong>Metadaten zu Echtzeitmedien:</strong> Codec, Bitrate, Paketverlust und ähnliche Diagnosedaten. Sprach- und Videodaten werden <strong>nicht gespeichert</strong>, es sei denn, Sie starten ausdrücklich eine Aufzeichnungsfunktion.
+h.qg9g1r:: c. Informationen von Dritten
+h.x1bol0:: Wenn Sie sich (soweit unterstützt) über einen externen Identitätsanbieter anmelden oder eine externe Integration verknüpfen, erhalten wir die Daten, die diese Dienste mit Ihrer Autorisierung an uns übermitteln.
+h.zhckvq:: 3. Wie wir Ihre Informationen verwenden
+h.1o8gjds:: um den Dienst zu betreiben, zu pflegen und zu verbessern;
+h.m8aml4:: um Konten zu authentifizieren und Betrug, Spam und Missbrauch zu verhindern;
+h.1hkkjnt:: um Nachrichten, Sprache und Video an die richtigen Teilnehmer zu leiten;
+h.1p9s2f0:: um Supportanfragen und rechtliche Pflichten zu erfüllen;
+h.1s1jzvm:: um dienstbezogene Benachrichtigungen zu senden (optionale E-Mails können Sie jederzeit abbestellen);
+h.10rhbjw:: um aggregierte Analysen zur Funktionsnutzung und zur Plattformgesundheit durchzuführen.
+h.1uojvz:: 4. Rechtsgrundlagen (EWR / Vereinigtes Königreich)
+h.v1i3d6:: Soweit die DSGVO oder die UK GDPR gilt, stützen wir uns auf folgende Rechtsgrundlagen: (a) <strong>Vertrag</strong> – zur Bereitstellung des von Ihnen gewünschten Dienstes; (b) <strong>berechtigte Interessen</strong> – um den Dienst sicher zu halten und zu verbessern; (c) <strong>Einwilligung</strong> – für optionale Funktionen wie E-Mail-Newsletter oder nicht notwendige Cookies; (d) <strong>rechtliche Verpflichtung</strong> – wenn wir geltendes Recht einhalten müssen.
+h.3wqxri:: 5. Weitergabe
+h.wx437m:: Wir verkaufen oder vermieten Ihre personenbezogenen Daten nicht. Wir geben sie nur weiter an:
+h.gb762e:: <strong>Dienstleister</strong>, die Infrastruktur hosten, Medien ausliefern (z. B. SFU-/TURN-Server), Transaktions-E-Mails versenden, Fehlerberichte bereitstellen oder andere operative Aufgaben auf Grundlage eines Vertrags mit Vertraulichkeits- und Datenschutzpflichten erfüllen;
+h.cakd7u:: <strong>andere Nutzer</strong> – Inhalte, die Sie in einem Server oder Kanal veröffentlichen, sind für dessen Mitglieder sichtbar;
+h.13bl9js:: <strong>rechtliche Empfänger</strong>, wenn dies zur Befolgung rechtmäßiger Verfahren oder zum Schutz der Rechte, des Eigentums oder der Sicherheit von Gangio, unserer Nutzer oder der Öffentlichkeit erforderlich ist;
+h.rte5rx:: <strong>Rechtsnachfolger</strong> im Zusammenhang mit einer Fusion, Übernahme oder einem Verkauf von Vermögenswerten, vorbehaltlich der Vertraulichkeit.
+h.1prn565:: 6. Internationale Übermittlungen
+h.v6kfqr:: Gangio wird weltweit betrieben. Personenbezogene Daten können in andere Länder als Ihr eigenes übermittelt und dort verarbeitet werden. Bei Übermittlungen aus dem EWR, dem Vereinigten Königreich oder der Schweiz setzen wir geeignete Garantien wie Standardvertragsklauseln ein.
+h.1yms462:: 7. Speicherdauer
+h.1rxweqa:: Kontodaten speichern wir, solange Ihr Konto aktiv ist. Nachrichten werden gespeichert, bis Sie oder Ihr Community-Eigentümer sie löschen. Backups können nach der Löschung für einen begrenzten Zeitraum (in der Regel bis zu 30 Tage) zur Notfallwiederherstellung bestehen bleiben. Aggregierte, anonymisierte Daten können unbegrenzt aufbewahrt werden.
+h.hxwzs9:: 8. Ihre Rechte
+h.1snjko1:: Je nach Wohnort haben Sie das Recht auf Auskunft, Berichtigung, Löschung, Übertragbarkeit und Einschränkung der Verarbeitung Ihrer personenbezogenen Daten sowie das Recht, bestimmten Verarbeitungen zu widersprechen. Einwohner des EWR/Vereinigten Königreichs können sich bei ihrer örtlichen Datenschutzbehörde beschweren. Einwohner Kaliforniens haben Rechte nach dem CCPA/CPRA. Zur Ausübung eines Rechts besuchen Sie die <a href="/contact">Kontaktseite</a> oder nutzen Sie die Kontolöschung in der App.
+h.1uohknp:: 9. Kinder
+h.14a9yd5:: Der Dienst richtet sich nicht an Kinder unter 13 Jahren (oder unter dem in Ihrem Land geltenden Alter für die digitale Einwilligung). Erfahren wir, dass wir ohne elterliche Einwilligung personenbezogene Daten eines Kindes erhoben haben, löschen wir diese. Eltern/Erziehungsberechtigte können uns jederzeit kontaktieren.
+h.1oo8op0:: 10. Sicherheit
+h.1hgn1c8:: Wir setzen branchenübliche technische und organisatorische Maßnahmen ein, darunter TLS bei der Übertragung, verschlüsselte Passwortspeicherung, das Prinzip der minimalen Rechte und kontinuierliche Überwachung. Kein System ist zu 100 % sicher; wählen Sie bitte ein starkes, einzigartiges Passwort und aktivieren Sie, wo verfügbar, die Multi-Faktor-Authentifizierung.
+h.1j026i2:: 11. Cookies und ähnliche Technologien
+h.15ba26b:: Details zu den von uns genutzten Cookies und lokalen Speichertechnologien und dazu, wie Sie diese steuern können, finden Sie in unserer <a href="/cookies">Cookie-Richtlinie</a>.
+h.1y2qjet:: 12. Änderungen
+h.18i45zb:: Wir können diese Datenschutzerklärung von Zeit zu Zeit aktualisieren. Wesentliche Änderungen werden vor ihrem Inkrafttreten in der App oder per E-Mail angekündigt.
+h.8d2d0t:: 13. Kontakt
+h.ddc6ff:: Für Datenschutzfragen, Betroffenenanfragen oder zur Kontaktaufnahme mit unserem Datenschutzbeauftragten besuchen Sie die <a href="/contact">Kontaktseite</a>.
+h.4s7qi9:: Gang Coins & Shop-Bedingungen
+h.1ibas46:: Wie Gang Coins, der Gang Shop, Geschenke und Server-Boosts funktionieren.
+h.heomz6:: Gang Coins sind eine kostenlose In-App-Belohnung ohne Geldwert. Wenn Sie sie für Shop-Artikel, Geschenke oder Server-Boosts ausgeben, erhalten Sie eine Lizenz zur Nutzung dieses Artikels auf Gangio, kein Eigentum. Ausgaben werden sofort geliefert und können nicht rückgängig gemacht werden, außer wo diese Bedingungen es vorsehen (z. B. bei nicht eingelösten Geschenken). Missbrauch, Farming oder Exploits können dazu führen, dass Coins und Artikel entfernt werden.
+h.hsqbw8:: Diese Gang Coins & Shop-Bedingungen („Shop-Bedingungen“) gelten, wenn Sie Gang Coins verdienen, besitzen oder ausgeben, Artikel im Gang Shop kaufen, Geschenke senden oder erhalten oder einen Server boosten. Sie sind Teil unserer <a href="/terms">Nutzungsbedingungen</a> und unserer <a href="/acceptable-use">Richtlinie zur akzeptablen Nutzung</a>. Widerspricht etwas hier den Nutzungsbedingungen, haben für den Gang Shop diese Shop-Bedingungen Vorrang.
+h.1ge1las:: 1. Wer den Shop nutzen darf
+h.16o3ula:: Sie müssen mindestens 13 Jahre alt sein (oder älter, falls Ihr Land dies verlangt) und ein Gangio-Konto in gutem Zustand besitzen. Sind Sie an Ihrem Wohnort noch nicht volljährig, sollten Sie den Shop nur mit Erlaubnis eines Elternteils oder Erziehungsberechtigten nutzen.
+h.50nvik:: 2. Was Gang Coins sind
+h.1hwl7tf:: <strong>Eine Belohnung, kein Geld.</strong> Gang Coins werden durch die Nutzung von Gangio verdient (tägliche Check-ins, Chatten, Sprachzeit, Einladungen und einmalige Challenges). Sie sind keine Währung, haben keinen Bar- oder realen Wert und sind nicht Ihr Eigentum.
+h.1dzs187:: <strong>Keine Auszahlung.</strong> Gang Coins können nicht verkauft, gegen Geld oder etwas außerhalb von Gangio getauscht oder mit anderen gehandelt werden, außer über die unten beschriebene Geschenkfunktion.
+h.13yt4gx:: <strong>Verdienstgrenzen.</strong> Tageslimits und weitere Regeln bestimmen, wie viele Coins Sie verdienen können. Wir können die Art des Verdienens, die Beträge und die Limits jederzeit ändern.
+h.1r6vttk:: <strong>Fehler.</strong> Gelangen Coins oder Artikel durch einen Fehler oder ein Versehen auf Ihr Konto, können wir sie entfernen.
+h.1579l6w:: 3. Artikel kaufen
+h.l0n5t8:: <strong>Eine Lizenz, kein Eigentum.</strong> Wenn Sie Coins für einen Artikel ausgeben (z. B. einen Avatarrahmen oder Namensstil), erhalten Sie eine persönliche, beschränkte, nicht übertragbare und widerrufliche Lizenz zur Nutzung auf Gangio. Sie besitzen weder den Artikel noch die Grafik.
+h.wq0320:: <strong>Sofortige Lieferung.</strong> Artikel werden Ihrem Konto geliefert, sobald Sie den Kauf bestätigen. Da die Lieferung sofort erfolgt, können Käufe nicht storniert oder erstattet werden, außer wo diese Bedingungen oder das Gesetz etwas anderes vorsehen.
+h.12oamg5:: <strong>Preise und Verfügbarkeit.</strong> Preise werden vor der Bestätigung in Gang Coins angezeigt. Wir können Artikel jederzeit hinzufügen, ändern, umbenennen, neu bepreisen oder auslaufen lassen. Wird ein Artikel, den Sie besitzen, eingestellt, bemühen wir uns, ihn in Ihrem Konto funktionsfähig zu halten, können aber nicht zusichern, dass er für immer verfügbar bleibt.
+h.8urog4:: 4. Geschenke
+h.1gqx4ol:: Sie können einem Freund Coins oder Shop-Artikel schenken. Die Coins verlassen Ihr Wallet, sobald Sie das Geschenk senden.
+h.1uafqrq:: Wird ein Geschenk nicht innerhalb von 14 Tagen eingelöst, verfällt es und die Coins gehen an den Absender zurück. Ein eingelöstes Geschenk kann nicht zurückgegeben werden.
+h.pvuf7w:: Sie können einen Artikel nicht an jemanden verschenken, der ihn bereits besitzt.
+h.1d8elsr:: Es ist nicht erlaubt, Geschenke zu nutzen, um Coins zwischen eigenen Konten zu verschieben, Coins oder Artikel zu verkaufen oder etwas außerhalb von Gangio zu bezahlen.
+h.hbks9j:: 5. Server-Boosts
+h.1xmpo3r:: Coins, die Sie in den Boost-Pool eines Servers einzahlen, werden verbraucht, um diesen Server geboostet zu halten. Jeder Boost dauert 30 Tage. Beiträge können nicht auf einen anderen Server übertragen oder zurückgegeben werden, auch nicht, wenn der Server gelöscht wird, Sie ihn verlassen oder entfernt werden. Boost-Vorteile hängen von der Stufe des Servers ab und können sich im Lauf der Zeit ändern.
+h.1oumycg:: 6. Challenges und Belohnungen
+h.1clhued:: Von Zeit zu Zeit veranstalten wir Challenges (zum Beispiel „Kaufe deinen ersten Shop-Artikel“), die einen Gang-Coin-Bonus auszahlen. Jede Challenge wird pro Person nur einmal ausgezahlt. Wir entscheiden, wann eine Challenge abgeschlossen ist, und können Challenges jederzeit ändern oder beenden.
+h.9uurms:: 7. Fairplay
+h.1v01der:: Das Farmen von Coins mit Bots, Skripten, Spam, mehreren Konten oder Exploits verstößt gegen diese Bedingungen und unsere <a href="/acceptable-use">Richtlinie zur akzeptablen Nutzung</a>. Stellen wir Missbrauch fest, können wir Coins und Artikel entfernen, Wallets zurücksetzen oder Konten sperren.
+h.1tus8c:: 8. Wenn Ihr Konto endet
+h.f34c2h:: Löschen Sie Ihr Konto oder wird es wegen Regelverstößen beendet, gehen Ihre Gang Coins, Artikel und Geschenke verloren. Sie werden weder erstattet noch auf ein anderes Konto übertragen.
+h.1snvvvk:: 9. Änderungen dieser Bedingungen
+h.6gepu5:: Wir können diese Shop-Bedingungen aktualisieren. Bei wesentlichen Änderungen informieren wir Sie in der App. Die Nutzung des Shops nach einer Aktualisierung gilt als Zustimmung zu den neuen Bedingungen.
+h.1wl9w5u:: 10. Kontakt
+h.1hod1mj:: Fragen zum Shop oder fehlt ein Artikel? <a href="/contact">Kontaktieren Sie uns</a>, wir helfen gern.
+h.bg0a2v:: Cookie-Richtlinie
+h.3kwn9h:: Die Cookies und lokalen Speichertechnologien, die Gangio nutzt, und wie Sie sie steuern.
+h.6ikrf2:: Gangio verwendet nur Cookies und lokalen Speicher, die unbedingt erforderlich sind, um Sie angemeldet zu halten und die App zu betreiben. Wir nutzen keine Werbe-Cookies und verkaufen keine Daten an Werbenetzwerke.
+h.1up3wx4:: Diese Cookie-Richtlinie beschreibt die Cookies, den lokalen Speicher, IndexedDB und ähnliche Technologien (zusammen „Cookies“), die von den Gangio-Websites und -Apps genutzt werden. Sie ergänzt unsere <a href="/privacy">Datenschutzerklärung</a>.
+h.1ugjise:: 1. Was sind Cookies?
+h.zj0xbm:: Cookies sind kleine Datenmengen, die Ihr Browser oder Ihre App auf Ihrem Gerät speichert. Sie ermöglichen es einem Dienst, Informationen über Sitzungen hinweg zu merken, etwa ob Sie angemeldet sind oder welches Design Sie gewählt haben.
+h.shcrgy:: 2. Kategorien der von uns genutzten Cookies
+h.nzb2iw:: Unbedingt erforderlich
+h.1dgdf41:: Diese sind für das Funktionieren des Dienstes notwendig. Dazu gehören Authentifizierungs-Token, CSRF-Token, die aktive Server-/Kanalauswahl und grundlegende Sicherheitsmerkmale. Unbedingt erforderliche Cookies können Sie nicht abwählen und den Dienst weiter nutzen.
+h.v6u1rq:: Funktional / Präferenzen
+h.19472c3:: Diese merken sich Ihre Einstellungen wie Design, Sprache, Akzentfarbe, Layout-Dichte und Barrierefreiheitsoptionen. So fühlt sich die App wie Ihre an.
+h.1dx8sys:: Leistung & Diagnose
+h.t73fka:: Aggregierte, anonymisierte Telemetrie dient dazu, Abstürze, Latenzprobleme und Funktionsregressionen zu erkennen. Diese Daten sind einer zufälligen Installations-ID zugeordnet, nicht Ihrem Konto, und werden nie verkauft.
+h.15zskjt:: Werbung
+h.1ahpxsd:: <strong>Wir verwenden keine Werbe-Cookies.</strong> Wir schalten auf Gangio keine Werbung.
+h.a7mlro:: 3. Lokaler Speicher und IndexedDB
+h.1cpfyr:: Die Web- und Desktop-Clients nutzen lokalen Speicher und IndexedDB, um Nachrichten, Anhänge, Entwürfe und den Offline-Zustand zwischenzuspeichern, damit die App schnell lädt und Verbindungsabbrüche übersteht. Sie können diese Daten jederzeit über Ihre Browsereinstellungen oder in der App unter Einstellungen → Speicher löschen.
+h.1c4l7kg:: 4. Cookies von Drittanbietern
+h.d8w5og:: Wir können Ressourcen von Unterauftragsverarbeitern wie Content-Delivery-Netzwerken laden. Setzen Dritte Cookies, tun sie dies als Auftragsverarbeiter im Rahmen eines Vertrags mit uns und nur für die in dieser Richtlinie beschriebenen Zwecke. Wir binden keine Werbe-Tracker ein.
+h.m8l5bt:: 5. Cookies verwalten
+h.tsg861:: Die meisten Browser erlauben es, Cookies anzuzeigen, zu verwalten und zu löschen. Beachten Sie, dass das Blockieren unbedingt erforderlicher Cookies Sie abmeldet und die App beeinträchtigen kann.
+h.qrb35k:: 6. Änderungen
+h.19g2b4g:: Wenn wir neue Cookie-Kategorien hinzufügen, aktualisieren wir diese Richtlinie und holen (falls erforderlich) Ihre Einwilligung über eine Abfrage in der App ein.
+h.5sq84w:: Richtlinie zur akzeptablen Nutzung
+h.153cd2r:: Die technischen Regeln, die Gangio für alle schnell, sicher und zuverlässig halten.
+h.15r0eeu:: Missbrauchen Sie die Infrastruktur nicht: kein Spam, kein Scraping, keine Schadsoftware, keine Brute-Force-Angriffe und keine Versuche, den Dienst lahmzulegen. Nutzen Sie die offiziellen APIs wie dokumentiert und beachten Sie Ratenbegrenzungen. Bei Missbrauch können wir den Zugang drosseln, blockieren oder beenden.
+h.1nenyu9:: Diese Richtlinie zur akzeptablen Nutzung („AUP“) legt fest, was Sie aus technischer und betrieblicher Sicht mit der Gangio-Plattform tun dürfen und was nicht. Sie ergänzt unsere <a href="/terms">Nutzungsbedingungen</a> und unsere <a href="/guidelines">Community-Richtlinien</a>.
+h.105lwfl:: 1. Verbotene Aktivitäten
+h.uf2nq6:: <strong>Missbrauch der Infrastruktur:</strong> Denial-of-Service, Flooding, absichtliches Erzeugen hoher Fehlerraten oder jeder andere Versuch, ein Gangio-System zu überlasten.
+h.18nmp6z:: <strong>Unbefugter Zugriff:</strong> das Ausspähen, Scannen oder Testen der Sicherheit des Dienstes ohne unsere vorherige schriftliche Zustimmung (außer über unser Programm zur Meldung von Sicherheitslücken – siehe unten).
+h.1moy9aj:: <strong>Schadsoftware und schädlicher Code:</strong> die Verbreitung von Viren, Trojanern, Ransomware, Spyware, Minern, Exploit-Kits oder jedem Code, der darauf ausgelegt ist, Systeme zu stören, zu beschädigen oder unbefugt zu übernehmen.
+h.1wxkena:: <strong>Spam und Massennachrichten:</strong> das massenhafte Senden unerwünschter Nachrichten, Freundschaftsanfragen, Servereinladungen oder DMs; jede Form von Schneeballsystemen oder Kettennachrichten.
+h.wgdhb4:: <strong>Phishing und Social Engineering:</strong> sich als Gangio-Mitarbeiter, Support oder eine andere Partei auszugeben, um Nutzer zu täuschen.
+h.185365y:: <strong>Scraping und unbefugte Automatisierung:</strong> der Einsatz von Bots, Scrapern, Headless-Browsern oder anderen automatisierten Agenten außerhalb unserer veröffentlichten APIs.
+h.16bv5zi:: <strong>Umgehung:</strong> das Umgehen von Ratenbegrenzungen, IP-Sperren, Durchsetzungsmaßnahmen, Kontosperrungen oder anderen Zugriffskontrollen.
+h.1iwpuu4:: <strong>Identitätsmissbrauch:</strong> das Erstellen von Konten mit gestohlenen, erfundenen oder betrügerischen Identitäten.
+h.1adef82:: 2. API- und Bot-Nutzung
+h.1jb4ghk:: Wenn Sie auf Gangio aufbauen, müssen Sie unsere offizielle API verwenden und deren Dokumentation einhalten, einschließlich Authentifizierungsanforderungen, Scopes, Ratenbegrenzungen und Webhook-Signaturen. Bots müssen sich eindeutig als solche zu erkennen geben und die Datenschutzpräferenzen der Nutzer respektieren (z. B. keine Nachrichteninhalte von Nutzern sammeln, die nicht zugestimmt haben).
+h.z0r2zx:: 3. Reverse Engineering
+h.e17n11:: Soweit nicht ausdrücklich durch geltendes Recht erlaubt (einschließlich Interoperabilitätsrechten nach EU-Recht), dürfen Sie den Quellcode von Closed-Source-Komponenten des Dienstes weder per Reverse Engineering rekonstruieren noch dekompilieren, disassemblieren oder anderweitig abzuleiten versuchen.
+h.2bzd2s:: 4. Self-Hosting und Forks
+h.1mzqxq6:: Gangio ist Open Source unter den in unseren öffentlichen Repositories aufgeführten Lizenzen. Self-Hoster und Forks sind willkommen, müssen aber ihre eigene Infrastruktur und Marke nutzen und dürfen ihre Installation nicht als offiziellen Gangio-Dienst darstellen.
+h.19f3xot:: 5. Meldung von Sicherheitslücken
+h.5w9fa7:: Wir begrüßen verantwortungsvolle Sicherheitsforschung. Bitte melden Sie Schwachstellen vertraulich über die <a href="/contact">Kontaktseite</a> (Betreff „Security“) oder über ein privates Advisory auf unserem GitHub. Greifen Sie nicht auf Daten zu, die nicht Ihnen gehören, und geben Sie uns vor einer öffentlichen Bekanntgabe angemessen Zeit zur Behebung.
+h.8gkofr:: 6. Durchsetzung
+h.i1bodl:: Verstöße gegen diese AUP können zur vorübergehenden oder dauerhaften Einschränkung des Zugangs, zur Löschung rechtsverletzender Inhalte, zum Widerruf von API-Schlüsseln, zu IP-Sperren, zur Kontosperrung und gegebenenfalls zur Meldung an Strafverfolgungsbehörden führen. Wir können ohne Vorankündigung handeln, wenn dies zum Schutz des Dienstes oder seiner Nutzer nötig ist.
+h.ekt041:: Community-Richtlinien
+h.5gyt78:: Das Verhalten, das wir von allen erwarten, die Gangio nutzen.
+h.1cq1eya:: Seien Sie freundlich, seien Sie sicher und veröffentlichen Sie nichts, was anderen schadet. Communities und Moderatoren können eigene Regeln ergänzen. Schwere oder wiederholte Verstöße können zur Sperrung oder zum Ausschluss von der Plattform führen.
+h.1uoy4iq:: Gangio existiert, damit Menschen zusammenkommen, Communities aufbauen und gemeinsam spielen können. Diese Community-Richtlinien gelten überall auf Gangio – in öffentlichen Servern, privaten DMs, Sprach- und Videoanrufen, Benutzernamen, Avataren und Profilinhalten. Sie ergänzen unsere <a href="/terms">Nutzungsbedingungen</a> und unsere <a href="/acceptable-use">Richtlinie zur akzeptablen Nutzung</a>.
+h.g1l0ft:: 1. Respektieren Sie andere
+h.1f4fidc:: Keine Belästigung, Hassrede oder gezielten Angriffe aufgrund von Rasse, ethnischer Herkunft, nationaler Herkunft, Kaste, Religion, Geschlecht, Geschlechtsidentität, sexueller Orientierung, Behinderung oder schwerer Krankheit.
+h.1mgx95a:: Keine Gewaltandrohungen und keine Inhalte, die Gewalt gegen eine Person oder Gruppe verherrlichen.
+h.xa8qf0:: Kein Doxxing – das Weitergeben privater persönlicher Informationen ohne Einwilligung.
+h.963370:: Keine koordinierte Belästigung oder Brigading. Wenn Sie so etwas sehen, melden Sie es und ziehen Sie sich zurück.
+h.vxoq0c:: 2. Schutz von Minderjährigen
+h.b65ey4:: Wir haben <strong>null Toleranz</strong> für Inhalte, die Minderjährige sexualisieren. Wir melden Material über sexuellen Kindesmissbrauch (CSAM) – soweit zutreffend – an Strafverfolgungsbehörden und das US-amerikanische National Center for Missing &amp; Exploited Children (NCMEC). Grooming, Sextortion oder der Versuch, Minderjährige zu sexuellen Zwecken zu kontaktieren, führen zu einem sofortigen Bann und zur Meldung an die Behörden.
+h.vcq48e:: 3. Keine Verherrlichung von Selbstverletzung
+h.iwkjuj:: Wir erlauben keine Inhalte, die Selbstverletzung oder Suizid fördern, dazu ermutigen oder Anleitungen dafür geben. Wenn Sie oder jemand, den Sie kennen, Probleme hat, wenden Sie sich bitte an eine örtliche Krisenhotline – Ressourcen finden Sie in unserem <a href="/safety">Sicherheitszentrum</a>.
+h.ghym8g:: 4. Keine rechtswidrigen oder gefährlichen Inhalte
+h.codt01:: Keine Förderung von Terrorismus oder gewalttätigem Extremismus.
+h.qz9ble:: Kein Verkauf und keine Vermittlung regulierter Güter (Schusswaffen, Drogen, gestohlene Waren, Hacking-Dienstleistungen usw.).
+h.jny6w5:: Keine Schadsoftware, Exploits oder Inhalte, die die Sicherheit anderer Systeme gefährden.
+h.1rux174:: 5. Inhalte für Erwachsene gehören in Bereiche für Erwachsene
+h.7y3s0:: Sexuell explizite Inhalte mit einvernehmlich handelnden Erwachsenen dürfen, wo dies nach örtlichem Recht zulässig ist, nur in altersbeschränkten Kanälen erscheinen, die dafür eingerichtet wurden. Sie dürfen niemals in öffentlichen Kanälen, Profilbildern, Bannern, Statusmeldungen, Servernamen oder Benutzernamen veröffentlicht werden.
+h.8rxu4:: 6. Kein Spam und keine Manipulation der Plattform
+h.w66io1:: Keine Massennachrichten, Werbung, Phishing oder Betrugsmaschen.
+h.tzlt2e:: Keine gefälschte Interaktion, keine Abstimmungsmanipulation und kein koordiniertes unauthentisches Verhalten.
+h.1fgap62:: Keine Umgehung von Sperren (Zweitkonten, VPNs zur Umgehung von Banns usw.).
+h.1bohlsd:: 7. Respektieren Sie geistiges Eigentum
+h.1ft1nhl:: Teilen Sie keine Inhalte, die Urheberrechte, Markenrechte oder andere Rechte des geistigen Eigentums verletzen. Wenn Sie glauben, dass Inhalte auf Gangio Ihre Rechte verletzen, senden Sie eine Mitteilung über die <a href="/contact">Kontaktseite</a>.
+h.ipp986:: 8. Verantwortung von Servern und Moderatoren
+h.jrrb69:: Wenn Sie eine Community auf Gangio betreiben, sind Sie für die in Ihren Bereichen veröffentlichten Inhalte verantwortlich. Sie müssen diese Richtlinien durchsetzen, zügig auf Missbrauchsmeldungen reagieren und keine Server erstellen, die hauptsächlich dazu dienen, gegen die Richtlinien zu verstoßen.
+h.e9h6e0:: 9. Meldungen
+h.q8jsvg:: Melden Sie Verstöße in der App (Rechtsklick auf eine Nachricht → Melden) oder über die <a href="/contact">Kontaktseite</a>. Je mehr Informationen Sie angeben (Server, Kanal, Nachrichtenlink, Datum/Uhrzeit), desto schneller können wir handeln. Falsche Meldungen können selbst gegen diese Richtlinien verstoßen.
+h.8o73xo:: 10. Durchsetzung
+h.19o0xbd:: Je nach Schwere und Aktualität können die Maßnahmen Verwarnungen, Entfernung von Inhalten, Funktionseinschränkungen, vorübergehende Sperrungen, dauerhafte Banns, Serverabschaltungen und Meldungen an Strafverfolgungsbehörden umfassen. Wir streben verhältnismäßiges und konsistentes Handeln an und entscheiden im Zweifel zum Schutz der Betroffenen.
+h.xbaa77:: 11. Einsprüche
+h.mdolnu:: Wenn Sie glauben, dass eine Maßnahme ein Fehler war, können Sie über die E-Mail, die wir bei der Maßnahme senden, oder über die <a href="/contact">Kontaktseite</a> Einspruch einlegen.
+h.1k602xw:: Sicherheitszentrum
+h.y1jtcb:: Tools, Tipps und Ressourcen für Ihre Sicherheit auf Gangio.
+h.v0r92l:: Nutzen Sie Blockieren, Stummschalten und Melden, wann immer Sie es brauchen. Eigentümer und Moderatoren haben Moderationswerkzeuge auf Serverebene. Wenn Sie oder jemand, den Sie kennen, in einer Krise ist, wenden Sie sich an den örtlichen Notruf oder eine der unten aufgeführten Hilfetelefone.
+h.wqzfz9:: Sie müssen mindestens 13 sein, um Gangio zu nutzen, oder älter, falls Ihr Land dies verlangt. Sind Sie unter 18, muss ein Elternteil oder gesetzlicher Vormund die <a href="/terms">Bedingungen</a> in Ihrem Namen prüfen und akzeptieren. Diese Seite ist ein kurzer Leitfaden zu den Schutzmöglichkeiten, die Ihnen zur Verfügung stehen, zu den Aufgaben von Moderatoren und unserem Team sowie zu externen Ressourcen, die helfen können, wenn etwas Ernstes passiert.
+h.1u9er3l:: Für alle
+h.808y3b:: Datenschutzeinstellungen
+h.1mw0po1:: Legen Sie unter Einstellungen → Datenschutz fest, wer Ihnen DMs senden darf (alle, nur Freunde oder niemand).
+h.1toa6o9:: Begrenzen Sie, wer Sie als Freund hinzufügen oder Ihre Aktivität sehen kann.
+h.1buxvc9:: Verbergen Sie Ihren Online-Status mit dem unsichtbaren Modus.
+h.kwvvt8:: Blockieren, stummschalten und ignorieren
+h.10cv966:: <strong>Blockieren</strong> Sie jemanden, um ihn überall auf Gangio aus Ihren DMs und Server-Interaktionen zu entfernen.
+h.lvtg6v:: Schalten Sie einen Server, Kanal oder eine DM <strong>stumm</strong>, um Benachrichtigungen zu stoppen, ohne Kontakte zu trennen.
+h.1rxih6w:: <strong>Ignorieren</strong> Sie einen Nutzer, um dessen Nachrichten auszublenden, ohne ihn zu benachrichtigen.
+h.lxn6v7:: Missbrauch melden
+h.gukyls:: Rechtsklick auf eine Nachricht → Melden. Sie können auch ein Nutzerprofil oder einen Server melden. Fügen Sie Details hinzu – was Sie gesehen haben, wann und welche Nachrichtenlinks –, damit wir schneller handeln können. Meldungen sind vertraulich.
+h.ye9x78:: Für Server-Eigentümer und Moderatoren
+h.nctaff:: Legen Sie klare Regeln fest und pinnen Sie sie in einem #regeln-Kanal. Verweisen Sie auf unsere <a href="/guidelines">Community-Richtlinien</a>.
+h.hjip68:: Nutzen Sie <strong>Rollen und Berechtigungen</strong>, um einzuschränken, wer schreiben, Dateien anhängen oder andere einladen darf.
+h.1u71xum:: Aktivieren Sie in Communities mit hohem Risiko <strong>Verifizierungsstufen</strong> (z. B. E-Mail oder Telefon) für neue Mitglieder.
+h.xy6qtj:: Nutzen Sie <strong>Slowmode</strong>, <strong>Auto-Moderation</strong> und Link-/Dateibeschränkungen, um Missbrauch und Spam zu verringern.
+h.1oq1h6n:: Führen Sie einen Moderationsprotokoll-Kanal und gehen Sie Meldungen zügig nach.
+h.lfgedu:: Kontosicherheit
+h.1x19xu:: Verwenden Sie ein einzigartiges Passwort und aktivieren Sie die Multi-Faktor-Authentifizierung.
+h.1nnozrd:: Seien Sie misstrauisch bei DMs mit Links zu „kostenlosem Nitro“, „Gewinnspielen“ oder Anmeldeseiten – Gangio fragt Sie außerhalb des offiziellen Anmeldebildschirms nie nach Ihrem Passwort.
+h.uocko8:: Prüfen Sie unter Einstellungen → Sicherheit Ihre aktiven Sitzungen und beenden Sie alle, die Sie nicht kennen.
+h.1qa1aw5:: Krisenressourcen
+h.h401ct:: Wenn Sie oder jemand, den Sie kennen, in unmittelbarer Gefahr ist, rufen Sie den örtlichen Notruf an. Sie können sich auch an eines dieser vertraulichen Hilfetelefone wenden:
+h.h8t7d0:: <strong>USA:</strong><a href="https://988lifeline.org" target="_blank" rel="noopener noreferrer"> 988 Suicide &amp; Crisis Lifeline </a>
+h.1js4y2n:: <strong>Vereinigtes Königreich &amp; Irland:</strong><a href="https://www.samaritans.org" target="_blank" rel="noopener noreferrer"> Samaritans (116 123) </a>
+h.19egeyi:: <strong>Weltweit:</strong><a href="https://findahelpline.com" target="_blank" rel="noopener noreferrer"> findahelpline.com </a>
+h.m4ll6p:: <strong>Sexuelle Ausbeutung von Kindern:</strong><a href="https://www.missingkids.org/gethelpnow/cybertipline" target="_blank" rel="noopener noreferrer"> NCMEC CyberTipline </a> – und melden Sie dies bitte auch uns über die <a href="/contact">Kontaktseite</a>.
+h.1q3w882:: Anfragen von Strafverfolgungsbehörden
+h.1bbkrpw:: Anfragen von Strafverfolgungsbehörden zu Nutzerdaten senden Sie bitte an die auf unserer <a href="/contact">Kontaktseite</a> genannte E-Mail-Adresse. Wir beantworten ordnungsgemäß zugestellte rechtliche Verfahren und Notfall-Offenlegungsersuchen im Einklang mit geltendem Recht.
+h.w3fq2r:: Kontakt
+h.h9wmt2:: Die schnellsten Wege, das Team zu erreichen.
+h.1zieid:: Bei den meisten Fragen sind der GitHub-Issue-Tracker oder unsere Bluesky-DMs der schnellste Weg. Nutzen Sie E-Mail für rechtliche, datenschutzbezogene, sicherheitsrelevante oder Strafverfolgungsangelegenheiten, die nicht öffentlich besprochen werden können.
+h.qnixr6:: Unternehmensinformationen
+h.1t0egz1:: XCENT, LLC betreibt Gangio. Der eingetragene Sitz in Delaware ist 131 Continental Dr, Suite 305, Newark, DE 19713, USA.
+h.yycpwi:: Allgemeine Fragen und Fehlermeldungen
+h.o84qrj:: Eröffnen Sie ein Issue oder eine Diskussion auf <a href="https://github.com/Gangio-App" target="_blank" rel="noopener noreferrer"> unserem GitHub </a> . Suchen Sie zuerst – Ihre Frage wurde vielleicht schon beantwortet.
+h.qe9a05:: Neuigkeiten und lockerer Austausch
+h.1o9u2e0:: Folgen Sie uns auf Bluesky und schreiben Sie uns eine DM: <a href="https://bsky.app/profile/gangio.chat" target="_blank" rel="noopener noreferrer"> @gangio.chat </a> .
+h.inbfc7:: E-Mail
+h.5rzeqw:: <strong>Support:</strong><a href="mailto:support@gangio.chat">support@gangio.chat</a>
+h.s05unq:: <strong>Datenschutz &amp; Datenanfragen:</strong><a href="mailto:privacy@gangio.chat">privacy@gangio.chat</a>
+h.14ppjtu:: <strong>Trust &amp; Safety:</strong><a href="mailto:trust@gangio.chat">trust@gangio.chat</a>
+h.i2bhl9:: <strong>Meldung von Sicherheitslücken:</strong><a href="mailto:security@gangio.chat">security@gangio.chat</a> (bitte mit Schritten zur Reproduktion und einem Proof-of-Concept).
+h.1mj53o:: <strong>Presse &amp; Partnerschaften:</strong><a href="mailto:press@gangio.chat">press@gangio.chat</a>
+h.q1lvrx:: <strong>Strafverfolgung:</strong><a href="mailto:legal@gangio.chat">legal@gangio.chat</a>
+h.u1213t:: Einen Nutzer oder Server melden
+h.zxr0la:: Der schnellste Weg, Missbrauch zu melden, ist direkt in der App – klicken Sie mit der rechten Maustaste auf eine Nachricht, ein Profil oder einen Server und wählen Sie <em>Melden</em>. Liegt der Missbrauch außerhalb von Gangio (z. B. bei einer Meldung zu jemandem, der nicht mehr auf der Plattform ist), schreiben Sie an <a href="mailto:trust@gangio.chat">trust@gangio.chat</a>.
+h.aqv14w:: Pressekit
+h.xlgg12:: Sie suchen unser Logo, Screenshots und Markenfarben? Schreiben Sie uns an <a href="mailto:press@gangio.chat">press@gangio.chat</a> und wir senden Ihnen das aktuelle Kit.
+h.1u0rshu:: Das Projekt unterstützen
+h.k20be4:: Gangio ist kostenlos, Open Source und werbefrei. Wenn Sie helfen möchten, dass das so bleibt: <a href="https://buymeacoffee.com/korybantes" target="_blank" rel="noopener noreferrer"> Buy me a coffee </a> .
+ui.nav.refunds:: Rückerstattungsrichtlinie
+ui.navd.refunds:: Wann und wie Sie Ihr Geld zurückbekommen.
+ui.nav.child-safety:: Kinderschutz
+ui.navd.child-safety:: Wie wir Minderjährige schützen.
+ui.nav.legal-requests:: Rechtliche Anfragen
+ui.navd.legal-requests:: Mitteilungen, Löschanträge und Behördenanfragen.
+ui.nav.open-source:: Open Source
+ui.navd.open-source:: Lizenzen und Danksagungen.
+h.1kerspn:: Nutze Gangio respektvoll: Verstoße nicht gegen Gesetze, schade niemandem und versuche nicht, die Plattform zu beschädigen. Wir können missbräuchliche Konten sperren, und du kannst Einspruch einlegen. Deine Inhalte bleiben deine, du räumst uns aber die Lizenz ein, die wir zum Hosten und Anzeigen brauchen. Für kostenpflichtige Funktionen gelten die Seiten Bezahlte Dienste und Rückerstattungsrichtlinie.
+h.2jrnlc:: Diese Nutzungsbedingungen (die „Bedingungen“) sind die Vereinbarung zwischen Ihnen und XCENT, LLC, einer Delaware Limited Liability Company, die Gangio betreibt. Bitte lesen Sie sie sorgfältig. Mit der Erstellung eines Kontos oder der sonstigen Nutzung des Dienstes akzeptieren Sie diese Bedingungen, unsere <a href="/privacy">Datenschutzerklärung</a>, unsere <a href="/acceptable-use">Richtlinie zur akzeptablen Nutzung</a>, unsere <a href="/guidelines">Community-Richtlinien</a> und, wenn Sie etwas kaufen, die <a href="/paid-services">Gang-Coins- und Shop-Bedingungen</a> sowie die <a href="/refunds">Rückerstattungsrichtlinie</a>. Wenn Sie nicht zustimmen, nutzen Sie Gangio nicht.
+h.7x1s0u:: 1. Wer wir sind und wie diese Bedingungen zusammenhängen
+h.gl63l2:: <strong>1.1 Der Betreiber.</strong> Gangio, seine Websites, Desktop- und Mobil-Apps, Programmierschnittstellen (APIs), die Bot-Plattform, Sprach-, Video- und Bildschirmfreigabefunktionen, 3D-Räume, der Gang Shop, Genesis und alle zugehörigen Dienste (zusammen der „Dienst“) werden von XCENT, LLC, 131 Continental Dr, Suite 305, Newark, DE 19713, USA („Gangio“, „wir“, „uns“ und „unser“) betrieben. „Sie“ bezeichnet die Person, die den Dienst nutzt, oder das Unternehmen bzw. die Organisation, die Sie vertreten.
+h.mu38wv:: <strong>1.2 Kontakt für Rechtsangelegenheiten.</strong> Rechtliche Mitteilungen, Datenschutzanfragen und Löschmeldungen werden über die <a href="/contact">Kontaktseite</a> bearbeitet, die für jede Angelegenheit das richtige Postfach nennt. Anfragen von Strafverfolgungsbehörden werden auf der Seite <a href="/legal-requests">Rechtliche Anfragen</a> behandelt.
+h.dk0lf3:: <strong>1.3 Die Dokumente, die die Vereinbarung bilden.</strong> Diese Bedingungen, die Datenschutzerklärung, die Cookie-Richtlinie, die Richtlinie zur akzeptablen Nutzung, die Community-Richtlinien, die Seite Kinderschutz, die Gang-Coins- und Shop-Bedingungen, die Rückerstattungsrichtlinie und die Seite Rechtliche Anfragen bilden zusammen die gesamte Vereinbarung zwischen Ihnen und uns über den Dienst. Widersprechen sich zwei von ihnen, gehen die Community-Richtlinien bei Verhaltensregeln vor, die Datenschutzerklärung bei personenbezogenen Daten sowie die Gang-Coins- und Shop-Bedingungen und die Rückerstattungsrichtlinie bei allem, was Sie kaufen.
+h.svioiq:: <strong>1.3.1 Die Zustimmung wird gespeichert.</strong> Wenn Sie diesen Bedingungen zustimmen, speichern wir Ihre Konto-ID, die akzeptierte Version und den Zeitpunkt. Auch das bloße Ansehen der öffentlichen Seiten von Gangio ohne Konto unterliegt diesen Bedingungen.
+h.1uk96g7:: 2. Begriffsbestimmungen
+h.pdwqir:: <strong>Inhalt</strong> bezeichnet alles, was über den Dienst gesendet, hochgeladen oder angezeigt wird, einschließlich Text, Bilder, Videos, Clips, Audio, GIFs, Umfragen, Namen, Spitznamen, Server- und Kanalnamen, Avatare, Banner und Profilinformationen.
+h.1p609gl:: <strong>Nutzerinhalt</strong> bezeichnet Inhalt, den Sie erstellen, hochladen oder senden.
+h.1t8eu5y:: <strong>Server</strong> bezeichnet einen Community-Bereich aus Kanälen, der von seinem Eigentümer erstellt und betrieben wird.
+h.1rsijvp:: <strong>Servereigentümer</strong> und <strong>Moderator</strong> bezeichnen Personen, die einen Server erstellt haben oder denen dort Moderationsrechte gegeben wurden.
+h.1jqz24g:: <strong>DM</strong> bezeichnet eine Direktnachrichten-Unterhaltung zwischen zwei oder mehr Personen.
+h.1y35dzz:: <strong>Genesis</strong> bezeichnet unsere kostenpflichtige Mitgliedschaft in allen ihren Stufen.
+h.1bdch69:: <strong>Gang Coins</strong> bezeichnet die kostenlosen In-App-Belohnungspunkte, die in den Gang-Coins- und Shop-Bedingungen beschrieben sind.
+h.o951f7:: <strong>Gang Shop</strong> bezeichnet den In-App-Shop, in dem Gang Coins für kosmetische Artikel, Geschenke und ähnliche digitale Güter ausgegeben werden.
+h.t56vra:: <strong>Boost</strong> bezeichnet einen Server-Boost, eine zeitlich begrenzte Aufwertung eines Servers.
+h.id3lvv:: <strong>Durchsetzungsmaßnahme</strong> bezeichnet alles, was wir tun, um diese Bedingungen durchzusetzen, etwa Inhalte zu entfernen, Funktionen einzuschränken, ein Konto zu sperren oder zu bannen.
+h.1jmflhv:: 3. Berechtigung und Alter
+h.1xkd25x:: <strong>3.1 Mindestalter.</strong> Sie müssen mindestens 13 Jahre alt sein, bzw. älter, wenn das Mindestalter für die digitale Einwilligung in Ihrem Land höher liegt, um ein Gangio-Konto zu haben. Wir fragen bei der Anmeldung nach Ihrem Geburtsdatum, und Sie müssen es wahrheitsgemäß angeben.
+h.op8j9h:: <strong>3.2 Nutzer unter 18.</strong> Wenn Sie an Ihrem Wohnort noch nicht volljährig sind, bestätigen Sie, dass ein Elternteil oder gesetzlicher Vertreter diese Bedingungen gelesen hat und in Ihrem Namen zustimmt. Konten Minderjähriger können strengere Standardeinstellungen erhalten (zum Beispiel Beschränkungen dafür, wer ihnen schreiben darf, und für Bereiche für Erwachsene). Siehe die Seite <a href="/child-safety">Kinderschutz</a>.
+h.4kz1sv:: <strong>3.3 Konten unterhalb des Mindestalters.</strong> Erfahren wir, dass ein Konto jemandem unterhalb des Mindestalters gehört, schließen wir es und löschen seine Daten, außer was wir gesetzlich aufbewahren müssen. Ein Konto mit falschem Geburtsdatum zu eröffnen, verstößt gegen diese Bedingungen.
+h.1quqi6c:: <strong>3.4 Gebannte Personen.</strong> Wurde Ihr Konto dauerhaft gebannt, dürfen Sie nicht mit einem neuen Konto zurückkehren. Sie dürfen den Dienst nicht nutzen, wenn Sanktionen oder Exportbeschränkungen es uns rechtlich untersagen, Sie zu bedienen.
+h.s6q1bs:: <strong>3.5 Handeln für eine Organisation.</strong> Wenn Sie ein Konto oder einen Server für ein Unternehmen, einen Verein oder eine andere Organisation eröffnen, bestätigen Sie, dass Sie berechtigt sind, sie an diese Bedingungen zu binden.
+h.184g58x:: 4. Ihr Konto
+h.ugqvvg:: <strong>4.1 Halten Sie es sicher.</strong> Sie sind für Ihre Zugangsdaten und alles, was über Ihr Konto geschieht, verantwortlich. Wählen Sie ein starkes, einzigartiges Passwort, geben Sie es nicht weiter und aktivieren Sie die Multi-Faktor-Authentifizierung. Erkennen wir eine Anmeldung von einem ungewohnten Ort, können wir verlangen, dass Sie sie per E-Mail bestätigen, bevor wir sie zulassen.
+h.7jemky:: <strong>4.2 Informieren Sie uns schnell.</strong> Wenn Sie glauben, dass jemand in Ihr Konto eingedrungen ist, ändern Sie Ihr Passwort und melden Sie es uns sofort über die <a href="/contact">Kontaktseite</a>.
+h.1hrqh1k:: <strong>4.3 Kein Verkauf oder Teilen.</strong> Sie dürfen Ihr Konto nicht verkaufen, vermieten, verleihen oder übertragen und auch kein fremdes Konto kaufen. Stellen wir Kontenhandel fest, schließen wir beide Konten.
+h.s7c337:: <strong>4.4 Eine Person, ein Konto.</strong> Sie dürfen mehr als ein Konto führen, aber nur, wenn jedes einen echten Zweck hat und keines dazu dient, eine Einschränkung, einen Bann oder die Grenzen des Dienstes zu umgehen.
+h.1h4ldh2:: <strong>4.5 Richtige Angaben.</strong> Halten Sie Ihre E-Mail-Adresse gültig, damit wir Sie zu Sicherheit, Ihrem Abonnement und Durchsetzungsmaßnahmen erreichen können.
+h.1winjti:: <strong>4.6 Konto deaktivieren und löschen.</strong> Sie können Ihr Konto in den Einstellungen deaktivieren oder löschen. Ein deaktiviertes Konto kann innerhalb von 60 Tagen durch Anmelden wiederhergestellt werden; danach wird es gelöscht. Das Löschen Ihres Kontos entfernt Ihr Profil und beendet Ihre Genesis-Mitgliedschaft, Gang Coins und Artikel, wie in den Gang-Coins- und Shop-Bedingungen beschrieben. Nachrichten, die Sie in Servern oder DMs gepostet haben, können für andere weiterhin sichtbar bleiben, wie in der Datenschutzerklärung beschrieben.
+h.64xbqx:: 5. Der Dienst und unser Recht, ihn zu ändern
+h.efdbpx:: <strong>5.1 Was Gangio ist.</strong> Gangio ist eine Kommunikationsplattform mit Text-Chat, Threads, Sprach- und Videoanrufen, Bildschirmfreigabe, Servern, DMs, Bots, 3D-Räumen, einem Verzeichnis öffentlicher Server, einem Shop und einer kostenpflichtigen Mitgliedschaft. Funktionen unterscheiden sich je nach Plattform und Konto.
+h.1gjnznu:: <strong>5.2 Sprache und Video.</strong> Echtzeit-Streams für Sprache, Video und Bildschirmfreigabe werden über unsere Medieninfrastruktur zwischen den Teilnehmenden weitergeleitet und von uns nicht aufgezeichnet oder gespeichert. Textnachrichten werden auf unseren Servern gespeichert, damit der Dienst funktioniert, und sind nicht Ende-zu-Ende-verschlüsselt. Für das Aufzeichnen eines Anrufs ist die Person verantwortlich, die die Aufzeichnung startet; es können Einwilligungsgesetze gelten.
+h.spuk2s:: <strong>5.3 Änderungen.</strong> Wir verbessern Gangio laufend. Wir können Funktionen hinzufügen, ändern, einschränken oder entfernen und die Funktionsweise von Genesis, Gang Coins, Gang Shop und Boosts ändern. Verschlechtert eine Änderung einen wesentlichen Teil des Dienstes, für den Sie bezahlen, informieren wir Sie vorab, und Sie können die Rückerstattungsrichtlinie nutzen.
+h.zuy3w8:: <strong>5.4 Grenzen.</strong> Damit der Dienst stabil und fair bleibt, setzen wir Grenzen, etwa für die Zahl der Server, die ein Konto erstellen oder betreten kann, Nachrichtenlänge, Upload-Größe, Anfragehäufigkeit und Bot-Anzahl. Manche Grenzen sind für Genesis-Mitglieder höher. Wir können Grenzen jederzeit anpassen.
+h.1g0pnt4:: <strong>5.5 Dienste Dritter.</strong> Gangio ist auf Infrastruktur und Dienstleister angewiesen, etwa für Hosting, Content Delivery, E-Mail-Versand und Zahlungsabwicklung. Die Kategorien sind in der Datenschutzerklärung aufgeführt. Links zu Websites oder Integrationen Dritter unterliegen nicht unserer Kontrolle.
+h.1r43iz6:: <strong>5.6 Verfügbarkeit.</strong> Wir streben einen zuverlässigen Dienst an, können aber nicht zusichern, dass er immer verfügbar, unterbrechungsfrei oder fehlerfrei ist. Wir können ihn für Wartung, aus Sicherheitsgründen oder wegen Ereignissen außerhalb unserer Kontrolle vom Netz nehmen.
+h.1r5gaz0:: <strong>5.7 Beta- und frühe Funktionen.</strong> Als Beta, Vorschau oder früher Zugang gekennzeichnete Funktionen können sich ändern oder verschwinden und funktionieren möglicherweise nicht wie beschrieben.
+h.1k5x7gv:: 6. Akzeptable Nutzung und Community-Regeln
+h.1j6dk4v:: <strong>6.1 Die Regeln.</strong> Ihre Nutzung des Dienstes muss der <a href="/acceptable-use">Richtlinie zur akzeptablen Nutzung</a> und den <a href="/guidelines">Community-Richtlinien</a> entsprechen. Dort steht die vollständige Liste; kurz gesagt dürfen Sie nicht:
+h.1gds53v:: Inhalte posten oder teilen, die illegal sind oder Menschen wegen dessen, wer sie sind, belästigen, bedrohen, verleumden oder herabwürdigen;
+h.xd22z4:: sexuelle Inhalte mit Minderjährigen posten oder erbitten oder sich einem Minderjährigen zu sexuellen Zwecken nähern (Nulltoleranz, siehe 6.2);
+h.ambxs:: Gewalt, Terror oder Selbstverletzung verherrlichen oder Anleitungen dafür teilen;
+h.w80wm1:: private Informationen anderer offenlegen oder intime Bilder ohne Einwilligung teilen;
+h.17f9oja:: Personen, Marken, Gangio-Mitarbeitende oder Moderatoren nachahmen;
+h.olkula:: Spam versenden, Betrug, Phishing oder falsche Gewinnspiele betreiben oder Schadsoftware verbreiten;
+h.15xbp2b:: die Sicherheit des Dienstes angreifen, ausspähen, überlasten oder umgehen oder ihn durch unerlaubte Automatisierung oder Scraping nutzen;
+h.13hfowb:: Urheberrechte, Marken oder andere Rechte verletzen;
+h.1ohi7rz:: einen Bann, eine Einschränkung, ein Ratenlimit oder eine andere Durchsetzungsmaßnahme umgehen;
+h.b4blz1:: <strong>6.2 Nulltoleranz.</strong> Inhalte, die Kinder sexualisieren, und Versuche, Minderjährige zu sexuellen Zwecken zu kontaktieren, führen zu einem sofortigen dauerhaften Bann. Wir sichern Beweise und melden an das National Center for Missing &amp; Exploited Children (NCMEC) und an Strafverfolgungsbehörden, soweit das Gesetz es erlaubt oder verlangt.
+h.evzx5a:: <strong>6.3 Örtliches Recht.</strong> Manche Länder verbieten Inhaltskategorien, die anderswo rechtmäßig sind. Wir können Inhalte in einem Land entfernen oder den Zugriff darauf beschränken, in dem sie rechtswidrig sind, statt sie überall zu entfernen, wenn das technisch möglich und rechtlich ausreichend ist.
+h.4ewi17:: <strong>6.4 Inhalte für Erwachsene.</strong> Inhalte für Erwachsene dürfen, soweit das örtliche Recht es erlaubt, nur in dafür gekennzeichneten und altersbeschränkten Bereichen geteilt werden. In Avataren, Bannern, Statusmeldungen, Benutzernamen, Servernamen oder öffentlichen Kanälen sind sie nie erlaubt.
+h.144stt7:: 7. Nutzerinhalte und die Lizenz, die Sie uns einräumen
+h.1o8fosl:: <strong>7.1 Es bleibt Ihres.</strong> Sie behalten das Eigentum an Ihren Nutzerinhalten und allen geistigen Eigentumsrechten daran. Diese Bedingungen übertragen diese Rechte nicht auf uns.
+h.s4wyp0:: <strong>7.2 Die Lizenz.</strong> Um den Dienst zu betreiben, brauchen wir die Erlaubnis, Ihre Nutzerinhalte zu verarbeiten. Sie räumen Gangio eine weltweite, kostenfreie, nicht ausschließliche Lizenz ein, die wir nur an unsere Dienstleister weitergeben dürfen, soweit zum Betrieb des Dienstes nötig, Ihre Nutzerinhalte im Dienst zu hosten, zu speichern, zu kopieren, zu sichern, zu übertragen, zu formatieren, zu kodieren, in der Größe zu ändern, Vorschaubilder davon zu erstellen, auf Missbrauch zu prüfen und anzuzeigen, mit der Sichtbarkeit, die Sie oder der Server, in dem Sie gepostet haben, gewählt haben. Diese Lizenz ist auf Betrieb, Bereitstellung, Absicherung und Verbesserung des Dienstes beschränkt.
+h.r4uy19:: <strong>7.3 Öffentliches Teilen.</strong> Wenn Sie Nutzerinhalte öffentlich posten (zum Beispiel einen öffentlichen Servereintrag, ein öffentliches Profil oder einen Avatar), dürfen wir sie auch im Serververzeichnis, in Link-Vorschauen und auf unseren eigenen Seiten über Gangio zeigen und über Content-Delivery-Netzwerke ausliefern. Das erlaubt uns nicht, Ihre Nutzerinhalte zu verkaufen oder zu Werbung zu machen.
+h.e13ug4:: <strong>7.4 Wann die Lizenz endet.</strong> Die Lizenz endet, wenn Sie die Nutzerinhalte oder Ihr Konto löschen; Kopien in Backups und Caches können jedoch eine begrenzte Zeit bestehen bleiben, von anderen zitierte oder gespeicherte Inhalte bleiben deren Inhalte, und wir dürfen Aufzeichnungen aufbewahren, die das Gesetz verlangt oder die eine Untersuchung oder Streitigkeit betreffen.
+h.1k9jsp0:: <strong>7.5 Ihre Zusicherungen.</strong> Sie bestätigen, dass Sie Ihre Nutzerinhalte besitzen oder die zum Teilen nötigen Rechte haben, dass sie keine Rechte anderer und kein Gesetz verletzen und dass sie diesen Bedingungen entsprechen.
+h.brnkm0:: <strong>7.6 Inhalte anderer Nutzer.</strong> Wir prüfen nicht alles, was gepostet wird, und befürworten Nutzerinhalte nicht. Sie nutzen Gangio in Bezug auf das, was andere posten, auf eigenes Risiko. Nutzen Sie die Werkzeuge zum Blockieren, Stummschalten und Melden.
+h.1fbugv:: <strong>7.7 Feedback.</strong> Wenn Sie uns Ideen oder Vorschläge senden, dürfen wir sie ohne Verpflichtung Ihnen gegenüber verwenden.
+h.1dcl8cy:: 8. Unser geistiges Eigentum und Open-Source-Software
+h.1f7lomz:: <strong>8.1 Namen und Marken.</strong> Der Name Gangio, das Logo, die Marke und die Markenelemente gehören uns. Sie dürfen sie ohne unsere schriftliche Erlaubnis nicht so verwenden, dass der Eindruck entsteht, wir würden Sie unterstützen oder befürworten, oder dass Menschen verwirrt werden könnten.
+h.vxmpe6:: <strong>8.2 Open Source.</strong> Gangios Web-App, Server und Desktop-App basieren auf Stoat (früher Revolt), freier Software unter der GNU Affero General Public License Version 3 (AGPLv3), sowie auf weiteren Open-Source-Komponenten. Ihre Rechte an der Software ergeben sich aus diesen Lizenzen, die diese Bedingungen nicht einschränken. Lizenztext, Quellcode und Danksagungen finden Sie auf der Seite <a href="/open-source">Open Source</a>.
+h.1eshiuj:: <strong>8.3 Gekaufte Artikel.</strong> Kosmetische Artikel, Dekorationen, Abzeichen und andere digitale Güter, die Sie im Dienst erhalten, werden Ihnen lizenziert, nicht verkauft. Siehe die Gang-Coins- und Shop-Bedingungen.
+h.190oht0:: <strong>8.4 Marken Dritter.</strong> Spielnamen, Bilder und Marken, die im Dienst erscheinen, gehören ihren Inhabern.
+h.1g5f02p:: 9. Moderation und Durchsetzung
+h.1m9z7j:: <strong>9.1 Keine allgemeine Überwachungspflicht.</strong> Wir prüfen Nutzerinhalte nicht vor der Veröffentlichung und versprechen das auch nicht. Das schränkt unser Recht oder, wo das Gesetz eine Pflicht auferlegt, unsere Pflicht nicht ein, gegen rechtswidrige oder regelwidrige Inhalte vorzugehen, sobald wir davon wissen.
+h.1p1uh6c:: <strong>9.2 Was wir tun können.</strong> Je nach Schwere oder Wiederholung eines Verstoßes können wir Inhalte entfernen oder in der Reichweite begrenzen, eine Funktion zeitweise einschränken, begrenzen, wer ein Konto kontaktieren darf, ein Konto vorübergehend sperren, es dauerhaft bannen, zur Umgehung eines Banns genutzte Netzwerkadressen blockieren, einen Server entfernen oder Moderationsrechte entziehen.
+h.1elz7ys:: <strong>9.3 Verwarnungen.</strong> Wir eskalieren meist schrittweise, können aber Schritte überspringen und sofort bannen, bei schweren Verstößen wie in 6.2, bei Gewaltdrohungen und bei wiederholten oder vorsätzlichen Verstößen.
+h.i93rbz:: <strong>9.4 Automatisierte Systeme.</strong> Manche Erkennung ist automatisiert, etwa die Erkennung von Spam und Missbrauch, das Prüfen von Uploads auf bekanntes illegales Material und Filter für Namen. Wird eine Entscheidung von einem automatisierten System getroffen, bieten wir über das Einspruchsverfahren eine Prüfung durch einen Menschen an.
+h.1syjqks:: <strong>9.5 Einsprüche.</strong> Wenn Sie glauben, eine Durchsetzungsmaßnahme war ein Fehler, antworten Sie auf die E-Mail, die wir Ihnen dazu geschickt haben, oder schreiben Sie uns innerhalb von 30 Tagen nach der Entscheidung über die <a href="/contact">Kontaktseite</a> mit Ihrem Benutzernamen und der Begründung Ihres Widerspruchs. Eine Person, die an der ursprünglichen Entscheidung nicht beteiligt war, prüft sie und teilt Ihnen Ergebnis und Gründe mit. Entscheidungen zu Material über sexuelle Ausbeutung von Kindern werden im Einspruch nicht aufgehoben, außer zur Korrektur einer Verwechslung.
+h.1gcal1t:: <strong>9.6 Servermoderation.</strong> Servereigentümer und Moderatoren dürfen eigene Regeln festlegen, Mitglieder und Inhalte entfernen und automatisierte Moderation in ihren Servern nutzen. Ihre Regeln dürfen nicht lockerer sein als diese Bedingungen und die Community-Richtlinien. Servereigentümer sind ab dem Moment, in dem sie davon wissen, für rechtswidrige Inhalte in ihren Servern verantwortlich. Gangio ist nicht für die Moderationsentscheidungen von Servereigentümern verantwortlich.
+h.174qe3d:: <strong>9.7 Anfragen von Plattformen.</strong> Wir können Inhalte auch entfernen oder den Zugriff einschränken, weil der Betreiber einer Plattform oder eines App-Stores, über die Gangio vertrieben wird, es verlangt.
+h.1fd2eje:: 10. Inhalte melden und Verletzungsanzeigen
+h.fl6w0a:: <strong>10.1 So melden Sie.</strong> Nutzen Sie die Option Melden bei einer Nachricht, einem Profil oder einem Server oder schreiben Sie uns über die <a href="/contact">Kontaktseite</a>. Meldungen sind vertraulich. Siehe auch die Seite <a href="/legal-requests">Rechtliche Anfragen</a>.
+h.18j4n9f:: <strong>10.2 Was eine gute Meldung enthält.</strong> Wo sich der Inhalt befindet (Server, Kanal und Nachrichtenlink), gegen welche Regel oder welches Gesetz er Ihrer Meinung nach verstößt und wie wir Sie erreichen. Bei einem Urheberrechtsanspruch brauchen wir zusätzlich die Bezeichnung des Werks, die Erklärung, dass Sie Inhaber oder zur Vertretung des Inhabers befugt sind, die Erklärung, dass Sie nach Treu und Glauben annehmen, die Nutzung sei nicht autorisiert, und die Erklärung, dass die Angaben richtig sind.
+h.1iqam9a:: <strong>10.3 Unsere Reaktion.</strong> Wir prüfen Meldungen so schnell wie möglich; Meldungen zu Kinderschutz und unmittelbarer Gefahr gehen vor. Wir können weitere Informationen anfordern.
+h.uuio2t:: <strong>10.4 Gegendarstellung.</strong> Wurde Ihr Inhalt nach einer Urheberrechtsmeldung entfernt und glauben Sie, das war ein Fehler, können Sie uns eine Gegendarstellung senden, die erklärt, warum der Inhalt rechtmäßig ist und dass Sie die Rechte daran haben. Wir prüfen sie und können den Inhalt wiederherstellen. Wir sind kein Gericht und können keinen Rechtsstreit zwischen Ihnen und dem Anspruchsteller entscheiden.
+h.1ac011l:: <strong>10.5 Wiederholte Verletzer.</strong> Wir schließen die Konten von Personen, die wiederholt Urheberrechte verletzen.
+h.pdz868:: <strong>10.6 Missbrauch von Meldungen.</strong> Wissentlich falsche Meldungen oder Meldungen, um Menschen zum Schweigen zu bringen, verstoßen gegen diese Bedingungen.
+h.148z1q6:: 11. Genesis, Gang Coins, Gang Shop und Zahlungen
+h.1lpl1cm:: <strong>11.1 Überblick.</strong> Genesis ist eine optionale kostenpflichtige Mitgliedschaft. Gang Coins sind kostenlose In-App-Belohnungspunkte ohne Geldwert. Der Gang Shop verkauft kosmetische Artikel für Gang Coins. Server-Boosts werten einen Server für begrenzte Zeit auf. Die detaillierten Regeln stehen in den <a href="/paid-services">Gang-Coins- und Shop-Bedingungen</a>, die Regeln zur Rückerstattung in der <a href="/refunds">Rückerstattungsrichtlinie</a>. Dieser Abschnitt fasst sie zusammen.
+h.o6vwyo:: <strong>11.2 Lizenz, kein Eigentum.</strong> Was Sie vom Dienst für Geld oder Gang Coins erhalten, ist eine beschränkte, persönliche, nicht übertragbare, widerrufliche Lizenz zur Nutzung dieses digitalen Artikels in Gangio. Sie besitzen ihn nicht, und er kann außer über die Geschenkfunktion nicht verkauft, getauscht oder gegen Geld eingelöst werden.
+h.1iby6hw:: <strong>11.3 Preise und Steuern.</strong> Preise werden vor der Bestätigung eines Kaufs in der an der Kasse angezeigten Währung angezeigt. Sofern die Kasse nichts anderes angibt, enthalten die Preise alle in Ihrem Land anfallenden Umsatzsteuern, MwSt. oder ähnlichen Steuern, und die Kasse zeigt den Gesamtbetrag, den Sie zahlen.
+h.eix0y6:: <strong>11.4 Zahlungsanbieter.</strong> Zahlungen werden von Zahlungsdienstleistern Dritter abgewickelt. Wir speichern keine vollständigen Kartennummern. Ihre Zahlungsmethode wird beim Anbieter gehalten und unterliegt dessen Bedingungen. Der Anbieter, der einen Kauf abwickelt, wird an der Kasse und auf Ihrem Beleg angezeigt.
+h.u6gsrc:: <strong>11.5 Abonnements und Verlängerung.</strong> Wird Genesis als Abonnement verkauft, verlängert es sich automatisch für denselben Zeitraum, bis Sie kündigen, und die Kasse zeigt vor Ihrer Zustimmung Preis, Zeitraum und Verlängerungsdatum. Sie können jederzeit in den Einstellungen kündigen; die Kündigung wird zum Ende des bezahlten Zeitraums wirksam. Befristete und geschenkte Pässe verlängern sich nicht.
+h.ucotgj:: <strong>11.6 Preisänderungen.</strong> Ändern wir den Preis eines bestehenden Abonnements, teilen wir es Ihnen vorab mit, und der neue Preis gilt ab der nächsten Verlängerung nach der Ankündigungsfrist. Wenn Sie nicht einverstanden sind, kündigen Sie vor der Verlängerung.
+h.eu1bf1:: <strong>11.7 Fehlgeschlagene Zahlungen.</strong> Schlägt eine Verlängerungszahlung fehl, kann der Zahlungsanbieter es erneut versuchen. Lässt sie sich weiterhin nicht einziehen, endet Ihre Mitgliedschaft am Ende des letzten bezahlten Zeitraums.
+h.j0gpvy:: <strong>11.8 Rückerstattungen und Widerrufsrechte.</strong> Digitale Artikel werden sofort geliefert. Wie Rückerstattungen und gesetzliche Widerrufsrechte funktionieren, steht in der Rückerstattungsrichtlinie. Nichts in diesen Bedingungen schränkt zwingende Verbraucherrechte in Ihrem Land ein.
+h.c285xf:: <strong>11.9 Rückbuchungen.</strong> Wenn Sie eine Zahlung bei Ihrer Bank anfechten, ohne uns vorher zu kontaktieren, können wir die an diese Zahlung geknüpften Vorteile aussetzen, solange die Anfechtung offen ist. Wir lösen es lieber zuerst mit Ihnen.
+h.7qbicc:: <strong>11.10 Missbrauch kostenpflichtiger Funktionen.</strong> Betrug, die Nutzung gestohlener Zahlungsmethoden, das Farmen von Gang Coins mit Bots oder Skripten und das Ausnutzen von Fehlern sind verboten und können zur Entfernung von Gang Coins, Artikeln und Mitgliedschaften und zur Schließung des Kontos führen.
+h.kdjhvn:: 12. Bots, Entwickler und die API
+h.1sq6k0r:: <strong>12.1 Bots.</strong> Sie dürfen Bots und Integrationen nur über die offiziellen APIs und die Dokumentation erstellen. Ein Bot-Konto muss deutlich sagen, dass es ein Bot ist, Datenschutzeinstellungen und Ratenlimits beachten und diese Bedingungen einhalten. Sie sind für das verantwortlich, was Ihr Bot tut.
+h.15dfwa:: <strong>12.2 Daten aus der API.</strong> Sie dürfen Daten aus der API nicht verwenden, um Profile von Personen zu erstellen, sie weiterzuverkaufen oder für Zwecke, die die Betroffenen vernünftigerweise nicht erwarten würden.
+h.1omvm1s:: <strong>12.3 Widerruf.</strong> Wir können API-Schlüssel widerrufen und Bots entfernen, die gegen diese Bedingungen verstoßen oder dem Dienst oder seinen Nutzern schaden.
+h.kdov6g:: 13. Sprache, Video, Streaming und Aufzeichnung
+h.12dy88y:: <strong>13.1 Einwilligung in die Verarbeitung.</strong> Mit der Teilnahme an einem Anruf akzeptieren Sie die Weiterleitung und vorübergehende Verarbeitung, die nötig sind, um Medien an die anderen Teilnehmenden zu liefern, auch über Relay-Server.
+h.5h040l:: <strong>13.2 Andere aufzeichnen.</strong> Zeichnen Sie Stimme, Video oder Bildschirm anderer Personen nicht ohne die Einwilligung auf oder erfassen Sie sie, die das Recht der betroffenen Orte verlangt. Sagen Sie den Leuten, wenn Sie aufzeichnen.
+h.1cipa4a:: <strong>13.3 Was Sie zeigen.</strong> Wenn Sie Ihren Bildschirm freigeben, kann alles, was darauf sichtbar ist, von den anderen Teilnehmenden gesehen werden. Sie sind für das verantwortlich, was Sie zeigen, einschließlich Inhalten Dritter und Benachrichtigungen, die erscheinen können.
+h.4xfg99:: <strong>13.4 Rechte an gestreamtem Material.</strong> Streamen oder teilen Sie kein Material, das Sie nicht teilen dürfen.
+h.1dxs4fo:: 14. Datenschutz und Datensicherheit
+h.fdcaqy:: Unsere <a href="/privacy">Datenschutzerklärung</a> erklärt, welche personenbezogenen Daten wir erheben, warum, wer sie erhält, wie lange wir sie speichern und welche Rechte Sie haben. Unsere <a href="/cookies">Cookie-Richtlinie</a> behandelt Cookies und lokalen Speicher. Sie sind für die personenbezogenen Daten anderer verantwortlich, die Sie in den Dienst einbringen, zum Beispiel wenn Sie einen Server betreiben oder einen Bot bauen.
+h.r4wp2f:: 15. Sperrung und Beendigung
+h.k4rt7m:: <strong>15.1 Durch Sie.</strong> Sie können Gangio jederzeit nicht mehr nutzen und Ihr Konto löschen (siehe 4.6).
+h.15bupo5:: <strong>15.2 Durch uns.</strong> Wir können Ihren Zugang sofort und mit oder ohne Vorankündigung sperren oder beenden, wenn wir begründet glauben, dass Sie gegen diese Bedingungen oder das Gesetz verstoßen haben, wenn Sie den Dienst, seine Nutzer oder uns gefährden, wenn Gesetz oder eine Behörde es verlangt oder wenn wir den Dienst nicht mehr anbieten. Wir nennen den Grund, wo wir können und wo es rechtlich zulässig ist.
+h.1fw6lwd:: <strong>15.3 Was danach geschieht.</strong> Nach der Beendigung endet Ihre Lizenz. Haben wir Ihr Konto beendet, weil Sie gegen die Regeln verstoßen haben, gehen Ihre Genesis-Mitgliedschaft, Gang Coins, Artikel und Geschenke ohne Erstattung verloren, außer wo das Gesetz Ihnen einen Anspruch darauf gibt. Beenden wir Ihr Konto ohne Ihr Verschulden oder bieten wir den Dienst nicht mehr an, erstatten wir den ungenutzten Teil dessen, was Sie bezahlt haben, nach der Rückerstattungsrichtlinie.
+h.17789jw:: <strong>15.4 Fortgeltung.</strong> Abschnitte, die ihrer Natur nach über die Beendigung hinaus gelten sollen, gelten fort, darunter die zu Nutzerinhalten, geistigem Eigentum, Haftungsausschlüssen, Haftung, Freistellung, anwendbarem Recht und Streitbeilegung.
+h.zqq4ic:: 16. Haftungsausschlüsse
+h.i9lqsx:: Der Dienst wird <strong>„wie besehen“</strong> und <strong>„wie verfügbar“</strong> bereitgestellt. Soweit gesetzlich zulässig, schließen wir alle ausdrücklichen oder stillschweigenden Gewährleistungen aus, einschließlich Marktgängigkeit, Eignung für einen bestimmten Zweck, Nichtverletzung von Rechten und dass der Dienst unterbrechungsfrei, sicher oder fehlerfrei ist oder dass Inhalte richtig oder sicher sind. Wir sind nicht verantwortlich für Nutzerinhalte oder das Verhalten eines Nutzers oder Servereigentümers. Manche Rechtsordnungen erlauben bestimmte Haftungsausschlüsse nicht, sodass einige davon für Sie möglicherweise nicht gelten.
+h.1h3evj3:: 17. Haftungsbeschränkung
+h.1kfr98e:: <strong>17.1 Ausschluss.</strong> Soweit gesetzlich zulässig, haften Gangio, seine verbundenen Unternehmen, Direktoren, Mitarbeiter und Beauftragten nicht für indirekte, zufällige, besondere, Folge-, Straf- oder Schadensersatzansprüche mit Strafcharakter oder für entgangenen Gewinn, Umsatz, Daten, Goodwill oder erwartete Einsparungen, die sich aus dem Dienst ergeben oder damit zusammenhängen.
+h.1q3n5fi:: <strong>17.2 Obergrenze.</strong> Unsere Gesamthaftung für alle Ansprüche im Zusammenhang mit dem Dienst ist auf den höheren der folgenden Beträge begrenzt: (a) den Betrag, den Sie uns in den 12 Monaten vor dem anspruchsbegründenden Ereignis gezahlt haben, und (b) einhundert US-Dollar (100 US-$).
+h.oetlv9:: <strong>17.3 Was bleibt.</strong> Nichts in diesen Bedingungen beschränkt eine Haftung, die gesetzlich nicht beschränkt werden kann, etwa die Haftung für Betrug, für Tod oder Körperverletzung durch Fahrlässigkeit oder Ihre zwingenden Verbraucherrechte.
+h.3yk7hj:: 18. Freistellung
+h.m752ln:: Soweit gesetzlich zulässig, werden Sie Gangio und seine verbundenen Unternehmen, Direktoren, Mitarbeiter und Beauftragten gegen Ansprüche, Schäden, Verluste und Kosten (einschließlich angemessener Rechtsanwaltskosten) verteidigen und freistellen, die aus Ihren Nutzerinhalten, Ihrer Nutzung des Dienstes unter Verstoß gegen diese Bedingungen oder Ihrem Verstoß gegen das Gesetz oder Rechte anderer entstehen. Das gilt nicht für Verbraucher, wo eine solche Klausel nicht zulässig ist.
+h.15zte9k:: 19. Anwendbares Recht und Streitigkeiten
+h.kaauf8:: <strong>19.1 Recht.</strong> Diese Bedingungen unterliegen dem Recht des Bundesstaates Delaware, USA, unter Ausschluss der Kollisionsnormen. Als Verbraucher behalten Sie außerdem den Schutz der zwingenden Verbraucherschutzvorschriften des Landes, in dem Sie leben.
+h.10r1sw4:: <strong>19.2 Sprechen Sie zuerst mit uns.</strong> Bevor Sie eine förmliche Streitigkeit beginnen, kontaktieren Sie uns bitte über die <a href="/contact">Kontaktseite</a> und geben Sie uns 30 Tage, um sie informell zu lösen.
+h.72y63q:: <strong>19.3 Gerichte.</strong> Sofern zwingendes Recht Ihnen nicht das Recht gibt, die Gerichte Ihres Heimatlandes anzurufen, werden Streitigkeiten, die sich nicht informell lösen lassen, vor den staatlichen oder Bundesgerichten in Delaware geführt, und Sie und wir erkennen deren Zuständigkeit an.
+h.12eo51:: <strong>19.4 Frist.</strong> Soweit gesetzlich zulässig, muss ein Anspruch im Zusammenhang mit dem Dienst innerhalb eines Jahres nach seiner Entstehung geltend gemacht werden.
+h.4k4ig:: <strong>19.5 Verbraucher in der EU, im Vereinigten Königreich und anderswo.</strong> Wenn Sie in der Europäischen Union leben, können Sie außerdem die Online-Streitbeilegungsplattform der Europäischen Kommission und die Verbraucherbehörden Ihres Landes nutzen.
+h.112r8sj:: 20. Änderungen dieser Bedingungen
+h.j1clav:: Wir können diese Bedingungen aktualisieren. Bei wesentlichen Änderungen kündigen wir sie angemessen vor Inkrafttreten an, zum Beispiel per E-Mail oder In-App-Hinweis, und zeigen das Datum oben auf dieser Seite. Wenn Sie den Dienst nach dem Wirksamkeitsdatum weiter nutzen, akzeptieren Sie die neuen Bedingungen. Wenn Sie nicht zustimmen, nutzen Sie den Dienst nicht mehr und nutzen Sie, falls Sie etwas bezahlen, die Rückerstattungsrichtlinie.
+h.s1y72y:: 21. Allgemeines
+h.sikak5:: <strong>21.1 Gesamte Vereinbarung.</strong> Diese Bedingungen und die Dokumente, auf die sie verweisen, sind die gesamte Vereinbarung zwischen Ihnen und uns über den Dienst.
+h.1imhp8t:: <strong>21.2 Salvatorische Klausel.</strong> Wird ein Teil dieser Bedingungen für nicht durchsetzbar befunden, gilt der Rest weiter, und der Teil wird durch einen gültigen ersetzt, der dem ursprünglichen Zweck so nah wie möglich kommt.
+h.jvep8u:: <strong>21.3 Kein Verzicht.</strong> Wenn wir ein Recht nicht sofort durchsetzen, geben wir es nicht auf.
+h.jf1n8j:: <strong>21.4 Abtretung.</strong> Sie dürfen Ihre Rechte aus diesen Bedingungen nicht übertragen. Wir dürfen unsere übertragen, zum Beispiel bei einer Fusion, Übernahme oder einem Verkauf von Vermögenswerten.
+h.h2r78:: <strong>21.5 Höhere Gewalt.</strong> Wir haften nicht für Verzögerungen oder Ausfälle durch Ereignisse außerhalb unserer angemessenen Kontrolle.
+h.145u7yj:: <strong>21.6 Sprache.</strong> Wir können Übersetzungen zur Erleichterung anbieten. Weichen eine Übersetzung und der englische Text voneinander ab, gilt der englische Text, sofern das Recht Ihres Landes nichts anderes verlangt.
+h.2rh4e0:: <strong>21.7 Mitteilungen.</strong> Wir können Sie per E-Mail an die Adresse Ihres Kontos, durch einen Hinweis im Dienst oder durch Veröffentlichung auf dieser Website benachrichtigen. Sie können uns über die <a href="/contact">Kontaktseite</a> erreichen.
+h.1j8ur1l:: <strong>21.8 Keine Rechte Dritter.</strong> Diese Bedingungen geben niemandem außer Ihnen und uns Rechte, außer dass sich unsere verbundenen Unternehmen auf sie berufen können.
+h.1uhe5px:: 22. Kontakt
+h.16e8f0i:: Unser Sitz ist 131 Continental Dr, Suite 305, Newark, DE 19713, USA. Fragen zu diesen Bedingungen? Besuchen Sie die <a href="/contact">Kontaktseite</a> oder eröffnen Sie ein Issue auf <a href="https://github.com/Gangio-App" target="_blank" rel="noopener noreferrer">GitHub</a>.
+h.12fixep:: Welche personenbezogenen Daten Gangio erhebt, warum, wer sie sieht und welche Kontrolle Sie haben.
+h.vf7a6j:: Wir erheben, was wir zum Betrieb von Gangio brauchen: Ihre Kontodaten, Ihre Nachrichten und Dateien, grundlegende Geräte- und Sicherheitsdaten und Zahlungsdaten, wenn Sie etwas kaufen. Wir verkaufen Ihre personenbezogenen Daten nicht und zeigen keine Werbung auf Basis Ihrer privaten Nachrichten. Sie können auf Ihre Daten zugreifen, sie exportieren, berichtigen und löschen, und Sie können optionale Analysen jederzeit abschalten.
+h.orjc91:: Diese Datenschutzerklärung erläutert, wie XCENT, LLC („Gangio“, „wir“), 131 Continental Dr, Suite 305, Newark, DE 19713, USA, personenbezogene Daten verarbeitet, wenn Sie die Apps, Websites und zugehörigen Dienste von Gangio (den „Dienst“) nutzen. Wir sind der Verantwortliche für die hier beschriebenen personenbezogenen Daten. Sie ist Teil unserer <a href="/terms">Nutzungsbedingungen</a>. Cookies und lokaler Speicher werden in der <a href="/cookies">Cookie-Richtlinie</a> erklärt.
+h.bdd9a6:: 1. Zusammenfassung der wichtigsten Punkte
+h.1mh84xa:: Wir erheben nur, was der Dienst braucht, und erklären jede Kategorie unten.
+h.sum0hd:: <strong>Wir verkaufen Ihre personenbezogenen Daten nicht</strong> und verwenden den Inhalt Ihrer privaten Nachrichten nicht für Werbung.
+h.ifebwb:: Textnachrichten werden auf unseren Servern gespeichert und sind nicht Ende-zu-Ende-verschlüsselt. Streams für Sprache, Video und Bildschirmfreigabe werden live weitergeleitet und von uns nicht aufgezeichnet.
+h.13dfa98:: Sie können Ihre Daten herunterladen, berichtigen oder löschen und gegen manche Verarbeitung Widerspruch einlegen. Siehe Abschnitt 11.
+h.15fmn3d:: Gangio ist nicht für Kinder unterhalb des Mindestalters gedacht (Abschnitt 13).
+h.113tdrf:: 2. Daten, die wir erheben
+h.gvisqt:: <strong>2.1 Daten, die Sie uns geben.</strong>
+h.jl85em:: <strong>Kontodaten:</strong> Benutzername, Anzeigename, E-Mail-Adresse, Passwort (nur als gesalzener Hash gespeichert), Geburtsdatum, Avatar, Banner, Bio, Pronomen und weitere Profilfelder, die Sie ausfüllen, gewählte Sprache und Einstellungen.
+h.77sazj:: <strong>Inhalte:</strong> Nachrichten, Antworten, Threads, Reaktionen, Dateien, Bilder, Videos, Sprachnachrichten, GIFs und Emojis, die Sie senden, Server- und Kanalnamen und -einstellungen, Rollen und Berechtigungen, Umfragen und von Ihnen eingereichte Meldungen.
+h.oej9c0:: <strong>Käufe und Belohnungen:</strong> Genesis-Mitgliedschaftsstatus, Gang-Coin-Kontostand und -Verlauf, Shop-Käufe, Geschenke und Boosts, die Sie machen oder erhalten, sowie Zahlungsbelege und Bestellreferenzen.
+h.82ggyd:: <strong>Kommunikation mit uns:</strong> Support-Nachrichten, Einsprüche, Feedback und alles, was Sie uns sonst senden, mit Ihrer E-Mail-Adresse.
+h.dx2a46:: <strong>2.2 Daten, die bei der Nutzung des Dienstes entstehen.</strong>
+h.ynj2y2:: <strong>Aktivitätsdaten:</strong> in welchen Servern und Kanälen Sie sind, Freunde und Blockierungen, Präsenz und Status, die Sie anzeigen möchten, Benachrichtigungseinstellungen, Lesemarkierungen und Zähler, die Belohnungen wie tägliche Check-ins und Sprachzeit antreiben.
+h.1wyx7f1:: <strong>Technische und Sicherheitsdaten:</strong> IP-Adresse, Geräte- und Browsertyp, Betriebssystem, App-Version, Sprache, Zeitzone, Anmeldezeit, Sitzungskennungen und der aus Ihrer IP-Adresse abgeleitete ungefähre Standort, zur Erkennung ungewöhnlicher Anmeldungen und von Missbrauch.
+h.icsjz:: <strong>Verbindungsdaten für Sprache und Video:</strong> Verbindungs- und Qualitätsstatistiken und die Netzwerkadressen, die zum Weiterleiten eines Anrufs nötig sind. Audio und Video selbst werden nicht aufgezeichnet.
+h.mwkxt5:: <strong>Diagnosedaten:</strong> Absturz- und Fehlerinformationen, die uns helfen, Fehler zu beheben.
+h.ihbysl:: <strong>Aggregierte Nutzungsstatistiken:</strong> Zähler dafür, welche Teile der App geöffnet werden. Sie sind weder mit Ihrem Konto noch mit dem, was Sie geschrieben haben, verknüpft und können abgeschaltet werden (Abschnitt 7).
+h.1kc71rm:: <strong>2.3 Daten von anderen.</strong> Andere Personen können uns Daten über Sie geben, zum Beispiel wenn sie Ihre Inhalte melden, Sie einladen, Ihnen ein Geschenk senden oder Sie erwähnen.
+h.d6y9jl:: <strong>2.4 Daten von Zahlungsanbietern.</strong> Wenn Sie bezahlen, teilt uns der Zahlungsanbieter mit, ob die Zahlung erfolgreich war, den Betrag, das Produkt, das Land und eine Referenz. Wir erhalten Ihre vollständige Kartennummer nicht.
+h.abnu9n:: <strong>2.5 Was wir nicht erheben.</strong> Wir erheben keinen genauen Standort, keine Kontakte aus Ihrem Adressbuch und keine biometrischen Kennungen, und wir lesen Ihre privaten Nachrichten nicht routinemäßig.
+h.p0k8ig:: 3. Wofür wir Ihre Daten verwenden und unsere Rechtsgrundlagen
+h.4cofj5:: Zweck
+h.uy0v5i:: Beispiele
+h.1pwtfkn:: Rechtsgrundlage (wo DSGVO oder Ähnliches gilt)
+h.vmb7qe:: Den Dienst bereitstellen
+h.f86vx9:: Ihr Konto erstellen, Nachrichten und Anrufe zustellen, Ihr Profil anzeigen, Server, Bots und Benachrichtigungen betreiben
+h.1ny1wc9:: Vertragserfüllung
+h.1wsv13h:: Zahlungen und Mitgliedschaft
+h.n9ynuz:: Käufe verarbeiten, Genesis-Vorteile anwenden, Aufzeichnungen führen, Rückerstattungen bearbeiten
+h.11k800d:: Vertragserfüllung; rechtliche Verpflichtung
+h.g34jy4:: Sicherheit
+h.2sanoy:: Spam und Missbrauch erkennen, Konten schützen, die Bedingungen durchsetzen, Meldungen und Einsprüche bearbeiten, Betrug untersuchen
+h.5ht14n:: Berechtigte Interessen; rechtliche Verpflichtung
+h.jjtwmb:: Den Dienst verbessern
+h.10w06xt:: Fehler beheben, messen, welche Funktionen funktionieren, Kapazität planen
+h.1ue5n06:: Berechtigte Interessen; Einwilligung, wo erforderlich
+h.1yu1lxx:: Mit Ihnen kommunizieren
+h.1e8pc5w:: Verifizierungs- und Sicherheits-E-Mails, Belege, wichtige Dienstmitteilungen, Antworten auf Ihre Fragen
+h.1rrit92:: Vertrag; berechtigte Interessen
+h.1rhu06b:: Optionale Marketing-Nachrichten
+h.137he1p:: Neuigkeiten und Angebote per E-Mail, nur wenn Sie zustimmen
+h.1bwn5cj:: Einwilligung, die Sie jederzeit widerrufen können
+h.1er3kwx:: Einhaltung gesetzlicher Vorschriften
+h.oxpyrd:: Steuer- und Buchhaltungsunterlagen, Beantwortung gültiger rechtlicher Anfragen, Schutz unserer Rechte
+h.7yybt7:: Rechtliche Verpflichtung; berechtigte Interessen
+h.16odbon:: Wo wir uns auf berechtigte Interessen stützen, wägen wir sie gegen Ihre Rechte und Interessen ab. Sie können uns zu dieser Abwägung befragen.
+h.1qvvetk:: 4. Wer Ihre Daten sieht
+h.1w93dyc:: <strong>4.1 Andere Nutzer.</strong> Ihr Benutzername, Avatar, Banner, Profilfelder, Abzeichen und Mitgliedschaftsmarkierungen sind für Personen sichtbar, die Ihr Profil sehen können. Nachrichten sind für die Personen in dieser Unterhaltung, diesem Server oder Kanal sichtbar. Servereigentümer und Moderatoren können je nach ihren Berechtigungen sehen, was in ihren Servern geschieht, und eigene Aufzeichnungen führen. Denken Sie daran, dass alles, was Sie in einem Server posten, von dessen Mitgliedern kopiert werden kann.
+h.8l8lpf:: <strong>4.2 Dienstleister.</strong> Wir setzen vertrauenswürdige Unternehmen ein, um Gangio zu betreiben. Sie verarbeiten Daten nur für uns und im Rahmen von Verträgen, die den Schutz der Daten verlangen. Die Kategorien sind:
+h.bftzdc:: Cloud-Hosting, Speicher und Content Delivery;
+h.1d7cf2o:: Echtzeit-Medienweiterleitung für Sprache, Video und Bildschirmfreigabe;
+h.10sf6cc:: E-Mail-Versand für Verifizierung, Sicherheit und Belege;
+h.dsetu2:: Zahlungsabwicklung und Steuerbehandlung;
+h.q6nthd:: Missbrauchsprävention, etwa das Prüfen von Uploads auf bekanntes illegales Material;
+h.y675w2:: Fehler- und Leistungsüberwachung.
+h.1b0vjic:: <strong>4.3 Rechtliche und Sicherheitsoffenlegungen.</strong> Wir können Daten weitergeben, wenn wir nach Treu und Glauben annehmen, dass das Gesetz es verlangt (zum Beispiel eine gültige gerichtliche Anordnung), um jemanden vor schwerem Schaden zu schützen, um Material über sexuelle Ausbeutung von Kindern zu melden oder um unsere Rechte zu verteidigen. Wie wir mit Anfragen umgehen, steht auf der Seite <a href="/legal-requests">Rechtliche Anfragen</a>.
+h.hxeyiy:: <strong>4.4 Unternehmensänderungen.</strong> Ist Gangio an einer Fusion, Übernahme oder einem Verkauf von Vermögenswerten beteiligt, können personenbezogene Daten dabei übertragen werden. Wir würden es Ihnen mitteilen, und der neue Eigentümer müsste diese Erklärung befolgen oder Sie erneut fragen.
+h.1akgd1j:: <strong>4.5 Mit Ihrer Einwilligung.</strong> Wir geben Daten auf andere Weise weiter, wenn Sie uns darum bitten oder zustimmen, zum Beispiel wenn Sie eine App eines Dritten verbinden.
+h.rwz4fv:: <strong>4.6 Kein Verkauf.</strong> Wir verkaufen Ihre personenbezogenen Daten nicht und geben sie nicht für kontextübergreifende verhaltensbasierte Werbung weiter.
+h.q3gqj4:: 5. Wo Ihre Daten verarbeitet werden
+h.1k1cqm9:: Gangio wird aus den Vereinigten Staaten betrieben, und unsere Dienstleister können Daten in den USA und in anderen Ländern verarbeiten. Wenn Sie sich im Europäischen Wirtschaftsraum, im Vereinigten Königreich oder in der Schweiz befinden, werden Übermittlungen Ihrer Daten in Länder ohne Angemessenheitsbeschluss durch Garantien wie die Standardvertragsklauseln der Europäischen Kommission geschützt. Eine Kopie der Garantien können Sie über die <a href="/contact">Kontaktseite</a> anfordern.
+h.1dk2lzq:: 6. Wie lange wir Daten aufbewahren
+h.hki9qd:: Daten
+h.igrg1d:: Wie lange
+h.1yrbark:: Konto und Profil
+h.1d79lnv:: Solange Ihr Konto besteht. Nach dem Löschen wird es innerhalb von 30 Tagen entfernt, außer dem, was unten aufgeführt ist.
+h.1i8nvw7:: Nachrichten und Dateien
+h.1ix92ad:: Bis Sie oder ein Servereigentümer sie löschen oder der Server oder das Konto gelöscht wird. Nachrichten, die Sie in Servern und DMs anderer gesendet haben, können für diese sichtbar bleiben, zugeordnet zu einem „gelöschten Nutzer“.
+h.xds86z:: Deaktivierte Konten
+h.1sz15bu:: Bis zu 60 Tage, danach gelöscht, wenn nicht reaktiviert.
+h.znmz0k:: Anmelde- und Sicherheitsprotokolle
+h.1xsrvpz:: Bis zu 12 Monate.
+h.1gvkhl7:: Zahlungs- und Steuerunterlagen
+h.v0x32v:: Solange das Gesetz es verlangt (meist bis zu 7 Jahre).
+h.1di3blg:: Meldungen, Durchsetzungs- und Einspruchsunterlagen
+h.1r1gzqs:: Bis zu 3 Jahre nach Abschluss des Falls, länger, wenn eine Rechtsangelegenheit offen ist. Bann-Aufzeichnungen bei schweren Verstößen werden aufbewahrt, damit gebannte Personen nicht zurückkehren können.
+h.1cj8zq6:: Beweise zum Kinderschutz
+h.1nyd8pi:: Solange das Gesetz es verlangt oder eine Untersuchung es braucht.
+h.c65xlw:: Backups
+h.1s9z2es:: Bis zu 35 Tage nach dem Löschen, danach werden sie überschrieben.
+h.183sh10:: Support-Unterhaltungen
+h.1rlk8d4:: Bis zu 3 Jahre.
+h.1602jyr:: Wenn die obigen Zeiträume enden, löschen wir die Daten oder anonymisieren sie so, dass sie Sie nicht mehr identifizieren können.
+h.6mz8ps:: 7. Analysen und Ihre Wahlmöglichkeiten
+h.2lk9qp:: <strong>7.1 Nutzungsstatistiken.</strong> Wir führen aggregierte Zähler dafür, welche Bereiche der App geöffnet werden und wie lange, damit wir Gangio verbessern können. Sie enthalten keine Namen, IDs oder Nachrichteninhalte, sind nicht mit Ihrem Konto verknüpft und werden nicht für Werbung verwendet. Schalten Sie sie in den Einstellungen im Bereich Datenschutz ab oder, wenn Sie abgemeldet sind, über den Link am Ende der Anmeldeseite.
+h.f0xb6o:: <strong>7.2 Marketing.</strong> Wir senden Marketing-E-Mails nur, wenn Sie zustimmen, und jede Nachricht enthält einen Abmeldelink. Dienstnachrichten wie Sicherheitswarnungen und Belege senden wir Ihnen weiterhin.
+h.1omvyex:: <strong>7.3 Profilsichtbarkeit.</strong> Sie wählen in den Einstellungen, wie viel von Ihrem Profil, Status und Ihrer Aktivität andere sehen können und wer Ihnen schreiben oder Sie anrufen darf.
+h.56hp02:: <strong>7.4 Benachrichtigungen.</strong> Sie können Push- und E-Mail-Benachrichtigungen in den Einstellungen und in den Geräteeinstellungen steuern.
+h.1domav3:: 8. Sicherheit
+h.dad38u:: Wir schützen Daten mit Maßnahmen wie Verschlüsselung bei der Übertragung (TLS), gehashten Passwörtern, Zugriffskontrollen, Protokollierung administrativer Zugriffe und Anmeldeprüfungen, die verlangen können, dass Sie eine Anmeldung von einem ungewohnten Ort per E-Mail bestätigen. Kein System ist vollkommen sicher. Verwenden Sie ein starkes, einzigartiges Passwort und aktivieren Sie die Multi-Faktor-Authentifizierung. Betrifft ein Datenschutzverstoß Ihre personenbezogenen Daten, benachrichtigen wir Sie und die Behörden, wie das Gesetz es verlangt. Melden Sie Sicherheitslücken über die <a href="/contact">Kontaktseite</a>.
+h.1dsplag:: 9. Nachrichten und Verschlüsselung
+h.y4hhxe:: Textnachrichten, Dateien und Profildaten sind bei der Übertragung verschlüsselt und werden auf unseren Servern gespeichert, sind aber nicht Ende-zu-Ende-verschlüsselt, sodass wir technisch darauf zugreifen können. Wir lesen private Nachrichten nicht routinemäßig. Wir können bestimmte Inhalte ansehen, wenn sie gemeldet werden, wenn es nötig ist, um den Dienst sicher zu halten, um Missbrauch oder einen Sicherheitsvorfall zu untersuchen oder wenn das Gesetz es verlangt.
+h.1t6qzgj:: 10. Automatisierte Entscheidungen
+h.o1plh8:: Wir nutzen automatisierte Werkzeuge, um Spam, Missbrauch, bekanntes illegales Material und verdächtige Anmeldungen zu erkennen. Diese können dazu führen, dass Inhalte ausgeblendet, eine Funktion eingeschränkt oder ein Konto beschränkt wird. Sie können über das in den Bedingungen beschriebene Einspruchsverfahren jederzeit verlangen, dass ein Mensch eine solche Entscheidung prüft.
+h.11aj6ah:: 11. Ihre Rechte
+h.66hh5e:: Je nachdem, wo Sie leben, haben Sie einige oder alle dieser Rechte:
+h.n14za8:: <strong>Auskunft</strong> über die personenbezogenen Daten, die wir über Sie haben, und eine Kopie davon;
+h.sot16n:: <strong>Übertragbarkeit:</strong> Ihre Daten in einem strukturierten, gängigen Format zu erhalten;
+h.1llojxf:: <strong>Berichtigung</strong> unrichtiger Daten (viele Felder können Sie direkt in den Einstellungen bearbeiten);
+h.k3rl00:: <strong>Löschung</strong> Ihrer Daten (Sie können Ihr Konto in den Einstellungen löschen);
+h.1o1o4xw:: <strong>Einschränkung</strong> oder <strong>Widerspruch</strong> gegen bestimmte Verarbeitung, einschließlich Verarbeitung auf Grundlage berechtigter Interessen und Direktwerbung;
+h.128bz1y:: <strong>Einwilligung widerrufen</strong> jederzeit, ohne dass das Bisherige berührt wird;
+h.ip58cg:: <strong>Nicht einer ausschließlich auf automatisierter Verarbeitung beruhenden Entscheidung unterworfen zu sein</strong>, die rechtliche oder ähnlich erhebliche Wirkung hat;
+h.1tc26p1:: <strong>Beschwerde</strong> bei Ihrer Datenschutzbehörde einzulegen.
+h.g4jll6:: <strong>11.1 So nutzen Sie Ihre Rechte.</strong> Nutzen Sie nach Möglichkeit die Einstellungen oder schreiben Sie uns über die <a href="/contact">Kontaktseite</a> mit der E-Mail-Adresse Ihres Kontos, damit wir prüfen können, dass Sie es sind. Wir antworten innerhalb eines Monats (oder der in Ihrem Recht vorgesehenen Frist). Wir können weitere Informationen zur Identitätsprüfung verlangen und unbegründete Anträge oder solche, die wir rechtlich ablehnen dürfen, ablehnen, und wir erklären warum.
+h.l8iwx5:: <strong>11.2 Kalifornien und andere US-Bundesstaaten.</strong> Wenn Sie in Kalifornien, Colorado, Virginia oder einem anderen Bundesstaat mit Datenschutzgesetz leben, haben Sie die Rechte, die diese Gesetze gewähren, einschließlich des Rechts auf Auskunft, Zugang, Berichtigung, Löschung und Übertragung Ihrer Daten sowie des Rechts, dem Verkauf oder der Weitergabe für gezielte Werbung zu widersprechen. Wir verkaufen oder teilen personenbezogene Daten nicht auf diese Weise. Wir diskriminieren Sie nicht, wenn Sie Ihre Rechte ausüben. Sie können einen bevollmächtigten Vertreter einsetzen.
+h.1wlcuer:: <strong>11.3 Einwohner des EWR, des Vereinigten Königreichs und der Schweiz.</strong> Sie haben die obigen DSGVO-Rechte. Sie können sich bei Ihrer örtlichen Behörde beschweren; im Vereinigten Königreich ist das das Information Commissioner's Office.
+h.1y04sh7:: <strong>11.4 Andere Länder.</strong> Gewährt Ihr Land Ihnen weitere Rechte (zum Beispiel Brasilien, Kanada, die Türkei oder Australien), respektieren wir sie.
+h.1xqac5k:: 12. Ihre Daten exportieren und löschen
+h.1drwt81:: Sie können über die <a href="/contact">Kontaktseite</a> einen Export Ihrer Daten anfordern. Um Ihr Konto zu löschen, gehen Sie zu Einstellungen und dann Mein Konto. Wir löschen oder anonymisieren Ihre personenbezogenen Daten wie in Abschnitt 6 beschrieben. Manche Unterlagen, etwa zu Zahlungen und Sicherheitsfällen, werden aus den dort genannten rechtlichen Gründen aufbewahrt. Inhalte, die Sie in Servern und DMs anderer gepostet haben, können für diese sichtbar bleiben.
+h.1rt5w8k:: 13. Kinder
+h.1z0xqm5:: Gangio ist nicht für Kinder unterhalb des Mindestalters in unseren Bedingungen (13, oder höher, wo das örtliche Recht es verlangt). Wir erheben wissentlich keine personenbezogenen Daten von ihnen. Stellen wir fest, dass wir es getan haben, löschen wir das Konto und die Daten. Wenn Sie Elternteil oder Erziehungsberechtigter sind und glauben, dass Ihr Kind uns Daten gegeben hat, <a href="/contact">kontaktieren Sie uns</a>. Für Nutzer unter 18 wenden wir stärkere Standardeinstellungen für Datenschutz und Sicherheit an. Siehe <a href="/child-safety">Kinderschutz</a>.
+h.1kckvuk:: 14. Links Dritter, Bots und Server
+h.qkgrqp:: Server, Bots und Websites, die Sie über Gangio erreichen, werden von anderen mit eigenen Datenschutzpraktiken betrieben. Prüfen Sie, worauf ein Bot oder eine App zugreifen kann, bevor Sie sie autorisieren. Wir sind nicht dafür verantwortlich, was Dritte mit Daten tun, die Sie ihnen direkt geben.
+h.1qxo7vl:: 15. Änderungen dieser Erklärung
+h.1x53sxy:: Wir können diese Erklärung aktualisieren. Ist die Änderung wesentlich, teilen wir es Ihnen vorab mit, zum Beispiel per E-Mail oder in der App. Das Datum oben zeigt, wann sie zuletzt aktualisiert wurde.
+h.1fwvdws:: 16. Kontakt
+h.19e6vp5:: XCENT, LLC, 131 Continental Dr, Suite 305, Newark, DE 19713, USA. Für Datenschutzfragen oder zur Ausübung Ihrer Rechte besuchen Sie die <a href="/contact">Kontaktseite</a>.
+h.1sfqw9m:: Wie Genesis, Gang Coins, der Gang Shop, Geschenke und Server-Boosts funktionieren.
+h.1skfd9s:: Gang Coins sind eine kostenlose In-App-Belohnung ohne Geldwert. Wenn Sie sie für Shop-Artikel, Geschenke oder Server-Boosts ausgeben, erhalten Sie eine Lizenz zur Nutzung dieses Artikels in Gangio, kein Eigentum. Ausgaben werden sofort geliefert und können nicht rückgängig gemacht werden, außer wo diese Bedingungen es sagen (wie bei nicht eingelösten Geschenken). Genesis ist eine optionale kostenpflichtige Mitgliedschaft mit eigenen Regeln für Verlängerung, Kündigung und Rückerstattung. Missbrauch, Farming oder Exploits können dazu führen, dass Coins und Artikel entfernt werden.
+h.jgqi5f:: Diese Gang-Coins- und Shop-Bedingungen („Shop-Bedingungen“) gelten, wenn Sie Gang Coins verdienen, halten oder ausgeben, Artikel im Gang Shop kaufen, Geschenke senden oder erhalten, einen Server boosten oder eine Genesis-Mitgliedschaft kaufen oder halten. Sie sind Teil unserer <a href="/terms">Nutzungsbedingungen</a> und unserer <a href="/acceptable-use">Richtlinie zur akzeptablen Nutzung</a>. Rückerstattungen regelt die <a href="/refunds">Rückerstattungsrichtlinie</a>. Widerspricht etwas hier den Nutzungsbedingungen, gehen diese Shop-Bedingungen für den Gang Shop, Genesis und Gang Coins vor.
+h.1ym979j:: Sie müssen mindestens 13 Jahre alt sein (oder älter, wenn Ihr Land es verlangt) und ein Gangio-Konto in gutem Stand haben. Wenn Sie an Ihrem Wohnort noch nicht volljährig sind, sollten Sie den Shop mit Erlaubnis eines Elternteils oder Erziehungsberechtigten nutzen. Personen unter dem Alter, in dem sie rechtlich Verträge schließen können, dürfen nur mit Zustimmung eines Elternteils oder Erziehungsberechtigten bezahlen.
+h.kwpgjr:: <strong>Genesis-Coins.</strong> Genesis-Mitglieder können mit ihrer Mitgliedschaft ein Coin-Kontingent erhalten. Diese Coins sind normale Gang Coins mit denselben Regeln.
+h.1n1kh2h:: <strong>Verdiente Coins verfallen nicht, aber nicht für immer.</strong> Coins bleiben auf Ihrem Konto, solange das Konto aktiv ist. Sie gehen verloren, wenn das Konto gelöscht oder wie in Abschnitt 11 beschrieben beendet wird.
+h.1hd2xpn:: <strong>Wo man es sieht.</strong> Artikel wie Dekorationen, Rahmen und Namensstile werden anderen an den Orten angezeigt, die Gangio auswählt. Wir können einen Artikel an einem Ort ausblenden, wo er ein technisches oder Sicherheitsproblem verursacht.
+h.bz80cp:: 4. Genesis
+h.116wtn8:: <strong>4.1 Was es ist.</strong> Genesis ist eine optionale kostenpflichtige Mitgliedschaft mit mehreren Stufen. Zu den Vorteilen können eine Genesis-Markierung neben Ihrem Namen, ein monatliches Gang-Coin-Kontingent, Server-Boosts, Rabatte im Gang Shop, höhere Grenzen (zum Beispiel längere Nachrichten, größere Uploads und mehr Server) und Zugang zu höherer Anrufqualität gehören. Was jede Stufe enthält, wird vor dem Kauf auf der Genesis-Seite gezeigt. Wir können Vorteile hinzufügen, ändern oder zwischen Stufen verschieben, und manche aufgeführten Vorteile können als „demnächst“ gekennzeichnet sein; ein als „demnächst“ gekennzeichneter Vorteil gehört erst zu dem, was Sie kaufen, wenn er veröffentlicht ist.
+h.16b8ihp:: <strong>4.2 Preis und Zeitraum.</strong> Preis, Währung, Länge des Zeitraums und bei einem Abonnement das Verlängerungsdatum werden vor der Zahlung an der Kasse angezeigt. Sofern die Kasse nichts anderes angibt, enthalten die Preise die anfallenden Steuern.
+h.1tbqlpe:: <strong>4.3 Abonnements verlängern sich.</strong> Wird Genesis als Abonnement angeboten, verlängert es sich automatisch für denselben Zeitraum zum an der Kasse angezeigten Preis, bis Sie kündigen. Sie stimmen dem zu, wenn Sie das Abonnement beginnen, und wir oder der Zahlungsanbieter können Sie vor der Verlängerung erinnern, wo das Gesetz es verlangt.
+h.edxvq3:: <strong>4.4 Befristete Pässe und Geschenke.</strong> Ein Genesis-Pass für einen festen Zeitraum, auch ein geschenkter, verlängert sich nicht und endet, wenn der Zeitraum endet. Wenn Sie einen Pass kaufen oder erhalten, während Sie bereits Genesis haben, wird er, wo das System es erlaubt, nach dem aktuellen Zeitraum angehängt.
+h.2sz7xo:: <strong>4.5 Kündigung.</strong> Sie können ein Abonnement jederzeit in den Einstellungen kündigen. Die Kündigung wird zum Ende des bereits bezahlten Zeitraums wirksam; bis dahin behalten Sie die Vorteile. Das Löschen Ihres Kontos beendet das Abonnement ebenfalls.
+h.114ntmo:: <strong>4.6 Fehlgeschlagene Zahlungen.</strong> Lässt sich eine Verlängerung nicht einziehen, endet Ihre Mitgliedschaft am Ende des letzten bezahlten Zeitraums. Der Zahlungsanbieter kann es vorher erneut versuchen.
+h.1efn1uu:: <strong>4.7 Preisänderungen.</strong> Ändern wir den Preis eines bestehenden Abonnements, teilen wir es Ihnen vorab mit, und der neue Preis gilt ab der ersten Verlängerung nach der Mitteilung. Wenn Sie nicht einverstanden sind, kündigen Sie vor dieser Verlängerung.
+h.a7l78q:: <strong>4.8 Herabstufung und Ende einer Mitgliedschaft.</strong> Endet eine Mitgliedschaft, enden davon abhängige Vorteile. Artikel, die Sie mit Gang Coins erhalten haben, bleiben auf Ihrem Konto. Dinge, die von der Stufe abhängen, wie das Überschreiten einer kostenlosen Grenze, kehren zur kostenlosen Grenze zurück; Inhalte über einer neuen Grenze werden nicht gelöscht, aber Sie können möglicherweise keine weiteren hinzufügen, bis Sie darunter sind. Ein Server-Boost, der mit Genesis kam, kann mit ihm enden.
+h.10ddlhr:: <strong>4.9 Keine Garantie.</strong> Genesis gibt Ihnen keine Rechte gegenüber anderen Nutzern, befreit Sie nicht von den Regeln und garantiert nicht, dass eine bestimmte Funktion bleibt.
+h.506q65:: 5. Geschenke
+h.1sk38wx:: Sie können einem Freund Coins, Shop-Artikel oder Genesis schenken. Die Coins verlassen Ihr Wallet, wenn Sie das Geschenk senden.
+h.1ja7hwv:: Ein mit Geld bezahltes Genesis-Geschenk folgt der Rückerstattungsrichtlinie, einschließlich ihrer Regeln für nicht eingelöste Geschenke.
+h.283il8:: 6. Server-Boosts
+h.1cteijt:: Coins, die Sie in den Boost-Pool eines Servers einzahlen, werden verbraucht, um diesen Server geboostet zu halten. Jeder Boost dauert 30 Tage. Beiträge können nicht auf einen anderen Server übertragen oder zurückgegeben werden, auch nicht, wenn der Server gelöscht wird, Sie ihn verlassen oder entfernt werden. Boost-Vorteile hängen von der Stufe des Servers ab und können sich im Lauf der Zeit ändern. Boosts, die mit einer Genesis-Mitgliedschaft kommen, können auf der Boost-Seite eines Servers auf diesen gesetzt werden und mit dem Ende der Mitgliedschaft enden. Ein Boost gehört zu dem Server, auf dem er platziert wurde, und ein Servereigentümer kann nicht gezwungen werden, einen Booster zu behalten.
+h.qaiztb:: 7. Herausforderungen und Belohnungen
+h.1ceosot:: Von Zeit zu Zeit veranstalten wir Herausforderungen (zum Beispiel „Kaufe deinen ersten Shop-Artikel“), die einen Gang-Coin-Bonus zahlen. Jede Herausforderung zahlt einmal pro Person. Wir entscheiden, wann eine Herausforderung abgeschlossen ist, und können Herausforderungen jederzeit ändern oder beenden.
+h.col32a:: 8. Zahlungen
+h.gxcip:: <strong>8.1 Anbieter.</strong> Zahlungen für Genesis und andere kostenpflichtige Artikel werden von Zahlungsdienstleistern Dritter abgewickelt und, wenn Sie über einen App-Store kaufen, von diesem Store. Wir erhalten oder speichern keine vollständigen Kartennummern. Der Anbieter eines Kaufs wird an der Kasse und auf Ihrem Beleg angezeigt.
+h.fr8an1:: <strong>8.2 Steuern.</strong> Steuern wie MwSt. oder Umsatzsteuer werden, wo sie anfallen, an der Kasse angezeigt.
+h.1gmigva:: <strong>8.3 Belege.</strong> Sie erhalten einen Beleg per E-Mail von uns oder vom Zahlungsanbieter. Bewahren Sie ihn auf, falls Sie zu einer Abbuchung fragen müssen.
+h.2tnkdk:: <strong>8.4 Betrug.</strong> Wir können Käufe ablehnen, stornieren oder rückgängig machen, von denen wir begründet glauben, dass sie betrügerisch, mit gestohlenen Zahlungsmethoden oder unter Verstoß gegen diese Bedingungen erfolgt sind.
+h.wq23tv:: 9. Rückerstattung und Widerruf
+h.1mv1nb6:: Genesis und andere kostenpflichtige Käufe fallen unter die <a href="/refunds">Rückerstattungsrichtlinie</a>, die auch das Widerrufsrecht für Verbraucher in der EU und im Vereinigten Königreich erklärt. Käufe mit Gang Coins werden nicht in Geld erstattet, können aber in den in der Rückerstattungsrichtlinie genannten Fällen rückgängig gemacht werden.
+h.6x78pu:: 10. Fairplay
+h.v5mfd6:: Das Farmen von Coins mit Bots, Skripten, Spam, mehreren Konten oder Exploits verstößt gegen diese Bedingungen und unsere <a href="/acceptable-use">Richtlinie zur akzeptablen Nutzung</a>. Stellen wir Missbrauch fest, können wir Coins und Artikel entfernen, Wallets zurücksetzen oder Konten sperren. Auch die Nutzung gestohlener Zahlungsmethoden oder der Missbrauch von Rückerstattungen und Zahlungsstreitigkeiten ist Missbrauch.
+h.1yl5cvw:: 11. Wenn Ihr Konto endet
+h.18fqpyg:: Wenn Sie Ihr Konto löschen oder es wegen Regelverstößen beendet wird, gehen Ihre Gang Coins, Artikel und Geschenke verloren. Sie werden nicht erstattet oder auf ein anderes Konto übertragen. Wird ein Konto deaktiviert statt gelöscht, wird alles für den Zeitraum aufbewahrt, in dem Sie es reaktivieren können. Beenden wir Ihr Konto ohne Ihr Verschulden, erklärt die Rückerstattungsrichtlinie, was erstattet wird.
+h.mtin1u:: 12. Änderungen dieser Bedingungen
+h.14imwdj:: Rückerstattungsrichtlinie
+h.oo2g4i:: Wann und wie Sie Ihr Geld für Genesis, Gang-Coins-Käufe und Boosts zurückbekommen.
+h.2fsrce:: Wenn Sie in der EU, im Vereinigten Königreich oder an einem anderen Ort mit gesetzlichem Widerrufsrecht leben, haben Sie es. Überall sonst können Sie innerhalb von 7 Tagen eine Rückerstattung Ihres ersten Genesis-Kaufs verlangen, wenn Sie seine Vorteile nicht genutzt haben, und wir erstatten Käufe immer, die irrtümlich, doppelt abgebucht wurden oder nicht funktioniert haben. Sie können ein Abonnement jederzeit kündigen und es bis zum Ende des bezahlten Zeitraums behalten.
+h.1uurne7:: Diese Rückerstattungsrichtlinie erklärt, wann Sie Ihr Geld für etwas, das Sie bei Gangio gekauft haben, zurückbekommen können und wie Sie es verlangen. Sie ist Teil unserer <a href="/terms">Nutzungsbedingungen</a> und wirkt mit den <a href="/paid-services">Gang-Coins- und Shop-Bedingungen</a> zusammen. Gang Coins selbst sind eine kostenlose In-App-Belohnung und werden nicht gekauft, daher gibt es für verdiente Coins nichts zu erstatten.
+h.1mbr1se:: 1. Was diese Richtlinie abdeckt
+h.1t4drrx:: <strong>Genesis</strong>, unsere kostenpflichtige Mitgliedschaft: Abonnements, befristete Pässe und geschenkte Pässe.
+h.1nfhlhu:: Mit Geld gekaufte <strong>Server-Boosts</strong>, wo angeboten.
+h.1dh5sr2:: <strong>Andere kostenpflichtige digitale Artikel</strong>, die wir von Zeit zu Zeit gegen Geld verkaufen.
+h.yajm6q:: Artikel, die Sie im Gang Shop mit Gang Coins kaufen, fallen unter die Gang-Coins- und Shop-Bedingungen (siehe Abschnitt 7 unten).
+h.1a7nite:: 2. Ihre gesetzlichen Rechte haben Vorrang
+h.o8qtp8:: <strong>2.1</strong> Nichts in dieser Richtlinie nimmt Ihnen Rechte, die Ihnen das Recht Ihres Landes als Verbraucher gibt. Wo diese Rechte besser sind als diese Richtlinie, gelten sie.
+h.15yxut:: <strong>2.2 Verbraucher in der EU, im EWR und im Vereinigten Königreich: 14-tägiges Widerrufsrecht.</strong> Wenn Sie im Europäischen Wirtschaftsraum oder im Vereinigten Königreich leben, haben Sie normalerweise das Recht, einen Fernabsatzkauf innerhalb von 14 Tagen ohne Angabe von Gründen zu widerrufen. Digitale Inhalte und digitale Dienstleistungen, die sofort beginnen, sind ein Sonderfall: Wenn Sie ausdrücklich verlangen, dass wir sofort beginnen, und bestätigen, dass Sie das Widerrufsrecht verlieren, sobald der Dienst begonnen hat (wir bitten Sie, dies an der Kasse zu bestätigen), endet das Widerrufsrecht, wenn wir mit der Bereitstellung beginnen. Laufen die 14 Tage und Sie haben nicht verlangt, dass der Dienst sofort beginnt, können Sie innerhalb dieser Frist widerrufen und erhalten eine volle Rückerstattung. Wenn Sie verlangt haben, dass wir sofort beginnen, und dann innerhalb der 14 Tage widerrufen, zahlen Sie einen anteiligen Betrag für das, was Sie bereits genutzt haben.
+h.hfi5ta:: <strong>2.3 Andere Orte.</strong> Manche Länder und Staaten gewähren für Abonnements und digitale Güter ähnliche oder andere Kündigungs- oder Erstattungsrechte. Diese Rechte gelten, wie das Gesetz es vorsieht.
+h.eifudw:: <strong>2.4 Mangelhaft oder nicht wie beschrieben.</strong> Wenn etwas, das Sie gekauft haben, nicht funktioniert, nicht geliefert wird oder wesentlich von unserer Beschreibung abweicht, haben Sie Anspruch auf Behebung oder Rückerstattung, was auch immer sonst in dieser Richtlinie steht.
+h.9t6mwi:: 3. Abonnements
+h.1er56gz:: <strong>3.1 Kündigung.</strong> Sie können ein Abonnement jederzeit in den Einstellungen kündigen. Die Kündigung stoppt die nächste Verlängerung. Sie behalten Ihre Genesis-Vorteile bis zum Ende des bereits bezahlten Zeitraums. Die Kündigung ist selbst keine Rückerstattung.
+h.11q4cjc:: <strong>3.2 Verlängerungsabbuchungen.</strong> Wir zeigen Preis, Länge des Zeitraums und Verlängerungsdatum, bevor Sie ein Abonnement beginnen, und Verlängerungserinnerungen können gesendet werden, wo das Gesetz sie verlangt. Wurde Ihnen eine Verlängerung berechnet, die Sie nicht wollten, kontaktieren Sie uns innerhalb von 7 Tagen nach dieser Abbuchung, und wir erstatten diese Verlängerung, wenn Sie die Vorteile des neuen Zeitraums nicht genutzt haben.
+h.1cp5sap:: <strong>3.3 Abbuchung nach der Kündigung.</strong> Wenn Sie rechtzeitig gekündigt haben und trotzdem belastet wurden, erstatten wir die Abbuchung vollständig.
+h.1tx7kge:: <strong>3.4 Preisänderungen.</strong> Erhöhen wir den Preis Ihres Abonnements, teilen wir es Ihnen vorher mit. Wenn Sie kündigen, bevor der neue Preis gilt, wird er Ihnen nicht berechnet.
+h.165fry3:: 4. Erstattungsanspruch außerhalb gesetzlicher Rechte
+h.etg5vx:: <strong>4.1 Erstkauf, 7 Tage.</strong> Sie können innerhalb von 7 Tagen nach dem Kauf eine volle Rückerstattung Ihres ersten Genesis-Kaufs verlangen, wenn Sie seine Vorteile nicht in nennenswerter Weise genutzt haben (zum Beispiel keine monatlichen Gang Coins abgeholt, die Genesis-Vorteile der Stufe nicht genutzt, die mitgelieferten Boosts nicht verwendet und nicht begonnen haben, daraus zu verschenken).
+h.qwnf64:: <strong>4.2 Immer erstattet.</strong> Wir erstatten vollständig:
+h.1k3ji4s:: einen Kauf, der doppelt, irrtümlich oder in falscher Höhe abgebucht wurde;
+h.dx0wco:: einen Kauf, der nicht auf Ihr Konto geliefert wurde und den wir nicht in angemessener Zeit beheben konnten;
+h.1l3q5bt:: einen Kauf, der ohne Ihre Erlaubnis auf Ihrem Konto getätigt wurde, wenn Sie uns umgehend informiert und Ihr Konto gesichert haben (siehe Abschnitt 6);
+h.7ly25f:: einen Kauf einer Person unter dem Alter, in dem sie Verträge schließen kann, ohne Zustimmung eines Elternteils oder Erziehungsberechtigten, wo das Gesetz ein Recht auf Erstattung gibt;
+h.zgifw9:: den ungenutzten Zeitraum einer kostenpflichtigen Mitgliedschaft oder eines anderen kostenpflichtigen Artikels, wenn wir Ihr Konto ohne Ihr Verschulden beenden, den Dienst nicht mehr anbieten oder das, wofür Sie bezahlt haben, entfernen oder wesentlich verschlechtern.
+h.1cdk8xc:: <strong>4.3 Nicht erstattet.</strong> Sofern das Gesetz nichts anderes sagt, erstatten wir nicht:
+h.1xk1z8u:: einen Genesis-Zeitraum, der bereits genutzt wird, über die obigen Fälle hinaus, weil es sich um eine sofort erbrachte digitale Dienstleistung handelt;
+h.5rlowd:: Käufe, bei denen das Konto wegen Regelverstößen geschlossen oder gebannt wurde;
+h.18hlvaw:: Vorteile, die Sie ausgegeben oder verbraucht haben, wie Boosts, die bereits auf einen Server angewendet wurden, bereits ausgegebene Gang Coins oder bereits eingelöste Geschenke;
+h.npqbfq:: einen Sinneswandel nach den oben genannten Zeiträumen;
+h.17xogn9:: Preisunterschiede durch Währungsumrechnung, Ihre Bank oder gesetzlich vorgeschriebene Steuern.
+h.1xh68nz:: <strong>5.1</strong> Ein geschenkter Genesis-Pass oder ein mit Geld gekauftes Geschenk gehört dem Empfänger, sobald es eingelöst ist. Wird ein Geschenk nicht innerhalb von 14 Tagen eingelöst, verfällt es; der Absender kann uns bitten, ein nicht eingelöstes Geschenk gegen das gezahlte Geld zu erstatten, und wo Geschenke mit Gang Coins gemacht wurden, gehen die Coins automatisch an den Absender zurück.
+h.6db01s:: <strong>5.2</strong> Ein eingelöstes Geschenk kann dem Absender nicht erstattet werden, aber wenn es nicht funktioniert, können Empfänger und Absender uns nach Abschnitt 2.4 kontaktieren.
+h.yf46fm:: 6. Nicht autorisierte Käufe und Zahlungsstreitigkeiten
+h.j6pkqo:: <strong>6.1</strong> Wurde ein Kauf ohne Ihre Erlaubnis auf Ihrem Konto oder Ihrer Karte getätigt, teilen Sie es uns so schnell wie möglich über die <a href="/contact">Kontaktseite</a> mit, ändern Sie Ihr Passwort und melden Sie sich von anderen Sitzungen ab. Wir untersuchen es und erstatten, was wir als nicht autorisiert belegen können.
+h.1qw04kp:: <strong>6.2 Rückbuchungen.</strong> Bitte kontaktieren Sie uns, bevor Sie bei Ihrer Bank eine Streitigkeit eröffnen. Eine offene Streitigkeit kann dazu führen, dass wir die an die angefochtene Zahlung geknüpften Vorteile bis zur Klärung aussetzen, und eine zu Ihren Gunsten entschiedene Streitigkeit beendet die daran geknüpften Vorteile. Wiederholte unbegründete Streitigkeiten können zur Schließung des Kontos führen.
+h.173f8u6:: 7. Mit Gang Coins gekaufte Artikel
+h.1h1cw8l:: Gang Coins haben keinen Geldwert, daher werden Käufe damit nicht in Geld erstattet. Ein Kauf mit Gang Coins kann rückgängig gemacht und die Coins können zurückgegeben werden, wenn der Artikel nicht geliefert wurde, doppelt abgebucht wurde oder ein von uns verursachter Fehler war. Nicht eingelöste Geschenke geben ihre Coins nach 14 Tagen an den Absender zurück. Siehe die <a href="/paid-services">Gang-Coins- und Shop-Bedingungen</a>.
+h.kfd8uj:: 8. So verlangen Sie eine Rückerstattung
+h.a96d1m:: Schreiben Sie uns über die <a href="/contact">Kontaktseite</a> mit derselben E-Mail-Adresse wie Ihr Gangio-Konto.
+h.e9qb7k:: Nennen Sie uns Ihren Benutzernamen, was Sie gekauft haben, wann, und die Bestell- oder Belegreferenz, falls Sie sie haben.
+h.21p5wt:: Sagen Sie, warum Sie fragen, damit wir das Problem beheben können, falls es eines gibt.
+h.hvcx1j:: Wenn Sie über einen App-Store oder eine andere Plattform gekauft haben, die die Zahlung selbst einzieht (zum Beispiel Apple, Google oder eine Zahlungsplattform), hat dieses Unternehmen möglicherweise ein eigenes Erstattungsverfahren, und in manchen Fällen kann nur es die Zahlung erstatten. Wir sagen Ihnen, wenn das der Fall ist und wie Sie es erreichen.
+h.1ve0lck:: 9. Wie wir Ihre Anfrage bearbeiten
+h.1iiwkwy:: <strong>9.1 Zeit.</strong> Wir antworten innerhalb von 5 Werktagen. Genehmigen wir eine Rückerstattung, beginnen wir sofort damit.
+h.513hdl:: <strong>9.2 Gleiche Methode.</strong> Wir erstatten auf die ursprüngliche Zahlungsmethode. Banken und Zahlungsanbieter brauchen meist 5 bis 10 Werktage, um sie anzuzeigen, manchmal länger, je nachdem.
+h.2pppgu:: <strong>9.3 Was mit den Vorteilen geschieht.</strong> Wird eine Zahlung erstattet, enden die damit verbundenen Vorteile: die Genesis-Mitgliedschaft oder der Pass, das Stufenabzeichen und die Vorteile, die dazugehörten, und die davon abhängigen Dinge. Artikel und Boosts, die Sie bereits genutzt haben, werden zusammen damit entfernt, soweit sie aus der erstatteten Zahlung stammen.
+h.1cuv2jo:: <strong>9.4 Teilerstattungen.</strong> Wo das Gesetz Ihnen den Widerruf erlaubt, Sie aber begonnen haben, den Dienst zu nutzen, können wir den Teil des Preises erstatten, der nach Abzug eines angemessenen Betrags für das Genutzte übrig bleibt.
+h.1y6b05a:: <strong>9.5 Erklärung.</strong> Wenn wir ablehnen, erklären wir warum. Sie können eine unbeteiligte Person bitten, die Entscheidung erneut zu prüfen, und Sie können jederzeit Ihre gesetzlichen Rechte und, wenn Sie Verbraucher in der EU sind, die Online-Streitbeilegungsplattform der Europäischen Kommission nutzen.
+h.1eqgaq8:: 10. Missbrauch
+h.1u3kr84:: Wir können Rückerstattungen ablehnen und nach den Bedingungen weitere Maßnahmen ergreifen, wo klarer Missbrauch vorliegt, etwa wiederholtes Kaufen, Nutzen und Erstatten oder Erstattungsanträge auf Grundlage falscher Angaben.
+h.15ws8w5:: 11. Änderungen dieser Richtlinie
+h.189102n:: Wir können diese Rückerstattungsrichtlinie aktualisieren. Für einen Kauf gilt die Fassung, die beim Kauf in Kraft war, es sei denn, die neue ist für Sie besser. Wesentliche Änderungen werden vorab angekündigt.
+h.at0594:: 12. Kontakt
+h.1kf82vp:: Fragen zu einer Rückerstattung oder Abbuchung? <a href="/contact">Kontaktieren Sie uns</a>, wir helfen Ihnen.
+h.3ezhhd:: Kinderschutz
+h.p8gjms:: Wie Gangio Minderjährige schützt und was wir gegen sexuellen Missbrauch und sexuelle Ausbeutung von Kindern tun.
+h.156lez7:: Wir haben Nulltoleranz gegenüber Material über sexuellen Kindesmissbrauch und gegenüber jeder sexuellen Annäherung an Minderjährige. Wir entfernen es, bannen das Konto, sichern Beweise und melden es den Behörden. Minderjährige erhalten strengere Standardeinstellungen, und Eltern und Erziehungsberechtigte können uns jederzeit erreichen.
+h.1km72nn:: Diese Seite beschreibt, wie XCENT, LLC („Gangio“) daran arbeitet, Kinder und Jugendliche auf Gangio zu schützen. Sie ist Teil unserer <a href="/terms">Nutzungsbedingungen</a> und wirkt mit den <a href="/guidelines">Community-Richtlinien</a> und dem <a href="/safety">Sicherheitszentrum</a> zusammen.
+h.14l1cjr:: 1. Unsere Haltung
+h.2xx430:: <strong>1.1</strong> Sexueller Missbrauch und sexuelle Ausbeutung von Kindern jeder Art ist auf Gangio verboten. Wir haben Nulltoleranz dagegen.
+h.q518bl:: <strong>1.2</strong> Das umfasst jedes visuelle, schriftliche, Audio- oder generierte Material, das eine Person unter 18 sexualisiert, sei es ein echtes Foto oder Video, eine Zeichnung, ein Cartoon, ein computergeneriertes oder KI-erzeugtes Bild, eine Geschichte oder als Scherz bezeichnet. Das Teilen, Erbitten, Tauschen, Verlinken, Bewerben oder Besprechen, wie man solches Material bekommt, ist genauso erfasst.
+h.1x5iuqy:: 2. Was nicht erlaubt ist
+h.100gc4x:: Material über sexuellen Kindesmissbrauch (CSAM) und jeder Versuch, es zu beschaffen, zu teilen oder zu bewerben.
+h.1ipq41f:: Grooming: sich einem Minderjährigen zu sexuellen Zwecken nähern, einen Minderjährigen um sexuelle Bilder oder ein Treffen bitten oder Vertrauen aufbauen, um ihn zu missbrauchen.
+h.f7p8re:: Sexualisierte Gespräche über Minderjährige, mit ihnen oder vor ihnen, einschließlich Rollenspielen, die Minderjährige sexualisieren.
+h.2v8nt3:: Sextortion: damit zu drohen, Bilder eines Minderjährigen zu teilen, um ihn zu etwas zu zwingen oder zum Zahlen.
+h.1irb7hr:: Minderjährige zu Selbstverletzung, gefährlichen Challenges oder dem Konsum von Drogen, Alkohol oder Tabak zu ermutigen.
+h.4qv9pz:: Server, Profile, Avatare, Banner oder Namen, die Minderjährige sexualisieren.
+h.4hlh5q:: Zu versuchen, das Alter einer Person herauszufinden, um einen Minderjährigen ins Visier zu nehmen.
+h.gc0ten:: 3. Was wir tun, wenn wir es finden
+h.buazro:: Wir entfernen den Inhalt und alle Kopien, die wir finden können.
+h.1trgntw:: Wir bannen das Konto dauerhaft und blockieren, wo möglich, die verwendeten Netzwerkadressen, und wir schließen Server, die zu diesem Zweck existieren.
+h.155bv9k:: Wir sichern Beweise, wie das Gesetz es verlangt, und Meldungen an die Behörden.
+h.16cb6sf:: Wir melden offensichtliche sexuelle Ausbeutung von Kindern, wie das US-Recht es verlangt, an das National Center for Missing &amp; Exploited Children (NCMEC) und an andere zuständige Stellen und arbeiten mit gültigen Anfragen der Strafverfolgung zusammen.
+h.1lbl7s5:: Diese Banns werden im Einspruch nicht aufgehoben, außer zur Korrektur einer Verwechslung.
+h.a9o5h7:: 4. Wie wir es finden
+h.11x5zy6:: <strong>Meldungen:</strong> Nutzermeldungen zum Kinderschutz werden zuerst geprüft, wo möglich rund um die Uhr.
+h.wjuiml:: <strong>Automatisierte Werkzeuge:</strong> Uploads werden mit Datenbanken bekannten illegalen Materials und durch automatisierte Erkennung von Missbrauchsmustern geprüft, und markierte Inhalte gehen an die menschliche Prüfung.
+h.nwwyg1:: <strong>Proaktive Prüfung:</strong> Unser Team untersucht Server und Konten, die gemeldet werden oder Warnzeichen zeigen.
+h.rhav89:: 5. Schutz für Minderjährige
+h.1azc804:: <strong>5.1 Mindestalter.</strong> Sie müssen mindestens 13 sein, oder älter, wo das örtliche Recht es verlangt. Erfahren wir, dass ein Konto jemand Jüngerem gehört, schließen wir es.
+h.jbfnu5:: <strong>5.2 Stärkere Standardeinstellungen für unter 18.</strong> Konten, die angeben, jemandem unter 18 zu gehören, erhalten sicherere Standardeinstellungen, zum Beispiel einen Filter für explizite Bilder in DMs, begrenzten Kontakt von Fremden und keinen Zugang zu altersbeschränkten Bereichen. Inhalte für Erwachsene dürfen einer Person unter 18 nie gezeigt werden.
+h.1d39xia:: <strong>5.3 Altersbeschränkte Bereiche.</strong> Bereiche, die für Erwachsene gekennzeichnet sind, können nur von Personen geöffnet werden, die bestätigen, alt genug zu sein, und Inhalte für Erwachsene sind in öffentlichen Kanälen, Avataren oder Profilen nicht erlaubt.
+h.1diy0sq:: <strong>5.4 Werkzeuge für alle.</strong> Sie können Personen blockieren, stummschalten, Direktnachrichten von Personen abschalten, mit denen Sie keinen Server teilen, einschränken, wer Sie als Freund hinzufügen darf, jede Nachricht melden und jeden Server verlassen.
+h.1quhroh:: <strong>5.5 Serverregeln.</strong> Servereigentümer müssen diese Regeln in ihren Servern befolgen und alles entfernen, was sie verletzt. Server, die das nicht tun, können geschlossen werden.
+h.35vmjb:: 6. Ratschläge für junge Menschen
+h.r29mwt:: Gib keine persönlichen Informationen wie deine Adresse, Schule oder Telefonnummer an Leute weiter, die du nicht kennst.
+h.1y6cc9i:: Wenn dich jemand um Bilder bittet, dich bittet, Geheimnisse zu bewahren, oder du dich unwohl fühlst, hör auf, antworte nicht und sag es einer vertrauten erwachsenen Person.
+h.ffht3l:: Blockiere und melde die Person. Du bekommst keinen Ärger, wenn du es uns sagst.
+h.1vg9hhm:: Wenn du in Gefahr bist, wende dich sofort an den örtlichen Notruf.
+h.1jl8drf:: 7. Ratschläge für Eltern und Erziehungsberechtigte
+h.o6na3y:: Sprechen Sie mit Ihrem Kind darüber, mit wem es chattet und was es teilt, und vereinbaren Sie gemeinsam Regeln.
+h.wnmb0a:: Sehen Sie sich gemeinsam die Datenschutz- und Sicherheitseinstellungen an und stellen Sie sicher, dass sein Konto ein korrektes Geburtsdatum hat.
+h.1ue7228:: Wissen Sie, wie man meldet und blockiert. Zeigen Sie ihm, wo die Melden-Schaltfläche ist.
+h.5uys55:: Wenn Sie glauben, dass Ihr Kind ins Visier genommen wurde, bewahren Sie die Beweise auf (Screenshots mit Benutzernamen und Datum) und melden Sie es uns und der Polizei.
+h.1932rmr:: Sie können uns über die <a href="/contact">Kontaktseite</a> bitten, das Konto Ihres Kindes zu löschen, oder uns ein Konto eines Kindes unterhalb des Mindestalters melden.
+h.uupnuw:: 8. Wo es Hilfe gibt
+h.w69bon:: Melden Sie uns: Nutzen Sie die Option Melden in der App oder die <a href="/contact">Kontaktseite</a>.
+h.i94yvg:: Vereinigte Staaten: <a href="https://report.cybertip.org" target="_blank" rel="noopener noreferrer">NCMEC CyberTipline</a>. Ist ein Kind in unmittelbarer Gefahr, rufen Sie Ihre örtliche Notrufnummer an.
+h.1695sc1:: Anderswo: Das Netzwerk <a href="https://www.inhope.org" target="_blank" rel="noopener noreferrer">INHOPE</a> listet Hotlines in vielen Ländern auf.
+h.143exy4:: Wenn du mit jemandem sprechen möchtest, suche eine örtliche Kinder- und Jugendhotline.
+h.ht2grm:: 9. Kontakt
+h.12drla5:: Bei allem zum Kinderschutz besuchen Sie die <a href="/contact">Kontaktseite</a>. Dringende Meldungen unmittelbarer Gefahr sollten zuerst an den Notruf gehen.
+h.1ds4mlc:: Rechtliche Anfragen
+h.1q1ssml:: Wie Sie Gangio eine rechtliche Mitteilung, einen Löschantrag oder eine Anfrage einer Behörde senden.
+h.1iec0mr:: Nutzen Sie die Kontaktseite, um das richtige Team zu erreichen. Wir prüfen jede gültige Anfrage, verlangen ein ordnungsgemäßes Rechtsverfahren, bevor wir Nutzerdaten weitergeben, informieren Nutzer über Anfragen, wenn das Gesetz es erlaubt, und entfernen keine Inhalte ohne gültigen Grund.
+h.4sk037:: Diese Seite erklärt, wie Personen, Unternehmen und Behörden rechtliche Anfragen an XCENT, LLC („Gangio“) senden können. Sie ergänzt Abschnitt 10 unserer <a href="/terms">Nutzungsbedingungen</a> und unserer <a href="/privacy">Datenschutzerklärung</a>. Wenn Sie nur einen Regelverstoß wie Belästigung melden möchten, nutzen Sie die Melden-Schaltfläche in der App.
+h.hxyivm:: 1. Was wohin zu senden ist
+h.1058hua:: Anfrage
+h.14gwhko:: Wohin
+h.11ladit:: Meldungen von Urheberrechts- oder Markenverletzungen
+h.1sef843:: Die <a href="/contact">Kontaktseite</a>, wählen Sie „Rechtliches“
+h.1d1i24j:: Inhalte, die in Ihrem Land illegal sind
+h.1hopx42:: Anfragen von Behörden nach Nutzerdaten
+h.hj3r6m:: Die <a href="/contact">Kontaktseite</a>, wählen Sie „Strafverfolgung“
+h.1iwmo2g:: Datenschutz- und Datenanfragen von Nutzern
+h.jpti08:: Die <a href="/contact">Kontaktseite</a>, wählen Sie „Datenschutz“
+h.j7y3y0:: Notfälle zum Kinderschutz
+h.1j6ikpb:: Zuerst Ihr örtlicher Notruf, dann die <a href="/contact">Kontaktseite</a>
+h.tsbf4b:: Rechtliche Zustellung
+h.9r32rw:: XCENT, LLC, 131 Continental Dr, Suite 305, Newark, DE 19713, USA, mit einer Kopie über die Kontaktseite
+h.olkex8:: Wir können eine Zustellung allein per E-Mail nicht akzeptieren, es sei denn, das Recht Ihres Landes erlaubt es und wir haben es vorab vereinbart. Wir schreiben auf Englisch; wir können Sie um Übersetzungen bitten.
+h.1pupbdy:: 2. Mitteilungen über illegale Inhalte und Urheberrechtsverletzungen
+h.vzrxl0:: <strong>2.1 Was enthalten sein muss.</strong> Eine gültige Mitteilung hat diese Teile:
+h.1ql5za5:: Ihren Namen, Ihre Funktion und Kontaktdaten sowie das Unternehmen oder die Person, für die Sie handeln;
+h.i1n07i:: genaue Links oder Fundorte des Inhalts (Server, Kanal, Nachrichtenlink, Profil-ID), damit wir ihn finden können;
+h.1wiewmt:: bei Urheberrecht eine Beschreibung des Werks und wo es zu sehen ist, bei Marken die Eintragung;
+h.zxge3f:: warum der Inhalt rechtswidrig ist oder verletzt und welches Gesetz oder Recht betroffen ist;
+h.6bhp4w:: eine Erklärung, dass Sie nach Treu und Glauben annehmen, die Nutzung sei vom Inhaber, seinem Vertreter oder dem Gesetz nicht gestattet;
+h.acf0ji:: eine Erklärung, wo das Gesetz es verlangt unter Strafandrohung wegen Falschaussage, dass die Mitteilung richtig ist und dass Sie Inhaber oder zur Vertretung des Inhabers befugt sind;
+h.1fcg086:: Ihre handschriftliche oder elektronische Unterschrift.
+h.1i8ydcu:: <strong>2.2 Was wir tun.</strong> Wir prüfen Mitteilungen und entfernen oder beschränken, wenn sie gültig sind, den Inhalt, meist innerhalb weniger Werktage, bei schweren Fällen schneller. Wir informieren den Nutzer, der ihn gepostet hat, und geben ihm eine Möglichkeit zu antworten. Unvollständige Mitteilungen können zurückgegeben werden, und wir können Details anfordern. Wir entfernen keine rechtmäßigen Inhalte, nur weil jemand uns darum bittet.
+h.equna0:: <strong>2.3 Gegendarstellungen.</strong> Ein Nutzer, dessen Inhalt entfernt wurde, kann eine Gegendarstellung senden, die erklärt, warum die Entfernung ein Fehler war. Ist sie gültig, können wir den Inhalt wiederherstellen, es sei denn, der Anspruchsteller erhebt Klage. Siehe die Bedingungen, Abschnitt 10.
+h.24m3ge:: <strong>2.4 Wiederholte Verletzer.</strong> Wir schließen die Konten von Personen, die wiederholt verletzen.
+h.1vtem52:: <strong>2.5 Falsche Mitteilungen.</strong> Wissentlich falsche oder missbräuchliche Mitteilungen verstoßen gegen die Bedingungen und können für den Absender rechtliche Folgen haben.
+h.180jlid:: 3. Beschränkungen nach örtlichem Recht
+h.gcc5ug:: Ist ein Inhalt nur in einem Land rechtswidrig, können wir den Zugriff dort beschränken, statt ihn überall zu entfernen, wenn das technisch möglich und ausreichend ist. Wir prüfen die Anordnung oder Mitteilung, ob sie gültig und verhältnismäßig ist und ob sie mit Menschenrechten kollidiert, bevor wir handeln. Wo wir können und das Gesetz es erlaubt, informieren wir den betroffenen Nutzer.
+h.1begj16:: 4. Anfragen von Behörden nach Nutzerdaten
+h.oopdzj:: <strong>4.1 Erforderliches Verfahren.</strong> Wir verlangen ein gültiges Rechtsverfahren, bevor wir Informationen über unsere Nutzer herausgeben. In den Vereinigten Staaten bedeutet das eine Vorladung, einen Gerichtsbeschluss oder einen Durchsuchungsbefehl, der den angeforderten Daten angemessen ist. Anfragen aus anderen Ländern sollten über ein Rechtshilfeabkommen oder einen anderen rechtmäßigen Weg kommen oder eine Anfrage sein, die nach dem für uns geltenden Recht gültig ist.
+h.1d50wrg:: <strong>4.2 Was wir geben können.</strong>
+h.115qv94:: <strong>Grundlegende Teilnehmerinformationen</strong> (wie Benutzername, E-Mail-Adresse, Erstellungsdatum und letzte IP-Adressen) mit einer gültigen Vorladung oder Entsprechendem;
+h.1fzzga8:: <strong>Inhalte</strong> (wie Nachrichten) nur mit einem gültigen Durchsuchungsbefehl oder Entsprechendem, das das Gesetz dafür verlangt.
+h.urhz6a:: <strong>4.3 Prüfung.</strong> Wir prüfen, ob jede Anfrage gültig, eng gefasst und spezifisch ist. Wir lehnen Anfragen ab oder weisen sie zurück, die zu weit gefasst sind, keine Rechtsgrundlage haben oder mit den Rechten von Nutzern kollidieren. Wir geben nur heraus, was die Anfrage rechtlich verlangt und was wir haben.
+h.liz9gj:: <strong>4.4 Den Nutzer informieren.</strong> Wir informieren den Nutzer über eine Anfrage nach seinen Daten, bevor wir sie herausgeben, es sei denn, es ist uns rechtlich untersagt, die Anfrage ist ein Notfall oder betrifft den Kinderschutz, oder die Information könnte jemanden gefährden.
+h.1cji4gp:: <strong>4.5 Notfälle.</strong> Wenn wir nach Treu und Glauben annehmen, dass unmittelbare Gefahr für Leben oder schwere Verletzung besteht, können wir begrenzte Informationen mit den Behörden teilen, ohne das Verfahren abzuwarten. Senden Sie Notfallanfragen mit der Kennzeichnung „Notfall“ und den Tatsachen, die die Gefahr zeigen.
+h.uni0nc:: <strong>4.6 Sicherung.</strong> Auf gültige Anfrage einer Behörde können wir bestimmte Kontodaten 90 Tage aufbewahren, einmal verlängerbar, während ein Rechtsverfahren erwirkt wird.
+h.1l4wbtv:: <strong>4.7 Meldungen zum Kinderschutz.</strong> Wir melden sexuelle Ausbeutung von Kindern, wie das Gesetz es verlangt, an das National Center for Missing &amp; Exploited Children und teilen mit ihm, was das Gesetz verlangt.
+h.1cun3t0:: 5. Transparenz
+h.ru9shq:: Wir können Informationen über die rechtlichen Anfragen, die wir erhalten, und wie wir sie behandelt haben, in zusammengefasster Form veröffentlichen, wenn unser Dienst wächst.
+h.4ctcn2:: 6. Anfragen von Nutzern zu ihren Daten
+h.108m8j9:: Nutzer, die ihre Daten einsehen, exportieren oder löschen möchten, sollten Abschnitt 11 der <a href="/privacy">Datenschutzerklärung</a> folgen. Wir können einen Identitätsnachweis verlangen.
+h.7g58o4:: 7. Kontakt
+h.1djbg17:: Nutzen Sie die <a href="/contact">Kontaktseite</a>. Bitte geben Sie genug Details, damit wir handeln können, und verwenden Sie für jede Angelegenheit dieselbe Sprache und denselben Betreff, damit sie das richtige Team erreicht.
+h.p0ykdq:: Open Source
+h.1prp3sq:: Gangio basiert auf freier Software. Hier sind die Lizenzen, der Quellcode und die Danksagungen.
+h.29qeir:: Gangios Web-App, Server und Desktop-App basieren auf Stoat (früher Revolt), freier Software unter der GNU-AGPLv3-Lizenz. Sie können die Lizenz lesen, den Quellcode erhalten und sehen, welche weitere Open-Source-Arbeit wir nutzen.
+h.1e5sepv:: Gangio gäbe es nicht ohne die Menschen, die freie Software entwickeln und teilen. Diese Seite listet die wichtigsten Lizenzen und Danksagungen für die Software und Inhalte in Gangio auf. Der Name Gangio, das Logo und die Grafiken gehören XCENT, LLC und werden von diesen Lizenzen nicht erfasst, sofern nicht anders angegeben.
+h.1dw7lsy:: 1. Stoat (früher Revolt) und die AGPLv3-Lizenz
+h.wqypl0:: <strong>1.1</strong> Gangios Web-App, Backend-Dienste und Desktop-App basieren auf <a href="https://stoat.chat" target="_blank" rel="noopener noreferrer">Stoat</a> (früher bekannt als Revolt), einer Open-Source-Chat-Plattform. Stoats Software steht unter der <strong>GNU Affero General Public License, Version 3 (AGPLv3)</strong>, ebenso unsere Änderungen daran.
+h.pngpd7:: <strong>1.2 Ihre Rechte.</strong> Die AGPLv3 gibt Ihnen das Recht, die Software zu nutzen, zu studieren, zu ändern und weiterzugeben. Wenn Sie eine geänderte Version für andere über ein Netzwerk betreiben, müssen Sie ihnen den Quellcode Ihrer Version unter derselben Lizenz anbieten. Den vollständigen Lizenztext lesen Sie hier: <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener noreferrer">gnu.org/licenses/agpl-3.0.html</a>.
+h.6awmrl:: <strong>1.3 Quellcode.</strong> Der Quellcode von Gangio ist auf <a href="https://github.com/Gangio-App" target="_blank" rel="noopener noreferrer">GitHub</a> verfügbar. Wenn Sie den Quellcode von etwas, das Sie nutzen, nicht finden, fragen Sie uns über die <a href="/contact">Kontaktseite</a>, und wir helfen.
+h.2v76w6:: <strong>1.4 Was die Lizenz nicht abdeckt.</strong> Die AGPLv3 deckt die Software ab. Sie gibt Ihnen nicht das Recht, unseren Namen, unser Logo oder unsere Marke so zu verwenden, dass der Eindruck entsteht, wir würden Sie befürworten, und sie ändert nicht die <a href="/terms">Nutzungsbedingungen</a>, die für die Nutzung des gehosteten Dienstes gelten.
+h.1cwd4vp:: <strong>1.5 Urheberrecht.</strong> Das Urheberrecht an der ursprünglichen Software liegt bei den Entwicklern und Mitwirkenden von Stoat / Revolt, und das Urheberrecht an unseren Änderungen bei deren Autoren. Lizenzhinweise in den Quelldateien bleiben bestehen.
+h.944kbr:: 2. Weitere Open-Source-Komponenten
+h.15eukx1:: Gangio nutzt viele weitere Open-Source-Bibliotheken, jede unter ihrer eigenen Lizenz (wie MIT, Apache 2.0, BSD und ISC). Ihre Hinweise sind in unseren Quellcode-Repositories und in den Apps enthalten. Einige der sichtbarsten:
+h.lfl1tz:: <strong>SolidJS</strong>, das Interface-Framework (MIT-Lizenz);
+h.1czgw9x:: <strong>Panda CSS</strong> für das Styling (MIT-Lizenz);
+h.1ig4wi2:: <strong>Lingui</strong> für Übersetzungen (MIT-Lizenz);
+h.r4r5w:: <strong>Twemoji</strong>, Emoji-Grafiken, Copyright Twitter, Inc. und weitere Mitwirkende, lizenziert unter CC BY 4.0;
+h.140ejoj:: <strong>Emojibase</strong>, Emoji-Namen und Schlüsselwörter (MIT-Lizenz);
+h.13jksv6:: <strong>Material Symbols</strong>, Icons von Google (Apache-2.0-Lizenz).
+h.15wv3tz:: Die vollständige Liste der Abhängigkeiten und ihrer Lizenzen finden Sie in den Lock-Dateien und Lizenzdateien der Repositories.
+h.10gi3m3:: 3. Schriften und Grafiken
+h.1ig2p4b:: Einige von uns genutzte Schriften sind Open-Source-Schriften unter der SIL Open Font License. Illustrationen, 3D-Räume, Avatar-Dekorationen, Abzeichen und Shop-Artikel werden von uns oder von Künstlern erstellt, mit denen wir arbeiten, und Ihnen nur zur Nutzung in Gangio lizenziert, wie in den <a href="/paid-services">Gang-Coins- und Shop-Bedingungen</a> beschrieben.
+h.c05fox:: 4. Plattform- und Markenhinweise
+h.1n6w3hw:: Der Android-Roboter wurde aus einem von Google erstellten und geteilten Werk reproduziert oder verändert und wird gemäß den Bedingungen der Creative Commons 3.0 Attribution License verwendet.
+h.uz9wvd:: Apple, das Apple-Logo, iPhone, iPad, Mac, macOS und App Store sind Marken von Apple Inc., eingetragen in den USA und anderen Ländern.
+h.1fvol6v:: Google Play und das Google-Play-Logo sind Marken von Google LLC.
+h.1gpx5q1:: Windows und Microsoft Store sind Marken der Microsoft-Unternehmensgruppe.
+h.1km1f64:: Alle anderen Namen und Logos sind Marken ihrer jeweiligen Inhaber. Ihre Verwendung hier bedeutet nicht, dass sie uns befürworten.
+h.1laofoj:: 5. Ein Lizenzproblem melden
+h.1t6bx4w:: Wenn Sie glauben, dass wir eine Danksagung versäumt oder eine Lizenz verletzt haben, teilen Sie es uns bitte über die <a href="/contact">Kontaktseite</a> mit. Wir sehen es uns schnell an und beheben es.
+h.1xv69f:: 6. Mitwirken
+h.1rjna8m:: Code-Beiträge, Fehlerberichte und Übersetzungen sind willkommen. Wie Sie mitmachen, sehen Sie in unserer <a href="https://github.com/Gangio-App" target="_blank" rel="noopener noreferrer">GitHub-Organisation</a>. Mit Ihrem Beitrag stimmen Sie zu, dass er unter derselben Lizenz wie das Projekt lizenziert wird, in das er einfließt.

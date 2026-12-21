@@ -139,3 +139,22 @@ footer{border:0;background:radial-gradient(ellipse at 50% 140%,#411b86,transpare
 .download .flight{width:min(92%,460px);margin-bottom:20px}
 }
 .download .flight .spirit{top:-5%;right:1%}.download .flight .phone{bottom:1%;right:3%}
+
+footer .notes{margin:34px 0 0;padding-top:22px;border-top:1px solid #c6afff21;display:grid;gap:8px;max-width:880px}
+footer .notes p{margin:0;font-size:12.5px;line-height:1.6;color:#a79dc4}
+footer .notes a{color:#cbbcff;text-decoration:underline;text-underline-offset:3px}
+footer .notes a:hover{color:#fff}
+/* mobile footer: two tidy columns instead of accordions */
+@media(max-width:550px){
+footer{padding-top:48px}
+footer .links{display:grid;grid-template-columns:1fr 1fr;gap:28px 18px}
+footer .links .site-brand{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:22px;border-bottom:1px solid #ffffff1f}
+footer .links .site-brand .mark{width:92px}
+footer .links details{border:0}
+footer .links summary{padding:0;margin:0 0 6px;pointer-events:none;cursor:default;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#a991ff}
+footer .links summary:after{display:none}
+footer .links details a{margin:0;padding:7px 0;font-size:15px;color:#e6e1fa}
+footer .notes{margin-top:26px;padding-top:18px;gap:10px}
+footer .notes p{font-size:11px;line-height:1.55;color:#8f86ad}
+footer .end{margin-top:30px;padding-top:18px;font-size:12px}
+}

@@ -7,7 +7,8 @@ import { styled } from "styled-system/jsx";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { CONFIGURATION } from "@revolt/common";
-import { iconSize, Button, Column, Header, Text, main } from "@revolt/ui";
+import { iconSize, Header, main } from "@revolt/ui";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import MdExplore from "@material-design-icons/svg/filled/explore.svg?component-solid";
 import { BiRegularCheckCircle, BiSolidCheckCircle } from "solid-icons/bi";
 
@@ -152,6 +153,15 @@ export function Discover() {
     });
   }
 
+  const items = () => (bots() ? botResults().length : sorted().length);
+  const initials = (name: string) => (name.trim()[0] ?? "?").toUpperCase();
+  /** a steady tint per name, so servers without a banner still look different */
+  const tint = (name: string) => {
+    let h = 0;
+    for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 360;
+    return `hsl(${230 + (h % 90)} 38% 26%)`;
+  };
+
   return (
     <Base>
       <Header placement="primary">
@@ -166,191 +176,192 @@ export function Discover() {
           class: content(),
         }}
       >
-        <Column gap="lg" class={css({ width: "min(1100px, 100%)" })}>
-          <section class="directory">
-            <h1><Show when={bots()} fallback={<Trans>Find your community</Trans>}><Trans>Find bots</Trans></Show></h1>
-            <form onSubmit={e => {e.preventDefault(); void search();}}>
-              <input type="search" value={query()} aria-label={t`Search`}
-                placeholder={bots() ? t`Search bots` : t`Search servers`}
-                onInput={e => setQuery(e.currentTarget.value)} />
-              <button type="submit"><Trans>Search</Trans></button>
-            </form>
+        <div class="dc">
+          <section class="dc-hero">
+            <div class="dc-hero-text">
+              <h1>
+                <Show when={bots()} fallback={<Trans>Find your community</Trans>}>
+                  <Trans>Find bots</Trans>
+                </Show>
+              </h1>
+              <p>
+                <Show
+                  when={bots()}
+                  fallback={<Trans>Public servers to hang out, play and build things together.</Trans>}
+                >
+                  <Trans>Public bots that add music, moderation, games and more to your server.</Trans>
+                </Show>
+              </p>
+              <form
+                class="dc-search"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void search();
+                }}
+              >
+                <Symbol size={22}>search</Symbol>
+                <input
+                  type="search"
+                  value={query()}
+                  aria-label={t`Search`}
+                  placeholder={bots() ? t`Search bots` : t`Search servers`}
+                  onInput={(e) => setQuery(e.currentTarget.value)}
+                />
+                <button type="submit">
+                  <Trans>Search</Trans>
+                </button>
+              </form>
+            </div>
           </section>
-          <div class="directory-tabs">
-            <button aria-pressed={!bots()} onClick={() => navigate("/discover/servers")}><Trans>Servers</Trans></button>
-            <button aria-pressed={bots()} onClick={() => navigate("/discover/bots")}><Trans>Bots</Trans></button>
+
+          <div class="dc-bar">
+            <div class="dc-seg" role="tablist">
+              <button role="tab" aria-selected={!bots()} onClick={() => navigate("/discover/servers")}>
+                <Symbol size={18}>groups</Symbol>
+                <Trans>Servers</Trans>
+              </button>
+              <button role="tab" aria-selected={bots()} onClick={() => navigate("/discover/bots")}>
+                <Symbol size={18}>smart_toy</Symbol>
+                <Trans>Bots</Trans>
+              </button>
+            </div>
+            <div class="dc-meta">
+              <Show when={submitted()}>
+                <button class="dc-chip" onClick={() => search("")} aria-label={t`Clear search`}>
+                  {submitted()}
+                  <Symbol size={16}>close</Symbol>
+                </button>
+              </Show>
+              <Show when={!loading() && typeof total() === "number"}>
+                <span class="dc-count">
+                  {total()} <Show when={bots()} fallback={<Trans>servers</Trans>}><Trans>bots</Trans></Show>
+                </span>
+              </Show>
+              <Show when={!bots()}>
+                <label class="dc-sort">
+                  <Symbol size={18}>sort</Symbol>
+                  <select aria-label={t`Sort loaded servers`} value={sort()} onChange={(e) => setSort(e.currentTarget.value)}>
+                    <option value="recommended">{t`Recommended`}</option>
+                    <option value="members">{t`Most members`}</option>
+                    <option value="name">A–Z</option>
+                  </select>
+                </label>
+              </Show>
+            </div>
+          </div>
+
+          <Show when={error()}>
+            <div class="dc-note" role="alert">
+              <Symbol size={22}>error</Symbol>
+              <span>
+                <Trans>Couldn't load the directory.</Trans>
+              </span>
+              <button onClick={() => search(submitted())}>
+                <Trans>Try again</Trans>
+              </button>
+            </div>
+          </Show>
+
+          <div class="dc-grid">
+            <Show when={loading() && items() === 0}>
+              <For each={[1, 2, 3, 4, 5, 6]}>{() => <div class="dc-card dc-skel" aria-hidden="true" />}</For>
+            </Show>
+
+            <Show when={bots()}>
+              <For each={botResults()}>
+                {(bot) => (
+                  <article class="dc-card">
+                    <div class="dc-banner dc-banner-bot" />
+                    <div class="dc-body">
+                      <div class="dc-icon">
+                        <Show when={bot.avatar} fallback={<span>{initials(bot.username)}</span>}>
+                          <img alt="" src={mediaUrl("avatars", bot.avatar)} loading="lazy" />
+                        </Show>
+                      </div>
+                      <h2 class="dc-name">
+                        <span>{bot.username}</span>
+                        <span class="dc-tag">BOT</span>
+                      </h2>
+                      <Show when={bot.description}>
+                        <p class="directory-description">{bot.description}</p>
+                      </Show>
+                      <button class="dc-join" onClick={() => navigate(`/bot/${bot.id}`)}>
+                        <Trans>View</Trans>
+                      </button>
+                    </div>
+                  </article>
+                )}
+              </For>
+            </Show>
+
             <Show when={!bots()}>
-              <select aria-label={t`Sort loaded servers`} value={sort()} onChange={e => setSort(e.currentTarget.value)}>
-                <option value="recommended"><Trans>Recommended</Trans></option>
-                <option value="members"><Trans>Most members</Trans></option>
-                <option value="name">A–Z</option>
-              </select>
+              <For each={sorted()}>
+                {(server) => (
+                  <article class="dc-card">
+                    <div
+                      class="dc-banner"
+                      style={{
+                        "background-color": tint(server.name),
+                        "background-image": server.banner ? `url(${mediaUrl("banners", server.banner)})` : undefined,
+                      }}
+                    />
+                    <div class="dc-body">
+                      <div class="dc-icon">
+                        <Show when={server.icon} fallback={<span>{initials(server.name)}</span>}>
+                          <img alt="" src={mediaUrl("icons", server.icon)} loading="lazy" />
+                        </Show>
+                      </div>
+                      <h2 class="dc-name">
+                        <ServerBadge flags={server.flags} />
+                        <span>{server.name}</span>
+                      </h2>
+                      <Show when={typeof server.memberCount === "number"}>
+                        <div class="dc-members">
+                          <Symbol size={16}>person</Symbol>
+                          {server.memberCount?.toLocaleString()} <Trans>members</Trans>
+                        </div>
+                      </Show>
+                      <Show when={server.description}>
+                        <p class="directory-description">{server.description}</p>
+                      </Show>
+                      <button
+                        class="dc-join"
+                        disabled={!server.inviteCode}
+                        onClick={() =>
+                          server.inviteCode ? joinByInvite(server.inviteCode).catch(showError) : undefined
+                        }
+                      >
+                        <Trans>Join</Trans>
+                      </button>
+                    </div>
+                  </article>
+                )}
+              </For>
             </Show>
           </div>
-          <Show when={submitted()}>
-            <button class="directory-reset" onClick={() => search("")}>{submitted()} ×</button>
-          </Show>
-          <Show when={error()}>
-            <Text class="label" size="small">
-              {error()}
-            </Text>
-          </Show>
 
-          <Show when={loading()}>
-            <Text class="label" size="small">
-              <Trans>Loading…</Trans>
-            </Text>
-          </Show>
-
-          <Switch>
-            <Match when={location.pathname === "/discover/bots"}>
-              <CardsGrid>
-                <For each={botResults()}>
-                  {(bot) => (
-                    <Card>
-                      <CardBody>
-                        <CardHeader>
-                          <CardIconWrap>
-                            <Show when={bot.avatar} fallback={<CardIconFallback />}>
-                              <CardIcon
-                                alt=""
-                                src={mediaUrl("avatars", bot.avatar)}
-                                loading="lazy"
-                              />
-                            </Show>
-                          </CardIconWrap>
-
-                          <Column gap="none" class={css({ minWidth: 0 })}>
-                            <Text class="title" size="medium">
-                              {bot.username}
-                            </Text>
-                          </Column>
-                        </CardHeader>
-
-                        <Show when={bot.description}>
-                          <p class="directory-description">{bot.description}</p>
-                        </Show>
-
-                        <CardActions>
-                          <Button
-                            variant="tonal"
-                            onPress={() => navigate(`/bot/${bot.id}`)}
-                          >
-                            <Trans>View</Trans>
-                          </Button>
-                        </CardActions>
-                      </CardBody>
-                    </Card>
-                  )}
-                </For>
-              </CardsGrid>
-            </Match>
-            <Match when={location.pathname === "/discover/servers"}>
-              <CardsGrid>
-                <For each={sorted()}>
-                  {(server) => (
-                    <Card>
-                      <CardBanner
-                        style={{
-                          "background-image": server.banner
-                            ? `url(${mediaUrl("banners", server.banner)})`
-                            : undefined,
-                        }}
-                      />
-
-                      <CardBody>
-                        <CardHeader>
-                          <ServerBadge flags={server.flags} />
-                          <CardIconWrap>
-                            <Show
-                              when={server.icon}
-                              fallback={<CardIconFallback />}
-                            >
-                              <CardIcon
-                                alt=""
-                                src={mediaUrl("icons", server.icon)}
-                                loading="lazy"
-                              />
-                            </Show>
-                          </CardIconWrap>
-
-                          <Column gap="none" class={css({ minWidth: 0 })}>
-                            <Text class="title" size="medium">
-                              {server.name}
-                            </Text>
-                            <Show when={typeof server.memberCount === "number"}>
-                              <Text class="label" size="small">
-                                <Trans>Members:</Trans> {server.memberCount}
-                              </Text>
-                            </Show>
-                          </Column>
-                        </CardHeader>
-
-                        <Show when={server.description}>
-                          <p class="directory-description">{server.description}</p>
-                        </Show>
-
-                        <CardActions>
-                          <Button
-                            variant="tonal"
-                            isDisabled={!server.inviteCode}
-                            onPress={() =>
-                              server.inviteCode
-                                ? joinByInvite(server.inviteCode).catch(showError)
-                                : undefined
-                            }
-                          >
-                            <Trans>Join</Trans>
-                          </Button>
-                        </CardActions>
-                      </CardBody>
-                    </Card>
-                  )}
-                </For>
-              </CardsGrid>
-            </Match>
-          </Switch>
-
-          <Show
-            when={
-              !loading() &&
-              (location.pathname === "/discover/bots"
-                ? botResults().length === 0
-                : results().length === 0)
-            }
-          >
-            <Text class="label" size="small">
-              <Switch>
-                <Match when={location.pathname === "/discover/bots"}>
+          <Show when={!loading() && !error() && items() === 0}>
+            <div class="dc-empty">
+              <Symbol size={44}>travel_explore</Symbol>
+              <b>
+                <Show when={bots()} fallback={<Trans>No servers found.</Trans>}>
                   <Trans>No bots found.</Trans>
-                </Match>
-                <Match when={location.pathname !== "/discover/bots"}>
-                  <Trans>No servers found.</Trans>
-                </Match>
-              </Switch>
-            </Text>
+                </Show>
+              </b>
+              <span>
+                <Trans>Try a different word, or clear the search.</Trans>
+              </span>
+            </div>
           </Show>
 
-          <Show
-            when={
-              !loading() &&
-              (location.pathname === "/discover/bots" ? botsHasMore() : hasMore())
-            }
-          >
-            <Row class={css({ justifyContent: "center" })}>
-              <Button
-                variant="tonal"
-                onPress={() =>
-                  location.pathname === "/discover/bots"
-                    ? fetchBots(page() + 1, true)
-                    : fetchServers(page() + 1, true)
-                }
-              >
+          <Show when={!loading() && (bots() ? botsHasMore() : hasMore())}>
+            <div class="dc-more">
+              <button onClick={() => (bots() ? fetchBots(page() + 1, true) : fetchServers(page() + 1, true))}>
                 <Trans>Load more</Trans>
-              </Button>
-            </Row>
+              </button>
+            </div>
           </Show>
-        </Column>
+        </div>
       </div>
     </Base>
   );
@@ -387,8 +398,7 @@ const Base = styled("div", {
 const content = () =>
   css({
     ...main.raw(),
-    padding: "20px clamp(12px, 3vw, 36px) 48px",
-    gap: "24px",
+    padding: "20px clamp(12px, 3vw, 36px) 56px",
     alignItems: "center",
     justifyContent: "flex-start",
   });
@@ -397,102 +407,6 @@ const HeaderIcon = styled("div", {
   base: {
     display: "grid",
     placeItems: "center",
-  },
-});
-
-const Row = styled("div", {
-  base: {
-    display: "flex",
-    gap: "12px",
-    alignItems: "center",
-  },
-});
-
-const CardsGrid = styled("div", {
-  base: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 290px), 1fr))",
-    gap: "16px",
-    width: "100%",
-  },
-});
-
-const Card = styled("div", {
-  base: {
-    overflow: "hidden",
-    display: "flex", flexDirection: "column", minWidth: 0,
-    borderRadius: "18px",
-    transition: "border-color .16s, transform .16s",
-    _hover: { borderColor: "var(--md-sys-color-primary)", transform: "translateY(-2px)" },
-    background: "var(--md-sys-color-surface-variant)",
-    color: "var(--md-sys-color-on-surface)",
-    border: "1px solid var(--md-sys-color-outline-variant)",
-  },
-});
-
-const CardBanner = styled("div", {
-  base: {
-    height: "138px",
-    backgroundImage: "linear-gradient(125deg,#302952,#785aff)",
-    width: "100%",
-    backgroundSize: "cover",
-    backgroundPosition: "center",
-    backgroundColor: "var(--md-sys-color-surface)",
-  },
-});
-
-const CardBody = styled("div", {
-  base: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "10px",
-    padding: "18px", flex: 1,
-  },
-});
-
-const CardHeader = styled("div", {
-  base: {
-    display: "flex",
-    gap: "12px",
-    alignItems: "center",
-    minWidth: 0,
-  },
-});
-
-const CardActions = styled("div", {
-  base: {
-    display: "flex",
-    marginTop: "auto", justifyContent: "flex-end",
-  },
-});
-
-const CardIconWrap = styled("div", {
-  base: {
-    width: "44px",
-    height: "44px",
-    borderRadius: "999px",
-    overflow: "hidden",
-    flex: "0 0 auto",
-    background: "var(--md-sys-color-surface)",
-    display: "grid",
-    placeItems: "center",
-    border: "1px solid var(--md-sys-color-outline-variant)",
-  },
-});
-
-const CardIcon = styled("img", {
-  base: {
-    width: "100%",
-    height: "100%",
-    objectFit: "cover",
-  },
-});
-
-const CardIconFallback = styled("div", {
-  base: {
-    width: "100%",
-    height: "100%",
-    background: "var(--md-sys-color-surface-variant)",
   },
 });
 

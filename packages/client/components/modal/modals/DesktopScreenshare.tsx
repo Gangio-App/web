@@ -1,4 +1,5 @@
 import { createResource, createSignal, For, Show, createEffect, onCleanup } from "solid-js";
+import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 import { Dialog, DialogProps, Button } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
@@ -16,6 +17,7 @@ type DesktopSource = {
 };
 
 export function DesktopScreenshareModal(props: DialogProps & Modals & { type: "desktop_screenshare" }) {
+  const { t } = useLingui();
   const [tab, setTab] = createSignal<TabType>("Applications");
 
   const fetchSources = async () => {
@@ -66,206 +68,207 @@ export function DesktopScreenshareModal(props: DialogProps & Modals & { type: "d
     <Dialog
       show={props.show}
       onClose={handlePropClose}
-      title={
-        <div style={{ display: "flex", "align-items": "center", gap: "var(--gap-sm)" }}>
-          Share your screen
-          <span style={{ 
-            background: "var(--md-sys-color-primary)", 
-            color: "var(--md-sys-color-on-primary)", 
-            "font-size": "0.75rem", 
-            padding: "2px 8px", 
-            "border-radius": "var(--borderRadius-full)", 
-            "font-weight": 700, 
-            "letter-spacing": "0.5px", 
-            "text-transform": "uppercase" 
-          }}>
-            New
-          </span>
-        </div>
-      }
-      actions={[{ text: "Cancel", onClick: handleClose }]}
+      title={<Trans>Share your screen</Trans>}
+      actions={[{ text: t`Cancel`, onClick: handleClose }]}
+      minWidth={720}
     >
-      <div style={{ width: "800px", "max-width": "100%", height: "550px", display: "flex", "flex-direction": "column" }}>
-        <TabsContainer>
+      <Wrap>
+        <Segments role="tablist">
           <For each={TABS}>
-            {t => (
-              <TabButton active={tab() === t} onClick={() => setTab(t)}>
-                {t}
-              </TabButton>
+            {(id) => (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab() === id}
+                data-on={tab() === id ? "" : undefined}
+                onClick={() => setTab(id)}
+              >
+                {id === "Applications" ? t`Applications` : t`Entire Screen`}
+              </button>
             )}
           </For>
-        </TabsContainer>
+        </Segments>
 
-        <div style={{ padding: "0 var(--gap-md) var(--gap-sm)", color: "var(--md-sys-color-on-surface-variant)", "font-size": "0.85rem", display: "flex", "align-items": "center", gap: "var(--gap-xs)" }}>
+        <Tip>
           <Symbol size={16}>info</Symbol>
-          <span>Tip: If a game is missing or turns black when you click away, use <b>Borderless Fullscreen</b>. Audio is supported on <b>GANGIO</b> Desktop.</span>
-        </div>
+          <span>
+            <Trans>
+              Game missing or black when you click away? Switch it to Borderless Fullscreen. Audio sharing works in the Gangio desktop app.
+            </Trans>
+          </span>
+        </Tip>
 
-        <Show when={!sources.loading} fallback={<div style={{ padding: "var(--gap-xl)", "text-align": "center" }}>Loading sources...</div>}>
-          <GridWrapper>
+        <Show
+          when={sources.latest}
+          fallback={
+            <Empty>
+              <Trans>Loading sources…</Trans>
+            </Empty>
+          }
+        >
+          <Show
+            when={filteredSources().length}
+            fallback={
+              <Empty>
+                <Trans>Nothing to share here yet.</Trans>
+              </Empty>
+            }
+          >
             <Grid>
               <For each={filteredSources()}>
-                {source => {
-                  const isValidThumbnail = source.thumbnailDataUrl && source.thumbnailDataUrl.length > 30;
-                  const isValidAppIcon = source.appIconDataUrl && source.appIconDataUrl.length > 30;
+                {(source) => {
+                  const hasThumb = () => !!source.thumbnailDataUrl && source.thumbnailDataUrl.length > 30;
+                  const hasIcon = () => !!source.appIconDataUrl && source.appIconDataUrl.length > 30;
                   return (
-                   <ThumbnailContainer onClick={() => handleSelect(source.id, source.name)}>
-                     <ThumbnailImageWrapper>
-                       <Show 
-                         when={isValidThumbnail} 
-                         fallback={<Symbol size={48} style={{ opacity: 0.15, "position": "absolute" }}>screenshot_monitor</Symbol>}
-                       >
-                          <ThumbnailImage 
+                    <Source type="button" onClick={() => handleSelect(source.id, source.name)}>
+                      <div class="shot">
+                        <Show when={hasThumb()} fallback={<Symbol size={40}>screenshot_monitor</Symbol>}>
+                          <img
                             src={source.thumbnailDataUrl}
-                            onError={(e: any) => { e.currentTarget.style.opacity = '0'; }}
+                            alt=""
+                            onError={(e) => {
+                              e.currentTarget.style.opacity = "0";
+                            }}
                           />
-                       </Show>
-                       <Show when={isValidAppIcon}>
-                         <AppIconOverlay 
-                           src={source.appIconDataUrl!} 
-                           onError={(e: any) => { e.currentTarget.style.opacity = '0'; }}
-                         />
-                       </Show>
-                     </ThumbnailImageWrapper>
-                     <ThumbnailName>{source.name}</ThumbnailName>
-                   </ThumbnailContainer>
+                        </Show>
+                        <Show when={hasIcon()}>
+                          <img
+                            class="app"
+                            src={source.appIconDataUrl!}
+                            alt=""
+                            onError={(e) => {
+                              e.currentTarget.style.opacity = "0";
+                            }}
+                          />
+                        </Show>
+                      </div>
+                      <span class="name">{source.name}</span>
+                    </Source>
                   );
                 }}
               </For>
             </Grid>
-          </GridWrapper>
+          </Show>
         </Show>
-      </div>
+      </Wrap>
     </Dialog>
   );
 }
 
-const TabsContainer = styled("div", {
+const Wrap = styled("div", {
+  base: {
+    width: "min(720px, 86vw)",
+    height: "min(500px, 66vh)",
+    display: "flex",
+    flexDirection: "column",
+    gap: "12px",
+    minHeight: 0,
+  },
+});
+
+const Segments = styled("div", {
   base: {
     display: "flex",
-    gap: "var(--gap-sm)",
-    borderBottom: "1px solid var(--md-sys-color-outline-variant)",
-    marginBottom: "var(--gap-md)",
-  }
-});
+    gap: "4px",
+    padding: "4px",
+    borderRadius: "12px",
+    background: "var(--md-sys-color-surface-container-highest)",
+    alignSelf: "flex-start",
 
-const TabButton = styled("button", {
-  base: {
-    padding: "var(--gap-sm) var(--gap-md)",
-    cursor: "pointer",
-    fontWeight: 600,
-    color: "var(--md-sys-color-on-surface-variant)",
-    background: "transparent",
-    borderBottom: "2px solid transparent",
-    transition: "color 0.2s, border-bottom 0.2s",
-    
-    _hover: {
-      color: "var(--md-sys-color-on-surface)",
-      background: "var(--md-sys-color-surface-container-highest)",
-      borderRadius: "var(--borderRadius-sm) var(--borderRadius-sm) 0 0",
-    }
+    "& button": {
+      padding: "7px 18px",
+      borderRadius: "9px",
+      fontSize: "14px",
+      fontWeight: 600,
+      cursor: "pointer",
+      background: "transparent",
+      color: "var(--md-sys-color-on-surface-variant)",
+      transition: "background .15s, color .15s",
+    },
+    "& button:hover": { color: "var(--md-sys-color-on-surface)" },
+    "& button[data-on]": { background: "#7C5CFF", color: "#fff" },
   },
-  variants: {
-    active: {
-      true: {
-        color: "var(--md-sys-color-primary)",
-        borderBottom: "2px solid var(--md-sys-color-primary)",
-      }
-    }
-  }
 });
 
-const GridWrapper = styled("div", {
+const Tip = styled("div", {
   base: {
-    flexGrow: 1,
-    overflowY: "auto",
-    padding: "var(--gap-md)",
-  }
+    display: "flex",
+    alignItems: "flex-start",
+    gap: "8px",
+    fontSize: "13px",
+    lineHeight: 1.4,
+    color: "var(--md-sys-color-on-surface-variant)",
+    "& svg, & span:first-child": { flexShrink: 0, marginTop: "1px" },
+  },
+});
+
+const Empty = styled("div", {
+  base: {
+    flex: 1,
+    display: "grid",
+    placeItems: "center",
+    color: "var(--md-sys-color-on-surface-variant)",
+    fontSize: "14px",
+  },
 });
 
 const Grid = styled("div", {
   base: {
+    flex: 1,
+    minHeight: 0,
+    overflowY: "auto",
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
-    gap: "var(--gap-lg)",
-  }
+    gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))",
+    gridAutoRows: "max-content",
+    gap: "12px",
+    paddingRight: "4px",
+  },
 });
 
-const ThumbnailContainer = styled("div", {
+const Source = styled("button", {
   base: {
     display: "flex",
     flexDirection: "column",
+    gap: "8px",
+    padding: "6px 6px 10px",
+    borderRadius: "14px",
     cursor: "pointer",
-    borderRadius: "var(--borderRadius-lg)",
+    textAlign: "left",
     background: "var(--md-sys-color-surface-container)",
-    border: "2px solid transparent",
-    transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
-    boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
-    overflow: "hidden", // clip image and names flush!
-    
-    _hover: {
-      transform: "translateY(-4px)",
+    boxShadow: "inset 0 0 0 1px var(--md-sys-color-outline-variant)",
+    transition: "box-shadow .15s, background .15s",
+
+    "&:hover": {
       background: "var(--md-sys-color-surface-container-high)",
-      border: "2px solid var(--md-sys-color-primary)",
-      boxShadow: "0 12px 24px rgba(0,0,0,0.3)",
-      "& img:first-of-type": {
-        filter: "brightness(1.05)",
-      }
+      boxShadow: "inset 0 0 0 2px #7C5CFF",
     },
-    
-    _active: {
-      transform: "translateY(-1px)",
-      boxShadow: "0 6px 16px rgba(0,0,0,0.2)",
-    }
-  }
-});
-
-const ThumbnailImageWrapper = styled("div", {
-  base: {
-    position: "relative",
-    width: "100%",
-    aspectRatio: "16/9",
-    background: "var(--md-sys-color-surface-container-highest)",
-    borderBottom: "1px solid var(--md-sys-color-outline-variant)",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-  }
-});
-
-const ThumbnailImage = styled("img", {
-  base: {
-    width: "100%",
-    height: "100%",
-    objectFit: "cover",
-    filter: "brightness(0.95)",
-    transition: "filter 0.2s",
-  }
-});
-
-const AppIconOverlay = styled("img", {
-  base: {
-    position: "absolute",
-    bottom: "var(--gap-sm)",
-    right: "var(--gap-sm)",
-    width: "28px",
-    height: "28px",
-    padding: "2px",
-    borderRadius: "var(--borderRadius-sm)",
-    boxShadow: "0 4px 12px rgba(0,0,0,0.5)",
-    background: "var(--md-sys-color-surface)",
-  }
-});
-
-const ThumbnailName = styled("div", {
-  base: {
-    fontSize: "0.9rem",
-    fontWeight: 500,
-    color: "var(--md-sys-color-on-surface)",
-    whiteSpace: "nowrap",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    textAlign: "center",
-    padding: "var(--gap-sm)",
-  }
+    "& .shot": {
+      position: "relative",
+      aspectRatio: "16 / 9",
+      borderRadius: "9px",
+      overflow: "hidden",
+      background: "var(--md-sys-color-surface-container-highest)",
+      display: "grid",
+      placeItems: "center",
+      color: "var(--md-sys-color-on-surface-variant)",
+    },
+    "& .shot > img:first-child": { width: "100%", height: "100%", objectFit: "cover" },
+    "& .app": {
+      position: "absolute",
+      right: "6px",
+      bottom: "6px",
+      width: "24px",
+      height: "24px",
+      borderRadius: "6px",
+    },
+    "& .name": {
+      padding: "0 6px",
+      fontSize: "13px",
+      fontWeight: 600,
+      color: "var(--md-sys-color-on-surface)",
+      whiteSpace: "nowrap",
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+    },
+  },
 });

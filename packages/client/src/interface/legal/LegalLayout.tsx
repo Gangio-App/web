@@ -27,7 +27,7 @@ const URLS = {
   signup: "/login/create",
   login: "/login",
   donate: "https://buymeacoffee.com/korybantes",
-  bluesky: "https://bsky.app/profile/gangio.pro",
+  bluesky: "https://bsky.app/profile/gangio.chat",
   github: "https://github.com/Gangio-App",
 };
 

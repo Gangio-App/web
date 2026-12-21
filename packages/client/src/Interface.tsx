@@ -1,4 +1,4 @@
-import { createSignal, JSX, Match, Show, Switch, createEffect, createMemo, onCleanup } from "solid-js";
+import { createSignal, JSX, Match, Show, Switch, createEffect, createMemo, onCleanup, onMount } from "solid-js";
 
 import { Server, type Channel } from "stoat.js";
 import { styled } from "styled-system/jsx";
@@ -27,7 +27,6 @@ import { TwoFactorReminder } from "@revolt/app/interface/TwoFactorReminder";
 
 import { PublicInvite } from "./interface/PublicInvite";
 import { DownloadBar } from "./interface/DownloadBar";
-import { Landing } from "./interface/Landing";
 import { MobileMenu } from "./interface/navigation/MobileMenu";
 import { PolicyNotice } from "./interface/PolicyNotice";
 import { Sidebar } from "./interface/Sidebar";
@@ -266,7 +265,7 @@ const Interface = (props: { children: JSX.Element }) => {
         </Show>
         <Switch fallback={<CircularProgress />}>
           <Match when={!isLoggedIn() && location.pathname === "/"}>
-            <Landing />
+            <SiteRedirect />
           </Match>
           <Match
             when={
@@ -393,3 +392,16 @@ const Content = styled("div", {
 });
 
 export default Interface;
+
+/** Logged out at "/": the marketing site lives outside this app, so leave for it with a full page load */
+function SiteRedirect() {
+  onMount(() => {
+    const last = Number(sessionStorage.getItem("gangio:site-redirect") ?? 0);
+    // never loop (a dev server has no site to land on)
+    if (Date.now() - last > 5000) {
+      sessionStorage.setItem("gangio:site-redirect", String(Date.now()));
+      window.location.replace("/");
+    }
+  });
+  return <CircularProgress />;
+}

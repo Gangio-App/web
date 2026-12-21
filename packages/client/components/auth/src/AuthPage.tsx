@@ -26,7 +26,7 @@ export function AuthPage(props: { children: JSX.Element }) {
       <Base data-auth-space="">
         <Glow class="sky" />
         <Top>
-          <a href="/" class="brand" aria-label="Gangio">
+          <a href="/" rel="external" class="brand" aria-label="Gangio">
             <Wordmark />
           </a>
           <button
@@ -50,7 +50,7 @@ export function AuthPage(props: { children: JSX.Element }) {
           <a href="https://github.com/Gangio-App" target="_blank" aria-label="GitHub">
             <BiLogosGithub size={18} />
           </a>
-          <a href="/">
+          <a href="/" rel="external">
             <Trans>About</Trans>
           </a>
           <a href="/terms">

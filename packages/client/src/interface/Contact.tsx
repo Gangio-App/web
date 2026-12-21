@@ -22,8 +22,8 @@ export function Contact() {
       <h2>Updates and casual chat</h2>
       <p>
         Follow and DM us on Bluesky:{" "}
-        <a href="https://bsky.app/profile/gangio.pro" target="_blank" rel="noopener noreferrer">
-          @gangio.pro
+        <a href="https://bsky.app/profile/gangio.chat" target="_blank" rel="noopener noreferrer">
+          @gangio.chat
         </a>
         .
       </p>
@@ -32,28 +32,28 @@ export function Contact() {
       <ul>
         <li>
           <strong>Support:</strong>{" "}
-          <a href="mailto:support@gangio.pro">support@gangio.pro</a>
+          <a href="mailto:support@gangio.chat">support@gangio.chat</a>
         </li>
         <li>
           <strong>Privacy &amp; data requests:</strong>{" "}
-          <a href="mailto:privacy@gangio.pro">privacy@gangio.pro</a>
+          <a href="mailto:privacy@gangio.chat">privacy@gangio.chat</a>
         </li>
         <li>
           <strong>Trust &amp; Safety:</strong>{" "}
-          <a href="mailto:trust@gangio.pro">trust@gangio.pro</a>
+          <a href="mailto:trust@gangio.chat">trust@gangio.chat</a>
         </li>
         <li>
           <strong>Security disclosure:</strong>{" "}
-          <a href="mailto:security@gangio.pro">security@gangio.pro</a>{" "}
+          <a href="mailto:security@gangio.chat">security@gangio.chat</a>{" "}
           (please include reproduction steps and a proof-of-concept).
         </li>
         <li>
           <strong>Press &amp; partnerships:</strong>{" "}
-          <a href="mailto:press@gangio.pro">press@gangio.pro</a>
+          <a href="mailto:press@gangio.chat">press@gangio.chat</a>
         </li>
         <li>
           <strong>Law enforcement:</strong>{" "}
-          <a href="mailto:legal@gangio.pro">legal@gangio.pro</a>
+          <a href="mailto:legal@gangio.chat">legal@gangio.chat</a>
         </li>
       </ul>
 
@@ -63,13 +63,13 @@ export function Contact() {
         click a message, profile or server and choose <em>Report</em>. If
         the abuse falls outside Gangio (e.g. a report involving someone
         who is no longer on the platform) email{" "}
-        <a href="mailto:trust@gangio.pro">trust@gangio.pro</a>.
+        <a href="mailto:trust@gangio.chat">trust@gangio.chat</a>.
       </p>
 
       <h2>Press kit</h2>
       <p>
         Looking for our wordmark, screenshots and brand colours? Drop us
-        a line at <a href="mailto:press@gangio.pro">press@gangio.pro</a>{" "}
+        a line at <a href="mailto:press@gangio.chat">press@gangio.chat</a>{" "}
         and we&apos;ll send the latest kit.
       </p>
 

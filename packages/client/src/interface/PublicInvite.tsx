@@ -80,7 +80,7 @@ export function PublicInvite(props: { code: string }) {
         <div class="banner" style={{ "background-image": banner() }} />
       </Show>
 
-      <a class="brand" href="/">
+      <a class="brand" href="/" rel="external">
         <img src="/gangio-wordmark.svg" alt="Gangio" />
       </a>
 

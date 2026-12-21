@@ -6,7 +6,7 @@ toggle.onclick=()=>toggle.setAttribute('aria-expanded',toggle.getAttribute('aria
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 document.addEventListener('click',e=>{if(!toggle.contains(e.target))closeMenu()});
 const compact=matchMedia('(max-width:550px)');
-function footer(){all('footer details').forEach(el=>el.open=!compact.matches)}
+function footer(){all('footer details').forEach(el=>el.open=true)}
 footer();compact.addEventListener('change',footer);
 if($('.os')){
  const id=/iPhone|iPad/.test(navigator.userAgent)?'ios':/Android/.test(navigator.userAgent)?'android':/Windows/.test(navigator.userAgent)?'windows':/Macintosh/.test(navigator.userAgent)?'mac':/Linux/.test(navigator.userAgent)?'linux':'windows';
