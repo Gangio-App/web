@@ -6,7 +6,8 @@ import type { Server } from "stoat.js";
 import { styled } from "styled-system/jsx";
 
 import { useClient } from "@revolt/client";
-import { WelcomeScreen, perksFor } from "@revolt/common/lib/gangio";
+import { WelcomeScreen, perksFor, pickWelcomeRoles } from "@revolt/common/lib/gangio";
+import { useState } from "@revolt/state";
 import { useNavigate } from "@revolt/routing";
 import { Avatar } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
@@ -25,6 +26,26 @@ export function WelcomeCard(props: {
   onClose?: () => void;
 }) {
   const channelName = (id: string) => props.server.channels.find((c) => c.id === id)?.name;
+  const state = useState();
+  const offered = () => (props.onPick ? (props.welcome.roles ?? []).filter((r) => props.server.roles.get(r.role)) : (props.welcome.roles ?? []));
+  const has = (id: string) => props.server.member?.roles.includes(id) ?? false;
+  const [mine, setMine] = createSignal<string[]>(offered().filter((r) => has(r.role)).map((r) => r.role));
+  const [saving, setSaving] = createSignal(false);
+
+  async function toggle(id: string) {
+    if (!props.onPick || saving()) return;
+    const before = mine();
+    const next = before.includes(id) ? before.filter((r) => r !== id) : [...before, id];
+    setMine(next);
+    setSaving(true);
+    try {
+      await pickWelcomeRoles(state.auth.getSession()?.token, props.server.id, next);
+    } catch {
+      setMine(before);
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <Card>
@@ -45,6 +66,24 @@ export function WelcomeCard(props: {
         </h2>
         <Show when={props.welcome.description}>
           <p class="desc">{props.welcome.description}</p>
+        </Show>
+        <Show when={offered().length}>
+          <h3><Trans>Pick your roles</Trans></h3>
+          <div class="chips">
+            <For each={offered()}>
+              {(item) => (
+                <button
+                  class="chip"
+                  data-on={mine().includes(item.role) ? "" : undefined}
+                  title={item.text}
+                  onClick={() => toggle(item.role)}
+                >
+                  <span>{item.emoji}</span>
+                  {props.server.roles.get(item.role)?.name ?? "…"}
+                </button>
+              )}
+            </For>
+          </div>
         </Show>
         <Show when={props.welcome.channels.length}>
           <h3><Trans>Here are some channels to start with</Trans></h3>
@@ -198,6 +237,25 @@ const Card = styled("div", {
       textTransform: "uppercase",
       letterSpacing: "0.09em",
       color: "var(--md-sys-color-outline)",
+    },
+    "& .chips": { display: "flex", flexWrap: "wrap", gap: "6px" },
+    "& .chip": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "6px",
+      padding: "6px 12px",
+      border: "none",
+      borderRadius: "999px",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "13px",
+      fontWeight: 600,
+      color: "inherit",
+      background: "var(--md-sys-color-surface-container-high)",
+      boxShadow: "inset 0 0 0 1.5px transparent",
+      transition: "background 0.15s, box-shadow 0.15s",
+      _hover: { background: "var(--md-sys-color-surface-container-highest)" },
+      "&[data-on]": { boxShadow: "inset 0 0 0 1.5px #10b981", background: "color-mix(in srgb, #10b981 16%, transparent)" },
     },
     "& .list": { display: "flex", flexDirection: "column", gap: "6px" },
     "& .item": {

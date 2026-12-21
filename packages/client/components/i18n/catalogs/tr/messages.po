@@ -1512,6 +1512,10 @@ msgstr "Yeni bir arkadaş ekle"
 msgid "Add a profile picture and bio, connect Spotify or Steam and create your first server for one-time bonuses."
 msgstr "Profil fotoğrafı ve biyografi ekle, Spotify ya da Steam bağla ve ilk sunucunu kurarak tek seferlik bonuslar kazan."
 
+#: components/app/interface/settings/server/Engagement.tsx
+msgid "Add a role"
+msgstr "Rol ekle"
+
 #: components/modal/modals/CreateOrJoinServer.tsx
 msgid "Add a server"
 msgstr "Sunucu ekle"
@@ -4842,6 +4846,7 @@ msgstr "e-posta şifre kullanıcı adı iki adımlı doğrulama 2fa sil devre d�
 #: components/app/ChannelIconPicker.tsx
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/server/Engagement.tsx
+#: components/app/interface/settings/server/Engagement.tsx
 msgid "Emoji"
 msgstr "Emoji"
 
@@ -7270,6 +7275,10 @@ msgstr "bir aydan az"
 #~ msgid "Let Gangio use its own custom titlebar."
 #~ msgstr "Gangio'nun kendi özel başlık çubuğunu kullanmasına izin verin."
 
+#: components/app/interface/settings/server/Engagement.tsx
+msgid "Let members choose roles for themselves, like game or region. Roles with moderation powers can't be offered."
+msgstr "Üyeler oyun veya bölge gibi rolleri kendileri seçebilsin. Moderasyon yetkisi olan roller sunulamaz."
+
 #: components/app/interface/settings/channel/webhooks/WebhooksList.tsx
 msgid "Let other apps and bots post messages into this channel through a secret URL."
 msgstr "Diğer uygulama ve botların gizli bir URL üzerinden bu kanala mesaj göndermesine izin ver."
@@ -9529,6 +9538,11 @@ msgstr "Her rolün alt başlıklarla neler yapabileceğini seç. Birden fazla ro
 msgid "Pick where Gangio posts a note when members come and go."
 msgstr "Üyeler gelip gittiğinde Gangio'nun nereye not düşeceğini seç."
 
+#: components/app/interface/WelcomeScreen.tsx
+#: components/app/interface/settings/server/Engagement.tsx
+msgid "Pick your roles"
+msgstr "Rollerini seç"
+
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Pictures, files or voice"
 msgstr "Fotoğraflar, dosyalar veya sesler"
@@ -10190,6 +10204,7 @@ msgstr "Sonra hatırlat"
 #: components/modal/modals/CreatePoll.tsx
 #: components/app/interface/settings/server/Insights.tsx
 #: components/app/interface/settings/server/Engagement.tsx
+#: components/app/interface/settings/server/Engagement.tsx
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "Remove"
 msgstr "Çıkar"
@@ -10585,6 +10600,7 @@ msgstr "RNNoise, gürültülü odalar için en iyisi"
 #~ msgstr "Yol Haritası"
 
 #: components/app/interface/settings/server/ThreadSettings.tsx
+#: components/app/interface/settings/server/Engagement.tsx
 msgid "Role"
 msgstr "Rol"
 
@@ -14241,6 +14257,10 @@ msgstr "Bırakırsam takviyelerime ne olur?"
 #: components/app/interface/settings/user/Account.tsx
 msgid "What happens when you disable your account"
 msgstr "Hesabını devre dışı bırakınca ne olur"
+
+#: components/app/interface/settings/server/Engagement.tsx
+msgid "What is this role for?"
+msgstr "Bu rol ne için?"
 
 #: components/app/interface/settings/server/Engagement.tsx
 msgid "What is this server about? What should new members do first?"

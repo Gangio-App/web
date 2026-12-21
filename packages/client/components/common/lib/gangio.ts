@@ -946,10 +946,17 @@ export interface WelcomeChannel {
   emoji: string;
   text: string;
 }
+export interface WelcomeRole {
+  role: string;
+  emoji: string;
+  text: string;
+}
 export interface WelcomeScreen {
   enabled: boolean;
   description: string;
   channels: WelcomeChannel[];
+  /** roles members choose for themselves */
+  roles?: WelcomeRole[];
 }
 export interface ServerPerks {
   progress_bar: boolean;
@@ -1007,6 +1014,10 @@ export async function savePerks(
   await refreshPerks(server);
   return r;
 }
+
+/** Pick which of the offered roles you want (the rest are removed) */
+export const pickWelcomeRoles = (token: string | undefined, server: string, roles: string[]) =>
+  socialCall<{ roles: string[] }>("perks/pick-roles", token, { server, roles });
 
 export async function saveInviteBg(token: string | undefined, server: string, body: { image: string } | { remove: true }) {
   const r = await socialCall<{ invite_bg_v: string | null }>("perks/invite-bg", token, { server, ...body });

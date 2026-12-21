@@ -1540,6 +1540,10 @@ msgstr "Add a new friend"
 msgid "Add a profile picture and bio, connect Spotify or Steam and create your first server for one-time bonuses."
 msgstr "Add a profile picture and bio, connect Spotify or Steam and create your first server for one-time bonuses."
 
+#: components/app/interface/settings/server/Engagement.tsx
+msgid "Add a role"
+msgstr "Add a role"
+
 #: components/modal/modals/CreateOrJoinServer.tsx
 msgid "Add a server"
 msgstr "Add a server"
@@ -4890,6 +4894,7 @@ msgstr "email password username two-factor 2fa mfa delete disable"
 #: components/app/ChannelIconPicker.tsx
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/server/Engagement.tsx
+#: components/app/interface/settings/server/Engagement.tsx
 msgid "Emoji"
 msgstr "Emoji"
 
@@ -7373,6 +7378,10 @@ msgstr "less than a month"
 #~ msgid "Let Gangio use its own custom titlebar."
 #~ msgstr "Let Gangio use its own custom titlebar."
 
+#: components/app/interface/settings/server/Engagement.tsx
+msgid "Let members choose roles for themselves, like game or region. Roles with moderation powers can't be offered."
+msgstr "Let members choose roles for themselves, like game or region. Roles with moderation powers can't be offered."
+
 #: components/app/interface/settings/channel/webhooks/WebhooksList.tsx
 msgid "Let other apps and bots post messages into this channel through a secret URL."
 msgstr "Let other apps and bots post messages into this channel through a secret URL."
@@ -9654,6 +9663,11 @@ msgstr "Pick what each role may do with threads. Someone with several roles gets
 msgid "Pick where Gangio posts a note when members come and go."
 msgstr "Pick where Gangio posts a note when members come and go."
 
+#: components/app/interface/WelcomeScreen.tsx
+#: components/app/interface/settings/server/Engagement.tsx
+msgid "Pick your roles"
+msgstr "Pick your roles"
+
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Pictures, files or voice"
 msgstr "Pictures, files or voice"
@@ -10323,6 +10337,7 @@ msgstr "Remind me later"
 #: components/modal/modals/CreatePoll.tsx
 #: components/app/interface/settings/server/Insights.tsx
 #: components/app/interface/settings/server/Engagement.tsx
+#: components/app/interface/settings/server/Engagement.tsx
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "Remove"
 msgstr "Remove"
@@ -10711,6 +10726,7 @@ msgstr "RNNoise, best for loud rooms"
 #~ msgstr "Roadmap"
 
 #: components/app/interface/settings/server/ThreadSettings.tsx
+#: components/app/interface/settings/server/Engagement.tsx
 msgid "Role"
 msgstr "Role"
 
@@ -14356,6 +14372,10 @@ msgstr "What happens to my boosts if I stop?"
 #: components/app/interface/settings/user/Account.tsx
 msgid "What happens when you disable your account"
 msgstr "What happens when you disable your account"
+
+#: components/app/interface/settings/server/Engagement.tsx
+msgid "What is this role for?"
+msgstr "What is this role for?"
 
 #: components/app/interface/settings/server/Engagement.tsx
 msgid "What is this server about? What should new members do first?"

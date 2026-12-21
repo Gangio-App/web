@@ -13,6 +13,7 @@ import { Dropdown } from "../_layout/Dropdown";
 import { Card, Editor, Layout, Muted, PreviewCol, SaveBar, Section, Switch } from "./ServerTagSettings";
 
 const MAX_CHANNELS = 5;
+const MAX_ROLES = 8;
 const MAX_DESCRIPTION = 200;
 const MAX_TEXT = 60;
 
@@ -49,6 +50,13 @@ export function Engagement(props: ServerSettingsProps) {
 
   const textChannels = () => props.server.channels.filter((c) => c.type === "TextChannel" && !c.isVoice);
   const unused = () => textChannels().filter((c) => !current().channels.some((w) => w.channel === c.id));
+  // roles anyone could pick safely: no moderation powers
+  const RISKY = [0, 1, 2, 3, 4, 6, 7, 8, 9, 11, 13, 23, 24].reduce((m, b) => m | (1n << BigInt(b)), 0n);
+  const pickable = () =>
+    props.server.orderedRoles.filter((r) => (BigInt(r.permissions?.a ?? 0) & RISKY) === 0n);
+  const unusedRoles = () => pickable().filter((r) => !(current().roles ?? []).some((w) => w.role === r.id));
+  const editRole = (i: number, patch: Partial<NonNullable<WelcomeScreen["roles"]>[number]>) =>
+    edit({ roles: (current().roles ?? []).map((c, j) => (j === i ? { ...c, ...patch } : c)) });
   const dirty = () => !!draft() && !same(draft()!, saved());
 
   function addChannel() {
@@ -65,6 +73,7 @@ export function Engagement(props: ServerSettingsProps) {
         ...current(),
         description: current().description.trim(),
         channels: current().channels.map((c) => ({ ...c, text: c.text.trim() })),
+        roles: (current().roles ?? []).map((c) => ({ ...c, text: c.text.trim() })),
       };
       await savePerks(token(), props.server.id, { welcome });
       mutate((c) => (c ? { ...c, welcome } : c));
@@ -179,6 +188,68 @@ export function Engagement(props: ServerSettingsProps) {
                 <AddButton onClick={addChannel}>
                   <Symbol size={18}>add</Symbol>
                   <Trans>Add a channel</Trans>
+                </AddButton>
+              </Show>
+            </Rows>
+          </Section>
+          <Section>
+            <h3>
+              <Trans>Pick your roles</Trans>
+              <span class="count">{(current().roles ?? []).length}/{MAX_ROLES}</span>
+            </h3>
+            <small><Trans>Let members choose roles for themselves, like game or region. Roles with moderation powers can't be offered.</Trans></small>
+
+            <Rows>
+              <Index each={current().roles ?? []}>
+                {(item, i) => (
+                  <Row>
+                    <input
+                      class="emoji"
+                      value={item().emoji}
+                      maxLength={8}
+                      aria-label={t`Emoji`}
+                      onInput={(e) => editRole(i, { emoji: e.currentTarget.value })}
+                    />
+                    <div class="fields">
+                      <Dropdown
+                        width="100%"
+                        label={t`Role`}
+                        value={item().role}
+                        options={pickable().map((r) => ({
+                          value: r.id,
+                          label: r.name,
+                          icon: "badge",
+                          disabled: r.id !== item().role && (current().roles ?? []).some((w) => w.role === r.id),
+                        }))}
+                        onChange={(v) => editRole(i, { role: v })}
+                      />
+                      <input
+                        value={item().text}
+                        maxLength={MAX_TEXT}
+                        placeholder={t`What is this role for?`}
+                        onInput={(e) => editRole(i, { text: e.currentTarget.value })}
+                      />
+                    </div>
+                    <div class="tools">
+                      <button
+                        class="danger"
+                        title={t`Remove`}
+                        onClick={() => edit({ roles: (current().roles ?? []).filter((_, j) => j !== i) })}
+                      >
+                        <Symbol size={18}>close</Symbol>
+                      </button>
+                    </div>
+                  </Row>
+                )}
+              </Index>
+              <Show when={(current().roles ?? []).length < MAX_ROLES && unusedRoles().length}>
+                <AddButton
+                  onClick={() =>
+                    edit({ roles: [...(current().roles ?? []), { role: unusedRoles()[0].id, emoji: "⭐", text: "" }] })
+                  }
+                >
+                  <Symbol size={18}>add</Symbol>
+                  <Trans>Add a role</Trans>
                 </AddButton>
               </Show>
             </Rows>
