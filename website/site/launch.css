@@ -44,7 +44,7 @@ p{font-size:clamp(17px,1.35vw,21px);line-height:1.53;letter-spacing:-.028em;marg
 .stack{padding-top:clamp(52px,8vw,130px)}
 .feature,.member,.get,.platform{display:grid;grid-template-columns:1fr 1.18fr;align-items:center;gap:6%}
 .feature,.member{padding:5%;border-radius:clamp(30px,4vw,60px);min-height:clamp(435px,39vw,625px);margin-bottom:clamp(56px,8vw,144px);background:#e5e1ff;box-shadow:0 12px 60px -30px #29235f32}
-@media(min-width:950px) and (min-height:740px){.feature{position:sticky;top:calc(24px + var(--step)*12px)}}
+/* feature cards scroll normally, no stacking */
 .feature:nth-child(odd){grid-template-columns:1.18fr 1fr}.feature:nth-child(odd) .story{order:2}
 .story strong,.platform small{font-weight:700;font-size:14px;letter-spacing:.02em;display:block;margin-bottom:15px}
 .story a,.installs a:not(.btn){font-weight:700;display:inline-block;border-bottom:1px solid;transition:translate .2s}.story a:hover{translate:5px}
