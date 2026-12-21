@@ -1,3 +1,4 @@
+import { bundlePieceCount } from "@revolt/common/lib/gangio";
 import { For, JSX, Show, createResource, createSignal, onCleanup, onMount } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
@@ -216,7 +217,7 @@ export function BundleTile(props: {
   const savings = () => bundleSavings(props.bundle);
   const partial = () => !ownsAll(props.p, props.bundle) && props.bundle.items.some((id) => props.p.owned.includes(id));
   const title = () => {
-    const count = props.bundle.items.length;
+    const count = bundlePieceCount(props.bundle);
     const name = props.bundle.name;
     return t`${count}-piece ${name}`;
   };
@@ -227,6 +228,11 @@ export function BundleTile(props: {
       </button>
       <div class="foot">
         <strong>{title()}</strong>
+        <Show when={props.bundle.id === "cyber-sakura"}>
+          <small style={{ color: "var(--md-sys-color-primary)", "font-weight": 700 }}>
+            <Trans>Exclusive set bonus · Profile entrance</Trans>
+          </small>
+        </Show>
         <div class="price">
           <Show
             when={!ownsAll(props.p, props.bundle)}
@@ -367,7 +373,10 @@ export function BundlePage(props: {
       <header>
         <div class="txt">
           <h1>{props.bundle.name}</h1>
-          <Show when={props.bundle.tagline}>
+          <Show when={props.bundle.id === "cyber-sakura"}>
+            <p><Trans>Includes the Cyber Sakura entrance. Unlock it in Decorations by owning the avatar frame, profile frame and nameplate.</Trans></p>
+          </Show>
+          <Show when={props.bundle.id !== "cyber-sakura" && props.bundle.tagline}>
             <p>{props.bundle.tagline}</p>
           </Show>
         </div>
@@ -388,6 +397,12 @@ export function BundlePage(props: {
         <Trans>In this set</Trans>
       </h3>
       {props.children}
+      <Show when={props.bundle.id === "cyber-sakura"}>
+        <div style={{ display: "flex", "align-items": "center", gap: "14px", padding: "14px", "border-radius": "16px", background: "var(--md-sys-color-surface-container)" }}>
+          <img width="74" height="74" alt="" src="/shop-assets/profile-effects/cyber-sakura/0035.webp" />
+          <div><strong>Cyber Sakura</strong><br/><Trans>Exclusive set bonus · Profile entrance</Trans></div>
+        </div>
+      </Show>
     </Page>
   );
 }

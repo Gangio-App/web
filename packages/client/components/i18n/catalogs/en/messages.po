@@ -15358,3 +15358,30 @@ msgstr "your-name"
 
 msgid "Mythic"
 msgstr "Mythic"
+
+msgid "Exclusive set bonus · Profile entrance"
+msgstr "Exclusive set bonus · Profile entrance"
+
+msgid "Includes the Cyber Sakura entrance. Unlock it in Decorations by owning the avatar frame, profile frame and nameplate."
+msgstr "Includes the Cyber Sakura entrance. Unlock it in Decorations by owning the avatar frame, profile frame and nameplate."
+
+msgid "Avatar 1:1 · 4 MB (Genesis 10 MB). Banner 3:1 · 6 MB (Genesis 20 MB). Adjust JPEG or PNG images before saving."
+msgstr "Avatar 1:1 · 4 MB (Genesis 10 MB). Banner 3:1 · 6 MB (Genesis 20 MB). Adjust JPEG or PNG images before saving."
+
+msgid "Could not process this image."
+msgstr "Could not process this image."
+
+msgid "Zoom"
+msgstr "Zoom"
+
+msgid "Horizontal position"
+msgstr "Horizontal position"
+
+msgid "Vertical position"
+msgstr "Vertical position"
+
+msgid "Use original"
+msgstr "Use original"
+
+msgid "Apply crop"
+msgstr "Apply crop"

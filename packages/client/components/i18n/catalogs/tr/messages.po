@@ -15232,3 +15232,30 @@ msgstr "sunucu-adin"
 
 msgid "Mythic"
 msgstr "Mitik"
+
+msgid "Exclusive set bonus · Profile entrance"
+msgstr "Sete özel bonus · Profil giriş efekti"
+
+msgid "Includes the Cyber Sakura entrance. Unlock it in Decorations by owning the avatar frame, profile frame and nameplate."
+msgstr "Cyber Sakura giriş efekti dahil. Avatar çerçevesi, profil çerçevesi ve isim plakasını edindiğinde efekt Süslemeler bölümünde açılır."
+
+msgid "Avatar 1:1 · 4 MB (Genesis 10 MB). Banner 3:1 · 6 MB (Genesis 20 MB). Adjust JPEG or PNG images before saving."
+msgstr "Avatar 1:1 · 4 MB (Genesis 10 MB). Kapak 3:1 · 6 MB (Genesis 20 MB). JPEG veya PNG görsellerini kaydetmeden önce ayarlayabilirsin."
+
+msgid "Could not process this image."
+msgstr "Görsel işlenemedi."
+
+msgid "Zoom"
+msgstr "Yakınlaştır"
+
+msgid "Horizontal position"
+msgstr "Yatay konum"
+
+msgid "Vertical position"
+msgstr "Dikey konum"
+
+msgid "Use original"
+msgstr "Orijinali kullan"
+
+msgid "Apply crop"
+msgstr "Kırpmayı uygula"
