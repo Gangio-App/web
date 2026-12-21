@@ -30,6 +30,21 @@ export interface TypeVoice {
   /** volume and mute for what someone shares (screen share sound), by user */
   streamVolumes: Record<string, number>;
   streamMutes: Record<string, boolean>;
+
+  /** open the mic only above a level; auto follows the room's noise */
+  sensitivityAuto: boolean;
+  /** manual threshold in dBFS (-90 quiet .. -10 loud); only used when the gate is on and not auto */
+  sensitivity: number;
+  /** the gate is on at all */
+  gateEnabled: boolean;
+  /** automatic volume leveling */
+  levelerEnabled: boolean;
+  /** loudness the leveler aims for, dBFS */
+  levelerTarget: number;
+  /** most the leveler may boost, dB */
+  levelerMaxBoost: number;
+  /** push to talk keeps the mic open this long after you let go, ms */
+  pttReleaseDelay: number;
 }
 
 /**
@@ -65,6 +80,13 @@ export class Voice extends AbstractStore<"voice", TypeVoice> {
       userMutes: {},
       streamVolumes: {},
       streamMutes: {},
+      sensitivityAuto: true,
+      sensitivity: -55,
+      gateEnabled: false,
+      levelerEnabled: false,
+      levelerTarget: -20,
+      levelerMaxBoost: 12,
+      pttReleaseDelay: 150,
     };
   }
 
@@ -123,6 +145,16 @@ export class Voice extends AbstractStore<"voice", TypeVoice> {
         )
         .forEach(([k, v]) => (data.userMutes[k] = v));
     }
+
+    const num = (v: unknown, min: number, max: number, fallback: number) =>
+      typeof v === "number" && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback;
+    if (typeof input.sensitivityAuto === "boolean") data.sensitivityAuto = input.sensitivityAuto;
+    if (typeof input.gateEnabled === "boolean") data.gateEnabled = input.gateEnabled;
+    if (typeof input.levelerEnabled === "boolean") data.levelerEnabled = input.levelerEnabled;
+    data.sensitivity = num(input.sensitivity, -90, -10, data.sensitivity);
+    data.levelerTarget = num(input.levelerTarget, -40, -10, data.levelerTarget);
+    data.levelerMaxBoost = num(input.levelerMaxBoost, 0, 30, data.levelerMaxBoost);
+    data.pttReleaseDelay = num(input.pttReleaseDelay, 0, 2000, data.pttReleaseDelay);
 
     if (input.streamVolumes && typeof input.streamVolumes === "object") {
       Object.entries(input.streamVolumes)
@@ -248,7 +280,7 @@ export class Voice extends AbstractStore<"voice", TypeVoice> {
    * Get the preferred audio output device
    */
   get preferredAudioOutputDevice(): string | undefined {
-    return this.get().preferredAudioInputDevice;
+    return this.get().preferredAudioOutputDevice;
   }
 
   get autoGainControl(): boolean {
@@ -286,4 +318,18 @@ export class Voice extends AbstractStore<"voice", TypeVoice> {
   get outputVolume(): number {
     return this.get().outputVolume;
   }
+  get sensitivityAuto(): boolean { return this.get().sensitivityAuto ?? true; }
+  set sensitivityAuto(value: boolean) { this.set("sensitivityAuto", value); }
+  get sensitivity(): number { return this.get().sensitivity ?? -55; }
+  set sensitivity(value: number) { this.set("sensitivity", value); }
+  get gateEnabled(): boolean { return this.get().gateEnabled ?? false; }
+  set gateEnabled(value: boolean) { this.set("gateEnabled", value); }
+  get levelerEnabled(): boolean { return this.get().levelerEnabled ?? false; }
+  set levelerEnabled(value: boolean) { this.set("levelerEnabled", value); }
+  get levelerTarget(): number { return this.get().levelerTarget ?? -20; }
+  set levelerTarget(value: number) { this.set("levelerTarget", value); }
+  get levelerMaxBoost(): number { return this.get().levelerMaxBoost ?? 12; }
+  set levelerMaxBoost(value: number) { this.set("levelerMaxBoost", value); }
+  get pttReleaseDelay(): number { return this.get().pttReleaseDelay ?? 150; }
+  set pttReleaseDelay(value: number) { this.set("pttReleaseDelay", value); }
 }

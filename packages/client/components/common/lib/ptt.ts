@@ -17,11 +17,16 @@ const run = (job: () => Promise<void>) => {
   queue = queue.then(job).catch(() => {});
 };
 
+/** How long the mic stays open after you let go of the key */
+let releaseDelay = 0;
+export const setPttReleaseDelay = (ms: number) => {
+  releaseDelay = Math.max(0, Math.min(2000, ms || 0));
+};
+
 export function pttPress(voice: VoiceLike) {
   if (held) return;
   held = true;
   run(async () => {
-    unmuted = false;
     if (held && voice.state() === "CONNECTED" && !voice.microphone()) {
       await voice.toggleMute();
       unmuted = true;
@@ -33,6 +38,9 @@ export function pttRelease(voice: VoiceLike) {
   if (!held) return;
   held = false;
   run(async () => {
+    if (releaseDelay) await new Promise((done) => setTimeout(done, releaseDelay));
+    // pressed again during the delay: the mic just stays open
+    if (held) return;
     if (unmuted && voice.microphone()) await voice.toggleMute();
     unmuted = false;
   });

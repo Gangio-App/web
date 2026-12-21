@@ -196,17 +196,31 @@ function PersonCard(props: { user: User; icon: string; tone: string; line: strin
         />
         <div class="txt">
           <strong>{props.user.displayName}</strong>
-          <span class="act" data-tone={props.tone}>
-            <Symbol size={13}>{props.icon}</Symbol>
-            {props.line}
+          <span
+            class="act"
+            data-tone={props.tone}
+            use:floating={{ tooltip: { placement: "top", content: props.sub ? `${props.line} · ${props.sub}` : props.line } }}
+          >
+            <i class="chip">
+              <Symbol size={14} fill>{props.icon}</Symbol>
+            </i>
+            <em>{props.line}</em>
           </span>
         </div>
         <Show when={props.art}>
-          <img class="art" src={props.art!} alt="" />
+          <img
+            class="art"
+            src={props.art!}
+            alt=""
+            use:floating={{ tooltip: { placement: "left", content: props.sub ? `${props.line} · ${props.sub}` : props.line } }}
+          />
         </Show>
       </div>
       <Show when={props.sub}>
-        <small>{props.sub}</small>
+        <small data-tone={props.tone}>
+          <b />
+          {props.sub}
+        </small>
       </Show>
     </Card>
   );
@@ -253,10 +267,35 @@ const Card = styled("div", {
     "& .txt strong, & .txt span": { overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" },
     "& .txt strong": { fontSize: "13.5px", fontWeight: 700, color: "var(--md-sys-color-on-surface)" },
     "& .txt span": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
-    "& .act": { display: "flex", alignItems: "center", gap: "4px" },
-    "& .act > :first-child": { flexShrink: 0, color: "var(--md-sys-color-primary)" },
-    "& .art": { width: "32px", height: "32px", borderRadius: "8px", objectFit: "cover", flexShrink: 0 },
-    "& small": { paddingLeft: "42px", marginTop: "-6px", fontSize: "11.5px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& .act": { display: "flex", alignItems: "center", gap: "6px", "--tone": "var(--md-sys-color-primary)" },
+    "& .act[data-tone=blue], & small[data-tone=blue]": { "--tone": "#5b8cff" },
+    "& .act[data-tone=purple], & small[data-tone=purple]": { "--tone": "#a974ff" },
+    "& .act[data-tone=spotify], & small[data-tone=spotify]": { "--tone": "#1db954" },
+    "& .act[data-tone=red], & small[data-tone=red]": { "--tone": "#ef4444" },
+    "& .chip": {
+      display: "grid",
+      placeItems: "center",
+      width: "20px",
+      height: "20px",
+      flexShrink: 0,
+      borderRadius: "6px",
+      color: "var(--tone)",
+      background: "color-mix(in srgb, var(--tone) 18%, transparent)",
+    },
+    "& .act em": { fontStyle: "normal", fontWeight: 600, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" },
+    "& .art": { width: "40px", height: "40px", borderRadius: "10px", objectFit: "cover", flexShrink: 0 },
+    "& small": {
+      display: "flex",
+      alignItems: "center",
+      gap: "6px",
+      paddingLeft: "42px",
+      marginTop: "-4px",
+      fontSize: "11.5px",
+      fontWeight: 600,
+      color: "var(--md-sys-color-on-surface-variant)",
+      "--tone": "var(--md-sys-color-primary)",
+    },
+    "& small b": { width: "6px", height: "6px", borderRadius: "50%", background: "var(--tone)", flexShrink: 0 },
     "& .bottom": { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" },
     "& .faces": { display: "flex", alignItems: "center" },
     "& .faces > *": { marginRight: "-6px", borderRadius: "50%", boxShadow: "0 0 0 2px var(--md-sys-color-surface-container)" },

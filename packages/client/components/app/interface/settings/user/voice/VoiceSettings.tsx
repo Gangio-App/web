@@ -17,6 +17,7 @@ import { Dropdown } from "../../_layout/Dropdown";
 import { Range } from "../../_layout/Range";
 import { Choice, RowButton, SettingsCard, SettingsRow, Toggle } from "../../_layout/Rows";
 import { SettingsSection } from "../../_layout/Section";
+import { NoiseGate, dbToMeter, rmsDb } from "@revolt/rtc/micProcessor";
 
 /**
  * Voice: devices, volume and processing; every change applies straight away
@@ -76,7 +77,6 @@ export function VoiceSettings() {
               />
             }
           />
-          <MicTest deviceId={micId()} />
         </SettingsCard>
       </SettingsSection>
 
@@ -155,6 +155,119 @@ export function VoiceSettings() {
               <Toggle
                 checked={state.voice.echoCancellation}
                 onChange={(v) => (state.voice.echoCancellation = v)}
+              />
+            }
+          />
+        </SettingsCard>
+      </SettingsSection>
+
+      <SettingsSection
+        id="sensitivity"
+        title={<Trans>Input sensitivity</Trans>}
+        description={<Trans>Your mic stays quiet until you speak, so keyboards, fans and breathing don't get through.</Trans>}
+      >
+        <SettingsCard>
+          <SettingsRow
+            icon="mic_double"
+            title={<Trans>Only send sound above a level</Trans>}
+            description={<Trans>Use the mic test below to see where your voice sits.</Trans>}
+            control={<Toggle checked={state.voice.gateEnabled} onChange={(v) => (state.voice.gateEnabled = v)} />}
+          />
+          <Show when={state.voice.gateEnabled}>
+            <SettingsRow
+              icon="auto_fix_high"
+              title={<Trans>Automatically find the level</Trans>}
+              description={<Trans>Follows the noise in your room.</Trans>}
+              control={<Toggle checked={state.voice.sensitivityAuto} onChange={(v) => (state.voice.sensitivityAuto = v)} />}
+            />
+            <Show when={!state.voice.sensitivityAuto}>
+              <SettingsRow
+                icon="tune"
+                title={<Trans>Sensitivity</Trans>}
+                description={<Trans>Further right lets less through. Your voice should light the bar past the marker.</Trans>}
+                below={
+                  <Range
+                    min={-90}
+                    max={-10}
+                    step={1}
+                    value={state.voice.sensitivity}
+                    reset={-55}
+                    format={(v) => `${Math.round(v)} dB`}
+                    onInput={(v) => (state.voice.sensitivity = v)}
+                  />
+                }
+              />
+            </Show>
+          </Show>
+          <MicTest deviceId={micId()} />
+        </SettingsCard>
+      </SettingsSection>
+
+      <SettingsSection
+        id="leveling"
+        title={<Trans>Volume leveling</Trans>}
+        description={<Trans>Evens out how loud you are, so quiet moments aren't lost and shouting doesn't blast people.</Trans>}
+      >
+        <SettingsCard>
+          <SettingsRow
+            icon="equalizer"
+            title={<Trans>Level my voice automatically</Trans>}
+            control={<Toggle checked={state.voice.levelerEnabled} onChange={(v) => (state.voice.levelerEnabled = v)} />}
+          />
+          <Show when={state.voice.levelerEnabled}>
+            <SettingsRow
+              icon="adjust"
+              title={<Trans>Target loudness</Trans>}
+              below={
+                <Range
+                  min={-40}
+                  max={-10}
+                  step={1}
+                  value={state.voice.levelerTarget}
+                  reset={-20}
+                  format={(v) => `${Math.round(v)} dB`}
+                  onInput={(v) => (state.voice.levelerTarget = v)}
+                />
+              }
+            />
+            <SettingsRow
+              icon="trending_up"
+              title={<Trans>Most it may boost</Trans>}
+              description={<Trans>A higher boost also lifts background noise a little.</Trans>}
+              below={
+                <Range
+                  min={0}
+                  max={30}
+                  step={1}
+                  value={state.voice.levelerMaxBoost}
+                  reset={12}
+                  format={(v) => `+${Math.round(v)} dB`}
+                  onInput={(v) => (state.voice.levelerMaxBoost = v)}
+                />
+              }
+            />
+          </Show>
+        </SettingsCard>
+      </SettingsSection>
+
+      <SettingsSection
+        id="ptt"
+        title={<Trans>Push to talk</Trans>}
+        description={<Trans>Set the key under Keybinds. The mic can stay open a moment after you let go, so word endings aren't cut.</Trans>}
+      >
+        <SettingsCard>
+          <SettingsRow
+            icon="timer"
+            title={<Trans>Release delay</Trans>}
+            below={
+              <Range
+                min={0}
+                max={1000}
+                step={10}
+                value={state.voice.pttReleaseDelay}
+                reset={150}
+                format={(v) => `${Math.round(v)} ms`}
+                onInput={(v) => (state.voice.pttReleaseDelay = v)}
               />
             }
           />
@@ -294,7 +407,10 @@ function ScreenShareSettings() {
  * Listen to the chosen microphone and show how loud it is
  */
 function MicTest(props: { deviceId?: string }) {
+  const state = useState();
   const [level, setLevel] = createSignal(0);
+  const [marker, setMarker] = createSignal(0);
+  const [passing, setPassing] = createSignal(false);
   const [on, setOn] = createSignal(false);
   const [failed, setFailed] = createSignal(false);
   let stop: (() => void) | undefined;
@@ -307,15 +423,22 @@ function MicTest(props: { deviceId?: string }) {
       });
       const ctx = new AudioContext();
       const analyser = ctx.createAnalyser();
-      analyser.fftSize = 512;
+      analyser.fftSize = 1024;
       ctx.createMediaStreamSource(stream).connect(analyser);
-      const data = new Uint8Array(analyser.fftSize);
+      const data = new Float32Array(analyser.fftSize);
+      const gate = new NoiseGate();
       let frame = 0;
       const tick = () => {
-        analyser.getByteTimeDomainData(data);
-        let peak = 0;
-        for (const v of data) peak = Math.max(peak, Math.abs(v - 128));
-        setLevel(Math.min(1, peak / 64));
+        analyser.getFloatTimeDomainData(data);
+        // the test hears your mic with the input volume you set
+        const db = rmsDb(data) + 20 * Math.log10(Math.max(0.001, state.voice.inputVolume));
+        const open = gate.step(db, performance.now(), {
+          sensitivityAuto: state.voice.sensitivityAuto,
+          sensitivity: state.voice.sensitivity,
+        });
+        setLevel(dbToMeter(db));
+        setMarker(dbToMeter(gate.threshold));
+        setPassing(!state.voice.gateEnabled || open);
         frame = requestAnimationFrame(tick);
       };
       tick();
@@ -324,6 +447,7 @@ function MicTest(props: { deviceId?: string }) {
         stream.getTracks().forEach((track) => track.stop());
         void ctx.close();
         setLevel(0);
+        setPassing(false);
         setOn(false);
         stop = undefined;
       };
@@ -352,8 +476,11 @@ function MicTest(props: { deviceId?: string }) {
         </RowButton>
       }
       below={
-        <Meter>
+        <Meter data-passing={passing() ? "" : undefined}>
           <i style={{ width: `${level() * 100}%` }} />
+          <Show when={on() && state.voice.gateEnabled}>
+            <span class="marker" style={{ left: `${marker() * 100}%` }} />
+          </Show>
         </Meter>
       }
     />
@@ -362,6 +489,7 @@ function MicTest(props: { deviceId?: string }) {
 
 const Meter = styled("div", {
   base: {
+    position: "relative",
     height: "8px",
     borderRadius: "999px",
     overflow: "hidden",
@@ -370,8 +498,18 @@ const Meter = styled("div", {
       display: "block",
       height: "100%",
       borderRadius: "inherit",
-      background: "#10b981",
-      transition: "width 60ms linear",
+      background: "color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent)",
+      transition: "width 60ms linear, background .12s",
+    },
+    "&[data-passing] i": { background: "#10b981" },
+    "& .marker": {
+      position: "absolute",
+      top: 0,
+      bottom: 0,
+      width: "2px",
+      marginLeft: "-1px",
+      borderRadius: "2px",
+      background: "var(--md-sys-color-on-surface)",
     },
   },
 });

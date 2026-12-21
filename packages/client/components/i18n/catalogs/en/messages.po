@@ -1282,6 +1282,10 @@ msgstr "A frame around your avatar, everywhere you show up."
 msgid "A Genesis boost counts like any boost and lasts as long as your Genesis."
 msgstr "A Genesis boost counts like any boost and lasts as long as your Genesis."
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "A higher boost also lifts background noise a little."
+msgstr "A higher boost also lifts background noise a little."
+
 #: src/interface/GenesisShowcase.tsx
 #: src/interface/Genesis.tsx
 #: components/app/interface/GenesisCard.tsx
@@ -2025,6 +2029,10 @@ msgstr "Authenticator app"
 #: components/app/interface/settings/user/Account.tsx
 #~ msgid "Authenticator App"
 #~ msgstr "Authenticator App"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Automatically find the level"
+msgstr "Automatically find the level"
 
 #: components/app/interface/settings/channel/webhooks/ViewWebhook.tsx
 msgid "Avatar"
@@ -5176,6 +5184,10 @@ msgstr "Esc frees the mouse"
 msgid "Est. {date}"
 msgstr "Est. {date}"
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Evens out how loud you are, so quiet moments aren't lost and shouting doesn't blast people."
+msgstr "Evens out how loud you are, so quiet moments aren't lost and shouting doesn't blast people."
+
 #: components/modal/modals/CreateServer.tsx
 #: components/modal/modals/CreateServer.tsx
 msgid "events"
@@ -5467,6 +5479,10 @@ msgstr "Focus"
 msgid "Focus this stream"
 msgstr "Focus this stream"
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Follows the noise in your room."
+msgstr "Follows the noise in your room."
+
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
 msgid "Font"
 msgstr "Font"
@@ -5722,6 +5738,10 @@ msgstr "Full screen"
 #: components/app/menus/StreamContextMenu.tsx
 msgid "Fullscreen"
 msgstr "Fullscreen"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Further right lets less through. Your voice should light the bar past the marker."
+msgstr "Further right lets less through. Your voice should light the bar past the marker."
 
 #: components/modal/modals/DesktopScreenshare.tsx
 msgid "Game missing or black when you click away? Switch it to Borderless Fullscreen. Audio sharing works in the Gangio desktop app."
@@ -6914,6 +6934,10 @@ msgid "Input & output"
 msgstr "Input & output"
 
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Input sensitivity"
+msgstr "Input sensitivity"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Input volume"
 msgstr "Input volume"
 
@@ -7489,6 +7513,10 @@ msgstr "Level {0} reached"
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Level {l}"
 msgstr "Level {l}"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Level my voice automatically"
+msgstr "Level my voice automatically"
 
 #: src/interface/GenesisShowcase.tsx
 msgid "Level up any servers you're in. Move them whenever you like."
@@ -8187,6 +8215,10 @@ msgstr "More options"
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "More perks"
 msgstr "More perks"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Most it may boost"
+msgstr "Most it may boost"
 
 #: src/interface/Discover.tsx
 msgid "Most members"
@@ -9240,6 +9272,10 @@ msgstr "only pinned messages"
 #~ msgid "Only selected members and roles will be able to view this channel."
 #~ msgstr "Only selected members and roles will be able to view this channel."
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Only send sound above a level"
+msgstr "Only send sound above a level"
+
 #: components/app/interface/settings/server/Overview.tsx
 #~ msgid "Only server owners with privileged access can change this setting."
 #~ msgstr "Only server owners with privileged access can change this setting."
@@ -10182,6 +10218,10 @@ msgstr "Purchase complete"
 msgid "Purchasing…"
 msgstr "Purchasing…"
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Push to talk"
+msgstr "Push to talk"
+
 #: components/app/interface/settings/user/Keybinds.tsx
 msgid "Push to talk (hold)"
 msgstr "Push to talk (hold)"
@@ -10420,6 +10460,10 @@ msgstr "Registered since <0/>"
 #: components/app/menus/UserContextMenu.tsx
 msgid "Reject friend request"
 msgstr "Reject friend request"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Release delay"
+msgstr "Release delay"
 
 #: src/interface/channels/text/TextSearchSidebar.tsx
 #~ msgid "Relevance"
@@ -11423,6 +11467,10 @@ msgstr "Sending..."
 msgid "Sending…"
 msgstr "Sending…"
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Sensitivity"
+msgstr "Sensitivity"
+
 #: src/interface/Friends.tsx
 #: components/ui/components/features/messaging/elements/Container.tsx
 #: components/ui/components/features/messaging/elements/Container.tsx
@@ -11684,6 +11732,10 @@ msgstr "Set by the preset. Picking a value here switches to Custom."
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "Set it up on the Server Boost page"
 msgstr "Set it up on the Server Boost page"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Set the key under Keybinds. The mic can stay open a moment after you let go, so word endings aren't cut."
+msgstr "Set the key under Keybinds. The mic can stay open a moment after you let go, so word endings aren't cut."
 
 #: components/modal/modals/CustomStatus.tsx
 msgid "Set your status"
@@ -12721,6 +12773,10 @@ msgstr "Tap again to confirm"
 #: components/app/interface/settings/server/Boost.tsx
 #~ msgid "Tap again to spend"
 #~ msgstr "Tap again to spend"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Target loudness"
+msgstr "Target loudness"
 
 #: src/interface/Genesis.tsx
 msgid "Taxes included"
@@ -13863,6 +13919,10 @@ msgstr "Use the classic settings sidebar (applies next time you open settings)"
 #~ msgid "Use the graphics card to improve performance."
 #~ msgstr "Use the graphics card to improve performance."
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Use the mic test below to see where your voice sits."
+msgstr "Use the mic test below to see where your voice sits."
+
 #: src/interface/GenesisWelcome.tsx
 msgid "Use them"
 msgstr "Use them"
@@ -14140,6 +14200,10 @@ msgstr "Voice, video and screen share"
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Volume"
 msgstr "Volume"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Volume leveling"
+msgstr "Volume leveling"
 
 #: components/rtc/chess/ChessStage.tsx
 msgid "W/D/L"
@@ -15305,6 +15369,10 @@ msgstr "Your message is too long, please remove some characters and try again."
 #: components/app/interface/settings/user/Account.tsx
 msgid "Your messages, servers, friends, coins and Genesis stay as they are while it's off."
 msgstr "Your messages, servers, friends, coins and Genesis stay as they are while it's off."
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Your mic stays quiet until you speak, so keyboards, fans and breathing don't get through."
+msgstr "Your mic stays quiet until you speak, so keyboards, fans and breathing don't get through."
 
 #: components/app/interface/FeatureCallout.tsx
 msgid "Your new animated profile set is ready. Wear it with Genesis."

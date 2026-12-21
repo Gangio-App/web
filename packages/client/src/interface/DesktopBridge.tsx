@@ -2,7 +2,7 @@ import { createEffect, onCleanup, onMount } from "solid-js";
 
 import { activityFor, setMyActivity } from "@revolt/common/lib/gangio";
 import { keybind, setGlobalBound } from "@revolt/common/lib/keybinds";
-import { pttPress, pttRelease } from "@revolt/common/lib/ptt";
+import { pttPress, pttRelease, setPttReleaseDelay } from "@revolt/common/lib/ptt";
 import { shareGameEnabled as share } from "@revolt/common/lib/shareGame";
 import { useClient } from "@revolt/client";
 import { useVoice } from "@revolt/rtc";
@@ -72,6 +72,21 @@ export function DesktopBridge() {
       stop();
       apply(null);
     });
+  });
+
+  // ---- mic chain and push to talk settings (also apply in a plain browser) ----
+  createEffect(() => {
+    setPttReleaseDelay(state.voice.pttReleaseDelay);
+  });
+  createEffect(() => {
+    // read everything that decides what the mic chain is, so a change re-applies it
+    void [
+      state.voice.noiseSupression,
+      state.voice.inputVolume,
+      state.voice.gateEnabled,
+      state.voice.levelerEnabled,
+    ];
+    voice.applyMicProcessing();
   });
 
   // ---- global mute / deafen shortcuts (work while a game has focus) ----

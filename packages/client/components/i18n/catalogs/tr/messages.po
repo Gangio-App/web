@@ -1254,6 +1254,10 @@ msgstr "Göründüğün her yerde avatarının etrafında bir çerçeve."
 msgid "A Genesis boost counts like any boost and lasts as long as your Genesis."
 msgstr "Genesis takviyesi normal takviye gibi sayılır ve Genesis'in sürdükçe devam eder."
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "A higher boost also lifts background noise a little."
+msgstr "Daha yüksek güçlendirme arka plan gürültüsünü de biraz yükseltir."
+
 #: src/interface/GenesisShowcase.tsx
 #: src/interface/Genesis.tsx
 #: components/app/interface/GenesisCard.tsx
@@ -1989,6 +1993,10 @@ msgstr "Doğrulama uygulaması"
 #: components/app/interface/settings/user/Account.tsx
 #~ msgid "Authenticator App"
 #~ msgstr "Kimlik Doğrulama Uygulaması"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Automatically find the level"
+msgstr "Seviyeyi otomatik bul"
 
 #: components/app/interface/settings/channel/webhooks/ViewWebhook.tsx
 msgid "Avatar"
@@ -5128,6 +5136,10 @@ msgstr "Esc fareyi bırakır"
 msgid "Est. {date}"
 msgstr "Kuruluş: {date}"
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Evens out how loud you are, so quiet moments aren't lost and shouting doesn't blast people."
+msgstr "Ses seviyeni dengeler; sessiz anlar kaybolmaz, bağırınca da kimsenin kulağı patlamaz."
+
 #: components/modal/modals/CreateServer.tsx
 #: components/modal/modals/CreateServer.tsx
 msgid "events"
@@ -5415,6 +5427,10 @@ msgstr "Odak"
 msgid "Focus this stream"
 msgstr "Bu yayına odaklan"
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Follows the noise in your room."
+msgstr "Odandaki gürültüyü takip eder."
+
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
 msgid "Font"
 msgstr "Yazı tipi"
@@ -5658,6 +5674,10 @@ msgstr "Tam ekran"
 #: components/app/menus/StreamContextMenu.tsx
 msgid "Fullscreen"
 msgstr "Tam ekran"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Further right lets less through. Your voice should light the bar past the marker."
+msgstr "Sağa gittikçe daha az ses geçer. Sesin, çubuğu işaretçiyi geçecek kadar doldurmalı."
 
 #: components/modal/modals/DesktopScreenshare.tsx
 msgid "Game missing or black when you click away? Switch it to Borderless Fullscreen. Audio sharing works in the Gangio desktop app."
@@ -6810,6 +6830,10 @@ msgid "Input & output"
 msgstr "Giriş ve çıkış"
 
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Input sensitivity"
+msgstr "Giriş hassasiyeti"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Input volume"
 msgstr "Giriş sesi"
 
@@ -7382,6 +7406,10 @@ msgstr "Seviye {0} tamamlandı"
 #: components/app/interface/settings/server/Boost.tsx
 msgid "Level {l}"
 msgstr "Seviye {l}"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Level my voice automatically"
+msgstr "Sesimi otomatik dengele"
 
 #: src/interface/GenesisShowcase.tsx
 msgid "Level up any servers you're in. Move them whenever you like."
@@ -8079,6 +8107,10 @@ msgstr "Diğer seçenekler"
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "More perks"
 msgstr "Diğer avantajlar"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Most it may boost"
+msgstr "En fazla güçlendirme"
 
 #: src/interface/Discover.tsx
 msgid "Most members"
@@ -9124,6 +9156,10 @@ msgstr "yalnızca sabitlenmiş mesajlar"
 #~ msgid "Only selected members and roles will be able to view this channel."
 #~ msgstr "Bu kanalı yalnızca seçilen üyeler ve roller görebilir."
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Only send sound above a level"
+msgstr "Yalnızca belirli seviyenin üstündeki sesi gönder"
+
 #: components/app/interface/settings/server/Overview.tsx
 #~ msgid "Only server owners with privileged access can change this setting."
 #~ msgstr "Bu ayarı yalnızca ayrıcalıklı erişime sahip sunucu sahipleri değiştirebilir."
@@ -10053,6 +10089,10 @@ msgstr "Satın alma tamamlandı"
 msgid "Purchasing…"
 msgstr "Satın alınıyor…"
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Push to talk"
+msgstr "Bas-konuş"
+
 #: components/app/interface/settings/user/Keybinds.tsx
 msgid "Push to talk (hold)"
 msgstr "Bas konuş (basılı tut)"
@@ -10287,6 +10327,10 @@ msgstr "Kayıt Tarihi <0/>"
 #: components/app/menus/UserContextMenu.tsx
 msgid "Reject friend request"
 msgstr "İsteği reddet"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Release delay"
+msgstr "Bırakma gecikmesi"
 
 #: src/interface/channels/text/TextSearchSidebar.tsx
 #~ msgid "Relevance"
@@ -11291,6 +11335,10 @@ msgstr "Gönderiliyor..."
 msgid "Sending…"
 msgstr "Gönderiliyor…"
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Sensitivity"
+msgstr "Hassasiyet"
+
 #: src/interface/Friends.tsx
 #: components/ui/components/features/messaging/elements/Container.tsx
 #: components/ui/components/features/messaging/elements/Container.tsx
@@ -11552,6 +11600,10 @@ msgstr "Hazır ayar belirliyor. Buradan bir değer seçersen Özel'e geçer."
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "Set it up on the Server Boost page"
 msgstr "Sunucu Takviyesi sayfasından ayarla"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Set the key under Keybinds. The mic can stay open a moment after you let go, so word endings aren't cut."
+msgstr "Tuşu Tuş atamaları bölümünden seç. Tuşu bıraktıktan sonra mikrofon kısa süre açık kalır, böylece kelime sonları kesilmez."
 
 #: components/modal/modals/CustomStatus.tsx
 msgid "Set your status"
@@ -12612,6 +12664,10 @@ msgstr "Onaylamak için tekrar bas"
 #: components/app/interface/settings/server/Boost.tsx
 #~ msgid "Tap again to spend"
 #~ msgstr "Harcamak için tekrar bas"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Target loudness"
+msgstr "Hedef ses yüksekliği"
 
 #: src/interface/Genesis.tsx
 msgid "Taxes included"
@@ -13745,6 +13801,10 @@ msgstr "Klasik ayarlar kenar çubuğunu kullan (ayarları bir sonraki açışın
 #~ msgid "Use the graphics card to improve performance."
 #~ msgstr "Performansı artırmak için grafik kartını kullanın."
 
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Use the mic test below to see where your voice sits."
+msgstr "Sesinin nerede durduğunu görmek için aşağıdaki mikrofon testini kullan."
+
 #: src/interface/GenesisWelcome.tsx
 msgid "Use them"
 msgstr "Kullan"
@@ -14025,6 +14085,10 @@ msgstr "Ses, görüntü ve ekran paylaşımı"
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Volume"
 msgstr "Ses Seviyesi"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Volume leveling"
+msgstr "Ses dengeleme"
 
 #: components/rtc/chess/ChessStage.tsx
 msgid "W/D/L"
@@ -15187,6 +15251,10 @@ msgstr "Mesajınız çok uzun, lütfen bazı karakterleri kaldırın ve tekrar d
 #: components/app/interface/settings/user/Account.tsx
 msgid "Your messages, servers, friends, coins and Genesis stay as they are while it's off."
 msgstr "Kapalıyken mesajların, sunucuların, arkadaşların, coin'lerin ve Genesis'in olduğu gibi kalır."
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Your mic stays quiet until you speak, so keyboards, fans and breathing don't get through."
+msgstr "Konuşana kadar mikrofonun sessiz kalır; klavye, fan ve nefes sesi geçmez."
 
 #: components/app/interface/FeatureCallout.tsx
 msgid "Your new animated profile set is ready. Wear it with Genesis."

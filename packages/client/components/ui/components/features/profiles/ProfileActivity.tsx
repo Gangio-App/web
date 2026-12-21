@@ -157,7 +157,18 @@ export function ProfileActivity(props: { userId: string }) {
     <Show when={status() !== "steam" && sharedGame()}>
       {(name) => (
         <Column gap="xs" style={{ padding: "0 4px" }}>
-          <Game>
+          <Game
+            use:floating={{
+              tooltip: {
+                placement: "top",
+                content: `${name()} · ${
+                  sharedSince()
+                    ? `playing since ${new Date(sharedSince()!).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} (${played(sharedSince()!, tick())})`
+                    : "playing now"
+                } · detected by the Gangio desktop app`,
+              },
+            }}
+          >
             <Show
               when={gameIconFor(name())}
               fallback={<div class="icon" style={{ display: "grid", "place-items": "center", background: "color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent)" }}>🎮</div>}
@@ -173,6 +184,7 @@ export function ProfileActivity(props: { userId: string }) {
                 </Show>
               </span>
             </div>
+            <span class="live" />
           </Game>
         </Column>
       )}
@@ -380,6 +392,7 @@ const Game = styled("a", {
     boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 4%, transparent)",
     transition: "background 0.15s",
     _hover: { background: "color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent)" },
+    "& .live": { marginLeft: "auto", flexShrink: 0, width: "8px", height: "8px", borderRadius: "50%", background: "#10b981" },
     "& .icon": { flexShrink: 0, width: "40px", height: "40px", borderRadius: "8px", objectFit: "cover" },
     "& .details": { display: "flex", flexDirection: "column", gap: "1px", minWidth: 0 },
     "& .name": {

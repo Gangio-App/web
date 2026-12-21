@@ -26,6 +26,7 @@ import { Voice as VoiceSettings } from "@revolt/state/stores/Voice";
 import { VoiceCallCardContext } from "@revolt/ui/components/features/voice/callCard/VoiceCallCard";
 
 import { CONFIGURATION } from "@revolt/common";
+import { MicProcessor } from "./micProcessor";
 import { InRoom } from "./components/InRoom";
 import { RoomAudioManager } from "./components/RoomAudioManager";
 import { VoiceNoticeHost, showVoiceNotice } from "./components/VoiceNotice";
@@ -536,13 +537,7 @@ class Voice {
       if (this.speakingPermission && !this.selfMuted())
         room.localParticipant.setMicrophoneEnabled(true).then((track) => {
           this.#setMicrophone(typeof track !== "undefined");
-          if (this.#settings.noiseSupression === "enhanced") {
-            track?.audioTrack?.setProcessor(
-              new DenoiseTrackProcessor({
-                workletCDNURL: CONFIGURATION.RNNOISE_WORKLET_CDN_URL,
-              }),
-            );
-          }
+          this.applyMicProcessing();
         });
     });
 
@@ -626,6 +621,51 @@ class Voice {
     if (channel && this.state() === "CONNECTED") this.onDeafen?.(channel, next);
   }
 
+  #micProcessor?: MicProcessor;
+  #micQueue: Promise<unknown> = Promise.resolve();
+
+  /**
+   * Put the mic chain (input volume, leveler, sensitivity, enhanced noise
+   * suppression) on the microphone, or take it off when nothing needs it.
+   * Called when the mic starts and whenever one of those settings changes.
+   */
+  applyMicProcessing() {
+    this.#micQueue = this.#micQueue
+      .then(async () => {
+        const room = this.room();
+        const track = room?.localParticipant.getTrackPublication(Track.Source.Microphone)?.audioTrack;
+        if (!track) return;
+        const s = this.#settings;
+        const enhanced = s.noiseSupression === "enhanced";
+        const want = enhanced || s.inputVolume !== 1 || s.gateEnabled || s.levelerEnabled;
+        const current = track.getProcessor();
+        if (!want) {
+          if (current) await track.stopProcessor();
+          this.#micProcessor = undefined;
+          return;
+        }
+        if (current && current === this.#micProcessor && this.#micProcessor.enhanced === enhanced) return;
+        const proc = new MicProcessor(
+          () => ({
+            inputVolume: s.inputVolume,
+            gateEnabled: s.gateEnabled,
+            sensitivityAuto: s.sensitivityAuto,
+            sensitivity: s.sensitivity,
+            levelerEnabled: s.levelerEnabled,
+            levelerTarget: s.levelerTarget,
+            levelerMaxBoost: s.levelerMaxBoost,
+          }),
+          enhanced,
+          enhanced
+            ? () => new DenoiseTrackProcessor({ workletCDNURL: CONFIGURATION.RNNOISE_WORKLET_CDN_URL })
+            : undefined,
+        );
+        this.#micProcessor = proc;
+        await track.setProcessor(proc);
+      })
+      .catch((e) => console.warn("[mic] processing", e));
+  }
+
   async toggleMute() {
     const room = this.room();
     if (!room) {
@@ -637,6 +677,8 @@ class Voice {
     await room.localParticipant.setMicrophoneEnabled(
       !room.localParticipant.isMicrophoneEnabled,
     );
+    // the first unmute of a call creates the mic track
+    this.applyMicProcessing();
 
     this.#setMicrophone(room.localParticipant.isMicrophoneEnabled);
     this.#setSelfMuted(!room.localParticipant.isMicrophoneEnabled);
