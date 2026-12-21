@@ -1992,7 +1992,6 @@ msgstr "avatar afiş biyografi avatar banner bio"
 
 #: components/modal/modals/ShopCheckout.tsx
 #: components/modal/modals/ProfileCustomize.tsx
-#: components/app/interface/settings/user/profile/EditProfile.tsx
 msgid "Avatar frame"
 msgstr "Avatar çerçevesi"
 
@@ -2313,8 +2312,8 @@ msgid "Brought {0} people to Gangio with their invite link."
 msgstr "Davet bağlantısıyla Gangio'ya {0} kişi getirdi."
 
 #: components/app/interface/settings/user/profile/EditProfile.tsx
-msgid "Browse all decorations"
-msgstr "Tüm süslemelere göz at"
+#~ msgid "Browse all decorations"
+#~ msgstr "Tüm süslemelere göz at"
 
 #: components/app/interface/settings/user/voice/VoiceProcessingOptions.tsx
 #: components/app/interface/settings/user/voice/VoiceProcessingOptions.tsx
@@ -4153,14 +4152,13 @@ msgstr "Reddet"
 #: components/app/interface/settings/UserSettings.tsx
 #: components/app/interface/settings/UserSettings.tsx
 #: components/app/interface/settings/user/profile/EditProfile.tsx
-msgid "Decorations"
-msgstr "Süslemeler"
+#~ msgid "Decorations"
+#~ msgstr "Süslemeler"
 
 #: components/app/menus/shared/NotificationContextMenu.tsx
 #: components/app/interface/settings/user/Language.tsx
 #: components/app/interface/settings/user/Language.tsx
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
-#: components/app/interface/settings/user/profile/EditProfile.tsx
 msgid "Default"
 msgstr "Varsayılan"
 
@@ -5501,13 +5499,17 @@ msgstr "Çerçeveler"
 msgid "Frames that wrap your avatar everywhere: in chat, the member list and on your profile."
 msgstr "Avatarını her yerde saran çerçeveler: sohbette, üye listesinde ve profilinde."
 
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Frames, effects, nameplates, name styles, server tags and typing vibes, with a live preview."
+msgstr "Çerçeveler, efektler, isim plakaları, isim stilleri, sunucu etiketleri ve yazma efektleri, canlı önizlemeyle."
+
 #: src/interface/ShopHero.tsx
 #~ msgid "Frames, name styles and typing vibes to make your profile yours. Earn coins by hanging out."
 #~ msgstr "Profilini sana özel yapan çerçeveler, isim stilleri ve yazma efektleri. Takıldıkça coin kazan."
 
 #: components/app/interface/settings/user/profile/EditProfile.tsx
-msgid "Frames, name styles, server tags and typing vibes."
-msgstr "Çerçeveler, isim stilleri, sunucu etiketleri ve yazma havaları."
+#~ msgid "Frames, name styles, server tags and typing vibes."
+#~ msgstr "Çerçeveler, isim stilleri, sunucu etiketleri ve yazma havaları."
 
 #: src/interface/GenesisShowcase.tsx
 msgid "Free"
@@ -8205,7 +8207,6 @@ msgid "Name font"
 msgstr "İsim yazı tipi"
 
 #: components/modal/modals/ProfileCustomize.tsx
-#: components/app/interface/settings/user/profile/EditProfile.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Name style"
 msgstr "İsim stili"
@@ -8741,7 +8742,6 @@ msgstr "Gürültü engelleme"
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
-#: components/app/interface/settings/user/profile/EditProfile.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
@@ -9156,6 +9156,10 @@ msgstr "Steam'de aç"
 #: components/app/interface/settings/user/Keybinds.tsx
 msgid "Open inbox"
 msgstr "Gelen kutusunu aç"
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Open profile customization"
+msgstr "Profil özelleştirmeyi aç"
 
 #: components/modal/modals/JoinServer.tsx
 msgid "Open server"
@@ -9883,6 +9887,11 @@ msgstr "Profil"
 #: components/app/interface/settings/user/profile/UserProfileEditor.tsx
 #~ msgid "Profile Bio"
 #~ msgstr "Hakkında"
+
+#: components/app/interface/settings/UserSettings.tsx
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Profile customization"
+msgstr "Profil özelleştirme"
 
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Profile effect"
@@ -11023,8 +11032,8 @@ msgid "See everything Genesis gives you"
 msgstr "Genesis'in sana verdiği her şeyi gör"
 
 #: components/app/interface/settings/user/profile/EditProfile.tsx
-msgid "See everything with a live preview."
-msgstr "Her şeyi canlı önizlemeyle gör."
+#~ msgid "See everything with a live preview."
+#~ msgstr "Her şeyi canlı önizlemeyle gör."
 
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 #: components/app/interface/settings/server/Boost.tsx
@@ -11382,7 +11391,6 @@ msgid "Server settings"
 msgstr "Sunucu ayarları"
 
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
-#: components/app/interface/settings/user/profile/EditProfile.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
@@ -13312,7 +13320,6 @@ msgstr "Kullanıcı adını ve #etiketini yaz. Büyük harfler önemli."
 
 #: components/modal/modals/ShopCheckout.tsx
 #: components/modal/modals/ProfileCustomize.tsx
-#: components/app/interface/settings/user/profile/EditProfile.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Typing Vibe"
 msgstr "Yazma Havası"
@@ -14137,8 +14144,8 @@ msgid "Wear a tag from a server you're in next to your name."
 msgstr "İçinde olduğun bir sunucunun etiketini adının yanında tak."
 
 #: components/app/interface/settings/user/profile/EditProfile.tsx
-msgid "Wear a tag from one of your servers next to your name."
-msgstr "Sunucularından birinin etiketini adının yanında tak."
+#~ msgid "Wear a tag from one of your servers next to your name."
+#~ msgstr "Sunucularından birinin etiketini adının yanında tak."
 
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Wear it and everyone sees it on your profile, in chat and in the member list."
@@ -14307,8 +14314,8 @@ msgid "What members with this role can do."
 msgstr "Bu role sahip üyelerin neler yapabileceği."
 
 #: components/app/interface/settings/user/profile/EditProfile.tsx
-msgid "What others see while you type."
-msgstr "Sen yazarken başkalarının gördüğü."
+#~ msgid "What others see while you type."
+#~ msgstr "Sen yazarken başkalarının gördüğü."
 
 #: src/interface/Genesis.tsx
 msgid "What you get"

@@ -94,10 +94,10 @@ export function ProfileShowcase(props: {
   const [profile] = createResource(() => me()?.fetchProfile().catch(() => undefined));
   const banner = () => profile()?.animatedBannerURL;
   return (
-    <Show_ style={{ "--s": String(props.scale ?? 1) }} data-solo={props.message ? undefined : ""} data-pf={props.profileFrame ? "" : undefined}>
+    <Show_ data-fx-host="" style={{ "--s": String(props.scale ?? 1) }} data-solo={props.message ? undefined : ""} data-pf={props.profileFrame ? "" : undefined}>
       <div class="card">
         <ProfileFrameOverlay frame={props.profileFrame} scale={0.8 * (props.scale ?? 1)} />
-        <ProfileEffectOverlay effect={props.effect} loop />
+        <ProfileEffectOverlay effect={props.effect} hover />
         <div class="banner" style={banner() ? { "background-image": `url('${banner()}')` } : undefined} />
         <div class="av" data-fx-anchor="">
           <Avatar size={Math.round(84 * (props.scale ?? 1))} src={me()?.animatedAvatarURL} fallback={me()?.displayName} frame={props.avatarFrame} />

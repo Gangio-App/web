@@ -15,7 +15,8 @@ import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { Modals } from "../types";
 import { VibeEmojis, VibeText } from "@revolt/app/interface/vibes/VibeEmojis";
-import { profileFrameOf } from "@revolt/common/lib/gangio";
+import { effectPoster, profileEffectOf, profileFrameOf } from "@revolt/common/lib/gangio";
+import { ProfileEffectOverlay } from "@revolt/app/interface/ProfileEffect";
 import { ProfileFrameOverlay } from "@revolt/app/interface/ProfileFrame";
 
 const RARITY: Record<string, string> = {
@@ -29,6 +30,14 @@ const RARITY: Record<string, string> = {
 function ItemArt(props: { item: ShopItem; size: number; nameSize?: number }) {
   const client = useClient();
   const me = () => client().user;
+  if (props.item.type === "profile_effect") {
+    const poster = effectPoster(profileEffectOf(props.item));
+    return poster ? (
+      <img src={poster} alt="" style={{ width: `${Math.max(props.size, 52)}px`, height: `${Math.max(props.size, 52)}px`, "object-fit": "contain" }} />
+    ) : (
+      <Symbol size={Math.max(props.size / 2, 32)}>auto_awesome</Symbol>
+    );
+  }
   return (
     <Show
       when={props.item.type !== "nameplate"}
@@ -375,8 +384,9 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
           <Show when={props.item.type === "nameplate"} fallback={<>
           <div class="card" style={{ position: "relative", overflow: "visible" }}>
             <ProfileFrameOverlay frame={profileFrameOf(props.item)} scale={0.6} />
+            <ProfileEffectOverlay effect={profileEffectOf(props.item)} loop />
             <div class="banner" />
-            <div class="avatar">
+            <div class="avatar" data-fx-anchor="">
               <Show
                 when={props.item.type === "frame"}
                 fallback={<Avatar size={72} src={me()?.animatedAvatarURL} fallback={me()?.displayName} />}
@@ -385,7 +395,7 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
               </Show>
             </div>
             <div class="name">
-              <Show when={props.item.type !== "frame" && props.item.type !== "vibe" && props.item.type !== "profile_frame"} fallback={me()?.displayName}>
+              <Show when={props.item.type !== "frame" && props.item.type !== "vibe" && props.item.type !== "profile_frame" && props.item.type !== "profile_effect"} fallback={me()?.displayName}>
                 <ItemArt item={props.item} size={0} nameSize={20} />
               </Show>
             </div>
@@ -401,7 +411,7 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
               </Show>
               <div>
                 <div class="who">
-                  <Show when={props.item.type !== "frame" && props.item.type !== "vibe" && props.item.type !== "profile_frame"} fallback={<strong>{me()?.displayName}</strong>}>
+                  <Show when={props.item.type !== "frame" && props.item.type !== "vibe" && props.item.type !== "profile_frame" && props.item.type !== "profile_effect"} fallback={<strong>{me()?.displayName}</strong>}>
                     <ItemArt item={props.item} size={0} nameSize={15} />
                   </Show>
                   <time>

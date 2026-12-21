@@ -18,21 +18,24 @@ export function ProfileEffectOverlay(props: {
   effect?: ProfileEffectInfo;
   /** play over and over, with a pause between */
   loop?: boolean;
+  /** stay still until the pointer is over the nearest `data-fx-host` box (shop tiles) */
+  hover?: boolean;
 }) {
   const info = () => props.effect ?? profileEffectFor(props.userId);
   return (
     <Show when={info()} keyed>
-      {(i) => <Player info={i} loop={props.loop} />}
+      {(i) => <Player info={i} loop={props.loop} hover={props.hover} />}
     </Show>
   );
 }
 
-function Player(props: { info: ProfileEffectInfo; loop?: boolean }) {
+function Player(props: { info: ProfileEffectInfo; loop?: boolean; hover?: boolean }) {
   let box!: HTMLDivElement;
   let canvas!: HTMLCanvasElement;
   let raf = 0;
   let loopTimer: ReturnType<typeof setTimeout> | undefined;
   let token = 0;
+  let looping = !!props.loop;
 
   const reduced = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -76,14 +79,35 @@ function Player(props: { info: ProfileEffectInfo; loop?: boolean }) {
       if (t < effect.duration) raf = requestAnimationFrame(step);
       else {
         g.clearRect(-w * 0.25, -114, w * 1.5, h + 228);
-        if (props.loop) loopTimer = setTimeout(run, 2200);
+        if (looping) loopTimer = setTimeout(run, 2200);
       }
     };
     raf = requestAnimationFrame(step);
   }
 
+  function stop() {
+    token++;
+    cancelAnimationFrame(raf);
+    clearTimeout(loopTimer);
+    canvas.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
   onMount(() => {
-    if (!reduced()) run();
+    if (reduced()) return;
+    if (!props.hover) return void run();
+    // shop tiles only move while the pointer is on them
+    const host = box.closest<HTMLElement>("[data-fx-host]") ?? box.parentElement;
+    if (!host) return;
+    const enter = () => {
+      looping = true;
+      run();
+    };
+    host.addEventListener("pointerenter", enter);
+    host.addEventListener("pointerleave", stop);
+    onCleanup(() => {
+      host.removeEventListener("pointerenter", enter);
+      host.removeEventListener("pointerleave", stop);
+    });
   });
   onCleanup(() => {
     token++;

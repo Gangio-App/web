@@ -197,14 +197,13 @@ const Config: SettingsConfiguration<{ server: Server }> = {
               title: <Trans>Profile</Trans>,
               keywords: t`avatar banner bio`,
               sections: [
-                { id: "decorations", title: <Trans>Decorations</Trans> },
                 { id: "servers", title: <Trans>Server profiles</Trans> },
               ],
             },
             {
               id: "decorations",
               icon: <Symbol size={20}>auto_awesome</Symbol>,
-              title: <Trans>Decorations</Trans>,
+              title: <Trans>Profile customization</Trans>,
               keywords: t`frame name style font effect colour server tag clan badge typing vibe`,
             },
 

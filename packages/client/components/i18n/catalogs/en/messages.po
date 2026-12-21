@@ -2032,7 +2032,6 @@ msgstr "avatar banner bio"
 
 #: components/modal/modals/ShopCheckout.tsx
 #: components/modal/modals/ProfileCustomize.tsx
-#: components/app/interface/settings/user/profile/EditProfile.tsx
 msgid "Avatar frame"
 msgstr "Avatar frame"
 
@@ -2354,8 +2353,8 @@ msgid "Brought {0} people to Gangio with their invite link."
 msgstr "Brought {0} people to Gangio with their invite link."
 
 #: components/app/interface/settings/user/profile/EditProfile.tsx
-msgid "Browse all decorations"
-msgstr "Browse all decorations"
+#~ msgid "Browse all decorations"
+#~ msgstr "Browse all decorations"
 
 #: components/app/interface/settings/user/voice/VoiceProcessingOptions.tsx
 #: components/app/interface/settings/user/voice/VoiceProcessingOptions.tsx
@@ -4197,14 +4196,13 @@ msgstr "Decline"
 #: components/app/interface/settings/UserSettings.tsx
 #: components/app/interface/settings/UserSettings.tsx
 #: components/app/interface/settings/user/profile/EditProfile.tsx
-msgid "Decorations"
-msgstr "Decorations"
+#~ msgid "Decorations"
+#~ msgstr "Decorations"
 
 #: components/app/menus/shared/NotificationContextMenu.tsx
 #: components/app/interface/settings/user/Language.tsx
 #: components/app/interface/settings/user/Language.tsx
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
-#: components/app/interface/settings/user/profile/EditProfile.tsx
 msgid "Default"
 msgstr "Default"
 
@@ -5558,6 +5556,10 @@ msgid "Frames that wrap your avatar everywhere: in chat, the member list and on 
 msgstr "Frames that wrap your avatar everywhere: in chat, the member list and on your profile."
 
 #: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Frames, effects, nameplates, name styles, server tags and typing vibes, with a live preview."
+msgstr "Frames, effects, nameplates, name styles, server tags and typing vibes, with a live preview."
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
 #~ msgid "Frames, name styles and typing vibes from the Gang Shop."
 #~ msgstr "Frames, name styles and typing vibes from the Gang Shop."
 
@@ -5566,8 +5568,8 @@ msgstr "Frames that wrap your avatar everywhere: in chat, the member list and on
 #~ msgstr "Frames, name styles and typing vibes to make your profile yours. Earn coins by hanging out."
 
 #: components/app/interface/settings/user/profile/EditProfile.tsx
-msgid "Frames, name styles, server tags and typing vibes."
-msgstr "Frames, name styles, server tags and typing vibes."
+#~ msgid "Frames, name styles, server tags and typing vibes."
+#~ msgstr "Frames, name styles, server tags and typing vibes."
 
 #: src/interface/GenesisShowcase.tsx
 msgid "Free"
@@ -8313,7 +8315,6 @@ msgid "Name font"
 msgstr "Name font"
 
 #: components/modal/modals/ProfileCustomize.tsx
-#: components/app/interface/settings/user/profile/EditProfile.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Name style"
 msgstr "Name style"
@@ -8853,7 +8854,6 @@ msgstr "Noise suppression"
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
-#: components/app/interface/settings/user/profile/EditProfile.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
@@ -9272,6 +9272,10 @@ msgstr "Open in Steam"
 #: components/app/interface/settings/user/Keybinds.tsx
 msgid "Open inbox"
 msgstr "Open inbox"
+
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Open profile customization"
+msgstr "Open profile customization"
 
 #: components/modal/modals/JoinServer.tsx
 msgid "Open server"
@@ -10012,6 +10016,11 @@ msgstr "Profile"
 #: components/app/interface/settings/user/profile/UserProfileEditor.tsx
 #~ msgid "Profile Bio"
 #~ msgstr "Profile Bio"
+
+#: components/app/interface/settings/UserSettings.tsx
+#: components/app/interface/settings/user/profile/EditProfile.tsx
+msgid "Profile customization"
+msgstr "Profile customization"
 
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Profile effect"
@@ -11155,8 +11164,8 @@ msgid "See everything Genesis gives you"
 msgstr "See everything Genesis gives you"
 
 #: components/app/interface/settings/user/profile/EditProfile.tsx
-msgid "See everything with a live preview."
-msgstr "See everything with a live preview."
+#~ msgid "See everything with a live preview."
+#~ msgstr "See everything with a live preview."
 
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 #: components/app/interface/settings/server/Boost.tsx
@@ -11514,7 +11523,6 @@ msgid "Server settings"
 msgstr "Server settings"
 
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
-#: components/app/interface/settings/user/profile/EditProfile.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
@@ -13422,7 +13430,6 @@ msgstr "Type their username and #tag. Capitals matter."
 
 #: components/modal/modals/ShopCheckout.tsx
 #: components/modal/modals/ProfileCustomize.tsx
-#: components/app/interface/settings/user/profile/EditProfile.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Typing Vibe"
 msgstr "Typing Vibe"
@@ -14252,8 +14259,8 @@ msgid "Wear a tag from a server you're in next to your name."
 msgstr "Wear a tag from a server you're in next to your name."
 
 #: components/app/interface/settings/user/profile/EditProfile.tsx
-msgid "Wear a tag from one of your servers next to your name."
-msgstr "Wear a tag from one of your servers next to your name."
+#~ msgid "Wear a tag from one of your servers next to your name."
+#~ msgstr "Wear a tag from one of your servers next to your name."
 
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Wear it and everyone sees it on your profile, in chat and in the member list."
@@ -14422,8 +14429,8 @@ msgid "What members with this role can do."
 msgstr "What members with this role can do."
 
 #: components/app/interface/settings/user/profile/EditProfile.tsx
-msgid "What others see while you type."
-msgstr "What others see while you type."
+#~ msgid "What others see while you type."
+#~ msgstr "What others see while you type."
 
 #: src/interface/Genesis.tsx
 msgid "What you get"

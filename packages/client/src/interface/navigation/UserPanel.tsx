@@ -25,6 +25,7 @@ import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { GameNow, playingNow } from "./GameNow";
 import { VoiceConnected } from "./VoiceConnected";
+import { ProfileEffectOverlay } from "@revolt/app/interface/ProfileEffect";
 import { ProfileFrameOverlay } from "@revolt/app/interface/ProfileFrame";
 
 const MOD_KEY = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
@@ -368,13 +369,14 @@ function SelfPopout(props: { anchor: HTMLDivElement; banner?: string; bio?: stri
     <Portal mount={document.getElementById("floating")!}>
       <Popout onContextMenu={(e) => e.preventDefault()} ref={card} style={pos}>
         <ProfileFrameOverlay userId={user()?.id} />
+        <ProfileEffectOverlay userId={user()?.id} />
         <div class="scroll">
         <Show when={user()}>
           {(me) => (
             <>
               <div class="banner" data-empty={props.banner ? undefined : ""} style={props.banner ? { "background-image": `url('${props.banner}')` } : undefined} />
               <div class="head">
-                <div class="avatar">
+                <div class="avatar" data-fx-anchor="">
                   <Avatar
                     size={80}
                     src={me().animatedAvatarURL}
