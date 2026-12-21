@@ -1,6 +1,6 @@
 /**
  * Game icons for the activity status: shown when someone plays something that
- * isn't on Steam (Fortnite, Roblox, VALORANT, ...). Icons live in /assets/games.
+ * isn't on Steam (Fortnite, Roblox, VALORANT, ...). Icons live in /game-icons.
  */
 const SLUGS = [
   "7-days-to-die",
@@ -191,5 +191,5 @@ export function gameIconFor(name?: string | null): string | undefined {
     const prefix = BY_LENGTH.find((k) => k.length >= 5 && key.startsWith(k));
     if (prefix) slug = KEYS.get(prefix);
   }
-  return slug ? `/assets/games/${slug}.webp` : undefined;
+  return slug ? `/game-icons/${slug}.webp` : undefined;
 }
