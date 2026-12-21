@@ -1,3 +1,4 @@
+import { overlayEnabled, toggleOverlay } from "../../../../common/lib/voiceOverlay";
 import { Show, createSignal, onMount } from "solid-js";
 
 import { Trans } from "@lingui-solid/solid/macro";
@@ -106,6 +107,14 @@ export default function Native() {
             description={<Trans>Show that you're on Gangio in your Discord rich presence.</Trans>}
             control={toggle("discordRpc")}
           />
+          <Show when={window.gangioVoiceOverlay}>
+            <SettingsRow
+              icon="sports_esports"
+              title={<Trans>In-game voice overlay</Trans>}
+              description={<Trans>Show speakers over games during calls. Toggle with Ctrl+Shift+O or ⌘+Shift+O on Mac.</Trans>}
+              control={<Toggle checked={overlayEnabled()} onChange={toggleOverlay} />}
+            />
+          </Show>
           <SettingsRow
             icon="spellcheck"
             title={<Trans>Spellchecker</Trans>}

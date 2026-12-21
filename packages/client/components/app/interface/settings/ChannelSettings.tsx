@@ -16,6 +16,7 @@ import { ColouredText } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { SettingsConfiguration } from ".";
+import { ListServerInvites } from "./server/invites/ListServerInvites";
 import ChannelOverview from "./channel/Overview";
 import VoiceRoomSettings from "./channel/VoiceRoom";
 import { ChannelPermissionsEditor } from "./channel/permissions/ChannelPermissionsEditor";
@@ -78,6 +79,9 @@ const Config: SettingsConfiguration<Channel> = {
     }
 
     switch (id) {
+      case "invites":
+        return channel.server?.havePermission("ManageServer") && channel.havePermission("ViewChannel")
+          ? <ListServerInvites server={channel.server} channel={channel} /> : null;
       case "overview":
       case "slowmode":
         return <ChannelOverview channel={channel} />;
@@ -117,6 +121,12 @@ const Config: SettingsConfiguration<Channel> = {
               id: "overview",
               icon: <BiSolidInfoCircle size={20} />,
               title: <Trans>Overview</Trans>,
+            },
+            {
+              id: "invites",
+              hidden: !channel.server?.havePermission("ManageServer") || !channel.havePermission("ViewChannel"),
+              icon: <Symbol size={20}>link</Symbol>,
+              title: <Trans>Invites</Trans>,
             },
             {
               id: "slowmode",

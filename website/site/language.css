@@ -1,0 +1,37 @@
+.site-brand{display:flex;flex-direction:column;align-items:flex-start;gap:16px;min-width:0}
+.links .site-brand .mark{margin:0}
+.site-brand select{background:#292148;color:white;border:1px solid #ffffff3b;border-radius:12px;padding:10px 14px;font:inherit;font-size:15px;cursor:pointer;transition:background .2s,border-color .2s}
+.site-brand select:is(:hover,:focus-visible){background:#42316c;border-color:#bcabff}
+html[lang=tr] :is(.intro h1,.intro h1 em,main h2,main h2 em){text-transform:uppercase;overflow-wrap:normal}
+html[lang=tr] .hero .intro h1{font-size:clamp(36px,6.1vw,104px)}
+html[lang=tr] .actions{flex-wrap:wrap}
+html[lang=tr] .actions .btn{padding-inline:19px}
+@media(max-width:850px){.site-brand{grid-column:span 2;margin-bottom:26px}html[lang=tr] .hero .intro h1{font-size:clamp(36px,11vw,76px)}}
+@media(prefers-reduced-motion:no-preference){
+ html[data-switch] body{animation:language-in .28s ease-out}
+ @keyframes language-in{from{opacity:.35;transform:translateY(5px)}}
+}
+
+body .gangio-trial.gangio-trial {
+  position:relative; isolation:isolate; color:white; border:1px solid #d6c6ff80;
+  background:linear-gradient(112deg,#5832bf,#7945da 54%,#5440bb);
+  box-shadow:inset 0 1px #fff4,0 4px 14px #48228b48;
+  transition:transform .16s ease, box-shadow .35s ease;
+}
+body .gangio-trial.gangio-trial::before {
+  content:""; position:absolute; inset:0; border-radius:inherit; z-index:-1; pointer-events:none;
+  background:radial-gradient(ellipse at 12% 110%,#55f7db,transparent 47%),
+    radial-gradient(ellipse at 42% -20%,#ffa8d9,transparent 55%),
+    radial-gradient(ellipse at 80% 130%,#79bdff,transparent 60%),
+    radial-gradient(ellipse at 94% -25%,#ffb075,transparent 48%);
+  background-size:135% 120%;opacity:.48; transition:opacity .35s,background-position .85s ease;
+}
+body .gangio-trial.gangio-trial:is(:hover,:focus-visible) {
+  color:white;box-shadow:0 6px 26px #a165ff77,0 2px 14px #75ebff38,inset 0 1px #fffa;
+  text-shadow:0 1px 5px #36156a;
+}
+body .gangio-trial.gangio-trial:is(:hover,:focus-visible)::before {opacity:.94;background-position:100% 80%}
+body .gangio-trial.gangio-trial:active {transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){body .gangio-trial.gangio-trial,body .gangio-trial.gangio-trial::before{transition:none}}
+
+html[lang=tr] .download .intro h1 em{display:block}

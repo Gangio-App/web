@@ -428,7 +428,7 @@ export function Genesis() {
                         <small> / {p.per}</small>
                       </span>
                       <span class="note">{p.note}</span>
-                      <button class="primary" disabled={!can(p.key) || !!busy()} onClick={() => setPick(p.key)}>
+                      <button class="primary gangio-trial" disabled={!can(p.key) || !!busy()} onClick={() => setPick(p.key)}>
                         <Show when={trial()} fallback={<Trans>Get Genesis</Trans>}>
                           <Trans>Start free month</Trans>
                         </Show>

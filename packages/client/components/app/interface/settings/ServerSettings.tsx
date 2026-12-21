@@ -141,14 +141,15 @@ const Config: SettingsConfiguration<Server> = {
         {
           title: <TextWithEmoji content={server.name} />,
           entries: [
-            { id: "preferences", icon: <BiSolidEnvelope size={20}/>, title: "Privacy and notifications" },
-            { id: "audit", hidden: !server.havePermission("ManageServer"), icon: <BiSolidBarChartAlt2 size={20}/>, title: "Audit log" },
             {
               hidden: !server.havePermission("ManageServer"),
               id: "overview",
               icon: <BiSolidInfoCircle size={20} />,
               title: <Trans>Overview</Trans>,
             },
+
+            { id: "preferences", icon: <BiSolidEnvelope size={20}/>, title: <Trans>Privacy and notifications</Trans> },
+            { id: "audit", hidden: !server.havePermission("ManageServer"), icon: <BiSolidBarChartAlt2 size={20}/>, title: <Trans>Audit log</Trans> },
             {
               id: "boost",
               icon: <BiSolidRocket size={20} />,

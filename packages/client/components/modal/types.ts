@@ -210,6 +210,7 @@ export type Modals =
     }
   | {
       type: "forward_message";
+      crosspost?: boolean;
       message: Message;
     }
   | {

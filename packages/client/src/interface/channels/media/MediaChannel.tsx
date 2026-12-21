@@ -1,3 +1,5 @@
+import { forumOptions } from "@revolt/common/lib/threads";
+import { createResource } from "solid-js";
 import { previewAt } from "@revolt/common/lib/previewAt";
 import { For, Show, createEffect, createMemo, createSignal, onCleanup, onMount } from "solid-js";
 
@@ -36,6 +38,18 @@ export function MediaChannel(props: { channel: Channel }) {
   const { openModal } = useModals();
 
   const [query, setQuery] = createSignal("");
+  const [options] = createResource(() => props.channel.id, async id =>
+    forumOptions(state.auth.getSession()?.token,id).catch(() => null));
+  const [filterTags, setFilterTags] = createSignal<string[]>([]);
+  const [postTags, setPostTags] = createSignal<string[]>([]);
+  const [lastCard, setLastCard] = createSignal<string>();
+  const toggleTag = (list:string[],tag:string) => list.includes(tag) ? list.filter(x=>x!==tag) : [...list,tag];
+  const tagsOf = (msg: Message) => (options()?.tags ?? []).filter(tag =>
+    msg.content?.split(/\s+/).includes("#" + tag));
+  createEffect(() => {
+    void props.channel.id;
+    setFilterTags([]); setPostTags([]); setLastCard();
+  });
   const [sort, setSort] = createSignal<"newest" | "oldest">("newest");
   const [viewMode, setViewMode] = createSignal<"grid" | "list">("grid");
 
@@ -51,13 +65,16 @@ export function MediaChannel(props: { channel: Channel }) {
   // Right-hand split panel state
   const [params, setParams] = useSearchParams();
   const selectedId = () => typeof params.post === "string" && /^[A-Z0-9]{26}$/.test(params.post) ? params.post : null;
+  createEffect(() => { const id = selectedId(); if (id) setLastCard(id); });
   const setSelectedId = (id: string | null) => setParams({post: id || undefined}, {scroll:false,replace:!id});
   const postUrl = (id: string) => location.origin + "/server/" + props.channel.serverId + "/channel/" + props.channel.id + "?post=" + id;
   let replyInput: HTMLInputElement | undefined;
   const [editing, setEditing] = createSignal<Message>();
   const [editText, setEditText] = createSignal("");
   const messageMenu = (msg: Message, parent: string) => (
-    <MessageContextMenu message={msg} postUrl={postUrl(parent)}
+    <MessageContextMenu message={msg}
+      file={options()?.hideDownloads === false ? msg.attachments?.[selectedId() === msg.id ? mediaIdx() : 0] : undefined}
+      postUrl={postUrl(parent)}
       onReply={() => {
         if (selectedId() !== parent) setSelectedId(parent);
         requestAnimationFrame(() => replyInput?.focus());
@@ -186,7 +203,7 @@ export function MediaChannel(props: { channel: Channel }) {
   const mediaPosts = createMemo(() => {
     const q = query().trim().toLowerCase();
     const list = (messages() ?? []).filter(
-      (m) => (m.attachments?.length ?? 0) > 0 && !(m.replyIds?.length),
+      (m) => (m.attachments?.length ?? 0) > 0 && !(m.replyIds?.length) && filterTags().every(tag=>tagsOf(m).includes(tag)),
     );
     const filtered = q
       ? list.filter((m) => (m.content ?? "").toLowerCase().includes(q))
@@ -238,7 +255,7 @@ export function MediaChannel(props: { channel: Channel }) {
         if (!res.ok || !body.id) throw new Error(t`Upload failed`);
         attachmentIds.push(body.id);
       }
-      const parts = [title().trim(), caption().trim()].filter(Boolean);
+      const parts = [title().trim() || (postTags().length ? files()[0].name : ""), caption().trim(), postTags().map(tag=>"#"+tag).join(" ")].filter(Boolean);
       const created = await props.channel.sendMessage({
         content: parts.join("\n") || undefined,
         attachments: attachmentIds,
@@ -248,6 +265,7 @@ export function MediaChannel(props: { channel: Channel }) {
         setSelectedId(created.id);
         setMediaIdx(0);
       }
+      setPostTags([]);
       setTitle("");
       setCaption("");
       setFiles([]);
@@ -317,6 +335,14 @@ export function MediaChannel(props: { channel: Channel }) {
                     onInput={(e) => setCaption(e.currentTarget.value)}
                   />
 
+                  <Show when={options()?.tags.length}>
+                    <FilterRow>
+                      <For each={options()?.tags}>{tag =>
+                        <button class="sort-pill" type="button" aria-pressed={postTags().includes(tag)}
+                          onClick={() => setPostTags(old => toggleTag(old,tag))}>#{tag}</button>
+                      }</For>
+                    </FilterRow>
+                  </Show>
                   <DropZone
                     type="button"
                     data-drag={dragging() ? "" : undefined}
@@ -423,6 +449,10 @@ export function MediaChannel(props: { channel: Channel }) {
                   <Symbol size={16}>{viewMode() === "grid" ? "grid_view" : "view_agenda"}</Symbol>
                   <span>{viewMode() === "grid" ? <Trans>Grid</Trans> : <Trans>List</Trans>}</span>
                 </button>
+                <For each={options()?.tags}>{tag =>
+                  <button type="button" class="sort-pill" aria-pressed={filterTags().includes(tag)}
+                    onClick={() => setFilterTags(old=>toggleTag(old,tag))}>#{tag}</button>
+                }</For>
               </FilterRow>
             </Show>
 
@@ -472,7 +502,7 @@ export function MediaChannel(props: { channel: Channel }) {
                       <PostCard
                         type="button"
                         use:floating={{contextMenu: () => messageMenu(msg, msg.id)}}
-                        data-active={selectedId() === msg.id ? "" : undefined}
+                        data-active={(selectedId() ?? lastCard()) === msg.id ? "" : undefined}
                         onClick={() => {
                           setMediaIdx(0);
                           setSelectedId(msg.id);
@@ -491,6 +521,7 @@ export function MediaChannel(props: { channel: Channel }) {
                         </div>
                         <div class="info">
                           <strong class="title">{parsed().title || t`Untitled`}</strong>
+                          <Show when={tagsOf(msg).length}><small>{tagsOf(msg).map(x=>"#"+x).join(" ")}</small></Show>
                           <div class="foot">
                             <div class="byline">
                               <Avatar size={18} src={author()?.animatedAvatarURL} fallback={author()?.displayName} />
@@ -512,7 +543,7 @@ export function MediaChannel(props: { channel: Channel }) {
               <FilterRow>
                 <button class="sort-pill" type="button" disabled={paging()}
                   onClick={() => void loadPage(props.channel, generation, cursor())}>
-                  {paging() ? "Loading…" : historyError() ? "Retry loading posts" : "Load older posts and replies"}
+                  {paging() ? t`Loading…` : historyError() ? t`Retry loading posts` : t`Load older posts and replies`}
                 </button>
               </FilterRow>
             </Show>
@@ -570,15 +601,20 @@ export function MediaChannel(props: { channel: Channel }) {
                             <img
                               src={url()}
                               alt={parsed().title}
-                              style={{ cursor: "zoom-in" }}
+                              style={{ cursor: options()?.hideDownloads ? "default" : "zoom-in" }}
                               onClick={() =>
-                                active() && openModal({ type: "image_viewer", file: active()! })
+                                !options()?.hideDownloads && active() && openModal({ type: "image_viewer", file: active()! })
                               }
                             />
                           }
                         >
-                          <video src={url()} controls />
+                          <video src={url()} controls controlslist={options()?.hideDownloads ? "nodownload" : undefined} />
                         </Show>
+                      </Show>
+                      <Show when={active() && options() && !options()?.hideDownloads}>
+                        <a class="media-save" href={active()?.originalUrl} download={active()?.filename} aria-label={t`Save file`}>
+                          <Symbol size={20}>download</Symbol>
+                        </a>
                       </Show>
                       <Show when={atts().length > 1}>
                         <button
@@ -806,6 +842,7 @@ const SearchCard = styled("div", {
 
 const FilterRow = styled("div", {
   base: {
+    flexWrap: "wrap",
     display: "flex",
     alignItems: "center",
     gap: "8px",

@@ -1,5 +1,6 @@
 import { createFormControl, createFormGroup } from "solid-forms";
-import { Show } from "solid-js";
+import { forumOptions, type ForumOptions } from "@revolt/common/lib/threads";
+import { createResource, createSignal, Show } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import type { API } from "stoat.js";
@@ -230,6 +231,9 @@ export default function ChannelOverview(props: ChannelSettingsProps) {
                   editGroup.controls.description.markDirty(true);
                 }}
               />
+              <Show when={props.channel.type === "TextChannel" && props.channel.server?.havePermission("ManageServer")}>
+                <ForumControls channel={props.channel.id} media={currentMeta()?.kind === "media"} />
+              </Show>
               <Show when={currentMeta()?.kind === "link"}>
                 <TextInput
                   label={t`Destination URL`}
@@ -364,3 +368,40 @@ const Page = styled("div", {
     "& .cap": { display: "block", marginBottom: "8px", fontSize: "12px", fontWeight: 800, color: "var(--md-sys-color-on-surface-variant)" },
   },
 });
+
+function ForumControls(props: {channel:string; media:boolean}) {
+  const state = useState();
+  const token = () => state.auth.getSession()?.token;
+  const { t } = useLingui();
+  const [notice,setNotice] = createSignal("");
+  const [busy,setBusy] = createSignal(false);
+  const [options] = createResource(() => props.channel, async id => forumOptions(token(),id).catch(() => null));
+  return <Show when={options()} keyed>{initial => {
+    const [tags,setTags] = createSignal(initial.tags.join(", "));
+    const [hours,setHours] = createSignal(initial.archiveHours);
+    const [hide,setHide] = createSignal(initial.hideDownloads);
+    async function save(){
+      setBusy(true);
+      try {
+        const value:ForumOptions = {tags:tags().split(",").map(x=>x.trim()).filter(Boolean), archiveHours:hours(), hideDownloads:hide()};
+        await forumOptions(token(),props.channel,value);
+        setNotice(t`Saved`);
+      } catch {setNotice(t`Could not save channel options. Check the tags and permissions.`);}
+      finally { setBusy(false); }
+    }
+    return <section style={{display:"grid",gap:"12px"}} onInput={()=>setNotice("")}>
+      <Show when={props.media}>
+        <TextInput label={t`Post tags (comma-separated, up to 20 single words)`} value={tags()} onInput={e=>setTags(e.currentTarget.value)} />
+        <label><input type="checkbox" checked={hide()} onChange={e=>setHide(e.currentTarget.checked)} /> <Trans>Hide media download buttons</Trans></label>
+      </Show>
+      <label><Trans>Archive inactive threads</Trans>{" "}
+        <select value={hours()} onChange={e=>setHours(Number(e.currentTarget.value))}>
+          <option value="0">{t`Never`}</option><option value="24">{t`1 day`}</option>
+          <option value="72">{t`3 days`}</option><option value="168">{t`7 days`}</option>
+        </select>
+      </label>
+      <button style={{padding:"10px",background:"var(--md-sys-color-primary)",color:"var(--md-sys-color-on-primary)","border-radius":"10px",cursor:"pointer"}} type="button" disabled={busy()} onClick={save}><Trans>Save channel options</Trans></button>
+      <small role="status">{notice()}</small>
+    </section>;
+  }}</Show>;
+}

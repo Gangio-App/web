@@ -1,3 +1,4 @@
+import { parseSearch } from "./text/searchFilters";
 import { Portal } from "solid-js/web";
 import { PinnedSidebar } from "./text/PinnedSidebar";
 import {
@@ -99,10 +100,60 @@ export function ChannelHeader(props: Props) {
   onCleanup(() => clearTimeout(searchTimer));
 
   const [history, setHistory] = createSignal<string[]>([]);
+  const [draft, setDraft] = createSignal("");
+  const historyKey = () => "search:" + client().user?.id + ":" + props.channel.id;
+  function saveHistory(items: string[]) {
+    setHistory(items);
+    try { sessionStorage.setItem(historyKey(), JSON.stringify(items)); } catch {}
+  }
   function remember(text: string) {
-    if (text.length >= 2) setHistory(old => [text, ...old.filter(x => x !== text)].slice(0, 5));
+    if (text.length >= 2) saveHistory([text, ...history().filter(x => x !== text)].slice(0, 5));
+  }
+  const tokens = () => draft().trim().split(/\s+/);
+  const suggestions = createMemo(() => {
+    if (!draft()) return [];
+    const match = tokens().at(-1)?.match(/^(in|from|mentions|has|scope):(.*)$/i);
+    if (!match) return [];
+    const prefix = match[1].toLowerCase();
+    const q = match[2].replace(/^[@#]/, "").toLowerCase();
+    const fits = (s?:string) => s?.toLowerCase().includes(q);
+    const option = (label:string, id = label) => ({label, value: prefix + ":" + id});
+    if (prefix === "has") return ["image","file","video","link","sound","embed","poll","forward","sticker"]
+      .filter(fits).map(k => option(k));
+    if (prefix === "scope") {
+      const labels = {
+        current: t`This conversation`, server: t`This server`, servers: t`All servers`,
+        dms: t`All direct messages`, open: t`Open direct messages`,
+        mixed: t`Servers and open DMs`, all: t`Servers and all DMs`, notes: t`Saved Notes`,
+      };
+      return Object.entries(labels).filter(([id,label]) =>
+        (id !== "server" || props.channel.server) && (fits(id) || fits(label))
+      ).map(([id,label]) => option(label, id));
+    }
+    const mode = parseSearch(draft()).scope ?? "current";
+    const global = ["all","mixed","servers","dms","open"].includes(mode);
+    if (prefix === "in") return (global || mode === "notes" ? client().channels.toList() : props.channel.server?.channels ?? [props.channel])
+      .filter(c => {
+        if (mode === "notes") return c.type === "SavedMessages";
+        if (!fits(c.name ?? c.recipient?.username)) return false;
+        if (c.serverId) return !["dms","open"].includes(mode) && c.type === "TextChannel" && c.havePermission("ViewChannel","ReadMessageHistory");
+        return mode !== "servers" && (c.type === "Group" || (c.type === "DirectMessage" && (!["open","mixed"].includes(mode) || c.active)));
+      })
+      .slice(0,6).map(c => option((c.server?.name ?? "") + " #" + (c.name ?? c.recipient?.username ?? ""), c.id));
+    const users = global ? client().users.toList() : props.channel.server
+      ? client().serverMembers.filter(m => m.id.server === props.channel.serverId).map(m => m.user)
+      : [client().user, ...Array.from(props.channel.recipientIds).map(id => client().users.get(id))];
+    return users.filter(u => u && (fits(u.username) || fits(u.displayName))).slice(0,6)
+      .map(u => option("@" + u!.username, u!.id));
+  });
+  function replaceDraft(text: string) {
+    if (!searchInput) return;
+    searchInput.value = text;
+    searchInput.focus();
+    onSearchInput(text);
   }
   function onSearchInput(value: string) {
+    setDraft(value);
     clearTimeout(searchTimer);
     searchTimer = setTimeout(() => {
       const text = value.trim();
@@ -120,6 +171,7 @@ export function ChannelHeader(props: Props) {
     const value = searchValue();
     if (searchInput && value !== null && document.activeElement !== searchInput) {
       searchInput.value = value;
+      setDraft(value);
     }
   });
 
@@ -127,7 +179,9 @@ export function ChannelHeader(props: Props) {
   const [hintsAt, setHintsAt] = createSignal<{ left: number; top: number; width: number }>();
   createEffect(() => {
     void props.channel.id;
-    setHistory([]);
+    try { setHistory(JSON.parse(sessionStorage.getItem(historyKey()) ?? "[]")); }
+    catch { setHistory([]); }
+    setDraft("");
     setHintsAt();
     clearTimeout(searchTimer);
   });
@@ -149,12 +203,14 @@ export function ChannelHeader(props: Props) {
     const current = searchInput.value.trim();
     searchInput.value = current ? `${current} ${filter}` : filter;
     searchInput.focus();
+    setDraft(searchInput.value);
     // filters that need a value wait for it; complete ones search right away
     if (!filter.endsWith(":")) onSearchInput(searchInput.value);
   }
 
   function clearSearch() {
     clearTimeout(searchTimer);
+    setDraft("");
     if (searchInput) searchInput.value = "";
     props.setSidebarState!({ state: "default" });
   }
@@ -513,16 +569,29 @@ export function ChannelHeader(props: Props) {
                 style={{ left: `${at().left}px`, top: `${at().top}px`, width: `${at().width}px` }}
                 onMouseDown={(e) => e.preventDefault()}
               >
+                <div style={{ display: "flex", "flex-wrap": "wrap", gap: "4px" }}>
+                  <For each={tokens()}>{(token,i) => <Show when={/^[a-z]+:.+/i.test(token)}>
+                    <button type="button" style={{width:"auto", "max-width":"100%", "overflow-wrap":"anywhere", background:"var(--md-sys-color-surface-container-highest)"}}
+                      onClick={() => replaceDraft(tokens().filter((_,j)=>i()!==j).join(" "))}>{token} ×</button>
+                  </Show>}</For>
+                </div>
+                <For each={suggestions()}>{item =>
+                  <button type="button" onClick={() => replaceDraft([...tokens().slice(0,-1),item.value].join(" ")+" ")}>{item.label}</button>
+                }</For>
                 <div class="title">
                   <Symbol size={15}>filter_alt</Symbol>
                   <Trans>Search filters</Trans>
                 </div>
                 <For
                   each={[
+                    { key: "scope:", hint: t`Select a search scope` },
+                    { key: "hostname:", hint: t`Link domain` },
+                    { key: "exclude:", hint: t`Exclude a word` },
+                    { key: "range:", hint: "2026-01-01..2026-01-31" },
                     { key: "from:", hint: t`a username or user ID` },
-                    { key: "mentions:", hint: "a username or user ID" },
-                    { key: "in:", hint: "a channel name or ID" },
-                    { key: "filename:", hint: "part of an attachment name" },
+                    { key: "mentions:", hint: t`a username or user ID` },
+                    { key: "in:", hint: t`a channel name or ID` },
+                    { key: "filename:", hint: t`part of an attachment name` },
                     { key: "has:", hint: t`image, video, sound, file, link or embed` },
                     { key: "pinned:true", label: "pinned:", hint: t`only pinned messages` },
                     { key: "on:", hint: t`a day, like today or 2026-12-14` },
@@ -540,7 +609,7 @@ export function ChannelHeader(props: Props) {
                   )}
                 </For>
                 <Show when={history().length}>
-                  <div class="title">Recent searches <button type="button" onClick={() => setHistory([])}>Clear</button></div>
+                  <div class="title"><Trans>Recent searches</Trans> <button type="button" onClick={() => saveHistory([])}><Trans>Clear</Trans></button></div>
                   <For each={history()}>{text => <button type="button" onClick={() => {
                     searchInput!.value = text;
                     onSearchInput(text);

@@ -85,9 +85,9 @@ footer{border:0;background:radial-gradient(ellipse at 50% 140%,#411b86,transpare
 .download .flight .spirit{width:67%;right:-2%;top:0}
 .flight .workstation{position:absolute;width:74%;bottom:3%;left:0;transform:rotate(-5deg)}
 .download .flight .phone{width:24%;left:auto;right:5%;bottom:3%;transform:rotate(9deg)}
-.droid{aspect-ratio: .48;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4%;background:radial-gradient(ellipse at 80% 10%,#a66cff,transparent 60%),linear-gradient(135deg,#402097,#170d38);container-type:inline-size;color:white}
-.droid:before{content:"";position:absolute;top:3%;width:7%;aspect-ratio:1;border-radius:50%;background:#130e20}
-.droid img{width:44%;border-radius:24%}.droid b{font-size:16cqw}.droid small{color:white;font-size:10cqw}
+.droid{background:#08080d}
+
+.droid img{display:block;width:100%;height:auto}
 .download .pair{display:flex;justify-content:center;align-items:center;position:relative;padding-block:5%}
 .download .pair .phone{width:38%;margin:0;rotate:-15deg}
 .download .pair .droid{margin-left:-5%;rotate:0deg;translate:0 6%}

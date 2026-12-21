@@ -43,6 +43,9 @@ export function ForwardMessageModal(
     client()
       .channels.toList()
       .filter((c) => {
+        if (props.crosspost) return c.type === "TextChannel" && !!c.server &&
+          c.serverId === props.message.server?.id && c.id !== props.message.channelId &&
+          c.havePermission("ViewChannel","SendMessage");
         if (c.type === "DirectMessage" && !c.active) return false;
         if (c.type === "TextChannel" && !c.server) return false;
         return c.havePermission("SendMessage");
@@ -81,7 +84,9 @@ export function ForwardMessageModal(
       const note = comment().trim();
       for (const channelId of picked()) {
         const channel = client().channels.get(channelId);
-        if (!channel) continue;
+        if (!channel || !channel.havePermission("SendMessage")) continue;
+        if (props.crosspost && (channel.type !== "TextChannel" || !props.message.server ||
+            channel.serverId !== props.message.server.id || !channel.havePermission("ViewChannel"))) continue;
         await channel.sendMessage({ content: `gangio:fwd/${id}` });
         if (note) await channel.sendMessage({ content: note });
       }
@@ -102,7 +107,7 @@ export function ForwardMessageModal(
     <Dialog
       show={props.show}
       onClose={props.onClose}
-      title={t`Forward message`}
+      title={props.crosspost ? t`Crosspost to channels` : t`Forward message`}
       minWidth={460}
       actions={[
         { text: <Trans>Cancel</Trans> },

@@ -137,3 +137,8 @@ export function joinOnPost(token: string | undefined, channel: Channel) {
   joinedOnPost.add(channel.id);
   joinThread(token, channel.id).catch(() => joinedOnPost.delete(channel.id));
 }
+
+export type ForumOptions = { tags:string[]; hideDownloads:boolean; archiveHours:number };
+export function forumOptions(token:string|undefined, channel:string, options?:ForumOptions) {
+  return call<ForumOptions>("options", token, {channel, options});
+}

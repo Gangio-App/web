@@ -1,5 +1,5 @@
 import { NEW_THREAD_EVENT, isThread } from "@revolt/common/lib/threads";
-import { messagePrompt } from "./MessageActions";
+import { useMessagePrompt } from "./MessageActions";
 import MdForum from "@material-design-icons/svg/outlined/forum.svg?component-solid";
 import MdBookmark from "@material-design-icons/svg/outlined/bookmark_border.svg?component-solid";
 import MdSpeak from "@material-design-icons/svg/outlined/volume_up.svg?component-solid";
@@ -60,10 +60,13 @@ export function MessageContextMenu(props: { message?: Message; file?: File; onRe
   const client = useClient();
   const { openModal, showError } = useModals();
   const { t } = useLingui();
+  const messagePrompt = useMessagePrompt();
 
   /**
    * Reply to this message
    */
+  const selected = window.getSelection()?.toString().trim().slice(0, 1000);
+  const readable = () => props.message?.channel?.havePermission("ViewChannel", "ReadMessageHistory") && !props.message?.systemMessage;
   function reply() {
     if (props.onReply) return props.onReply();
     state.draft.addReply(props.message!, user()!.id);
@@ -184,7 +187,10 @@ export function MessageContextMenu(props: { message?: Message; file?: File; onRe
 
   return (
     <ContextMenu>
-      <Show when={props.file}>
+      <Show when={props.file && (!props.message || readable())}>
+        <ContextMenuButton icon={MdContentCopy} onClick={() => navigator.clipboard.writeText(props.file!.id)}>
+          <Trans>Copy attachment ID</Trans>
+        </ContextMenuButton>
         <ContextMenuButton icon={MdOpenInNew} onClick={OpenFile}>
           <Trans>Open file</Trans>
         </ContextMenuButton>
@@ -226,7 +232,7 @@ export function MessageContextMenu(props: { message?: Message; file?: File; onRe
         </Show>
         <Show when={props.message!.content}>
           <ContextMenuButton icon={MdTranslate} onClick={() => messagePrompt(props.message!, "translate", () => {})}>
-            Translate
+            <Trans>Translate</Trans>
           </ContextMenuButton>
           <Show when={"speechSynthesis" in window}>
             <ContextMenuButton icon={MdSpeak} onClick={() => {
@@ -237,7 +243,7 @@ export function MessageContextMenu(props: { message?: Message; file?: File; onRe
               if (local) utterance.voice = local;
               synth.speak(utterance);
             }}>
-              {window.speechSynthesis?.speaking ? "Stop speaking" : "Speak message"}
+              {window.speechSynthesis?.speaking ? t`Stop speaking` : t`Speak message`}
             </ContextMenuButton>
           </Show>
         </Show>
@@ -251,13 +257,39 @@ export function MessageContextMenu(props: { message?: Message; file?: File; onRe
             <Trans>Create thread</Trans>
           </ContextMenuButton>
         </Show>
-        <Show when={props.message!.channel?.type !== "SavedMessages"}>
+        <Show when={readable() && selected && props.message!.content?.includes(selected)}>
+          <ContextMenuButton icon={MdOpenInNew} onClick={() => window.open("https://www.google.com/search?q=" + encodeURIComponent(selected!), "_blank", "noopener,noreferrer")}>
+            <Trans>Search Google for selected text</Trans>
+          </ContextMenuButton>
+        </Show>
+        <Show when={readable() && props.message!.channel?.type === "TextChannel" && props.message!.server &&
+            props.message!.channel.havePermission("SendMessage") && props.message!.authorId === user()?.id && props.message!.embeds?.length}>
+          <ContextMenuButton icon={MdLink} onClick={async () => {
+            if (!confirm(t`Remove link previews for everyone?`)) return;
+            try {
+              const res = await fetch("/api/social/public/thread/suppress", {
+                method: "POST", headers: {"Content-Type":"application/json"},
+                body: JSON.stringify({ token: state.auth.getSession()?.token, channel: props.message!.channelId, message: props.message!.id })
+              });
+              if (!res.ok) throw new Error(t`Could not remove previews.`);
+            } catch (e) { showError(e); }
+          }}><Trans>Suppress embeds</Trans></ContextMenuButton>
+        </Show>
+        <Show when={readable() && props.message!.channel?.type === "TextChannel" && !isThread(props.message!.channel) &&
+          props.message!.authorId === user()?.id && props.message!.server?.channels.some(c =>
+            c.type === "TextChannel" && c.id !== props.message!.channelId && c.havePermission("ViewChannel","SendMessage"))}>
+          <ContextMenuButton icon={MdShare} onClick={() => openModal({type:"forward_message", message:props.message!, crosspost:true})}>
+            <Trans>Crosspost to channels</Trans>
+          </ContextMenuButton>
+        </Show>
+        <Show when={readable() && props.message!.channel?.type !== "SavedMessages"}>
           <ContextMenuButton icon={MdBookmark} onClick={() => {
             const message = props.message!;
             messagePrompt(message, "bookmark", () => {
-              void user()!.openDM().then(notes => notes.sendMessage(location.origin + message.path)).catch(showError);
+              const label = [message.author?.username, message.channel?.name].filter(Boolean).join(" · ").replace(/[^\p{L}\p{N} ._-]/gu, "").slice(0, 100);
+              void user()!.openDM().then(notes => notes.sendMessage("Bookmark · " + label + "\n" + (props.postUrl?.startsWith(location.origin + "/server/") && !message.replyIds?.length ? props.postUrl : location.origin + message.path))).catch(showError);
             });
-          }}>Bookmark message</ContextMenuButton>
+          }}><Trans>Bookmark message</Trans></ContextMenuButton>
         </Show>
         <Show when={props.message!.channel?.havePermission("SendMessage")}>
           <ContextMenuButton icon={MdReply} onClick={reply}>

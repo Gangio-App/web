@@ -1,3 +1,4 @@
+import { overlayEnabled } from "../../../components/common/lib/voiceOverlay";
 import { Match, Show, Switch, createEffect, createSignal, on, onCleanup } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
@@ -39,6 +40,29 @@ export function VoiceConnected() {
 
   // Genesis unlocks the higher call qualities (the voice menus read this)
   const client = useClient();
+  createEffect(() => {
+    const bridge = window.gangioVoiceOverlay;
+    const room = voice.room();
+    if (!bridge || !room || !overlayEnabled() || connecting()) return;
+    const update = () => {
+      const participants = [room.localParticipant, ...room.remoteParticipants.values()];
+      bridge.update(participants.sort((a,b) => Number(b.isSpeaking)-Number(a.isSpeaking)).slice(0,6).map(p => {
+        const profile = client().users.get(p.identity);
+        return {
+          name: profile?.displayName || profile?.username || p.name || p.identity,
+          muted: !p.isMicrophoneEnabled,
+          speaking: p.isSpeaking,
+        };
+      }));
+    };
+    update();
+    const events = ["activeSpeakersChanged","participantConnected","participantDisconnected","trackMuted","trackUnmuted","trackPublished","trackUnpublished","localTrackPublished","localTrackUnpublished"] as const;
+    for (const event of events) room.on(event,update);
+    onCleanup(() => {
+      for (const event of events) room.off(event,update);
+      bridge.update([]);
+    });
+  });
   const tierOf = useGenesisTier();
   createEffect(() => voice.setGenesis(tierOf(client()?.user?.id) > 0));
 

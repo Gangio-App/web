@@ -1,3 +1,4 @@
+import { Trans } from "@lingui-solid/solid/macro";
 import { Match, Show, Switch, createEffect, createSignal, createMemo, onCleanup } from "solid-js";
 
 import { css } from "styled-system/css";
@@ -169,10 +170,10 @@ export function Titlebar() {
               <StatusText>
                 <Switch>
                   <Match when={lifecycle.state() === State.Connecting}>
-                    Connecting
+                    <Trans>Connecting</Trans>
                   </Match>
                   <Match when={lifecycle.state() === State.Disconnected}>
-                    Disconnected
+                    <Trans>Disconnected</Trans>
                     <a
                       onClick={() =>
                         lifecycle.transition({
@@ -185,10 +186,10 @@ export function Titlebar() {
                     </a>
                   </Match>
                   <Match when={lifecycle.state() === State.Reconnecting}>
-                    Reconnecting
+                    <Trans>Reconnecting</Trans>
                   </Match>
                   <Match when={lifecycle.state() === State.Offline}>
-                    Device is offline
+                    <Trans>Device is offline</Trans>
                     <a
                       onClick={() =>
                         lifecycle.transition({

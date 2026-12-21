@@ -6,6 +6,7 @@ import { cva, css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 import { decodeTime } from "ulid";
 
+import { useNavigate } from "@revolt/routing";
 import { useClient } from "@revolt/client";
 import { FORWARD_MESSAGE, GENESIS_GIFT_MESSAGE, GIFT_MESSAGE, OFFICIAL_ACCOUNT_ID, POLL_MESSAGE, frameFor, superBurst, superReact, supersFor } from "@revolt/common/lib/gangio";
 import { OfficialTag } from "@revolt/app/interface/OfficialTag";
@@ -88,6 +89,14 @@ export function Message(props: Props) {
   const state = useState();
   const { t } = useLingui();
   const client = useClient();
+  const navigate = useNavigate();
+  const [unavailable, setUnavailable] = createSignal("");
+  const bookmark = () => {
+    if (props.message.channel?.type !== "SavedMessages") return;
+    const link = props.message.content?.split("\n").at(-1)?.trim();
+    if (!link?.startsWith(location.origin + "/")) return;
+    return link.slice(location.origin.length).match(/^\/(?:server\/[A-Z0-9]{26}\/)?channel\/([A-Z0-9]{26})(?:\/|\?post=)([A-Z0-9]{26})$/);
+  };
   const toneLabel = (tone: ToneKey) => {
     switch (tone) {
       case "joke":
@@ -344,6 +353,21 @@ export function Message(props: Props) {
         <Match when={props.message.content?.match(FORWARD_MESSAGE)}>
           {(m) => <ForwardCard id={m()[1]} />}
         </Match>
+        <Match when={bookmark()}>{match =>
+          <div>
+            <button type="button" style={{color:"var(--md-sys-color-primary)",cursor:"pointer",background:"none",border:"0","font-weight":600}}
+              onClick={async () => {
+                const [path,id,target] = match();
+                const channel = client().channels.get(id);
+                try {
+                  if (!channel || !channel.havePermission("ViewChannel","ReadMessageHistory")) throw new Error();
+                  await channel.fetchMessage(target);
+                  navigate(path);
+                } catch { setUnavailable(props.message.id); }
+              }}>{props.message.content.includes("\n") ? props.message.content.split("\n")[0] : t`Open bookmarked message`} ↗</button>
+            <Show when={unavailable() === props.message.id}><small role="status">{t`The original may have been deleted, access changed, or the connection failed.`}</small></Show>
+          </div>
+        }</Match>
         <Match when={props.message.content}>
           <BreakText>
             <Markdown content={props.message.content!} />

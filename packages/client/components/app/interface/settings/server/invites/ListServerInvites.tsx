@@ -2,7 +2,7 @@ import { For, Match, Switch, createSignal } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { useQuery, useQueryClient } from "@tanstack/solid-query";
-import { Server, ServerInvite } from "stoat.js";
+import { Channel, Server, ServerInvite } from "stoat.js";
 import { styled } from "styled-system/jsx";
 
 import { useModals } from "@revolt/modal";
@@ -16,7 +16,7 @@ import { SettingsSection } from "../../_layout/Section";
 /**
  * List and revoke server invites
  */
-export function ListServerInvites(props: { server: Server }) {
+export function ListServerInvites(props: { server: Server; channel?: Channel }) {
   const { t } = useLingui();
   const client = useQueryClient();
   const { showError, openModal } = useModals();
@@ -31,6 +31,9 @@ export function ListServerInvites(props: { server: Server }) {
   const noChannels = () => !props.server.defaultChannel || props.server.channels.length == 0;
 
   async function deleteInvite(invite: ServerInvite) {
+    if (!props.server.havePermission("ManageServer") ||
+        (props.channel && invite.channelId !== props.channel.id) ||
+        !window.confirm(t`Revoke this invite? The link will stop working immediately.`)) return;
     try {
       await invite.delete();
       client.setQueryData(
@@ -43,7 +46,7 @@ export function ListServerInvites(props: { server: Server }) {
   }
 
   function createInvite() {
-    const channel = props.server.defaultChannel || props.server.channels[0];
+    const channel = props.channel || props.server.defaultChannel || props.server.channels[0];
     if (channel) openModal({ type: "create_invite", channel });
   }
 
@@ -55,7 +58,7 @@ export function ListServerInvites(props: { server: Server }) {
 
   const invites = () => {
     const q = search().trim().toLowerCase();
-    const list = query.data ?? [];
+    const list = (query.data ?? []).filter(i => !props.channel || i.channelId === props.channel.id);
     return q
       ? list.filter(
           (i) =>
@@ -71,13 +74,13 @@ export function ListServerInvites(props: { server: Server }) {
       <SettingsSection
         id="invites"
         title={<Trans>Invites</Trans>}
-        description={<Trans>Every active invite link to this server. Revoke one and it stops working right away.</Trans>}
+        description={props.channel ? <Trans>Active invite links for this channel.</Trans> : <Trans>Every active invite link to this server. Revoke one and it stops working right away.</Trans>}
       >
         <Toolbar>
           <SearchBox placeholder={t`Search by code, person or channel`} value={search()} onInput={(e) => setSearch(e.currentTarget.value)} />
           <PrimaryButton
             onClick={createInvite}
-            disabled={noChannels()}
+            disabled={props.channel ? !props.channel.havePermission("InviteOthers") : noChannels()}
             use:floating={{
               tooltip: noChannels() ? { content: t`Create a channel before inviting others!`, placement: "bottom" } : undefined,
             }}

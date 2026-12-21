@@ -76,3 +76,17 @@
   [data-shop-header] .chips { gap: 6px; margin-top: 4px; }
   [data-shop-header] .chips > * { font-size: 12px; padding: 6px 9px; }
 }
+
+[data-shop-header] {
+ margin:12px auto 18px; border-radius:16px;
+ background:radial-gradient(ellipse at right top,#6244ab66,transparent 58%), var(--md-sys-color-surface-container);
+ color:var(--md-sys-color-on-surface);box-shadow:inset 0 0 0 1px var(--md-sys-color-outline-variant);
+}
+[data-shop-header] .copy{padding:24px 22% 24px 26px;gap:4px}
+[data-shop-header] .copy h1{font-size:clamp(25px,4cqw,36px);color:inherit;text-shadow:none}
+[data-shop-header] .art,[data-shop-header] .scene::before,[data-shop-header] .scene::after,[data-shop-header] .floor{display:none}
+[data-shop-header] .scene{width:18%}
+[data-shop-header] .scene .coin{width:min(10cqw,78px);transform:rotate(12deg);filter:drop-shadow(0 10px 24px #7447ec44)}
+[data-shop-header] .chips .wallet,[data-shop-header] .chips .genesis{color:var(--md-sys-color-on-surface);background:var(--md-sys-color-surface-container-high);border:1px solid var(--md-sys-color-outline-variant)}
+[data-shop-header] .chips .genesis:hover{background:var(--md-sys-color-surface-container-highest)}
+@container(max-width:600px){[data-shop-header] .copy{padding:18px}[data-shop-header] .scene{width:56px}}

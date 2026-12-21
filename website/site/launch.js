@@ -1,3 +1,4 @@
+const localText=window.siteText || (text=>text);
 const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const toggle=$('.menu'),closeMenu=()=>toggle.setAttribute('aria-expanded','false');
@@ -17,7 +18,7 @@ all('.react').forEach(btn=>btn.onclick=()=>{const pressed=btn.getAttribute('aria
 all('[data-room]').forEach(btn=>btn.onclick=()=>{
  const root=btn.closest('.preview-room'),pic=root.querySelector('img');
  root.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===btn));
- pic.src='/site/'+btn.dataset.room+'.webp';pic.alt=btn.textContent+' in Gangio';
+ pic.src='/site/'+btn.dataset.room+'.webp';pic.alt='Gangio · '+btn.textContent;
  if(!reduced.matches)pic.animate([{opacity:.55,scale:.98},{opacity:1,scale:1}],{duration:280});
 });
 const observer=new IntersectionObserver(entries=>entries.forEach(({target:t,isIntersecting:visible})=>{
@@ -31,7 +32,7 @@ all('.feature,video').forEach(el=>observer.observe(el));
 all('video').forEach(v=>{
  v.tabIndex=0;
  v.setAttribute('role','button');
- const update=()=>v.setAttribute('aria-label',v.paused?'Play gameplay':'Pause gameplay');
+ const update=()=>v.setAttribute('aria-label',localText(v.paused?'Play gameplay':'Pause gameplay'));
  v.onpause=v.onplay=update;update();
  v.onclick=()=>{if(v.paused){delete v.dataset.paused;if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{v.controls=true})}else{v.dataset.paused='true';v.pause()}};
  v.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();v.click()}};
@@ -57,7 +58,7 @@ all('.tools').forEach(row=>{
  const controls=[...row.children].map((svg,index)=>{
    const button=document.createElement('button');
    button.type='button';
-   button.title=labels[index]+' (preview)';
+   button.title=localText(labels[index])+(document.documentElement.lang==='tr'?' (önizleme)':' (preview)');
    button.setAttribute('aria-label',button.title);
    button.setAttribute('aria-pressed','false');
    svg.replaceWith(button);button.append(svg);
@@ -66,10 +67,10 @@ all('.tools').forEach(row=>{
      button.setAttribute('aria-pressed',String(on));
      if(index===3){
        controls.slice(0,3).forEach(el=>el.disabled=on);
-       button.title=on?'Reconnect (preview)':'Disconnect (preview)';
+       button.title=localText(on?'Reconnect':'Disconnect');
        button.setAttribute('aria-label',button.title)
      }
-     status.textContent=lineup.classList.contains('disconnected')?'Disconnected':lineup.classList.contains('deafened')?'Deafened':lineup.classList.contains('muted')?'Mic muted':lineup.classList.contains('camera')?'Camera on':'Voice connected';
+     status.textContent=localText(lineup.classList.contains('disconnected')?'Disconnected':lineup.classList.contains('deafened')?'Deafened':lineup.classList.contains('muted')?'Mic muted':lineup.classList.contains('camera')?'Camera on':'Voice connected');
    };
    return button
  })
@@ -80,7 +81,7 @@ all('.chat').forEach(chat=>{
  const row=document.createElement('section');row.className='emotes';base.replaceWith(row);
  ['🔥','😂','💜'].forEach((emoji,i)=>{
   const button=base.cloneNode(false);row.append(button);
-  button.setAttribute('aria-label','React with '+emoji);
+  button.setAttribute('aria-label',document.documentElement.lang==='tr'?emoji+' ile tepki ver':'React with '+emoji);
   const draw=on=>{button.textContent=emoji+' '+([2,4,1][i]+Number(on));button.setAttribute('aria-pressed',on)};
   draw(false);
   button.onclick=()=>{

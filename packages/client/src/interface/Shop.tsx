@@ -737,7 +737,6 @@ export function Shop() {
               <Show when={!openBundle()}>
                 <ShopHero
                   balance={<CountUp value={p().balance} />}
-                  clock={<MidnightClock />}
                   genesis={!!p().genesis_discount}
                   onGenesis={() => navigate("/genesis")}
                 />
@@ -2158,29 +2157,6 @@ const Grid = styled("div", {
     "@media (max-width: 560px)": { gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))", gap: "12px" },
   },
 });
-
-/** Hours, minutes and seconds until the daily picks change */
-function MidnightClock() {
-  const left = () => {
-    const now = new Date();
-    const next = new Date(now);
-    next.setHours(24, 0, 0, 0);
-    return Math.max(0, Math.floor((next.getTime() - now.getTime()) / 1000));
-  };
-  const [secs, setSecs] = createSignal(left());
-  const timer = setInterval(() => setSecs(left()), 1000);
-  onCleanup(() => clearInterval(timer));
-  const two = (n: number) => String(n).padStart(2, "0");
-  return (
-    <span class="face">
-      <span>{two(Math.floor(secs() / 3600))}</span>
-      <i>:</i>
-      <span>{two(Math.floor((secs() % 3600) / 60))}</span>
-      <i>:</i>
-      <span>{two(secs() % 60)}</span>
-    </span>
-  );
-}
 
 const glow = cva({
   base: {},

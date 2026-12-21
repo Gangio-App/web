@@ -1,4 +1,5 @@
-import { For, Match, Show, Switch, createEffect, createSignal } from "solid-js";
+import "./directory.css";
+import { For, Match, Show, Switch, createEffect, createSignal, untrack, createMemo } from "solid-js";
 
 import { PublicChannelInvite } from "stoat.js";
 import { css } from "styled-system/css";
@@ -16,10 +17,16 @@ import { useLocation, useNavigate } from "@revolt/routing";
 
 export function Discover() {
   const client = useClient();
+  // Gangio directory endpoints are outside the generated Stoat API schema.
+  const directory = () => client().api as unknown as {
+    get(path: "/discover/servers" | "/discover/bots", params: {
+      query?: string; page: number; limit: number;
+    }): Promise<unknown>;
+  };
   const navigate = useNavigate();
-  const { openModal } = useModals();
+  const { openModal, showError } = useModals();
   const location = useLocation();
-  const { i18n } = useLingui();
+  const { t } = useLingui();
 
   const [query, setQuery] = createSignal("");
   const [results, setResults] = createSignal<DiscoverServer[]>([]);
@@ -30,6 +37,20 @@ export function Discover() {
   const [total, setTotal] = createSignal<number | undefined>();
 
   const limit = 25;
+  const [sort, setSort] = createSignal("recommended");
+  const [submitted, setSubmitted] = createSignal("");
+  const bots = () => location.pathname === "/discover/bots";
+  const sorted = createMemo(() => {
+    const list = [...results()];
+    if (sort() === "members") list.sort((a,b) => (b.memberCount ?? 0) - (a.memberCount ?? 0));
+    if (sort() === "name") list.sort((a,b) => a.name.localeCompare(b.name));
+    return list;
+  });
+  let revision = 0;
+  function search(text = query()) {
+    setQuery(text);
+    return bots() ? fetchBots() : fetchServers();
+  }
   const hasMore = () =>
     typeof total() === "number" && results().length < (total() as number);
 
@@ -44,12 +65,14 @@ export function Discover() {
   });
 
   async function fetchBots(nextPage = 1, append = false) {
+    const request = ++revision;
+    if (!append) setSubmitted(query().trim());
     setLoading(true);
     setError(undefined);
 
     try {
-      const data = (await client().api.get("/discover/bots", {
-        query: query().trim() || undefined,
+      const data = (await directory().get("/discover/bots", {
+        query: submitted() || undefined,
         page: nextPage,
         limit,
       })) as {
@@ -59,29 +82,30 @@ export function Discover() {
         total?: number;
       };
 
+      if (request !== revision) return;
       const bots = Array.isArray(data?.bots) ? data.bots : [];
       setBotResults((prev) => (append ? [...prev, ...bots] : bots));
       setPage(typeof data?.page === "number" ? data.page : nextPage);
       setTotal(typeof data?.total === "number" ? data.total : undefined);
     } catch (e) {
+      if (request !== revision) return;
       setError(String(e));
       setBotResults([]);
       setTotal(undefined);
     } finally {
-      setLoading(false);
+      if (request === revision) setLoading(false);
     }
   }
 
   async function fetchServers(nextPage = 1, append = false) {
+    const request = ++revision;
+    if (!append) setSubmitted(query().trim());
     setLoading(true);
     setError(undefined);
 
     try {
-      // Backend contract (to be implemented server-side):
-      // GET /discover/servers?query=string
-      // -> { servers: Array<{ name, description?, iconUrl?, memberCount?, inviteCode }> }
-      const data = (await client().api.get("/discover/servers", {
-        query: query().trim() || undefined,
+      const data = (await directory().get("/discover/servers", {
+        query: submitted() || undefined,
         page: nextPage,
         limit,
       })) as {
@@ -91,29 +115,25 @@ export function Discover() {
         total?: number;
       };
 
+      if (request !== revision) return;
       const servers = Array.isArray(data?.servers) ? data.servers : [];
       setResults((prev) => (append ? [...prev, ...servers] : servers));
       setPage(typeof data?.page === "number" ? data.page : nextPage);
       setTotal(typeof data?.total === "number" ? data.total : undefined);
     } catch (e) {
+      if (request !== revision) return;
       setError(String(e));
       setResults([]);
       setTotal(undefined);
     } finally {
-      setLoading(false);
+      if (request === revision) setLoading(false);
     }
   }
 
   createEffect(() => {
-    if (location.pathname === "/discover/servers" && results().length === 0) {
-      fetchServers(1, false);
-    }
-  });
-
-  createEffect(() => {
-    if (location.pathname === "/discover/bots" && botResults().length === 0) {
-      fetchBots(1, false);
-    }
+    const path = location.pathname;
+    if (path === "/discover/servers" || path === "/discover/bots")
+      untrack(() => search(""));
   });
 
   function mediaUrl(kind: "icons" | "banners" | "avatars", id?: string) {
@@ -147,74 +167,29 @@ export function Discover() {
         }}
       >
         <Column gap="lg" class={css({ width: "min(1100px, 100%)" })}>
-          <Row class={css({ gap: "8px" })}>
-            <Button
-              variant={
-                location.pathname === "/discover/servers" ? "filled" : "tonal"
-              }
-              onPress={() => navigate("/discover/servers")}
-            >
-              <Trans>Servers</Trans>
-            </Button>
-            <Button
-              variant={
-                location.pathname === "/discover/bots" ? "filled" : "tonal"
-              }
-              onPress={() => navigate("/discover/bots")}
-            >
-              <Trans>Bots</Trans>
-            </Button>
-          </Row>
-
-          <Switch>
-            <Match when={location.pathname === "/discover/bots"}>
-              <Column gap="sm">
-                <Text class="headline" size="large">
-                  <Trans>Find bots</Trans>
-                </Text>
-              </Column>
-            </Match>
-            <Match when={location.pathname === "/discover/servers"}>
-              <Column gap="sm">
-                <Text class="headline" size="large">
-                  <Trans>Find servers</Trans>
-                </Text>
-              </Column>
-            </Match>
-          </Switch>
-
-          <Row>
-            <input
-              class={searchInput()}
-              value={query()}
-              placeholder={
-                location.pathname === "/discover/bots"
-                  ? i18n()._("Search bots")
-                  : i18n()._("Search servers")
-              }
-              onInput={(e) => setQuery(e.currentTarget.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  if (location.pathname === "/discover/bots") {
-                    fetchBots(1, false);
-                  } else {
-                    fetchServers(1, false);
-                  }
-                }
-              }}
-            />
-            <Button
-              onPress={() =>
-                location.pathname === "/discover/bots"
-                  ? fetchBots(1, false)
-                  : fetchServers(1, false)
-              }
-              isDisabled={loading()}
-            >
-              <Trans>Search</Trans>
-            </Button>
-          </Row>
-
+          <section class="directory">
+            <h1><Show when={bots()} fallback={<Trans>Find your community</Trans>}><Trans>Find bots</Trans></Show></h1>
+            <form onSubmit={e => {e.preventDefault(); void search();}}>
+              <input type="search" value={query()} aria-label={t`Search`}
+                placeholder={bots() ? t`Search bots` : t`Search servers`}
+                onInput={e => setQuery(e.currentTarget.value)} />
+              <button type="submit"><Trans>Search</Trans></button>
+            </form>
+          </section>
+          <div class="directory-tabs">
+            <button aria-pressed={!bots()} onClick={() => navigate("/discover/servers")}><Trans>Servers</Trans></button>
+            <button aria-pressed={bots()} onClick={() => navigate("/discover/bots")}><Trans>Bots</Trans></button>
+            <Show when={!bots()}>
+              <select aria-label={t`Sort loaded servers`} value={sort()} onChange={e => setSort(e.currentTarget.value)}>
+                <option value="recommended"><Trans>Recommended</Trans></option>
+                <option value="members"><Trans>Most members</Trans></option>
+                <option value="name">A–Z</option>
+              </select>
+            </Show>
+          </div>
+          <Show when={submitted()}>
+            <button class="directory-reset" onClick={() => search("")}>{submitted()} ×</button>
+          </Show>
           <Show when={error()}>
             <Text class="label" size="small">
               {error()}
@@ -253,13 +228,7 @@ export function Discover() {
                         </CardHeader>
 
                         <Show when={bot.description}>
-                          <Text
-                            class="label"
-                            size="small"
-                            classList={{ [clamp2Lines()]: true }}
-                          >
-                            {bot.description}
-                          </Text>
+                          <p class="directory-description">{bot.description}</p>
                         </Show>
 
                         <CardActions>
@@ -278,7 +247,7 @@ export function Discover() {
             </Match>
             <Match when={location.pathname === "/discover/servers"}>
               <CardsGrid>
-                <For each={results()}>
+                <For each={sorted()}>
                   {(server) => (
                     <Card>
                       <CardBanner
@@ -318,13 +287,7 @@ export function Discover() {
                         </CardHeader>
 
                         <Show when={server.description}>
-                          <Text
-                            class="label"
-                            size="small"
-                            classList={{ [clamp2Lines()]: true }}
-                          >
-                            {server.description}
-                          </Text>
+                          <p class="directory-description">{server.description}</p>
                         </Show>
 
                         <CardActions>
@@ -333,7 +296,7 @@ export function Discover() {
                             isDisabled={!server.inviteCode}
                             onPress={() =>
                               server.inviteCode
-                                ? joinByInvite(server.inviteCode)
+                                ? joinByInvite(server.inviteCode).catch(showError)
                                 : undefined
                             }
                           >
@@ -424,7 +387,7 @@ const Base = styled("div", {
 const content = () =>
   css({
     ...main.raw(),
-    padding: "48px 0",
+    padding: "20px clamp(12px, 3vw, 36px) 48px",
     gap: "24px",
     alignItems: "center",
     justifyContent: "flex-start",
@@ -445,23 +408,10 @@ const Row = styled("div", {
   },
 });
 
-const searchInput = () =>
-  css({
-    flexGrow: 1,
-    minWidth: 0,
-    height: "40px",
-    padding: "0 12px",
-    borderRadius: "var(--borderRadius-md)",
-    border: "1px solid var(--md-sys-color-outline)",
-    background: "var(--md-sys-color-surface)",
-    color: "var(--md-sys-color-on-surface)",
-    outline: "none",
-  });
-
 const CardsGrid = styled("div", {
   base: {
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
+    gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 290px), 1fr))",
     gap: "16px",
     width: "100%",
   },
@@ -470,7 +420,10 @@ const CardsGrid = styled("div", {
 const Card = styled("div", {
   base: {
     overflow: "hidden",
-    borderRadius: "var(--borderRadius-lg)",
+    display: "flex", flexDirection: "column", minWidth: 0,
+    borderRadius: "18px",
+    transition: "border-color .16s, transform .16s",
+    _hover: { borderColor: "var(--md-sys-color-primary)", transform: "translateY(-2px)" },
     background: "var(--md-sys-color-surface-variant)",
     color: "var(--md-sys-color-on-surface)",
     border: "1px solid var(--md-sys-color-outline-variant)",
@@ -479,7 +432,8 @@ const Card = styled("div", {
 
 const CardBanner = styled("div", {
   base: {
-    height: "120px",
+    height: "138px",
+    backgroundImage: "linear-gradient(125deg,#302952,#785aff)",
     width: "100%",
     backgroundSize: "cover",
     backgroundPosition: "center",
@@ -492,7 +446,7 @@ const CardBody = styled("div", {
     display: "flex",
     flexDirection: "column",
     gap: "10px",
-    padding: "12px",
+    padding: "18px", flex: 1,
   },
 });
 
@@ -508,7 +462,7 @@ const CardHeader = styled("div", {
 const CardActions = styled("div", {
   base: {
     display: "flex",
-    justifyContent: "flex-end",
+    marginTop: "auto", justifyContent: "flex-end",
   },
 });
 
@@ -542,21 +496,13 @@ const CardIconFallback = styled("div", {
   },
 });
 
-const clamp2Lines = () =>
-  css({
-    display: "-webkit-box",
-    WebkitLineClamp: 2,
-    WebkitBoxOrient: "vertical",
-    overflow: "hidden",
-  });
-
 function ServerBadge(props: { flags?: number }) {
-  const { i18n } = useLingui();
+  const { t } = useLingui();
   const tooltip = () =>
     props.flags === 1
-      ? i18n()._("Official Server")
+      ? t`Official Server`
       : props.flags
-        ? i18n()._("Verified")
+        ? t`Verified`
         : undefined;
 
   return (

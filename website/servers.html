@@ -23,7 +23,24 @@
 <meta name="theme-color" content="#0b071c">
 <link rel="preload" href="/site/head.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site/launch.css?v=7">
-<script defer src="/site/launch.js?v=7">
+<link rel="stylesheet" href="/site/language.css">
+<script>
+(() => {
+ const root=document.documentElement;
+ const requested=new URLSearchParams(location.search).get('lang');
+ let lang;
+ try {lang=localStorage.getItem('gangio.site.language')} catch {}
+ if(requested==='tr'||requested==='en'){
+   lang=requested;
+   root.dataset.switch='';
+   try {localStorage.setItem('gangio.site.language',lang)} catch {}
+ }
+ root.lang=lang==='tr'||(lang!=='en'&&/^tr(-|$)/i.test(navigator.languages?.[0]||navigator.language))?'tr':'en';
+})();
+</script>
+<script defer src="/site/tr.js"></script>
+<script defer src="/site/language.js"></script>
+<script defer src="/site/launch.js?v=8">
 </script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Servers and group chat | Gangio","url":"https://gangio.chromemt2.fun/features/servers","description":"Give friends a home for group chat, clips and voice. Set roles, send invites and organize conversations by channel.","isPartOf":{"@type":"WebSite","name":"Gangio","url":"https://gangio.chromemt2.fun","publisher":{"@type":"Organization","name":"XCENT, LLC"}}}</script>
 <link rel="stylesheet" href="/site/night.css?v=068">
@@ -275,9 +292,11 @@
 </span>Movie night</a>
 </div>
 <div class="links">
-<a href="/">
+<div class="site-brand"><a href="/">
 <img class="mark" decoding="async" src="/site/logo.svg" alt="Gangio">
 </a>
+<select id="language" aria-label="Language / Dil"><option value="en">English</option><option value="tr">Türkçe</option></select>
+</div>
 <details open>
 <summary>Product</summary>
 <a href="/download">Download</a>

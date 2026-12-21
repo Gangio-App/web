@@ -32,7 +32,7 @@ export function SettingsSidebarClassic(props: {
    */
   onMount(() => {
     if (props.autoSelectFirst !== false && !props.page()) {
-      props.setPage(props.list().entries[0].entries[0].id);
+      props.setPage(props.list().entries.flatMap(group => group.entries).find(item => !item.hidden && item.id)?.id);
     }
   });
 

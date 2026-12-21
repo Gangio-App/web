@@ -4,7 +4,7 @@ import { JSX, Show, onCleanup, onMount } from "solid-js";
 import { Trans } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
-import { Symbol } from "@revolt/ui/components/utils/Symbol";
+
 
 // same silk artwork as the Genesis page, so the two read as one family
 const ART = "/assets/web/genesis_page/genesis_page_header_bg.webp";
@@ -12,12 +12,11 @@ const COIN = "/assets/web/gang-coin.svg";
 
 /**
  * Top of the Gang Shop: the silk artwork edge to edge, a Gang Coin floating
- * in 3D that turns toward the pointer, your wallet and the daily countdown in
+ * in 3D that turns toward the pointer, your wallet in
  * glass. Fades into the shop below.
  */
 export function ShopHero(props: {
   balance: JSX.Element;
-  clock?: JSX.Element;
   genesis?: boolean;
   onGenesis?: () => void;
   /** Other pages (Gang Coins) reuse the hero with their own words and buttons */
@@ -54,21 +53,12 @@ export function ShopHero(props: {
 
       <div class="copy">
         <h1>{props.title ?? <Trans>Gang Shop</Trans>}</h1>
-        <p class="lead">
-          {props.lead ?? <Trans>Customize your profile with avatar frames, name styles and typing effects.</Trans>}
-        </p>
+        <Show when={props.lead}><p class="lead">{props.lead}</p></Show>
         <div class="chips">
           <span class="wallet">
             <img src={COIN} alt="" />
             {props.balance}
           </span>
-          <Show when={props.clock}>
-            <span class="clock">
-              <Symbol size={17}>schedule</Symbol>
-              <Trans>New picks in</Trans>
-              <b>{props.clock}</b>
-            </span>
-          </Show>
           {props.actions}
           <Show when={props.genesis}>
             <button class="genesis" onClick={props.onGenesis}>

@@ -42,6 +42,10 @@ function nextDay(at: number) {
 }
 
 export type SearchQuery = Omit<API.DataMessageSearch, "include_users"> & {
+  scope?: "current" | "server" | "servers" | "dms" | "open" | "mixed" | "all" | "notes";
+  exclude?: string[];
+  hostname?: string;
+  kind?: "poll" | "forward" | "sticker";
   mentions?: string;
   filename?: string;
   in?: string;
@@ -69,6 +73,23 @@ export function parseSearch(text: string): SearchQuery {
     }
 
     switch (key.toLowerCase()) {
+      case "scope":
+        if (["current","server","servers","dms","open","mixed","all","notes"].includes(value))
+          query.scope = value as SearchQuery["scope"];
+        else words.push(part);
+        break;
+      case "exclude":
+        (query.exclude ??= []).push(value);
+        break;
+      case "hostname":
+        query.hostname = value.replace(/^www\./, "");
+        break;
+      case "range": {
+        const [start,end] = value.split("..").map(day);
+        if (start == null || end == null || end < start) words.push(part);
+        else { query.after = ulidAt(start - 1); query.before = ulidAt(nextDay(end)); }
+        break;
+      }
       case "mentions":
         query.mentions = value.replace(/^@/, "");
         break;
@@ -82,7 +103,8 @@ export function parseSearch(text: string): SearchQuery {
         query.from = value.replace(/^@/, "");
         break;
       case "has":
-        if ((HAS as readonly string[]).includes(value))
+        if (value === "poll" || value === "forward" || value === "sticker") query.kind = value;
+        else if ((HAS as readonly string[]).includes(value))
           query.has = value as SearchQuery["has"];
         else words.push(part);
         break;

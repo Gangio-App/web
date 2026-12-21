@@ -161,7 +161,7 @@ export function GenesisHero(props: {
           </Trans>
         </p>
         <Show when={!props.active}>
-          <button class="cta" ref={cta} onClick={props.onCta}>
+          <button class="cta gangio-trial" ref={cta} onClick={props.onCta}>
             <Show when={props.trial} fallback={<Trans>Get Genesis</Trans>}>
               <Trans>Start your free month</Trans>
             </Show>
@@ -210,7 +210,7 @@ export function FloatingBuy(props: { show: boolean; trial: boolean; onClick: () 
           <Trans>from $3.33 a month</Trans>
         </span>
       </div>
-      <button tabIndex={props.show ? 0 : -1} onClick={props.onClick}>
+      <button class="gangio-trial" tabIndex={props.show ? 0 : -1} onClick={props.onClick}>
         <Show when={props.trial} fallback={<Trans>Get Genesis</Trans>}>
           <Trans>Start your free month</Trans>
         </Show>

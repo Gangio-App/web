@@ -23,8 +23,8 @@ export function AuthPage(props: { children: JSX.Element }) {
   return (
     <div style={{ display: "flex", "flex-direction": "column", height: "100%" }}>
       <Titlebar />
-      <Base>
-        <Glow />
+      <Base data-auth-space="">
+        <Glow class="sky" />
         <Top>
           <a href="/" class="brand" aria-label="Gangio">
             <Wordmark />
@@ -40,13 +40,13 @@ export function AuthPage(props: { children: JSX.Element }) {
           </button>
         </Top>
 
-        <Shell>
+        <Shell class="auth-shell">
           <FlowBase>
             <FlowStage>{props.children}</FlowStage>
           </FlowBase>
         </Shell>
 
-        <Foot>
+        <Foot class="auth-footer">
           <a href="https://github.com/Gangio-App" target="_blank" aria-label="GitHub">
             <BiLogosGithub size={18} />
           </a>
@@ -105,11 +105,11 @@ function FlowStage(props: { children: JSX.Element }) {
             {
               opacity: 0,
               filter: "blur(8px)",
-              transform: `perspective(900px) translateX(${dir * 36}px) rotateY(${dir * -14}deg) scale(0.97)`,
+              transform: `perspective(900px) translateX(${dir * 14}px) rotateY(${dir * -3}deg) scale(0.97)`,
             },
             { opacity: 1, filter: "blur(0)", transform: "perspective(900px) translateX(0) rotateY(0) scale(1)" },
           ],
-          { duration: 520, easing: "cubic-bezier(.2, .9, .25, 1.12)" },
+          { duration: 280, easing: "cubic-bezier(.22, 1, .36, 1)" },
         );
       },
       { defer: false },
@@ -130,7 +130,7 @@ const Stage = styled("div", {
     // room for focus rings, which would be clipped at the edge
     margin: "-6px",
     overflow: "hidden",
-    transition: "height 0.5s cubic-bezier(.3, 1.25, .5, 1)",
+    transition: "height .28s cubic-bezier(.22,1,.36,1)",
     "& .inner": { padding: "6px", transformOrigin: "50% 50%" },
     "@media (prefers-reduced-motion: reduce)": { transition: "none" },
   },

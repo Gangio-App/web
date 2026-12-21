@@ -14,7 +14,7 @@ import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { useClient } from "@revolt/client";
 import { useInfiniteQuery } from "@tanstack/solid-query";
 
-import { API, Channel } from "stoat.js";
+import { API, Channel, type Message as ChatMessage } from "stoat.js";
 import { css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 import type { SearchQuery } from "./searchFilters";
@@ -67,21 +67,39 @@ export function TextSearchSidebar(props: {
         c.havePermission("ViewChannel", "ReadMessageHistory"),
     ),
   ]);
+  const origin = () => props.channel.id + ":" + (props.query.scope ?? "current");
   const scope = createMemo(() =>
-    selection().origin === props.channel.id
+    selection().origin === origin()
       ? (targets().find((c) => c.id === selection().id) ?? props.channel)
       : props.channel,
   );
 
   const client = useClient();
-  const wholeServer = () =>
-    !!props.channel.server &&
-    selection().origin === props.channel.id &&
-    selection().id === "*";
+  const selected = () => selection().origin === origin() ? selection().id : "";
+  const mode = () => selected() || props.query.scope || "current";
+  const wide = () => ["servers","open","dms","all","mixed","notes"].includes(mode());
+  const wholeServer = () => !!props.channel.server && mode() === "server";
+  const sources = createMemo(() => {
+    const list: Channel[] = [];
+    if (!wide()) return targets();
+    const seen = new Set<string>();
+    for (const c of client().channels.toList()) {
+      if (mode() === "notes") {
+        if (c.type === "SavedMessages") list.push(c);
+      } else if (c.type === "TextChannel" && c.serverId && ["all","servers","mixed"].includes(mode())) {
+        if (!c.havePermission("ViewChannel","ReadMessageHistory")) continue;
+        if (!props.query.in && seen.has(c.serverId)) continue;
+        seen.add(c.serverId);
+        list.push(c);
+      } else if ((c.type === "DirectMessage" || c.type === "Group") &&
+        (["all","dms"].includes(mode()) || (["open","mixed"].includes(mode()) && (c.active || c.type === "Group")))) list.push(c);
+    }
+    return list;
+  });
   const memberIds = (name?: string) => {
     if (!name) return undefined;
     if (/^[0-9a-z]{26}$/i.test(name)) return [name.toUpperCase()];
-    const server = props.channel.server;
+    const server = wide() ? undefined : props.channel.server;
     const matches = (n?: string | null) => n?.toLowerCase().startsWith(name);
     const ids = server
       ? client()
@@ -97,62 +115,66 @@ export function TextSearchSidebar(props: {
           )
           .map((u) => u.id);
     if (!ids.length || ids.length > 100)
-      throw new Error("Choose a more specific username or use a user ID.");
+      throw new Error(t`Choose a more specific username or use a user ID.`);
     return ids;
   };
   const query = useInfiniteQuery(() => {
-    const { from, mentions, in: channelName, ...params } = props.query;
-    const dest = channelName
-      ? targets().find(
-          (c) =>
-            c.name?.toLowerCase() === channelName ||
-            c.id.toLowerCase() === channelName,
-        )
-      : scope();
-    const server = !channelName && wholeServer();
+    const { from, mentions, in: channelName, scope: _scope, exclude, hostname, kind, ...params } = props.query;
+    const broad = wide();
+    const list = channelName ? sources().filter(c => c.name?.toLowerCase() === channelName || c.id.toLowerCase() === channelName)
+      : broad ? sources() : [scope()];
+    const server = !channelName && (wholeServer() || broad);
     const order = sort();
+    const matches = (message: ChatMessage) => {
+      const body = message.content ?? "";
+      if (exclude?.some(term => body.toLowerCase().includes(term))) return false;
+      if (hostname && !body.match(/https?:\/\/[^\s<>]+/gi)?.some(link => {
+        try {
+          const host = new URL(link).hostname;
+          return host === hostname || host.endsWith("." + hostname);
+        } catch { return false; }
+      })) return false;
+      if (kind === "poll") return body.startsWith("gangio:poll/");
+      if (kind === "forward") return body.startsWith("gangio:fwd/");
+      if (kind === "sticker") return body.startsWith("gangio:sticker/") ||
+        !!message.attachments?.some(file => /^sticker[._-]/i.test(file.filename ?? ""));
+      return true;
+    };
     return {
-      queryKey: [
-        "message-search",
-        client().user?.id,
-        dest?.id,
-        server,
-        props.query,
-        order,
-        server && targets().map((c) => c.id),
-      ],
-      initialPageParam: "",
-      retry: false,
-      gcTime: 0,
-      refetchOnWindowFocus: false,
-      queryFn: async ({ pageParam }) => {
-        if (!dest) throw new Error("No accessible channel with that name.");
-        if (
-          dest.server &&
-          [from, mentions].some((name) => name && !/^[0-9a-z]{26}$/i.test(name))
-        ) {
-          await dest.server.syncMembers();
-        }
-        const request = {
-          ...params,
-          limit: 50,
-          sort: order,
-          server_scope: server,
-          authors: memberIds(from),
-          mentions: memberIds(mentions),
-          ...(pageParam
-            ? order === "Oldest"
-              ? { after: pageParam }
-              : { before: pageParam }
-            : {}),
-        };
-        return (await dest.searchWithUsers(request)).messages;
+      queryKey: ["message-search", client().user?.id, mode(), list.map(c => c.id), props.query, order],
+      initialPageParam: list.map(c => ({ id: c.id, cursor: "" })),
+      retry: false, gcTime: 0, refetchOnWindowFocus: false,
+      queryFn: async ({ pageParam, signal }) => {
+        if (!list.length) throw new Error(t`No accessible conversations in this scope.`);
+        if (!broad && list[0].server && [from,mentions].some(n => n && !/^[0-9a-z]{26}$/i.test(n)))
+          await list[0].server!.syncMembers();
+        const authors = memberIds(from), mentioned = memberIds(mentions);
+        // Page across sources in small batches. Each request uses the normal permission-checked search endpoint.
+        const next = pageParam.slice(4);
+        const pages = await Promise.all(pageParam.slice(0,4).map(async ({id,cursor}) => {
+          const dest = client().channels.get(id);
+          if (!dest || signal.aborted || (dest.server && !dest.havePermission("ViewChannel","ReadMessageHistory"))) return [];
+          const request = {
+            ...params, limit: 50, sort: order, server_scope: server && !!dest.server,
+            authors, mentions: mentioned,
+            ...(cursor ? order === "Oldest" ? {after: cursor} : {before: cursor} : {}),
+          };
+          const {messages} = await dest.searchWithUsers(request);
+          const last = messages.at(-1)?.id;
+          if (messages.length === 50 && last && last !== cursor) next.push({id,cursor:last});
+          return messages.filter(matches);
+        }));
+        return { messages: pages.flat(), next };
       },
-      getNextPageParam: (page) =>
-        page.length === 50 ? page[49].id : undefined,
+      getNextPageParam: page => page.next.length ? page.next : undefined,
     };
   });
-  const results = createMemo(() => query.data?.pages.flat() ?? []);
+
+  const results = createMemo(() => {
+    const messages = query.data?.pages.flatMap(p => p.messages) ?? [];
+    const unique = [...new Map(messages.map(m => [m.id,m])).values()];
+    return sort() === "Relevance" ? unique : unique.sort((a,b) => sort() === "Latest" ? b.id.localeCompare(a.id) : a.id.localeCompare(b.id));
+  });
 
   const resultsLabel = () => {
     const count = results().length;
@@ -262,7 +284,7 @@ export function TextSearchSidebar(props: {
 
       <Progress data-active={query.isFetching ? "" : undefined} />
 
-      <Show when={targets().length > 1 && !props.query.in}>
+      <Show when={!props.query.in}>
         <label
           style={{
             display: "flex",
@@ -272,7 +294,7 @@ export function TextSearchSidebar(props: {
             "font-size": "13px",
           }}
         >
-          Search in
+          <Trans>Search in</Trans>
           <select
             style={{
               flex: 1,
@@ -284,21 +306,25 @@ export function TextSearchSidebar(props: {
             }}
             onChange={(e) =>
               selectChannel({
-                origin: props.channel.id,
+                origin: origin(),
                 id: e.currentTarget.value,
               })
             }
           >
-            <option value="*" selected={wholeServer()}>
-              This server
-            </option>
+            <Show when={props.channel.server}><option value="server" selected={wholeServer()}>{t`This server`}</option></Show>
+            <option value="servers" selected={mode()==="servers"}>{t`All servers`}</option>
+            <option value="dms" selected={mode()==="dms"}>{t`All direct messages`}</option>
+            <option value="open" selected={mode()==="open"}>{t`Open direct messages`}</option>
+            <option value="mixed" selected={mode()==="mixed"}>{t`Servers and open DMs`}</option>
+            <option value="all" selected={mode()==="all"}>{t`Servers and all DMs`}</option>
+            <option value="notes" selected={mode()==="notes"}>{t`Saved Notes`}</option>
             <For each={targets()}>
               {(c) => (
                 <option
                   value={c.id}
-                  selected={!wholeServer() && scope().id === c.id}
+                  selected={!wide() && !wholeServer() && scope().id === c.id}
                 >
-                  #{c.name}
+                  {c.name ?? c.recipient?.displayName ?? t`This conversation`}
                 </option>
               )}
             </For>
@@ -321,8 +347,8 @@ export function TextSearchSidebar(props: {
       <Switch>
         <Match when={query.isError}>
           <Center>
-            {query.error?.message ?? "Search failed"}
-            <button onClick={() => query.refetch()}>Retry</button>
+            {query.error?.message ?? t`Search failed`}
+            <button onClick={() => query.refetch()}><Trans>Retry</Trans></button>
           </Center>
         </Match>
         <Match when={query.isPending}>
@@ -330,7 +356,7 @@ export function TextSearchSidebar(props: {
             <CircularProgress />
           </Center>
         </Match>
-        <Match when={query.data && !results().length}>
+        <Match when={query.data && !results().length && !query.hasNextPage}>
           <Empty>
             <EmptyIcon>
               <Symbol size={26}>search_off</Symbol>
@@ -348,9 +374,9 @@ export function TextSearchSidebar(props: {
             <For each={results()}>
               {(message) => (
                 <Card>
-                  <Show when={wholeServer() || props.query.in}>
+                  <Show when={wide() || wholeServer() || props.query.in}>
                     <small style={{ padding: "8px 12px" }}>
-                      #{message.channel?.name}
+                      {message.channel?.server?.name} · {message.channel?.name ?? message.channel?.recipient?.displayName ?? t`Saved Notes`}
                     </small>
                   </Show>
                   <Body>
@@ -370,7 +396,7 @@ export function TextSearchSidebar(props: {
                 disabled={query.isFetchingNextPage}
                 onClick={() => void query.fetchNextPage()}
               >
-                Load more
+                {wide() ? t`Search more conversations` : t`Load more`}
               </ActionButton>
             </Show>
           </List>

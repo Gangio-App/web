@@ -246,7 +246,7 @@ msgstr "{1} saatinden beri {0} yeni mesaj"
 #. placeholder {1}: allItems().length
 #: components/app/interface/settings/user/profile/BadgeSettings.tsx
 msgid "{0} of {1} shown"
-msgstr ""
+msgstr "{1} kayıttan {0} tanesi gösteriliyor"
 
 #. placeholder {0}: here()
 #: components/app/interface/settings/server/Boost.tsx
@@ -298,7 +298,7 @@ msgstr "{0} rol"
 #: components/modal/modals/CreateGroup.tsx
 #: components/modal/modals/AddMembersToGroup.tsx
 msgid "{0} selected"
-msgstr ""
+msgstr "{0} seçildi"
 
 #. placeholder {0}: user.displayName ?? user.username
 #: components/client/NotificationsWorker.tsx
@@ -600,11 +600,11 @@ msgstr "{name} takıldı!"
 
 #: src/interface/GenesisGiftPopup.tsx
 msgid "{name} gifted you Genesis"
-msgstr ""
+msgstr "{name} sana Genesis hediye etti"
 
 #: components/app/interface/channels/text/GiftCard.tsx
 msgid "{name} gifted you Genesis Membership"
-msgstr ""
+msgstr "{name} sana Genesis üyeliği hediye etti"
 
 #: components/modal/modals/JoinServer.tsx
 #~ msgid "{name} invited you to #{channel}"
@@ -844,7 +844,7 @@ msgstr "1 ay"
 
 #: src/interface/GenesisGiftPopup.tsx
 msgid "1 Month"
-msgstr ""
+msgstr "1 ay"
 
 #: src/interface/Genesis.tsx
 #~ msgid "1 month · {0}"
@@ -856,7 +856,7 @@ msgstr "1 ay ücretsiz"
 
 #: components/app/interface/channels/text/GiftCard.tsx
 msgid "1 Month of Genesis"
-msgstr ""
+msgstr "1 aylık Genesis"
 
 #: src/interface/Genesis.tsx
 #~ msgid "1 month of Genesis perks & 1,000 coins"
@@ -912,7 +912,7 @@ msgstr "1 yıl"
 
 #: src/interface/GenesisGiftPopup.tsx
 msgid "1 Year"
-msgstr ""
+msgstr "1 yıl"
 
 #: src/interface/Genesis.tsx
 #~ msgid "1 year · {0}"
@@ -920,7 +920,7 @@ msgstr ""
 
 #: components/app/interface/channels/text/GiftCard.tsx
 msgid "1 Year of Genesis"
-msgstr ""
+msgstr "1 yıllık Genesis"
 
 #: src/interface/GenesisShowcase.tsx
 #~ msgid "1,000 coins a month"
@@ -928,7 +928,7 @@ msgstr ""
 
 #: src/interface/GenesisGiftPopup.tsx
 msgid "1,000 coins/mo"
-msgstr ""
+msgstr "Ayda 1.000 jeton"
 
 #: src/interface/GenesisGiftPopup.tsx
 #~ msgid "1,000 Coins/mo"
@@ -1032,7 +1032,7 @@ msgstr "15 özel video arka planı"
 
 #: src/interface/GenesisGiftPopup.tsx
 msgid "2 boosts"
-msgstr ""
+msgstr "2 takviye"
 
 #: src/interface/GenesisShowcase.tsx
 #~ msgid "2 server boosts"
@@ -1399,16 +1399,16 @@ msgstr "Anladım"
 
 #: components/app/interface/channels/text/GiftCard.tsx
 msgid "Activate"
-msgstr ""
+msgstr "Etkinleştir"
 
 #: src/interface/GenesisGiftPopup.tsx
 msgid "Activate Genesis"
-msgstr ""
+msgstr "Genesis’i etkinleştir"
 
 #. placeholder {0}: dur()
 #: src/interface/GenesisGiftPopup.tsx
 msgid "Activate your {0} membership to unlock your growing mark, 2 server boosts, and monthly Gang Coins."
-msgstr ""
+msgstr "Gelişen rozetini, 2 sunucu takviyeni ve aylık Gang Coin’lerini almak için {0} üyeliğini etkinleştir."
 
 #: src/interface/GenesisGiftPopup.tsx
 #~ msgid "Activate your gift to unlock your Genesis badge, 2 server boosts, monthly Gang Coins, and custom profile perks."
@@ -1416,17 +1416,17 @@ msgstr ""
 
 #: components/app/interface/channels/text/GiftCard.tsx
 msgid "Activated"
-msgstr ""
+msgstr "Etkinleştirildi"
 
 #. placeholder {0}: dur()
 #: src/interface/GenesisGiftPopup.tsx
 msgid "Activated · {0}"
-msgstr ""
+msgstr "Etkinleştirildi · {0}"
 
 #: src/interface/GenesisGiftPopup.tsx
 #: components/app/interface/channels/text/GiftCard.tsx
 msgid "Activating…"
-msgstr ""
+msgstr "Etkinleştiriliyor…"
 
 #: src/interface/channels/Threads.tsx
 msgid "Active"
@@ -1503,7 +1503,7 @@ msgstr "Sunucudaki herkesin kullanabileceği özel emojiler ekle. Adlarda yalnı
 
 #: src/interface/Shop.tsx
 msgid "Add frames, nameplates, or styles to buy them all at once."
-msgstr ""
+msgstr "Çerçeveleri, isim plakalarını veya stilleri sepete ekleyip tek seferde satın al."
 
 #: src/interface/channels/text/DMProfilePanel.tsx
 #: components/ui/components/floating/UserCard.tsx
@@ -1554,11 +1554,11 @@ msgstr "Arkadaş ekle, burada görünsünler."
 
 #: components/modal/modals/CreateGroup.tsx
 msgid "Add some friends first, then make a group."
-msgstr ""
+msgstr "Önce arkadaş ekle, ardından bir grup kur."
 
 #: src/interface/Genesis.tsx
 msgid "Add some friends to send them Genesis gifts."
-msgstr ""
+msgstr "Genesis hediye etmek için önce arkadaş ekle."
 
 #: components/modal/modals/ShopGift.tsx
 msgid "Add some friends to send them gifts."
@@ -1572,7 +1572,7 @@ msgstr "Hediye göndermek için arkadaş ekle."
 #: src/interface/Shop.tsx
 #: src/interface/Shop.tsx
 msgid "Add to cart"
-msgstr ""
+msgstr "Sepete ekle"
 
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "Adds a send button next to the message box."
@@ -1657,7 +1657,7 @@ msgstr "Tüm etiketler"
 
 #: components/modal/modals/AddMembersToGroup.tsx
 msgid "All your friends are already in this group."
-msgstr ""
+msgstr "Tüm arkadaşların zaten bu grupta."
 
 #: components/app/interface/settings/server/Boost.tsx
 msgid "All your Genesis boosts are in use"
@@ -1665,7 +1665,7 @@ msgstr "Tüm Genesis takviyelerin kullanımda"
 
 #: src/interface/Shop.tsx
 msgid "All yours!"
-msgstr ""
+msgstr "Hepsi senin!"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
@@ -1995,7 +1995,7 @@ msgstr "Kazanılan rozet"
 
 #: components/app/interface/settings/user/profile/BadgeSettings.tsx
 msgid "Badges you can get"
-msgstr ""
+msgstr "Kazanabileceğin rozetler"
 
 #: src/interface/Shop.tsx
 #: components/modal/modals/ShopCheckout.tsx
@@ -2128,7 +2128,7 @@ msgstr "Boostla"
 
 #: components/app/interface/settings/user/profile/BadgeSettings.tsx
 msgid "Boost a community from its boost panel. The badge grows the longer you boost without a break."
-msgstr ""
+msgstr "Bir topluluğa takviye panelinden destek ol. Ara vermeden takviye yaptıkça rozetin gelişir."
 
 #: src/interface/GenesisWelcome.tsx
 msgid "Boost a server"
@@ -2305,7 +2305,7 @@ msgstr "Satın al"
 
 #: src/interface/Genesis.tsx
 msgid "Buy a one-time gift for a friend. Gift codes never renew."
-msgstr ""
+msgstr "Arkadaşına tek seferlik bir hediye al. Hediye kodları otomatik yenilenmez."
 
 #: src/interface/navigation/UserPanel.tsx
 #~ msgid "Buy a Shop item"
@@ -2536,7 +2536,7 @@ msgstr "Dikkat, kaydedilmemiş değişikliklerin var!"
 #: src/interface/Shop.tsx
 #: src/interface/Shop.tsx
 msgid "Cart"
-msgstr ""
+msgstr "Sepet"
 
 #: components/rtc/room/OutfitPanel.tsx
 msgid "Cat ears"
@@ -2558,7 +2558,7 @@ msgstr "Kategori"
 
 #: components/app/interface/settings/CategorySettings.tsx
 msgid "Category icon & color"
-msgstr ""
+msgstr "Kategori simgesi ve rengi"
 
 #: components/modal/modals/CreateCategory.tsx
 #: components/app/interface/settings/CategorySettings.tsx
@@ -2844,7 +2844,7 @@ msgstr "Rozet seç"
 
 #: components/app/ChannelIconPicker.tsx
 msgid "Choose channel icon"
-msgstr ""
+msgstr "Kanal simgesi seç"
 
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 msgid "Choose colour"
@@ -2852,7 +2852,7 @@ msgstr "Renk seç"
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Choose emoji"
-msgstr ""
+msgstr "Emoji seç"
 
 #: components/modal/modals/MFAFlow.tsx
 msgid "Choose how you want to confirm this action."
@@ -2868,7 +2868,7 @@ msgstr "Kullanıcı adı seçin"
 
 #: components/app/interface/settings/user/profile/EditProfile.tsx
 msgid "Choose which of your badges appear on your profile and in what order."
-msgstr ""
+msgstr "Profilinde hangi rozetlerin hangi sırayla görüneceğini seç."
 
 #: components/app/interface/settings/UserSettings.tsx
 #~ msgid "Choose who can see the About me part of your profile."
@@ -3213,7 +3213,7 @@ msgstr "Sıradan"
 
 #: src/interface/Genesis.tsx
 msgid "Compare"
-msgstr ""
+msgstr "Karşılaştır"
 
 #: src/interface/ShopBundles.tsx
 msgid "Complete the set"
@@ -3507,7 +3507,7 @@ msgstr "İstediğiniz bulunamadı."
 
 #: components/app/interface/settings/user/profile/BadgeSettings.tsx
 msgid "Could not save. Try again."
-msgstr ""
+msgstr "Kaydedilemedi. Tekrar dene."
 
 #: components/app/interface/settings/channel/VoiceRoom.tsx
 msgid "Couldn't change the room"
@@ -3628,7 +3628,7 @@ msgstr "Anket oluştur"
 
 #: src/interface/channels/media/MediaChannel.tsx
 msgid "Create a post with images or videos to start this channel."
-msgstr ""
+msgstr "Bu kanalı başlatmak için fotoğraf veya video içeren bir gönderi oluştur."
 
 #: components/modal/modals/CreateOrJoinServer.tsx
 msgid "Create a server"
@@ -3875,7 +3875,7 @@ msgstr "Özel davet linki"
 #: components/app/interface/settings/CategorySettings.tsx
 #: components/app/interface/settings/channel/Overview.tsx
 msgid "Custom symbol or emoji and accent color shown in the channel list."
-msgstr ""
+msgstr "Kanal listesinde gösterilen özel simge veya emoji ve vurgu rengi."
 
 #: components/app/interface/settings/user/Native.tsx
 #~ msgid "Custom window frame"
@@ -3891,7 +3891,7 @@ msgstr "Özelleştir"
 
 #: components/modal/modals/BadgeSettingsModal.tsx
 msgid "Customize your badges"
-msgstr ""
+msgstr "Rozetlerini özelleştir"
 
 #: components/modal/modals/CreateServer.tsx
 #~ msgid "Customize your server"
@@ -4143,11 +4143,11 @@ msgstr "Mesajlarımı sil"
 #: src/interface/channels/media/MediaChannel.tsx
 #: src/interface/channels/media/MediaChannel.tsx
 msgid "Delete post"
-msgstr ""
+msgstr "Gönderiyi sil"
 
 #: src/interface/channels/media/MediaChannel.tsx
 msgid "Delete reply"
-msgstr ""
+msgstr "Yanıtı sil"
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Delete role"
@@ -4203,7 +4203,7 @@ msgstr "Masaüstü bildirimleri"
 #: components/modal/modals/CreateChannel.tsx
 #: components/app/interface/settings/channel/Overview.tsx
 msgid "Destination URL"
-msgstr ""
+msgstr "Hedef URL"
 
 #: components/app/interface/settings/user/bots/MyBots.tsx
 msgid "Developer documentation"
@@ -4461,7 +4461,7 @@ msgstr "Windows veya macOS için yerel uygulamayı indirin."
 
 #: components/modal/modals/BadgeSettingsModal.tsx
 msgid "Drag a badge to change its place. Hide the ones you do not want others to see."
-msgstr ""
+msgstr "Bir rozeti taşımak için sürükle. Göstermek istemediklerini gizle."
 
 #: components/rtc/room/VoiceRoom.tsx
 msgid "drag to look, click the floor to go there"
@@ -4493,7 +4493,7 @@ msgstr "Profilini çerçeveler ve isim stilleriyle süsle, süper tepkiler gönd
 
 #: src/interface/channels/media/MediaChannel.tsx
 msgid "Drop images or videos here, or click to browse"
-msgstr ""
+msgstr "Fotoğraf veya videoları buraya bırak ya da seçmek için tıkla"
 
 #: src/interface/GenesisShowcase.tsx
 msgid "Dropped into your wallet each month for frames, name styles and gifts."
@@ -4517,7 +4517,7 @@ msgstr "Süre"
 
 #: components/modal/modals/CreateCategory.tsx
 msgid "e.g. Gaming"
-msgstr ""
+msgstr "Ör. Oyun"
 
 #: components/app/interface/settings/server/Boost.tsx
 #~ msgid "Each boost adds {days} days for everyone in the server."
@@ -4591,7 +4591,7 @@ msgstr "Sunucudaki herhangi bir izni düzenle"
 
 #: components/app/interface/settings/user/profile/EditProfile.tsx
 msgid "Edit badges"
-msgstr ""
+msgstr "Rozetleri düzenle"
 
 #: components/app/menus/CategoryContextMenu.tsx
 msgid "Edit category"
@@ -5247,7 +5247,7 @@ msgstr "24 saatliğine"
 
 #: src/interface/navigation/UserPanel.tsx
 msgid "For 3 days"
-msgstr ""
+msgstr "3 gün boyunca"
 
 #: src/interface/navigation/UserPanel.tsx
 #: components/app/menus/ServerContextMenu.tsx
@@ -5258,11 +5258,11 @@ msgstr "3 saatliğine"
 
 #: src/interface/navigation/UserPanel.tsx
 msgid "For 30 minutes"
-msgstr ""
+msgstr "30 dakika boyunca"
 
 #: src/interface/navigation/UserPanel.tsx
 msgid "For 4 hours"
-msgstr ""
+msgstr "4 saat boyunca"
 
 #: src/interface/navigation/UserPanel.tsx
 #: components/app/menus/ServerContextMenu.tsx
@@ -5597,12 +5597,12 @@ msgstr "Genesis · {0}"
 #: src/interface/Genesis.tsx
 #: src/interface/Genesis.tsx
 msgid "Genesis · 1 month"
-msgstr ""
+msgstr "Genesis · 1 ay"
 
 #: src/interface/Genesis.tsx
 #: src/interface/Genesis.tsx
 msgid "Genesis · 1 year"
-msgstr ""
+msgstr "Genesis · 1 yıl"
 
 #: src/interface/ShopHero.tsx
 msgid "Genesis · 10% off applied"
@@ -5635,7 +5635,7 @@ msgstr "Genesis hediyesi · 1 yıl"
 
 #: components/app/interface/channels/text/GiftCard.tsx
 msgid "Genesis gift unavailable"
-msgstr ""
+msgstr "Genesis hediyesi kullanılamıyor"
 
 #: src/interface/Shop.tsx
 msgid "Genesis is on"
@@ -5801,12 +5801,12 @@ msgstr "Hediye et"
 
 #: src/interface/Genesis.tsx
 msgid "Gift for"
-msgstr ""
+msgstr "Hediye alıcısı"
 
 #. placeholder {0}: g().from_name
 #: src/interface/GenesisGiftPopup.tsx
 msgid "Gift from {0}"
-msgstr ""
+msgstr "{0} tarafından gönderilen hediye"
 
 #: src/interface/Genesis.tsx
 #: src/interface/Genesis.tsx
@@ -5822,7 +5822,7 @@ msgstr "Bir arkadaşına Genesis hediye et"
 #. placeholder {0}: props.recipient!.displayName
 #: src/interface/Genesis.tsx
 msgid "Gift sent to {0}!"
-msgstr ""
+msgstr "Hediye {0} adlı kullanıcıya gönderildi!"
 
 #: components/modal/modals/ShopGift.tsx
 msgid "Gift sent!"
@@ -5844,7 +5844,7 @@ msgstr "Hediyeler"
 
 #: src/interface/Genesis.tsx
 msgid "Gifts aren't available right now."
-msgstr ""
+msgstr "Hediyeler şu anda kullanılamıyor."
 
 #: components/app/interface/settings/user/Feedback.tsx
 msgid "Give feedback"
@@ -5860,7 +5860,7 @@ msgstr "Geri bildirim verin"
 
 #: components/modal/modals/CreateGroup.tsx
 msgid "Give it a name and pick who joins"
-msgstr ""
+msgstr "Gruba ad ver ve katılacak kişileri seç"
 
 #: components/modal/modals/ReportContent.tsx
 msgid "Give us some detail"
@@ -5938,7 +5938,7 @@ msgstr "Gangio'ya git"
 
 #: src/interface/GenesisGiftPopup.tsx
 msgid "Go to Genesis"
-msgstr ""
+msgstr "Genesis’e git"
 
 #: components/app/interface/ServerTagCard.tsx
 msgid "Go to server"
@@ -6013,7 +6013,7 @@ msgstr "{0} içindeki kanalları gruplandır"
 
 #: components/modal/modals/CreateGroup.tsx
 msgid "Group name"
-msgstr ""
+msgstr "Grup adı"
 
 #: components/modal/modals/CreateGroup.tsx
 #~ msgid "Group Name"
@@ -6046,7 +6046,7 @@ msgstr "{goal} farklı arkadaşınla seste takıl"
 
 #: components/modal/modals/CreateChannel.tsx
 msgid "Hang out with voice, video and screen share"
-msgstr ""
+msgstr "Sesli ve görüntülü sohbet et, ekranını paylaş"
 
 #: components/modal/modals/CreateChannel.tsx
 #~ msgid "Hang out with voice, video and screen sharing"
@@ -6148,7 +6148,7 @@ msgstr "selam, bu sunucuda yeni görünüm"
 #. placeholder {0}: item.name
 #: components/app/interface/settings/user/profile/BadgeSettings.tsx
 msgid "Hide {0} on profile"
-msgstr ""
+msgstr "Profilde {0} rozetini gizle"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
@@ -6327,7 +6327,7 @@ msgstr "Sonuçları anlıyorum"
 
 #: src/interface/Genesis.tsx
 msgid "I want my purchase delivered right after payment and any service (such as Genesis) to start immediately. I acknowledge that I lose my right of withdrawal for digital content once it is delivered, and for services once they are fully performed; if I withdraw from a service earlier, I pay for the time already provided. I have read the <0>Refund Policy</0>."
-msgstr ""
+msgstr "Satın aldığım ürünün hemen teslim edilmesini ve hizmetlerin (Genesis gibi) hemen başlamasını istiyorum. Dijital içerik teslim edildiğinde, hizmetler ise tamamen yerine getirildiğinde cayma hakkımı kaybedeceğimi kabul ediyorum. Bir hizmetten daha erken cayarsam o zamana kadar sunulan hizmetin bedelini öderim. <0>İade Politikası</0>’nı okudum."
 
 #: src/interface/Genesis.tsx
 #~ msgid "I want this gift delivered right after payment and understand gift purchases do not auto-renew."
@@ -6348,7 +6348,7 @@ msgstr "Simge"
 
 #: components/app/ChannelIconPicker.tsx
 msgid "Icons"
-msgstr ""
+msgstr "Simgeler"
 
 #: components/modal/modals/CreateServer.tsx
 msgid "ideas"
@@ -6991,7 +6991,7 @@ msgstr "Son eşitleme <0/>"
 
 #: src/interface/GenesisGiftPopup.tsx
 msgid "Later"
-msgstr ""
+msgstr "Daha sonra"
 
 #: src/interface/channels/text/TextSearchSidebar.tsx
 #~ msgid "Latest"
@@ -7144,7 +7144,7 @@ msgstr "Bağlantı"
 
 #: src/interface/channels/media/MediaChannel.tsx
 msgid "List"
-msgstr ""
+msgstr "Liste"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Listen"
@@ -7451,7 +7451,7 @@ msgstr "Medya"
 
 #: src/interface/channels/media/MediaChannel.tsx
 msgid "Media post"
-msgstr ""
+msgstr "Medya gönderisi"
 
 #: components/modal/modals/EditPassword.tsx
 msgid "Medium"
@@ -7465,7 +7465,7 @@ msgstr "Toplantı Odası"
 #: src/interface/channels/media/MediaChannel.tsx
 #: src/interface/channels/media/MediaChannel.tsx
 msgid "Member"
-msgstr ""
+msgstr "Üye"
 
 #: components/app/interface/settings/server/Overview.tsx
 msgid "Member banned"
@@ -7799,12 +7799,12 @@ msgstr "Diğer avantajlar"
 #. placeholder {0}: item.name
 #: components/app/interface/settings/user/profile/BadgeSettings.tsx
 msgid "Move {0} earlier"
-msgstr ""
+msgstr "{0} öğesini öne taşı"
 
 #. placeholder {0}: item.name
 #: components/app/interface/settings/user/profile/BadgeSettings.tsx
 msgid "Move {0} later"
-msgstr ""
+msgstr "{0} öğesini arkaya taşı"
 
 #: components/app/interface/settings/CategorySettings.tsx
 msgid "Move a channel into this category…"
@@ -8120,7 +8120,7 @@ msgstr "Yeni seçkilere"
 
 #: src/interface/channels/media/MediaChannel.tsx
 msgid "New post"
-msgstr ""
+msgstr "Yeni gönderi"
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
@@ -8206,7 +8206,7 @@ msgstr "AFK kanalı yok"
 
 #: components/app/interface/settings/user/profile/BadgeSettings.tsx
 msgid "No badges shown"
-msgstr ""
+msgstr "Gösterilen rozet yok"
 
 #: components/app/interface/settings/server/bans/ListBans.tsx
 msgid "No bans"
@@ -8284,7 +8284,7 @@ msgstr "Bu isimde arkadaş yok."
 #: components/modal/modals/CreateGroup.tsx
 #: components/modal/modals/AddMembersToGroup.tsx
 msgid "No friends match that search."
-msgstr ""
+msgstr "Aramanla eşleşen arkadaş yok."
 
 #: src/interface/Genesis.tsx
 #: components/modal/modals/ShopGift.tsx
@@ -8317,11 +8317,11 @@ msgstr "henüz seviye yok"
 
 #: src/interface/channels/media/MediaChannel.tsx
 msgid "No matching posts"
-msgstr ""
+msgstr "Eşleşen gönderi yok"
 
 #: src/interface/channels/media/MediaChannel.tsx
 msgid "No media posts yet"
-msgstr ""
+msgstr "Henüz medya gönderisi yok"
 
 #: src/interface/channels/text/TextSearchSidebar.tsx
 msgid "No messages found"
@@ -8389,7 +8389,7 @@ msgstr "Sebep belirtilmedi"
 
 #: src/interface/channels/media/MediaChannel.tsx
 msgid "No replies yet. Start the conversation!"
-msgstr ""
+msgstr "Henüz yanıt yok. Sohbeti başlat!"
 
 #: components/modal/modals/UserProfileRoles.tsx
 msgid "No roles match that."
@@ -8741,7 +8741,7 @@ msgstr "Gangio'daki ilk 1000 kişiden biri."
 
 #: src/interface/Genesis.tsx
 msgid "One-time payment. It does not renew. Payments are processed by Polar Software, Inc., our reseller and Merchant of Record. Each price shows the currency you pay in. Taxes are included in the price."
-msgstr ""
+msgstr "Tek seferlik ödemedir. Yenilenmez. Ödemeleri yetkili satıcımız ve kayıtlı satıcı Polar Software, Inc. işler. Her fiyat, ödeme yapacağın para birimiyle gösterilir. Vergiler fiyata dahildir."
 
 #: src/interface/GangCoins.tsx
 msgid "One-time rewards"
@@ -8801,7 +8801,7 @@ msgstr "yalnızca sabitlenmiş mesajlar"
 
 #: components/modal/modals/CreateChannel.tsx
 msgid "Only selected members and roles will be able to view this channel."
-msgstr ""
+msgstr "Bu kanalı yalnızca seçilen üyeler ve roller görebilir."
 
 #: components/app/interface/settings/server/Overview.tsx
 #~ msgid "Only server owners with privileged access can change this setting."
@@ -8848,7 +8848,7 @@ msgstr "DM'i aç"
 
 #: src/interface/channels/ChannelPage.tsx
 msgid "Open external link"
-msgstr ""
+msgstr "Harici bağlantıyı aç"
 
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Open Family Center"
@@ -8947,7 +8947,7 @@ msgstr "ya da kamerayı döndürmek için sürükle, yakınlaştırmak için kay
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Or paste any emoji…"
-msgstr ""
+msgstr "Veya bir emoji yapıştır…"
 
 #: src/interface/Shortcuts.tsx
 msgid "or press Space"
@@ -9245,7 +9245,7 @@ msgstr "Aşağıdan seç"
 
 #: components/modal/modals/AddMembersToGroup.tsx
 msgid "Pick friends to bring into this chat"
-msgstr ""
+msgstr "Bu sohbete eklenecek arkadaşları seç"
 
 #: components/app/interface/channels/text/PollCard.tsx
 msgid "Pick one"
@@ -9293,7 +9293,7 @@ msgstr "Planla, buluş, organize et"
 
 #: src/interface/Genesis.tsx
 msgid "Plans"
-msgstr ""
+msgstr "Planlar"
 
 #: components/ui/components/features/profiles/ProfileBadges.tsx
 msgid "Platform Moderator"
@@ -9389,11 +9389,11 @@ msgstr "Lütfen tekrar giriş yapın"
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "PNG, JPEG, WebP. Automatically resized, up to 24 KB."
-msgstr ""
+msgstr "PNG, JPEG, WebP. Otomatik olarak en fazla 24 KB olacak şekilde boyutlandırılır."
 
 #: src/interface/Genesis.tsx
 msgid "Polar is the seller of this order and handles refunds under its own terms and the law."
-msgstr ""
+msgstr "Bu siparişin satıcısı Polar’dır. İadeleri kendi koşullarına ve yasalara göre gerçekleştirir."
 
 #: src/interface/GenesisShowcase.tsx
 msgid "Polar, our merchant of record. They take care of cards, receipts and taxes; we never see your card number."
@@ -9429,7 +9429,7 @@ msgstr "Anketi paylaş"
 
 #: src/interface/channels/media/MediaChannel.tsx
 msgid "Post title"
-msgstr ""
+msgstr "Gönderi başlığı"
 
 #: src/interface/channels/media/MediaChannel.tsx
 #~ msgid "Posting…"
@@ -9437,7 +9437,7 @@ msgstr ""
 
 #: components/modal/modals/CreateChannel.tsx
 msgid "Posts built around images and videos"
-msgstr ""
+msgstr "Fotoğraf ve video odaklı gönderiler"
 
 #: components/app/interface/settings/user/voice/VoiceProcessingOptions.tsx
 #~ msgid "Powered by RNNoise"
@@ -9547,7 +9547,7 @@ msgstr "Özel kategori"
 
 #: components/modal/modals/CreateChannel.tsx
 msgid "Private channel"
-msgstr ""
+msgstr "Özel kanal"
 
 #: components/markdown/plugins/anchors.tsx
 msgid "Private Channel"
@@ -9585,7 +9585,7 @@ msgstr "Profil çerçeveleri"
 
 #: components/app/interface/settings/user/profile/BadgeSettings.tsx
 msgid "Profile preview"
-msgstr ""
+msgstr "Profil önizlemesi"
 
 #: src/interface/FamilyCenterInfo.tsx
 #: components/app/interface/settings/UserSettings.tsx
@@ -9619,11 +9619,11 @@ msgstr "Herkese açık"
 
 #: src/interface/channels/media/MediaChannel.tsx
 msgid "Publish post"
-msgstr ""
+msgstr "Gönderiyi yayımla"
 
 #: src/interface/channels/media/MediaChannel.tsx
 msgid "Publishing…"
-msgstr ""
+msgstr "Yayımlanıyor…"
 
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 msgid "Pulse"
@@ -9646,7 +9646,7 @@ msgstr "Satın alma tamamlandı"
 
 #: src/interface/Shop.tsx
 msgid "Purchasing…"
-msgstr ""
+msgstr "Satın alınıyor…"
 
 #: components/app/interface/settings/user/Keybinds.tsx
 msgid "Push to talk (hold)"
@@ -9725,7 +9725,7 @@ msgstr "Mesajlara emoji ile tepki ver"
 
 #: src/interface/channels/media/MediaChannel.tsx
 msgid "React to post"
-msgstr ""
+msgstr "Gönderiye tepki ver"
 
 #: src/interface/GangCoins.tsx
 msgid "React with a burst of particles for {cost} coins. Everyone in the channel sees it."
@@ -9929,7 +9929,7 @@ msgstr "Arkadaşlıktan çıkar"
 #: src/interface/Shop.tsx
 #: src/interface/Shop.tsx
 msgid "Remove from cart"
-msgstr ""
+msgstr "Sepetten çıkar"
 
 #: components/app/interface/settings/CategorySettings.tsx
 msgid "Remove from category"
@@ -9946,7 +9946,7 @@ msgstr "Alt başlıktan çıkar"
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Remove icon"
-msgstr ""
+msgstr "Simgeyi kaldır"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Remove other members' avatars"
@@ -10282,15 +10282,15 @@ msgstr "Rol rengi"
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Role icon"
-msgstr ""
+msgstr "Rol simgesi"
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Role icons"
-msgstr ""
+msgstr "Rol simgeleri"
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Role icons unlock when this server reaches boost Level 1."
-msgstr ""
+msgstr "Bu sunucu 1. takviye seviyesine ulaştığında rol simgeleri açılır."
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Role name"
@@ -10438,7 +10438,7 @@ msgstr "Yeni sıra kaydediliyor…"
 
 #: components/app/interface/settings/user/profile/BadgeSettings.tsx
 msgid "Saving…"
-msgstr ""
+msgstr "Kaydediliyor…"
 
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Say something and watch the bar move."
@@ -10556,7 +10556,7 @@ msgstr "Arkadaş ara"
 
 #: components/app/ChannelIconPicker.tsx
 msgid "Search icons"
-msgstr ""
+msgstr "Simge ara"
 
 #: components/app/interface/settings/user/Language.tsx
 msgid "Search languages"
@@ -10576,7 +10576,7 @@ msgstr "Mesajlarda ara"
 
 #: src/interface/channels/media/MediaChannel.tsx
 msgid "Search or create a post…"
-msgstr ""
+msgstr "Gönderi ara veya oluştur…"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Search permissions"
@@ -10783,7 +10783,7 @@ msgstr "Kanallara mesaj gönder"
 
 #: components/modal/modals/CreateChannel.tsx
 msgid "Send messages, images, GIFs and emoji"
-msgstr ""
+msgstr "Mesaj, fotoğraf, GIF ve emoji gönder"
 
 #: src/interface/Friends.tsx
 #: components/app/interface/settings/user/FamilyCenter.tsx
@@ -11045,7 +11045,7 @@ msgstr "oturumlar cihazlar giriş çıkış"
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Set"
-msgstr ""
+msgstr "Ayarla"
 
 #: src/interface/navigation/servers/UserMenu.tsx
 msgid "Set a custom status"
@@ -11210,12 +11210,12 @@ msgstr "Kısa"
 
 #: components/modal/modals/CreateChannel.tsx
 msgid "Shortcut to an external website"
-msgstr ""
+msgstr "Harici bir siteye kısayol"
 
 #. placeholder {0}: item.name
 #: components/app/interface/settings/user/profile/BadgeSettings.tsx
 msgid "Show {0} on profile"
-msgstr ""
+msgstr "Profilde {0} rozetini göster"
 
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "Show boost goal bar"
@@ -11327,7 +11327,7 @@ msgstr "Oynadığın oyunları profilinde göster."
 
 #: components/app/interface/settings/user/profile/EditProfile.tsx
 msgid "Show, hide and reorder your badges. See the badges you can get."
-msgstr ""
+msgstr "Rozetlerini göster, gizle ve sırala. Kazanabileceğin rozetleri gör."
 
 #: components/modal/modals/CreateServer.tsx
 msgid "showcase"
@@ -11347,7 +11347,7 @@ msgstr "Sunucunun bir sonraki seviyeye ne kadar yakın olduğunu sunucu adının
 
 #: components/app/interface/settings/channel/Overview.tsx
 msgid "Sidebar icon & color"
-msgstr ""
+msgstr "Kenar çubuğu simgesi ve rengi"
 
 #: components/auth/src/flows/FlowLogin.tsx
 msgid "Sign in to pick up where your gang left off."
@@ -11525,11 +11525,11 @@ msgstr "Üzgünüz, Gangio'yu kullanmak için en az 13 yaşında olmalısın."
 
 #: src/interface/channels/media/MediaChannel.tsx
 msgid "Sort: Newest"
-msgstr ""
+msgstr "Sırala: En yeni"
 
 #: src/interface/channels/media/MediaChannel.tsx
 msgid "Sort: Oldest"
-msgstr ""
+msgstr "Sırala: En eski"
 
 #: components/app/interface/settings/user/Notifications.tsx
 msgid "Sound volume"
@@ -11946,7 +11946,7 @@ msgstr "Süper tepkiler"
 
 #: components/app/interface/settings/user/profile/BadgeSettings.tsx
 msgid "Support Gangio with Genesis and wear this badge. Its colour deepens the longer you stay."
-msgstr ""
+msgstr "Genesis ile Gangio’yu destekle ve bu rozeti tak. Üyelik süren uzadıkça rengi koyulaşır."
 
 #: src/interface/Home.tsx
 msgid "Support the project by donating - thank you!"
@@ -12081,7 +12081,7 @@ msgstr "Onaylamak için tekrar bas"
 
 #: src/interface/Genesis.tsx
 msgid "Taxes included"
-msgstr ""
+msgstr "Vergiler dahil"
 
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Teen accepts"
@@ -12291,7 +12291,7 @@ msgstr "Ücretsiz aydan sonra, ilk ödemenle başlar."
 
 #: src/interface/Genesis.tsx
 msgid "They'll get a notification and an interactive gift card in your DM to activate it."
-msgstr ""
+msgstr "Özel mesajlarında bir bildirim ve hediyeyi etkinleştirebilecekleri etkileşimli bir kart alacaklar."
 
 #: components/rtc/room/VoiceRoom.tsx
 #~ msgid "Third person"
@@ -12376,7 +12376,7 @@ msgstr "Bu davet çalışmıyor"
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "This is how messages appear"
-msgstr ""
+msgstr "Mesajlar böyle görünür"
 
 #: components/app/interface/settings/user/profile/EditProfile.tsx
 #~ msgid "This is how other people see you."
@@ -12690,7 +12690,7 @@ msgstr "Çerçeveler, isim stilleri, hediyeler ve sunucu takviyeleri için cüzd
 
 #: src/interface/Shop.tsx
 msgid "Total"
-msgstr ""
+msgstr "Toplam"
 
 #: components/rtc/chess/ChessStage.tsx
 msgid "Tournament"
@@ -12967,7 +12967,7 @@ msgstr "İstenmeyen reklam veya spam"
 
 #: src/interface/navigation/UserPanel.tsx
 msgid "Until I change it"
-msgstr ""
+msgstr "Ben değiştirene kadar"
 
 #: components/app/menus/ServerContextMenu.tsx
 #: components/app/menus/CategoryContextMenu.tsx
@@ -12977,11 +12977,11 @@ msgstr "Ben tekrar açana kadar"
 
 #: src/interface/channels/media/MediaChannel.tsx
 msgid "Untitled"
-msgstr ""
+msgstr "Başlıksız"
 
 #: src/interface/channels/media/MediaChannel.tsx
 msgid "Up to 6 files per post"
-msgstr ""
+msgstr "Gönderi başına en fazla 6 dosya"
 
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Up to three parents or guardians per teen account."
@@ -13023,7 +13023,7 @@ msgstr "Dosya yükle"
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Upload an image or pick an emoji. Members get the icon of their highest role that has one."
-msgstr ""
+msgstr "Bir görsel yükle veya emoji seç. Üyeler, simgesi olan en yüksek rollerinin simgesini alır."
 
 #: components/app/interface/settings/server/ServerTagSettings.tsx
 msgid "Upload any square image (PNG, JPG, WebP or GIF). We shrink it to 64×64, so simple shapes and pixel art look best."
@@ -13035,7 +13035,7 @@ msgstr "Emoji yükle"
 
 #: src/interface/channels/media/MediaChannel.tsx
 msgid "Upload failed"
-msgstr ""
+msgstr "Yükleme başarısız"
 
 #: src/interface/channels/text/Composition.tsx
 msgid "Upload file"
@@ -13060,7 +13060,7 @@ msgstr "Görsel yükle"
 
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Upload role icon"
-msgstr ""
+msgstr "Rol simgesi yükle"
 
 #: src/interface/GenesisShowcase.tsx
 msgid "Upload size"
@@ -13307,7 +13307,7 @@ msgstr "Görüntüle"
 
 #: components/app/interface/settings/user/profile/BadgeSettings.tsx
 msgid "View badges"
-msgstr ""
+msgstr "Rozetleri göster"
 
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "View Channel"
@@ -13652,7 +13652,7 @@ msgstr "Webhook'lar GitHub veya bir oyun sunucusu gibi başka uygulamalardan kan
 
 #: components/modal/modals/CreateGroup.tsx
 msgid "Weekend crew"
-msgstr ""
+msgstr "Hafta sonu ekibi"
 
 #: src/interface/Shop.tsx
 msgid "Weekly quests"
@@ -13697,7 +13697,7 @@ msgstr "#{0} kanalına hoş geldin"
 
 #: src/interface/GenesisGiftPopup.tsx
 msgid "Welcome to Genesis"
-msgstr ""
+msgstr "Genesis’e hoş geldin"
 
 #. placeholder {0}: me()?.displayName ?? me()?.username
 #: src/interface/GenesisWelcome.tsx
@@ -13854,7 +13854,7 @@ msgstr "Ödemeyi kim yönetiyor?"
 #: src/interface/Genesis.tsx
 #: src/interface/Genesis.tsx
 msgid "Who is this gift for?"
-msgstr ""
+msgstr "Bu hediye kimin için?"
 
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Who they messaged and how many messages they sent"
@@ -13930,7 +13930,7 @@ msgstr "Biyografi yaz"
 
 #: src/interface/channels/media/MediaChannel.tsx
 msgid "Write a caption or description…"
-msgstr ""
+msgstr "Bir açıklama yaz…"
 
 #: src/interface/channels/media/MediaChannel.tsx
 #~ msgid "Write a reply…"
@@ -14088,7 +14088,7 @@ msgstr "\"{0}\" bağlantısına tıkladınız"
 
 #: components/app/interface/settings/user/profile/BadgeSettings.tsx
 msgid "You do not have any badges yet."
-msgstr ""
+msgstr "Henüz rozetin yok."
 
 #: components/i18n/errors.ts
 msgid "You do not have permission to do this."
@@ -14112,7 +14112,7 @@ msgstr "Sırrı buldun. Coinleri yakala, kırmızılardan kaç."
 
 #: components/app/interface/channels/text/GiftCard.tsx
 msgid "You gifted Genesis Membership"
-msgstr ""
+msgstr "Genesis üyeliği hediye ettin"
 
 #: src/interface/Shop.tsx
 msgid "You got {name}! It's on your avatar now."
@@ -14435,7 +14435,7 @@ msgstr "Hesabın doğrulandı"
 #: components/app/interface/settings/user/profile/BadgeSettings.tsx
 #: components/app/interface/settings/user/profile/BadgeSettings.tsx
 msgid "Your badges"
-msgstr ""
+msgstr "Rozetlerin"
 
 #: src/interface/Genesis.tsx
 msgid "Your boosts"
@@ -14451,7 +14451,7 @@ msgstr "Tarayıcın 3B odayı gösteremiyor"
 
 #: src/interface/Shop.tsx
 msgid "Your cart is empty"
-msgstr ""
+msgstr "Sepetin boş"
 
 #: components/rtc/room/OutfitPanel.tsx
 msgid "Your character"
@@ -14504,7 +14504,7 @@ msgstr "Genesis'in"
 
 #: src/interface/GenesisGiftPopup.tsx
 msgid "Your Genesis Membership is now active across every server."
-msgstr ""
+msgstr "Genesis üyeliğin artık tüm sunucularda etkin."
 
 #: src/interface/GenesisGiftPopup.tsx
 #~ msgid "Your Genesis Membership is now active. Enjoy your perks across every server!"
@@ -14557,7 +14557,7 @@ msgstr "Kapalıyken mesajların, sunucuların, arkadaşların, coin'lerin ve Gen
 
 #: src/interface/Shop.tsx
 msgid "Your new items are in your collection."
-msgstr ""
+msgstr "Yeni öğelerin koleksiyonunda."
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 msgid "Your own pick"
@@ -14643,3 +14643,222 @@ msgstr "Kullanıcı adın"
 #: components/app/interface/settings/server/Insights.tsx
 msgid "your-name"
 msgstr "sunucu-adin"
+
+msgid "Find your community"
+msgstr "Topluluğunu bul"
+
+msgid "Sort loaded servers"
+msgstr "Yüklenen sunucuları sırala"
+
+msgid "Most members"
+msgstr "En çok üyesi olanlar"
+
+msgid "Privacy and notifications"
+msgstr "Gizlilik ve bildirimler"
+
+msgid "Audit log"
+msgstr "Denetim kaydı"
+
+msgid "Revoke this invite? The link will stop working immediately."
+msgstr "Davet iptal edilsin mi? Bağlantı hemen geçersiz olacak."
+
+msgid "Active invite links for this channel."
+msgstr "Bu kanalın etkin davet bağlantıları."
+
+msgid "Post tags (comma-separated, up to 20 single words)"
+msgstr "Gönderi etiketleri (virgülle ayrılmış en fazla 20 kelime)"
+
+msgid "Hide media download buttons"
+msgstr "Medya indirme düğmelerini gizle"
+
+msgid "Archive inactive threads"
+msgstr "Etkin olmayan alt başlıkları arşivle"
+
+msgid "Save channel options"
+msgstr "Kanal seçeneklerini kaydet"
+
+msgid "Could not save channel options. Check the tags and permissions."
+msgstr "Kanal seçenekleri kaydedilemedi. Etiketleri ve izinlerini kontrol et."
+
+msgid "7 days"
+msgstr "7 gün"
+
+msgid "Never"
+msgstr "Asla"
+
+msgid "Search in"
+msgstr "Arama kapsamı"
+
+msgid "All servers"
+msgstr "Tüm sunucular"
+
+msgid "All direct messages"
+msgstr "Tüm özel mesajlar"
+
+msgid "Open direct messages"
+msgstr "Açık özel mesajlar"
+
+msgid "Servers and open DMs"
+msgstr "Sunucular ve açık özel mesajlar"
+
+msgid "Servers and all DMs"
+msgstr "Sunucular ve tüm özel mesajlar"
+
+msgid "This conversation"
+msgstr "Bu sohbet"
+
+msgid "No accessible conversations in this scope."
+msgstr "Bu kapsamda erişebileceğin bir sohbet yok."
+
+msgid "Select a search scope"
+msgstr "Arama kapsamı seç"
+
+msgid "Link domain"
+msgstr "Bağlantının alan adı"
+
+msgid "Exclude a word"
+msgstr "Bir sözcüğü hariç tut"
+
+msgid "Recent searches"
+msgstr "Son aramalar"
+
+msgid "a username or user ID"
+msgstr "kullanıcı adı veya kimliği"
+
+msgid "a channel name or ID"
+msgstr "kanal adı veya kimliği"
+
+msgid "part of an attachment name"
+msgstr "dosya adının bir bölümü"
+
+msgid "Search Google for selected text"
+msgstr "Seçili metni Google’da ara"
+
+msgid "Copy attachment ID"
+msgstr "Ek kimliğini kopyala"
+
+msgid "Remove link previews for everyone?"
+msgstr "Bağlantı önizlemeleri herkes için kaldırılsın mı?"
+
+msgid "Could not remove previews."
+msgstr "Önizlemeler kaldırılamadı."
+
+msgid "Suppress embeds"
+msgstr "Bağlantı önizlemelerini kaldır"
+
+msgid "Crosspost to channels"
+msgstr "Diğer kanallarda paylaş"
+
+msgid "Bookmark message"
+msgstr "Mesajı yer imlerine ekle"
+
+msgid "Open bookmarked message"
+msgstr "Kaydedilen mesajı aç"
+
+msgid "The original may have been deleted, access changed, or the connection failed."
+msgstr "Mesaj silinmiş, erişim iznin değişmiş veya bağlantı kesilmiş olabilir."
+
+msgid "Search Saved Notes for Bookmark, the author or channel. The link needs access to the original message."
+msgstr "Kayıtlı notlarda Bookmark, yazar veya kanal adını ara. Bağlantıyı açmak için asıl mesaja erişimin olmalı."
+
+msgid "Translate message"
+msgstr "Mesajı çevir"
+
+msgid "Translate"
+msgstr "Çevir"
+
+msgid "Pin"
+msgstr "Sabitle"
+
+msgid "Call started around {time}"
+msgstr "Arama yaklaşık {time} saatinde başladı"
+
+msgid "Joined at {time}"
+msgstr "Katılma saati {time}"
+
+msgid "Customize your profile with avatar frames, name styles and typing effects."
+msgstr "Avatar çerçeveleri, ad stilleri ve yazma efektleriyle profilini özelleştir."
+
+msgid "This image appears on your invite page and in shared link previews. Choose a wide image for a 16:9 crop."
+msgstr "Bu görsel davet sayfanda ve bağlantı önizlemelerinde görünür. 16:9 oranında kırpılabilecek geniş bir görsel seç."
+
+msgid "Choose a more specific username or use a user ID."
+msgstr "Daha belirgin bir kullanıcı adı veya kullanıcı kimliği gir."
+
+msgid "Search failed"
+msgstr "Arama başarısız"
+
+msgid "Retry"
+msgstr "Tekrar dene"
+
+msgid "Retry loading posts"
+msgstr "Gönderileri yeniden yükle"
+
+msgid "Load older posts and replies"
+msgstr "Eski gönderileri ve yanıtları yükle"
+
+msgid "Speak message"
+msgstr "Mesajı seslendir"
+
+msgid "Stop speaking"
+msgstr "Seslendirmeyi durdur"
+
+msgid "Open the selected service in a new tab and share this text with it."
+msgstr "Seçili hizmeti yeni bir sekmede aç ve metni hizmetle paylaş."
+
+msgid "Pin this message for everyone in the channel?"
+msgstr "Mesaj kanaldaki herkes için sabitlensin mi?"
+
+msgid "Attachment"
+msgstr "Ek"
+
+msgid "Translation service"
+msgstr "Çeviri hizmeti"
+
+msgid "Device is offline"
+msgstr "Cihaz çevrimdışı"
+
+msgid "Bookmark"
+msgstr "Yer imi"
+
+msgid "Search more conversations"
+msgstr "Diğer sohbetlerde ara"
+
+msgid "Remove filter"
+msgstr "Filtreyi kaldır"
+
+msgid "View full image"
+msgstr "Görseli tam boyutta aç"
+
+msgid "Download video"
+msgstr "Videoyu indir"
+
+msgid "Download image"
+msgstr "Görseli indir"
+
+msgid "Choose up to 5 tags"
+msgstr "En fazla 5 etiket seç"
+
+msgid "This channel"
+msgstr "Bu kanal"
+
+msgid "Messages"
+msgstr "Mesajlar"
+
+msgid "Show more"
+msgstr "Daha fazla göster"
+
+msgid "Search servers"
+msgstr "Sunucu ara"
+
+msgid "Search bots"
+msgstr "Bot ara"
+
+msgid "image, video, sound, file, link or embed"
+msgstr "görsel, video, ses, dosya, bağlantı veya gömülü içerik"
+
+msgid "In-game voice overlay"
+msgstr "Oyun içi ses paneli"
+
+msgid "Show speakers over games during calls. Toggle with Ctrl+Shift+O or ⌘+Shift+O on Mac."
+msgstr "Aramalarda konuşanları oyunun üzerinde göster. Ctrl+Shift+O ile açıp kapat. Mac’te ⌘+Shift+O kullan."

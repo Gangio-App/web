@@ -200,9 +200,9 @@ export default function FlowLogin() {
       <Switch
         fallback={
           <>
-            <FlowTitle subtitle={<Trans>Sign in to pick up where your gang left off.</Trans>}>
+            <div class="login-heading"><FlowTitle subtitle={<Trans>Sign in to pick up where your gang left off.</Trans>}>
               <Trans>Welcome back</Trans>
-            </FlowTitle>
+            </FlowTitle></div>
             <Show when={steamError()}>
               <Column
                 style={{
