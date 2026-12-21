@@ -22,6 +22,19 @@ const REPLACEMENTS = {
   __VITE_CFG_ENABLE_VIDEO__: process.env.VITE_CFG_ENABLE_VIDEO || "",
 };
 
+// A missing deployment setting must never redirect sign-in to an upstream host.
+for (const [key, fallback] of Object.entries({
+  __VITE_API_URL__: "https://gangio.chromemt2.fun/api",
+  __VITE_WS_URL__: "wss://gangio.chromemt2.fun/ws",
+  __VITE_MEDIA_URL__: "https://gangio.chromemt2.fun/autumn",
+  __VITE_PROXY_URL__: "https://gangio.chromemt2.fun/january",
+})) {
+  const url = new URL(REPLACEMENTS[key] || fallback);
+  if (!["gangio.chromemt2.fun", "gangio.pro"].includes(url.hostname) ||
+      url.protocol !== new URL(fallback).protocol) throw new Error("Invalid Gangio service: " + key);
+  REPLACEMENTS[key] = url.href;
+}
+
 console.log("Preparing injected build...");
 
 rmSync(OUT_DIR, { recursive: true, force: true });
@@ -35,7 +48,11 @@ for (const file of files) {
   if (!path.endsWith(".js") && !path.endsWith(".html")) continue;
 
   let data = readFileSync(path, "utf-8");
-  let modified = false;
+  // The upstream SDK also ships its own default. Never allow calls to escape Gangio.
+  const source = data;
+  data = data.replaceAll("https://api.revolt.chat", REPLACEMENTS.__VITE_API_URL__)
+    .replaceAll("https://old-admin.stoatinternal.com/panel/inspect/", "/#inspect/");
+  let modified = data !== source;
 
   for (const [placeholder, value] of Object.entries(REPLACEMENTS)) {
     if (data.includes(placeholder)) {

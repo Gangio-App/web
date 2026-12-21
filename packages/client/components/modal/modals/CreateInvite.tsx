@@ -5,7 +5,6 @@ import { User } from "stoat.js";
 import { styled } from "styled-system/jsx";
 
 import { useClient } from "@revolt/client";
-import { CONFIGURATION } from "@revolt/common";
 import { Avatar, Dialog, DialogProps } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
@@ -32,9 +31,7 @@ export function CreateInviteModal(
   const [sent, setSent] = createSignal<Set<string>>(new Set());
 
   const urlFor = (code: string) =>
-    CONFIGURATION.IS_STOAT
-      ? `https://gangio.pro/invite/${code}`
-      : `${window.location.protocol}//${window.location.host}/invite/${code}`;
+    `${window.location.protocol}//${window.location.host}/invite/${code}`;
 
   let pending: Promise<string> | undefined;
   function ensureLink() {

@@ -3,7 +3,7 @@ import { ComponentProps, splitProps } from "solid-js";
 import emojiRegex from "emoji-regex";
 
 import { useState } from "@revolt/state";
-import { EmojiBase, toCodepoint } from ".";
+import { EmojiBase } from ".";
 
 export type UnicodeEmojiPacks =
   | "fluent-3d"
@@ -62,10 +62,11 @@ export const startsWithPackPUA = (emoji: string) => {
 };
 
 export function unicodeEmojiUrl(
-  pack: UnicodeEmojiPacks = "fluent-3d",
+  _pack: UnicodeEmojiPacks = "fluent-3d",
   text: string,
 ) {
-  return `https://static.stoat.chat/emoji/${pack}/${toCodepoint(text)}.svg?v=1`;
+  const glyph = Array.from(text, c => "&#" + c.codePointAt(0) + ";").join("");
+  return "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><text x="20" y="32" font-size="32" text-anchor="middle">${glyph}</text></svg>`);
 }
 
 /**

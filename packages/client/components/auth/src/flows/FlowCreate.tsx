@@ -182,7 +182,7 @@ export default function FlowCreate() {
             cursor: "pointer",
           }}
           onClick={() => {
-            setFlowCheckEmail("insert@stoat.chat");
+            setFlowCheckEmail("example@gangio.pro");
             navigate("/login/check", { replace: true });
           }}
         >

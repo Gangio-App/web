@@ -211,7 +211,7 @@ export class Client extends AsyncEventEmitter<Events> {
     super();
 
     this.options = {
-      baseURL: "https://stoat.chat/api",
+      baseURL: "https://gangio.chromemt2.fun/api",
       partials: false,
       eagerFetching: true,
       syncUnreads: false,
@@ -341,7 +341,7 @@ export class Client extends AsyncEventEmitter<Events> {
     this.events.disconnect();
     this.#setReady(false);
     this.events.connect(
-      this.configuration?.ws ?? "wss://stoat.chat/events",
+      this.configuration?.ws ?? "wss://gangio.chromemt2.fun/ws",
       typeof this.#session === "string" ? this.#session : this.#session!.token,
     );
   }

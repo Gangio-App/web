@@ -34,15 +34,17 @@ export function AgeGate(props: {
 
   const geoQuery = useQuery(() => ({
     queryKey: ["geoblock"],
+    enabled: props.enabled,
     queryFn: async (): Promise<GeoBlock> => {
-      const response = await fetch("https://geo.revolt.chat");
+      const response = await fetch("/api/geoblock");
       if (!response.ok) {
         throw new Error("Failed to fetch geo data");
       }
       return response.json();
     },
     staleTime: 5 * 60 * 1000, // 5 minutes
-    throwOnError: true,
+    retry: false,
+    throwOnError: false,
   }));
 
   return (
@@ -51,7 +53,7 @@ export function AgeGate(props: {
         <Match
           when={
             props.enabled &&
-            (geoQuery.isLoading ||
+            (!geoQuery.data || geoQuery.isLoading ||
               geoQuery.error ||
               (geoQuery.data && geoQuery.data.isAgeRestrictedGeo))
           }

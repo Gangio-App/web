@@ -1,7 +1,5 @@
 .site-brand{display:flex;flex-direction:column;align-items:flex-start;gap:16px;min-width:0}
 .links .site-brand .mark{margin:0}
-.site-brand select{background:#292148;color:white;border:1px solid #ffffff3b;border-radius:12px;padding:10px 14px;font:inherit;font-size:15px;cursor:pointer;transition:background .2s,border-color .2s}
-.site-brand select:is(:hover,:focus-visible){background:#42316c;border-color:#bcabff}
 html[lang=tr] :is(.intro h1,.intro h1 em,main h2,main h2 em){text-transform:uppercase;overflow-wrap:normal}
 html[lang=tr] .hero .intro h1{font-size:clamp(36px,6.1vw,104px)}
 html[lang=tr] .actions{flex-wrap:wrap}
@@ -35,3 +33,45 @@ body .gangio-trial.gangio-trial:active {transform:scale(.97)}
 @media(prefers-reduced-motion:reduce){body .gangio-trial.gangio-trial,body .gangio-trial.gangio-trial::before{transition:none}}
 
 html[lang=tr] .download .intro h1 em{display:block}
+
+.locale{position:relative;display:inline-block;text-align:left;isolation:isolate;z-index:5}
+.locale button{display:flex;align-items:center;gap:12px;padding:0 14px;min-height:44px;background:transparent;color:#f8f6ff;line-height:1.3;font-family:inherit;font-weight:600;font-size:15px;cursor:pointer;border:none;border-radius:11px;transition:background .16s,box-shadow .16s}
+.locale #language{min-width:156px;background:#ffffff0d;box-shadow:inset 0 0 0 1px #ffffff38;border-radius:14px}
+.locale #language:is(:hover,[aria-expanded=true]){background:#ffffff19;box-shadow:inset 0 0 0 1px #b6a2ff99}
+.locale #language svg{color:#cec3ff}
+.locale #language svg:last-child{margin-left:auto;transition:transform .19s}
+.locale #language[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+#language-list{position:absolute;bottom:calc(100% + 9px);left:0;padding:6px;min-width:194px;max-height:min(65dvh,270px);overflow:auto;background:#241d42;border:1px solid #ffffff24;border-radius:17px;box-shadow:0 14px 45px #09051c80;transform-origin:bottom left}
+#language-list button{width:100%;justify-content:space-between}
+#language-list button:hover{background:#ffffff14}
+#language-list [aria-current]{background:#795eff40;color:#e3ddff}
+#language-list [aria-current]::after{content:"";width:11px;height:6px;border:solid #cbbaff;border-width:0 0 2px 2px;transform:rotate(-45deg) translateY(-2px)}
+.locale button:focus-visible{outline:2px solid #bba8ff;outline-offset:-2px}
+html:is([lang=de],[lang=pl],[lang=ru]) .intro h1{font-size:clamp(34px,5.5vw,88px)}
+html:is([lang=de],[lang=pl],[lang=ru]) :is(.intro h1,h2,.actions,.links){overflow-wrap:anywhere}
+html:is([lang=de],[lang=pl],[lang=ru]) .actions{flex-wrap:wrap}
+html:is([lang=de],[lang=pl],[lang=ru]) .actions .btn{padding-inline:17px}
+@media(max-width:850px){html:is([lang=de],[lang=pl],[lang=ru]) .intro h1{font-size:clamp(32px,9vw,66px)}}
+@media(prefers-reduced-motion:no-preference){#language-list:not([hidden]){animation:menu-rise .18s cubic-bezier(.22,1,.36,1)}@keyframes menu-rise{from{opacity:0;transform:translateY(6px) scale(.97)}}}
+
+@font-face{font-family:Body;src:url(inter-latin-ext-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:Body;src:url(inter-latin-ext-700-normal.woff2) format("woff2");font-weight:700 900;font-display:swap;unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:Body;src:url(inter-cyrillic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Body;src:url(inter-cyrillic-700-normal.woff2) format("woff2");font-weight:700 900;font-display:swap;unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:DisplayRU;src:url(inter-cyrillic-900-normal.woff2) format("woff2");font-weight:900;font-display:swap;unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:DisplayRU;src:url(inter-latin-900-normal.woff2) format("woff2");font-weight:900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+
+@font-face{font-family:Poster;src:url(boldonse-ext.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0100-024F,U+1E00-1EFF}
+html:is([lang=tr],[lang=pl]) :is(h1,h2,h3,.beam){letter-spacing:-.012em;line-height:1.42;word-spacing:.055em}
+html[lang=tr] h2{font-size:clamp(29px,3.2vw,51px);text-wrap:balance}
+html[lang=tr] .hero .intro h1{line-height:1.39}
+html[lang=ru] :is(h1,h2,h3,.beam,.beam span){font-family:DisplayRU,Body,sans-serif;font-weight:900;letter-spacing:-.024em;word-spacing:.055em;line-height:1.15}
+html[lang=ru] h2{text-wrap:balance;font-size:clamp(31px,3.7vw,58px)}
+html[lang=ru] p{letter-spacing:normal;line-height:1.5}
+html[lang=ru] .btn{letter-spacing:0}
+html:is([lang=tr],[lang=ru],[lang=pl],[lang=de]) :is(.intro h1,h2){overflow-wrap:normal;hyphens:manual}
+@media(max-width:550px){
+ html[lang=tr] .hero .intro h1{font-size:clamp(29px,9vw,50px)}
+ html:is([lang=tr],[lang=pl]) h2{font-size:clamp(23px,6.6vw,34px);line-height:1.48}
+ html[lang=ru] h2{font-size:clamp(25px,7vw,36px);line-height:1.21}
+}

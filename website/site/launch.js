@@ -58,7 +58,7 @@ all('.tools').forEach(row=>{
  const controls=[...row.children].map((svg,index)=>{
    const button=document.createElement('button');
    button.type='button';
-   button.title=localText(labels[index])+(document.documentElement.lang==='tr'?' (önizleme)':' (preview)');
+   button.title=localText(labels[index])+'';
    button.setAttribute('aria-label',button.title);
    button.setAttribute('aria-pressed','false');
    svg.replaceWith(button);button.append(svg);
@@ -81,7 +81,7 @@ all('.chat').forEach(chat=>{
  const row=document.createElement('section');row.className='emotes';base.replaceWith(row);
  ['🔥','😂','💜'].forEach((emoji,i)=>{
   const button=base.cloneNode(false);row.append(button);
-  button.setAttribute('aria-label',document.documentElement.lang==='tr'?emoji+' ile tepki ver':'React with '+emoji);
+  button.setAttribute('aria-label',localText('Try reacting to the message')+' '+emoji);
   const draw=on=>{button.textContent=emoji+' '+([2,4,1][i]+Number(on));button.setAttribute('aria-pressed',on)};
   draw(false);
   button.onclick=()=>{
@@ -97,7 +97,7 @@ all('.chat').forEach(chat=>{
  const msg=last.textContent.trim(),typing=document.createElement('span');last.replaceWith(typing);typing.textContent=msg;
  const watch=new IntersectionObserver(entries=>{
    if(!entries[0].isIntersecting)return;
-   watch.disconnect();typing.textContent='Typing…';
+   watch.disconnect();typing.textContent=({tr:'Yazıyor…',de:'Schreibt…',pl:'Pisze…',ru:'Печатает…'})[document.documentElement.lang]||'Typing…';
    let k=0;
    setTimeout(function type(){typing.textContent=msg.slice(0,++k);if(k<msg.length)setTimeout(type,65)},1150);
  },{threshold:.6});watch.observe(chat);

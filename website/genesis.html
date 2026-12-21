@@ -23,24 +23,29 @@
 <meta name="theme-color" content="#0b071c">
 <link rel="preload" href="/site/head.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site/launch.css?v=7">
-<link rel="stylesheet" href="/site/language.css">
+<link rel="stylesheet" href="/site/language.css?v=72b">
 <script>
 (() => {
  const root=document.documentElement;
  const requested=new URLSearchParams(location.search).get('lang');
  let lang;
  try {lang=localStorage.getItem('gangio.site.language')} catch {}
- if(requested==='tr'||requested==='en'){
+ const supported=['en','tr','pl','de','ru'];
+ if(supported.includes(requested)){
    lang=requested;
    root.dataset.switch='';
    try {localStorage.setItem('gangio.site.language',lang)} catch {}
  }
- root.lang=lang==='tr'||(lang!=='en'&&/^tr(-|$)/i.test(navigator.languages?.[0]||navigator.language))?'tr':'en';
+ const preferred=(navigator.languages?.length?navigator.languages:[navigator.language]).map(s=>s.toLowerCase().split('-')[0]);
+ root.lang=supported.includes(lang)?lang:preferred.find(code=>supported.includes(code))||'en';
 })();
 </script>
 <script defer src="/site/tr.js"></script>
-<script defer src="/site/language.js"></script>
-<script defer src="/site/launch.js?v=8">
+<script defer src="/site/de.js"></script>
+<script defer src="/site/pl.js"></script>
+<script defer src="/site/ru.js"></script>
+<script defer src="/site/language.js?v=72"></script>
+<script defer src="/site/launch.js?v=72">
 </script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Genesis membership and 4K streaming | Gangio","url":"https://gangio.chromemt2.fun/features/genesis","description":"Compare free Gangio and Genesis for screen sharing, uploads, camera quality and more.","isPartOf":{"@type":"WebSite","name":"Gangio","url":"https://gangio.chromemt2.fun","publisher":{"@type":"Organization","name":"XCENT, LLC"}}}</script>
 <link rel="stylesheet" href="/site/night.css?v=068">
@@ -156,7 +161,12 @@
 <div class="site-brand"><a href="/">
 <img class="mark" decoding="async" src="/site/logo.svg" alt="Gangio">
 </a>
-<select id="language" aria-label="Language / Dil"><option value="en">English</option><option value="tr">Türkçe</option></select>
+<div class="locale">
+<button type="button" id="language" aria-controls="language-list" aria-expanded="false">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+<span>English</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 10l5-5 5 5"/></svg>
+</button>
+<div id="language-list" hidden></div></div>
 </div>
 <details open>
 <summary>Product</summary>

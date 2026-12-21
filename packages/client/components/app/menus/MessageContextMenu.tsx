@@ -33,7 +33,6 @@ import MdReply from "@material-design-icons/svg/outlined/reply.svg?component-sol
 import MdReport from "@material-design-icons/svg/outlined/report.svg?component-solid";
 import MdShare from "@material-design-icons/svg/outlined/share.svg?component-solid";
 import MdShortcut from "@material-design-icons/svg/outlined/shortcut.svg?component-solid";
-import MdShield from "@material-design-icons/svg/outlined/shield.svg?component-solid";
 
 import MdSentimentContent from "@material-symbols/svg-400/outlined/sentiment_content.svg?component-solid";
 import MdAutoAwesome from "@material-design-icons/svg/outlined/auto_awesome.svg?component-solid";
@@ -142,15 +141,6 @@ export function MessageContextMenu(props: { message?: Message; file?: File; onRe
     }
   }
 
-  /**
-   * Open message in Stoat Admin Panel
-   */
-  function openAdminPanel() {
-    window.open(
-      `https://old-admin.stoatinternal.com/panel/inspect/message/${props.message!.id}`,
-      "_blank",
-    );
-  }
 
   /**
    * Copy message link to clipboard
@@ -445,11 +435,6 @@ export function MessageContextMenu(props: { message?: Message; file?: File; onRe
           </ContextMenuButton>
         </Show>
         <ContextMenuDivider />
-        <Show when={state.settings.getValue("advanced:admin_panel")}>
-          <ContextMenuButton icon={MdShield} onClick={openAdminPanel}>
-            <Trans>Admin Panel</Trans>
-          </ContextMenuButton>
-        </Show>
         <ContextMenuButton icon={MdShare} onClick={copyLink}>
           <Trans>Copy link</Trans>
         </ContextMenuButton>

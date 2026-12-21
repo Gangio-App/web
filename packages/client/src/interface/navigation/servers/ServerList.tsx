@@ -7,7 +7,6 @@ import { styled } from "styled-system/jsx";
 
 import { unreadOfficialMessages } from "@revolt/common/lib/gangio";
 import { useClient } from "@revolt/client";
-import { CONFIGURATION } from "@revolt/common";
 import { KeybindAction, createKeybind } from "@revolt/keybinds";
 import { useModals } from "@revolt/modal";
 import { useNavigate } from "@revolt/routing";
@@ -336,7 +335,7 @@ export const ServerList = (props: Props) => {
             </RailTile>
           </a>
         </Tooltip>
-        <Show when={CONFIGURATION.IS_STOAT}>
+        
           <Tooltip placement="right" content={t`Find new servers to join`}>
             <a
               href={state.layout.getLastActiveDiscoverPath()}
@@ -347,7 +346,7 @@ export const ServerList = (props: Props) => {
               </RailTile>
             </a>
           </Tooltip>
-        </Show>
+        
       </div>
       <Shadow>
         <div />

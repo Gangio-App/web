@@ -5,7 +5,6 @@ import { PublicChannelInvite } from "stoat.js";
 import "./Home.css";
 
 import { IS_DEV, useClient } from "@revolt/client";
-import { CONFIGURATION } from "@revolt/common";
 import { useModals } from "@revolt/modal";
 import { useNavigate } from "@revolt/routing";
 import {
@@ -91,9 +90,9 @@ export function HomePage() {
                   </Show>
                 </Show>
               </button>
-              <Show when={CONFIGURATION.IS_STOAT}>
+              
                 <button onClick={() => navigate("/discover")}><MdExplore /><Trans>Discover Gangio</Trans></button>
-              </Show>
+              
               <button onClick={() => navigate("/gang-coins")}><span><GangCoin size={22} /></span><Trans>What are Gang Coins?</Trans></button>
               <Show when={!window.native}>
                 <button onClick={() => navigate("/download")}><MdDownload /><Trans>Download Gangio Desktop</Trans></button>

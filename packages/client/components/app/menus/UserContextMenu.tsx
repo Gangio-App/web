@@ -19,7 +19,6 @@ import { Slider, Text } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import MdAddCircleOutline from "@material-design-icons/svg/outlined/add_circle_outline.svg?component-solid";
-import MdAdminPanelSettings from "@material-design-icons/svg/outlined/admin_panel_settings.svg?component-solid";
 import MdAlternateEmail from "@material-design-icons/svg/outlined/alternate_email.svg?component-solid";
 import MdAssignmentInd from "@material-design-icons/svg/outlined/assignment_ind.svg?component-solid";
 import MdPin from "@material-design-icons/svg/outlined/push_pin.svg?component-solid";
@@ -228,15 +227,6 @@ export function UserContextMenu(props: {
     props.user.unblockUser();
   }
 
-  /**
-   * Open user in Stoat Admin Panel
-   */
-  function openAdminPanel() {
-    window.open(
-      `https://old-admin.stoatinternal.com/panel/inspect/user/${props.user.id}`,
-      "_blank",
-    );
-  }
 
   /**
    * Copy user id to clipboard
@@ -538,18 +528,12 @@ export function UserContextMenu(props: {
       </Show>
       <Show
         when={
-          state.settings.getValue("advanced:admin_panel") ||
           state.settings.getValue("advanced:copy_id")
         }
       >
         <ContextMenuDivider />
       </Show>
 
-      <Show when={state.settings.getValue("advanced:admin_panel")}>
-        <ContextMenuButton icon={MdAdminPanelSettings} onClick={openAdminPanel}>
-          <Trans>Admin Panel</Trans>
-        </ContextMenuButton>
-      </Show>
       <Show when={!props.dmList && state.settings.getValue("advanced:copy_id")}>
         <ContextMenuButton icon={MdBadge} onClick={copyId}>
           <Trans>Copy user ID</Trans>

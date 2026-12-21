@@ -1,10 +1,10 @@
 (() => {
   const language = document.documentElement.lang;
   const selector = document.querySelector('#language');
-  const tr = window.gangioTR;
-  const translate = value => language === 'tr' && Object.hasOwn(tr,value) ? tr[value] : value;
+  const tr = window['gangio'+language.toUpperCase()] || {};
+  const translate = value => Object.hasOwn(tr,value) ? tr[value] : value;
   window.siteText = translate;
-  if (language === 'tr') {
+  if (language !== 'en') {
     const texts = document.createTreeWalker(document, NodeFilter.SHOW_TEXT);
     while (texts.nextNode()) {
       const node = texts.currentNode;
@@ -13,7 +13,7 @@
       if (Object.hasOwn(tr,key)) node.data = node.data.replace(node.data.trim(), () => tr[key]);
     }
     const heading = document.querySelector('.download .intro h1');
-    if (heading) heading.innerHTML = '<span lang="en">Gangio</span> <br><em>her yerde</em>';
+    if (heading && language === "tr") heading.innerHTML = '<span lang="en">Gangio</span> <br><em>her yerde</em>';
     const title = document.querySelector('.intro h1');
     if (title?.textContent.trim() === 'Genesis') title.lang = 'en';
     for (const attr of ['alt','aria-label','title']) {
@@ -24,9 +24,38 @@
       tag.content = document.body.classList.contains('download') ? tr['Take your servers, messages and voice channels with you.'] : description || document.title;
     document.querySelectorAll('meta[property="og:title"],meta[name="twitter:title"]').forEach(el => el.content = document.title);
   }
-  selector.value = language;
-  selector.onchange = () => {
-    const lang = selector.value;
+  const names = {en:'English',tr:'Türkçe',de:'Deutsch',pl:'Polski',ru:'Русский'};
+  const list = document.querySelector('#language-list');
+  const label = selector.querySelector('span');
+  label.textContent = names[language];
+  label.lang = language;
+  function show(open,focus=false) {
+    list.hidden = !open;
+    selector.setAttribute('aria-expanded',String(open));
+    if(focus) (open ? list.querySelector('[aria-current]') : selector).focus({preventScroll:true});
+  }
+  selector.onclick=()=>show(list.hidden,true);
+  for(const [code,name] of Object.entries(names)){
+    const item=document.createElement('button');
+    item.type='button';
+    item.lang=code;
+    item.textContent=name;
+    if(code===language) item.setAttribute('aria-current','true');
+    item.onclick=()=>{show(false,true);if(code!==language)changeLanguage(code)};
+    list.append(item);
+  }
+  const container=selector.parentElement;
+  document.addEventListener('pointerdown',e=>{if(!container.contains(e.target))show(false)});
+  container.addEventListener('focusout',e=>{if(!container.contains(e.relatedTarget))show(false)});
+  container.addEventListener('keydown',e=>{
+    if(e.key==='Escape') return show(false,true);
+    if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+    e.preventDefault();
+    if(list.hidden)return show(true,true);
+    const options=[...list.children],i=options.indexOf(document.activeElement);
+    options[e.key==='Home'?0:e.key==='End'?options.length-1:(i+(e.key==='ArrowDown'?1:-1)+options.length)%options.length].focus();
+  });
+  function changeLanguage(lang) {
     try { localStorage.setItem('gangio.site.language',lang); } catch {}
     const url = new URL(location.href);
     url.searchParams.set('lang',lang);
