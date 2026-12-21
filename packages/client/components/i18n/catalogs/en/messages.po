@@ -6541,8 +6541,12 @@ msgid "I already have an account"
 msgstr "I already have an account"
 
 #: components/auth/src/flows/FlowLogin.tsx
-msgid "I approved it, log in"
-msgstr "I approved it, log in"
+msgid "I approved it, check now"
+msgstr "I approved it, check now"
+
+#: components/auth/src/flows/FlowLogin.tsx
+#~ msgid "I approved it, log in"
+#~ msgstr "I approved it, log in"
 
 #: src/interface/channels/AgeGate.tsx
 msgid "I confirm that I am at least 18 years old."
@@ -13961,6 +13965,10 @@ msgstr "Waiting for {0}"
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Waiting for them to accept"
 msgstr "Waiting for them to accept"
+
+#: components/auth/src/flows/FlowLogin.tsx
+msgid "Waiting for you to approve it. You'll be signed in automatically."
+msgstr "Waiting for you to approve it. You'll be signed in automatically."
 
 #: components/rtc/room/VoiceRoom.tsx
 msgid "walk"

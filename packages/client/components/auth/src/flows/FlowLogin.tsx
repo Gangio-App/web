@@ -1,6 +1,6 @@
 import { loginErrorType } from "@revolt/client/loginError";
 import { useLingui } from "@lingui-solid/solid/macro";
-import { Match, Show, Switch, createSignal, onCleanup } from "solid-js";
+import { Match, Show, Switch, createEffect, createSignal, onCleanup } from "solid-js";
 import { useSearchParams } from "@solidjs/router";
 
 import { Trans } from "@lingui-solid/solid/macro";
@@ -103,6 +103,26 @@ export default function FlowLogin() {
     }
   }
 
+  // Waiting for the email link: try again every few seconds, and the moment you
+  // come back to this tab, so approving it anywhere signs you in on its own
+  const waitingForApproval = () => !!ipCheck() && !mfa() && !isLoggedIn() && lifecycle.state() !== State.LoggingIn;
+  createEffect(() => {
+    if (!waitingForApproval()) return;
+    const check = () => {
+      if (document.hidden || retrying()) return;
+      const data = ipCheck();
+      if (data) performLogin(data, true);
+    };
+    const timer = setInterval(check, 4000);
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("focus", check);
+    onCleanup(() => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", check);
+      window.removeEventListener("focus", check);
+    });
+  });
+
   /**
    * Listen for Steam login messages
    */
@@ -129,10 +149,10 @@ export default function FlowLogin() {
    * Log into account
    * @param data Form Data
    */
-  async function performLogin(data: FormData) {
+  async function performLogin(data: FormData, silent = false) {
     if (pending()) return;
     setPending(true);
-    setProblem();
+    if (!silent) setProblem();
     const email = (data.get("email") as string).trim();
     const password = data.get("password") as string;
 
@@ -156,10 +176,13 @@ export default function FlowLogin() {
       const errType = loginErrorType(err);
       setMfa(undefined);
       if (errType === "IpAuthorizationRequired") {
-        if (ipCheck()) setProblem(t`Approval is still pending. Open the link in your email, then try again.`);
+        // a quiet re-check that finds it still pending says nothing
+        if (ipCheck() && !silent) setProblem(t`Approval is still pending. Open the link in your email, then try again.`);
         setIpCheck(data);
         return;
       }
+      // a quiet re-check that hits a hiccup (network, rate limit) just tries again later
+      if (silent && (!errType || /TooMany|RateLimit|Network/i.test(String(errType)))) return;
       setIpCheck(undefined);
       // Authifier answers DisabledAccount once the password checks out
       if (/Disabled/.test(String(errType ?? ""))) {
@@ -273,8 +296,15 @@ export default function FlowLogin() {
             <p class="small">
               <Trans>Open the email, approve the login, then come back here. The link works for an hour.</Trans>
             </p>
-            <Primary
+            <div class="waiting" role="status">
+              <CircularProgress />
+              <span>
+                <Trans>Waiting for you to approve it. You'll be signed in automatically.</Trans>
+              </span>
+            </div>
+            <button
               type="button"
+              class="back"
               disabled={retrying()}
               onClick={async () => {
                 const data = ipCheck()!;
@@ -286,8 +316,8 @@ export default function FlowLogin() {
                 }
               }}
             >
-              <Trans>I approved it, log in</Trans>
-            </Primary>
+              <Trans>I approved it, check now</Trans>
+            </button>
             <Show when={problem()}><p role="alert">{problem()}</p></Show>
             <button type="button" class="back" disabled={retrying()} onClick={() => { setProblem(); setIpCheck(undefined); }}>
               <Trans>Back to login</Trans>
@@ -395,6 +425,20 @@ const IpCheck = styled("div", {
     },
     "& p": { margin: 0, lineHeight: 1.5, color: "var(--md-sys-color-on-surface-variant)" },
     "& .small": { fontSize: "13px" },
+    "& .waiting": {
+      display: "flex",
+      alignItems: "center",
+      gap: "12px",
+      width: "100%",
+      marginTop: "6px",
+      padding: "12px 14px",
+      borderRadius: "12px",
+      textAlign: "left",
+      fontSize: "14px",
+      color: "var(--md-sys-color-on-surface)",
+      background: "color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent)",
+      "& > :first-child": { flexShrink: 0, width: "22px", height: "22px" },
+    },
     "& > button[type=button]:not(.back)": { width: "100%", marginTop: "6px" },
     "& .back": {
       border: "none",

@@ -6437,8 +6437,12 @@ msgid "I already have an account"
 msgstr "Zaten bir hesabım var"
 
 #: components/auth/src/flows/FlowLogin.tsx
-msgid "I approved it, log in"
-msgstr "Onayladım, giriş yap"
+msgid "I approved it, check now"
+msgstr "Onayladım, şimdi kontrol et"
+
+#: components/auth/src/flows/FlowLogin.tsx
+#~ msgid "I approved it, log in"
+#~ msgstr "Onayladım, giriş yap"
 
 #: src/interface/channels/AgeGate.tsx
 msgid "I confirm that I am at least 18 years old."
@@ -13846,6 +13850,10 @@ msgstr "{0} bekleniyor"
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Waiting for them to accept"
 msgstr "Kabul etmeleri bekleniyor"
+
+#: components/auth/src/flows/FlowLogin.tsx
+msgid "Waiting for you to approve it. You'll be signed in automatically."
+msgstr "Onaylamanı bekliyoruz. Onayladığında otomatik giriş yapılacak."
 
 #: components/rtc/room/VoiceRoom.tsx
 msgid "walk"
