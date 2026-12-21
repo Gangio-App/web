@@ -71,7 +71,8 @@ function star4(g: CanvasRenderingContext2D, x: number, y: number, r: number, col
 
 const bloomCloud = points(7722, 105);
 
-const porcelainBloom: Effect = {
+function flowerEffect(cyber: boolean): Effect {
+  return {
   duration: 3.7,
   load: (url) =>
     Promise.all(
@@ -96,13 +97,35 @@ const porcelainBloom: Effect = {
     g.roundRect(2, 2, w - 4, h - 4, 22);
     g.clip();
     g.globalAlpha = a * 0.91;
-    g.fillStyle = "#061126";
+    g.fillStyle = cyber ? "#090520" : "#061126";
     g.fillRect(0, 0, w, h);
     g.globalAlpha = a;
-    glow(g, c, y, w * 0.67, "#2958a0");
+    glow(g, c, y, w * 0.67, cyber ? "#751093" : "#2958a0");
 
+    if (cyber) {
+      for (const [b,l,v,q] of bloomCloud.slice(0,54)) {
+        const yy = (l*580+165*t)%580-110;
+        line(g,[b*w,yy,b*w,yy+40*v],"#59e5ff55",q*1.6);
+      }
+      for(let j=0;j<16;j++){
+        const b=y+94+Math.pow((j/16+t*.31)%1,2.4)*h;
+        line(g,[0,b,w,b],"#ff5cee80");
+        line(g,[c,y+84,(j-6)*104,h],"#60eeff77");
+      }
+      g.save();
+      g.translate(c,y+27);
+      g.scale(w/245,w/245);
+      g.shadowColor="#ef22a7";
+      g.shadowBlur=10;
+      for(const sign of [-1,1]) line(g,[sign*57,-52,sign*68,49],"#fc469c",10);
+      line(g,[-90,-28,90,-28],"#66f8ff",4);
+      line(g,[-103,-72,-58,-58,58,-58,103,-72],"#ff5db4",10);
+      line(g,[-103,-78,-58,-64,58,-64,103,-78],"#ffeafd",2);
+      line(g,[0,-56,0,-29],"#f842ba",9);
+      g.restore();
+    }
     // gold lightning
-    for (let j = 0; j < 12; j++) {
+    if (!cyber) for (let j = 0; j < 12; j++) {
       const ang = (T * j) / 12 + 0.15 * sin(j * 17);
       const p = ease(0.03 + (j % 4) * 0.11, 1.08 + (j % 3) * 0.13, t);
       g.save();
@@ -146,7 +169,7 @@ const porcelainBloom: Effect = {
     const size = w * 1.04;
     g.save();
     g.globalAlpha *= 1 - ease(2.48, 2.85, t);
-    g.shadowColor = "#040b1e";
+    g.shadowColor = cyber ? "#fc42ef" : "#040b1e";
     g.shadowBlur = 14;
     g.shadowOffsetY = 8;
     if (im?.complete && im.naturalWidth) g.drawImage(im, c - size / 2, y - size / 2, size, size);
@@ -156,8 +179,8 @@ const porcelainBloom: Effect = {
 
     g.globalCompositeOperation = "lighter";
     const shine = exp(-(((t - 1.6) * 6) ** 2));
-    glow(g, c, y, 66 * shine + 0.01, "#51bdff");
-    star4(g, c - 6, y - 9, shine * 15, "#ffe6b7");
+    glow(g, c, y, 66 * shine + 0.01, cyber ? "#ff3e99" : "#51bdff");
+    star4(g, c - 6, y - 9, shine * 15, cyber ? "#ff8fd8" : "#ffe6b7");
     g.restore();
 
     // a spark flies to the avatar and rings it
@@ -210,19 +233,21 @@ const porcelainBloom: Effect = {
         g.scale(sin(b * 7 + u * 8), 1);
         const l2 = g.createLinearGradient(-5, -10, 5, 9);
         l2.addColorStop(0, "#ffffff");
-        l2.addColorStop(0.6, "#bbd6ff");
-        l2.addColorStop(1, "#315eb2");
+        l2.addColorStop(0.6, cyber ? "#ff94da" : "#bbd6ff");
+        l2.addColorStop(1, cyber ? "#ff1988" : "#315eb2");
         g.fillStyle = l2;
         g.beginPath();
         g.moveTo(0, 10);
         g.bezierCurveTo(-16, -4, -1, -17, 4, -7);
         g.quadraticCurveTo(8, 0, 0, 10);
         g.fill();
-      } else star4(g, xx, yy, (0.75 + q * 3.1) * f, "#ffd584");
+      } else star4(g, xx, yy, (0.75 + q * 3.1) * f, cyber ? "#7fffff" : "#ffd584");
       g.restore();
     }
   },
 };
+
+}
 
 /* ---------- Genesis Eclipse: a violet eclipse crosses the card and lands on the avatar ---------- */
 
@@ -379,6 +404,7 @@ const genesisEclipse: Effect = {
 };
 
 export const EFFECTS: Record<string, Effect> = {
-  "porcelain-bloom": porcelainBloom,
+  "porcelain-bloom": flowerEffect(false),
+  "cyber-sakura": flowerEffect(true),
   "genesis-eclipse": genesisEclipse,
 };

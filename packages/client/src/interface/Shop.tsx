@@ -292,7 +292,7 @@ export function Shop() {
     const face = items.find((i) => i.type === "frame") ?? items[0];
     openModal({
       type: "shop_checkout",
-      item: { ...face, id: b.id, name: b.name, price: bundlePrice(p, b), rarity: "legendary" },
+      item: { ...face, id: b.id, name: b.name, price: bundlePrice(p, b), rarity: face.rarity === "mythic" ? "mythic" : "legendary" },
       bundle: b,
       balance: p.balance,
       onDone: (next) => run("bundle:" + b.id, async () => next),
@@ -305,7 +305,7 @@ export function Shop() {
     const face = items.find((i) => i.type === "frame") ?? items[0];
     openModal({
       type: "shop_gift",
-      item: { ...face, id: b.id, name: b.name, price: b.price, rarity: "legendary" },
+      item: { ...face, id: b.id, name: b.name, price: b.price, rarity: face.rarity === "mythic" ? "mythic" : "legendary" },
       bundle: b,
       balance: p.balance,
       onSent: () => refetch(),
@@ -326,7 +326,7 @@ export function Shop() {
   const myName = () => client().user?.displayName ?? client().user?.username ?? "gangio";
   const [show, setShow] = createSignal<"all" | "new" | "owned">("all");
   const [sort, setSort] = createSignal<"featured" | "low" | "high" | "rarity">("featured");
-  const RANK = { common: 0, rare: 1, epic: 2, legendary: 3 } as const;
+  const RANK = { common: 0, rare: 1, epic: 2, legendary: 3, mythic: 4 } as const;
   const ofType = (p: ShopProfile, type: ShopItem["type"]) => {
     const list = p.items.filter(
       (i) =>
@@ -352,6 +352,8 @@ export function Shop() {
         return t`Rare`;
       case "epic":
         return t`Epic`;
+      case "mythic":
+        return t`Mythic`;
       default:
         return t`Legendary`;
     }
@@ -2178,6 +2180,7 @@ const glow = cva({
       rare: { "--rc": "34, 211, 238" },
       epic: { "--rc": "167, 139, 250" },
       legendary: { "--rc": "251, 191, 36" },
+      mythic: { "--rc": "255, 104, 210" },
     },
   },
 });

@@ -15229,3 +15229,6 @@ msgstr "Kullanıcı adın"
 #: components/app/interface/settings/server/Insights.tsx
 msgid "your-name"
 msgstr "sunucu-adin"
+
+msgid "Mythic"
+msgstr "Mitik"

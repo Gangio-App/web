@@ -121,7 +121,7 @@ export interface ShopItem {
   /** Vibe packs: the emojis and text the pack sets */
   preset?: { emojis: { u: string }[]; text: string } | null;
   price: number;
-  rarity: "common" | "rare" | "epic" | "legendary";
+  rarity: "common" | "rare" | "epic" | "legendary" | "mythic";
   /** Set the item belongs to, e.g. "countries" */
   collection?: string | null;
 }
@@ -315,7 +315,7 @@ export const profileEffectOf = (item?: ShopItem | null): ProfileEffectInfo | und
 
 /** A still picture of an effect for shop tiles, if it has frames */
 export const effectPoster = (info?: ProfileEffectInfo) =>
-  info?.key === "porcelain-bloom" ? `${info.url}/0035.webp` : undefined;
+  (info?.key === "porcelain-bloom" || info?.key === "cyber-sakura") ? `${info.url}/0035.webp` : undefined;
 
 /** Set a user's profile effect locally (instant feedback after equipping) */
 export function setLocalProfileEffect(userId: string, effect?: ProfileEffectInfo) {

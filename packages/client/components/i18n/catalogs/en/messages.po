@@ -15355,3 +15355,6 @@ msgstr "Your username"
 #: components/app/interface/settings/server/Insights.tsx
 msgid "your-name"
 msgstr "your-name"
+
+msgid "Mythic"
+msgstr "Mythic"

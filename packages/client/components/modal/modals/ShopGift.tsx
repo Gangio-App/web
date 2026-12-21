@@ -23,6 +23,7 @@ const RARITY: Record<string, string> = {
   rare: "34, 211, 238",
   epic: "167, 139, 250",
   legendary: "251, 191, 36",
+  mythic: "255, 104, 210",
 };
 
 /**

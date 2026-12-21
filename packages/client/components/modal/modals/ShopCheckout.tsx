@@ -24,6 +24,7 @@ const RARITY: Record<string, string> = {
   rare: "34, 211, 238",
   epic: "167, 139, 250",
   legendary: "251, 191, 36",
+  mythic: "255, 104, 210",
 };
 
 /** The item drawn on you: a frame on your avatar, or a style on your name */
@@ -291,6 +292,8 @@ function useLabels() {
           return t`Rare`;
         case "epic":
           return t`Epic`;
+        case "mythic":
+          return t`Mythic`;
         default:
           return t`Legendary`;
       }

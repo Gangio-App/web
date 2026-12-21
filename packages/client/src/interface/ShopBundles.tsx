@@ -40,7 +40,9 @@ export function BundleStage(props: { p: ShopProfile; bundle: ShopBundle; big?: b
   const frame = () => items().find((i) => i.type === "frame")?.image ?? undefined;
   const plate = () => items().find((i) => i.type === "nameplate")?.image ?? undefined;
   const pframe = () => profileFrameOf(items().find((i) => i.type === "profile_frame"));
-  const effect = () => profileEffectOf(items().find((i) => i.type === "profile_effect"));
+  const effect = () => props.bundle.id === "cyber-sakura"
+    ? { key: "cyber-sakura", url: "/shop-assets/profile-effects/cyber-sakura" }
+    : profileEffectOf(items().find((i) => i.type === "profile_effect"));
   const extras = () => items().filter((i) => !["frame", "nameplate", "profile_frame", "profile_effect"].includes(i.type));
   if (props.big || pframe()) {
     return (

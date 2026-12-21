@@ -1108,6 +1108,7 @@ const Tile = styled("button", {
     },
     "& .rarity[data-rarity=rare]": { color: "#38bdf8" },
     "& .rarity[data-rarity=epic]": { color: "#a78bfa" },
+    "& .rarity[data-rarity=mythic]": { color: "#ff68d2" },
     "& .rarity[data-rarity=legendary]": { color: "#f59e0b" },
     "& .badge": {
       position: "absolute",
@@ -1322,6 +1323,7 @@ const Detail = styled("div", {
     },
     "& .rarity[data-rarity=rare]": { color: "#38bdf8" },
     "& .rarity[data-rarity=epic]": { color: "#a78bfa" },
+    "& .rarity[data-rarity=mythic]": { color: "#ff68d2" },
     "& .rarity[data-rarity=legendary]": { color: "#f59e0b" },
     "& p": { margin: 0, maxWidth: "320px", fontSize: "13px", lineHeight: 1.5, color: "var(--md-sys-color-on-surface-variant)" },
     "& .actions": { display: "flex", justifyContent: "flex-end", gap: "8px", width: "100%", marginTop: "4px" },
