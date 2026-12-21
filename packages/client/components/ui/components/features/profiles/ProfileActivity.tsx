@@ -1,4 +1,5 @@
-import { liveFetch } from "@revolt/common/lib/gangio";
+import { activityFor, liveFetch, watchActivity } from "@revolt/common/lib/gangio";
+import { gameIconFor } from "@revolt/common/lib/gameIcons";
 import { createSignal, onCleanup, onMount, Show, Switch, Match } from "solid-js";
 import { styled } from "styled-system/jsx";
 import MdLiveTv from "@material-symbols/svg-400/outlined/live_tv.svg?component-solid";
@@ -59,6 +60,12 @@ export function ProfileActivity(props: { userId: string }) {
   const [tick, setTick] = createSignal(Date.now());
   const ticker = setInterval(() => setTick(Date.now()), 30000);
   onCleanup(() => clearInterval(ticker));
+  // a game picked up by the desktop app (not on Steam): shown with its icon
+  onCleanup(watchActivity(props.userId));
+  const sharedGame = () => {
+    const a = activityFor(props.userId);
+    return a?.kind === "playing" ? a.text : undefined;
+  };
   const [steam, setSteam] = createSignal<SteamActivity | null>(null);
   const [spotify, setSpotify] = createSignal<SpotifyActivity | null>(null);
   const [anime, setAnime] = createSignal<AnimeActivity | null>(null);
@@ -142,6 +149,25 @@ export function ProfileActivity(props: { userId: string }) {
   });
 
   return (
+    <>
+    <Show when={status() !== "steam" && sharedGame()}>
+      {(name) => (
+        <Column gap="xs" style={{ padding: "0 4px" }}>
+          <Game>
+            <Show
+              when={gameIconFor(name())}
+              fallback={<div class="icon" style={{ display: "grid", "place-items": "center", background: "color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent)" }}>🎮</div>}
+            >
+              <img class="icon" src={gameIconFor(name())} alt="" />
+            </Show>
+            <div class="details">
+              <span class="name">{name()}</span>
+              <span class="meta"><span>Playing now</span></span>
+            </div>
+          </Game>
+        </Column>
+      )}
+    </Show>
     <Show when={status() === "steam" || status() === "anime" || status() === "spotify"}>
       <Column gap="xs" style={{ padding: "0 4px" }}>
         <Show when={status() !== "steam"}>
@@ -327,6 +353,7 @@ export function ProfileActivity(props: { userId: string }) {
         </div>
       </Column>
     </Show>
+    </>
   );
 }
 

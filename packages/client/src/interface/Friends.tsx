@@ -7,6 +7,7 @@ import { styled } from "styled-system/jsx";
 import { UserContextMenu } from "@revolt/app";
 import { useClient } from "@revolt/client";
 import { activityFor, frameFor } from "@revolt/common/lib/gangio";
+import { gameIconFor } from "@revolt/common/lib/gameIcons";
 import { useModals } from "@revolt/modal";
 import { useVoice } from "@revolt/rtc";
 import { useNavigate, useSearchParams } from "@revolt/routing";
@@ -159,6 +160,11 @@ function Person(props: { user: User }) {
     return { sharing, text: voice.channel()?.id === ch.id ? t`In a call with you` : t`In a call` };
   });
 
+  const playingIcon = () => {
+    const a = activityFor(props.user.id);
+    return a?.kind === "playing" ? gameIconFor(a.text) : undefined;
+  };
+
   const line = () => {
     const r = room();
     if (r) return r.sharing ? `${t`Streaming`} · ${r.text}` : r.text;
@@ -204,6 +210,9 @@ function Person(props: { user: User }) {
         <small data-live={room() ? "" : undefined}>
           <Show when={room()}>
             <Symbol size={13}>{room()!.sharing ? "screen_share" : "headset_mic"}</Symbol>
+          </Show>
+          <Show when={!room() && playingIcon()}>
+            <img src={playingIcon()} alt="" width={14} height={14} style={{ "border-radius": "4px", "vertical-align": "-3px", "margin-right": "5px" }} />
           </Show>
           {line()}
         </small>

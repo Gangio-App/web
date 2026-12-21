@@ -6,6 +6,7 @@ import { styled } from "styled-system/jsx";
 
 import { useClient } from "@revolt/client";
 import { activityFor, frameFor, watchActivity, liveFetch } from "@revolt/common/lib/gangio";
+import { gameIconFor } from "@revolt/common/lib/gameIcons";
 import { useModals } from "@revolt/modal";
 import { useNavigate } from "@revolt/routing";
 import { VoiceTime } from "./VoiceTime";
@@ -78,12 +79,13 @@ export function ActiveNow() {
       const l = live()[user.id] ?? {};
       const voice = voiceOf(user.id);
       const streaming = !!voice?.voiceParticipants.get(user.id)?.isScreensharing();
-      const shared = activityFor(user.id)?.text;
+      const sharedActivity = activityFor(user.id);
+      const shared = sharedActivity?.text;
       if (streaming) out.push({ user, icon: "screen_share", tone: "red", line: shared ?? t`Streaming`, sub: voice!.server ? voice!.name : undefined });
       else if (l.game) out.push({ user, icon: "sports_esports", tone: "blue", line: l.game.name, sub: t`Playing`, art: l.game.icon });
       else if (l.anime) out.push({ user, icon: "live_tv", tone: "purple", line: l.anime.title, sub: l.anime.episode, art: l.anime.poster });
       else if (l.music) out.push({ user, icon: "music_note", tone: "spotify", line: l.music.title, sub: l.music.artist, art: l.music.art });
-      else if (shared) out.push({ user, icon: "smart_display", tone: "red", line: shared });
+      else if (shared) out.push({ user, icon: sharedActivity?.kind === "playing" ? "sports_esports" : "smart_display", tone: sharedActivity?.kind === "playing" ? "blue" : "red", line: shared, sub: sharedActivity?.kind === "playing" ? t`Playing` : undefined, art: sharedActivity?.kind === "playing" ? gameIconFor(shared) : undefined });
     }
     return out;
   });

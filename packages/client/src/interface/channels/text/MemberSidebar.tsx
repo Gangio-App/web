@@ -36,6 +36,7 @@ import { GenesisIcon } from "@revolt/app/interface/GenesisIcon";
 import { BotTag } from "@revolt/app/interface/BotTag";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import { activityFor, frameFor, watchActivity, liveFetch } from "@revolt/common/lib/gangio";
+import { gameIconFor } from "@revolt/common/lib/gameIcons";
 import { Nameplate } from "@revolt/app/interface/Nameplate";
 import {
   canMoveMembers,
@@ -698,7 +699,29 @@ function Member(props: { user?: User; member?: ServerMember }) {
     streamStatus() ||
     (u()?.online ? (steamGame() ? `Playing ${steamGame()}` : (animeStatus() ? `Watching ${animeStatus()?.title}${animeStatus()?.episode ? ` • Ep ${animeStatus()?.episode}` : ""}` : spotifyTrack())) : null);
 
+  const playingIcon = () => {
+    const id = u()?.id;
+    const a = id ? activityFor(id, client().user?.id) : undefined;
+    return a?.kind === "playing" ? gameIconFor(a.text) : undefined;
+  };
+
   const activityIcon = () => {
+    if (playingIcon()) {
+      return (
+        <img
+          src={playingIcon()}
+          width={14}
+          height={14}
+          style={{
+            "object-fit": "cover",
+            "border-radius": "4px",
+            "flex-shrink": "0",
+            border: "1px solid rgba(255,255,255,0.15)",
+          }}
+        />
+      );
+    }
+
     if (streamStatus()) {
       return (
         <span
