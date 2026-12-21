@@ -86,6 +86,16 @@ export function markGenesis(userId: string) {
   setTiers((old) => ({ ...old, [userId]: old[userId] ?? 1 }));
 }
 
+// Unlike the badge fallback, only current members and fresh activations.
+export function useActiveGenesis() {
+  const client = useClient();
+  load();
+  return () => {
+    const id = client().user?.id;
+    return id && tiers()[id] ? id : undefined;
+  };
+}
+
 /** Tier (1 to 5) of a user, 0 when they don't have Genesis */
 export function useGenesisTier() {
   const client = useClient();

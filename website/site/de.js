@@ -1,4 +1,5 @@
 window.gangioDE = {
+  "An animated avatar frame, profile frame and nameplate. Included with every active Genesis membership.": "Animierter Avatarrahmen, Profilrahmen und Namensschild. In jeder aktiven Genesis-Mitgliedschaft enthalten.",
   "Refund policy": "Rückerstattung",
   "Child safety": "Kinderschutz",
   "Legal requests": "Rechtliche Anfragen",

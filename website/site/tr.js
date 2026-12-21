@@ -1,4 +1,5 @@
 window.gangioTR = {
+  "An animated avatar frame, profile frame and nameplate. Included with every active Genesis membership.": "Her aktif Genesis üyeliğine animasyonlu avatar çerçevesi, profil çerçevesi ve isim plakası dahildir.",
   "Refund policy": "İade politikası",
   "Child safety": "Çocuk güvenliği",
   "Legal requests": "Yasal talepler",

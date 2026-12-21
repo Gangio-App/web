@@ -7,6 +7,8 @@ import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import type { User } from "stoat.js";
 import { styled } from "styled-system/jsx";
 
+import { ProfileFrameOverlay } from "@revolt/app/interface/ProfileFrame";
+import { useModals } from "@revolt/modal";
 import { GangCoin } from "@revolt/app/interface/GangCoin";
 import { GENESIS_TIERS, genesisTierIcon, markGenesis } from "@revolt/app/interface/GenesisIcon";
 import { useClient } from "@revolt/client";
@@ -117,6 +119,7 @@ export function Genesis() {
   const trial = () => !!me()?.trial_eligible;
 
   const navigate = useNavigate();
+  const { openModal } = useModals();
   const tierName = useTierNames();
   /** Whether the hero's button is on screen; the floating buy bar shows when it isn't */
   const [ctaOnScreen, setCtaOnScreen] = createSignal(true);
@@ -375,6 +378,24 @@ export function Genesis() {
               <BoostSlots slots={me()!.boost_servers} />
             </Section>
           </Show>
+
+          <OrbitSet id="orbit" ref={el => { if (location.hash === "#orbit") requestAnimationFrame(() => el.scrollIntoView({ block: "center" })); }}>
+            <div class="copy">
+              <h2>Genesis Orbit</h2>
+              <p><Trans>An animated avatar frame, profile frame and nameplate. Included with every active Genesis membership.</Trans></p>
+              <Show when={me()?.active}>
+                <button class="primary" onClick={() => openModal({ type: "settings", config: "user", context: { page: "decorations" } })}>
+                  <Trans>Open Decorations</Trans>
+                </button>
+              </Show>
+            </div>
+            <div class="sample" aria-hidden="true">
+              <ProfileFrameOverlay frame={{ url: "/shop-assets/genesis-orbit", color: "#d7b493" }} scale={0.78} />
+              <video src="/shop-assets/genesis-orbit/plate.webm" autoplay muted loop playsinline />
+              <Avatar src={client().user?.animatedAvatarURL} size={62} frame="/shop-assets/genesis-orbit/frame.webp" />
+              <strong>{client().user?.displayName || client().user?.username || "Gangio"}</strong>
+            </div>
+          </OrbitSet>
 
           {/* how you look */}
           <Section>
@@ -1487,6 +1508,26 @@ const Card = styled("div", {
       color: "var(--md-sys-color-on-surface)",
       background: "var(--md-sys-color-surface-container-highest)",
     },
+  },
+});
+
+const OrbitSet = styled("section", {
+  base: {
+    display: "flex", flexWrap: "wrap", alignItems: "center", gap: "24px",
+    padding: "30px 26px 34px", borderRadius: "24px", color: "white",
+    background: "radial-gradient(ellipse at 82% 50%, #513375, transparent 57%), linear-gradient(120deg,#121120,#211932)",
+    boxShadow: "inset 0 0 0 1px #cabaff2e",
+    "& .copy": { flex: "1 1 270px" },
+    "& h2": { margin: 0, fontSize: "28px", fontWeight: 900, color: "#ffeed7" },
+    "& p": { margin: "8px 0", fontSize: "15px", lineHeight: 1.5, color: "#e1dbf7" },
+    "& .primary": { marginTop: "10px" },
+    "& .sample": {
+      position: "relative", isolation: "isolate", minWidth: 0, flex: "1 1 300px",
+      margin: "52px auto 0", maxWidth: "400px", borderRadius: "18px",
+      padding: "20px", display: "flex", gap: "15px", alignItems: "center", background: "#080918",
+    },
+    "& video": { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "right", borderRadius: "inherit", zIndex: -1 },
+    "& strong": { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", textShadow: "0 1px 5px #09071c" },
   },
 });
 

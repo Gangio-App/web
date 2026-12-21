@@ -1,4 +1,5 @@
 window.gangioPL = {
+  "An animated avatar frame, profile frame and nameplate. Included with every active Genesis membership.": "Animowana ramka awatara, ramka profilu i plakietka z nazwą. W zestawie z każdą aktywną subskrypcją Genesis.",
   "Refund policy": "Zasady zwrotów",
   "Child safety": "Bezpieczeństwo dzieci",
   "Legal requests": "Wnioski prawne",

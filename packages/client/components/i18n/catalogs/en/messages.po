@@ -15283,3 +15283,19 @@ msgstr "Your username"
 #: components/app/interface/settings/server/Insights.tsx
 msgid "your-name"
 msgstr "your-name"
+
+#: components/app/interface/FeatureCallout.tsx
+msgid "Your new animated profile set is ready. Wear it with Genesis."
+msgstr "Your new animated profile set is ready. Wear it with Genesis."
+
+#: components/app/interface/FeatureCallout.tsx
+msgid "View set"
+msgstr "View set"
+
+#: components/app/interface/FeatureCallout.tsx
+msgid "Open Decorations"
+msgstr "Open Decorations"
+
+#: src/interface/Genesis.tsx
+msgid "An animated avatar frame, profile frame and nameplate. Included with every active Genesis membership."
+msgstr "An animated avatar frame, profile frame and nameplate. Included with every active Genesis membership."

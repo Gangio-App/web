@@ -40,15 +40,32 @@
  root.lang=supported.includes(lang)?lang:preferred.find(code=>supported.includes(code))||'en';
 })();
 </script>
-<script defer src="/site/tr.js?v=75"></script>
-<script defer src="/site/de.js?v=75"></script>
-<script defer src="/site/pl.js?v=75"></script>
-<script defer src="/site/ru.js?v=75"></script>
+<script defer src="/site/tr.js?v=orbit1"></script>
+<script defer src="/site/de.js?v=orbit1"></script>
+<script defer src="/site/pl.js?v=orbit1"></script>
+<script defer src="/site/ru.js?v=orbit1"></script>
 <script defer src="/site/language.js?v=72"></script>
 <script defer src="/site/launch.js?v=075b">
 </script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Genesis membership and 4K streaming | Gangio","url":"https://gangio.chromemt2.fun/features/genesis","description":"Compare free Gangio and Genesis for screen sharing, uploads, camera quality and more.","isPartOf":{"@type":"WebSite","name":"Gangio","url":"https://gangio.chromemt2.fun","publisher":{"@type":"Organization","name":"XCENT, LLC"}}}</script>
 <link rel="stylesheet" href="/site/night.css?v=075b">
+<style>
+.orbit-set{margin:0 auto 72px;padding:clamp(24px,5vw,56px);background:radial-gradient(ellipse at 68% 0%,#573789,transparent 65%),#151126;border:1px solid #e0ccff38;border-radius:32px;color:#fff;display:flex;align-items:center;gap:32px;flex-wrap:wrap;text-align:left}
+.orbit-set>div:first-child{flex:1 1 270px}
+.orbit-set h3{margin:0;font-weight:900;line-height:1.15;letter-spacing:-.04em;color:#ffeed7;font-size:clamp(28px,4vw,40px)}
+.orbit-set p{color:#e1dbf7;font-size:17px;line-height:1.55;margin:12px 0 0}
+.orbit-card{position:relative;isolation:isolate;flex:1 1 290px;aspect-ratio:3.3;margin:60px auto 0;max-width:415px;border-radius:18px;background:#080918;box-shadow:0 0 0 2px #ddb797}
+.orbit-card>*{position:absolute}
+.orbit-card video{width:100%;height:100%;object-fit:cover;object-position:right;border-radius:inherit;inset:0;z-index:-1}
+.orbit-card .crown{width:50%;left:25%;bottom:85.5%}
+.orbit-card .trim{width:26%;top:-17%;left:-5.2%}
+.orbit-card .trim.r{left:auto;right:-5.2%;transform:scaleX(-1)}
+.orbit-card .trim.b{top:auto;bottom:-17%;transform:scaleY(-1)}
+.orbit-card .trim.r.b{transform:scale(-1)}
+.orbit-card .avatar{width:21%;border-radius:50%;left:6.5%;top:15%}
+.orbit-card .ring{width:26%;left:4%;top:7%}
+.orbit-card .word{width:33%;left:33%;top:32%}
+</style>
 </head>
 <body id="top" class="genesis">
 <header class="wrap">
@@ -83,6 +100,20 @@
 </div>
 </div>
 <main class="compare wrap">
+<section class="orbit-set">
+<div><h3>Genesis Orbit</h3><p>An animated avatar frame, profile frame and nameplate. Included with every active Genesis membership.</p></div>
+<div class="orbit-card" aria-hidden="true">
+<video muted autoplay loop playsinline src="/shop-assets/genesis-orbit/plate.webm"></video>
+<img class="crown" src="/shop-assets/genesis-orbit/crest.webp" alt="">
+<img class="trim" src="/shop-assets/genesis-orbit/corner.webp" alt="">
+<img class="trim r" src="/shop-assets/genesis-orbit/corner.webp" alt="">
+<img class="trim b" src="/shop-assets/genesis-orbit/corner.webp" alt="">
+<img class="trim r b" src="/shop-assets/genesis-orbit/corner.webp" alt="">
+<img class="avatar" src="/site/genesis.svg" alt="">
+<img class="ring" src="/shop-assets/genesis-orbit/frame.webp" alt="">
+<img class="word" src="/site/logo.svg" alt="">
+</div>
+</section>
 <h2>Free and Genesis</h2>
 <div class="matrix">
 <table aria-label="Compare Gangio plans">

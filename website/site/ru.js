@@ -1,4 +1,5 @@
 window.gangioRU = {
+  "An animated avatar frame, profile frame and nameplate. Included with every active Genesis membership.": "Анимированные рамки аватара и профиля и табличка с именем доступны всем с активной подпиской Genesis.",
   "Refund policy": "Политика возврата",
   "Child safety": "Безопасность детей",
   "Legal requests": "Юридические запросы",

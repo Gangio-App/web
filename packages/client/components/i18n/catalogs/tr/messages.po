@@ -15157,3 +15157,19 @@ msgstr "Kullanıcı adın"
 #: components/app/interface/settings/server/Insights.tsx
 msgid "your-name"
 msgstr "sunucu-adin"
+
+#: src/interface/Genesis.tsx
+msgid "An animated avatar frame, profile frame and nameplate. Included with every active Genesis membership."
+msgstr "Her aktif Genesis üyeliğine animasyonlu avatar çerçevesi, profil çerçevesi ve isim plakası dahildir."
+
+#: src/interface/Genesis.tsx
+msgid "Open Decorations"
+msgstr "Süslemeleri aç"
+
+#: components/app/interface/FeatureCallout.tsx
+msgid "Your new animated profile set is ready. Wear it with Genesis."
+msgstr "Yeni animasyonlu profil setin hazır. Genesis ile hemen kullan."
+
+#: components/app/interface/FeatureCallout.tsx
+msgid "View set"
+msgstr "Seti görüntüle"

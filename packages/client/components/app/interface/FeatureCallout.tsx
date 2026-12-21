@@ -8,6 +8,7 @@ import { styled } from "styled-system/jsx";
 import { useModals } from "@revolt/modal";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
+import { useActiveGenesis } from "./GenesisIcon";
 import { VibeEmojis } from "./vibes/VibeEmojis";
 
 /**
@@ -18,6 +19,7 @@ import { VibeEmojis } from "./vibes/VibeEmojis";
  */
 export function FeatureCallout(props: {
   anchor: HTMLElement;
+  genesisTab?: boolean;
   art?: JSX.Element;
   badge?: JSX.Element;
   title: JSX.Element;
@@ -38,16 +40,24 @@ export function FeatureCallout(props: {
   }
 
   function measure() {
+    const tab = props.genesisTab && document.querySelector('a[href="/genesis"]')?.getBoundingClientRect();
+    if (tab && tab.width >= 210 && tab.top >= 0 && tab.bottom + 350 < window.innerHeight) {
+      return { left: `${tab.left}px`, width: `${tab.width}px`, top: `${tab.bottom + 10}px` };
+    }
     const r = props.anchor.getBoundingClientRect();
     return { left: `${r.left}px`, width: `${r.width}px`, bottom: `${window.innerHeight - r.top + 12}px` };
   }
   const onResize = () => setPos(measure());
-  onMount(() => window.addEventListener("resize", onResize));
+  onMount(() => {
+    window.addEventListener("resize", onResize);
+    if (props.genesisTab) window.addEventListener("scroll", onResize, true);
+  });
+  onCleanup(() => window.removeEventListener("scroll", onResize, true));
   onCleanup(() => window.removeEventListener("resize", onResize));
 
   return (
     <Portal>
-      <Callout style={pos()} role="dialog" data-leaving={leaving() ? "" : undefined}>
+      <Callout data-below={pos().top ? "" : undefined} style={pos()} role="dialog" data-leaving={leaving() ? "" : undefined}>
         <button class="x" aria-label={t`Close`} onClick={() => leave(() => props.onClose())}>
           <Symbol size={18}>close</Symbol>
         </button>
@@ -113,6 +123,8 @@ const dismissedNews = (): string[] => {
 export function FeatureNews(props: { anchor: HTMLElement; hidden: boolean }) {
   const navigate = useNavigate();
   const { openModal, closeAll } = useModals();
+  const { t } = useLingui();
+  const member = useActiveGenesis();
   const [closed, setClosed] = createSignal(dismissedNews());
   // let the app settle before popping anything up
   const [ready, setReady] = createSignal(false);
@@ -126,7 +138,19 @@ export function FeatureNews(props: { anchor: HTMLElement; hidden: boolean }) {
       .catch(() => [] as NewsItem[]),
   );
 
-  const item = () => (ready() && !props.hidden ? news()?.find((n) => !closed().includes(n.id)) : undefined);
+  const item = (): NewsItem | undefined => {
+    if (!ready() || props.hidden) return;
+    const id = "genesis-orbit-v1:" + member();
+    if (member() && !closed().includes(id)) {
+      return {
+        id, title: "Genesis Orbit",
+        body: t`Your new animated profile set is ready. Wear it with Genesis.`,
+        cta: t`View set`, action: "genesis",
+        cta2: t`Open Decorations`, action2: "settings:decorations",
+      };
+    }
+    return news()?.find(n => !closed().includes(n.id));
+  };
 
   const dismiss = (id: string) => {
     const next = [...new Set([...closed(), id])];
@@ -138,7 +162,11 @@ export function FeatureNews(props: { anchor: HTMLElement; hidden: boolean }) {
     dismiss(id);
     if (!action) return;
     const [kind, arg] = [action.split(":")[0], action.slice(action.indexOf(":") + 1)];
-    if (kind === "settings") {
+    if (kind === "genesis") {
+      closeAll();
+      navigate("/genesis#orbit");
+      requestAnimationFrame(() => document.getElementById("orbit")?.scrollIntoView({ block: "center" }));
+    } else if (kind === "settings") {
       // "settings:typing_vibe" opens the Typing Vibe window straight away
       if (arg === "typing_vibe") openModal({ type: "profile_customize", section: "vibe" });
       else openModal({ type: "settings", config: "user", context: { page: arg } as never });
@@ -155,9 +183,12 @@ export function FeatureNews(props: { anchor: HTMLElement; hidden: boolean }) {
       {(n) => (
         <FeatureCallout
           anchor={props.anchor}
+          genesisTab={n.action === "genesis"}
           badge={<NewBadge />}
           art={
-            n.emojis?.length ? (
+            n.action === "genesis" ? (
+              <img src="/shop-assets/genesis-orbit/crest.webp" width={140} height={63} alt="" />
+            ) : n.emojis?.length ? (
               <VibeEmojis
                 vibe={{ emojis: n.emojis.map((u) => ({ u })), animation: n.animation ?? "bounce", text: "" }}
                 size={30}
@@ -214,6 +245,7 @@ const Callout = styled("div", {
     "& > button.primary": { animationDelay: "0.2s" },
     "& > button.secondary": { animationDelay: "0.24s" },
 
+    "&[data-below]::after": { top: "-6px", bottom: "auto" },
     "&::after": {
       content: '""',
       position: "absolute",
