@@ -138,11 +138,6 @@ export interface ShopBundle {
   full_price: number;
 }
 
-// Include the completion reward in display counts only. Pricing uses paid SKUs.
-export function bundlePieceCount(bundle: ShopBundle) {
-  return bundle.items.length + Number(bundle.id === "cyber-sakura" && !bundle.items.includes("effect-cyber-sakura"));
-}
-
 export interface ShopProfile {
   balance: number;
   streak: number;

@@ -990,6 +990,17 @@ export function Shop() {
                   })()}
                 </Show>
 
+                <Show when={tab() === "frames"}>
+                  <Show when={ofType(p(), "profile_frame").length}>
+                    <h3><Trans>Profile frames</Trans></h3>
+                    <Grid><For each={ofType(p(), "profile_frame")}>{(item,i) => <AnyCard p={p()} item={item} index={i()} />}</For></Grid>
+                  </Show>
+                  <Show when={ofType(p(), "profile_effect").length}>
+                    <h3><Trans>Profile effects</Trans></h3>
+                    <Grid><For each={ofType(p(), "profile_effect")}>{(item,i) => <AnyCard p={p()} item={item} index={i()} />}</For></Grid>
+                  </Show>
+                </Show>
+
                 {/* Nameplates */}
                 <Show when={tab() === "plates"}>
                   <Footnote>

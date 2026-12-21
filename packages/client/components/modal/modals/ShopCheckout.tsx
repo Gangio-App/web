@@ -1,4 +1,3 @@
-import { bundlePieceCount } from "@revolt/common/lib/gangio";
 import { Match, Show, Switch, createSignal } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
@@ -514,7 +513,7 @@ export function ShopCheckoutModal(props: DialogProps & Modals & { type: "shop_ch
             <span>
               <Show when={props.bundle} fallback={labels.kind(props.item)}>
                 {(b) => {
-                  const count = bundlePieceCount(b());
+                  const count = b().items.length;
                   return t`Bundle · ${count} items`;
                 }}
               </Show>
