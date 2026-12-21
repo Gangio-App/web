@@ -32,6 +32,7 @@ import { PolicyNotice } from "./interface/PolicyNotice";
 import { Sidebar } from "./interface/Sidebar";
 import { MobileNavbar } from "./interface/navigation/MobileNavbar";
 import { QuickSwitcher } from "./interface/QuickSwitcher";
+import { DesktopBridge } from "./interface/DesktopBridge";
 import { Shortcuts } from "./interface/Shortcuts";
 import { decodeTime } from "ulid";
 
@@ -338,6 +339,7 @@ const Interface = (props: { children: JSX.Element }) => {
 
         <NotificationsWorker />
         <Shortcuts />
+        <DesktopBridge />
         <QuickSwitcher />
       </div>
     </MessageCache>

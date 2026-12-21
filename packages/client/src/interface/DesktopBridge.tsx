@@ -1,0 +1,90 @@
+import { createEffect, onCleanup, onMount } from "solid-js";
+
+import { activityFor, setMyActivity } from "@revolt/common/lib/gangio";
+import { keybind } from "@revolt/common/lib/keybinds";
+import { pttPress, pttRelease } from "@revolt/common/lib/ptt";
+import { shareGameEnabled as share } from "@revolt/common/lib/shareGame";
+import { useClient } from "@revolt/client";
+import { useVoice } from "@revolt/rtc";
+import { useState } from "@revolt/state";
+
+declare global {
+  interface Window {
+    gangioGames?: {
+      ask(): void;
+      enable(on: boolean): void;
+      onChange(cb: (game: string | null) => void): () => void;
+    };
+    gangioPtt?: {
+      supported: boolean;
+      set(key: string | null): void;
+      onChange(cb: (held: boolean) => void): () => void;
+    };
+  }
+}
+
+/**
+ * Glue between the desktop app and the web client: the game detected on this
+ * computer becomes your activity status, and push to talk keeps working in games.
+ * Renders nothing, and does nothing in a plain browser.
+ */
+export function DesktopBridge() {
+  const state = useState();
+  const client = useClient();
+  const voice = useVoice();
+
+  // ---- game activity ----
+  let published: string | undefined;
+  const token = () => state.auth.getSession()?.token;
+  const me = () => client().user?.id;
+
+  function apply(game: string | null) {
+    if (game && share()) {
+      published = game;
+      setMyActivity(token(), { kind: "playing", text: game });
+    } else if (published) {
+      // only clear what we set: a screen share or 3D room may own the status now
+      if (activityFor(me() ?? "", me())?.text === published) setMyActivity(token(), null);
+      published = undefined;
+    }
+  }
+
+  onMount(() => {
+    const games = window.gangioGames;
+    if (!games) return;
+    let latest: string | null = null;
+    const stop = games.onChange((game) => {
+      latest = game;
+      apply(game);
+    });
+    createEffect(() => {
+      const on = share();
+      games.enable(on);
+      if (!on) apply(null);
+      else apply(latest);
+    });
+    games.ask();
+    onCleanup(() => {
+      stop();
+      apply(null);
+    });
+  });
+
+  // ---- global push to talk ----
+  onMount(() => {
+    const ptt = window.gangioPtt;
+    if (!ptt?.supported) return;
+    const stop = ptt.onChange((held) => (held ? pttPress(voice) : pttRelease(voice)));
+    createEffect(() => {
+      const combo = keybind("push_to_talk");
+      // listen only while it can matter: bound, and in a call
+      ptt.set(combo && voice.state() === "CONNECTED" ? combo.split("+").pop() || null : null);
+    });
+    onCleanup(() => {
+      stop();
+      ptt.set(null);
+    });
+  });
+
+  return null;
+}

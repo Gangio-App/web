@@ -4324,6 +4324,10 @@ msgstr "Masaüstü bildirimleri"
 msgid "Destination URL"
 msgstr "Hedef URL"
 
+#: components/app/interface/settings/user/Native.tsx
+msgid "Detects games running on this computer, such as VALORANT or League of Legends, and shows them as your activity."
+msgstr "Bu bilgisayarda çalışan VALORANT, League of Legends gibi oyunları algılar ve etkinliğin olarak gösterir."
+
 #: components/app/interface/settings/user/bots/MyBots.tsx
 msgid "Developer documentation"
 msgstr "Geliştirici belgeleri"
@@ -11670,6 +11674,10 @@ msgstr "Discord zengin durumunda Gangio'da olduğunu göster."
 #: components/rtc/chess/ChessStage.tsx
 msgid "Show the chess panel"
 msgstr "Satranç panelini göster"
+
+#: components/app/interface/settings/user/Native.tsx
+msgid "Show the game I'm playing"
+msgstr "Oynadığım oyunu göster"
 
 #: src/interface/Genesis.tsx
 msgid "Show the payment window"

@@ -4372,6 +4372,10 @@ msgstr "Desktop notifications"
 msgid "Destination URL"
 msgstr "Destination URL"
 
+#: components/app/interface/settings/user/Native.tsx
+msgid "Detects games running on this computer, such as VALORANT or League of Legends, and shows them as your activity."
+msgstr "Detects games running on this computer, such as VALORANT or League of Legends, and shows them as your activity."
+
 #: components/app/interface/settings/user/bots/MyBots.tsx
 msgid "Developer documentation"
 msgstr "Developer documentation"
@@ -11799,6 +11803,10 @@ msgstr "Show that you're on Gangio in your Discord rich presence."
 #: components/rtc/chess/ChessStage.tsx
 msgid "Show the chess panel"
 msgstr "Show the chess panel"
+
+#: components/app/interface/settings/user/Native.tsx
+msgid "Show the game I'm playing"
+msgstr "Show the game I'm playing"
 
 #: src/interface/Genesis.tsx
 msgid "Show the payment window"

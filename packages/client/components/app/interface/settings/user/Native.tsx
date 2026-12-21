@@ -1,4 +1,5 @@
 import { overlayEnabled, toggleOverlay } from "../../../../common/lib/voiceOverlay";
+import { setShareGame, shareGameEnabled } from "../../../../common/lib/shareGame";
 import { Show, createSignal, onMount } from "solid-js";
 
 import { Trans } from "@lingui-solid/solid/macro";
@@ -107,6 +108,14 @@ export default function Native() {
             description={<Trans>Show that you're on Gangio in your Discord rich presence.</Trans>}
             control={toggle("discordRpc")}
           />
+          <Show when={window.gangioGames}>
+            <SettingsRow
+              icon="sports_esports"
+              title={<Trans>Show the game I'm playing</Trans>}
+              description={<Trans>Detects games running on this computer, such as VALORANT or League of Legends, and shows them as your activity.</Trans>}
+              control={<Toggle checked={shareGameEnabled()} onChange={setShareGame} />}
+            />
+          </Show>
           <Show when={window.gangioVoiceOverlay}>
             <SettingsRow
               icon="sports_esports"

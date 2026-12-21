@@ -5,6 +5,7 @@ import { styled } from "styled-system/jsx";
 
 import { useModals } from "@revolt/modal";
 import { isKeybindKey, keybind, matchesKeybind } from "@revolt/common/lib/keybinds";
+import { pttIsHeld, pttPress, pttRelease } from "@revolt/common/lib/ptt";
 import { useVoice } from "@revolt/rtc";
 import { Dialog } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
@@ -97,10 +98,7 @@ export function Shortcuts() {
     }
     // push to talk: hold to speak while muted
     if (isKeybindKey(e, "push_to_talk") && !typing(e.target)) {
-      if (!e.repeat && voice.state() === "CONNECTED" && !voice.microphone()) {
-        pttHeld = true;
-        void voice.toggleMute();
-      }
+      if (!e.repeat) pttPress(voice);
       return;
     }
 
@@ -115,18 +113,12 @@ export function Shortcuts() {
   }
 
   // let go of push to talk: back to muted
-  let pttHeld = false;
   function onKeyUp(e: KeyboardEvent) {
-    if (pttHeld && isKeybindKey(e, "push_to_talk")) {
-      pttHeld = false;
-      if (voice.microphone()) void voice.toggleMute();
-    }
+    if (pttIsHeld() && isKeybindKey(e, "push_to_talk")) pttRelease(voice);
   }
+  // losing focus used to drop the key; with the desktop listener a held key stays held
   const onBlur = () => {
-    if (pttHeld) {
-      pttHeld = false;
-      if (voice.microphone()) void voice.toggleMute();
-    }
+    if (!window.gangioPtt?.supported && pttIsHeld()) pttRelease(voice);
   };
   onMount(() => {
     window.addEventListener("keyup", onKeyUp);
