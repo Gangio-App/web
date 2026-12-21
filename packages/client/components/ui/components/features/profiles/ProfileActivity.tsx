@@ -3,6 +3,7 @@ import { gameIconFor } from "@revolt/common/lib/gameIcons";
 import { createSignal, onCleanup, onMount, Show, Switch, Match } from "solid-js";
 import { styled } from "styled-system/jsx";
 import MdLiveTv from "@material-symbols/svg-400/outlined/live_tv.svg?component-solid";
+import { floating } from "@revolt/ui/directives";
 
 type SteamActivity = {
   isPlaying: boolean;
@@ -158,7 +159,7 @@ export function ProfileActivity(props: { userId: string }) {
       {(name) => (
         <Column gap="xs" style={{ padding: "0 4px" }}>
           <Game
-            use:floating={{
+            ref={(el: HTMLElement) => floating(el, () => ({
               tooltip: {
                 placement: "top",
                 content: `${name()} · ${
@@ -167,7 +168,7 @@ export function ProfileActivity(props: { userId: string }) {
                     : "playing now"
                 } · detected by the Gangio desktop app`,
               },
-            }}
+            }))}
           >
             <Show
               when={gameIconFor(name())}

@@ -16,6 +16,7 @@ import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import { useSearchParams } from "@revolt/routing";
 import { MessageContextMenu } from "@revolt/app/menus/MessageContextMenu";
 import { ChannelHeader } from "../ChannelHeader";
+import { floating } from "@revolt/ui/directives";
 
 const QUICK_REACTIONS = ["❤️", "👍", "🔥", "😂", "😮", "🎉"];
 
@@ -501,7 +502,7 @@ export function MediaChannel(props: { channel: Channel }) {
                     return (
                       <PostCard
                         type="button"
-                        use:floating={{contextMenu: () => messageMenu(msg, msg.id)}}
+                        ref={(el: HTMLElement) => floating(el, () => ({contextMenu: () => messageMenu(msg, msg.id)}))}
                         data-active={(selectedId() ?? lastCard()) === msg.id ? "" : undefined}
                         onClick={() => {
                           setMediaIdx(0);

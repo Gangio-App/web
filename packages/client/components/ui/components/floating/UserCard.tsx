@@ -20,6 +20,7 @@ import { NameGlow, Profile } from "../features";
 import { ColouredText } from "../utils/ColouredText";
 import { Symbol } from "../utils/Symbol";
 import { ProfileFrameOverlay } from "@revolt/app/interface/ProfileFrame";
+import { floating } from "@revolt/ui/directives";
 
 /**
  * User Card
@@ -62,6 +63,21 @@ export function UserCard(
       .then(() => setMessage(""))
       .catch(() => openModal({ type: "error2", error: new Error(dmError()) }));
   }
+
+  const presenceLabel = () => {
+    switch (props.user.presence) {
+      case "Online":
+        return t`Online`;
+      case "Idle":
+        return t`Idle`;
+      case "Focus":
+        return t`Focus`;
+      case "Busy":
+        return t`Do not disturb`;
+      default:
+        return t`Offline`;
+    }
+  };
 
   function openEdit() {
     props.onClose();
@@ -179,7 +195,11 @@ export function UserCard(
 
       {/* Avatar, status bubble and badges */}
       <Head>
-        <AvatarRing data-fx-anchor="" onMouseDown={(e: MouseEvent) => e.stopPropagation()}>
+        <AvatarRing
+          data-fx-anchor=""
+          onMouseDown={(e: MouseEvent) => e.stopPropagation()}
+          ref={(el: HTMLElement) => floating(el, () => ({ tooltip: { placement: "top", content: presenceLabel() } }))}
+        >
           <Avatar
             src={props.user.animatedAvatarURL}
             frame={frameFor(props.user.id) ?? undefined}
@@ -259,6 +279,16 @@ export function UserCard(
                   : `/channel/${channel().id}`
               }
               onClick={() => props.onClose()}
+              ref={(el: HTMLElement) =>
+                floating(el, () => ({
+                  tooltip: {
+                    placement: "top",
+                    content: channel().server
+                      ? t`Join ${channel().name ?? ""} in ${channel().server!.name}`
+                      : t`Join the call`,
+                  },
+                }))
+              }
             >
               <Symbol size={18} fill>volume_up</Symbol>
               <span class="where">

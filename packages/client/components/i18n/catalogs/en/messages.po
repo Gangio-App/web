@@ -275,6 +275,11 @@ msgstr "{0} offers a draw"
 msgid "{0} online"
 msgstr "{0} online"
 
+#. placeholder {0}: people().length
+#: src/interface/navigation/channels/VoiceHoverCard.tsx
+msgid "{0} people in voice"
+msgstr "{0} people in voice"
+
 #. placeholder {0}: (message.systemMessage as MessagePinnedSystemMessage).by?.username
 #: components/client/NotificationsWorker.tsx
 msgid "{0} pinned a message"
@@ -323,6 +328,11 @@ msgstr "{0} sent you a friend request"
 #: src/interface/GenesisShowcase.tsx
 msgid "{0} server boosts"
 msgstr "{0} server boosts"
+
+#. placeholder {0}: sharing()
+#: src/interface/navigation/channels/VoiceHoverCard.tsx
+msgid "{0} sharing"
+msgstr "{0} sharing"
 
 #. placeholder {0}: (message.systemMessage as MessagePinnedSystemMessage).by?.username
 #: components/client/NotificationsWorker.tsx
@@ -915,6 +925,10 @@ msgstr "1 mutual server"
 msgid "1 of yours is boosting this server."
 msgstr "1 of yours is boosting this server."
 
+#: src/interface/navigation/channels/VoiceHoverCard.tsx
+msgid "1 person in voice"
+msgstr "1 person in voice"
+
 #: components/ui/components/features/messaging/elements/Reactions.tsx
 msgid "1 person reacted"
 msgstr "1 person reacted"
@@ -922,6 +936,10 @@ msgstr "1 person reacted"
 #: components/modal/modals/UserProfileRoles.tsx
 msgid "1 role"
 msgstr "1 role"
+
+#: src/interface/navigation/channels/VoiceHoverCard.tsx
+msgid "1 sharing"
+msgstr "1 sharing"
 
 #: components/ui/components/features/messaging/elements/Reactions.tsx
 msgid "1 super reaction"
@@ -1851,7 +1869,9 @@ msgstr "An ornate border around your profile card."
 msgid "an unknown error occurred"
 msgstr "an unknown error occurred"
 
+#. placeholder {0}: people().length - SHOWN
 #. placeholder {0}: people().length - 6
+#: src/interface/navigation/channels/VoiceHoverCard.tsx
 #: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
 msgid "and {0} more"
 msgstr "and {0} more"
@@ -4582,6 +4602,10 @@ msgstr "DMs from people you're not friends with wait in Message requests until y
 msgid "DMs from strangers wait until accepted."
 msgstr "DMs from strangers wait until accepted."
 
+#: components/ui/components/floating/UserCard.tsx
+msgid "Do not disturb"
+msgstr "Do not disturb"
+
 #: src/interface/navigation/UserPanel.tsx
 #: src/interface/navigation/UserPanel.tsx
 #: src/interface/navigation/servers/UserMenu.tsx
@@ -5471,6 +5495,7 @@ msgstr "Float"
 #: src/interface/navigation/servers/UserMenu.tsx
 #: src/interface/navigation/channels/HomeSidebar.tsx
 #: src/interface/channels/text/MemberSidebar.tsx
+#: components/ui/components/floating/UserCard.tsx
 #: components/ui/components/features/profiles/ProfileStatus.tsx
 msgid "Focus"
 msgstr "Focus"
@@ -6711,6 +6736,7 @@ msgstr "ideas"
 #: src/interface/navigation/servers/UserMenu.tsx
 #: src/interface/navigation/channels/HomeSidebar.tsx
 #: src/interface/channels/text/MemberSidebar.tsx
+#: components/ui/components/floating/UserCard.tsx
 #: components/ui/components/features/profiles/ProfileStatus.tsx
 msgid "Idle"
 msgstr "Idle"
@@ -7171,6 +7197,12 @@ msgstr "Jacket"
 msgid "Join"
 msgstr "Join"
 
+#. placeholder {0}: channel().name ?? ""
+#. placeholder {1}: channel().server!.name
+#: components/ui/components/floating/UserCard.tsx
+msgid "Join {0} in {1}"
+msgstr "Join {0} in {1}"
+
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
 #~ msgid "Join 3D Room"
 #~ msgstr "Join 3D Room"
@@ -7206,6 +7238,10 @@ msgstr "Join stream"
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
 #~ msgid "Join the 3D room?"
 #~ msgstr "Join the 3D room?"
+
+#: components/ui/components/floating/UserCard.tsx
+msgid "Join the call"
+msgstr "Join the call"
 
 #: components/rtc/room/VoiceRoom.tsx
 msgid "Join the call to walk in"
@@ -7547,11 +7583,13 @@ msgstr "List"
 msgid "Listen"
 msgstr "Listen"
 
+#: src/interface/navigation/channels/VoiceHoverCard.tsx
 #: src/interface/channels/text/MemberSidebar.tsx
 #: components/ui/components/features/voice/VoiceChannelPreview.tsx
 msgid "Listening to {app}"
 msgstr "Listening to {app}"
 
+#: src/interface/navigation/channels/VoiceHoverCard.tsx
 #: components/ui/components/features/voice/VoiceChannelPreview.tsx
 #: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
 #: components/ui/components/features/voice/callCard/VoiceCallCardPiP.tsx
@@ -9145,6 +9183,7 @@ msgstr "Official Server"
 #: src/interface/navigation/channels/HomeSidebar.tsx
 #: src/interface/channels/text/MemberSidebar.tsx
 #: src/interface/channels/text/MemberSidebar.tsx
+#: components/ui/components/floating/UserCard.tsx
 #: components/ui/components/features/profiles/ProfileStatus.tsx
 msgid "Offline"
 msgstr "Offline"
@@ -9228,6 +9267,7 @@ msgstr "One-time rewards for setting things up"
 #: src/interface/navigation/channels/HomeSidebar.tsx
 #: src/interface/channels/text/MemberSidebar.tsx
 #: src/interface/channels/text/MemberSidebar.tsx
+#: components/ui/components/floating/UserCard.tsx
 #: components/ui/components/features/profiles/ProfileStatus.tsx
 #: components/modal/modals/ShopCheckout.tsx
 #: components/modal/modals/ShopCheckout.tsx
@@ -9872,6 +9912,7 @@ msgstr "Playback speed"
 msgid "Playing"
 msgstr "Playing"
 
+#: src/interface/navigation/channels/VoiceHoverCard.tsx
 #: src/interface/channels/text/MemberSidebar.tsx
 #: components/ui/components/features/voice/VoiceChannelPreview.tsx
 msgid "Playing {app}"
@@ -12538,6 +12579,7 @@ msgstr "Streamer mode is on"
 msgid "Streaming"
 msgstr "Streaming"
 
+#: src/interface/navigation/channels/VoiceHoverCard.tsx
 #: src/interface/channels/text/MemberSidebar.tsx
 #: components/ui/components/features/voice/VoiceChannelPreview.tsx
 msgid "Streaming {app}"
@@ -13593,6 +13635,7 @@ msgstr "Undeafen"
 msgid "Unknown Server"
 msgstr "Unknown Server"
 
+#: src/interface/navigation/channels/VoiceHoverCard.tsx
 #: components/app/interface/settings/server/invites/ListServerInvites.tsx
 msgid "Unknown user"
 msgstr "Unknown user"
@@ -14295,6 +14338,7 @@ msgstr "Watch together"
 #~ msgid "Watching"
 #~ msgstr "Watching"
 
+#: src/interface/navigation/channels/VoiceHoverCard.tsx
 #: src/interface/channels/text/MemberSidebar.tsx
 #: components/ui/components/features/voice/VoiceChannelPreview.tsx
 msgid "Watching {app}"

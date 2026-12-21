@@ -263,6 +263,11 @@ msgstr "{0} beraberlik teklif ediyor"
 msgid "{0} online"
 msgstr "{0} çevrimiçi"
 
+#. placeholder {0}: people().length
+#: src/interface/navigation/channels/VoiceHoverCard.tsx
+msgid "{0} people in voice"
+msgstr "Seste {0} kişi"
+
 #. placeholder {0}: (message.systemMessage as MessagePinnedSystemMessage).by?.username
 #: components/client/NotificationsWorker.tsx
 msgid "{0} pinned a message"
@@ -311,6 +316,11 @@ msgstr "{0} sana arkadaşlık isteği gönderdi"
 #: src/interface/GenesisShowcase.tsx
 msgid "{0} server boosts"
 msgstr "{0} sunucu takviyesi"
+
+#. placeholder {0}: sharing()
+#: src/interface/navigation/channels/VoiceHoverCard.tsx
+msgid "{0} sharing"
+msgstr "{0} kişi yayında"
 
 #. placeholder {0}: (message.systemMessage as MessagePinnedSystemMessage).by?.username
 #: components/client/NotificationsWorker.tsx
@@ -887,6 +897,10 @@ msgstr "1 ortak sunucu"
 msgid "1 of yours is boosting this server."
 msgstr "1 takviyen bu sunucuyu destekliyor."
 
+#: src/interface/navigation/channels/VoiceHoverCard.tsx
+msgid "1 person in voice"
+msgstr "Seste 1 kişi"
+
 #: components/ui/components/features/messaging/elements/Reactions.tsx
 msgid "1 person reacted"
 msgstr "1 kişi tepki verdi"
@@ -894,6 +908,10 @@ msgstr "1 kişi tepki verdi"
 #: components/modal/modals/UserProfileRoles.tsx
 msgid "1 role"
 msgstr "1 rol"
+
+#: src/interface/navigation/channels/VoiceHoverCard.tsx
+msgid "1 sharing"
+msgstr "1 kişi yayında"
 
 #: components/ui/components/features/messaging/elements/Reactions.tsx
 msgid "1 super reaction"
@@ -1815,7 +1833,9 @@ msgstr "Profil kartının etrafında süslü bir çerçeve."
 msgid "an unknown error occurred"
 msgstr "bilinmeyen bir hata oluştu"
 
+#. placeholder {0}: people().length - SHOWN
 #. placeholder {0}: people().length - 6
+#: src/interface/navigation/channels/VoiceHoverCard.tsx
 #: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
 msgid "and {0} more"
 msgstr "ve {0} kişi daha"
@@ -4532,6 +4552,10 @@ msgstr "Arkadaşın olmayan kişilerden gelen DM'ler sen kabul edene kadar Mesaj
 msgid "DMs from strangers wait until accepted."
 msgstr "Yabancılardan gelen DM'ler kabul edilene kadar bekler."
 
+#: components/ui/components/floating/UserCard.tsx
+msgid "Do not disturb"
+msgstr "Rahatsız etmeyin"
+
 #: src/interface/navigation/UserPanel.tsx
 #: src/interface/navigation/UserPanel.tsx
 #: src/interface/navigation/servers/UserMenu.tsx
@@ -5419,6 +5443,7 @@ msgstr "Süzül"
 #: src/interface/navigation/servers/UserMenu.tsx
 #: src/interface/navigation/channels/HomeSidebar.tsx
 #: src/interface/channels/text/MemberSidebar.tsx
+#: components/ui/components/floating/UserCard.tsx
 #: components/ui/components/features/profiles/ProfileStatus.tsx
 msgid "Focus"
 msgstr "Odak"
@@ -6607,6 +6632,7 @@ msgstr "fikirler"
 #: src/interface/navigation/servers/UserMenu.tsx
 #: src/interface/navigation/channels/HomeSidebar.tsx
 #: src/interface/channels/text/MemberSidebar.tsx
+#: components/ui/components/floating/UserCard.tsx
 #: components/ui/components/features/profiles/ProfileStatus.tsx
 msgid "Idle"
 msgstr "Boşta"
@@ -7059,6 +7085,12 @@ msgstr "Ceket"
 msgid "Join"
 msgstr "Katıl"
 
+#. placeholder {0}: channel().name ?? ""
+#. placeholder {1}: channel().server!.name
+#: components/ui/components/floating/UserCard.tsx
+msgid "Join {0} in {1}"
+msgstr "{1} sunucusunda {0} kanalına katıl"
+
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
 #~ msgid "Join 3D Room"
 #~ msgstr "3D Odaya Katıl"
@@ -7094,6 +7126,10 @@ msgstr "Yayına katıl"
 #: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
 #~ msgid "Join the 3D room?"
 #~ msgstr "3D odaya katılmak ister misin?"
+
+#: components/ui/components/floating/UserCard.tsx
+msgid "Join the call"
+msgstr "Aramaya katıl"
 
 #: components/rtc/room/VoiceRoom.tsx
 msgid "Join the call to walk in"
@@ -7440,11 +7476,13 @@ msgstr "Liste"
 msgid "Listen"
 msgstr "Dinle"
 
+#: src/interface/navigation/channels/VoiceHoverCard.tsx
 #: src/interface/channels/text/MemberSidebar.tsx
 #: components/ui/components/features/voice/VoiceChannelPreview.tsx
 msgid "Listening to {app}"
 msgstr "{app} dinliyor"
 
+#: src/interface/navigation/channels/VoiceHoverCard.tsx
 #: components/ui/components/features/voice/VoiceChannelPreview.tsx
 #: components/ui/components/features/voice/callCard/VoiceCallCardPreview.tsx
 #: components/ui/components/features/voice/callCard/VoiceCallCardPiP.tsx
@@ -9029,6 +9067,7 @@ msgstr "Resmi Sunucu"
 #: src/interface/navigation/channels/HomeSidebar.tsx
 #: src/interface/channels/text/MemberSidebar.tsx
 #: src/interface/channels/text/MemberSidebar.tsx
+#: components/ui/components/floating/UserCard.tsx
 #: components/ui/components/features/profiles/ProfileStatus.tsx
 msgid "Offline"
 msgstr "Çevrim dışı"
@@ -9112,6 +9151,7 @@ msgstr "Hesabını kurarken alacağın tek seferlik ödüller"
 #: src/interface/navigation/channels/HomeSidebar.tsx
 #: src/interface/channels/text/MemberSidebar.tsx
 #: src/interface/channels/text/MemberSidebar.tsx
+#: components/ui/components/floating/UserCard.tsx
 #: components/ui/components/features/profiles/ProfileStatus.tsx
 #: components/modal/modals/ShopCheckout.tsx
 #: components/modal/modals/ShopCheckout.tsx
@@ -9747,6 +9787,7 @@ msgstr "Oynatma hızı"
 msgid "Playing"
 msgstr "Oynuyor"
 
+#: src/interface/navigation/channels/VoiceHoverCard.tsx
 #: src/interface/channels/text/MemberSidebar.tsx
 #: components/ui/components/features/voice/VoiceChannelPreview.tsx
 msgid "Playing {app}"
@@ -12429,6 +12470,7 @@ msgstr "Yayıncı modu açık"
 msgid "Streaming"
 msgstr "Yayında"
 
+#: src/interface/navigation/channels/VoiceHoverCard.tsx
 #: src/interface/channels/text/MemberSidebar.tsx
 #: components/ui/components/features/voice/VoiceChannelPreview.tsx
 msgid "Streaming {app}"
@@ -13487,6 +13529,7 @@ msgstr "Sağırlaştırmayı Kaldır"
 msgid "Unknown Server"
 msgstr "Bilinmeyen Sunucu"
 
+#: src/interface/navigation/channels/VoiceHoverCard.tsx
 #: components/app/interface/settings/server/invites/ListServerInvites.tsx
 msgid "Unknown user"
 msgstr "Bilinmeyen kullanıcı"
@@ -14180,6 +14223,7 @@ msgstr "Birlikte izle"
 #~ msgid "Watching"
 #~ msgstr "İzliyor"
 
+#: src/interface/navigation/channels/VoiceHoverCard.tsx
 #: src/interface/channels/text/MemberSidebar.tsx
 #: components/ui/components/features/voice/VoiceChannelPreview.tsx
 msgid "Watching {app}"

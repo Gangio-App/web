@@ -59,6 +59,7 @@ import {
 } from "@revolt/ui";
 import { VoiceTime } from "../../VoiceTime";
 import { VoiceChannelPreview } from "@revolt/ui/components/features/voice/VoiceChannelPreview";
+import { VoiceHoverCard } from "./VoiceHoverCard";
 import { createDragHandle } from "@revolt/ui/components/utils/Draggable";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
@@ -1114,7 +1115,19 @@ function Entry(
               : attentionState()
           }
           data-call={inCall() ? "" : undefined}
-          use:floating={props.menuGenerator(props.channel)}
+          use:floating={{
+            ...props.menuGenerator(props.channel),
+            // voice with people in it: who's there and what they're doing
+            ...(props.channel.isVoice && props.channel.voiceParticipants.size > 0
+              ? {
+                  tooltip: {
+                    placement: "right" as const,
+                    content: () => <VoiceHoverCard channel={props.channel} />,
+                    aria: props.channel.name ?? "",
+                  },
+                }
+              : {}),
+          }}
         >
           <span class="icon">
             <Switch fallback={

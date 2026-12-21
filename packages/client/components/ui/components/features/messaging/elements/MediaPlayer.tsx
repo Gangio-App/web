@@ -4,6 +4,7 @@ import { useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
+import { floating } from "@revolt/ui/directives";
 
 /** 0:27, 1:02:05 */
 function clock(seconds: number) {
@@ -284,7 +285,7 @@ export function AudioPlayer(props: { src?: string; floating?: JSX.Directives["fl
   const { t } = useLingui();
   const p = usePlayer();
   return (
-    <AudioBase use:floating={props.floating}>
+    <AudioBase ref={(el: HTMLElement) => props.floating && floating(el, () => props.floating!)}>
       <audio data-gangio-player preload="metadata" src={props.src} ref={p.bind} />
       <PlayCircle type="button" title={p.playing() ? t`Pause` : t`Play`} onClick={p.toggle}>
         <Symbol size={22} fill>
