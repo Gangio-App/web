@@ -20,6 +20,7 @@ import {
   refreshFrames,
   refreshNameplates,
   refreshProfileFrames,
+  refreshProfileEffects,
   refreshBoosters,
   refreshNames,
   refreshBoosts,
@@ -59,6 +60,7 @@ export function ClientContext(props: { state: State; children: JSXElement }) {
     refreshFrames();
     refreshNameplates();
     refreshProfileFrames();
+    refreshProfileEffects();
     refreshNames();
     refreshBoosts();
     refreshTags();
@@ -69,6 +71,7 @@ export function ClientContext(props: { state: State; children: JSXElement }) {
       refreshFrames();
       refreshNameplates();
       refreshProfileFrames();
+      refreshProfileEffects();
       refreshNames();
       refreshBoosts();
       refreshTags();

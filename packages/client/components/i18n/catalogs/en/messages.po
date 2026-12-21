@@ -1805,9 +1805,18 @@ msgstr "Amethyst"
 msgid "Amount"
 msgstr "Amount"
 
+#: src/interface/Genesis.tsx
+msgid "An animated avatar frame, profile frame and nameplate. Included with every active Genesis membership."
+msgstr "An animated avatar frame, profile frame and nameplate. Included with every active Genesis membership."
+
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "An animated plate behind your name in the member list and on your user bar."
 msgstr "An animated plate behind your name in the member list and on your user bar."
+
+#: components/modal/modals/ShopCheckout.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "An animation that plays over your profile card whenever someone opens it."
+msgstr "An animation that plays over your profile card whenever someone opens it."
 
 #: components/modal/modals/Error2.tsx
 msgid "An error occurred."
@@ -4866,6 +4875,7 @@ msgstr "Effective <0/> (<1/>)"
 
 #: src/interface/Shop.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Effects"
 msgstr "Effects"
 
@@ -7033,6 +7043,10 @@ msgstr "It climbs while a community stays boosted without a break. Next tier at 
 msgid "It may have expired, or the link was mistyped. Ask for a new one."
 msgstr "It may have expired, or the link was mistyped. Ask for a new one."
 
+#: components/modal/modals/ShopCheckout.tsx
+msgid "It plays on your profile now."
+msgstr "It plays on your profile now."
+
 #: components/modal/modals/DeleteMessage.tsx
 msgid "It will be gone for everyone. This can't be undone."
 msgstr "It will be gone for everyone. This can't be undone."
@@ -8592,6 +8606,7 @@ msgstr "No colour"
 #~ msgstr "No conversations yet"
 
 #: components/app/interface/settings/user/profile/Decorations.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "No effect"
 msgstr "No effect"
 
@@ -9206,6 +9221,11 @@ msgstr "Open bookmarked message"
 #: components/app/menus/ChannelContextMenu.tsx
 msgid "Open channel settings"
 msgstr "Open channel settings"
+
+#: src/interface/Genesis.tsx
+#: components/app/interface/FeatureCallout.tsx
+msgid "Open Decorations"
+msgstr "Open Decorations"
 
 #: src/interface/Home.tsx
 msgid "Open Development Page"
@@ -9992,6 +10012,14 @@ msgstr "Profile"
 #: components/app/interface/settings/user/profile/UserProfileEditor.tsx
 #~ msgid "Profile Bio"
 #~ msgstr "Profile Bio"
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Profile effect"
+msgstr "Profile effect"
+
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "Profile effects"
+msgstr "Profile effects"
 
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Profile frame"
@@ -13962,6 +13990,10 @@ msgstr "View profile"
 #~ msgid "View Recovery Codes"
 #~ msgstr "View Recovery Codes"
 
+#: components/app/interface/FeatureCallout.tsx
+msgid "View set"
+msgstr "View set"
+
 #: components/ui/components/features/messaging/bars/JumpToBottom.tsx
 msgid "Viewing older messages"
 msgstr "Viewing older messages"
@@ -15187,6 +15219,10 @@ msgstr "Your message is too long, please remove some characters and try again."
 msgid "Your messages, servers, friends, coins and Genesis stay as they are while it's off."
 msgstr "Your messages, servers, friends, coins and Genesis stay as they are while it's off."
 
+#: components/app/interface/FeatureCallout.tsx
+msgid "Your new animated profile set is ready. Wear it with Genesis."
+msgstr "Your new animated profile set is ready. Wear it with Genesis."
+
 #: src/interface/Shop.tsx
 msgid "Your new items are in your collection."
 msgstr "Your new items are in your collection."
@@ -15283,19 +15319,3 @@ msgstr "Your username"
 #: components/app/interface/settings/server/Insights.tsx
 msgid "your-name"
 msgstr "your-name"
-
-#: components/app/interface/FeatureCallout.tsx
-msgid "Your new animated profile set is ready. Wear it with Genesis."
-msgstr "Your new animated profile set is ready. Wear it with Genesis."
-
-#: components/app/interface/FeatureCallout.tsx
-msgid "View set"
-msgstr "View set"
-
-#: components/app/interface/FeatureCallout.tsx
-msgid "Open Decorations"
-msgstr "Open Decorations"
-
-#: src/interface/Genesis.tsx
-msgid "An animated avatar frame, profile frame and nameplate. Included with every active Genesis membership."
-msgstr "An animated avatar frame, profile frame and nameplate. Included with every active Genesis membership."

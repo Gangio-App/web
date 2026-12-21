@@ -4,7 +4,8 @@ import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
 import { useClient } from "@revolt/client";
-import { type ProfileFrame, type ShopBundle, type ShopItem, type ShopProfile, profileFrameOf } from "@revolt/common/lib/gangio";
+import { type ProfileEffectInfo, type ProfileFrame, type ShopBundle, type ShopItem, type ShopProfile, profileEffectOf, profileFrameOf } from "@revolt/common/lib/gangio";
+import { ProfileEffectOverlay } from "@revolt/app/interface/ProfileEffect";
 import { ProfileFrameOverlay } from "@revolt/app/interface/ProfileFrame";
 import { GangCoin } from "@revolt/app/interface/GangCoin";
 import { Avatar } from "@revolt/ui";
@@ -39,11 +40,12 @@ export function BundleStage(props: { p: ShopProfile; bundle: ShopBundle; big?: b
   const frame = () => items().find((i) => i.type === "frame")?.image ?? undefined;
   const plate = () => items().find((i) => i.type === "nameplate")?.image ?? undefined;
   const pframe = () => profileFrameOf(items().find((i) => i.type === "profile_frame"));
-  const extras = () => items().filter((i) => !["frame", "nameplate", "profile_frame"].includes(i.type));
+  const effect = () => profileEffectOf(items().find((i) => i.type === "profile_effect"));
+  const extras = () => items().filter((i) => !["frame", "nameplate", "profile_frame", "profile_effect"].includes(i.type));
   if (props.big || pframe()) {
     return (
       <Stage data-big={props.big ? "" : undefined} data-show="" style={{ "--accent": props.bundle.accent ?? "#7c5cff" }}>
-        <ProfileShowcase avatarFrame={frame()} plate={plate()} profileFrame={pframe()} message scale={props.big ? 1 : 0.62} />
+        <ProfileShowcase avatarFrame={frame()} plate={plate()} profileFrame={pframe()} effect={effect()} message scale={props.big ? 1 : 0.62} />
       </Stage>
     );
   }
@@ -81,6 +83,8 @@ export function ProfileShowcase(props: {
   avatarFrame?: string;
   plate?: string;
   profileFrame?: ProfileFrame;
+  /** an effect to play over the card, over and over */
+  effect?: ProfileEffectInfo;
   message?: boolean;
   scale?: number;
 }) {
@@ -93,8 +97,9 @@ export function ProfileShowcase(props: {
     <Show_ style={{ "--s": String(props.scale ?? 1) }} data-solo={props.message ? undefined : ""} data-pf={props.profileFrame ? "" : undefined}>
       <div class="card">
         <ProfileFrameOverlay frame={props.profileFrame} scale={0.8 * (props.scale ?? 1)} />
+        <ProfileEffectOverlay effect={props.effect} loop />
         <div class="banner" style={banner() ? { "background-image": `url('${banner()}')` } : undefined} />
-        <div class="av">
+        <div class="av" data-fx-anchor="">
           <Avatar size={Math.round(84 * (props.scale ?? 1))} src={me()?.animatedAvatarURL} fallback={me()?.displayName} frame={props.avatarFrame} />
         </div>
         <div class="who">

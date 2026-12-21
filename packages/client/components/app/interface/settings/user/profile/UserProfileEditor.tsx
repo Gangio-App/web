@@ -207,12 +207,19 @@ export function UserProfileEditor(props: { user: User }) {
   }
 
   function pick(control: typeof form.controls.avatar) {
+    // keep the input in the page until a picture is chosen: a loose input can be
+    // collected while the file dialog is open, and then the pick never arrives
     const input = document.createElement("input");
     input.type = "file";
     input.accept = "image/*";
+    input.style.display = "none";
+    const done = () => input.remove();
     input.onchange = () => {
       if (input.files?.length) set(control, [input.files[0]]);
+      done();
     };
+    input.addEventListener("cancel", done);
+    document.body.appendChild(input);
     input.click();
   }
 

@@ -14,6 +14,7 @@ import { useClient } from "@revolt/client";
 import { userInformation } from "@revolt/markdown/users";
 import { useModals } from "@revolt/modal";
 
+import { ProfileEffectOverlay } from "@revolt/app/interface/ProfileEffect";
 import { Avatar, UserStatus } from "../design";
 import { NameGlow, Profile } from "../features";
 import { ColouredText } from "../utils/ColouredText";
@@ -87,6 +88,7 @@ export function UserCard(
   return (
     <div style={{ position: "relative", "border-radius": "22px" }}>
     <ProfileFrameOverlay userId={props.user.id} />
+    <ProfileEffectOverlay userId={props.user.id} />
     <div
       use:invisibleScrollable={{ class: base() }}
       onMouseDown={(e) => {
@@ -177,7 +179,7 @@ export function UserCard(
 
       {/* Avatar, status bubble and badges */}
       <Head>
-        <AvatarRing onMouseDown={(e: MouseEvent) => e.stopPropagation()}>
+        <AvatarRing data-fx-anchor="" onMouseDown={(e: MouseEvent) => e.stopPropagation()}>
           <Avatar
             src={props.user.animatedAvatarURL}
             frame={frameFor(props.user.id) ?? undefined}

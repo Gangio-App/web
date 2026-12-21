@@ -31,6 +31,8 @@ import {
   refreshNameplates,
   setLocalProfileFrame,
   refreshProfileFrames,
+  refreshProfileEffects,
+  profileEffectOf,
   profileFrameOf,
   setLocalNameStyle,
   shopBuy,
@@ -165,6 +167,7 @@ export function Shop() {
       refreshFrames();
       refreshNameplates();
       refreshProfileFrames();
+      refreshProfileEffects();
       refreshNames();
     } catch (e) {
       if (bought > 0) setCart((prev) => prev.slice(bought));
@@ -256,6 +259,7 @@ export function Shop() {
       refreshFrames();
       refreshNameplates();
       refreshProfileFrames();
+      refreshProfileEffects();
       refreshNames();
       setFlash(key);
       setTimeout(() => setFlash(undefined), 700);
@@ -573,6 +577,12 @@ export function Shop() {
               <ProfileShowcase profileFrame={profileFrameOf(item)} scale={0.66} />
             </span>
           );
+        case "profile_effect":
+          return (
+            <span style={{ display: "grid", "place-items": "center", width: "100%" }}>
+              <ProfileShowcase effect={profileEffectOf(item)} scale={0.66} />
+            </span>
+          );
         case "vibe":
           return (
             <span style={{ display: "flex", "flex-direction": "column", "align-items": "center", gap: "10px" }}>
@@ -607,7 +617,9 @@ export function Shop() {
                 ? props.p.equipped_nameplate === item.id
                 : item.type === "profile_frame"
                   ? props.p.equipped_profile_frame === item.id
-                  : false;
+                  : item.type === "profile_effect"
+                    ? props.p.equipped_profile_effect === item.id
+                    : false;
     const equip = () =>
       item.type === "vibe"
         ? void useVibePack(item)

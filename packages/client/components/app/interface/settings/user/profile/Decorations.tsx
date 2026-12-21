@@ -6,6 +6,7 @@ import { styled } from "styled-system/jsx";
 
 import { GangCoin } from "@revolt/app/interface/GangCoin";
 import { Nameplate } from "@revolt/app/interface/Nameplate";
+import { ProfileEffectOverlay } from "@revolt/app/interface/ProfileEffect";
 import { ProfileFrameOverlay } from "@revolt/app/interface/ProfileFrame";
 import { TagPill } from "@revolt/app/interface/ServerTag";
 import { TypingVibeSettings } from "@revolt/app/interface/vibes/TypingVibeSettings";
@@ -15,8 +16,12 @@ import {
   NameStyle,
   ShopItem,
   ShopProfile,
+  effectPoster,
   fetchShop,
+  profileEffectOf,
   profileFrameOf,
+  refreshProfileEffects,
+  setLocalProfileEffect,
   refreshProfileFrames,
   setLocalProfileFrame,
   refreshFrames,
@@ -39,9 +44,9 @@ import { Dropdown } from "../../_layout/Dropdown";
 import { EmptyNote, SearchBox } from "../../_layout/Fields";
 import { RowButton, SettingsCard, SettingsRow } from "../../_layout/Rows";
 
-type Tab = "frames" | "plates" | "names" | "tag" | "vibe";
+type Tab = "frames" | "plates" | "effects" | "names" | "tag" | "vibe";
 type Filter = "all" | "owned" | "locked";
-type Kind = "frame" | "name_effect" | "name_font" | "nameplate" | "profile_frame";
+type Kind = "frame" | "name_effect" | "name_font" | "nameplate" | "profile_frame" | "profile_effect";
 
 /**
  * Decorations: frames, name styles and typing vibes, with a live preview
@@ -70,7 +75,7 @@ export function Decorations(props: { tab?: Tab }) {
   const [pinWorn, setPinWorn] = createSignal(false);
   const profile = createOwnProfileResource();
   const [detail, setDetail] = createSignal<
-    ShopItem | "none-frame" | "none-effect" | "none-font" | "none-plate" | "none-pframe"
+    ShopItem | "none-frame" | "none-effect" | "none-font" | "none-plate" | "none-pframe" | "none-peffect"
   >();
   const [busy, setBusy] = createSignal(false);
   const [error, setError] = createSignal<string>();
@@ -101,7 +106,9 @@ export function Decorations(props: { tab?: Tab }) {
           ? p.equipped_nameplate
           : kind === "profile_frame"
             ? p.equipped_profile_frame
-            : kind === "name_effect"
+            : kind === "profile_effect"
+              ? p.equipped_profile_effect
+              : kind === "name_effect"
             ? p.name_style?.effect
             : p.name_style?.font) ?? null
     );
@@ -135,6 +142,11 @@ export function Decorations(props: { tab?: Tab }) {
     if (tried?.type === "profile_frame") return profileFrameOf(tried);
     return profileFrameOf(shop()?.items.find((i) => i.id === shop()?.equipped_profile_frame));
   };
+  const previewProfileEffect = () => {
+    const tried = pinWorn() ? undefined : trying();
+    if (tried?.type === "profile_effect") return profileEffectOf(tried);
+    return profileEffectOf(shop()?.items.find((i) => i.id === shop()?.equipped_profile_effect));
+  };
   const previewName = () => (shop() ? nameStyle(shop()!, pinWorn() ? undefined : trying()) : {});
   const timeNow = () => new Date().toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
 
@@ -150,6 +162,9 @@ export function Decorations(props: { tab?: Tab }) {
       if (kind === "nameplate") {
         setLocalPlate(user().id, item?.image ?? undefined);
         refreshNameplates();
+      } else if (kind === "profile_effect") {
+        setLocalProfileEffect(user().id, profileEffectOf(item));
+        refreshProfileEffects();
       } else if (kind === "profile_frame") {
         setLocalProfileFrame(user().id, profileFrameOf(item));
         refreshProfileFrames();
@@ -240,7 +255,9 @@ export function Decorations(props: { tab?: Tab }) {
         ? "nameplate"
         : d === "none-pframe"
           ? "profile_frame"
-          : d === "none-effect"
+          : d === "none-peffect"
+            ? "profile_effect"
+            : d === "none-effect"
             ? "name_effect"
             : "name_font";
   };
@@ -274,7 +291,9 @@ export function Decorations(props: { tab?: Tab }) {
                     ? "none-plate"
                     : p.kind === "profile_frame"
                       ? "none-pframe"
-                      : p.kind === "name_effect"
+                      : p.kind === "profile_effect"
+                        ? "none-peffect"
+                        : p.kind === "name_effect"
                       ? "none-effect"
                       : "none-font",
               );
@@ -318,6 +337,13 @@ export function Decorations(props: { tab?: Tab }) {
                   <Match when={p.kind === "profile_frame"}>
                     <span class="pfmini">
                       <ProfileFrameOverlay frame={profileFrameOf(item)} inset="5px" scale={0.32} noCrest />
+                    </span>
+                  </Match>
+                  <Match when={p.kind === "profile_effect"}>
+                    <span class="fxmini">
+                      <Show when={effectPoster(profileEffectOf(item))} fallback={<Symbol size={34}>auto_awesome</Symbol>}>
+                        {(src) => <img src={src()} alt="" />}
+                      </Show>
                     </span>
                   </Match>
                   <Match when={p.kind === "nameplate"}>
@@ -400,6 +426,10 @@ export function Decorations(props: { tab?: Tab }) {
             <Symbol size={18}>badge</Symbol>
             <Trans>Nameplates</Trans>
           </button>
+          <button type="button" data-on={tab() === "effects" ? "" : undefined} onClick={() => setTab("effects")}>
+            <Symbol size={18}>auto_awesome</Symbol>
+            <Trans>Effects</Trans>
+          </button>
           <button type="button" data-on={tab() === "names" ? "" : undefined} onClick={() => setTab("names")}>
             <Symbol size={18}>format_color_text</Symbol>
             <Trans>Name style</Trans>
@@ -414,7 +444,7 @@ export function Decorations(props: { tab?: Tab }) {
           </button>
         </Tabs>
 
-        <Show when={tab() === "frames" || tab() === "plates" || tab() === "names"}>
+        <Show when={tab() === "frames" || tab() === "plates" || tab() === "effects" || tab() === "names"}>
           <Tools>
             <SearchBox value={query()} onInput={(e) => setQuery(e.currentTarget.value)} placeholder={t`Search decorations`} />
             <Dropdown value={filter()} options={filters()} onChange={setFilter} width="190px" />
@@ -445,6 +475,17 @@ export function Decorations(props: { tab?: Tab }) {
                   <Trans>An ornate border around your profile card.</Trans>
                 </p>
                 <Tiles kind="profile_frame" noneLabel={t`None`} />
+              </Part>
+            </Match>
+            <Match when={tab() === "effects"}>
+              <Part>
+                <h3>
+                  <Trans>Profile effects</Trans>
+                </h3>
+                <p>
+                  <Trans>An animation that plays over your profile card whenever someone opens it.</Trans>
+                </p>
+                <Tiles kind="profile_effect" noneLabel={t`No effect`} />
               </Part>
             </Match>
             <Match when={tab() === "plates"}>
@@ -601,13 +642,14 @@ export function Decorations(props: { tab?: Tab }) {
         </div>
         <Card>
           <ProfileFrameOverlay frame={previewProfileFrame()} inset="6px" scale={0.5} noCrest />
+          <ProfileEffectOverlay effect={previewProfileEffect()} loop />
           <div
             class="banner"
             style={{
               "background-image": profile.data?.animatedBannerURL ? `url('${profile.data.animatedBannerURL}')` : undefined,
             }}
           />
-          <div class="avatar">
+          <div class="avatar" data-fx-anchor="">
             <Avatar size={92} src={user().animatedAvatarURL} fallback={user().displayName} frame={previewFrame()} />
             <span class="dot" />
           </div>
@@ -698,6 +740,13 @@ export function Decorations(props: { tab?: Tab }) {
               <Match when={detailKind() === "profile_frame"}>
                 <span class="pfbig">
                   <ProfileFrameOverlay frame={profileFrameOf(detailItem())} inset="6px" scale={0.45} noCrest />
+                </span>
+              </Match>
+              <Match when={detailKind() === "profile_effect"}>
+                <span class="fxbig">
+                  <Show when={effectPoster(profileEffectOf(detailItem()))} fallback={<Symbol size={64}>auto_awesome</Symbol>}>
+                    {(src) => <img src={src()} alt="" />}
+                  </Show>
                 </span>
               </Match>
               <Match when={detailKind() === "nameplate"}>
@@ -965,6 +1014,14 @@ const Grid = styled("div", {
     gridTemplateColumns: "repeat(auto-fill, minmax(124px, 1fr))",
     gap: "10px",
     "&[data-wide]": { gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))" },
+    "& .fxmini": {
+      display: "grid",
+      placeItems: "center",
+      width: "72px",
+      height: "60px",
+      color: "var(--md-sys-color-primary)",
+      "& img": { width: "100%", height: "100%", objectFit: "contain" },
+    },
     "& .pfmini": {
       position: "relative",
       display: "block",
@@ -1212,6 +1269,14 @@ const Detail = styled("div", {
     alignItems: "center",
     gap: "12px",
     textAlign: "center",
+    "& .fxbig": {
+      display: "grid",
+      placeItems: "center",
+      width: "180px",
+      height: "150px",
+      color: "var(--md-sys-color-primary)",
+      "& img": { width: "100%", height: "100%", objectFit: "contain" },
+    },
     "& .pfbig": {
       position: "relative",
       display: "block",

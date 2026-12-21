@@ -6,6 +6,7 @@ import { U32_MAX, UserPermission } from "../permissions/definitions.js";
 
 import type { Channel } from "./Channel.js";
 import type { File } from "./File.js";
+import { hydrate } from "../hydration/index.js";
 import { UserProfile } from "./UserProfile.js";
 
 /**
@@ -245,12 +246,27 @@ export class User {
    * @param data Changes
    */
   async edit(data: DataEditUser): Promise<void> {
-    await this.#collection.client.api.patch(
+    const updated = (await this.#collection.client.api.patch(
       `/users/${
         this.id === this.#collection.client.user?.id ? "@me" : this.id
       }`,
       data,
-    );
+    )) as APIUser | undefined;
+
+    // show a new name or avatar at once, without waiting for the event
+    if (updated && this.id === this.#collection.client.user?.id) {
+      const patch: Partial<APIUser> = {};
+      const removed = data.remove ?? [];
+      if (data.avatar || removed.includes("Avatar")) patch.avatar = updated.avatar;
+      if (data.display_name !== undefined || removed.includes("DisplayName"))
+        patch.display_name = updated.display_name;
+      if (Object.keys(patch).length) {
+        const changes = hydrate("user", patch, this.#collection.client, false);
+        if ("avatar" in patch && !patch.avatar) changes["avatar"] = undefined;
+        this.#collection.updateUnderlyingObject(this.id, changes as never);
+      }
+    }
+
     const presence = data.status?.presence;
     if (presence && this.id === this.#collection.client.user?.id) {
       const current = this.#collection.getUnderlyingObject(this.id);

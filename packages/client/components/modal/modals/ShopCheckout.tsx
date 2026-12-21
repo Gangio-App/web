@@ -254,6 +254,8 @@ function useLabels() {
           return t`Nameplate`;
         case "profile_frame":
           return t`Profile frame`;
+        case "profile_effect":
+          return t`Profile effect`;
       }
     },
     blurb: (item: ShopItem) => {
@@ -266,6 +268,8 @@ function useLabels() {
           return t`Plays behind your name in the member list and on your user bar.`;
         case "profile_frame":
           return t`Wraps your whole profile card, for everyone who opens it.`;
+        case "profile_effect":
+          return t`An animation that plays over your profile card whenever someone opens it.`;
         default:
           return t`Make your name stand out.`;
       }
@@ -528,6 +532,9 @@ export function ShopCheckoutModal(props: DialogProps & Modals & { type: "shop_ch
                   </Match>
                   <Match when={props.item.type === "profile_frame"}>
                     <Trans>It's around your profile now.</Trans>
+                  </Match>
+                  <Match when={props.item.type === "profile_effect"}>
+                    <Trans>It plays on your profile now.</Trans>
                   </Match>
                   <Match when={props.item.type === "nameplate"}>
                     <Trans>Wear it from Decorations or the shop.</Trans>

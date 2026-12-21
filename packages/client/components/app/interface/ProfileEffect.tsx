@@ -1,0 +1,116 @@
+import { Show, onCleanup, onMount } from "solid-js";
+
+import { styled } from "styled-system/jsx";
+
+import { type ProfileEffectInfo, profileEffectFor } from "@revolt/common/lib/gangio";
+import { EFFECTS } from "@revolt/common/lib/profileEffects";
+
+/** A card marks where the avatar is with this attribute, so effects can land on it */
+export const FX_ANCHOR = "data-fx-anchor";
+
+/**
+ * Plays a profile effect over the box it sits in (a positioned box that
+ * doesn't clip). It runs once when it appears, or again and again with `loop`.
+ */
+export function ProfileEffectOverlay(props: {
+  userId?: string;
+  /** an effect to show instead of the user's own (shop previews) */
+  effect?: ProfileEffectInfo;
+  /** play over and over, with a pause between */
+  loop?: boolean;
+}) {
+  const info = () => props.effect ?? profileEffectFor(props.userId);
+  return (
+    <Show when={info()} keyed>
+      {(i) => <Player info={i} loop={props.loop} />}
+    </Show>
+  );
+}
+
+function Player(props: { info: ProfileEffectInfo; loop?: boolean }) {
+  let box!: HTMLDivElement;
+  let canvas!: HTMLCanvasElement;
+  let raf = 0;
+  let loopTimer: ReturnType<typeof setTimeout> | undefined;
+  let token = 0;
+
+  const reduced = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+  async function run() {
+    const effect = EFFECTS[props.info.key];
+    if (!effect || !box.isConnected) return;
+    const mine = ++token;
+    cancelAnimationFrame(raf);
+    clearTimeout(loopTimer);
+    const assets = await effect.load?.(props.info.url);
+    if (mine !== token || !box.isConnected) return;
+
+    const w = box.offsetWidth;
+    const h = box.offsetHeight;
+    if (!w || !h) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(w * 1.5 * dpr);
+    canvas.height = Math.round((h + 228) * dpr);
+
+    // land on the avatar if the card marks it, else a typical spot
+    const anchor = box.parentElement?.querySelector<HTMLElement>(`[${FX_ANCHOR}]`);
+    let ax = 75;
+    let ay = 140;
+    let ar = 46;
+    if (anchor) {
+      const a = anchor.getBoundingClientRect();
+      const b = box.getBoundingClientRect();
+      const scale = b.width / w || 1;
+      ax = (a.left + a.width / 2 - b.left) / scale;
+      ay = (a.top + a.height / 2 - b.top) / scale;
+      ar = a.width / scale / 2;
+    }
+
+    const g = canvas.getContext("2d")!;
+    const start = performance.now();
+    const step = (now: number) => {
+      const t = (now - start) / 1000;
+      g.setTransform(dpr, 0, 0, dpr, w * 0.25 * dpr, 114 * dpr);
+      g.clearRect(-w * 0.25, -114, w * 1.5, h + 228);
+      effect.draw(g, { w, h, ax, ay, ar }, t, assets);
+      if (t < effect.duration) raf = requestAnimationFrame(step);
+      else {
+        g.clearRect(-w * 0.25, -114, w * 1.5, h + 228);
+        if (props.loop) loopTimer = setTimeout(run, 2200);
+      }
+    };
+    raf = requestAnimationFrame(step);
+  }
+
+  onMount(() => {
+    if (!reduced()) run();
+  });
+  onCleanup(() => {
+    token++;
+    cancelAnimationFrame(raf);
+    clearTimeout(loopTimer);
+  });
+
+  return (
+    <Box ref={box} aria-hidden="true">
+      <canvas ref={canvas} />
+    </Box>
+  );
+}
+
+const Box = styled("div", {
+  base: {
+    position: "absolute",
+    inset: 0,
+    zIndex: 6,
+    pointerEvents: "none",
+    "& canvas": {
+      position: "absolute",
+      left: "-25%",
+      top: "-114px",
+      width: "150%",
+      height: "calc(100% + 228px)",
+      pointerEvents: "none",
+    },
+  },
+});

@@ -115,7 +115,7 @@ export const GENNIE_ID = "01M9WWT7CGJCYDVE3KT4ZEVSHK";
 export interface ShopItem {
   id: string;
   name: string;
-  type: "frame" | "name_effect" | "name_font" | "name_color" | "vibe" | "nameplate" | "profile_frame";
+  type: "frame" | "name_effect" | "name_font" | "name_color" | "vibe" | "nameplate" | "profile_frame" | "profile_effect";
   image: string | null;
   style: string | null;
   /** Vibe packs: the emojis and text the pack sets */
@@ -157,6 +157,7 @@ export interface ShopProfile {
   equipped: string | null;
   equipped_nameplate?: string | null;
   equipped_profile_frame?: string | null;
+  equipped_profile_effect?: string | null;
   /** Equipped item ids (effect, font) and the chosen colour */
   name_style: { effect: string | null; font: string | null; color: string | null };
   owned: string[];
@@ -289,6 +290,53 @@ export function setLocalProfileFrame(userId: string, frame?: ProfileFrame) {
     else delete next[userId];
     return next;
   });
+}
+
+// ---------- Profile effects: an animation played over a profile card ----------
+
+export interface ProfileEffectInfo {
+  /** which animation (see profileEffects.ts) */
+  key: string;
+  /** folder with the animation's frames, if it has any */
+  url: string;
+}
+
+const [peffects, setPeffects] = createSignal<Record<string, ProfileEffectInfo>>({});
+
+/** A user's profile effect, if they wear one */
+export const profileEffectFor = (userId?: string) => (userId ? peffects()[userId] : undefined);
+
+/** The effect an item stands for (its image is ".../<key>") */
+export const profileEffectOf = (item?: ShopItem | null): ProfileEffectInfo | undefined => {
+  if (item?.type !== "profile_effect" || !item.image) return undefined;
+  const key = item.image.split("/").filter(Boolean).pop() ?? "";
+  return { key, url: `/shop-assets/profile-effects/${key}` };
+};
+
+/** A still picture of an effect for shop tiles, if it has frames */
+export const effectPoster = (info?: ProfileEffectInfo) =>
+  info?.key === "porcelain-bloom" ? `${info.url}/0035.webp` : undefined;
+
+/** Set a user's profile effect locally (instant feedback after equipping) */
+export function setLocalProfileEffect(userId: string, effect?: ProfileEffectInfo) {
+  setPeffects((map) => {
+    const next = { ...map };
+    if (effect) next[userId] = effect;
+    else delete next[userId];
+    return next;
+  });
+}
+
+/** Refresh everyone's equipped profile effects */
+export async function refreshProfileEffects() {
+  try {
+    const res = await fetch("/api/shop/public/profile-effects", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = (await res.json()) as { effects: Record<string, ProfileEffectInfo> };
+    setPeffects(data.effects ?? {});
+  } catch {
+    // ignore
+  }
 }
 
 /** Refresh everyone's equipped profile frames */

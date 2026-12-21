@@ -1769,9 +1769,18 @@ msgstr "Ametist"
 msgid "Amount"
 msgstr "Miktar"
 
+#: src/interface/Genesis.tsx
+msgid "An animated avatar frame, profile frame and nameplate. Included with every active Genesis membership."
+msgstr "Her aktif Genesis üyeliğine animasyonlu avatar çerçevesi, profil çerçevesi ve isim plakası dahildir."
+
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "An animated plate behind your name in the member list and on your user bar."
 msgstr "Üye listesinde ve kullanıcı çubuğunda isminin arkasında hareketli bir plaka."
+
+#: components/modal/modals/ShopCheckout.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "An animation that plays over your profile card whenever someone opens it."
+msgstr "Biri profil kartını açtığında kartın üzerinde oynayan bir animasyon."
 
 #: components/modal/modals/Error2.tsx
 msgid "An error occurred."
@@ -4818,6 +4827,7 @@ msgstr "Etkili <0/> (<1/>)"
 
 #: src/interface/Shop.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Effects"
 msgstr "Efektler"
 
@@ -6925,6 +6935,10 @@ msgstr "Bir topluluk ara vermeden takviyeli kaldıkça yükselir. Sonraki aşama
 msgid "It may have expired, or the link was mistyped. Ask for a new one."
 msgstr "Süresi dolmuş ya da bağlantı yanlış yazılmış olabilir. Yeni bir tane iste."
 
+#: components/modal/modals/ShopCheckout.tsx
+msgid "It plays on your profile now."
+msgstr "Artık profilinde oynuyor."
+
 #: components/modal/modals/DeleteMessage.tsx
 msgid "It will be gone for everyone. This can't be undone."
 msgstr "Herkes için silinecek. Bu geri alınamaz."
@@ -8484,6 +8498,7 @@ msgid "No colour"
 msgstr "Renksiz"
 
 #: components/app/interface/settings/user/profile/Decorations.tsx
+#: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "No effect"
 msgstr "Efekt yok"
 
@@ -9090,6 +9105,11 @@ msgstr "Kaydedilen mesajı aç"
 #: components/app/menus/ChannelContextMenu.tsx
 msgid "Open channel settings"
 msgstr "Kanal ayarlarını aç"
+
+#: src/interface/Genesis.tsx
+#: components/app/interface/FeatureCallout.tsx
+msgid "Open Decorations"
+msgstr "Süslemeleri aç"
 
 #: src/interface/Home.tsx
 msgid "Open Development Page"
@@ -9863,6 +9883,14 @@ msgstr "Profil"
 #: components/app/interface/settings/user/profile/UserProfileEditor.tsx
 #~ msgid "Profile Bio"
 #~ msgstr "Hakkında"
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Profile effect"
+msgstr "Profil efekti"
+
+#: components/app/interface/settings/user/profile/Decorations.tsx
+msgid "Profile effects"
+msgstr "Profil efektleri"
 
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Profile frame"
@@ -13847,6 +13875,10 @@ msgstr "Profili görüntüle"
 #~ msgid "View Recovery Codes"
 #~ msgstr "Kurtarma Kodlarına Bak"
 
+#: components/app/interface/FeatureCallout.tsx
+msgid "View set"
+msgstr "Seti görüntüle"
+
 #: components/ui/components/features/messaging/bars/JumpToBottom.tsx
 msgid "Viewing older messages"
 msgstr "Eski mesajları görüntülüyorsun"
@@ -15069,6 +15101,10 @@ msgstr "Mesajınız çok uzun, lütfen bazı karakterleri kaldırın ve tekrar d
 msgid "Your messages, servers, friends, coins and Genesis stay as they are while it's off."
 msgstr "Kapalıyken mesajların, sunucuların, arkadaşların, coin'lerin ve Genesis'in olduğu gibi kalır."
 
+#: components/app/interface/FeatureCallout.tsx
+msgid "Your new animated profile set is ready. Wear it with Genesis."
+msgstr "Yeni animasyonlu profil setin hazır. Genesis ile hemen kullan."
+
 #: src/interface/Shop.tsx
 msgid "Your new items are in your collection."
 msgstr "Yeni öğelerin koleksiyonunda."
@@ -15157,19 +15193,3 @@ msgstr "Kullanıcı adın"
 #: components/app/interface/settings/server/Insights.tsx
 msgid "your-name"
 msgstr "sunucu-adin"
-
-#: src/interface/Genesis.tsx
-msgid "An animated avatar frame, profile frame and nameplate. Included with every active Genesis membership."
-msgstr "Her aktif Genesis üyeliğine animasyonlu avatar çerçevesi, profil çerçevesi ve isim plakası dahildir."
-
-#: src/interface/Genesis.tsx
-msgid "Open Decorations"
-msgstr "Süslemeleri aç"
-
-#: components/app/interface/FeatureCallout.tsx
-msgid "Your new animated profile set is ready. Wear it with Genesis."
-msgstr "Yeni animasyonlu profil setin hazır. Genesis ile hemen kullan."
-
-#: components/app/interface/FeatureCallout.tsx
-msgid "View set"
-msgstr "Seti görüntüle"
