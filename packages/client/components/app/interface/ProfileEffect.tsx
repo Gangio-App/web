@@ -3,7 +3,31 @@ import { Show, onCleanup, onMount } from "solid-js";
 import { styled } from "styled-system/jsx";
 
 import { type ProfileEffectInfo, profileEffectFor } from "@revolt/common/lib/gangio";
-import { EFFECTS } from "@revolt/common/lib/profileEffects";
+import { EFFECTS, type Effect } from "@revolt/common/lib/profileEffects";
+
+// Admin-uploaded transparent clips fit the full profile, including the crest.
+const videoEntrance: Effect = {
+  duration: 6,
+  async load(url) {
+    const clip = document.createElement("video");
+    clip.muted = true;
+    clip.playsInline = true;
+    clip.src = url;
+    try {
+      await clip.play();
+      return clip;
+    } catch { return null; }
+  },
+  draw(g, { w, h }, t, asset) {
+    const clip = asset as HTMLVideoElement | null;
+    if (!clip || clip.ended || clip.readyState < 2) return;
+    if (t >= 6) { clip.pause(); return; }
+    g.save();
+    g.globalAlpha = Math.min(1, (6 - t) * 4);
+    g.drawImage(clip, -w / 4, -114, w * 1.5, h + 228);
+    g.restore();
+  },
+};
 
 /** A card marks where the avatar is with this attribute, so effects can land on it */
 export const FX_ANCHOR = "data-fx-anchor";
@@ -40,7 +64,7 @@ function Player(props: { info: ProfileEffectInfo; loop?: boolean; hover?: boolea
   const reduced = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
   async function run() {
-    const effect = EFFECTS[props.info.key];
+    const effect = /^clip-[a-f0-9]+\.webm$/.test(props.info.key) ? videoEntrance : EFFECTS[props.info.key];
     if (!effect || !box.isConnected) return;
     const mine = ++token;
     cancelAnimationFrame(raf);
