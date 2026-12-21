@@ -7,6 +7,7 @@ import { css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
 import { UserContextMenu } from "@revolt/app";
+import { ProfileEffectOverlay } from "@revolt/app/interface/ProfileEffect";
 import { BotTag } from "@revolt/app/interface/BotTag";
 import { GenesisIcon } from "@revolt/app/interface/GenesisIcon";
 import { ServerTag } from "@revolt/app/interface/ServerTag";
@@ -34,6 +35,7 @@ export function DMProfilePanel(props: { user: User }) {
 
   return (
     <Panel>
+      <ProfileEffectOverlay userId={props.user.id} />
       <div class="banner-wrap">
         <div
           class="banner"
@@ -89,7 +91,7 @@ export function DMProfilePanel(props: { user: User }) {
       </div>
 
       <div class="head">
-        <div class="avatar">
+        <div class="avatar" data-fx-anchor="">
           <Avatar
             src={props.user.animatedAvatarURL}
             frame={frameFor(props.user.id) ?? undefined}
@@ -191,6 +193,7 @@ const pill = css({
 
 const Panel = styled("div", {
   base: {
+    position: "relative",
     display: "flex",
     flexDirection: "column",
     borderRadius: "var(--borderRadius-xl)",
