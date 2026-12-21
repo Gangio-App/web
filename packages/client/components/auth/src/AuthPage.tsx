@@ -6,9 +6,7 @@ import { styled } from "styled-system/jsx";
 
 import { Titlebar } from "@revolt/app/interface/desktop/Titlebar";
 import { useLocation } from "@revolt/routing";
-import { useState } from "@revolt/state";
 
-import MdDarkMode from "@material-design-icons/svg/filled/dark_mode.svg?component-solid";
 
 import Wordmark from "../../../public/assets/web/wordmark.svg?component-solid";
 
@@ -18,7 +16,6 @@ import { FlowBase } from "./flows/Flow";
  * Authentication page: single-column sign-in and registration
  */
 export function AuthPage(props: { children: JSX.Element }) {
-  const state = useState();
 
   return (
     <div style={{ display: "flex", "flex-direction": "column", height: "100%" }}>
@@ -29,15 +26,6 @@ export function AuthPage(props: { children: JSX.Element }) {
           <a href="/" rel="external" class="brand" aria-label="Gangio">
             <Wordmark />
           </a>
-          <button
-            class="theme"
-            aria-label="Theme"
-            onClick={() =>
-              state.theme.setMode(state.theme.activeTheme.darkMode ? "light" : "dark")
-            }
-          >
-            <MdDarkMode width={20} height={20} />
-          </button>
         </Top>
 
         <Shell class="auth-shell">
