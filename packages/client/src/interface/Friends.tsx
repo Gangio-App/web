@@ -13,6 +13,7 @@ import { useNavigate, useSearchParams } from "@revolt/routing";
 import { Avatar, Header, UserStatus, main } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
+import { floating } from "../../components/ui/directives";
 import { ActiveNow } from "./ActivityFeed";
 import { HeaderIcon } from "./common/CommonHeader";
 
@@ -180,7 +181,7 @@ function Person(props: { user: User }) {
 
   return (
     <Row
-      use:floating={{ contextMenu: () => <UserContextMenu user={props.user} /> }}
+      ref={(el: HTMLElement) => floating(el, () => ({ contextMenu: () => <UserContextMenu user={props.user} /> }))}
       onClick={() => openModal({ type: "user_profile", user: props.user })}
     >
       <Avatar
@@ -216,7 +217,7 @@ function Person(props: { user: User }) {
             </IconAction>
             <IconAction
               title={t`More`}
-              use:floating={{ contextMenu: () => <UserContextMenu user={props.user} />, contextMenuHandler: "click" }}
+              ref={(el: HTMLElement) => floating(el, () => ({ contextMenu: () => <UserContextMenu user={props.user} />, contextMenuHandler: "click" as const }))}
             >
               <Symbol size={20}>more_vert</Symbol>
             </IconAction>
