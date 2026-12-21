@@ -26,6 +26,7 @@ export function DMProfilePanel(props: { user: User }) {
   const query = useQuery(() => ({
     queryKey: ["profile", props.user.id],
     queryFn: () => props.user.fetchProfile(),
+    staleTime: 5 * 60_000,
   }));
 
   const banner = () => query.data?.animatedBannerURL;

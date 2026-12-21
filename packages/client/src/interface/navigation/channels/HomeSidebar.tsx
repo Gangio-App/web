@@ -1,6 +1,7 @@
 import { For, Match, Show, Switch, createMemo, splitProps } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
+import { useQueryClient } from "@tanstack/solid-query";
 import { Channel } from "stoat.js";
 import { css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
@@ -340,6 +341,18 @@ function Entry(
   const { openModal } = useModals();
   const client = useClient();
   const voice = useVoice();
+  const queryClient = useQueryClient();
+
+  // load their profile before the click, so the panel beside the chat is ready at once
+  const warm = () => {
+    const user = local.channel.recipient;
+    if (user)
+      void queryClient.prefetchQuery({
+        queryKey: ["profile", user.id],
+        queryFn: () => user.fetchProfile(),
+        staleTime: 5 * 60_000,
+      });
+  };
 
   const isSharing = () =>
     [...local.channel.voiceParticipants.values()].some(
@@ -418,7 +431,7 @@ function Entry(
   };
 
   return (
-    <a {...remote} href={`/channel/${local.channel.id}`} class={plated}>
+    <a {...remote} href={`/channel/${local.channel.id}`} class={plated} onPointerEnter={warm} onFocus={warm}>
       <MenuButton
         size="normal"
         alert={
