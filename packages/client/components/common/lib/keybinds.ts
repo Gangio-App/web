@@ -58,6 +58,10 @@ function load(): Partial<Record<KeybindId, string>> {
 
 const [overrides, setOverrides] = createSignal(load());
 
+/** Actions the desktop app has bound system-wide (they work in games too) */
+const [globalBound, setGlobalBound] = createSignal<string[]>([]);
+export { globalBound, setGlobalBound };
+
 /** The combo bound to an action right now */
 export function keybind(id: KeybindId): string {
   return overrides()[id] ?? KEYBINDS[id].combo;

@@ -1609,6 +1609,14 @@ msgstr "Mesaj kutusunun yanına bir gönder butonu ekler."
 msgid "Adds rules and announcements channels"
 msgstr "Kurallar ve duyurular kanallarını ekler"
 
+#: components/app/interface/settings/user/profile/ImageCropModal.tsx
+msgid "Adjust your avatar"
+msgstr "Avatarını ayarla"
+
+#: components/app/interface/settings/user/profile/ImageCropModal.tsx
+msgid "Adjust your banner"
+msgstr "Bannerını ayarla"
+
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Admin"
 msgstr "Yönetici"
@@ -1904,6 +1912,10 @@ msgstr "Uygulamalar"
 msgid "Applies to all members. Mention Everyone lets someone ping them all."
 msgstr "Tüm üyelere uygulanır. Herkesi Etiketle izni, herkesi etiketlemeyi sağlar."
 
+#: components/app/interface/settings/user/profile/ImageCropModal.tsx
+msgid "Apply crop"
+msgstr "Kırpmayı uygula"
+
 #: components/auth/src/flows/FlowLogin.tsx
 msgid "Approval is still pending. Open the link in your email, then try again."
 msgstr "Onay hâlâ bekliyor. E-postandaki bağlantıyı aç, sonra tekrar dene."
@@ -1981,6 +1993,10 @@ msgstr "Doğrulama uygulaması"
 #: components/app/interface/settings/channel/webhooks/ViewWebhook.tsx
 msgid "Avatar"
 msgstr "Profil Resmi"
+
+#: components/app/interface/settings/user/profile/UserProfileEditor.tsx
+msgid "Avatar 1:1 · 4 MB (Genesis 10 MB). Banner 3:1 · 6 MB (Genesis 20 MB). Adjust JPEG or PNG images before saving."
+msgstr "Avatar 1:1 · 4 MB (Genesis 10 MB). Kapak 3:1 · 6 MB (Genesis 20 MB). JPEG veya PNG görsellerini kaydetmeden önce ayarlayabilirsin."
 
 #: components/app/interface/settings/UserSettings.tsx
 msgid "avatar banner bio"
@@ -2550,6 +2566,7 @@ msgstr "Bağlantıyı kesebilir miyiz?"
 #: components/app/menus/MessageActions.ts
 #: components/app/interface/settings/user/FamilyCenter.tsx
 #: components/app/interface/settings/user/Account.tsx
+#: components/app/interface/settings/user/profile/ImageCropModal.tsx
 msgid "Cancel"
 msgstr "İptal et"
 
@@ -3617,6 +3634,10 @@ msgstr "İstediğiniz bulunamadı."
 #~ msgid "Could not load referral data. Please try again later."
 #~ msgstr "Davet bilgileri yüklenemedi. Lütfen daha sonra tekrar dene."
 
+#: components/app/interface/settings/user/profile/UserProfileEditor.tsx
+msgid "Could not process this image."
+msgstr "Görsel işlenemedi."
+
 #: components/app/menus/MessageContextMenu.tsx
 msgid "Could not remove previews."
 msgstr "Önizlemeler kaldırılamadı."
@@ -4620,6 +4641,10 @@ msgstr "Bir rozeti taşımak için sürükle. Göstermek istemediklerini gizle."
 msgid "drag to look, click the floor to go there"
 msgstr "bakmak için sürükle, gitmek için zemine tıkla"
 
+#: components/app/interface/settings/user/profile/ImageCropModal.tsx
+msgid "Drag to move. Scroll or pinch to zoom."
+msgstr "Taşımak için sürükle. Yakınlaştırmak için kaydır veya iki parmakla sıkıştır."
+
 #: components/rtc/chess/ChessStage.tsx
 msgid "Draw agreed"
 msgstr "Beraberlikte anlaşıldı"
@@ -5180,6 +5205,9 @@ msgstr "Bir sözcüğü hariç tut"
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Exclude from slowmode"
 msgstr "Yavaş moddan hariç tut"
+
+#~ msgid "Exclusive set bonus · Profile entrance"
+#~ msgstr "Sete özel bonus · Profil giriş efekti"
 
 #: src/interface/channels/text/TextChannel.tsx
 msgid "Exit"
@@ -6406,6 +6434,9 @@ msgstr "ödev-yardımı"
 msgid "Hoodie"
 msgstr "Kapüşonlu"
 
+#~ msgid "Horizontal position"
+#~ msgstr "Yatay konum"
+
 #: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
 msgid "Hover an image, video or voice message in chat and press the bookmark to keep it here."
 msgstr "Sohbette bir görselin, videonun ya da sesli mesajın üzerine gelip yer imine bas, burada saklansın."
@@ -6728,6 +6759,9 @@ msgstr "Gelen Kutusu"
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 msgid "Include System Audio"
 msgstr "Sistem Sesini Dahil Et"
+
+#~ msgid "Includes the Cyber Sakura entrance. Unlock it in Decorations by owning the avatar frame, profile frame and nameplate."
+#~ msgstr "Cyber Sakura giriş efekti dahil. Avatar çerçevesi, profil çerçevesi ve isim plakasını edindiğinde efekt Süslemeler bölümünde açılır."
 
 #: components/app/interface/settings/user/Notifications.tsx
 msgid "Includes voice sound effects."
@@ -8198,6 +8232,11 @@ msgstr "Harika sunucum"
 msgid "My Bots"
 msgstr "Botlarım"
 
+#: src/interface/Shop.tsx
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Mythic"
+msgstr "Mitik"
+
 #: components/modal/modals/RenameSession.tsx
 msgid "Name"
 msgstr "Ad"
@@ -9666,6 +9705,8 @@ msgid "Playback speed"
 msgstr "Oynatma hızı"
 
 #: src/interface/ActivityFeed.tsx
+#: src/interface/ActivityFeed.tsx
+#: src/interface/ActivityFeed.tsx
 #: src/interface/navigation/GameNow.tsx
 msgid "Playing"
 msgstr "Oynuyor"
@@ -9921,6 +9962,7 @@ msgstr "Profil özelleştirme"
 msgid "Profile effect"
 msgstr "Profil efekti"
 
+#: src/interface/Shop.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Profile effects"
 msgstr "Profil efektleri"
@@ -9929,6 +9971,7 @@ msgstr "Profil efektleri"
 msgid "Profile frame"
 msgstr "Profil çerçevesi"
 
+#: src/interface/Shop.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Profile frames"
 msgstr "Profil çerçeveleri"
@@ -10505,6 +10548,7 @@ msgstr "Tekrar doğrulama gönder"
 #: components/app/interface/settings/_layout/Range.tsx
 #: components/app/interface/settings/user/profile/UserProfileEditor.tsx
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
+#: components/app/interface/settings/user/profile/ImageCropModal.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 #: components/app/interface/settings/server/ThreadSettings.tsx
 #: components/app/interface/settings/server/ServerTagSettings.tsx
@@ -13677,6 +13721,10 @@ msgstr "Ana avatarımı kullan"
 msgid "Use one of the codes you saved when you set up 2FA."
 msgstr "2FA'yı kurarken kaydettiğin kodlardan birini kullan."
 
+#: components/app/interface/settings/user/profile/ImageCropModal.tsx
+msgid "Use original"
+msgstr "Orijinali kullan"
+
 #: components/app/interface/settings/server/roles/ServerRoleOverview.tsx
 msgid "Use roles to group members and give them permissions. Drag to change the order: higher roles win."
 msgstr "Üyeleri gruplamak ve izin vermek için roller kullan. Sırayı değiştirmek için sürükle: üstteki roller önceliklidir."
@@ -13842,6 +13890,9 @@ msgstr "Sürüm"
 #: components/app/interface/settings/UserSettings.tsx
 msgid "Version:"
 msgstr "Versiyon:"
+
+#~ msgid "Vertical position"
+#~ msgstr "Dikey konum"
 
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "Vibrant"
@@ -15230,32 +15281,5 @@ msgstr "Kullanıcı adın"
 msgid "your-name"
 msgstr "sunucu-adin"
 
-msgid "Mythic"
-msgstr "Mitik"
-
-msgid "Exclusive set bonus · Profile entrance"
-msgstr "Sete özel bonus · Profil giriş efekti"
-
-msgid "Includes the Cyber Sakura entrance. Unlock it in Decorations by owning the avatar frame, profile frame and nameplate."
-msgstr "Cyber Sakura giriş efekti dahil. Avatar çerçevesi, profil çerçevesi ve isim plakasını edindiğinde efekt Süslemeler bölümünde açılır."
-
-msgid "Avatar 1:1 · 4 MB (Genesis 10 MB). Banner 3:1 · 6 MB (Genesis 20 MB). Adjust JPEG or PNG images before saving."
-msgstr "Avatar 1:1 · 4 MB (Genesis 10 MB). Kapak 3:1 · 6 MB (Genesis 20 MB). JPEG veya PNG görsellerini kaydetmeden önce ayarlayabilirsin."
-
-msgid "Could not process this image."
-msgstr "Görsel işlenemedi."
-
-msgid "Zoom"
-msgstr "Yakınlaştır"
-
-msgid "Horizontal position"
-msgstr "Yatay konum"
-
-msgid "Vertical position"
-msgstr "Dikey konum"
-
-msgid "Use original"
-msgstr "Orijinali kullan"
-
-msgid "Apply crop"
-msgstr "Kırpmayı uygula"
+#~ msgid "Zoom"
+#~ msgstr "Yakınlaştır"

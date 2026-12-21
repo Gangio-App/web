@@ -1645,6 +1645,14 @@ msgstr "Adds a send button next to the message box."
 msgid "Adds rules and announcements channels"
 msgstr "Adds rules and announcements channels"
 
+#: components/app/interface/settings/user/profile/ImageCropModal.tsx
+msgid "Adjust your avatar"
+msgstr "Adjust your avatar"
+
+#: components/app/interface/settings/user/profile/ImageCropModal.tsx
+msgid "Adjust your banner"
+msgstr "Adjust your banner"
+
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Admin"
 msgstr "Admin"
@@ -1940,6 +1948,10 @@ msgstr "Applications"
 msgid "Applies to all members. Mention Everyone lets someone ping them all."
 msgstr "Applies to all members. Mention Everyone lets someone ping them all."
 
+#: components/app/interface/settings/user/profile/ImageCropModal.tsx
+msgid "Apply crop"
+msgstr "Apply crop"
+
 #: components/auth/src/flows/FlowLogin.tsx
 msgid "Approval is still pending. Open the link in your email, then try again."
 msgstr "Approval is still pending. Open the link in your email, then try again."
@@ -2017,6 +2029,10 @@ msgstr "Authenticator app"
 #: components/app/interface/settings/channel/webhooks/ViewWebhook.tsx
 msgid "Avatar"
 msgstr "Avatar"
+
+#: components/app/interface/settings/user/profile/UserProfileEditor.tsx
+msgid "Avatar 1:1 · 4 MB (Genesis 10 MB). Banner 3:1 · 6 MB (Genesis 20 MB). Adjust JPEG or PNG images before saving."
+msgstr "Avatar 1:1 · 4 MB (Genesis 10 MB). Banner 3:1 · 6 MB (Genesis 20 MB). Adjust JPEG or PNG images before saving."
 
 #: components/app/interface/settings/UserSettings.tsx
 msgid "avatar banner bio"
@@ -2591,6 +2607,7 @@ msgstr "Can we disconnect?"
 #: components/app/menus/MessageActions.ts
 #: components/app/interface/settings/user/FamilyCenter.tsx
 #: components/app/interface/settings/user/Account.tsx
+#: components/app/interface/settings/user/profile/ImageCropModal.tsx
 msgid "Cancel"
 msgstr "Cancel"
 
@@ -3664,6 +3681,10 @@ msgstr "Could not find what you requested."
 #~ msgid "Could not load referral data. Please try again later."
 #~ msgstr "Could not load referral data. Please try again later."
 
+#: components/app/interface/settings/user/profile/UserProfileEditor.tsx
+msgid "Could not process this image."
+msgstr "Could not process this image."
+
 #: components/app/menus/MessageContextMenu.tsx
 msgid "Could not remove previews."
 msgstr "Could not remove previews."
@@ -4664,6 +4685,10 @@ msgstr "Drag a badge to change its place. Hide the ones you do not want others t
 msgid "drag to look, click the floor to go there"
 msgstr "drag to look, click the floor to go there"
 
+#: components/app/interface/settings/user/profile/ImageCropModal.tsx
+msgid "Drag to move. Scroll or pinch to zoom."
+msgstr "Drag to move. Scroll or pinch to zoom."
+
 #: components/rtc/chess/ChessStage.tsx
 msgid "Draw agreed"
 msgstr "Draw agreed"
@@ -5232,6 +5257,9 @@ msgstr "Exclude a word"
 #: components/app/interface/settings/channel/permissions/ChannelPermissionsEditor.tsx
 msgid "Exclude from slowmode"
 msgstr "Exclude from slowmode"
+
+#~ msgid "Exclusive set bonus · Profile entrance"
+#~ msgstr "Exclusive set bonus · Profile entrance"
 
 #: src/interface/channels/text/TextChannel.tsx
 msgid "Exit"
@@ -6510,6 +6538,9 @@ msgstr "homework-help"
 msgid "Hoodie"
 msgstr "Hoodie"
 
+#~ msgid "Horizontal position"
+#~ msgstr "Horizontal position"
+
 #: components/ui/components/features/messaging/composition/picker/SavedMediaPicker.tsx
 msgid "Hover an image, video or voice message in chat and press the bookmark to keep it here."
 msgstr "Hover an image, video or voice message in chat and press the bookmark to keep it here."
@@ -6832,6 +6863,9 @@ msgstr "Inbox"
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 msgid "Include System Audio"
 msgstr "Include System Audio"
+
+#~ msgid "Includes the Cyber Sakura entrance. Unlock it in Decorations by owning the avatar frame, profile frame and nameplate."
+#~ msgstr "Includes the Cyber Sakura entrance. Unlock it in Decorations by owning the avatar frame, profile frame and nameplate."
 
 #: components/app/interface/settings/user/Notifications.tsx
 msgid "Includes voice sound effects."
@@ -8305,6 +8339,11 @@ msgstr "My awesome server"
 #: components/app/interface/settings/UserSettings.tsx
 msgid "My Bots"
 msgstr "My Bots"
+
+#: src/interface/Shop.tsx
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Mythic"
+msgstr "Mythic"
 
 #: components/modal/modals/RenameSession.tsx
 msgid "Name"
@@ -9791,6 +9830,8 @@ msgid "Playback speed"
 msgstr "Playback speed"
 
 #: src/interface/ActivityFeed.tsx
+#: src/interface/ActivityFeed.tsx
+#: src/interface/ActivityFeed.tsx
 #: src/interface/navigation/GameNow.tsx
 msgid "Playing"
 msgstr "Playing"
@@ -10050,6 +10091,7 @@ msgstr "Profile customization"
 msgid "Profile effect"
 msgstr "Profile effect"
 
+#: src/interface/Shop.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Profile effects"
 msgstr "Profile effects"
@@ -10058,6 +10100,7 @@ msgstr "Profile effects"
 msgid "Profile frame"
 msgstr "Profile frame"
 
+#: src/interface/Shop.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Profile frames"
 msgstr "Profile frames"
@@ -10631,6 +10674,7 @@ msgstr "Resend verification"
 #: components/app/interface/settings/_layout/Range.tsx
 #: components/app/interface/settings/user/profile/UserProfileEditor.tsx
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
+#: components/app/interface/settings/user/profile/ImageCropModal.tsx
 #: components/app/interface/settings/user/profile/Decorations.tsx
 #: components/app/interface/settings/server/ThreadSettings.tsx
 #: components/app/interface/settings/server/ServerTagSettings.tsx
@@ -13787,6 +13831,10 @@ msgstr "Use my main avatar"
 msgid "Use one of the codes you saved when you set up 2FA."
 msgstr "Use one of the codes you saved when you set up 2FA."
 
+#: components/app/interface/settings/user/profile/ImageCropModal.tsx
+msgid "Use original"
+msgstr "Use original"
+
 #: components/app/interface/settings/server/roles/ServerRoleOverview.tsx
 msgid "Use roles to group members and give them permissions. Drag to change the order: higher roles win."
 msgstr "Use roles to group members and give them permissions. Drag to change the order: higher roles win."
@@ -13960,6 +14008,9 @@ msgstr "Version"
 #: components/app/interface/settings/UserSettings.tsx
 msgid "Version:"
 msgstr "Version:"
+
+#~ msgid "Vertical position"
+#~ msgstr "Vertical position"
 
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "Vibrant"
@@ -15356,32 +15407,5 @@ msgstr "Your username"
 msgid "your-name"
 msgstr "your-name"
 
-msgid "Mythic"
-msgstr "Mythic"
-
-msgid "Exclusive set bonus · Profile entrance"
-msgstr "Exclusive set bonus · Profile entrance"
-
-msgid "Includes the Cyber Sakura entrance. Unlock it in Decorations by owning the avatar frame, profile frame and nameplate."
-msgstr "Includes the Cyber Sakura entrance. Unlock it in Decorations by owning the avatar frame, profile frame and nameplate."
-
-msgid "Avatar 1:1 · 4 MB (Genesis 10 MB). Banner 3:1 · 6 MB (Genesis 20 MB). Adjust JPEG or PNG images before saving."
-msgstr "Avatar 1:1 · 4 MB (Genesis 10 MB). Banner 3:1 · 6 MB (Genesis 20 MB). Adjust JPEG or PNG images before saving."
-
-msgid "Could not process this image."
-msgstr "Could not process this image."
-
-msgid "Zoom"
-msgstr "Zoom"
-
-msgid "Horizontal position"
-msgstr "Horizontal position"
-
-msgid "Vertical position"
-msgstr "Vertical position"
-
-msgid "Use original"
-msgstr "Use original"
-
-msgid "Apply crop"
-msgstr "Apply crop"
+#~ msgid "Zoom"
+#~ msgstr "Zoom"

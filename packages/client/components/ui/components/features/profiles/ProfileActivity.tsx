@@ -66,6 +66,10 @@ export function ProfileActivity(props: { userId: string }) {
     const a = activityFor(props.userId);
     return a?.kind === "playing" ? a.text : undefined;
   };
+  const sharedSince = () => {
+    const a = activityFor(props.userId);
+    return a?.kind === "playing" && a.since ? new Date(a.since).toISOString() : undefined;
+  };
   const [steam, setSteam] = createSignal<SteamActivity | null>(null);
   const [spotify, setSpotify] = createSignal<SpotifyActivity | null>(null);
   const [anime, setAnime] = createSignal<AnimeActivity | null>(null);
@@ -162,7 +166,12 @@ export function ProfileActivity(props: { userId: string }) {
             </Show>
             <div class="details">
               <span class="name">{name()}</span>
-              <span class="meta"><span>Playing now</span></span>
+              <span class="meta">
+                <span>Playing now</span>
+                <Show when={sharedSince()}>
+                  {(at) => <span class="time">{played(at(), tick())}</span>}
+                </Show>
+              </span>
             </div>
           </Game>
         </Column>

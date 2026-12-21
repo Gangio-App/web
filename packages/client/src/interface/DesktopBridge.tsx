@@ -1,7 +1,7 @@
 import { createEffect, onCleanup, onMount } from "solid-js";
 
 import { activityFor, setMyActivity } from "@revolt/common/lib/gangio";
-import { keybind } from "@revolt/common/lib/keybinds";
+import { keybind, setGlobalBound } from "@revolt/common/lib/keybinds";
 import { pttPress, pttRelease } from "@revolt/common/lib/ptt";
 import { shareGameEnabled as share } from "@revolt/common/lib/shareGame";
 import { useClient } from "@revolt/client";
@@ -14,6 +14,10 @@ declare global {
       ask(): void;
       enable(on: boolean): void;
       onChange(cb: (game: string | null) => void): () => void;
+    };
+    gangioHotkeys?: {
+      set(bindings: Record<string, string>): Promise<string[]>;
+      onTrigger(cb: (id: string) => void): () => void;
     };
     gangioPtt?: {
       supported: boolean;
@@ -67,6 +71,32 @@ export function DesktopBridge() {
     onCleanup(() => {
       stop();
       apply(null);
+    });
+  });
+
+  // ---- global mute / deafen shortcuts (work while a game has focus) ----
+  onMount(() => {
+    const hk = window.gangioHotkeys;
+    if (!hk) return;
+    const stop = hk.onTrigger((id) => {
+      if (id === "toggle_mute") void voice.toggleMute();
+      else if (id === "toggle_deafen") void voice.toggleDeafen();
+    });
+    createEffect(() => {
+      // only while in a call, so we don't hold the keys when they can't do anything
+      const bindings: Record<string, string> = {};
+      if (voice.state() === "CONNECTED") {
+        for (const id of ["toggle_mute", "toggle_deafen"] as const) {
+          const combo = keybind(id);
+          if (combo) bindings[id] = combo;
+        }
+      }
+      void hk.set(bindings).then(setGlobalBound).catch(() => setGlobalBound([]));
+    });
+    onCleanup(() => {
+      stop();
+      setGlobalBound([]);
+      void hk.set({});
     });
   });
 

@@ -17,6 +17,7 @@ import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { useSettingsNavigation } from "../../Settings";
 import { SaveBar } from "../../SaveBar";
+import { type CropRect, ImageCropModal } from "./ImageCropModal";
 
 type ImageValue = string | File[] | null;
 
@@ -206,10 +207,13 @@ export function UserProfileEditor(props: { user: User }) {
     control.markDirty(true);
   }
 
-  const [crop, setCrop] = createSignal<{ image: HTMLImageElement; banner: boolean; file: File }>();
-  const [zoom, setZoom] = createSignal(1);
-  const [panX, setX] = createSignal(50);
-  const [panY, setY] = createSignal(50);
+  const [crop, setCrop] = createSignal<{ image: HTMLImageElement; banner: boolean; file: File; url: string }>();
+  const closeCrop = () => {
+    const c = crop();
+    if (c) URL.revokeObjectURL(c.url);
+    setCrop(undefined);
+  };
+  onCleanup(() => { const c = crop(); if (c) URL.revokeObjectURL(c.url); });
   const [cropError, setCropError] = createSignal(false);
   let request = 0;
   onCleanup(() => request++);
@@ -229,34 +233,30 @@ export function UserProfileEditor(props: { user: User }) {
       image.src = url;
       await image.decode();
       if (id !== request) return;
-      setZoom(1); setX(50); setY(50);
-      setCrop({ image, banner, file });
+      const stale = crop();
+      if (stale) URL.revokeObjectURL(stale.url);
+      setCrop({ image, banner, file, url });
+      return;
     } catch { if (id === request) setCropError(true); }
-    finally { URL.revokeObjectURL(url); }
+    URL.revokeObjectURL(url);
   }
-  function drawCrop(canvas: HTMLCanvasElement, img: HTMLImageElement) {
-    const w = canvas.width, h = canvas.height;
-    const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight) * zoom();
-    const sw = w / scale, sh = h / scale;
-    const ctx = canvas.getContext("2d")!;
-    ctx.clearRect(0, 0, w, h);
-    ctx.drawImage(img, (img.naturalWidth - sw) * panX() / 100, (img.naturalHeight - sh) * panY() / 100, sw, sh, 0, 0, w, h);
-  }
-  function applyCrop(original: boolean) {
+  function applyCrop(rect: CropRect | null) {
     const current = crop();
     if (!current) return;
     const { image, banner, file } = current;
     const control = banner ? form.controls.banner : form.controls.avatar;
-    if (original) { set(control, [file]); setCrop(undefined); return; }
+    if (!rect) { set(control, [file]); closeCrop(); return; }
     const canvas = document.createElement("canvas");
     canvas.width = banner ? 1500 : 768;
     canvas.height = banner ? 500 : 768;
-    drawCrop(canvas, image);
+    const ctx = canvas.getContext("2d")!;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(image, rect.sx, rect.sy, rect.sw, rect.sh, 0, 0, canvas.width, canvas.height);
     canvas.toBlob(blob => {
       if (crop() !== current) return;
       if (!blob) { setCropError(true); return; }
       set(control, [new File([blob], file.name, {type: blob.type})]);
-      setCrop(undefined);
+      closeCrop();
     }, file.type, 0.94);
   }
 
@@ -296,25 +296,16 @@ export function UserProfileEditor(props: { user: User }) {
       <Trans>Avatar 1:1 · 4 MB (Genesis 10 MB). Banner 3:1 · 6 MB (Genesis 20 MB). Adjust JPEG or PNG images before saving.</Trans>
     </p>
     <Show when={cropError()}><p role="alert"><Trans>Could not process this image.</Trans></p></Show>
-    <Show when={crop()} keyed>{current => {
-      const canvas = document.createElement("canvas");
-      canvas.width = current.banner ? 900 : 384;
-      canvas.height = current.banner ? 300 : 384;
-      canvas.style.cssText = "width:100%;max-width:" + (current.banner ? "540px" : "160px") + ";border-radius:" + (current.banner ? "12px" : "50%") + ";margin:auto";
-      createEffect(() => drawCrop(canvas, current.image));
-      return <CropPanel>
-        {canvas}
-        <label><Trans>Zoom</Trans><input type="range" min="1" max="4" step="0.01" value={zoom()} onInput={e=>setZoom(e.currentTarget.valueAsNumber)} /></label>
-        <label><Trans>Horizontal position</Trans><input type="range" value={panX()} onInput={e=>setX(e.currentTarget.valueAsNumber)} /></label>
-        <label><Trans>Vertical position</Trans><input type="range" value={panY()} onInput={e=>setY(e.currentTarget.valueAsNumber)} /></label>
-        <div>
-          <button type="button" onClick={()=>setCrop(undefined)}><Trans>Cancel</Trans></button>
-          <button type="button" onClick={()=>applyCrop(true)}><Trans>Use original</Trans></button>
-          <button type="button" onClick={()=>applyCrop(false)}><Trans>Apply crop</Trans></button>
-        </div>
-      </CropPanel>;
-    }}</Show>
-    <form hidden={!!crop()} onSubmit={submit}>
+    <Show when={crop()} keyed>{current =>
+      <ImageCropModal
+        image={current.image}
+        banner={current.banner}
+        onCancel={() => closeCrop()}
+        onOriginal={() => applyCrop(null)}
+        onApply={applyCrop}
+      />
+    }</Show>
+    <form onSubmit={submit}>
       <Card>
         <Banner
           type="button"
@@ -594,16 +585,5 @@ const Label = styled("div", {
     textTransform: "uppercase",
     letterSpacing: "0.06em",
     color: "var(--md-sys-color-on-surface-variant)",
-  },
-});
-
-const CropPanel = styled("div", {
-  base: {
-    display: "grid", gap: "12px", padding: "18px", borderRadius: "16px", background: "var(--md-sys-color-surface-container)",
-    "& label": { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", fontSize: "14px" },
-    "& input": { width: "52%", accentColor: "var(--md-sys-color-primary)" },
-    "& div": { display: "flex", flexWrap: "wrap", justifyContent: "flex-end", gap: "8px" },
-    "& button": { padding: "10px", borderRadius: "10px", background: "var(--md-sys-color-surface-container-highest)", cursor: "pointer" },
-    "& button:last-child": { background: "var(--md-sys-color-primary)", color: "var(--md-sys-color-on-primary)" },
   },
 });

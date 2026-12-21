@@ -4,7 +4,7 @@ import { useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
 import { useModals } from "@revolt/modal";
-import { isKeybindKey, keybind, matchesKeybind } from "@revolt/common/lib/keybinds";
+import { globalBound, isKeybindKey, keybind, matchesKeybind } from "@revolt/common/lib/keybinds";
 import { pttIsHeld, pttPress, pttRelease } from "@revolt/common/lib/ptt";
 import { useVoice } from "@revolt/rtc";
 import { Dialog } from "@revolt/ui";
@@ -81,6 +81,9 @@ export function Shortcuts() {
       openModal({ type: "inbox" });
       return;
     }
+    // bound system-wide by the desktop app: it toggles once through its own event
+    if (matchesKeybind(e, "toggle_mute") && globalBound().includes("toggle_mute")) return;
+    if (matchesKeybind(e, "toggle_deafen") && globalBound().includes("toggle_deafen")) return;
     if (matchesKeybind(e, "toggle_mute")) {
       e.preventDefault();
       if (!e.repeat) void voice.toggleMute();

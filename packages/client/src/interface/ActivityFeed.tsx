@@ -5,7 +5,7 @@ import type { Channel, User } from "stoat.js";
 import { styled } from "styled-system/jsx";
 
 import { useClient } from "@revolt/client";
-import { activityFor, frameFor, watchActivity, liveFetch } from "@revolt/common/lib/gangio";
+import { activityFor, elapsedSince, frameFor, watchActivity, liveFetch } from "@revolt/common/lib/gangio";
 import { gameIconFor } from "@revolt/common/lib/gameIcons";
 import { useModals } from "@revolt/modal";
 import { useNavigate } from "@revolt/routing";
@@ -85,7 +85,7 @@ export function ActiveNow() {
       else if (l.game) out.push({ user, icon: "sports_esports", tone: "blue", line: l.game.name, sub: t`Playing`, art: l.game.icon });
       else if (l.anime) out.push({ user, icon: "live_tv", tone: "purple", line: l.anime.title, sub: l.anime.episode, art: l.anime.poster });
       else if (l.music) out.push({ user, icon: "music_note", tone: "spotify", line: l.music.title, sub: l.music.artist, art: l.music.art });
-      else if (shared) out.push({ user, icon: sharedActivity?.kind === "playing" ? "sports_esports" : "smart_display", tone: sharedActivity?.kind === "playing" ? "blue" : "red", line: shared, sub: sharedActivity?.kind === "playing" ? t`Playing` : undefined, art: sharedActivity?.kind === "playing" ? gameIconFor(shared) : undefined });
+      else if (shared) out.push({ user, icon: sharedActivity?.kind === "playing" ? "sports_esports" : "smart_display", tone: sharedActivity?.kind === "playing" ? "blue" : "red", line: shared, sub: sharedActivity?.kind === "playing" ? (sharedActivity.since ? `${t`Playing`} · ${elapsedSince(sharedActivity.since)}` : t`Playing`) : undefined, art: sharedActivity?.kind === "playing" ? gameIconFor(shared) : undefined });
     }
     return out;
   });

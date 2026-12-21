@@ -138,6 +138,7 @@ export interface ShopBundle {
   full_price: number;
 }
 
+// Include the completion reward in display counts only. Pricing uses paid SKUs.
 export interface ShopProfile {
   balance: number;
   streak: number;
@@ -1191,6 +1192,8 @@ export type ActivityKind = "watching" | "listening" | "playing" | "streaming";
 export interface Activity {
   kind: ActivityKind;
   text: string;
+  /** when they started (ms since epoch), set by the server */
+  since?: number;
 }
 
 const ACTIVITY_APPS: [RegExp, ActivityKind, string][] = [
@@ -1333,6 +1336,15 @@ export function watchActivity(userId: string) {
   };
 }
 
+/** "12 min", "1 h 5 min": how long ago something started */
+export function elapsedSince(since: number, now = Date.now()) {
+  const mins = Math.max(1, Math.floor((now - since) / 60000));
+  if (mins < 60) return `${mins} min`;
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return m ? `${h} h ${m} min` : `${h} h`;
+}
+
 export const activityFor = (userId: string, selfId?: string) =>
   userId === selfId ? myActivity() ?? activities()[userId] : activities()[userId];
 
@@ -1340,11 +1352,19 @@ let myActivityBeat: ReturnType<typeof setInterval> | undefined;
 
 /** Publish (or clear) what we're doing; refreshed every minute while set */
 export function setMyActivity(token: string | undefined, activity: Activity | null) {
+  const before = myActivity();
+  // same thing as before keeps its start time
+  if (activity && !activity.since) {
+    activity = {
+      ...activity,
+      since: before && before.text === activity.text && before.kind === activity.kind && before.since ? before.since : Date.now(),
+    };
+  }
   setMyActivityLocal(activity);
   if (myActivityBeat) clearInterval(myActivityBeat);
   myActivityBeat = undefined;
   const send = () =>
-    socialCall("activity/set", token, activity ? { text: activity.text, kind: activity.kind } : {}).catch(() => {});
+    socialCall("activity/set", token, activity ? { text: activity.text, kind: activity.kind, since: activity.since } : {}).catch(() => {});
   send();
   if (activity) myActivityBeat = setInterval(send, 60_000);
 }

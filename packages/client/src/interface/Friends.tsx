@@ -6,7 +6,7 @@ import { styled } from "styled-system/jsx";
 
 import { UserContextMenu } from "@revolt/app";
 import { useClient } from "@revolt/client";
-import { activityFor, frameFor } from "@revolt/common/lib/gangio";
+import { activityFor, elapsedSince, frameFor } from "@revolt/common/lib/gangio";
 import { gameIconFor } from "@revolt/common/lib/gameIcons";
 import { useModals } from "@revolt/modal";
 import { useVoice } from "@revolt/rtc";
@@ -168,8 +168,8 @@ function Person(props: { user: User }) {
   const line = () => {
     const r = room();
     if (r) return r.sharing ? `${t`Streaming`} · ${r.text}` : r.text;
-    const shared = activityFor(props.user.id)?.text;
-    if (shared) return shared;
+    const activity = activityFor(props.user.id);
+    if (activity?.text) return activity.kind === "playing" && activity.since ? `${activity.text} · ${elapsedSince(activity.since)}` : activity.text;
     if (props.user.relationship === "Incoming") return t`Wants to be your friend`;
     if (props.user.relationship === "Outgoing") return t`Request sent`;
     return props.user.status?.text ?? `${props.user.username}#${props.user.discriminator}`;
