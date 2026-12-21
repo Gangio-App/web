@@ -30,7 +30,7 @@ import { isLocal, type TrackReferenceOrPlaceholder } from "@livekit/components-c
 import { css, cva } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
-import { UserContextMenu } from "@revolt/app";
+import { StreamContextMenu, UserContextMenu } from "@revolt/app";
 import { frameFor } from "@revolt/common/lib/gangio";
 import { useClient } from "@revolt/client";
 import { chessLive } from "@revolt/rtc/chess/live";
@@ -1229,6 +1229,16 @@ function ScreenshareTile() {
         if (track) toggleFocus(trackKey(track));
       }}
       onDblClick={toggleFullscreen}
+      use:floating={{
+        contextMenu: () => (
+          <StreamContextMenu
+            user={user().user!}
+            tile={() => videoRef}
+            local={isOwnShare()}
+            onFocus={track ? () => toggleFocus(trackKey(track)) : undefined}
+          />
+        ),
+      }}
       style={{ 
         cursor: isOwnShare() ? "default" : isFullscreen() ? (showOverlay() ? "default" : "none") : "pointer",
         display: isFullscreen() && isChatOpen() ? "flex" : "grid"

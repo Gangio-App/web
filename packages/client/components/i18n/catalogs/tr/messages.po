@@ -2038,9 +2038,9 @@ msgstr "Izgaraya dön"
 msgid "Back to login"
 msgstr "Girişe dön"
 
-#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
-#~ msgid "Back to the grid"
-#~ msgstr "Izgaraya dön"
+#: components/app/menus/StreamContextMenu.tsx
+msgid "Back to the grid"
+msgstr "Izgaraya dön"
 
 #: components/rtc/room/OutfitPanel.tsx
 msgid "Backpack"
@@ -3161,6 +3161,10 @@ msgstr "Satrancı kapat"
 msgid "Close conversation with {0}?"
 msgstr "{0} ile olan Arama kapatılsın mı?"
 
+#: components/app/menus/StreamContextMenu.tsx
+msgid "Close picture in picture"
+msgstr "Pencere içinde pencereyi kapat"
+
 #: src/interface/Shortcuts.tsx
 msgid "Close popup or window"
 msgstr "Açılır pencereyi kapat"
@@ -3573,6 +3577,10 @@ msgstr "Bir kanalın izinlerini (@everyone ve tüm roller) bu kategorideki diğe
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Copy role ID"
 msgstr "Rol ID'sini kopyala"
+
+#: components/app/menus/StreamContextMenu.tsx
+msgid "Copy screenshot"
+msgstr "Ekran görüntüsünü kopyala"
 
 #: src/interface/navigation/channels/ServerSidebar.tsx
 #: components/app/menus/ServerContextMenu.tsx
@@ -5375,6 +5383,10 @@ msgstr "Süzül"
 msgid "Focus"
 msgstr "Odak"
 
+#: components/app/menus/StreamContextMenu.tsx
+msgid "Focus this stream"
+msgstr "Bu yayına odaklan"
+
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
 msgid "Font"
 msgstr "Yazı tipi"
@@ -5613,6 +5625,10 @@ msgstr "Meyve Salatası"
 
 #: components/ui/components/features/messaging/elements/MediaPlayer.tsx
 msgid "Full screen"
+msgstr "Tam ekran"
+
+#: components/app/menus/StreamContextMenu.tsx
+msgid "Fullscreen"
 msgstr "Tam ekran"
 
 #: components/modal/modals/DesktopScreenshare.tsx
@@ -8131,6 +8147,10 @@ msgstr "Mikrofonu kapat veya aç"
 msgid "Mute Server"
 msgstr "Sunucuyu sessize al"
 
+#: components/app/menus/StreamContextMenu.tsx
+msgid "Mute stream"
+msgstr "Yayını sustur"
+
 #: src/interface/channels/Threads.tsx
 msgid "Mute thread"
 msgstr "Alt başlığı sessize al"
@@ -9566,6 +9586,10 @@ msgstr "Üyeler gelip gittiğinde Gangio'nun nereye not düşeceğini seç."
 #: components/app/interface/settings/server/Engagement.tsx
 msgid "Pick your roles"
 msgstr "Rollerini seç"
+
+#: components/app/menus/StreamContextMenu.tsx
+msgid "Picture in picture"
+msgstr "Pencere içinde pencere"
 
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Pictures, files or voice"
@@ -12281,6 +12305,10 @@ msgstr "Başkalarının kendilerini senin hoparlörlerinden duymasını engeller
 msgid "Straight answers about what we keep and why."
 msgstr "Neleri sakladığımız ve nedenine dair net cevaplar."
 
+#: components/app/menus/StreamContextMenu.tsx
+msgid "Stream volume"
+msgstr "Yayın sesi"
+
 #: src/interface/Shop.tsx
 msgid "Stream your screen for {goal} minutes"
 msgstr "{goal} dakika ekranını yayınla"
@@ -13875,6 +13903,7 @@ msgid "View pinned messages"
 msgstr "Sabitlenmiş mesajları görüntüle"
 
 #: components/app/menus/UserContextMenu.tsx
+#: components/app/menus/StreamContextMenu.tsx
 msgid "View profile"
 msgstr "Profili görüntüle"
 

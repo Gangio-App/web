@@ -26,6 +26,10 @@ export interface TypeVoice {
 
   userVolumes: Record<string, number>;
   userMutes: Record<string, boolean>;
+
+  /** volume and mute for what someone shares (screen share sound), by user */
+  streamVolumes: Record<string, number>;
+  streamMutes: Record<string, boolean>;
 }
 
 /**
@@ -59,6 +63,8 @@ export class Voice extends AbstractStore<"voice", TypeVoice> {
       outputVolume: 1.0,
       userVolumes: {},
       userMutes: {},
+      streamVolumes: {},
+      streamMutes: {},
     };
   }
 
@@ -118,7 +124,39 @@ export class Voice extends AbstractStore<"voice", TypeVoice> {
         .forEach(([k, v]) => (data.userMutes[k] = v));
     }
 
+    if (input.streamVolumes && typeof input.streamVolumes === "object") {
+      Object.entries(input.streamVolumes)
+        .filter(([, volume]) => typeof volume === "number")
+        .forEach(([k, v]) => (data.streamVolumes[k] = v));
+    }
+
+    if (input.streamMutes && typeof input.streamMutes === "object") {
+      Object.entries(input.streamMutes)
+        .filter(([, muted]) => muted === true)
+        .forEach(([k, v]) => (data.streamMutes[k] = v));
+    }
+
     return data;
+  }
+
+  /** Set the volume of someone's screen share sound */
+  setStreamVolume(userId: string, volume: number) {
+    this.set("streamVolumes", userId, volume);
+  }
+
+  /** Volume of someone's screen share sound (1 = normal) */
+  getStreamVolume(userId: string): number {
+    return this.get().streamVolumes[userId] ?? 1.0;
+  }
+
+  /** Mute or unmute someone's screen share sound */
+  setStreamMuted(userId: string, muted: boolean) {
+    this.set("streamMutes", userId, muted);
+  }
+
+  /** Whether someone's screen share sound is muted */
+  getStreamMuted(userId: string): boolean {
+    return this.get().streamMutes[userId] || false;
   }
 
   /**

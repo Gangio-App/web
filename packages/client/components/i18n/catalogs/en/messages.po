@@ -2078,9 +2078,9 @@ msgstr "Back to grid"
 msgid "Back to login"
 msgstr "Back to login"
 
-#: components/ui/components/features/voice/callCard/VoiceCallCardActiveRoom.tsx
-#~ msgid "Back to the grid"
-#~ msgstr "Back to the grid"
+#: components/app/menus/StreamContextMenu.tsx
+msgid "Back to the grid"
+msgstr "Back to the grid"
 
 #: components/app/interface/vibes/TypingVibeSettings.tsx
 #~ msgid "Back to the normal typing indicator."
@@ -3203,6 +3203,10 @@ msgstr "Close chess"
 msgid "Close conversation with {0}?"
 msgstr "Close conversation with {0}?"
 
+#: components/app/menus/StreamContextMenu.tsx
+msgid "Close picture in picture"
+msgstr "Close picture in picture"
+
 #: src/interface/Shortcuts.tsx
 msgid "Close popup or window"
 msgstr "Close popup or window"
@@ -3616,6 +3620,10 @@ msgstr "Copy one channel's permissions (@everyone and every role) to all the oth
 #: components/app/interface/settings/server/roles/ServerRoleEditor.tsx
 msgid "Copy role ID"
 msgstr "Copy role ID"
+
+#: components/app/menus/StreamContextMenu.tsx
+msgid "Copy screenshot"
+msgstr "Copy screenshot"
 
 #: src/interface/navigation/channels/ServerSidebar.tsx
 #: components/app/menus/ServerContextMenu.tsx
@@ -5427,6 +5435,10 @@ msgstr "Float"
 msgid "Focus"
 msgstr "Focus"
 
+#: components/app/menus/StreamContextMenu.tsx
+msgid "Focus this stream"
+msgstr "Focus this stream"
+
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
 msgid "Font"
 msgstr "Font"
@@ -5678,6 +5690,10 @@ msgstr "Fruit Salad"
 #: components/ui/components/features/messaging/elements/MediaPlayer.tsx
 msgid "Full screen"
 msgstr "Full screen"
+
+#: components/app/menus/StreamContextMenu.tsx
+msgid "Fullscreen"
+msgstr "Fullscreen"
 
 #: components/modal/modals/DesktopScreenshare.tsx
 msgid "Game missing or black when you click away? Switch it to Borderless Fullscreen. Audio sharing works in the Gangio desktop app."
@@ -8239,6 +8255,10 @@ msgstr "Mute or unmute"
 msgid "Mute Server"
 msgstr "Mute Server"
 
+#: components/app/menus/StreamContextMenu.tsx
+msgid "Mute stream"
+msgstr "Mute stream"
+
 #: src/interface/channels/Threads.tsx
 msgid "Mute thread"
 msgstr "Mute thread"
@@ -9691,6 +9711,10 @@ msgstr "Pick where Gangio posts a note when members come and go."
 #: components/app/interface/settings/server/Engagement.tsx
 msgid "Pick your roles"
 msgstr "Pick your roles"
+
+#: components/app/menus/StreamContextMenu.tsx
+msgid "Picture in picture"
+msgstr "Picture in picture"
 
 #: src/interface/FamilyCenterInfo.tsx
 msgid "Pictures, files or voice"
@@ -12390,6 +12414,10 @@ msgstr "Stops others hearing themselves through your speakers."
 msgid "Straight answers about what we keep and why."
 msgstr "Straight answers about what we keep and why."
 
+#: components/app/menus/StreamContextMenu.tsx
+msgid "Stream volume"
+msgstr "Stream volume"
+
 #: src/interface/Shop.tsx
 msgid "Stream your screen for {goal} minutes"
 msgstr "Stream your screen for {goal} minutes"
@@ -13990,6 +14018,7 @@ msgid "View pinned messages"
 msgstr "View pinned messages"
 
 #: components/app/menus/UserContextMenu.tsx
+#: components/app/menus/StreamContextMenu.tsx
 msgid "View profile"
 msgstr "View profile"
 

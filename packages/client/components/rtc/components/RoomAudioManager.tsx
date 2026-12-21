@@ -51,12 +51,17 @@ export function RoomAudioManager() {
             trackRef={track()}
             volume={
               state.voice.outputVolume *
-              state.voice.getUserVolume(track().participant.identity) *
+              (track().source === Track.Source.ScreenShareAudio
+                ? state.voice.getStreamVolume(track().participant.identity)
+                : state.voice.getUserVolume(track().participant.identity)) *
               // closer is louder while you're in the voice room
               (track().source === Track.Source.Microphone ? roomGain(track().participant.identity) : 1)
             }
             muted={
-              state.voice.getUserMuted(track().participant.identity) ||
+              (track().source === Track.Source.ScreenShareAudio
+                ? state.voice.getStreamMuted(track().participant.identity) ||
+                  state.voice.getUserMuted(track().participant.identity)
+                : state.voice.getUserMuted(track().participant.identity)) ||
               voice.deafen()
             }
             enableBoosting
