@@ -1,4 +1,4 @@
-import { Accessor, createEffect, on, onMount } from "solid-js";
+import { Accessor, createEffect, on, onCleanup, onMount } from "solid-js";
 
 import { defaultKeymap, history } from "@codemirror/commands";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
@@ -223,21 +223,28 @@ export function TextEditor2(props: Props) {
   );
 
   // auto focus on mount
-  onMount(
-    () =>
-      props.autoFocus &&
-      setTimeout(() => {
-        view.focus();
+  let focusTimer: ReturnType<typeof setTimeout> | undefined;
+  onMount(() => {
+    if (!props.autoFocus) return;
+    focusTimer = setTimeout(() => {
+      view.focus();
 
-        view.dispatch(
-          view.state.update({
-            selection: {
-              anchor: view.state.doc.length,
-            },
-          }),
-        );
-      }, 0),
-  );
+      view.dispatch(
+        view.state.update({
+          selection: {
+            anchor: view.state.doc.length,
+          },
+        }),
+      );
+    }, 0);
+  });
+
+  // CodeMirror listens to the window and to every scrolling parent: without
+  // this each chat ever opened stayed in memory, page and all
+  onCleanup(() => {
+    clearTimeout(focusTimer);
+    view.destroy();
+  });
 
   return <>{codeMirror}</>;
 }

@@ -827,13 +827,18 @@ export function TextEditor(props: Props) {
 
   proseMirror.addEventListener("click", onClick);
 
-  onCleanup(() => proseMirror.removeEventListener("click", onClick));
+  let focusTimer: ReturnType<typeof setTimeout> | undefined;
+  onCleanup(() => {
+    clearTimeout(focusTimer);
+    proseMirror.removeEventListener("click", onClick);
+    view.destroy();
+  });
 
   // auto focus on mount
   onMount(
     () =>
       props.autoFocus &&
-      setTimeout(() => {
+      (focusTimer = setTimeout(() => {
         view.dom.focus();
 
         // ensure the cursor is at the end
@@ -842,7 +847,7 @@ export function TextEditor(props: Props) {
             view.state.tr.setSelection(Selection.atEnd(view.state.doc)),
           ),
         );
-      }, 0),
+      }, 0)),
   );
 
   return (
