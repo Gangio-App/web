@@ -80,7 +80,8 @@ function Player(props: { info: ProfileEffectInfo; loop?: boolean; hover?: boolea
     canvas.height = Math.round((h + 228) * dpr);
 
     // land on the avatar if the card marks it, else a typical spot
-    const anchor = box.parentElement?.querySelector<HTMLElement>(`[${FX_ANCHOR}]`);
+    const stage = box.closest("[data-fx-stage]") ?? box.parentElement;
+    const anchor = stage?.querySelector<HTMLElement>(`[${FX_ANCHOR}]`);
     let ax = 75;
     let ay = 140;
     let ar = 46;

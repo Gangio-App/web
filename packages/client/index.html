@@ -128,10 +128,53 @@
       html, body { overflow: hidden; overscroll-behavior: none; }
       /* the app root is fixed, so without a height the body is 0px tall and cuts off every animated popout */
       html, body { height: 100%; }
+
+      /* loading screen: here from the first paint until the app is ready (src/boot.tsx) */
+      #boot {
+        position: fixed; inset: 0; z-index: 100000; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 14px; -webkit-app-region: drag; user-select: none;
+        background: var(--boot-bg, #292c35); color: var(--boot-fg, #f2f3f7); transition: opacity .26s ease;
+        font: 600 14px/1.4 Inter, "Segoe UI", system-ui, sans-serif;
+      }
+      #boot.leaving { opacity: 0; pointer-events: none; }
+      /* the first frame is written in, so the G is there before the animation has arrived */
+      #boot .puff { width: 132px; height: 132px; background: center / contain no-repeat; }
+      #boot .puff img { display: block; width: 100%; height: 100%; }
+      #boot .track { width: 160px; height: 4px; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, currentColor 14%, transparent); }
+      #boot .track i { display: block; width: 40%; height: 100%; border-radius: 4px; background: #7C5CFF; animation: boot-bar 1.2s cubic-bezier(.6,0,.4,1) infinite; }
+      #boot .slow { display: none; flex-direction: column; align-items: center; gap: 14px; text-align: center; padding: 0 24px; }
+      #boot[data-slow] .slow { display: flex; }
+      #boot button { -webkit-app-region: no-drag; font: inherit; color: #fff; background: #7C5CFF; border: 0; border-radius: 8px; padding: 9px 18px; cursor: pointer; }
+      @keyframes boot-bar { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+      /* the still G is enough for people who prefer less motion */
+      @media (prefers-reduced-motion: reduce) { #boot .puff img { display: none; } }
     </style>
   </head>
   <body>
-    <noscript>You need to enable JavaScript to run Gangio. Gangio is a free voice, video, and group chat app for gamers and communities.</noscript>
+    <noscript>You need to enable JavaScript to run Gangio. Gangio is a free voice, video, and group chat app for gamers and communities.<style>#boot { display: none !important; }</style></noscript>
+    <div id="boot" role="status" aria-label="Loading Gangio">
+        <div class="puff" style="background-image: url(data:image/webp;base64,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)">
+          <img src="/assets/web/boot/boot.webp" alt="" fetchpriority="high" onload="this.parentNode.style.backgroundImage = 'none'" onerror="this.remove()" />
+        </div>
+        <div class="track"><i></i></div>
+        <div class="slow"><span>This is taking longer than usual.</span><button type="button" onclick="location.reload()">Try again</button></div>
+    </div>
+    <script>
+      (function () {
+        var boot = document.getElementById("boot");
+        try {
+          var saved = JSON.parse(localStorage.getItem("gangio.boot"));
+          boot.style.setProperty("--boot-bg", saved[0]);
+          boot.style.setProperty("--boot-fg", saved[1]);
+        } catch (e) { /* first start: the default colours */ }
+        if (/^tr/i.test(navigator.language)) {
+          boot.querySelector("span").textContent = "Bu her zamankinden uzun sürüyor.";
+          boot.querySelector("button").textContent = "Tekrar dene";
+        }
+        // the app itself never arrived: offer a way out
+        setTimeout(function () { if (!("started" in boot.dataset)) boot.dataset.slow = ""; }, 15000);
+      })();
+    </script>
     <div id="root"></div>
     <div id="floating"></div>
 

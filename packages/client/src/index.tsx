@@ -42,6 +42,7 @@ import "./index.css";
 import "./channelSurfaces.css";
 import "./serviceWorkerInterface";
 import { UpdatePrompt } from "./UpdatePrompt";
+import { BootScreen } from "./boot";
 
 const Interface = lazy(() => import("./Interface"));
 const AcceptableUse = lazy(() => import("./interface/AcceptableUse").then(m => ({ default: m.AcceptableUse })));
@@ -158,6 +159,7 @@ function MountContext(props: { children?: JSX.Element }) {
                 <GenesisCardHost />
                 <GenesisGiftPopupHost />
                 <UpdatePrompt />
+                <BootScreen />
               </QueryClientProvider>
             </VoiceContext>
           </I18nProvider>

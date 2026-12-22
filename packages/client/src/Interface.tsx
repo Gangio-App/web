@@ -321,6 +321,7 @@ const Interface = (props: { children: JSX.Element }) => {
                 })}
               />
               <Content
+                data-app-page=""
                 sidebar={state.layout.getSectionState(
                   LAYOUT_SECTIONS.PRIMARY_SIDEBAR,
                   true,

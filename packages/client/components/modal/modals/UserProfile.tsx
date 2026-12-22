@@ -12,6 +12,7 @@ import { useNavigate } from "@revolt/routing";
 
 import { Markdown } from "@revolt/markdown";
 import { Dialog, DialogProps, Profile, Avatar, OverflowingText, NameGlow, UserStatus } from "@revolt/ui";
+import { ProfileEffectOverlay } from "@revolt/app/interface/ProfileEffect";
 import { ServerTag } from "@revolt/app/interface/ServerTag";
 import { useClient } from "@revolt/client";
 
@@ -330,6 +331,11 @@ export function UserProfileModal(
       padding={0}
       wide
     >
+      <Stage data-fx-stage="">
+      {/* outside the card, which clips: entrances reach a little past its edges */}
+      <Entrance>
+        <ProfileEffectOverlay userId={props.user.id} />
+      </Entrance>
       <ModalContainer>
         <Show when={privateProfileFor(props.user)}>
           <PrivateStrip>
@@ -367,7 +373,7 @@ export function UserProfileModal(
           <LeftContent>
             {/* avatar overlaps the banner; the status bubble sits beside it */}
             <HeaderRow>
-              <CustomAvatarWrapper>
+              <CustomAvatarWrapper data-fx-anchor="">
                 <Avatar
                   src={props.user.animatedAvatarURL}
                   frame={frameFor(props.user.id) ?? undefined}
@@ -821,11 +827,28 @@ export function UserProfileModal(
         </RightPanel>
         </Columns>
       </ModalContainer>
+      </Stage>
     </Dialog>
   );
 }
 
 // ===== Styled Components =====
+
+const Stage = styled("div", { base: { position: "relative" } });
+
+// the entrance plays over the left column, the part that matches the small profile
+const Entrance = styled("div", {
+  base: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    width: "360px",
+    height: "100%",
+    zIndex: 6,
+    pointerEvents: "none",
+    "@media (max-width: 760px)": { width: "100%", height: "min(100%, 560px)" },
+  },
+});
 
 const ModalContainer = styled("div", {
   base: {
