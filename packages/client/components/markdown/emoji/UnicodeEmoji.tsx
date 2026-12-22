@@ -3,7 +3,7 @@ import { ComponentProps, splitProps } from "solid-js";
 import emojiRegex from "emoji-regex";
 
 import { useState } from "@revolt/state";
-import { EmojiBase } from ".";
+import { EmojiBase, toCodepoint } from ".";
 
 export type UnicodeEmojiPacks =
   | "fluent-3d"
@@ -14,15 +14,19 @@ export type UnicodeEmojiPacks =
   | "openmoji"
   | "twemoji";
 
+/**
+ * Packs we host. Mutant Remix may not be used commercially and OpenMoji's images
+ * are gone upstream; messages that ask for either show Fluent 3D instead.
+ */
 export const UNICODE_EMOJI_PACKS: UnicodeEmojiPacks[] = [
   "fluent-3d",
   "fluent-color",
   "fluent-flat",
-  "mutant",
   "noto",
-  "openmoji",
   "twemoji",
 ];
+
+const PACK_ASSETS = "/shop-assets/emoji";
 
 export const UNICODE_EMOJI_PACK_PUA: Record<string, string> = {
   // omit fluent-3d as it is the default (canonically \uE0E1)
@@ -61,13 +65,37 @@ export const startsWithPackPUA = (emoji: string) => {
   return false;
 };
 
+/**
+ * Image of an emoji in a pack; files are named by code point without the fe0f selector
+ */
 export function unicodeEmojiUrl(
-  _pack: UnicodeEmojiPacks = "fluent-3d",
+  pack: UnicodeEmojiPacks = "fluent-3d",
   text: string,
 ) {
-  const glyph = Array.from(text, c => "&#" + c.codePointAt(0) + ";").join("");
+  const hosted = UNICODE_EMOJI_PACKS.includes(pack) ? pack : "fluent-3d";
+  return `${PACK_ASSETS}/${hosted}/${toCodepoint(text).replace(/-fe0f/g, "")}.svg`;
+}
+
+/**
+ * The emoji drawn with the system's own font
+ */
+function systemEmojiUrl(codepoints: string) {
+  const glyph = codepoints.split("-").map((c) => `&#x${c};`).join("") + (codepoints.includes("-") ? "" : "&#xfe0f;");
   return "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><text x="20" y="32" font-size="32" text-anchor="middle">${glyph}</text></svg>`);
 }
+
+// An emoji newer than the packs falls back to the system font. One listener covers
+// messages, the picker and the editors, since they all create their own images.
+window.addEventListener(
+  "error",
+  (event) => {
+    const img = event.target;
+    if (!(img instanceof HTMLImageElement)) return;
+    const missing = /\/shop-assets\/emoji\/[\w-]+\/([0-9a-f-]+)\.svg$/.exec(img.src);
+    if (missing) img.src = systemEmojiUrl(missing[1]);
+  },
+  true,
+);
 
 /**
  * Display Unicode emoji
