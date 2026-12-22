@@ -325,7 +325,7 @@ const POSTER_FRAMES: Record<string, string | undefined> = {
   "porcelain-bloom": "0035",
   "cyber-sakura": "0035",
   heartstrings: "0047",
-  ravenna: "0039",
+  ravenna: "0026",
 };
 
 /** Set a user's profile effect locally (instant feedback after equipping) */
