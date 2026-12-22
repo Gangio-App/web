@@ -1,4 +1,4 @@
-import { JSXElement, Match, Suspense, Switch } from "solid-js";
+import { JSXElement, Match, Show, Suspense, Switch } from "solid-js";
 
 import { Trans } from "@lingui-solid/solid/macro";
 import { useQuery } from "@tanstack/solid-query";
@@ -15,16 +15,31 @@ type GeoBlock = {
   isAgeRestrictedGeo: boolean;
 };
 
-/**
- * Age gate filter for any content
- */
-export function AgeGate(props: {
+interface Props {
   enabled: boolean;
   contentId: string;
   contentName: string;
   contentType: "channel";
   children: JSXElement;
-}) {
+}
+
+/**
+ * Age gate filter for any content
+ *
+ * The check is only created where it applies: set up for every channel, its
+ * cancelled query kept each closed page in memory.
+ */
+export function AgeGate(props: Props) {
+  return (
+    <Suspense fallback={<CircularProgress />}>
+      <Show when={props.enabled} fallback={props.children}>
+        <Gate {...props} />
+      </Show>
+    </Suspense>
+  );
+}
+
+function Gate(props: Props) {
   const state = useState();
 
   const confirmed = () =>
@@ -34,7 +49,6 @@ export function AgeGate(props: {
 
   const geoQuery = useQuery(() => ({
     queryKey: ["geoblock"],
-    enabled: props.enabled,
     queryFn: async (): Promise<GeoBlock> => {
       const response = await fetch("/api/geoblock");
       if (!response.ok) {
@@ -48,82 +62,80 @@ export function AgeGate(props: {
   }));
 
   return (
-    <Suspense fallback={<CircularProgress />}>
-      <Switch fallback={props.children}>
-        <Match
-          when={
-            props.enabled &&
-            (!geoQuery.data || geoQuery.isLoading ||
-              geoQuery.error ||
-              (geoQuery.data && geoQuery.data.isAgeRestrictedGeo))
-          }
-        >
-          <Base>
-            <MdWarning {...iconSize("8em")} />
-            <Text class="headline" size="large">
-              {props.contentName}
-            </Text>
+    <Switch fallback={props.children}>
+      <Match
+        when={
+          !geoQuery.data ||
+          geoQuery.isLoading ||
+          geoQuery.error ||
+          geoQuery.data.isAgeRestrictedGeo
+        }
+      >
+        <Base>
+          <MdWarning {...iconSize("8em")} />
+          <Text class="headline" size="large">
+            {props.contentName}
+          </Text>
 
-            <Text class="body" size="large">
-              {geoQuery.data?.countryCode == "GB" ? (
-                <Trans>
-                  This channel is not available in your region while we review
-                  options on legal compliance.
-                </Trans>
-              ) : (
-                <Trans>This content is not available in your region.</Trans>
+          <Text class="body" size="large">
+            {geoQuery.data?.countryCode == "GB" ? (
+              <Trans>
+                This channel is not available in your region while we review
+                options on legal compliance.
+              </Trans>
+            ) : (
+              <Trans>This content is not available in your region.</Trans>
+            )}
+          </Text>
+
+          <Button variant="text" onPress={() => history.back()}>
+            <Trans>Back</Trans>
+          </Button>
+        </Base>
+      </Match>
+      <Match when={!confirmed() || !allowed()}>
+        <Base>
+          <MdWarning {...iconSize("8em")} />
+          <Text class="headline" size="large">
+            {props.contentName}
+          </Text>
+
+          <Text class="body" size="large">
+            <Trans>This channel is marked as mature.</Trans>
+          </Text>
+
+          <Confirmation>
+            <Checkbox
+              checked={state.layout.getSectionState(
+                LAYOUT_SECTIONS.MATURE,
+                false,
               )}
+              onChange={() =>
+                state.layout.toggleSectionState(LAYOUT_SECTIONS.MATURE, false)
+              }
+            />
+            <Text class="body" size="large">
+              <Trans>I confirm that I am at least 18 years old.</Trans>
             </Text>
+          </Confirmation>
 
+          <Actions>
             <Button variant="text" onPress={() => history.back()}>
               <Trans>Back</Trans>
             </Button>
-          </Base>
-        </Match>
-        <Match when={props.enabled && (!confirmed() || !allowed())}>
-          <Base>
-            <MdWarning {...iconSize("8em")} />
-            <Text class="headline" size="large">
-              {props.contentName}
-            </Text>
-
-            <Text class="body" size="large">
-              <Trans>This channel is marked as mature.</Trans>
-            </Text>
-
-            <Confirmation>
-              <Checkbox
-                checked={state.layout.getSectionState(
-                  LAYOUT_SECTIONS.MATURE,
-                  false,
-                )}
-                onChange={() =>
-                  state.layout.toggleSectionState(LAYOUT_SECTIONS.MATURE, false)
-                }
-              />
-              <Text class="body" size="large">
-                <Trans>I confirm that I am at least 18 years old.</Trans>
-              </Text>
-            </Confirmation>
-
-            <Actions>
-              <Button variant="text" onPress={() => history.back()}>
-                <Trans>Back</Trans>
-              </Button>
-              <Button
-                variant="filled"
-                onPress={() =>
-                  confirmed() &&
-                  state.layout.setSectionState(props.contentId + "-nsfw", true)
-                }
-              >
-                <Trans>Enter Channel</Trans>
-              </Button>
-            </Actions>
-          </Base>
-        </Match>
-      </Switch>
-    </Suspense>
+            <Button
+              variant="filled"
+              onPress={() =>
+                confirmed() &&
+                state.layout.setSectionState(props.contentId + "-nsfw", true)
+              }
+            >
+              <Trans>Enter Channel</Trans>
+            </Button>
+          </Actions>
+        </Base>
+      </Match>
+    </Switch>
   );
 }
 
