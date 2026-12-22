@@ -46,6 +46,12 @@ import { INITIAL_FETCH_LIMIT } from "./RecentHistory";
 const FETCH_LIMIT = 50;
 
 /**
+ * Messages per step while scrolling: they are drawn in one go, and 50 at once
+ * is a visible stutter on slower computers
+ */
+const SCROLL_FETCH_LIMIT = 25;
+
+/**
  * Display limit
  */
 const DISPLAY_LIMIT = 150;
@@ -313,7 +319,7 @@ export function Messages(props: Props) {
     try {
       // Fetch messages for channel
       const result = await props.channel.fetchMessagesWithUsers({
-        limit: FETCH_LIMIT,
+        limit: SCROLL_FETCH_LIMIT,
         // Take the id of the oldest message currently fetched
         before: messages().slice(-1)[0].id,
       });
@@ -322,7 +328,7 @@ export function Messages(props: Props) {
       if (preempted()) return;
 
       // If it's less than we expected, we are at the start
-      if (result.messages.length < FETCH_LIMIT) {
+      if (result.messages.length < SCROLL_FETCH_LIMIT) {
         setStart(true);
       }
 
@@ -382,7 +388,7 @@ export function Messages(props: Props) {
     try {
       // Fetch messages after the newest message we have
       const result = await props.channel.fetchMessagesWithUsers({
-        limit: FETCH_LIMIT,
+        limit: SCROLL_FETCH_LIMIT,
         after: messages()[0].id,
         sort: "Oldest",
       });
@@ -391,7 +397,7 @@ export function Messages(props: Props) {
       if (preempted()) return;
 
       // If it's less than we expected, we are at the end
-      if (result.messages.length < FETCH_LIMIT) {
+      if (result.messages.length < SCROLL_FETCH_LIMIT) {
         setEnd(true);
       }
 
