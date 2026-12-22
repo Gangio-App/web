@@ -77,6 +77,7 @@ export function ShopGiftModal(props: DialogProps & Modals & { type: "shop_gift" 
   };
   const balance = () => options()?.balance ?? props.balance;
   const short = () => Math.max(0, price() - balance());
+  const needsCoins = () => !!to() && !options.loading && !alreadyOwns() && short() > 0 && !sending();
   const canSend = () => !!to() && !options.loading && !alreadyOwns() && short() === 0 && !sending();
 
   async function send() {
@@ -271,9 +272,9 @@ export function ShopGiftModal(props: DialogProps & Modals & { type: "shop_gift" 
                     <span class="warn">{shortText()}</span>
                   </Show>
                 </span>
-                <button class="send" disabled={!canSend()} onClick={send}>
+                <button class="send" disabled={!canSend() && !needsCoins()} onClick={() => { if (!needsCoins()) return send(); props.onClose(); navigate("/gang-coins/buy"); }}>
                   <Symbol size={18} fill>redeem</Symbol>
-                  {sending() ? t`Sending…` : sendLabel()}
+                  {needsCoins() ? t`Buy Gang Coins` : sending() ? t`Sending…` : sendLabel()}
                 </button>
               </Footer>
             </Match>

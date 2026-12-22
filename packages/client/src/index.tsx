@@ -58,6 +58,7 @@ const Safety = lazy(() => import("./interface/Safety").then(m => ({ default: m.S
 const Shop = lazy(() => import("./interface/Shop").then(m => ({ default: m.Shop })));
 const FamilyCenterInfo = lazy(() => import("./interface/FamilyCenterInfo").then(m => ({ default: m.FamilyCenterInfo })));
 const MessageRequests = lazy(() => import("./interface/MessageRequests").then(m => ({ default: m.MessageRequests })));
+const BuyGangCoins = lazy(() => import("./interface/Genesis").then(m => ({ default: m.BuyGangCoins })));
 const GangCoins = lazy(() => import("./interface/GangCoins").then(m => ({ default: m.GangCoins })));
 const Genesis = lazy(() => import("./interface/Genesis").then(m => ({ default: m.Genesis })));
 const ServerHome = lazy(() => import("./interface/ServerHome").then(m => ({ default: m.ServerHome })));
@@ -205,6 +206,7 @@ render(
           <Route path="/message-requests" component={MessageRequests} />
           <Route path="/shop" component={Shop} />
           <Route path="/shop/:bundle" component={Shop} />
+          <Route path="/gang-coins/buy" component={BuyGangCoins} />
           <Route path="/gang-coins" component={GangCoins} />
           <Route path="/genesis" component={Genesis} />
           <Route path="/family-center" component={FamilyCenterInfo} />

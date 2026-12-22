@@ -247,8 +247,10 @@ export function BundleTile(props: {
           <Show when={!ownsAll(props.p, props.bundle)}>
             <Halo>
               <button class="purchase" onClick={props.onBuy}>
+                <Show when={props.p.balance >= bundlePrice(props.p, props.bundle)} fallback={<Trans>Buy Gang Coins</Trans>}>
                 <Show when={partial()} fallback={<Trans>Purchase</Trans>}>
                   <Trans>Complete the set</Trans>
+                </Show>
                 </Show>
               </button>
             </Halo>
@@ -310,7 +312,7 @@ export function BundleSection(props: {
         <div class="headActions">
           <Show when={!ownsAll(props.p, props.bundle)}>
             <button class="all" onClick={props.onBuy}>
-              {t`Buy all: ${name()}`}
+              {props.p.balance < bundlePrice(props.p, props.bundle) ? t`Buy Gang Coins` : t`Buy all: ${name()}`}
             </button>
           </Show>
           <button class="all" onClick={props.onGift}>
@@ -372,7 +374,7 @@ export function BundlePage(props: {
         <div class="headActions">
           <Show when={!ownsAll(props.p, props.bundle)}>
             <button class="all" onClick={props.onBuy}>
-              {t`Buy all: ${name()}`}
+              {props.p.balance < bundlePrice(props.p, props.bundle) ? t`Buy Gang Coins` : t`Buy all: ${name()}`}
             </button>
           </Show>
           <button class="all" onClick={props.onGift}>

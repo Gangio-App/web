@@ -111,10 +111,13 @@ export function GangCoins() {
             lead={<Trans>Gangio's reward coin. You earn it just by being around, and spend it on things that make your profile and servers yours.</Trans>}
             balance={profile() ? profile()!.balance.toLocaleString() : "…"}
             actions={
+              <>
+              <button class="cta" onClick={() => navigate("/gang-coins/buy")}><Trans>Buy Gang Coins</Trans></button>
               <button class="cta" onClick={() => navigate("/shop")}>
                 <Symbol size={18}>storefront</Symbol>
                 <Trans>Open Gang Shop</Trans>
               </button>
+              </>
             }
           />
 

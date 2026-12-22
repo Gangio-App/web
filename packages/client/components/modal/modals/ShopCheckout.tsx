@@ -310,6 +310,8 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
   const labels = useLabels();
   const { openModal } = useModals();
   const me = () => client().user;
+  const navigate = useNavigate();
+  const cost = () => Math.round(props.item.price * (1 - (props.profile.genesis_discount ?? 0)));
   const owned = () => props.profile.owned.includes(props.item.id);
 
   const message = () =>
@@ -343,7 +345,7 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
                 <Trans>Using Gang Coins</Trans>
               </span>
               <strong>
-                <GangCoin size={16} /> {props.item.price.toLocaleString()}
+                <GangCoin size={16} /> {cost().toLocaleString()}
               </strong>
             </div>
             <div class="row">
@@ -360,10 +362,11 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
                   class="main"
                   onClick={() => {
                     props.onClose();
-                    openModal({ type: "shop_checkout", item: props.item, balance: props.profile.balance, onDone: props.onBought });
+                    if (cost() > props.profile.balance) return navigate("/gang-coins/buy");
+                    openModal({ type: "shop_checkout", item: { ...props.item, price: cost() }, balance: props.profile.balance, onDone: props.onBought });
                   }}
                 >
-                  <Trans>Buy</Trans> <GangCoin size={16} /> {props.item.price.toLocaleString()}
+                  <Show when={cost() <= props.profile.balance} fallback={<Trans>Buy Gang Coins</Trans>}><Trans>Buy</Trans> <GangCoin size={16} /> {cost().toLocaleString()}</Show>
                 </button>
               </Show>
               <button
@@ -648,11 +651,11 @@ export function ShopCheckoutModal(props: DialogProps & Modals & { type: "shop_ch
                     : undefined,
                 }}
               >
-                <button class="pay" disabled={!!blocker() || busy()} onClick={buy}>
+                <button class="pay" disabled={busy() || (!short() && !!blocker())} onClick={() => { if (!short()) return buy(); props.onClose(); navigate("/gang-coins/buy"); }}>
                   <Show when={!busy()} fallback={<span class="spin" />}>
                     <GangCoin size={18} />
                   </Show>
-                  {busy() ? t`Buying…` : t`Buy with Gang Coins`}
+                  {short() ? t`Buy Gang Coins` : busy() ? t`Buying…` : t`Buy with Gang Coins`}
                 </button>
               </span>
             </div>

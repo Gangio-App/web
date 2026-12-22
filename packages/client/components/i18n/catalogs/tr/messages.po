@@ -15451,3 +15451,12 @@ msgstr "sunucu-adin"
 
 #~ msgid "Zoom"
 #~ msgstr "Yakınlaştır"
+
+msgid "Buy Gang Coins"
+msgstr "Gang Coin satın al"
+
+msgid "Coin packs are unavailable right now."
+msgstr "Coin paketleri şu anda kullanılamıyor."
+
+msgid "Includes {0} bonus coins"
+msgstr "{0} bonus coin dahil"

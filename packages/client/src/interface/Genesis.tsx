@@ -12,7 +12,8 @@ import { useModals } from "@revolt/modal";
 import { GangCoin } from "@revolt/app/interface/GangCoin";
 import { GENESIS_TIERS, genesisTierIcon, markGenesis } from "@revolt/app/interface/GenesisIcon";
 import { useClient } from "@revolt/client";
-import { sentGenesisGift } from "@revolt/common/lib/gangio";
+import { ShopHero } from "./ShopHero";
+import { fetchShop, sentGenesisGift } from "@revolt/common/lib/gangio";
 import { useState } from "@revolt/state";
 import { Avatar, Header, main } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
@@ -95,6 +96,83 @@ function loadPolarEmbed() {
 /**
  * Genesis: the paid membership, plus coin packs, gifts and codes
  */
+export function BuyGangCoins() {
+  const state = useState();
+  const navigate = useNavigate();
+  const [pick, setPick] = createSignal<string>();
+  const [wallet, { refetch: refresh }] = createResource(() =>
+    fetchShop(state.auth.getSession()?.token).catch(() => null));
+  const [catalog, { refetch }] = createResource(async () => {
+    try {
+      const response = await fetch("/api/billing/public/catalog", { cache: "no-store" });
+      if (response.ok) return await response.json() as Catalog;
+    } catch { /* Retry from the page */ }
+    return null;
+  });
+  const packs = () => Object.entries<Plan>(catalog()?.plans ?? {})
+    .filter(([, p]) => p.kind === "coins" && p.available && p.coins)
+    .sort(([, a], [, b]) => a.coins! - b.coins!);
+  const requested = new URLSearchParams(location.search).get("plan");
+  let opened = false;
+  createEffect(() => {
+    if (!requested || opened || !catalog()?.ready || !packs().some(([key]) => key === requested)) return;
+    opened = true;
+    setPick(requested);
+  });
+  let timer: ReturnType<typeof setTimeout>;
+  onCleanup(() => clearTimeout(timer));
+  function paid() {
+    setPick(undefined);
+    void refresh();
+    clearTimeout(timer);
+    timer = setTimeout(() => void refresh(), 4000);
+  }
+  return (
+    <Base>
+      <Header placement="primary"><GangCoin size={22} /> <Trans>Buy Gang Coins</Trans></Header>
+      <main class={main()}>
+        <Scroll>
+          <ShopHero
+            title={<Trans>Buy Gang Coins</Trans>}
+            lead={<Trans>Top up your wallet for frames, name styles, gifts and server boosts.</Trans>}
+            balance={wallet()?.balance.toLocaleString() ?? "…"}
+            actions={<button class="cta" onClick={() => navigate("/shop")}><Trans>Open Gang Shop</Trans></button>}
+          />
+          <Page>
+            <Section>
+              <h2><Trans>Gang Coin packs</Trans></h2>
+              <Show when={!catalog.loading} fallback={<p role="status">…</p>}>
+                <Show when={catalog()?.ready && packs().length} fallback={
+                  <Notice role="alert">
+                    <Trans>Coin packs are unavailable right now.</Trans>{" "}
+                    <button onClick={() => void refetch()}><Trans>Try again</Trans></button>
+                  </Notice>
+                }>
+                  <div class="packs">
+                    <For each={packs()}>{([key, plan]) =>
+                      <Pack type="button" onClick={() => setPick(key)}>
+                        <GangCoin size={38} />
+                        <strong>{plan.coins!.toLocaleString()} GC</strong>
+                        <span class="bonus">{plan.bonus ? <Trans>Includes {plan.bonus.toLocaleString()} bonus coins</Trans> : "\u00a0"}</span>
+                        <span class="price">{plan.price}</span>
+                      </Pack>
+                    }</For>
+                  </div>
+                </Show>
+              </Show>
+              <button onClick={() => navigate("/shop?tab=earn")}><Trans>Earn coins</Trans></button>
+            </Section>
+          </Page>
+        </Scroll>
+      </main>
+      <Show when={pick()} keyed>{key =>
+        <PurchasePanel planKey={key} plans={catalog()!.plans} trial={false}
+          onClose={() => setPick(undefined)} onPaid={paid} onGenesis={() => setPick(undefined)} />
+      }</Show>
+    </Base>
+  );
+}
+
 export function Genesis() {
   const { t } = useLingui();
   const state = useState();
@@ -173,7 +251,9 @@ export function Genesis() {
   {
     const q = new URLSearchParams(location.search);
     const want = q.has("gift") ? "gift_genesis_1m" : q.get("plan");
-    if (want) {
+    if (want?.startsWith("coins_")) {
+      onMount(() => navigate("/gang-coins/buy?plan=" + encodeURIComponent(want)));
+    } else if (want) {
       let done = false;
       createEffect(() => {
         if (done || !catalog() || me.loading) return;
@@ -249,7 +329,7 @@ export function Genesis() {
   ];
 
 
-  const packs = () => ["coins_1000", "coins_5500", "coins_12000", "coins_26000"];
+
 
   const scrollTo = (id: string, focusId?: string) => {
     const el = document.getElementById(id);
@@ -481,30 +561,6 @@ export function Genesis() {
               <Trans>Free or Genesis</Trans>
             </h2>
             <CompareTable />
-          </Section>
-
-          {/* coin packs */}
-          <Section>
-            <h2>
-              <Trans>Gang Coin packs</Trans>
-            </h2>
-            <p class="sub">
-              <Trans>Top up your wallet for frames, name styles, gifts and server boosts.</Trans>
-            </p>
-            <div class="packs">
-              <For each={packs()}>
-                {(key) => (
-                  <Pack type="button" disabled={!can(key) || !!busy()} onClick={() => setPick(key)}>
-                    <GangCoin size={34} />
-                    <strong>{plan(key)?.coins?.toLocaleString() ?? "—"}</strong>
-                    <Show when={plan(key)?.bonus}>
-                      <span class="bonus">+{plan(key)!.bonus!.toLocaleString()} bonus</span>
-                    </Show>
-                    <span class="price">{plan(key)?.price ?? "—"}</span>
-                  </Pack>
-                )}
-              </For>
-            </div>
           </Section>
 
           <Show when={pick() && catalog() ? pick() : undefined} keyed>
@@ -1541,7 +1597,7 @@ const Section = styled("section", {
     "& .fine": { margin: 0, fontSize: "12px", lineHeight: 1.5, color: "var(--md-sys-color-on-surface-variant)" },
     "& .plans": { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "12px" },
     "& .perks": { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "10px" },
-    "& .packs": { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "10px" },
+    "& .packs": { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 150px), 1fr))", gap: "10px" },
     "& .slots": { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "10px" },
     "&.two": { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "12px" },
   },

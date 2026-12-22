@@ -458,17 +458,12 @@ export function ServerBoost(props: ServerSettingsProps) {
                     />
                   </Show>
                 </div>
-                <Show when={short()}>
-                  <button class="chip" onClick={() => { closeBoost(); goToWallet("/gang-coins"); }}>
-                    Get Gang Coins
-                  </button>
-                </Show>
-                <BoostButton data-confirm={confirm() ? "" : undefined} disabled={busy() || short()} onClick={boost}>
+                <BoostButton data-confirm={confirm() ? "" : undefined} disabled={busy()} onClick={() => { if (!short()) return boost(); closeBoost(); goToWallet("/gang-coins/buy"); }}>
                   <i class="sheen" />
                   <img src={BOOST_BADGE} alt="" />
                   <Show
                     when={!short()}
-                    fallback={<Trans>Not enough coins</Trans>}
+                    fallback={<Trans>Buy Gang Coins</Trans>}
                   >
                     <Show when={confirm()} fallback={<Trans>Donate</Trans>}>
                       <Trans>Tap again to confirm</Trans>

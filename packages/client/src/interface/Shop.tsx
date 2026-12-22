@@ -154,6 +154,7 @@ export function Shop() {
   async function checkoutCart() {
     const items = cart();
     if (!items.length || cartBusy()) return;
+    if (cartTotal() > (profile()?.balance ?? 0)) return buyCoins();
     setCartBusy(true);
     let bought = 0;
     try {
@@ -177,6 +178,22 @@ export function Shop() {
     }
   }
   const [profile, { mutate, refetch }] = createResource(() => fetchShop(token()));
+  const cartKey = () => "gangio:shop-cart:" + client().user?.id;
+  let restored = false;
+  createEffect(() => {
+    const p = profile();
+    if (!p || !client().user || restored) return;
+    restored = true;
+    try {
+      const ids = new Set(JSON.parse(sessionStorage.getItem(cartKey()) || "[]"));
+      setCart(p.items.filter(i => ids.has(i.id) && !p.owned.includes(i.id)));
+    } catch { /* Storage is optional */ }
+  });
+  createEffect(() => {
+    const items = cart();
+    if (!restored || !client().user) return;
+    try { sessionStorage.setItem(cartKey(), JSON.stringify(items.map(i => i.id))); } catch {}
+  });
   const [quests, { mutate: setQuests, refetch: refetchQuests }] = createResource(() =>
     fetchQuests(token()).catch(() => [] as Quest[]),
   );
@@ -278,7 +295,11 @@ export function Shop() {
   /** What you pay: Genesis members get the discount */
   const priceOf = (item: ShopItem) =>
     Math.round(item.price * (1 - (profile()?.genesis_discount ?? 0)));
+  function buyCoins() {
+    navigate("/gang-coins/buy");
+  }
   const checkout = (item: ShopItem) =>
+    priceOf(item) > (profile()?.balance ?? 0) ? buyCoins() :
     openModal({
       type: "shop_checkout",
       item: { ...item, price: priceOf(item) },
@@ -288,6 +309,7 @@ export function Shop() {
   const buyBundle = (b: ShopBundle) => {
     const p = profile();
     if (!p) return;
+    if (bundlePrice(p, b) > p.balance) return buyCoins();
     const items = bundleItems(p, b);
     const face = items.find((i) => i.type === "frame") ?? items[0];
     openModal({
@@ -357,10 +379,6 @@ export function Shop() {
       default:
         return t`Legendary`;
     }
-  };
-  const needText = (n: number) => {
-    const missing = n.toLocaleString();
-    return t`Need ${missing} more`;
   };
   const equippedText = (name: string) => t`${name} equipped!`;
   const boughtText = (name: string) => t`You got ${name}! It's on your avatar now.`;
@@ -484,12 +502,12 @@ export function Shop() {
               fallback={
                 <>
                   <Action
-                    data-kind={missing() > 0 ? "locked" : "buy"}
-                    disabled={missing() > 0 || busy() === props.item.id}
+                    data-kind="buy"
+                    disabled={busy() === props.item.id}
                     onClick={props.onBuy}
                   >
                     <Show when={missing() > 0} fallback={<Trans>Purchase</Trans>}>
-                      {needText(missing())}
+                      <Trans>Buy Gang Coins</Trans>
                     </Show>
                   </Action>
                   <Tooltip
@@ -708,11 +726,11 @@ export function Shop() {
           <div class="right">
             <Show when={profile()}>
               {(p) => (
-                <Tooltip content={() => t`Your Gang Coins`} placement="bottom" aria={t`Your Gang Coins`}>
-                  <span class="wallet">
+                <Tooltip content={() => t`Buy Gang Coins`} placement="bottom" aria={t`Buy Gang Coins`}>
+                  <button type="button" class="wallet" onClick={buyCoins} aria-label={t`Buy Gang Coins`}>
                     <Coin size={16} />
                     <CountUp value={p().balance} />
-                  </span>
+                  </button>
                 </Tooltip>
               )}
             </Show>
@@ -752,6 +770,7 @@ export function Shop() {
                 <ShopHero
                   balance={<CountUp value={p().balance} />}
                   genesis={!!p().genesis_discount}
+                  actions={<button class="cta" onClick={buyCoins}><Trans>Buy Gang Coins</Trans></button>}
                   onGenesis={() => navigate("/genesis")}
                 />
               </Show>
@@ -1107,11 +1126,11 @@ export function Shop() {
                             when={p().owned.includes(item().id)}
                             fallback={
                               <Action
-                                data-kind={p().balance >= priceOf(item()) ? "buy" : "locked"}
-                                disabled={p().balance < priceOf(item()) || busy() === item().id}
+                                data-kind="buy"
+                                disabled={busy() === item().id}
                                 onClick={() => checkout(item())}
                               >
-                                <Coin size={14} /> {priceOf(item()).toLocaleString()}
+                                <Show when={p().balance >= priceOf(item())} fallback={<Trans>Buy Gang Coins</Trans>}><Coin size={14} /> {priceOf(item()).toLocaleString()}</Show>
                               </Action>
                             }
                           >
@@ -1441,7 +1460,7 @@ export function Shop() {
                     <button
                       type="button"
                       class="buy"
-                      disabled={cartBusy() || cartTotal() > (profile()?.balance ?? 0)}
+                      disabled={cartBusy()}
                       onClick={checkoutCart}
                     >
                       <Show
@@ -1450,7 +1469,7 @@ export function Shop() {
                       >
                         <Show
                           when={cartTotal() <= (profile()?.balance ?? 0)}
-                          fallback={<Trans>Not enough coins</Trans>}
+                          fallback={<Trans>Buy Gang Coins</Trans>}
                         >
                           <Trans>Purchase</Trans>
                         </Show>

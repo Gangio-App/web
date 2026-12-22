@@ -15577,3 +15577,12 @@ msgstr "your-name"
 
 #~ msgid "Zoom"
 #~ msgstr "Zoom"
+
+msgid "Buy Gang Coins"
+msgstr "Buy Gang Coins"
+
+msgid "Coin packs are unavailable right now."
+msgstr "Coin packs are unavailable right now."
+
+msgid "Includes {0} bonus coins"
+msgstr "Includes {0} bonus coins"
