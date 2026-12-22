@@ -532,7 +532,9 @@ export function MessageComposition(props: Props) {
       />
       <For each={draft().replies ?? []}>
         {(reply) => {
-          const message = client()!.messages.get(reply.id);
+          // after a refresh the draft is back before its message is
+          const message = () => client()!.messages.get(reply.id);
+          if (!message()) props.channel.fetchMessage(reply.id).catch(() => {});
 
           /**
            * Toggle mention on reply
@@ -550,11 +552,11 @@ export function MessageComposition(props: Props) {
 
           return (
             <MessageReplyPreview
-              message={message}
+              message={message()}
               mention={reply.mention}
               toggle={toggle}
               dismiss={dismiss}
-              self={message?.authorId === client()!.user!.id}
+              self={message()?.authorId === client()!.user!.id}
             />
           );
         }}

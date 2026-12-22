@@ -36,6 +36,7 @@ export const Base = styled("div", {
     ...typography.raw({ class: "_messages" }),
     maxHeight: "1.5em",
     overflow: "hidden",
+    whiteSpace: "nowrap",
     minWidth: 0,
     flexGrow: 1,
     display: "flex",
