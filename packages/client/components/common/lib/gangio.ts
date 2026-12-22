@@ -314,8 +314,10 @@ export const profileEffectOf = (item?: ShopItem | null): ProfileEffectInfo | und
   return { key, url: `/shop-assets/profile-effects/${key}` };
 };
 
-/** A still picture of an effect for shop tiles, if it has frames */
+/** A still picture of an effect for tiles, if it has one */
 export const effectPoster = (info?: ProfileEffectInfo) => {
+  // a clip has its icon beside it, under the same name
+  if (info?.key.endsWith(".webm")) return info.url.replace(/\.webm$/, ".webp");
   const frame = info && POSTER_FRAMES[info.key];
   return frame ? `${info.url}/${frame}.webp` : undefined;
 };
