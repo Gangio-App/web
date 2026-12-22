@@ -56,6 +56,7 @@ import { ShopBar, ShopTabs } from "./ShopBar";
 import { FilterBar, NO_FILTERS, type Filters, type ShopColor, filtering, fold, kindOf, passes, sorted, useShopWords } from "./ShopFilters";
 import { SceneArt, ShopHero } from "./ShopHero";
 import { BundlePage, BundleSection, BundleTile, ProfileShowcase, bundleItems, bundlePrice } from "./ShopBundles";
+import { HelmetBand } from "./ShopHelmets";
 import { CountryBand, PlatePreview } from "./ShopNameplates";
 import { VibeEmojis, VibeText } from "@revolt/app/interface/vibes/VibeEmojis";
 import { fetchMyVibe, rememberVibe, saveVibe } from "@revolt/common/lib/vibes";
@@ -320,6 +321,7 @@ export function Shop() {
     items.filter((i) => passes(i, filters(), priceOf(i), p.owned.includes(i.id), p.balance));
   const ofType = (p: ShopProfile, type: ShopItem["type"]) =>
     sorted(passing(p, p.items.filter((i) => i.type === type)), filters().sort);
+  const helmets = (p: ShopProfile) => p.items.filter((i) => i.collection === "helmets");
   /** Four frames sold on their own for the nth gap between bundles, cheapest first */
   let ownedAtOpen: Set<string> | undefined;
   const framesBetween = (p: ShopProfile, n: number) => {
@@ -841,6 +843,16 @@ export function Shop() {
                               <BundleSection p={p()} bundle={b} onOpen={() => navigate(`/shop/${b.id}`)} onBuy={() => buyBundle(b)} onGift={() => giftBundle(b)}>
                                 <For each={bundleItems(p(), b)}>{(item, i) => <AnyCard p={p()} item={item} index={i()} />}</For>
                               </BundleSection>
+                              {/* the helmets, right after the first set */}
+                              <Show when={n() === 0 && helmets(p()).length}>
+                                <HelmetBand
+                                  items={helmets(p())}
+                                  owned={p().owned}
+                                  onSeeAll={() => setQuery("helmet")}
+                                >
+                                  {(item, i) => <AnyCard p={p()} item={item} index={i} />}
+                                </HelmetBand>
+                              </Show>
                               {/* a row of single frames after every second set */}
                               <Show when={n() % 2 === 1 && framesBetween(p(), (n() - 1) / 2).length}>
                                 <section>

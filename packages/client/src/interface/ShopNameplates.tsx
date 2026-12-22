@@ -166,7 +166,7 @@ export function CountryBand(props: {
   );
 }
 
-const Band = styled("section", {
+export const Band = styled("section", {
   base: {
     position: "relative",
     isolation: "isolate",
@@ -174,6 +174,7 @@ const Band = styled("section", {
     flexDirection: "column",
     gap: "22px",
     padding: "28px",
+    color: "var(--md-sys-color-on-surface)",
     borderRadius: "24px",
     overflow: "hidden",
     background:
@@ -208,7 +209,7 @@ const Band = styled("section", {
     },
     "& h2": { margin: 0, fontSize: "38px", lineHeight: 1.05, fontWeight: 900, letterSpacing: "-0.02em" },
     "& p": { margin: 0, fontSize: "14.5px", lineHeight: 1.5, color: "var(--md-sys-color-on-surface-variant)" },
-    "& .meta": { display: "flex", alignItems: "center", gap: "10px", marginTop: "6px" },
+    "& .meta": { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px", marginTop: "6px", whiteSpace: "nowrap" },
     "& .price": {
       display: "inline-flex",
       alignItems: "center",

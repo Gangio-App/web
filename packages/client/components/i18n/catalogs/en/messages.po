@@ -139,6 +139,26 @@ msgstr "{0} changed the channel icon"
 msgid "{0} days left"
 msgstr "{0} days left"
 
+#: src/interface/ShopHelmets.tsx
+msgid "Helmets"
+msgstr "Helmets"
+
+#. placeholder {0}: count()
+#: src/interface/ShopHelmets.tsx
+msgid "They cover your avatar, then open up to show it. {0} helmets to collect."
+msgstr "They cover your avatar, then open up to show it. {0} helmets to collect."
+
+#. placeholder {0}: lowest()
+#: src/interface/ShopHelmets.tsx
+msgid "From {0}"
+msgstr "From {0}"
+
+#. placeholder {0}: have()
+#. placeholder {1}: count()
+#: src/interface/ShopHelmets.tsx
+msgid "{0} of {1} owned"
+msgstr "{0} of {1} owned"
+
 #. placeholder {0}: price()
 #: src/interface/ShopNameplates.tsx
 msgid "{0} each"

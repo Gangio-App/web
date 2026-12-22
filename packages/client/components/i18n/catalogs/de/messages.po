@@ -131,6 +131,26 @@ msgstr ""
 msgid "{0} days left"
 msgstr ""
 
+#: src/interface/ShopHelmets.tsx
+msgid "Helmets"
+msgstr "Helme"
+
+#. placeholder {0}: count()
+#: src/interface/ShopHelmets.tsx
+msgid "They cover your avatar, then open up to show it. {0} helmets to collect."
+msgstr "Sie verdecken deinen Avatar und öffnen sich dann. {0} Helme zum Sammeln."
+
+#. placeholder {0}: lowest()
+#: src/interface/ShopHelmets.tsx
+msgid "From {0}"
+msgstr "Ab {0}"
+
+#. placeholder {0}: have()
+#. placeholder {1}: count()
+#: src/interface/ShopHelmets.tsx
+msgid "{0} of {1} owned"
+msgstr "{0} von {1} im Besitz"
+
 #. placeholder {0}: price()
 #: src/interface/ShopNameplates.tsx
 msgid "{0} each"
