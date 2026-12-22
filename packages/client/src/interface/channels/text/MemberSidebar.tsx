@@ -130,11 +130,32 @@ function isOnline(user?: User) {
   return !!user?.online && user.presence !== "Invisible";
 }
 
+const byName = new Intl.Collator();
+
+/**
+ * Everyone sharing their screen: worked out once per list, not once per row
+ */
+function useSharers() {
+  const client = useClient();
+  return createMemo(
+    () => {
+      const ids = new Set<string>();
+      for (const channel of client()?.channels.toList() ?? [])
+        for (const [id, participant] of channel.voiceParticipants ?? [])
+          if (participant.isScreensharing()) ids.add(id);
+      return ids;
+    },
+    undefined,
+    { equals: (a, b) => a.size === b.size && [...a].every((id) => b.has(id)) },
+  );
+}
+
 /**
  * Server Member Sidebar
  */
 export function ServerMemberSidebar(props: Props) {
   const client = useClient();
+  const sharers = useSharers();
   const { t } = useLingui();
 
   // todo: useQuery
@@ -237,9 +258,10 @@ export function ServerMemberSidebar(props: Props) {
       ...entry,
       members: [...entry.members].sort(
         (a, b) =>
-          (a.nickname ?? a.user?.displayName)?.localeCompare(
+          byName.compare(
+            a.nickname ?? a.user?.displayName ?? "",
             b.nickname ?? b.user?.displayName ?? "",
-          ) || 0,
+          ),
       ),
     }));
   });
@@ -296,16 +318,9 @@ export function ServerMemberSidebar(props: Props) {
     return elements;
   });
 
-  const onlineMembers = createMemo(() => {
-    const cl = client();
-    if (!cl || !cl.serverMembers) return 0;
-    return cl.serverMembers.filter(
-      (member) =>
-        (member.id.server === props.channel.serverId &&
-          isOnline(member.user)) ||
-        false,
-    ).length;
-  });
+  const onlineMembers = createMemo(
+    () => stage1()[0].filter((member) => isOnline(member.user)).length,
+  );
 
   const onlineText = () => {
     const count = onlineMembers();
@@ -348,6 +363,7 @@ export function ServerMemberSidebar(props: Props) {
                 <Match when={item.item.t === 1}>
                   <Member
                     member={(item.item as { member: ServerMember }).member}
+                    sharers={sharers()}
                   />
                 </Match>
               </Switch>
@@ -363,6 +379,7 @@ export function ServerMemberSidebar(props: Props) {
  * Group Member Sidebar
  */
 export function GroupMemberSidebar(props: Props) {
+  const sharers = useSharers();
   const { t } = useLingui();
   const membersText = () => {
     const count = props.channel.recipientIds.size;
@@ -379,7 +396,7 @@ export function GroupMemberSidebar(props: Props) {
       <Deferred>
         <VirtualContainer
           items={props.channel.recipients.toSorted((a, b) =>
-            a.displayName.localeCompare(b.displayName),
+            byName.compare(a.displayName, b.displayName),
           )}
           scrollTarget={props.scrollTargetElement}
           itemSize={{ height: 48 }}
@@ -391,7 +408,7 @@ export function GroupMemberSidebar(props: Props) {
                 width: "100%",
               }}
             >
-              <Member user={item.item} />
+              <Member user={item.item} sharers={sharers()} />
             </div>
           )}
         </VirtualContainer>
@@ -490,6 +507,25 @@ const MemberRow = styled("div", {
       background: "color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent)",
     },
     "& ._status": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& .status-container": {
+      position: "relative",
+      display: "flex",
+      alignItems: "center",
+      gap: "6px",
+      width: "100%",
+      overflow: "hidden",
+      whiteSpace: "nowrap",
+      cursor: "default",
+    },
+    "& .status-content": {
+      display: "flex",
+      alignItems: "center",
+      gap: "6px",
+      flexShrink: 0,
+      width: "max-content",
+      transition: "transform 2.5s ease-in-out",
+    },
+    "& .status-container:hover .status-content": { transform: "translateX(var(--marquee-dist, 0px))" },
     "&:has(> [data-nameplate])": {
       color: "#fff",
       "--md-sys-color-on-surface": "#fff",
@@ -504,7 +540,7 @@ const MemberRow = styled("div", {
 /**
  * Member
  */
-function Member(props: { user?: User; member?: ServerMember }) {
+function Member(props: { user?: User; member?: ServerMember; sharers: Set<string> }) {
   const { t } = useLingui();
 
   /**
@@ -593,49 +629,18 @@ function Member(props: { user?: User; member?: ServerMember }) {
     }
   };
 
-  const statusMarqueeStyles = `
-    .status-container {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      width: 100%;
-      overflow: hidden;
-      white-space: nowrap;
-      position: relative;
-    }
-    .status-content {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transition: transform 2.5s ease-in-out;
-      flex-shrink: 0;
-      width: max-content;
-    }
-    .marquee-enabled:hover .status-content {
-      transform: translateX(var(--marquee-dist, 0px));
-    }
-  `;
-
   let statusContainerRef: HTMLDivElement | undefined;
   let statusContentRef: HTMLDivElement | undefined;
-  const [isOverflowing, setIsOverflowing] = createSignal(false);
 
-  createEffect(() => {
-    // Re-check overflow whenever the status changes
-    const s = status();
-    if (statusContainerRef && statusContentRef) {
-      const containerWidth = statusContainerRef.offsetWidth;
-      const contentWidth = statusContentRef.scrollWidth;
-      const overflow = contentWidth > containerWidth;
-      setIsOverflowing(overflow);
-      
-      if (overflow) {
-        statusContainerRef.style.setProperty('--marquee-dist', `-${contentWidth - containerWidth + 8}px`);
-      } else {
-        statusContainerRef.style.setProperty('--marquee-dist', '0px');
-      }
-    }
-  });
+  /**
+   * A long status slides while hovered. Measured only then: doing it for every
+   * row while the list was being built froze the page on slower computers.
+   */
+  const measureStatus = () => {
+    if (!statusContainerRef || !statusContentRef) return;
+    const over = statusContentRef.scrollWidth - statusContainerRef.offsetWidth;
+    statusContainerRef.style.setProperty("--marquee-dist", over > 0 ? `-${over + 8}px` : "0px");
+  };
 
   // IMPORTANT: Member rows are virtualised/reused. Reset and re-poll when the user changes.
   createEffect(() => {
@@ -669,12 +674,7 @@ function Member(props: { user?: User; member?: ServerMember }) {
     const id = u()?.id;
     if (id) onCleanup(watchActivity(id));
   });
-  const sharing = createMemo(() => {
-    const id = u()?.id;
-    if (!id) return false;
-    const channel = client().channels.find((c) => c.voiceParticipants?.has(id));
-    return !!channel?.voiceParticipants.get(id)?.isScreensharing();
-  });
+  const sharing = () => props.sharers.has(u()?.id ?? "");
   const streamStatus = () => {
     const id = u()?.id;
     if (!id) return null;
@@ -869,10 +869,9 @@ function Member(props: { user?: User; member?: ServerMember }) {
               <OverflowingText class={typography({ class: "_status" })}>
                 <div
                   ref={statusContainerRef}
-                  class={`status-container ${isOverflowing() ? "marquee-enabled" : ""}`}
-                  style={{ display: "flex", "align-items": "center", gap: "6px", cursor: "default" }}
+                  class="status-container"
+                  onPointerEnter={measureStatus}
                 >
-                  <style>{statusMarqueeStyles}</style>
                   <div ref={statusContentRef} class="status-content">
                     {activityIcon()}
                     <TextWithEmoji content={status()!} />

@@ -1,6 +1,32 @@
-import { JSX, createSignal, onCleanup, onMount } from "solid-js";
+import { JSX, batch, createSignal, onCleanup, onMount } from "solid-js";
 
 import { css } from "styled-system/css";
+
+/**
+ * Measuring right after changing the page makes the browser lay it out again,
+ * and a list did that once per name. All names waiting are now measured
+ * together, then all are changed together: one layout for the whole list.
+ */
+type Measure = () => (() => void) | undefined;
+const mounted = new Set<Measure>();
+const waiting = new Set<Measure>();
+
+function flush() {
+  const all = [...waiting];
+  waiting.clear();
+  const changes = all.map((measure) => measure());
+  batch(() => changes.forEach((change) => change?.()));
+}
+
+function measureSoon(measure: Measure, when: (run: () => void) => void) {
+  if (!waiting.size) when(flush);
+  waiting.add(measure);
+}
+
+// name fonts load late and change the width
+document.fonts?.addEventListener("loadingdone", () =>
+  mounted.forEach((measure) => measureSoon(measure, requestAnimationFrame)),
+);
 
 /**
  * Single-line text that shrinks to fit the room left in its row
@@ -28,23 +54,27 @@ export function FitText(props: { children: JSX.Element; min?: number; style?: JS
     return row.clientWidth - padding - used - gap * Math.max(0, count - 1);
   }
 
-  function fit() {
-    if (!outer || !inner) return;
+  const fit: Measure = () => {
+    if (!outer?.isConnected || !inner) return;
     const current = scale();
     const natural = inner.offsetWidth / current;
     if (!natural) return;
     const next = Math.max(props.min ?? 0.72, Math.min(1, (room() - 1) / natural));
-    if (Math.abs(next - current) > 0.01) setScale(next);
-  }
+    if (Math.abs(next - current) > 0.01) return () => setScale(next);
+  };
 
   onMount(() => {
-    const observer = new ResizeObserver(() => requestAnimationFrame(fit));
+    const observer = new ResizeObserver(() => measureSoon(fit, requestAnimationFrame));
     observer.observe(outer);
     if (outer.parentElement) observer.observe(outer.parentElement);
-    // name fonts load late and change the width
-    document.fonts?.ready.then(fit);
-    fit();
-    onCleanup(() => observer.disconnect());
+    mounted.add(fit);
+    // still before the first paint, so names do not jump
+    measureSoon(fit, queueMicrotask);
+    onCleanup(() => {
+      observer.disconnect();
+      mounted.delete(fit);
+      waiting.delete(fit);
+    });
   });
 
   return (

@@ -170,7 +170,9 @@ export function VoiceCallCardContext(props: { children: JSX.Element }) {
   function update(next?: NewState) {
     // untracked: callers run inside effects and must not re-run on our own state
     const switching = untrack(() => state().type === "fixed") !== !!next;
-    if (!switching || !document.startViewTransition) {
+    // outside a call there is no card to move, and a transition freezes the page
+    // while it takes pictures of the whole window
+    if (!switching || !untrack(() => voice.room()) || !document.startViewTransition) {
       updateState(next);
       return;
     }
