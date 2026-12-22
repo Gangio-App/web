@@ -1,10 +1,9 @@
-import { Match, Show, Switch } from "solid-js";
+import { Show } from "solid-js";
 
-import { Trans } from "@lingui-solid/solid/macro";
+import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import type { Message } from "stoat.js";
 import { styled } from "styled-system/jsx";
 
-import { Row } from "@revolt/ui/components/layout";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { MessageReply } from "../elements";
@@ -37,65 +36,59 @@ interface Props {
 }
 
 /**
- * Left side "replying to" text
+ * Bar tucked behind the top edge of the chat box, so the two read as one piece
  */
-const ReplyTo = styled("span", {
-  base: {
-    flexShrink: 0,
-  },
-});
-
-/**
- * Mention toggle
- */
-const MentionToggle = styled("a", {
+const Base = styled("div", {
   base: {
     display: "flex",
-    flexShrink: 0,
     alignItems: "center",
-    flexDirection: "row",
-    textTransform: "uppercase",
-    gap: "var(--gap-sm)",
-    cursor: "pointer",
-  },
-  variants: {
-    mention: {
-      false: {
-        color: "var(--md-sys-color-outline)",
-      },
-    },
-  },
-});
-
-/**
- * Dismiss reply button
- */
-const Dismiss = styled("a", {
-  base: {
-    display: "grid",
-    placeItems: "center",
-    cursor: "pointer",
-  },
-});
-
-/**
- * Preview container
- */
-const Base = styled(Row, {
-  base: {
-    fontSize: "0.8em",
+    gap: "8px",
+    minWidth: 0,
+    flexShrink: 0,
     userSelect: "none",
 
-    marginBlockEnd: "var(--gap-md)",
-    padding: "var(--gap-md) var(--gap-lg)",
-    borderRadius: "var(--borderRadius-lg)",
+    // the chat box's rounded corners lie over the extra 12px at the bottom
+    marginBlockEnd: "-12px",
+    padding: "5px 8px 17px 14px",
+    borderRadius: "12px 12px 0 0",
 
-    background: "var(--md-sys-color-primary-container)",
-    color: "var(--md-sys-color-on-primary-container)",
+    fontSize: "13px",
+    color: "var(--md-sys-color-on-surface-variant)",
+    background: "var(--md-sys-color-surface-container)",
+    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent)",
+    animation: "gangioFadeUp 0.16s ease-out",
 
-    "& a:hover": {
-      filter: "brightness(1.2)",
+    // several replies stack; only the lowest one goes behind the box
+    "&:has(+ [data-reply-bar])": { marginBlockEnd: 0, paddingBlockEnd: "5px" },
+    "[data-reply-bar] + &": { borderRadius: 0 },
+
+    "& .lead": { display: "inline-flex", alignItems: "center", gap: "8px", flexShrink: 0, fontWeight: 500 },
+    "& .message": { flex: 1, minWidth: 0, display: "flex", fontSize: "13px", opacity: 0.95 },
+    "& button": {
+      display: "inline-flex",
+      alignItems: "center",
+      justifyContent: "center",
+      flexShrink: 0,
+      height: "26px",
+      minWidth: "26px",
+      padding: 0,
+      gap: "4px",
+      border: "none",
+      borderRadius: "8px",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "12px",
+      fontWeight: 700,
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "transparent",
+      transition: "color 0.15s, background 0.15s",
     },
+    "& button:is(:hover, :focus-visible)": {
+      color: "var(--md-sys-color-on-surface)",
+      background: "color-mix(in srgb, var(--md-sys-color-on-surface) 9%, transparent)",
+    },
+    "& .mention": { padding: "0 8px" },
+    "& .mention[aria-pressed=true]": { color: "var(--md-sys-color-primary)" },
   },
 });
 
@@ -103,29 +96,27 @@ const Base = styled(Row, {
  * Preview of message reply
  */
 export function MessageReplyPreview(props: Props) {
+  const { t } = useLingui();
   return (
-    <Base gap="md" align>
-      <ReplyTo>
+    <Base data-reply-bar="">
+      <span class="lead">
+        <Symbol size={16}>reply</Symbol>
         <Trans>Replying to</Trans>
-      </ReplyTo>
-      <MessageReply message={props.message} noDecorations />
-      <Row gap="lg" align>
-        <Show when={!props.self}>
-          <MentionToggle mention={props.mention} onClick={props.toggle}>
-            <Symbol size={16}>alternate_email</Symbol>
-            <Switch fallback={<Trans>Off</Trans>}>
-              <Match when={props.mention}>
-                <Trans>On</Trans>
-              </Match>
-            </Switch>
-          </MentionToggle>
-        </Show>
-        <Dismiss onClick={props.dismiss}>
-          <Symbol size={16} fill>
-            cancel
-          </Symbol>
-        </Dismiss>
-      </Row>
+      </span>
+      <div class="message">
+        <MessageReply message={props.message} noDecorations />
+      </div>
+      <Show when={!props.self}>
+        <button type="button" class="mention" aria-pressed={props.mention} onClick={() => props.toggle()}>
+          <Symbol size={16}>alternate_email</Symbol>
+          <Show when={props.mention} fallback={<Trans>Off</Trans>}>
+            <Trans>On</Trans>
+          </Show>
+        </button>
+      </Show>
+      <button type="button" aria-label={t`Cancel`} onClick={() => props.dismiss()}>
+        <Symbol size={18}>close</Symbol>
+      </button>
     </Base>
   );
 }

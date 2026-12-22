@@ -4,12 +4,14 @@ import { Portal } from "solid-js/web";
 import { Trans } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
+import { useVoice } from "@revolt/rtc";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { pendingUpdate } from "./serviceWorkerInterface";
 
 const BUILD: string | undefined = import.meta.env.VITE_GANGIO_BUILD;
 const CHECK_EVERY = 3 * 60e3;
+const RELOADED_AT = "gangio:reloaded-for-update";
 
 /**
  * Throw away the service worker and its caches, then load the page fresh:
@@ -34,6 +36,7 @@ export function UpdatePrompt() {
   const [next, setNext] = createSignal<string>();
   const [hidden, setHidden] = createSignal(false);
   const [busy, setBusy] = createSignal(false);
+  const voice = useVoice();
 
   async function check() {
     if (!BUILD || document.visibilityState === "hidden") return;
@@ -49,8 +52,27 @@ export function UpdatePrompt() {
     }
   }
 
+  /**
+   * A deploy removes the old build's files, so a page this tab hasn't opened yet
+   * can no longer load: it would stay blank. Load the new build instead, but
+   * never hang up a call for it, and don't loop if the file is really missing.
+   */
+  function outdated() {
+    const last = Number(sessionStorage.getItem(RELOADED_AT) ?? 0);
+    if (voice?.channel() || Date.now() - last < 60e3) {
+      setHidden(false);
+      setNext((n) => n ?? "");
+      check();
+      return;
+    }
+    sessionStorage.setItem(RELOADED_AT, String(Date.now()));
+    hardReload();
+  }
+
   onMount(() => {
     if (!import.meta.env.PROD) return;
+    window.addEventListener("vite:preloadError", outdated);
+    onCleanup(() => window.removeEventListener("vite:preloadError", outdated));
     const first = setTimeout(check, 20e3);
     const timer = setInterval(check, CHECK_EVERY);
     const visible = () => document.visibilityState === "visible" && check();

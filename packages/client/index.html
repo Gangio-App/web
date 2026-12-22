@@ -126,6 +126,8 @@
     <style>
       /* the app scrolls inside its own panels, never the page (popouts and effects can overhang the window) */
       html, body { overflow: hidden; overscroll-behavior: none; }
+      /* the app root is fixed, so without a height the body is 0px tall and cuts off every animated popout */
+      html, body { height: 100%; }
     </style>
   </head>
   <body>

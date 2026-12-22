@@ -170,9 +170,10 @@ export function MessageReply(props: Props) {
 
 const ReplyContent = styled("div", {
   base: {
-    display: "flex",
+    // plain blocks with the paragraphs inline: flex items can't end in an ellipsis
+    "& p": { display: "inline", margin: 0 },
+    minWidth: 0,
     overflow: "hidden",
-    alignItems: "center",
     whiteSpace: "nowrap",
     textOverflow: "ellipsis",
   },

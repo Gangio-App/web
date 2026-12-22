@@ -116,7 +116,8 @@ function Picker(
 
   const position = useFloating(() => props.anchor(), floating, {
     placement: "top-end",
-    middleware: [offset(5), flip(), shift()],
+    // it is taller than the space beside most messages: slide it along both ways to stay on screen
+    middleware: [offset(5), flip(), shift({ crossAxis: true, padding: 8 })],
   });
 
   const { t } = useLingui();
