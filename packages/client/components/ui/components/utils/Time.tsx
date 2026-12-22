@@ -1,4 +1,4 @@
-import { type JSX, createSignal, onCleanup } from "solid-js";
+import { type JSX, createEffect, createMemo, createSignal, onCleanup } from "solid-js";
 
 import { useTime } from "@revolt/i18n";
 
@@ -63,18 +63,34 @@ export function formatTime(
   }
 }
 
+/**
+ * One clock for every text that ages ("5 minutes ago"). Each time on screen
+ * used to run its own timer every second, even plain ones that never change.
+ */
+const CLOCK_MS = 5_000;
+const [now, setNow] = createSignal(0);
+let followers = 0;
+let clock: ReturnType<typeof setInterval> | undefined;
+
+function followClock() {
+  if (!followers++) clock = setInterval(() => setNow(Date.now()), CLOCK_MS);
+  return () => {
+    if (!--followers) clearInterval(clock);
+  };
+}
+
 export function Time(props: Props) {
   const dayjs = useTime();
-  const [time, setTime] = createSignal(formatTime(dayjs, props));
+  const ages = () => props.format === "relative" || props.format === "calendar";
 
-  const timer = setInterval(() => {
-    const value = formatTime(dayjs, props);
-    if (value !== time()) {
-      setTime(value);
-    }
-  }, 1000);
+  createEffect(() => {
+    if (ages()) onCleanup(followClock());
+  });
 
-  onCleanup(() => clearInterval(timer));
+  const time = createMemo(() => {
+    if (ages()) now();
+    return formatTime(dayjs, props);
+  });
 
   return (
     <time

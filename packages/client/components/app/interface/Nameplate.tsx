@@ -55,7 +55,7 @@ function Plate(props: { url: string; playing?: boolean; hoverHost?: string; dim?
 
   return (
     <Box aria-hidden="true" data-nameplate="" data-dim={props.dim ? (props.dim === "strong" ? "strong" : "") : undefined}>
-      <video ref={video} src={props.url} muted loop playsinline preload="auto" disablepictureinpicture />
+      <video ref={video} src={props.url} muted loop playsinline preload="metadata" disablepictureinpicture />
     </Box>
   );
 }

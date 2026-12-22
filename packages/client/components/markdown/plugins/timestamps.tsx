@@ -1,4 +1,4 @@
-import { createEffect, createSignal } from "solid-js";
+import { createEffect, createSignal, onCleanup } from "solid-js";
 
 import { type Dayjs } from "dayjs";
 import type { Handler } from "mdast-util-to-hast";
@@ -38,7 +38,7 @@ export function RenderTimestamp(props: { format: string; date: Dayjs }) {
     // Update every second if we are rendering relative time
     if (props.format === "R") {
       const interval = setInterval(update, 1000);
-      return () => clearInterval(interval);
+      onCleanup(() => clearInterval(interval));
     }
   });
 
