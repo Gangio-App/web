@@ -138,39 +138,78 @@
       }
       #boot.leaving { opacity: 0; pointer-events: none; }
       /* the first frame is written in, so the G is there before the animation has arrived */
-      #boot .puff { width: 132px; height: 132px; background: center / contain no-repeat; }
-      #boot .puff img { display: block; width: 100%; height: 100%; }
+      #boot .mark { width: 132px; height: 132px; background: center / contain no-repeat; }
+      #boot .mark img { display: block; width: 100%; height: 100%; }
+      #boot .fact { box-sizing: border-box; width: min(440px, 100vw); min-height: 74px; margin: 10px 0 0; padding: 0 24px; text-align: center; font-size: 15px; font-weight: 500; line-height: 1.45; }
+      #boot .fact b { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 700; color: color-mix(in srgb, currentColor 62%, transparent); }
       #boot .track { width: 160px; height: 4px; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, currentColor 14%, transparent); }
       #boot .track i { display: block; width: 40%; height: 100%; border-radius: 4px; background: #7C5CFF; animation: boot-bar 1.2s cubic-bezier(.6,0,.4,1) infinite; }
       #boot .slow { display: none; flex-direction: column; align-items: center; gap: 14px; text-align: center; padding: 0 24px; }
-      #boot[data-slow] .slow { display: flex; }
+      #boot[data-slow]:not([data-started]) .slow { display: flex; }
       #boot button { -webkit-app-region: no-drag; font: inherit; color: #fff; background: #7C5CFF; border: 0; border-radius: 8px; padding: 9px 18px; cursor: pointer; }
       @keyframes boot-bar { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
       /* the still G is enough for people who prefer less motion */
-      @media (prefers-reduced-motion: reduce) { #boot .puff img { display: none; } }
+      @media (prefers-reduced-motion: reduce) { #boot .mark img { display: none; } }
     </style>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run Gangio. Gangio is a free voice, video, and group chat app for gamers and communities.<style>#boot { display: none !important; }</style></noscript>
-    <div id="boot" role="status" aria-label="Loading Gangio">
-        <div class="puff" style="background-image: url(data:image/webp;base64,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)">
-          <img src="/assets/web/boot/boot.webp" alt="" fetchpriority="high" onload="this.parentNode.style.backgroundImage = 'none'" onerror="this.remove()" />
+    <div id="boot" role="status" aria-label="Loading Gangio" aria-live="off">
+        <div class="mark" style="background-image: url(data:image/webp;base64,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)">
+          <img src="/assets/web/boot/warp.webp" alt="" fetchpriority="high" onload="this.parentNode.style.backgroundImage = 'none'" onerror="this.remove()" />
         </div>
         <div class="track"><i></i></div>
+        <p class="fact"><b></b><span></span></p>
         <div class="slow"><span>This is taking longer than usual.</span><button type="button" onclick="location.reload()">Try again</button></div>
     </div>
     <script>
       (function () {
-        var boot = document.getElementById("boot");
+        var boot = document.getElementById("boot"), saved;
         try {
-          var saved = JSON.parse(localStorage.getItem("gangio.boot"));
+          saved = JSON.parse(localStorage.getItem("gangio.boot"));
           boot.style.setProperty("--boot-bg", saved[0]);
           boot.style.setProperty("--boot-fg", saved[1]);
         } catch (e) { /* first start: the default colours */ }
-        if (/^tr/i.test(navigator.language)) {
-          boot.querySelector("span").textContent = "Bu her zamankinden uzun sürüyor.";
+        // the language picked in the app, or the browser's before the first visit
+        var turkish = /^tr/i.test((saved && saved[2]) || navigator.language);
+        if (turkish) {
+          boot.querySelector(".slow span").textContent = "Bu her zamankinden uzun sürüyor.";
           boot.querySelector("button").textContent = "Tekrar dene";
         }
+        var facts = turkish ? [
+          "Ahtapotların üç kalbi ve mavi kanı vardır.",
+          "Muz botanikte bir üzümsü meyvedir, çilek ise değildir.",
+          "İlk bilgisayar faresinin gövdesi tahtadandı.",
+          "Venüs'te bir gün, bir yıldan uzun sürer.",
+          "Vombatların kakası küp şeklindedir.",
+          "Su samurları uyurken akıntıda ayrılmamak için bazen el ele tutuşur.",
+          "Ctrl + K ile istediğin kanala, kişiye ya da sunucuya anında gidersin.",
+          "Boş mesaj kutusunda ↑ tuşuna bas: son mesajını düzenlersin.",
+          "Gangio'da gizli bir oyun var. İpucu: Ctrl + / ve eski bir hile kodu.",
+          "Ses kanalında arkadaşlarınla satranç oynayabilirsin.",
+          "Ses kanalları, içinde gezebileceğin 3B odalara dönüşebilir.",
+          "Gangio açık kaynaklıdır. Kodunu herkes okuyabilir."
+        ] : [
+          "Octopuses have three hearts and blue blood.",
+          "Botanically, bananas are berries and strawberries aren't.",
+          "The first computer mouse had a wooden case.",
+          "A day on Venus is longer than its year.",
+          "Wombat poop is shaped like cubes.",
+          "Sea otters sometimes hold hands while they sleep, so they don't drift apart.",
+          "Ctrl + K takes you to any channel, person or server in a second.",
+          "Press ↑ in an empty message box to edit your last message.",
+          "There is a secret game in Gangio. Hint: Ctrl + / and an old cheat code.",
+          "You can play chess with friends in a voice channel.",
+          "Voice channels can turn into 3D rooms you walk around in.",
+          "Gangio is open source. Anyone can read its code."
+        ];
+        if (/Mac/.test(navigator.platform)) facts = facts.map(function (f) { return f.replace("Ctrl", "⌘"); });
+        var at = Math.floor(Math.random() * facts.length);
+        boot.querySelector(".fact b").textContent = turkish ? "Biliyor muydun?" : "Did you know?";
+        var tell = function () { boot.querySelector(".fact span").textContent = facts[at++ % facts.length]; };
+        tell();
+        // long enough to read one before the next
+        var next = setInterval(function () { if (boot.isConnected) tell(); else clearInterval(next); }, 6000);
         // the app itself never arrived: offer a way out
         setTimeout(function () { if (!("started" in boot.dataset)) boot.dataset.slow = ""; }, 15000);
       })();

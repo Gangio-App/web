@@ -1,5 +1,7 @@
 import { createEffect, onMount } from "solid-js";
 
+import { useLingui } from "@lingui-solid/solid/macro";
+
 import { useClientLifecycle } from "@revolt/client";
 import { useLocation } from "@revolt/routing";
 
@@ -39,21 +41,21 @@ async function settled() {
 let leaving = false;
 
 /** Fade out the loading screen written in index.html */
-async function leave(polish: boolean) {
+async function leave(polish: boolean, language?: () => string) {
   if (leaving) return;
   leaving = true;
   if (polish) await Promise.race([settled(), wait(POLISH)]);
   const boot = document.getElementById("boot");
   if (!boot) return;
 
-  // the next start opens in the colours of this theme
+  // the next start opens in this theme's colours and this language
   try {
     const css = getComputedStyle(document.body);
     const colour = (name: string) => css.getPropertyValue(`--md-sys-color-${name}`).trim();
     if (colour("surface-container-high"))
-      localStorage.setItem("gangio.boot", JSON.stringify([colour("surface-container-high"), colour("on-surface")]));
+      localStorage.setItem("gangio.boot", JSON.stringify([colour("surface-container-high"), colour("on-surface"), language?.()]));
   } catch {
-    // private mode: the default colours are fine
+    // private mode: the defaults are fine
   }
 
   boot.classList.add("leaving");
@@ -78,6 +80,7 @@ function warmUp() {
 export function BootScreen() {
   const { isLoggedIn, lifecycle } = useClientLifecycle();
   const location = useLocation();
+  const { i18n } = useLingui();
 
   onMount(() => {
     const boot = document.getElementById("boot");
@@ -90,7 +93,7 @@ export function BootScreen() {
 
   createEffect(() => {
     if (PUBLIC_PAGE.test(location.pathname) || !isLoggedIn()) void leave(false);
-    else if (lifecycle.loadedOnce()) void leave(true);
+    else if (lifecycle.loadedOnce()) void leave(true, () => i18n().locale);
   });
 
   return null;
