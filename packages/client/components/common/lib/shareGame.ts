@@ -13,3 +13,17 @@ export function setShareGame(on: boolean) {
     // private mode: the choice lasts until reload
   }
 }
+
+const ROBLOX_KEY = "gangio.shareRobloxGame";
+const [shareRoblox, setShareRobloxSignal] = createSignal(localStorage.getItem(ROBLOX_KEY) !== "off");
+
+/** Settings toggle: also show which Roblox experience you are in */
+export const shareRobloxEnabled = shareRoblox;
+export function setShareRoblox(on: boolean) {
+  setShareRobloxSignal(on);
+  try {
+    localStorage.setItem(ROBLOX_KEY, on ? "on" : "off");
+  } catch {
+    // private mode: the choice lasts until reload
+  }
+}

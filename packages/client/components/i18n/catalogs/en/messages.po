@@ -2600,6 +2600,7 @@ msgstr "Can we disconnect?"
 
 #: src/interface/Genesis.tsx
 #: src/interface/channels/media/MediaChannel.tsx
+#: components/ui/components/features/messaging/composition/MessageReplyPreview.tsx
 #: components/rtc/room/OutfitPanel.tsx
 #: components/modal/modals/TimeoutMember.tsx
 #: components/modal/modals/SignOutSessions.tsx
@@ -3348,6 +3349,10 @@ msgstr "Collect badge"
 #: src/interface/ShopBundles.tsx
 #~ msgid "Collection"
 #~ msgstr "Collection"
+
+#: components/app/ChannelIconPicker.tsx
+msgid "Color only: it goes on the channel's own icon. Pick an icon below to add one."
+msgstr "Color only: it goes on the channel's own icon. Pick an icon below to add one."
 
 #: src/interface/Shop.tsx
 #: components/rtc/room/OutfitPanel.tsx
@@ -5784,6 +5789,10 @@ msgstr "Game over"
 msgid "Games here"
 msgstr "Games here"
 
+#: components/app/interface/settings/user/DataPrivacy.tsx
+msgid "Games on your computer"
+msgstr "Games on your computer"
+
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 #: components/modal/modals/CreateServer.tsx
 #: components/modal/modals/CreateServer.tsx
@@ -7571,6 +7580,10 @@ msgstr "Limit DMs to friends only."
 msgid "Link"
 msgstr "Link"
 
+#: src/interface/navigation/channels/ServerSidebar.tsx
+msgid "Link channel"
+msgstr "Link channel"
+
 #: src/interface/channels/ChannelHeader.tsx
 msgid "Link domain"
 msgstr "Link domain"
@@ -7891,6 +7904,10 @@ msgstr "Max level reached. Thank you, boosters!"
 #: components/modal/modals/CreateChannel.tsx
 msgid "Media"
 msgstr "Media"
+
+#: src/interface/navigation/channels/ServerSidebar.tsx
+msgid "Media channel"
+msgstr "Media channel"
 
 #: src/interface/channels/ChannelPage.tsx
 #~ msgid "Media channel · Share images, videos, and clips"
@@ -9319,6 +9336,10 @@ msgstr "Only send sound above a level"
 #: components/app/interface/settings/server/Overview.tsx
 #~ msgid "Only server owners with privileged access can change this setting."
 #~ msgstr "Only server owners with privileged access can change this setting."
+
+#: components/app/interface/settings/user/DataPrivacy.tsx
+msgid "Only the desktop app detects the games you run. Choose what it shows there, or turn off \"Share my activity\" to hide it everywhere."
+msgstr "Only the desktop app detects the games you run. Choose what it shows there, or turn off \"Share my activity\" to hide it everywhere."
 
 #: components/modal/modals/CreateChannel.tsx
 msgid "Only the owner and selected roles can view this channel."
@@ -12022,6 +12043,8 @@ msgid "Show the chess panel"
 msgstr "Show the chess panel"
 
 #: components/app/interface/settings/user/Native.tsx
+#: components/app/interface/settings/user/DataPrivacy.tsx
+#: components/app/interface/settings/user/DataPrivacy.tsx
 msgid "Show the game I'm playing"
 msgstr "Show the game I'm playing"
 
@@ -12048,6 +12071,11 @@ msgstr "Show what you're listening to on your profile."
 #: components/app/interface/settings/user/DataPrivacy.tsx
 msgid "Show what you're watching or streaming, like \"Watching YouTube\", and appear in your friends' Active now."
 msgstr "Show what you're watching or streaming, like \"Watching YouTube\", and appear in your friends' Active now."
+
+#: components/app/interface/settings/user/DataPrivacy.tsx
+#: components/app/interface/settings/user/DataPrivacy.tsx
+msgid "Show which Roblox game I'm in"
+msgstr "Show which Roblox game I'm in"
 
 #: components/app/interface/settings/user/Native.tsx
 msgid "Show who is talking over your game during a call. Appears while Steam reports you in a game; hide it with Ctrl+Shift+O or ⌘+Shift+O on Mac."
@@ -12077,9 +12105,17 @@ msgstr "Shown separately in the member list"
 msgid "Shown to people who joined in the last 7 days."
 msgstr "Shown to people who joined in the last 7 days."
 
+#: components/app/interface/settings/user/DataPrivacy.tsx
+msgid "Shows games running on this computer as your activity."
+msgstr "Shows games running on this computer as your activity."
+
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "Shows how close the server is to its next level, right under the server name."
 msgstr "Shows how close the server is to its next level, right under the server name."
+
+#: components/app/interface/settings/user/DataPrivacy.tsx
+msgid "Shows the name, like \"Roblox: Adopt Me!\". It's read from Roblox's log on this computer, no Roblox account needed. Off shows only \"Roblox\"."
+msgstr "Shows the name, like \"Roblox: Adopt Me!\". It's read from Roblox's log on this computer, no Roblox account needed. Off shows only \"Roblox\"."
 
 #: components/app/interface/settings/channel/Overview.tsx
 msgid "Sidebar icon & color"
@@ -12887,6 +12923,10 @@ msgstr "Text"
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "Text & spacing"
 msgstr "Text & spacing"
+
+#: src/interface/navigation/channels/ServerSidebar.tsx
+msgid "Text channel"
+msgstr "Text channel"
 
 #: components/modal/modals/CreateChannel.tsx
 #~ msgid "Text Channel"
@@ -14205,6 +14245,10 @@ msgstr "Voice"
 #: components/app/interface/channels/text/Message.tsx
 msgid "Voice Call"
 msgstr "Voice Call"
+
+#: src/interface/navigation/channels/ServerSidebar.tsx
+msgid "Voice channel"
+msgstr "Voice channel"
 
 #: components/modal/modals/CreateChannel.tsx
 #~ msgid "Voice Channel"

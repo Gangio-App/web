@@ -2559,6 +2559,7 @@ msgstr "Bağlantıyı kesebilir miyiz?"
 
 #: src/interface/Genesis.tsx
 #: src/interface/channels/media/MediaChannel.tsx
+#: components/ui/components/features/messaging/composition/MessageReplyPreview.tsx
 #: components/rtc/room/OutfitPanel.tsx
 #: components/modal/modals/TimeoutMember.tsx
 #: components/modal/modals/SignOutSessions.tsx
@@ -3306,6 +3307,10 @@ msgstr "Rozeti al"
 #: src/interface/ShopBundles.tsx
 #~ msgid "Collection"
 #~ msgstr "Koleksiyon"
+
+#: components/app/ChannelIconPicker.tsx
+msgid "Color only: it goes on the channel's own icon. Pick an icon below to add one."
+msgstr "Yalnızca renk: kanalın kendi simgesine uygulanır. Simge eklemek için aşağıdan birini seç."
 
 #: src/interface/Shop.tsx
 #: components/rtc/room/OutfitPanel.tsx
@@ -5720,6 +5725,10 @@ msgstr "Oyun bitti"
 msgid "Games here"
 msgstr "Buradaki oyunlar"
 
+#: components/app/interface/settings/user/DataPrivacy.tsx
+msgid "Games on your computer"
+msgstr "Bilgisayarındaki oyunlar"
+
 #: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
 #: components/modal/modals/CreateServer.tsx
 #: components/modal/modals/CreateServer.tsx
@@ -7464,6 +7473,10 @@ msgstr "DM'leri sadece arkadaşlarla sınırla."
 msgid "Link"
 msgstr "Bağlantı"
 
+#: src/interface/navigation/channels/ServerSidebar.tsx
+msgid "Link channel"
+msgstr "Bağlantı kanalı"
+
 #: src/interface/channels/ChannelHeader.tsx
 msgid "Link domain"
 msgstr "Bağlantının alan adı"
@@ -7784,6 +7797,10 @@ msgstr "Maksimum seviyeye ulaşıldı. Teşekkürler boostçular!"
 #: components/modal/modals/CreateChannel.tsx
 msgid "Media"
 msgstr "Medya"
+
+#: src/interface/navigation/channels/ServerSidebar.tsx
+msgid "Media channel"
+msgstr "Medya kanalı"
 
 #: src/interface/channels/ChannelPage.tsx
 #~ msgid "Media channel · Share images, videos, and clips"
@@ -9203,6 +9220,10 @@ msgstr "Yalnızca belirli seviyenin üstündeki sesi gönder"
 #: components/app/interface/settings/server/Overview.tsx
 #~ msgid "Only server owners with privileged access can change this setting."
 #~ msgstr "Bu ayarı yalnızca ayrıcalıklı erişime sahip sunucu sahipleri değiştirebilir."
+
+#: components/app/interface/settings/user/DataPrivacy.tsx
+msgid "Only the desktop app detects the games you run. Choose what it shows there, or turn off \"Share my activity\" to hide it everywhere."
+msgstr "Çalıştırdığın oyunları yalnızca masaüstü uygulaması algılar. Nelerin gösterileceğini oradan seç ya da her yerde gizlemek için \"Etkinliğimi paylaş\" ayarını kapat."
 
 #: components/modal/modals/CreateChannel.tsx
 msgid "Only the owner and selected roles can view this channel."
@@ -11893,6 +11914,8 @@ msgid "Show the chess panel"
 msgstr "Satranç panelini göster"
 
 #: components/app/interface/settings/user/Native.tsx
+#: components/app/interface/settings/user/DataPrivacy.tsx
+#: components/app/interface/settings/user/DataPrivacy.tsx
 msgid "Show the game I'm playing"
 msgstr "Oynadığım oyunu göster"
 
@@ -11920,6 +11943,11 @@ msgstr "Dinlediğin şeyi profilinde göster."
 msgid "Show what you're watching or streaming, like \"Watching YouTube\", and appear in your friends' Active now."
 msgstr "\"YouTube izliyor\" gibi ne izlediğini veya yayınladığını göster ve arkadaşlarının Şu an aktif listesinde görün."
 
+#: components/app/interface/settings/user/DataPrivacy.tsx
+#: components/app/interface/settings/user/DataPrivacy.tsx
+msgid "Show which Roblox game I'm in"
+msgstr "Hangi Roblox oyununda olduğumu göster"
+
 #: components/app/interface/settings/user/Native.tsx
 msgid "Show who is talking over your game during a call. Appears while Steam reports you in a game; hide it with Ctrl+Shift+O or ⌘+Shift+O on Mac."
 msgstr "Görüşme sırasında kimin konuştuğunu oyunun üstünde göster. Steam seni bir oyunda gösterirken görünür; Ctrl+Shift+O (Mac'te ⌘+Shift+O) ile gizle."
@@ -11944,9 +11972,17 @@ msgstr "Üye listesinde ayrı gösterilir"
 msgid "Shown to people who joined in the last 7 days."
 msgstr "Son 7 günde katılanlara gösterilir."
 
+#: components/app/interface/settings/user/DataPrivacy.tsx
+msgid "Shows games running on this computer as your activity."
+msgstr "Bu bilgisayarda çalışan oyunları etkinliğin olarak gösterir."
+
 #: components/app/interface/settings/server/BoostPerks.tsx
 msgid "Shows how close the server is to its next level, right under the server name."
 msgstr "Sunucunun bir sonraki seviyeye ne kadar yakın olduğunu sunucu adının hemen altında gösterir."
+
+#: components/app/interface/settings/user/DataPrivacy.tsx
+msgid "Shows the name, like \"Roblox: Adopt Me!\". It's read from Roblox's log on this computer, no Roblox account needed. Off shows only \"Roblox\"."
+msgstr "\"Roblox: Adopt Me!\" gibi oyunun adını gösterir. Ad, bu bilgisayardaki Roblox günlüğünden okunur; Roblox hesabı gerekmez. Kapalıyken yalnızca \"Roblox\" görünür."
 
 #: components/app/interface/settings/channel/Overview.tsx
 msgid "Sidebar icon & color"
@@ -12778,6 +12814,10 @@ msgstr "Metin"
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "Text & spacing"
 msgstr "Metin ve aralık"
+
+#: src/interface/navigation/channels/ServerSidebar.tsx
+msgid "Text channel"
+msgstr "Metin kanalı"
 
 #: components/modal/modals/CreateChannel.tsx
 #~ msgid "Text Channel"
@@ -14090,6 +14130,10 @@ msgstr "Ses"
 #: components/app/interface/channels/text/Message.tsx
 msgid "Voice Call"
 msgstr "Arama"
+
+#: src/interface/navigation/channels/ServerSidebar.tsx
+msgid "Voice channel"
+msgstr "Ses kanalı"
 
 #: components/modal/modals/CreateChannel.tsx
 #~ msgid "Voice Channel"

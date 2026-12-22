@@ -983,6 +983,24 @@ function Entry(
 
   const meta = () => channelMetaFor(props.channel.serverId)?.[props.channel.id];
 
+  const typeName = () => {
+    if (props.channel.isVoice) return t`Voice channel`;
+    if (meta()?.kind === "media") return t`Media channel`;
+    if (meta()?.kind === "link") return t`Link channel`;
+    return t`Text channel`;
+  };
+
+  /** Small tooltip on the row's icons: which channel this is, and what kind */
+  const iconTip = () =>
+    // a voice channel with people in it opens its hover card instead
+    props.channel.isVoice && props.channel.voiceParticipants.size > 0
+      ? {}
+      : { tooltip: { placement: "top" as const, content: `${props.channel.name} · ${typeName()}` } };
+
+  // a color picked without an extra icon goes on the channel's own icon
+  const ownIconColor = () =>
+    meta()?.color && !meta()?.icon && !props.channel.icon && !inCall() ? { color: meta()!.color } : undefined;
+
   const locked = () => {
     const channel = props.channel;
     if (!channel.server) return false;
@@ -1129,7 +1147,7 @@ function Entry(
               : {}),
           }}
         >
-          <span class="icon">
+          <span class="icon" style={ownIconColor()} use:floating={iconTip()}>
             <Switch fallback={
               <Symbol size={20}>{props.channel.isVoice ? "volume_up" :
                 meta()?.kind === "media" ? "photo_library" : meta()?.kind === "link" ? "link" : "tag"}</Symbol>
@@ -1140,7 +1158,7 @@ function Entry(
             </Switch>
           </span>
           <Show when={meta()?.icon || props.channel.icon}>
-            <span class="custom-channel-icon" style={{ color: meta()?.color ?? "inherit" }}>
+            <span class="custom-channel-icon" style={{ color: meta()?.color ?? "inherit" }} use:floating={iconTip()}>
               <Show when={meta()?.icon} fallback={<ChannelIcon src={props.channel.iconURL} />}>
                 {(ic) => ic().startsWith("emoji:") ? ic().slice(6) : <Symbol size={17}>{ic()}</Symbol>}
               </Show>

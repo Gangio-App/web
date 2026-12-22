@@ -1,9 +1,10 @@
-import { createResource, createSignal } from "solid-js";
+import { Show, createResource, createSignal } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 
 import { useClient } from "@revolt/client";
 import { PrivacyPrefs, fetchPrefs, savePrefs } from "@revolt/common/lib/gangio";
+import { setShareGame, setShareRoblox, shareGameEnabled, shareRobloxEnabled } from "@revolt/common/lib/shareGame";
 import { useState } from "@revolt/state";
 import { Column } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
@@ -129,6 +130,55 @@ export default function DataPrivacy() {
               />
             }
           />
+          <Show
+            when={window.gangioGames}
+            fallback={
+              <SettingsRow
+                icon="sports_esports"
+                title={<Trans>Games on your computer</Trans>}
+                description={
+                  <Trans>
+                    Only the desktop app detects the games you run. Choose what it shows there, or turn off "Share my
+                    activity" to hide it everywhere.
+                  </Trans>
+                }
+              />
+            }
+          >
+            <SettingsRow
+              icon="sports_esports"
+              title={<Trans>Show the game I'm playing</Trans>}
+              description={<Trans>Shows games running on this computer as your activity.</Trans>}
+              control={
+                <Toggle
+                  label={t`Show the game I'm playing`}
+                  checked={shareGameEnabled()}
+                  disabled={prefs()?.share_activity === false}
+                  onChange={setShareGame}
+                />
+              }
+            />
+            <Show when={window.gangioGames?.enableDetail}>
+              <SettingsRow
+                icon="stadia_controller"
+                title={<Trans>Show which Roblox game I'm in</Trans>}
+                description={
+                  <Trans>
+                    Shows the name, like "Roblox: Adopt Me!". It's read from Roblox's log on this computer, no Roblox
+                    account needed. Off shows only "Roblox".
+                  </Trans>
+                }
+                control={
+                  <Toggle
+                    label={t`Show which Roblox game I'm in`}
+                    checked={shareRobloxEnabled()}
+                    disabled={prefs()?.share_activity === false || !shareGameEnabled()}
+                    onChange={setShareRoblox}
+                  />
+                }
+              />
+            </Show>
+          </Show>
           <SettingsRow
             icon="link"
             tone="purple"

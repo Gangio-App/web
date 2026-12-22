@@ -3,7 +3,7 @@ import { createEffect, onCleanup, onMount } from "solid-js";
 import { activityFor, setMyActivity } from "@revolt/common/lib/gangio";
 import { keybind, setGlobalBound } from "@revolt/common/lib/keybinds";
 import { pttPress, pttRelease, setPttReleaseDelay } from "@revolt/common/lib/ptt";
-import { shareGameEnabled as share } from "@revolt/common/lib/shareGame";
+import { shareGameEnabled as share, shareRobloxEnabled as shareRoblox } from "@revolt/common/lib/shareGame";
 import { useClient } from "@revolt/client";
 import { useVoice } from "@revolt/rtc";
 import { useState } from "@revolt/state";
@@ -14,6 +14,9 @@ declare global {
       ask(): void;
       enable(on: boolean): void;
       onChange(cb: (game: string | null) => void): () => void;
+      /** desktop 1.6 and up */
+      enableDetail?(on: boolean): void;
+      onDetail?(cb: (detail: string | null) => void): () => void;
     };
     gangioHotkeys?: {
       set(bindings: Record<string, string>): Promise<string[]>;
@@ -57,19 +60,29 @@ export function DesktopBridge() {
     const games = window.gangioGames;
     if (!games) return;
     let latest: string | null = null;
+    let detail: string | null = null;
+    const publish = () => apply(latest === "Roblox" && detail && shareRoblox() ? `Roblox: ${detail}` : latest);
     const stop = games.onChange((game) => {
       latest = game;
-      apply(game);
+      publish();
+    });
+    const stopDetail = games.onDetail?.((next) => {
+      detail = next;
+      publish();
+    });
+    createEffect(() => {
+      games.enableDetail?.(share() && shareRoblox());
     });
     createEffect(() => {
       const on = share();
       games.enable(on);
       if (!on) apply(null);
-      else apply(latest);
+      else publish();
     });
     games.ask();
     onCleanup(() => {
       stop();
+      stopDetail?.();
       apply(null);
     });
   });

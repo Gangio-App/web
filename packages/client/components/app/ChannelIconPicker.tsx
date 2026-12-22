@@ -185,6 +185,11 @@ export function ChannelIconPicker(props: ChannelIconPickerProps) {
                   )}
                 </For>
               </div>
+              <Show when={props.color && !props.icon}>
+                <div class="hint">
+                  <Trans>Color only: it goes on the channel's own icon. Pick an icon below to add one.</Trans>
+                </div>
+              </Show>
               <div class="grid-scroll">
                 <For each={filteredSets()}>
                   {(set) => (
@@ -312,6 +317,7 @@ const IconPickerPopover = styled("div", {
       cursor: "pointer",
       "&[data-on]": { boxShadow: "0 0 0 2px var(--md-sys-color-surface-container), 0 0 0 4px var(--md-sys-color-primary)" },
     },
+    "& .hint": { fontSize: "12px", lineHeight: 1.4, color: "var(--md-sys-color-on-surface-variant)" },
     "& .grid-scroll": { maxHeight: "190px", overflowY: "auto", display: "flex", flexDirection: "column", gap: "8px" },
     "& .grp": { fontSize: "11px", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--md-sys-color-outline)" },
     "& .grid": { display: "grid", gridTemplateColumns: "repeat(8, 1fr)", gap: "4px" },
