@@ -2015,6 +2015,10 @@ msgstr "Doğrulama uygulaması"
 #~ msgstr "Kimlik Doğrulama Uygulaması"
 
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Automatic microphone gain"
+msgstr "Otomatik mikrofon kazancı"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Automatically find the level"
 msgstr "Seviyeyi otomatik bul"
 
@@ -2116,6 +2120,10 @@ msgstr "Satın alma sonrası bakiye"
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "Balanced"
 msgstr "Dengeli"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Balances your microphone volume automatically."
+msgstr "Mikrofonunun ses seviyesini otomatik olarak dengeler."
 
 #: components/modal/modals/BanNonMember.tsx
 #: components/modal/modals/BanMember.tsx

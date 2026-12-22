@@ -16,16 +16,14 @@ import { useModals } from "@revolt/modal";
 import { useLocation, useNavigate } from "@revolt/routing";
 import { RoomContext } from "solid-livekit-components";
 
-import { AudioPresets, DisconnectReason, Room, RoomEvent, Track, ScreenSharePresets, VideoPresets } from "livekit-client";
+import { type AudioCaptureOptions, AudioPresets, DisconnectReason, Room, RoomEvent, Track, ScreenSharePresets, VideoPresets } from "livekit-client";
 import E2EEWorker from "livekit-client/e2ee-worker?worker";
-import { DenoiseTrackProcessor } from "livekit-rnnoise-processor";
 import { Channel } from "stoat.js";
 
 import { useState } from "@revolt/state";
 import { Voice as VoiceSettings } from "@revolt/state/stores/Voice";
 import { VoiceCallCardContext } from "@revolt/ui/components/features/voice/callCard/VoiceCallCard";
 
-import { CONFIGURATION } from "@revolt/common";
 import { MicProcessor } from "./micProcessor";
 import { InRoom } from "./components/InRoom";
 import { RoomAudioManager } from "./components/RoomAudioManager";
@@ -453,11 +451,7 @@ class Voice {
     const room = new Room({
       audioCaptureDefaults: {
         deviceId: this.#settings.preferredAudioInputDevice,
-        echoCancellation: this.#settings.echoCancellation,
-        noiseSuppression: this.#settings.noiseSupression === "browser",
-        autoGainControl: this.#settings.autoGainControl,
-        channelCount: 1,
-        sampleRate: 48000,
+        ...this.#micCapture(),
       },
       audioOutput: {
         deviceId: this.#settings.preferredAudioOutputDevice,
@@ -621,6 +615,17 @@ class Voice {
     if (channel && this.state() === "CONNECTED") this.onDeafen?.(channel, next);
   }
 
+  /** How the browser itself should clean up the microphone */
+  #micCapture(noiseSuppression = this.#settings.noiseSupression === "browser") {
+    return {
+      echoCancellation: this.#settings.echoCancellation,
+      noiseSuppression,
+      autoGainControl: this.#settings.autoGainControl,
+      channelCount: 1,
+      sampleRate: 48000,
+    };
+  }
+
   #micProcessor?: MicProcessor;
   #micQueue: Promise<unknown> = Promise.resolve();
 
@@ -634,17 +639,35 @@ class Voice {
       .then(async () => {
         const room = this.room();
         const track = room?.localParticipant.getTrackPublication(Track.Source.Microphone)?.audioTrack;
-        if (!track) return;
+        if (!room || !track) return;
         const s = this.#settings;
+
+        // the browser's own processing is fixed when the mic opens: reopen it to change
+        const capture = async (next: AudioCaptureOptions) => {
+          const defaults = (room.options.audioCaptureDefaults ??= {});
+          if (
+            defaults.echoCancellation === next.echoCancellation &&
+            defaults.noiseSuppression === next.noiseSuppression &&
+            defaults.autoGainControl === next.autoGainControl
+          )
+            return;
+          // reopening while muted could let a moment of sound out: unmuting applies it
+          if (track.isMuted) return;
+          await track.restartTrack({ deviceId: defaults.deviceId, ...next });
+          Object.assign(defaults, next);
+        };
         const enhanced = s.noiseSupression === "enhanced";
         const want = enhanced || s.inputVolume !== 1 || s.gateEnabled || s.levelerEnabled;
         const current = track.getProcessor();
+        const keep = !!current && current === this.#micProcessor && this.#micProcessor.enhanced === enhanced;
+        // when RNNoise couldn't start, the browser's filter stands in for it
+        await capture(this.#micCapture(s.noiseSupression === "browser" || (enhanced && keep && !this.#micProcessor!.filtering)));
         if (!want) {
           if (current) await track.stopProcessor();
           this.#micProcessor = undefined;
           return;
         }
-        if (current && current === this.#micProcessor && this.#micProcessor.enhanced === enhanced) return;
+        if (keep) return;
         const proc = new MicProcessor(
           () => ({
             inputVolume: s.inputVolume,
@@ -656,12 +679,13 @@ class Voice {
             levelerMaxBoost: s.levelerMaxBoost,
           }),
           enhanced,
-          enhanced
-            ? () => new DenoiseTrackProcessor({ workletCDNURL: CONFIGURATION.RNNOISE_WORKLET_CDN_URL })
-            : undefined,
         );
         this.#micProcessor = proc;
-        await track.setProcessor(proc);
+        try {
+          await track.setProcessor(proc);
+        } finally {
+          if (enhanced && !proc.filtering) await capture(this.#micCapture(true));
+        }
       })
       .catch((e) => console.warn("[mic] processing", e));
   }

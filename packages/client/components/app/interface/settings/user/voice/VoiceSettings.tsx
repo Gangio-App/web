@@ -138,8 +138,8 @@ export function VoiceSettings() {
           />
           <SettingsRow
             icon="graphic_eq"
-            title="Automatic microphone gain"
-            description="Balance your microphone volume automatically. Rejoin voice to apply."
+            title={<Trans>Automatic microphone gain</Trans>}
+            description={<Trans>Balances your microphone volume automatically.</Trans>}
             control={
               <Toggle
                 checked={state.voice.autoGainControl}

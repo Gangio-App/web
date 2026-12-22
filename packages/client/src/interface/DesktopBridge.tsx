@@ -95,6 +95,8 @@ export function DesktopBridge() {
     // read everything that decides what the mic chain is, so a change re-applies it
     void [
       state.voice.noiseSupression,
+      state.voice.echoCancellation,
+      state.voice.autoGainControl,
       state.voice.inputVolume,
       state.voice.gateEnabled,
       state.voice.levelerEnabled,

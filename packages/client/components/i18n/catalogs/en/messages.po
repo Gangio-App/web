@@ -2051,6 +2051,10 @@ msgstr "Authenticator app"
 #~ msgstr "Authenticator App"
 
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Automatic microphone gain"
+msgstr "Automatic microphone gain"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Automatically find the level"
 msgstr "Automatically find the level"
 
@@ -2160,6 +2164,10 @@ msgstr "Balance after purchase"
 #: components/app/interface/settings/user/appearance/AppearanceMenu.tsx
 msgid "Balanced"
 msgstr "Balanced"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Balances your microphone volume automatically."
+msgstr "Balances your microphone volume automatically."
 
 #: components/modal/modals/BanNonMember.tsx
 #: components/modal/modals/BanMember.tsx

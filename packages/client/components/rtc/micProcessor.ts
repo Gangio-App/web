@@ -1,6 +1,8 @@
 import type { AudioProcessorOptions, Track, TrackProcessor } from "livekit-client";
 import { createSignal } from "solid-js";
 
+import { createDenoiser, destroyDenoiser } from "./rnnoise";
+
 /** What the mic chain reads, every tick, so changes apply while you talk */
 export interface MicSettings {
   inputVolume: number;
@@ -60,17 +62,16 @@ export class NoiseGate {
 /** What the processor is doing, for the live meter in settings */
 export const [micLive, setMicLive] = createSignal<{ db: number; open: boolean; threshold: number } | null>(null);
 
-type Inner = TrackProcessor<Track.Kind.Audio, AudioProcessorOptions>;
-
 /**
  * The microphone chain: (RNNoise) → input volume → volume leveler → input
  * sensitivity gate → limiter. Built once per track; every value is read live.
  */
-export class MicProcessor implements Inner {
+export class MicProcessor implements TrackProcessor<Track.Kind.Audio, AudioProcessorOptions> {
   readonly name = "gangio-mic";
   processedTrack?: MediaStreamTrack;
 
-  #inner?: Inner;
+  #ctx?: AudioContext;
+  #denoiser?: AudioWorkletNode;
   #nodes: AudioNode[] = [];
   #timer?: ReturnType<typeof setInterval>;
   #stopTrack?: MediaStreamTrack;
@@ -78,8 +79,12 @@ export class MicProcessor implements Inner {
   constructor(
     private read: () => MicSettings,
     readonly enhanced: boolean,
-    private makeInner?: () => Inner,
   ) {}
+
+  /** Whether RNNoise is really running, not just asked for */
+  get filtering() {
+    return !!this.#denoiser;
+  }
 
   async init(opts: AudioProcessorOptions) {
     await this.#build(opts);
@@ -91,20 +96,18 @@ export class MicProcessor implements Inner {
   }
 
   async #build(opts: AudioProcessorOptions) {
-    const ctx = opts.audioContext;
-    let input = opts.track;
-    if (this.makeInner) {
+    // LiveKit leaves the context out when it restarts us on another microphone
+    const ctx = (this.#ctx = opts.audioContext ?? this.#ctx);
+    if (!ctx) throw new Error("no audio context for the microphone");
+    if (this.enhanced) {
       try {
-        this.#inner = this.makeInner();
-        await this.#inner.init(opts);
-        if (this.#inner.processedTrack) input = this.#inner.processedTrack;
+        this.#denoiser = await createDenoiser(ctx);
       } catch (e) {
         console.warn("[mic] noise filter unavailable", e);
-        this.#inner = undefined;
       }
     }
 
-    const source = ctx.createMediaStreamSource(new MediaStream([input]));
+    const source = ctx.createMediaStreamSource(new MediaStream([opts.track]));
     const volume = ctx.createGain();
     const meter = ctx.createAnalyser();
     meter.fftSize = 1024;
@@ -118,7 +121,8 @@ export class MicProcessor implements Inner {
     limiter.release.value = 0.1;
     const destination = ctx.createMediaStreamDestination();
 
-    source.connect(volume);
+    if (this.#denoiser) source.connect(this.#denoiser).connect(volume);
+    else source.connect(volume);
     volume.connect(meter);
     volume.connect(leveler);
     leveler.connect(gate);
@@ -173,11 +177,7 @@ export class MicProcessor implements Inner {
     this.#stopTrack = undefined;
     this.processedTrack = undefined;
     setMicLive(null);
-    try {
-      await this.#inner?.destroy();
-    } catch {
-      /* ignore */
-    }
-    this.#inner = undefined;
+    if (this.#denoiser) destroyDenoiser(this.#denoiser);
+    this.#denoiser = undefined;
   }
 }
