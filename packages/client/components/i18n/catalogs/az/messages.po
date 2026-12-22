@@ -14287,3 +14287,7 @@ msgstr "Qara"
 #: src/interface/ShopFilters.tsx
 msgid "White"
 msgstr "Ağ"
+
+#: src/interface/ActivityFeed.tsx
+msgid "Since {time}"
+msgstr "{time}-dan bəri"

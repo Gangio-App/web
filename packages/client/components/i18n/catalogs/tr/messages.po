@@ -15532,3 +15532,7 @@ msgstr "Siyah"
 #: src/interface/ShopFilters.tsx
 msgid "White"
 msgstr "Beyaz"
+
+#: src/interface/ActivityFeed.tsx
+msgid "Since {time}"
+msgstr "{time} itibarıyla"

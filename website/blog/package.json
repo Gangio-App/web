@@ -1,0 +1,16 @@
+{
+  "name": "gangio-blog",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "new": "node tools/new.mjs",
+    "dev": "astro dev --port 4330",
+    "build": "astro build",
+    "look": "node tools/look.mjs"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@fontsource-variable/figtree": "^5.3.1",
+    "astro": "^7.5.3"
+  }
+}

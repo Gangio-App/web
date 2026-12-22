@@ -1,0 +1,11 @@
+---
+interface Props { title: string; about?: string }
+const { title, about } = Astro.props;
+let n = 0;
+---
+<div class="hero">
+  <div class="stars" aria-hidden="true"></div>
+  <span class="toy t0" aria-hidden="true"></span><span class="toy t1" aria-hidden="true"></span><span class="toy t2" aria-hidden="true"></span><span class="toy t3" aria-hidden="true"></span>
+  <h1 aria-label={title}>{title.split(" ").map((w) => <span class="word" aria-hidden="true">{[...w].map((c) => <i style={`--n:${n++}`}>{c}</i>)}</span>).flatMap((w) => [w, " "])}</h1>
+  {about && <p>{about}</p>}
+</div>

@@ -1,0 +1,17 @@
+---
+import Base from "../../../layouts/Base.astro";
+import Card from "../../../components/Card.astro";
+import Hero from "../../../components/Hero.astro";
+import { CATEGORIES, allPosts, categoryOf, type CategoryId } from "../../../lib/posts";
+export const getStaticPaths = () => Object.keys(CATEGORIES).map((category) => ({ params: { category } }));
+const id = Astro.params.category as CategoryId, { name, about } = CATEGORIES[id];
+const posts = (await allPosts()).filter((p) => categoryOf(p) === id);
+const at = (p: string) => new URL(p, Astro.site).href;
+const data = [{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Blog", item: at("/blog") }, { "@type": "ListItem", position: 2, name, item: at(`/blog/${id}`) }] }];
+---
+<Base title={`${name} | Gangio Blog`} description={`${about} Read the latest ${name.toLowerCase()} posts on the Gangio blog.`} data={data} index={posts.length > 0} current={id}>
+  <Hero title={name} about={about} />
+  <div class="wrap">
+    {posts.length ? <div class="grid">{posts.map((p, i) => <Card post={p} lazy={i > 1} />)}</div> : <p class="empty">Nothing here yet. <a href="/blog">See all posts</a></p>}
+  </div>
+</Base>

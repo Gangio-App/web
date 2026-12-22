@@ -1,0 +1,24 @@
+---
+import Base from "../../layouts/Base.astro";
+import Card from "../../components/Card.astro";
+import Hero from "../../components/Hero.astro";
+import { CATEGORIES, allPosts, categoryOf, linkOf } from "../../lib/posts";
+const posts = await allPosts();
+const top = posts.find((p) => p.data.featured) ?? posts[0];
+const rest = posts.filter((p) => p !== top);
+const used = Object.entries(CATEGORIES).filter(([id]) => posts.some((p) => categoryOf(p) === id));
+const description = "News, patch notes, guides and engineering stories from the team building Gangio, the free voice, video and chat app for friends.";
+const data = [{ "@context": "https://schema.org", "@type": "Blog", name: "Gangio Blog", description, url: new URL("/blog", Astro.site).href, publisher: { "@type": "Organization", name: "Gangio", url: Astro.site?.href, logo: new URL("/site/app.png", Astro.site).href }, blogPost: posts.slice(0, 12).map((p) => ({ "@type": "BlogPosting", headline: p.data.title, url: new URL(linkOf(p), Astro.site).href, datePublished: p.data.date.toISOString() })) }];
+---
+<Base title="Gangio Blog: news, updates and guides" description={description} data={data}>
+  <Hero title="Gangio Blog" />
+  <div class="wrap">
+    <Card post={top} big lazy={false} />
+    <nav class="pills" aria-label="Categories">{used.map(([id, c]) => <a href={`/blog/${id}`}>{c.name}</a>)}</nav>
+    <div class="grid">{rest.slice(0, 4).map((p) => <Card post={p} />)}</div>
+    {rest.length > 4 && <>
+      <h2 class="more">Explore further</h2>
+      <div class="grid small">{rest.slice(4, 40).map((p) => <Card post={p} level="h3" />)}</div>
+    </>}
+  </div>
+</Base>

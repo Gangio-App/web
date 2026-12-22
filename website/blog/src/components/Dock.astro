@@ -1,0 +1,96 @@
+---
+import { CATEGORIES, allPosts, categoryOf } from "../lib/posts";
+interface Props { headings?: { slug: string; text: string }[]; current?: string }
+const { headings, current } = Astro.props;
+const used = new Set((await allPosts()).map(categoryOf));
+const onPost = !!headings?.length;
+const items = onPost ? headings!.map((h) => ({ href: `#${h.slug}`, text: h.text })) : [{ href: "/blog", text: "All posts" }, ...Object.entries(CATEGORIES).filter(([id]) => used.has(id as never)).map(([id, c]) => ({ href: `/blog/${id}`, text: c.name }))];
+const label = onPost ? "On this page" : items.find((i) => i.href === `/blog/${current}`)?.text ?? "All posts";
+---
+<div class="dock" id="dock" role="region" aria-label="Reading tools">
+  <button type="button" class="theme" id="theme" role="switch" aria-checked="false" aria-label="Light mode" data-tip="Light or dark">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10m0-6a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V2a1 1 0 0 1 1-1m0 18a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1M1 12a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2H2a1 1 0 0 1-1-1m18 0a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2h-2a1 1 0 0 1-1-1M4.2 4.2a1 1 0 0 1 1.4 0l1.5 1.5a1 1 0 0 1-1.4 1.4L4.2 5.6a1 1 0 0 1 0-1.4m12.7 12.7a1 1 0 0 1 1.4 0l1.5 1.5a1 1 0 0 1-1.4 1.4l-1.5-1.5a1 1 0 0 1 0-1.4m2.9-12.7a1 1 0 0 1 0 1.4l-1.5 1.5a1 1 0 1 1-1.4-1.4l1.5-1.5a1 1 0 0 1 1.4 0M7.1 16.9a1 1 0 0 1 0 1.4l-1.5 1.5a1 1 0 0 1-1.4-1.4l1.5-1.5a1 1 0 0 1 1.4 0" /></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.581 2.016a1.45 1.45 0 0 1 1.267.834c.215.45.214 1.021-.086 1.5h-.001a5.002 5.002 0 0 0 6.892 6.89l.182-.1a1.57 1.57 0 0 1 1.316.012c.47.225.869.726.833 1.391a10.002 10.002 0 0 1-12.069 9.241a10.001 10.001 0 0 1 1.543-19.766z" /></svg>
+  </button>
+  <button type="button" class="where" id="where" aria-expanded="false" aria-controls="places">
+    <span id="here">{label}</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+  </button>
+  <button type="button" class="find" id="find" aria-haspopup="dialog" aria-label="Search the blog">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M10.5 2a8.500 8.500 0 0 1 6.720 13.700l4.340 4.340a1.500 1.500 0 0 1-2.120 2.120l-4.340-4.340A8.500 8.500 0 1 1 10.500 2m0 3a5.500 5.500 0 1 0 0 11 5.500 5.500 0 0 0 0-11" /></svg>
+    <span>Search</span><kbd>/</kbd>
+  </button>
+  <nav class="places" id="places" aria-label={onPost ? "On this page" : "Categories"} hidden>
+    {items.map((i) => <a href={i.href} aria-current={!onPost && (current ? i.href === `/blog/${current}` : i.href === "/blog") ? "page" : undefined}>{i.text}</a>)}
+  </nav>
+</div>
+<dialog id="search" aria-label="Search the blog">
+  <form method="dialog">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M10.5 2a8.500 8.500 0 0 1 6.720 13.700l4.340 4.340a1.500 1.500 0 0 1-2.120 2.120l-4.340-4.340A8.500 8.500 0 1 1 10.500 2m0 3a5.500 5.500 0 1 0 0 11 5.500 5.500 0 0 0 0-11" /></svg>
+    <input id="query" type="search" placeholder="Search the blog" aria-label="Search the blog" autocomplete="off" enterkeyhint="search" />
+    <button type="submit" value="close">Close</button>
+  </form>
+  <p id="count" role="status"></p>
+  <ul id="results"></ul>
+</dialog>
+<script>
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const root = document.documentElement, theme = $("theme"), where = $("where"), places = $("places"), dialog = $<HTMLDialogElement>("search"), query = $<HTMLInputElement>("query");
+
+  const show = () => theme.setAttribute("aria-checked", String(root.dataset.theme === "light"));
+  show();
+  theme.onclick = () => {
+    root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+    try { localStorage.setItem("gangio.blog.theme", root.dataset.theme); } catch {}
+    show();
+  };
+
+  const open = (on: boolean) => { places.hidden = !on; where.setAttribute("aria-expanded", String(on)); };
+  where.onclick = () => open(places.hidden);
+  addEventListener("click", (e) => { if (!places.hidden && !(e.target as Element).closest("#where") ) open(false); });
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !places.hidden) { open(false); where.focus(); }
+    if (e.key === "/" && !dialog.open && !/INPUT|TEXTAREA/.test((e.target as Element).tagName)) { e.preventDefault(); find(); }
+  });
+
+  // name the section being read
+  const heads = [...document.querySelectorAll<HTMLElement>(".prose h2")];
+  if (heads.length) {
+    const first = $("here").textContent;
+    const mark = () => {
+      $("dock").classList.toggle("wait", scrollY < 160);
+      const at = heads.filter((h) => h.getBoundingClientRect().top < innerHeight * 0.4).pop();
+      $("here").textContent = at?.textContent ?? first;
+      places.querySelectorAll("a").forEach((a) => a.getAttribute("href") === `#${at?.id}` ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+    };
+    let due = false;
+    addEventListener("scroll", () => { if (!due) { due = true; requestAnimationFrame(() => { due = false; mark(); }); } }, { passive: true });
+    mark();
+  }
+
+  interface Hit { u: string; t: string; d: string; c: string; i: string; x: string }
+  let posts: Hit[] | undefined;
+  const fold = (s: string) => s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
+  async function find() {
+    dialog.showModal();
+    query.select();
+    posts ??= await fetch("/blog/search.json").then((r) => r.json()).catch(() => undefined);
+    list();
+  }
+  function list() {
+    if (!posts) { $("count").textContent = "Search couldn't load. Close it and try again."; return; }
+    const words = fold(query.value).split(/\s+/).filter(Boolean);
+    const score = (p: Hit) => words.reduce((n, w) => n < 0 ? n : fold(p.t).includes(w) ? n + 3 : fold(p.c + p.d).includes(w) ? n + 2 : fold(p.x).includes(w) ? n + 1 : -1, 0);
+    const hits = posts.map((p) => ({ p, s: score(p) })).filter((h) => h.s >= 0).sort((a, b) => b.s - a.s).slice(0, 8);
+    $("count").textContent = !words.length ? "Newest posts" : hits.length ? `${hits.length} ${hits.length === 1 ? "post" : "posts"}` : `Nothing for “${query.value}”. Try another word.`;
+    $("results").replaceChildren(...hits.map(({ p }) => {
+      const li = document.createElement("li"), a = document.createElement("a"), img = new Image(120, 68), box = document.createElement("span"), b = document.createElement("b"), small = document.createElement("small");
+      a.href = p.u; img.src = p.i; img.alt = ""; b.textContent = p.t; small.textContent = p.c;
+      box.append(b, small); a.append(img, box); li.append(a); return li;
+    }));
+  }
+  $("find").onclick = find;
+  query.oninput = list;
+  query.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); $("results").querySelector<HTMLAnchorElement>("a")?.click(); } };
+  dialog.onclick = (e) => { if (e.target === dialog) dialog.close(); };
+</script>

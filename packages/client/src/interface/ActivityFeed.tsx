@@ -13,7 +13,7 @@ import { VoiceTime } from "./VoiceTime";
 import { useVoice } from "@revolt/rtc";
 import { useState } from "@revolt/state";
 import { Avatar, NameGlow, UserStatus } from "@revolt/ui";
-import { Symbol } from "@revolt/ui/components/utils/Symbol";
+import { SolidIcon, type SolidIconName } from "@revolt/ui/components/utils/SolidIcon";
 
 interface Live {
   game?: { name: string; icon?: string | null; since?: number };
@@ -24,7 +24,7 @@ interface Live {
 /** One thing a friend is doing */
 interface Doing {
   tone: "red" | "blue" | "purple" | "spotify";
-  icon: string;
+  icon: SolidIconName;
   label: string;
   title: string;
   detail?: string;
@@ -115,7 +115,7 @@ export function ActiveNow() {
     if (streaming) {
       out.push({
         tone: "red",
-        icon: "screen_share",
+        icon: "screen",
         label: t`Streaming`,
         title: shared?.text ?? (voice!.server ? voice!.name : user.displayName),
         since: shared?.since,
@@ -124,19 +124,19 @@ export function ActiveNow() {
       });
     }
     if (l.game && !(streaming && same(l.game.name)))
-      out.push({ tone: "blue", icon: "sports_esports", label: t`Playing`, title: l.game.name, since: l.game.since ?? (same(l.game.name!) ? shared?.since : undefined), art: l.game.icon });
+      out.push({ tone: "blue", icon: "gamepad", label: t`Playing`, title: l.game.name, since: l.game.since ?? (same(l.game.name!) ? shared?.since : undefined), art: l.game.icon });
     if (shared && !streaming && !(l.game && same(l.game.name)) && !(shared.kind === "listening" && l.music))
       out.push({
         tone: shared.kind === "playing" ? "blue" : shared.kind === "listening" ? "spotify" : "purple",
-        icon: shared.kind === "playing" ? "sports_esports" : shared.kind === "listening" ? "music_note" : "smart_display",
+        icon: shared.kind === "playing" ? "gamepad" : shared.kind === "listening" ? "music" : "video",
         label: shared.kind === "playing" ? t`Playing` : shared.kind === "listening" ? listening(shared.text) : t`Watching`,
         title: shared.text,
         since: shared.since,
         art: gameIconFor(shared.text),
       });
-    if (l.anime) out.push({ tone: "purple", icon: "live_tv", label: t`Watching`, title: l.anime.title, detail: l.anime.episode, art: l.anime.poster });
+    if (l.anime) out.push({ tone: "purple", icon: "tv", label: t`Watching`, title: l.anime.title, detail: l.anime.episode, art: l.anime.poster });
     if (l.music)
-      out.push({ tone: "spotify", icon: "music_note", label: listening("Spotify"), title: l.music.title, detail: l.music.artist, art: l.music.art, song: l.music.at && l.music.length ? { at: l.music.at, length: l.music.length } : undefined });
+      out.push({ tone: "spotify", icon: "music", label: listening("Spotify"), title: l.music.title, detail: l.music.artist, art: l.music.art, song: l.music.at && l.music.length ? { at: l.music.at, length: l.music.length } : undefined });
     return out;
   }
 
@@ -191,7 +191,10 @@ function CallCard(props: { channel: Channel; users: User[] }) {
   const navigate = useNavigate();
   const voice = useVoice();
   const client = useClient();
+  const { t } = useLingui();
   const inCall = () => voice.channel()?.id === props.channel.id;
+  const names = () => props.users.map((u) => u.displayName).join(", ");
+  const place = () => (props.channel.server ? `${props.channel.name} · ${props.channel.server.name}` : t`Private call`);
 
   return (
     <Card>
@@ -200,13 +203,13 @@ function CallCard(props: { channel: Channel; users: User[] }) {
           when={props.channel.server}
           fallback={
             <span class="ic" data-tone="green">
-              <Symbol size={18}>call</Symbol>
+              <SolidIcon name="phone" size={18} />
             </span>
           }
         >
           <Avatar size={32} src={props.channel.server!.animatedIconURL} fallback={props.channel.server!.name} shape="rounded-square" />
         </Show>
-        <div class="txt">
+        <div class="txt" use:floating={{ tooltip: { placement: "top", content: place() } }}>
           <strong>
             {props.channel.server ? props.channel.name : <Trans>Private call</Trans>}
           </strong>
@@ -214,26 +217,35 @@ function CallCard(props: { channel: Channel; users: User[] }) {
             <span>{props.channel.server!.name}</span>
           </Show>
         </div>
-        <VoiceTime channel={props.channel} userId={inCall() ? client().user?.id : undefined} />
+        <VoiceTime channel={props.channel} userId={inCall() ? client().user?.id : undefined} icon />
       </div>
       <div class="bottom">
         <div class="faces">
           <For each={props.users.slice(0, 5)}>
-            {(u) => <Avatar size={24} src={u.animatedAvatarURL} />}
+            {(u) => (
+              <span class="face" use:floating={{ tooltip: { placement: "top", content: u.displayName } }}>
+                <Avatar size={26} src={u.animatedAvatarURL} />
+              </span>
+            )}
           </For>
           <Show when={props.users.length > 5}>
             <i>+{props.users.length - 5}</i>
           </Show>
         </div>
-        <span class="names">{props.users.map((u) => u.displayName).join(", ")}</span>
+        <span class="names" use:floating={{ tooltip: { placement: "top", content: names() } }}>
+          {names()}
+        </span>
         <button
           type="button"
+          class="join"
           disabled={inCall()}
+          use:floating={{ tooltip: { placement: "top", content: inCall() ? t`Joined` : t`Join Voice` } }}
           onClick={() => {
             voice.connect(props.channel);
             navigate(props.channel.path);
           }}
         >
+          <SolidIcon name={inCall() ? "check" : "headphones"} size={16} />
           {inCall() ? <Trans>Joined</Trans> : <Trans>Join</Trans>}
         </button>
       </div>
@@ -244,21 +256,33 @@ function CallCard(props: { channel: Channel; users: User[] }) {
 /** One friend: who they are, then a block for each thing they are doing */
 function PersonCard(props: { user: User; doing: Doing[] }) {
   const { openModal } = useModals();
+  const { t } = useLingui();
   return (
     <Card data-clickable="" onClick={() => openModal({ type: "user_profile", user: props.user })}>
       <div class="top">
-        <Avatar
-          size={36}
-          src={props.user.animatedAvatarURL}
-          frame={frameFor(props.user.id) ?? undefined}
-          holepunch="bottom-right"
-          overlay={<UserStatus.Graphic status={props.user.presence} userId={props.user?.id} />}
-        />
+        <span class="who" use:floating={{ tooltip: { placement: "top", content: t`View profile` } }}>
+          <Avatar
+            size={36}
+            src={props.user.animatedAvatarURL}
+            frame={frameFor(props.user.id) ?? undefined}
+            holepunch="bottom-right"
+            overlay={<UserStatus.Graphic status={props.user.presence} userId={props.user?.id} />}
+          />
+        </span>
         <div class="txt">
           <strong class="name">
             <NameGlow userId={props.user.id}>{props.user.displayName}</NameGlow>
           </strong>
-          <span>{props.doing.map((d) => d.label).join(" · ")}</span>
+          <span class="does">
+            <For each={props.doing}>
+              {(d) => (
+                <span data-tone={d.tone}>
+                  <SolidIcon name={d.icon} size={14} />
+                  {d.label}
+                </span>
+              )}
+            </For>
+          </span>
         </div>
         <Show when={props.doing[0]?.stream}>
           <span class="live">
@@ -282,6 +306,11 @@ function ActivityBlock(props: { user: User; doing: Doing }) {
   const [broken, setBroken] = createSignal<string>();
   const art = () => (props.doing.art && props.doing.art !== broken() ? props.doing.art : undefined);
 
+  const since = () => {
+    const time = new Date(props.doing.since ?? 0).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    return t`Since ${time}`;
+  };
+
   onMount(() => {
     if (!clocks++) {
       setMinute(Date.now());
@@ -298,25 +327,25 @@ function ActivityBlock(props: { user: User; doing: Doing }) {
         <StreamPicture userId={props.user.id} />
       </Show>
       <div class="row">
-        <span class="pic">
-          <Show when={art()} fallback={<Symbol size={24} fill>{props.doing.icon}</Symbol>}>
+        <span class="pic" use:floating={{ tooltip: { placement: "top", content: props.doing.label } }}>
+          <Show when={art()} fallback={<SolidIcon name={props.doing.icon} size={26} />}>
             <img src={art()!} alt="" onError={() => setBroken(art())} />
           </Show>
         </span>
         <div class="what">
-          <b>{props.doing.title}</b>
+          <b use:floating={{ tooltip: { placement: "top", content: props.doing.title } }}>{props.doing.title}</b>
           <Show when={props.doing.detail}>
             <span>{props.doing.detail}</span>
           </Show>
           <Show when={props.doing.stream?.server}>
             <span class="where">
-              <Symbol size={14} fill>volume_up</Symbol>
+              <SolidIcon name="volume" size={14} />
               <em>{props.doing.stream!.name} · {props.doing.stream!.server!.name}</em>
             </span>
           </Show>
           <Show when={props.doing.since}>
-            <span class="time">
-              <Symbol size={14}>schedule</Symbol>
+            <span class="time" use:floating={{ tooltip: { placement: "top", content: since() } }}>
+              <SolidIcon name="clock" size={14} />
               {elapsedSince(props.doing.since!, minute())}
             </span>
           </Show>
@@ -336,7 +365,7 @@ function ActivityBlock(props: { user: User; doing: Doing }) {
             navigate(channel.path);
           }}
         >
-          <Symbol size={18} fill>play_arrow</Symbol>
+          <SolidIcon name="play" size={15} />
           {t`Watch stream`}
         </button>
       </Show>
@@ -431,6 +460,13 @@ const Card = styled("div", {
     "& .txt > strong, & .txt > span": { overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" },
     "& .txt strong": { fontSize: "13.5px", fontWeight: 700, color: "var(--md-sys-color-on-surface)" },
     "& .txt > span": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& .who, & .face": { display: "flex", flexShrink: 0 },
+    "& .txt > .does": { display: "flex", alignItems: "center", gap: "10px", marginTop: "1px" },
+    "& .does > span": { "--tone": "#7ea2ff", display: "flex", alignItems: "center", gap: "5px", minWidth: 0 },
+    "& .does > span[data-tone=purple]": { "--tone": "#b98cff" },
+    "& .does > span[data-tone=spotify]": { "--tone": "#1db954" },
+    "& .does > span[data-tone=red]": { "--tone": "#f2777b" },
+    "& .does svg": { color: "var(--tone)" },
     // room for glowing name styles, which were cut off
     "& .txt > .name": { padding: "2px 6px", margin: "-2px -6px", fontSize: "14px", lineHeight: 1.3 },
     "& .live": {
@@ -472,9 +508,10 @@ const Card = styled("div", {
     "& .what": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "2px", fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
     "& .what b": { fontSize: "14px", fontWeight: 700, color: "var(--md-sys-color-on-surface)" },
     "& .what b, & .what > span, & .where em": { overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" },
-    "& .where, & .time": { display: "flex", alignItems: "center", gap: "4px" },
+    "& .where, & .time": { display: "flex", alignItems: "center", gap: "5px" },
+    "& .time": { alignSelf: "flex-start" },
     "& .where em": { fontStyle: "normal", minWidth: 0 },
-    "& .time": { fontWeight: 600, fontVariantNumeric: "tabular-nums", color: "var(--gangio-voice-ok, #10b981)" },
+    "& .what .time": { fontWeight: 600, fontVariantNumeric: "tabular-nums", color: "var(--gangio-voice-ok, #10b981)" },
     "& .song": { display: "grid", gridTemplateColumns: "auto auto", justifyContent: "space-between", rowGap: "5px", fontSize: "11px", fontVariantNumeric: "tabular-nums", color: "var(--md-sys-color-on-surface-variant)" },
     "& .song i": { gridColumn: "1 / -1", height: "4px", borderRadius: "2px", overflow: "hidden", background: "var(--md-sys-color-surface-container-highest)" },
     "& .song u": { display: "block", height: "100%", transformOrigin: "left", background: "var(--tone)", transition: "transform 1s linear" },
@@ -483,35 +520,52 @@ const Card = styled("div", {
       alignItems: "center",
       justifyContent: "center",
       gap: "6px",
-      height: "34px",
+      height: "36px",
       border: "none",
-      borderRadius: "8px",
+      borderRadius: "10px",
       cursor: "pointer",
       font: "inherit",
       fontSize: "13px",
       fontWeight: 700,
       color: "#fff",
       background: "#7C5CFF",
-      transition: "background 0.12s",
-      _hover: { background: "#6a49f2" },
+      boxShadow: "inset 0 -3px 0 #5a3bd6",
+      transition: "background 0.12s, transform 0.08s, box-shadow 0.08s",
+      _hover: { background: "#8a6dff" },
+      _active: { transform: "translateY(2px)", boxShadow: "inset 0 -1px 0 #5a3bd6" },
     },
     "& .names": { flex: 1, minWidth: 0, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis", fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)", paddingLeft: "6px" },
     "& .bottom": { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" },
     "& .faces": { display: "flex", alignItems: "center" },
     "& .faces > *": { marginRight: "-6px", borderRadius: "50%", boxShadow: "0 0 0 2px var(--md-sys-color-surface-container)" },
     "& .faces i": { marginLeft: "10px", fontStyle: "normal", fontSize: "11px", fontWeight: 800, color: "var(--md-sys-color-on-surface-variant)", boxShadow: "none" },
-    "& .bottom button": {
-      height: "28px",
-      padding: "0 12px",
+    "& .join": {
+      display: "flex",
+      alignItems: "center",
+      gap: "6px",
+      flexShrink: 0,
+      height: "34px",
+      padding: "0 14px 2px 12px",
       border: "none",
-      borderRadius: "8px",
+      borderRadius: "10px",
       cursor: "pointer",
       font: "inherit",
-      fontSize: "12px",
+      fontSize: "13px",
       fontWeight: 800,
-      color: "var(--md-sys-color-on-primary)",
-      background: "var(--md-sys-color-primary)",
-      _disabled: { opacity: 0.5, cursor: "default" },
+      color: "#fff",
+      background: "#7C5CFF",
+      boxShadow: "inset 0 -3px 0 #5a3bd6",
+      transition: "background 0.12s, transform 0.08s, box-shadow 0.08s",
+      _hover: { background: "#8a6dff" },
+      _active: { transform: "translateY(2px)", boxShadow: "inset 0 -1px 0 #5a3bd6" },
+      _disabled: {
+        cursor: "default",
+        transform: "none",
+        paddingBottom: 0,
+        color: "var(--gangio-voice-ok, #10b981)",
+        background: "var(--md-sys-color-surface-container-highest)",
+        boxShadow: "none",
+      },
     },
   },
 });

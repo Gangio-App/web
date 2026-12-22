@@ -1,0 +1,16 @@
+---
+import { CATEGORIES, categoryOf, day, linkOf, type Post } from "../lib/posts";
+interface Props { post: Post; big?: boolean; lazy?: boolean; level?: "h2" | "h3" }
+const { post, big, lazy = true, level: Title = "h2" } = Astro.props;
+const { title, description, cover, coverAlt, date } = post.data;
+---
+<article class:list={["card", { big }]} data-category={categoryOf(post)}>
+  <div class="art" style={`view-transition-name:${post.id.replace("/", "-")}`}>
+    <img src={cover} alt={coverAlt} width="1600" height="900" loading={lazy ? "lazy" : "eager"} fetchpriority={lazy ? "auto" : "high"} decoding="async" />
+  </div>
+  <div class="text">
+    <p class="meta"><span>{CATEGORIES[categoryOf(post)].name}</span> · <time datetime={date.toISOString()}>{day(date)}</time></p>
+    <Title><a href={linkOf(post)}>{title}</a></Title>
+    {big && <p class="about">{description}</p>}
+  </div>
+</article>

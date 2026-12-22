@@ -1,0 +1,41 @@
+"""Blog covers: our characters over a dithered two-colour glow. python tools/covers.py [name…]"""
+import sys
+from pathlib import Path
+import numpy as np
+from PIL import Image, ImageFilter
+W, H, P = 1600, 900, 5
+here = Path(__file__).parent; site = here.parent.parent / "site"; out = here.parent / "public/blog/covers"
+hexa = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
+toys = Image.open(site / "toys.webp").convert("RGBA"); faces = Image.open(site / "friends.webp").convert("RGBA")
+toy = lambda i: toys.crop((i % 2 * 320, i // 2 * 320, i % 2 * 320 + 320, i // 2 * 320 + 320))
+face = lambda i: faces.crop((i * 192, 0, i * 192 + 192, 192))
+pic = lambda n: Image.open(site / n).convert("RGBA")
+
+def ground(a, b, glow, cx=.5, cy=.55, r=.75):
+    """a at the edges, b in the middle, mixed by an 8x8 ordered dither over a soft gradient"""
+    m = np.array([[0]]);
+    for _ in range(3): m = np.block([[4 * m, 4 * m + 2], [4 * m + 3, 4 * m + 1]])
+    w, h = W // P, H // P; y, x = np.mgrid[0:h, 0:w]
+    d = np.clip(1 - np.hypot((x / w - cx) * 1.5, y / h - cy) / r, 0, 1) ** 1.3
+    on = d > (np.tile(m, (h // 8 + 1, w // 8 + 1))[:h, :w] + .5) / 64
+    c = hexa(a) + (hexa(b) - hexa(a)) * d[..., None] * .55; c[on] = c[on] * .45 + hexa(glow) * .55
+    return Image.fromarray(c.clip(0, 255).astype("uint8")).resize((W, H), 0).convert("RGBA")
+
+def put(im, art, x, y, w, turn=0, shade=.45):
+    art = art.resize((w, round(art.height * w / art.width)), 3).rotate(turn, expand=True, resample=3)
+    s = Image.new("RGBA", art.size, (12, 5, 45, 0)); s.putalpha(art.getchannel("A").point(lambda v: int(v * shade)))
+    big = Image.new("RGBA", im.size); p = (round(x - art.width / 2), round(y - art.height / 2)); big.paste(s, (p[0], p[1] + 26)); im.alpha_composite(big.filter(ImageFilter.GaussianBlur(22)))
+    top = Image.new("RGBA", im.size); top.paste(art, p); im.alpha_composite(top)
+
+def patch():
+    im = ground("#0f4a4a", "#1fb48c", "#7ff2c4"); put(im, toy(1), 800, 470, 640, -8); put(im, toy(0), 330, 300, 250, 12); put(im, toy(2), 1290, 640, 270, -10); return im
+def build():
+    im = ground("#1a0f52", "#5b3df0", "#a48bff", .42); put(im, pic("spirit.webp"), 690, 460, 800, 4); put(im, toy(1), 1290, 300, 240, 14); put(im, toy(0), 1330, 660, 210, -12); return im
+def goal():
+    im = ground("#7a1f5c", "#ff6fb0", "#ffb3d8", .5, .6); put(im, pic("squad.webp"), 800, 500, 1230); return im
+def versus():
+    im = ground("#1c2f86", "#4a6bff", "#9fb6ff"); 
+    for i, (x, y, w, t) in enumerate(((430, 480, 430, 8), (800, 420, 520, 0), (1170, 480, 430, -8))): put(im, face(i), x, y, w, t)
+    return im
+if __name__ == "__main__":
+    for n in sys.argv[1:] or ("patch", "build", "goal", "versus"): globals()[n]().convert("RGB").save(out / f"{n}.webp", quality=84); print(n)

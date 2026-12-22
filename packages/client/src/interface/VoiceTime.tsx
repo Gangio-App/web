@@ -1,6 +1,7 @@
 import { Show, createMemo, createSignal, onCleanup, onMount } from "solid-js";
 import type { Channel } from "stoat.js";
 import { useLingui } from "@lingui-solid/solid/macro";
+import { SolidIcon } from "@revolt/ui/components/utils/SolidIcon";
 
 const [now, setNow] = createSignal(Date.now());
 let viewers = 0;
@@ -39,7 +40,7 @@ function duration(ms: number) {
   return (hours ? hours + ":" : "") + pad(Math.floor(seconds / 60) % 60) + ":" + pad(seconds % 60);
 }
 
-export function VoiceTime(props: { channel: Channel; userId?: string }) {
+export function VoiceTime(props: { channel: Channel; userId?: string; icon?: boolean }) {
   const { t } = useLingui();
   const start = createMemo(() => props.userId
     ? joined(props.channel.voiceParticipants.get(props.userId)?.joinedAt)
@@ -56,9 +57,10 @@ export function VoiceTime(props: { channel: Channel; userId?: string }) {
     return props.userId ? t`Joined at ${time}` : t`Call started around ${time}`;
   });
   return <Show when={start()} keyed>{time => (
-    <time title={label()} dateTime={new Date(time).toISOString()}
-      style={{ "font-variant-numeric": "tabular-nums", "font-size": "12px", "font-weight": 600,
+    <time use:floating={{ tooltip: { placement: "top", content: label() } }} dateTime={new Date(time).toISOString()}
+      style={{ display: "inline-flex", "align-items": "center", gap: "5px", "font-variant-numeric": "tabular-nums", "font-size": "12px", "font-weight": 600,
         "white-space": "nowrap", "flex-shrink": 0, color: "var(--gangio-voice-ok, #10b981)" }}>
+      <Show when={props.icon}><SolidIcon name="clock" size={14} /></Show>
       {duration(now() - time)}
     </time>
   )}</Show>;

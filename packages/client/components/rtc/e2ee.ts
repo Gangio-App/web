@@ -23,6 +23,9 @@ import {
  * - When someone leaves, the key holder makes a new key, so people who left
  *   can't listen in. If the key holder leaves, the next oldest takes over and
  *   rotates the key too.
+ * - Any of these messages can get lost. The voice server tells the others about
+ *   a joiner whose mic isn't on yet up to 3 seconds late, and LiveKit drops data
+ *   from people it doesn't know. So whoever has no key keeps asking for it.
  *
  * The public keys pass through the server unauthenticated, so this protects
  * against anyone reading media on the server or the network, but not against
@@ -32,6 +35,9 @@ import {
 
 const TOPIC = "gangio.e2ee";
 const KEYRING = 16;
+/** First wait before asking for the key again; grows to the maximum */
+const ASK_MS = 250;
+const ASK_MAX_MS = 3000;
 
 type Message =
   | { t: "hello"; pk: string; reply?: boolean }
@@ -82,6 +88,11 @@ export class CallEncryption {
   #current?: { raw: ArrayBuffer; idx: number };
   #holder?: string;
   #destroyed = false;
+  #started = false;
+  /** Who gave us the key we use, us included */
+  #keyFrom?: string;
+  #askTimer?: ReturnType<typeof setTimeout>;
+  #askedAt = 0;
 
   constructor() {
     const [secure, setSecure] = createSignal(false);
@@ -101,26 +112,66 @@ export class CallEncryption {
     room.on(RoomEvent.DataReceived, (payload, participant, _kind, topic) => {
       if (topic !== TOPIC || !participant) return;
       try {
-        void this.#onMessage(participant, JSON.parse(decoder.decode(payload)) as Message);
+        this.#onMessage(participant, JSON.parse(decoder.decode(payload)) as Message).catch((e) =>
+          console.warn("[e2ee] message", e),
+        );
       } catch {
         // ignore malformed messages
       }
     });
 
+    // now we know them, so a hello they sent before this was dropped: greet them
+    room.on(RoomEvent.ParticipantConnected, (p) => {
+      if (!this.#started) return;
+      void this.#send({ t: "hello", pk: this.#publicKey }, [p.identity]);
+      this.#ask();
+    });
+
     room.on(RoomEvent.ParticipantDisconnected, (p) => {
       this.#peers.delete(p.identity);
-      void this.#onMembershipChange();
+      void this.#onMembershipChange().then(() => this.#ask());
+    });
+
+    // the connection was rebuilt: the others saw us leave and changed the key
+    room.on(RoomEvent.Reconnected, () => {
+      this.#keyFrom = undefined;
+      void this.start();
+    });
+
+    // media we can't read: we missed a key. This fires for every frame.
+    room.on(RoomEvent.EncryptionError, () => {
+      if (!this.#started || this.#askTimer || Date.now() - this.#askedAt < 1000) return;
+      if (this.#keyHolder() === this.#me) return;
+      this.#keyFrom = undefined;
+      this.#ask();
     });
   }
 
   /** Call once the room is connected */
   async start() {
-    await this.#send({ t: "hello", pk: this.#publicKey });
+    this.#started = true;
     await this.#onMembershipChange();
+    this.#ask();
+    // with nobody to ask we still say hello, for the safety code
+    if (!this.#askTimer) await this.#send({ t: "hello", pk: this.#publicKey });
+  }
+
+  /** Say hello, and again until the key holder has given us the key */
+  #ask(delay = ASK_MS) {
+    if (this.#askTimer || this.#destroyed || !this.#started) return;
+    const holder = this.#keyHolder();
+    if (!holder || holder === this.#me || holder === this.#keyFrom) return;
+    this.#askedAt = Date.now();
+    void this.#send({ t: "hello", pk: this.#publicKey });
+    this.#askTimer = setTimeout(() => {
+      this.#askTimer = undefined;
+      this.#ask(Math.min(ASK_MAX_MS, delay * 1.6));
+    }, delay);
   }
 
   destroy() {
     this.#destroyed = true;
+    clearTimeout(this.#askTimer);
     this.#room = undefined;
     this.#peers.clear();
     this.#shared.clear();
@@ -166,6 +217,7 @@ export class CallEncryption {
     const next = { raw, idx };
     const hadKey = !!this.#current;
     this.#current = next;
+    this.#keyFrom = this.#me;
 
     await Promise.all([...this.#peers.keys()].map((id) => this.#sendKey(id)));
 
@@ -188,7 +240,11 @@ export class CallEncryption {
       if (typeof msg.pk !== "string") return;
       this.#peers.set(from.identity, msg.pk);
       if (!msg.reply) await this.#send({ t: "hello", pk: this.#publicKey, reply: true }, [from.identity]);
-      if (this.#keyHolder() === this.#me && this.#current) await this.#sendKey(from.identity);
+      if (this.#keyHolder() === this.#me && this.#started) {
+        // we may only just have become the holder
+        if (this.#current && this.#keyFrom === this.#me) await this.#sendKey(from.identity);
+        else await this.#onMembershipChange();
+      }
       await this.#updateSafetyCode();
       return;
     }
@@ -205,6 +261,7 @@ export class CallEncryption {
       );
       const key = { raw, idx: msg.idx % KEYRING };
       this.#current = key;
+      this.#keyFrom = from.identity;
       await this.#install(key);
     }
   }

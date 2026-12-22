@@ -14287,3 +14287,7 @@ msgstr "Zwart"
 #: src/interface/ShopFilters.tsx
 msgid "White"
 msgstr "Wit"
+
+#: src/interface/ActivityFeed.tsx
+msgid "Since {time}"
+msgstr "Sinds {time}"
