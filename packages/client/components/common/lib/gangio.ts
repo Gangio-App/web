@@ -315,8 +315,18 @@ export const profileEffectOf = (item?: ShopItem | null): ProfileEffectInfo | und
 };
 
 /** A still picture of an effect for shop tiles, if it has frames */
-export const effectPoster = (info?: ProfileEffectInfo) =>
-  (info?.key === "porcelain-bloom" || info?.key === "cyber-sakura") ? `${info.url}/0035.webp` : undefined;
+export const effectPoster = (info?: ProfileEffectInfo) => {
+  const frame = info && POSTER_FRAMES[info.key];
+  return frame ? `${info.url}/${frame}.webp` : undefined;
+};
+
+/** The frame that shows each rendered effect at its fullest */
+const POSTER_FRAMES: Record<string, string | undefined> = {
+  "porcelain-bloom": "0035",
+  "cyber-sakura": "0035",
+  heartstrings: "0047",
+  ravenna: "0039",
+};
 
 /** Set a user's profile effect locally (instant feedback after equipping) */
 export function setLocalProfileEffect(userId: string, effect?: ProfileEffectInfo) {

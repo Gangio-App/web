@@ -67,6 +67,24 @@ function star4(g: CanvasRenderingContext2D, x: number, y: number, r: number, col
   g.fill();
 }
 
+/** the 72 frames of a Blender-rendered animation, 24 a second */
+const loadFrames = (url: string) =>
+  Promise.all(
+    Array.from({ length: 72 }, (_, i) => {
+      const img = new Image();
+      img.src = `${url}/${String(i + 1).padStart(4, "0")}.webp`;
+      return img.decode().then(
+        () => img,
+        () => img,
+      );
+    }),
+  );
+
+function drawFrame(g: CanvasRenderingContext2D, assets: unknown, t: number, x: number, y: number, size: number) {
+  const im = (assets as HTMLImageElement[] | undefined)?.[Math.min(71, Math.floor(t * 24))];
+  if (im?.complete && im.naturalWidth) g.drawImage(im, x - size / 2, y - size / 2, size, size);
+}
+
 /* ---------- Porcelain Bloom: a Blender-rendered flower opens in lightning ---------- */
 
 const bloomCloud = points(7722, 105);
@@ -74,17 +92,7 @@ const bloomCloud = points(7722, 105);
 function flowerEffect(cyber: boolean): Effect {
   return {
   duration: 3.7,
-  load: (url) =>
-    Promise.all(
-      Array.from({ length: 72 }, (_, i) => {
-        const img = new Image();
-        img.src = `${url}/${String(i + 1).padStart(4, "0")}.webp`;
-        return img.decode().then(
-          () => img,
-          () => img,
-        );
-      }),
-    ),
+  load: loadFrames,
   draw(g, { w, h, ax, ay, ar }, t, assets) {
     if (t >= 3.65) return;
     const frames = assets as HTMLImageElement[];
@@ -403,7 +411,109 @@ const genesisEclipse: Effect = {
   },
 };
 
+/* ---------- Heartstrings: a bunch of foil heart balloons, tied with a bow ---------- */
+
+function heartShape(g: CanvasRenderingContext2D, x: number, y: number, r: number, turn: number, col: string) {
+  if (r < 0.1) return;
+  g.save();
+  g.translate(x, y);
+  g.rotate(turn);
+  g.scale(r, r);
+  g.fillStyle = col;
+  g.beginPath();
+  g.moveTo(0, 0.95);
+  g.bezierCurveTo(-1.5, -0.1, -0.85, -1.15, 0, -0.45);
+  g.bezierCurveTo(0.85, -1.15, 1.5, -0.1, 0, 0.95);
+  g.fill();
+  g.restore();
+}
+
+const heartDrift = points(4153, 30);
+const HEART_COLOURS = ["#ff6f9f", "#ffb3cb", "#e3274f", "#ffe3ea"];
+
+const heartstrings: Effect = {
+  duration: 3.8,
+  load: loadFrames,
+  draw(g, { w, h, ax, ay, ar }, t, assets) {
+    const c = w / 2;
+    const y = h * 0.42;
+    const a = ease(0, 0.45, t) * (1 - ease(2.55, 3.1, t));
+    // the big balloon beats at these moments, and the light with it
+    const pulse = [1.38, 1.54, 1.83, 2].reduce((sum, at, i) => sum + (i % 2 ? 0.5 : 1) * exp(-(((t - at) * 13) ** 2)), 0);
+
+    g.save();
+    g.beginPath();
+    g.roundRect(2, 2, w - 4, h - 4, 22);
+    g.clip();
+    g.globalAlpha = a * 0.86;
+    g.fillStyle = "#2a0817";
+    g.fillRect(0, 0, w, h);
+    g.globalAlpha = a;
+    glow(g, c, y, w * (0.62 + 0.07 * pulse), "#b8305f");
+    // little hearts float up behind the balloons
+    for (const [b, l, v, q] of heartDrift) {
+      const yy = h + 20 - ((l * 1.2 + t * (0.2 + 0.22 * v)) % 1.2) * (h + 60);
+      g.globalAlpha = a * (0.25 + 0.5 * q);
+      heartShape(g, b * w + 9 * sin(t * 2 + l * 20), yy, 2.5 + 5 * v, 0.4 * sin(t * 1.7 + b * 30), HEART_COLOURS[Math.floor(q * 4)]);
+    }
+    g.restore();
+
+    drawFrame(g, assets, t, c, y, w * 1.16);
+
+    // hearts left over from the pops fly to the avatar and ring it for one last beat
+    if (t > 2.45) {
+      const last = 1 + 0.22 * exp(-(((t - 3.32) * 11) ** 2));
+      for (let i = 0; i < 12; i++) {
+        const p = ease(2.45 + i * 0.018, 3.12 + i * 0.012, t);
+        const ang = (T * i) / 12 + (1 - p) * 1.5 + 0.35 * t;
+        const from = (T * i) / 12;
+        const X0 = c + cos(from) * w * 0.42;
+        const Y0 = y + sin(from) * w * 0.4;
+        const R = (ar + 9) * last;
+        const X = X0 + (ax + cos(ang) * R - X0) * p;
+        const Y = Y0 + (ay + sin(ang) * R - Y0) * p - 34 * sin(PI * p);
+        g.globalAlpha = ease(2.45, 2.65, t) * (1 - ease(3.42, 3.76, t));
+        heartShape(g, X, Y, (3.2 + (i % 3)) * last, ang + PI / 2, HEART_COLOURS[i % 4]);
+      }
+      g.globalAlpha = 1;
+    }
+  },
+};
+
+/* ---------- Ravenna: crows break out of a pale moon ---------- */
+
+const ashFall = points(911, 70);
+
+const ravenna: Effect = {
+  duration: 3.6,
+  load: loadFrames,
+  draw(g, { w, h }, t, assets) {
+    const a = ease(0, 0.4, t) * (1 - ease(2.5, 3.3, t));
+    g.save();
+    g.beginPath();
+    g.roundRect(2, 2, w - 4, h - 4, 22);
+    g.clip();
+    g.globalAlpha = a * 0.88;
+    g.fillStyle = "#08080a";
+    g.fillRect(0, 0, w, h);
+    g.globalAlpha = a;
+    glow(g, w / 2, h * 0.42, w * 0.75, "#55565c");
+    // ash on the wind, streaked along the way it blows
+    for (const [b, l, v, q] of ashFall) {
+      const speed = 0.35 + 0.75 * v;
+      const x = ((b + t * speed * 0.55) % 1.15) * w - 14;
+      const yy = ((l + t * speed * 0.3) % 1.1) * h - 10;
+      g.globalAlpha = a * (0.15 + 0.5 * q);
+      line(g, [x, yy, x - 11 * speed, yy - 5 * speed], "#d8d8dc", 0.5 + 1.1 * q);
+    }
+    g.restore();
+    drawFrame(g, assets, t, w / 2, h * 0.42, w * 1.32);
+  },
+};
+
 export const EFFECTS: Record<string, Effect> = {
+  heartstrings,
+  ravenna,
   "porcelain-bloom": flowerEffect(false),
   "cyber-sakura": flowerEffect(true),
   "genesis-eclipse": genesisEclipse,
