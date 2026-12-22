@@ -35,6 +35,7 @@ const ownsAll = (p: ShopProfile, b: ShopBundle) => b.items.every((id) => p.owned
  * member row with the nameplate
  */
 export function BundleStage(props: { p: ShopProfile; bundle: ShopBundle; big?: boolean }) {
+  const roomy = window.innerWidth > 1100;
   const client = useClient();
   const items = () => bundleItems(props.p, props.bundle);
   const frame = () => items().find((i) => i.type === "frame")?.image ?? undefined;
@@ -45,7 +46,7 @@ export function BundleStage(props: { p: ShopProfile; bundle: ShopBundle; big?: b
   if (props.big || pframe()) {
     return (
       <Stage data-big={props.big ? "" : undefined} data-show="" style={{ "--accent": props.bundle.accent ?? "#7c5cff" }}>
-        <ProfileShowcase avatarFrame={frame()} plate={plate()} profileFrame={pframe()} effect={effect()} message scale={props.big ? 1 : 0.62} />
+        <ProfileShowcase avatarFrame={frame()} plate={plate()} profileFrame={pframe()} effect={effect()} message scale={props.big ? 1 : roomy ? 1 : 0.56} />
       </Stage>
     );
   }
@@ -219,7 +220,7 @@ export function BundleTile(props: {
     return t`${count}-piece ${name}`;
   };
   return (
-    <Tile data-card="" data-big={props.big ? "" : undefined}>
+    <Tile data-card="" data-big={props.big ? "" : undefined} style={{ "--accent": props.bundle.accent ?? "#7c5cff" }}>
       <button class="open" disabled={!props.onOpen} aria-label={props.bundle.name} onClick={() => props.onOpen?.()}>
         <BundleStage p={props.p} bundle={props.bundle} big={props.big} />
       </button>
@@ -301,7 +302,6 @@ export function BundleSection(props: {
     onCleanup(() => ro.disconnect());
   });
   const step = (dir: number) => rail.scrollBy({ left: dir * rail.clientWidth * 0.8, behavior: "smooth" });
-  const name = () => props.bundle.name;
   return (
     <Section>
       <div class="head">
@@ -309,17 +309,9 @@ export function BundleSection(props: {
           <h2>{props.bundle.name}</h2>
           <Symbol size={22}>chevron_right</Symbol>
         </button>
-        <div class="headActions">
-          <Show when={!ownsAll(props.p, props.bundle)}>
-            <button class="all" onClick={props.onBuy}>
-              {props.p.balance < bundlePrice(props.p, props.bundle) ? t`Buy Gang Coins` : t`Buy all: ${name()}`}
-            </button>
-          </Show>
-          <button class="all" onClick={props.onGift}>
-            <Symbol size={18}>redeem</Symbol>
-            <Trans>Gift</Trans>
-          </button>
-        </div>
+        <button class="all" onClick={props.onOpen}>
+          <Trans>View set</Trans>
+        </button>
       </div>
       <div class="wrap">
         <div class="rail" ref={rail} onScroll={measure}>
@@ -476,7 +468,7 @@ const Stage = styled("div", {
     alignItems: "center",
     justifyContent: "center",
     gap: "28px",
-    height: "236px",
+    height: "340px",
     padding: "20px 24px",
     // a soft pool of the set's colour under the pieces
     background: "radial-gradient(70% 80% at 30% 45%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%)",
@@ -505,7 +497,9 @@ const Tile = styled("div", {
     minWidth: 0,
     borderRadius: "20px",
     overflow: "hidden",
-    background: "color-mix(in srgb, var(--md-sys-color-surface-container-high) 70%, transparent)",
+    // the set's own colour washes down its card
+    background:
+      "linear-gradient(165deg, color-mix(in srgb, var(--accent) 46%, var(--md-sys-color-surface-container)), color-mix(in srgb, var(--accent) 9%, var(--md-sys-color-surface-container-high)) 72%)",
     boxShadow: "0 22px 44px -24px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(255, 255, 255, 0.06)",
     animation: "gangioFadeUp 0.35s cubic-bezier(.22,1,.36,1) backwards",
     "& .open": {
@@ -582,6 +576,8 @@ const Section = styled("section", {
       background: "none",
       color: "var(--md-sys-color-on-surface)",
       cursor: "pointer",
+      textAlign: "left",
+      "@media (max-width: 560px)": { "& h2": { fontSize: "21px !important" } },
       "& h2": { margin: 0, fontSize: "26px", fontWeight: 900, letterSpacing: "-0.01em" },
       "& span": { opacity: 0.5, transition: "opacity 0.15s, transform 0.15s" },
       "&:hover span": { opacity: 1, transform: "translateX(2px)" },

@@ -12,7 +12,8 @@ import { useModals } from "@revolt/modal";
 import { GangCoin } from "@revolt/app/interface/GangCoin";
 import { GENESIS_TIERS, genesisTierIcon, markGenesis } from "@revolt/app/interface/GenesisIcon";
 import { useClient } from "@revolt/client";
-import { ShopHero } from "./ShopHero";
+import { ShopBarLinks, ShopTabsLinks } from "./ShopBar";
+import { SceneArt, ShopHero } from "./ShopHero";
 import { fetchShop, sentGenesisGift } from "@revolt/common/lib/gangio";
 import { useState } from "@revolt/state";
 import { Avatar, Header, main } from "@revolt/ui";
@@ -96,6 +97,21 @@ function loadPolarEmbed() {
 /**
  * Genesis: the paid membership, plus coin packs, gifts and codes
  */
+/** Coin pack pictures, smallest pack first */
+const PACK_ART = ["stack", "pile", "box", "chest"];
+
+/** The chest with loose coins around it, for the Gang Coins heroes */
+export function CoinScene() {
+  return (
+    <>
+      <SceneArt name="coin-flat" class="far bob coin-a" />
+      <SceneArt name="chest" class="mid chest" />
+      <SceneArt name="mascot" class="near bob late ghost" />
+      <SceneArt name="coin" class="near bob coin-b" />
+    </>
+  );
+}
+
 export function BuyGangCoins() {
   const state = useState();
   const navigate = useNavigate();
@@ -112,6 +128,12 @@ export function BuyGangCoins() {
   const packs = () => Object.entries<Plan>(catalog()?.plans ?? {})
     .filter(([, p]) => p.kind === "coins" && p.available && p.coins)
     .sort(([, a], [, b]) => a.coins! - b.coins!);
+  /** The pack with the most coins for the money, when one stands out */
+  const best = () => {
+    const rate = (p: Plan) => p.coins! / (Number.parseFloat(p.price.replace(/[^\d.,]/g, "").replace(",", ".")) || Infinity);
+    const [top, next] = packs().map(([key, p]) => ({ key, rate: rate(p) })).sort((a, b) => b.rate - a.rate);
+    return top && next && top.rate > next.rate ? top.key : undefined;
+  };
   const requested = new URLSearchParams(location.search).get("plan");
   let opened = false;
   createEffect(() => {
@@ -129,7 +151,7 @@ export function BuyGangCoins() {
   }
   return (
     <Base>
-      <Header placement="primary"><GangCoin size={22} /> <Trans>Buy Gang Coins</Trans></Header>
+      <ShopBarLinks balance={wallet()?.balance} buying />
       <main class={main()}>
         <Scroll>
           <ShopHero
@@ -137,10 +159,11 @@ export function BuyGangCoins() {
             lead={<Trans>Top up your wallet for frames, name styles, gifts and server boosts.</Trans>}
             balance={wallet()?.balance.toLocaleString() ?? "…"}
             actions={<button class="cta" onClick={() => navigate("/shop")}><Trans>Open Gang Shop</Trans></button>}
+            scene={<CoinScene />}
           />
-          <Page>
+          <ShopTabsLinks />
+          <Page data-coins="">
             <Section>
-              <h2><Trans>Gang Coin packs</Trans></h2>
               <Show when={!catalog.loading} fallback={<p role="status">…</p>}>
                 <Show when={catalog()?.ready && packs().length} fallback={
                   <Notice role="alert">
@@ -148,11 +171,15 @@ export function BuyGangCoins() {
                     <button onClick={() => void refetch()}><Trans>Try again</Trans></button>
                   </Notice>
                 }>
+                  <h2 class="sr"><Trans>Gang Coin packs</Trans></h2>
                   <div class="packs">
-                    <For each={packs()}>{([key, plan]) =>
-                      <Pack type="button" onClick={() => setPick(key)}>
-                        <GangCoin size={38} />
-                        <strong>{plan.coins!.toLocaleString()} GC</strong>
+                    <For each={packs()}>{([key, plan], i) =>
+                      <Pack type="button" data-best={best() === key ? "" : undefined} onClick={() => setPick(key)}>
+                        <span class="art">
+                          <img src={`/assets/web/shop/${PACK_ART[Math.min(i(), PACK_ART.length - 1)]}.webp`} alt="" draggable={false} />
+                          <Show when={best() === key}><em><Trans>Best value</Trans></em></Show>
+                        </span>
+                        <strong><GangCoin size={24} />{plan.coins!.toLocaleString()}</strong>
                         <span class="bonus">{plan.bonus ? <Trans>Includes {plan.bonus.toLocaleString()} bonus coins</Trans> : "\u00a0"}</span>
                         <span class="price">{plan.price}</span>
                       </Pack>
@@ -160,8 +187,15 @@ export function BuyGangCoins() {
                   </div>
                 </Show>
               </Show>
-              <button onClick={() => navigate("/shop?tab=earn")}><Trans>Earn coins</Trans></button>
             </Section>
+            <EarnFree>
+              <img src="/assets/web/shop/coin.webp" alt="" draggable={false} />
+              <div>
+                <strong><Trans>Ways to earn</Trans></strong>
+                <span><Trans>Chat, join voice and check in daily.</Trans></span>
+              </div>
+              <button onClick={() => navigate("/shop?tab=quests")}><Trans>Earn coins</Trans></button>
+            </EarnFree>
           </Page>
         </Scroll>
       </main>
@@ -1463,6 +1497,7 @@ const Page = styled("div", {
     flexDirection: "column",
     gap: "44px",
     color: "var(--md-sys-color-on-surface)",
+    "&[data-coins]": { containerType: "inline-size", maxWidth: "1264px", gap: "22px", marginTop: "-14px" },
     "& .pill": {
       alignSelf: "flex-start",
       padding: "4px 10px",
@@ -1597,7 +1632,15 @@ const Section = styled("section", {
     "& .fine": { margin: 0, fontSize: "12px", lineHeight: 1.5, color: "var(--md-sys-color-on-surface-variant)" },
     "& .plans": { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "12px" },
     "& .perks": { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "10px" },
-    "& .packs": { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 150px), 1fr))", gap: "10px" },
+    "& .packs": { display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: "16px" },
+    "& .sr": { position: "absolute", width: "1px", height: "1px", overflow: "hidden", clipPath: "inset(50%)" },
+    "@container (max-width: 860px)": { "& .packs": { gridTemplateColumns: "repeat(2, minmax(0, 1fr))" } },
+    "@container (max-width: 400px)": {
+      "& .packs": { gap: "10px" },
+      "& .packs .art": { height: "150px" },
+      "& .packs .art img": { width: "140px", height: "140px" },
+      "& .packs strong": { fontSize: "21px" },
+    },
     "& .slots": { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "10px" },
     "&.two": { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "12px" },
   },
@@ -1648,28 +1691,95 @@ const PlanCard = styled("div", {
 
 const Pack = styled("button", {
   base: {
+    position: "relative",
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
-    gap: "4px",
-    padding: "18px 12px 14px",
-    border: "1px solid var(--gangio-divider)",
-    borderRadius: "16px",
+    minWidth: 0,
+    padding: "0 16px 16px",
+    border: "none",
+    borderRadius: "22px",
     color: "var(--md-sys-color-on-surface)",
-    background: "var(--md-sys-color-surface-container)",
-    transition: "transform 0.2s cubic-bezier(.23, 1, .32, 1), border-color var(--transitions-fast)",
-    "&:hover:not(:disabled)": { transform: "translateY(-2px)", borderColor: "#10b981" },
-    "&:hover:not(:disabled) svg, &:hover:not(:disabled) img": { transform: "rotate(-10deg) scale(1.08)" },
-    "& svg, & img": { transition: "transform 0.3s cubic-bezier(.34, 1.56, .64, 1)" },
-    "& strong": { fontSize: "20px", fontWeight: 800 },
-    "& .bonus": { fontSize: "12px", fontWeight: 700, color: "#10b981" },
+    background: "var(--md-sys-color-surface-container-high)",
+    boxShadow: "0 24px 44px -26px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.07)",
+    animation: "gangioFadeUp 0.4s cubic-bezier(.22, 1, .36, 1) backwards",
+    transition: "transform 0.22s cubic-bezier(.23, 1, .32, 1), box-shadow 0.2s",
+    "&:nth-child(2)": { animationDelay: "0.05s" },
+    "&:nth-child(3)": { animationDelay: "0.1s" },
+    "&:nth-child(4)": { animationDelay: "0.15s" },
+    "&[data-best]": { boxShadow: "0 24px 44px -26px rgba(0, 0, 0, 0.8), inset 0 0 0 2px #7C5CFF" },
+    "& .art": {
+      position: "relative",
+      display: "grid",
+      placeItems: "center",
+      alignSelf: "stretch",
+      height: "212px",
+      margin: "0 -16px 14px",
+      borderRadius: "22px 22px 0 0",
+      background: "radial-gradient(60% 62% at 50% 56%, #7d5af5, transparent), linear-gradient(180deg, #33208a, #432aa8)",
+    },
+    "& .art img": { width: "200px", height: "200px", objectFit: "contain", transition: "transform 0.35s cubic-bezier(.34, 1.56, .64, 1)" },
+    "& .art em": {
+      position: "absolute",
+      top: "12px",
+      left: "12px",
+      padding: "4px 10px",
+      borderRadius: "8px",
+      fontStyle: "normal",
+      fontSize: "12px",
+      fontWeight: 800,
+      color: "#23134f",
+      background: "#ffd35c",
+    },
+    "& strong": { display: "inline-flex", alignItems: "center", gap: "8px", fontSize: "26px", fontWeight: 900, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" },
+    "& .bonus": { minHeight: "20px", margin: "3px 0 14px", fontSize: "13px", fontWeight: 700, lineHeight: 1.4, color: "#10b981" },
     "& .price": {
-      marginTop: "6px",
-      padding: "5px 14px",
-      borderRadius: "999px",
-      fontSize: "13px",
-      fontWeight: 700,
+      display: "grid",
+      placeItems: "center",
+      alignSelf: "stretch",
+      height: "44px",
+      marginTop: "auto",
+      borderRadius: "12px",
+      fontSize: "16px",
+      fontWeight: 800,
+      color: "#fff",
+      background: "#7C5CFF",
+      transition: "background 0.15s",
+    },
+    "&:hover:not(:disabled)": { transform: "translateY(-5px)" },
+    "&:hover:not(:disabled) .art img": { transform: "scale(1.07) translateY(-3px)" },
+    "&:hover:not(:disabled) .price": { background: "#6b4bf0" },
+    "&:active:not(:disabled)": { transform: "scale(0.98)" },
+    _focusVisible: { outline: "3px solid #b7a4ff", outlineOffset: "3px" },
+  },
+});
+
+/** Coins without paying, under the packs */
+const EarnFree = styled("div", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "16px",
+    padding: "14px 18px 14px 14px",
+    borderRadius: "18px",
+    background: "var(--md-sys-color-surface-container)",
+    boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.05)",
+    "& img": { width: "58px", height: "58px" },
+    "& div": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "2px" },
+    "& strong": { fontSize: "17px", fontWeight: 800 },
+    "& div span": { fontSize: "14px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& button": {
+      flexShrink: 0,
+      height: "42px",
+      padding: "0 18px",
+      border: "none",
+      borderRadius: "12px",
+      fontSize: "14px",
+      fontWeight: 800,
+      color: "var(--md-sys-color-on-surface)",
       background: "var(--md-sys-color-surface-container-highest)",
+      transition: "filter 0.15s",
+      _hover: { filter: "brightness(1.15)" },
     },
   },
 });

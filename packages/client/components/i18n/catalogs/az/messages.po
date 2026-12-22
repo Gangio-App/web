@@ -14207,3 +14207,83 @@ msgstr ""
 #: components/app/interface/settings/server/Insights.tsx
 msgid "your-name"
 msgstr ""
+
+#: src/interface/Genesis.tsx
+msgid "Best value"
+msgstr "Ən sərfəli"
+
+#: src/interface/ShopBar.tsx
+msgid "Bundles"
+msgstr "Paketlər"
+
+#: src/interface/ShopFilters.tsx
+msgid "Filters"
+msgstr "Filtrlər"
+
+#: src/interface/ShopFilters.tsx
+msgid "Clear filters"
+msgstr "Filtrləri təmizlə"
+
+#: src/interface/ShopFilters.tsx
+msgid "Price"
+msgstr "Qiymət"
+
+#: src/interface/ShopFilters.tsx
+msgid "Rarity"
+msgstr "Nadirlik"
+
+#: src/interface/ShopFilters.tsx
+msgid "I can afford it"
+msgstr "Pulum çatanlar"
+
+#: src/interface/ShopFilters.tsx
+msgid "Rarest first"
+msgstr "Əvvəl ən nadir"
+
+#: src/interface/ShopFilters.tsx
+msgid "Profile effects"
+msgstr "Profil effektləri"
+
+#: src/interface/ShopFilters.tsx
+msgid "Mythic"
+msgstr "Mifik"
+
+#: src/interface/ShopFilters.tsx
+msgid "Red"
+msgstr "Qırmızı"
+
+#: src/interface/ShopFilters.tsx
+msgid "Orange"
+msgstr "Narıncı"
+
+#: src/interface/ShopFilters.tsx
+msgid "Yellow"
+msgstr "Sarı"
+
+#: src/interface/ShopFilters.tsx
+msgid "Green"
+msgstr "Yaşıl"
+
+#: src/interface/ShopFilters.tsx
+msgid "Blue"
+msgstr "Mavi"
+
+#: src/interface/ShopFilters.tsx
+msgid "Purple"
+msgstr "Bənövşəyi"
+
+#: src/interface/ShopFilters.tsx
+msgid "Pink"
+msgstr "Çəhrayı"
+
+#: src/interface/ShopFilters.tsx
+msgid "Brown"
+msgstr "Qəhvəyi"
+
+#: src/interface/ShopFilters.tsx
+msgid "Black"
+msgstr "Qara"
+
+#: src/interface/ShopFilters.tsx
+msgid "White"
+msgstr "Ağ"

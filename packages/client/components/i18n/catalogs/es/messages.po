@@ -14207,3 +14207,83 @@ msgstr ""
 #: components/app/interface/settings/server/Insights.tsx
 msgid "your-name"
 msgstr ""
+
+#: src/interface/Genesis.tsx
+msgid "Best value"
+msgstr "La mejor oferta"
+
+#: src/interface/ShopBar.tsx
+msgid "Bundles"
+msgstr "Packs"
+
+#: src/interface/ShopFilters.tsx
+msgid "Filters"
+msgstr "Filtros"
+
+#: src/interface/ShopFilters.tsx
+msgid "Clear filters"
+msgstr "Borrar filtros"
+
+#: src/interface/ShopFilters.tsx
+msgid "Price"
+msgstr "Precio"
+
+#: src/interface/ShopFilters.tsx
+msgid "Rarity"
+msgstr "Rareza"
+
+#: src/interface/ShopFilters.tsx
+msgid "I can afford it"
+msgstr "Me alcanza"
+
+#: src/interface/ShopFilters.tsx
+msgid "Rarest first"
+msgstr "Más raros primero"
+
+#: src/interface/ShopFilters.tsx
+msgid "Profile effects"
+msgstr "Efectos de perfil"
+
+#: src/interface/ShopFilters.tsx
+msgid "Mythic"
+msgstr "Mítico"
+
+#: src/interface/ShopFilters.tsx
+msgid "Red"
+msgstr "Rojo"
+
+#: src/interface/ShopFilters.tsx
+msgid "Orange"
+msgstr "Naranja"
+
+#: src/interface/ShopFilters.tsx
+msgid "Yellow"
+msgstr "Amarillo"
+
+#: src/interface/ShopFilters.tsx
+msgid "Green"
+msgstr "Verde"
+
+#: src/interface/ShopFilters.tsx
+msgid "Blue"
+msgstr "Azul"
+
+#: src/interface/ShopFilters.tsx
+msgid "Purple"
+msgstr "Morado"
+
+#: src/interface/ShopFilters.tsx
+msgid "Pink"
+msgstr "Rosa"
+
+#: src/interface/ShopFilters.tsx
+msgid "Brown"
+msgstr "Marrón"
+
+#: src/interface/ShopFilters.tsx
+msgid "Black"
+msgstr "Negro"
+
+#: src/interface/ShopFilters.tsx
+msgid "White"
+msgstr "Blanco"

@@ -1,23 +1,38 @@
-import { For, Show, createMemo, createSignal, onCleanup, onMount } from "solid-js";
+import { For, Index, Show, createEffect, createMemo, createSignal, onCleanup, onMount } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import type { Channel, User } from "stoat.js";
 import { styled } from "styled-system/jsx";
 
 import { useClient } from "@revolt/client";
-import { activityFor, elapsedSince, frameFor, watchActivity, liveFetch } from "@revolt/common/lib/gangio";
+import { activityFor, elapsedSince, fetchStreamThumb, frameFor, watchActivity, liveFetch } from "@revolt/common/lib/gangio";
 import { gameIconFor } from "@revolt/common/lib/gameIcons";
 import { useModals } from "@revolt/modal";
 import { useNavigate } from "@revolt/routing";
 import { VoiceTime } from "./VoiceTime";
 import { useVoice } from "@revolt/rtc";
+import { useState } from "@revolt/state";
 import { Avatar, NameGlow, UserStatus } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 interface Live {
-  game?: { name: string; icon?: string | null };
-  music?: { title: string; artist: string; art?: string | null };
+  game?: { name: string; icon?: string | null; since?: number };
+  music?: { title: string; artist: string; art?: string | null; at?: number; length?: number };
   anime?: { title: string; episode?: string; poster?: string };
+}
+
+/** One thing a friend is doing */
+interface Doing {
+  tone: "red" | "blue" | "purple" | "spotify";
+  icon: string;
+  label: string;
+  title: string;
+  detail?: string;
+  since?: number;
+  art?: string | null;
+  song?: { at: number; length: number };
+  /** the voice channel they stream in */
+  stream?: Channel;
 }
 
 /** Steam / Spotify / anime for one person; failures just mean "nothing" */
@@ -32,8 +47,22 @@ async function loadLive(userId: string): Promise<Live> {
     get(`/api/anime/watching/${userId}`),
   ]);
   return {
-    game: steam?.isPlaying ? { name: steam.game, icon: steam.iconUrl ?? steam.logoUrl } : undefined,
-    music: spotify?.isPlaying ? { title: spotify.title, artist: spotify.artist, art: spotify.albumArt } : undefined,
+    game: steam?.isPlaying ? {
+          name: steam.game,
+          // the store picture is sharp at this size, the list icon is 32px
+          icon: steam.appid
+            ? `https://cdn.cloudflare.steamstatic.com/steam/apps/${steam.appid}/capsule_231x87.jpg`
+            : steam.iconUrl ?? steam.logoUrl,
+          since: steam.startedAt ? new Date(steam.startedAt).getTime() : undefined,
+        } : undefined,
+    music: spotify?.isPlaying ? {
+          title: spotify.title,
+          artist: spotify.artist,
+          art: spotify.albumArt,
+          // when the song began, so the bar can move between refreshes
+          at: spotify.duration_ms ? Date.now() - (spotify.progress_ms ?? 0) : undefined,
+          length: spotify.duration_ms,
+        } : undefined,
     anime: anime?.isWatching ? anime : undefined,
   };
 }
@@ -72,22 +101,51 @@ export function ActiveNow() {
 
   const voiceOf = (id: string): Channel | undefined => client().channels.find((c) => !!c.voiceParticipants?.has(id));
 
-  /** one line per friend, most interesting thing first */
-  const people = createMemo(() => {
-    const out: { user: User; icon: string; tone: string; line: string; sub?: string; art?: string | null }[] = [];
-    for (const user of friends()) {
-      const l = live()[user.id] ?? {};
-      const voice = voiceOf(user.id);
-      const streaming = !!voice?.voiceParticipants.get(user.id)?.isScreensharing();
-      const sharedActivity = activityFor(user.id);
-      const shared = sharedActivity?.text;
-      if (streaming) out.push({ user, icon: "screen_share", tone: "red", line: shared ?? t`Streaming`, sub: voice!.server ? voice!.name : undefined });
-      else if (l.game) out.push({ user, icon: "sports_esports", tone: "blue", line: l.game.name, sub: t`Playing`, art: l.game.icon });
-      else if (l.anime) out.push({ user, icon: "live_tv", tone: "purple", line: l.anime.title, sub: l.anime.episode, art: l.anime.poster });
-      else if (l.music) out.push({ user, icon: "music_note", tone: "spotify", line: l.music.title, sub: l.music.artist, art: l.music.art });
-      else if (shared) out.push({ user, icon: sharedActivity?.kind === "playing" ? "sports_esports" : "smart_display", tone: sharedActivity?.kind === "playing" ? "blue" : "red", line: shared, sub: sharedActivity?.kind === "playing" ? (sharedActivity.since ? `${t`Playing`} · ${elapsedSince(sharedActivity.since)}` : t`Playing`) : undefined, art: sharedActivity?.kind === "playing" ? gameIconFor(shared) : undefined });
+  const listening = (app: string) => t`Listening to ${app}`;
+
+  /** everything one friend is doing right now, a stream first */
+  function doing(user: User): Doing[] {
+    const out: Doing[] = [];
+    const l = live()[user.id] ?? {};
+    const voice = voiceOf(user.id);
+    const shared = activityFor(user.id);
+    const streaming = !!voice?.voiceParticipants.get(user.id)?.isScreensharing();
+    const same = (name: string) => shared?.text.toLowerCase() === name.toLowerCase();
+
+    if (streaming) {
+      out.push({
+        tone: "red",
+        icon: "screen_share",
+        label: t`Streaming`,
+        title: shared?.text ?? (voice!.server ? voice!.name : user.displayName),
+        since: shared?.since,
+        art: shared ? l.game && same(l.game.name) ? l.game.icon : gameIconFor(shared.text) : undefined,
+        stream: voice,
+      });
     }
+    if (l.game && !(streaming && same(l.game.name)))
+      out.push({ tone: "blue", icon: "sports_esports", label: t`Playing`, title: l.game.name, since: l.game.since ?? (same(l.game.name!) ? shared?.since : undefined), art: l.game.icon });
+    if (shared && !streaming && !(l.game && same(l.game.name)) && !(shared.kind === "listening" && l.music))
+      out.push({
+        tone: shared.kind === "playing" ? "blue" : shared.kind === "listening" ? "spotify" : "purple",
+        icon: shared.kind === "playing" ? "sports_esports" : shared.kind === "listening" ? "music_note" : "smart_display",
+        label: shared.kind === "playing" ? t`Playing` : shared.kind === "listening" ? listening(shared.text) : t`Watching`,
+        title: shared.text,
+        since: shared.since,
+        art: gameIconFor(shared.text),
+      });
+    if (l.anime) out.push({ tone: "purple", icon: "live_tv", label: t`Watching`, title: l.anime.title, detail: l.anime.episode, art: l.anime.poster });
+    if (l.music)
+      out.push({ tone: "spotify", icon: "music_note", label: listening("Spotify"), title: l.music.title, detail: l.music.artist, art: l.music.art, song: l.music.at && l.music.length ? { at: l.music.at, length: l.music.length } : undefined });
     return out;
+  }
+
+  // the people themselves stay the same objects, so cards update in place
+  const people = createMemo(() => {
+    const live = (u: User) => !!doing(u)[0]?.stream;
+    return friends()
+      .filter((u) => doing(u).length)
+      .sort((a, b) => Number(live(b)) - Number(live(a)));
   });
 
   const calls = createMemo(() => {
@@ -122,9 +180,7 @@ export function ActiveNow() {
       >
         <For each={calls()}>{(call) => <CallCard channel={call.channel} users={call.users} />}</For>
         <For each={people()}>
-          {(p) => (
-            <PersonCard user={p.user} icon={p.icon} tone={p.tone} line={p.line} sub={p.sub} art={p.art} />
-          )}
+          {(user) => <PersonCard user={user} doing={doing(user)} />}
         </For>
       </Show>
     </Base>
@@ -154,7 +210,9 @@ function CallCard(props: { channel: Channel; users: User[] }) {
           <strong>
             {props.channel.server ? props.channel.name : <Trans>Private call</Trans>}
           </strong>
-          <span>{props.channel.server?.name ?? props.users.map((u) => u.displayName).join(", ")}</span>
+          <Show when={props.channel.server}>
+            <span>{props.channel.server!.name}</span>
+          </Show>
         </div>
         <VoiceTime channel={props.channel} userId={inCall() ? client().user?.id : undefined} />
       </div>
@@ -167,6 +225,7 @@ function CallCard(props: { channel: Channel; users: User[] }) {
             <i>+{props.users.length - 5}</i>
           </Show>
         </div>
+        <span class="names">{props.users.map((u) => u.displayName).join(", ")}</span>
         <button
           type="button"
           disabled={inCall()}
@@ -182,49 +241,152 @@ function CallCard(props: { channel: Channel; users: User[] }) {
   );
 }
 
-function PersonCard(props: { user: User; icon: string; tone: string; line: string; sub?: string; art?: string | null }) {
+/** One friend: who they are, then a block for each thing they are doing */
+function PersonCard(props: { user: User; doing: Doing[] }) {
   const { openModal } = useModals();
   return (
     <Card data-clickable="" onClick={() => openModal({ type: "user_profile", user: props.user })}>
       <div class="top">
         <Avatar
-          size={32}
+          size={36}
           src={props.user.animatedAvatarURL}
           frame={frameFor(props.user.id) ?? undefined}
           holepunch="bottom-right"
           overlay={<UserStatus.Graphic status={props.user.presence} userId={props.user?.id} />}
         />
         <div class="txt">
-          <strong>
+          <strong class="name">
             <NameGlow userId={props.user.id}>{props.user.displayName}</NameGlow>
           </strong>
-          <span
-            class="act"
-            data-tone={props.tone}
-            use:floating={{ tooltip: { placement: "top", content: props.sub ? `${props.line} · ${props.sub}` : props.line } }}
-          >
-            <i class="chip">
-              <Symbol size={14} fill>{props.icon}</Symbol>
-            </i>
-            <em>{props.line}</em>
-          </span>
+          <span>{props.doing.map((d) => d.label).join(" · ")}</span>
         </div>
-        <Show when={props.art}>
-          <img
-            class="art"
-            src={props.art!}
-            alt=""
-            use:floating={{ tooltip: { placement: "left", content: props.sub ? `${props.line} · ${props.sub}` : props.line } }}
-          />
+        <Show when={props.doing[0]?.stream}>
+          <span class="live">
+            <Trans>LIVE</Trans>
+          </span>
         </Show>
       </div>
-      <Show when={props.sub}>
-        <small data-tone={props.tone}>
-          <b />
-          {props.sub}
-        </small>
-      </Show>
+      <Index each={props.doing}>{(d) => <ActivityBlock user={props.user} doing={d()} />}</Index>
     </Card>
+  );
+}
+
+const [minute, setMinute] = createSignal(Date.now());
+let clocks = 0;
+let clock: ReturnType<typeof setInterval>;
+
+function ActivityBlock(props: { user: User; doing: Doing }) {
+  const navigate = useNavigate();
+  const voice = useVoice();
+  const { t } = useLingui();
+  const [broken, setBroken] = createSignal<string>();
+  const art = () => (props.doing.art && props.doing.art !== broken() ? props.doing.art : undefined);
+
+  onMount(() => {
+    if (!clocks++) {
+      setMinute(Date.now());
+      clock = setInterval(() => setMinute(Date.now()), 30_000);
+    }
+    onCleanup(() => {
+      if (!--clocks) clearInterval(clock);
+    });
+  });
+
+  return (
+    <div class="block" data-tone={props.doing.tone}>
+      <Show when={props.doing.stream}>
+        <StreamPicture userId={props.user.id} />
+      </Show>
+      <div class="row">
+        <span class="pic">
+          <Show when={art()} fallback={<Symbol size={24} fill>{props.doing.icon}</Symbol>}>
+            <img src={art()!} alt="" onError={() => setBroken(art())} />
+          </Show>
+        </span>
+        <div class="what">
+          <b>{props.doing.title}</b>
+          <Show when={props.doing.detail}>
+            <span>{props.doing.detail}</span>
+          </Show>
+          <Show when={props.doing.stream?.server}>
+            <span class="where">
+              <Symbol size={14} fill>volume_up</Symbol>
+              <em>{props.doing.stream!.name} · {props.doing.stream!.server!.name}</em>
+            </span>
+          </Show>
+          <Show when={props.doing.since}>
+            <span class="time">
+              <Symbol size={14}>schedule</Symbol>
+              {elapsedSince(props.doing.since!, minute())}
+            </span>
+          </Show>
+        </div>
+      </div>
+      <Show when={props.doing.song} keyed>
+        {(song) => <SongBar at={song.at} length={song.length} />}
+      </Show>
+      <Show when={props.doing.stream}>
+        <button
+          type="button"
+          class="watch"
+          onClick={(e) => {
+            e.stopPropagation();
+            const channel = props.doing.stream!;
+            if (voice.channel()?.id !== channel.id) voice.connect(channel);
+            navigate(channel.path);
+          }}
+        >
+          <Symbol size={18} fill>play_arrow</Symbol>
+          {t`Watch stream`}
+        </button>
+      </Show>
+    </div>
+  );
+}
+
+/** The latest picture of a stream; nothing at all until there is one */
+function StreamPicture(props: { userId: string }) {
+  const state = useState();
+  const [image, setImage] = createSignal<string | null>(null);
+  createEffect(() => {
+    const id = props.userId;
+    let gone = false;
+    const load = () =>
+      fetchStreamThumb(state.auth.getSession()?.token, id)
+        .then((r) => !gone && setImage(r.image))
+        .catch(() => void 0);
+    load();
+    const timer = setInterval(load, 20_000);
+    onCleanup(() => {
+      gone = true;
+      clearInterval(timer);
+    });
+  });
+  return (
+    <Show when={image()}>
+      <img class="screen" src={image()!} alt="" />
+    </Show>
+  );
+}
+
+const clockText = (ms: number) => {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
+
+function SongBar(props: { at: number; length: number }) {
+  const [now, setNow] = createSignal(Date.now());
+  const timer = setInterval(() => setNow(Date.now()), 1000);
+  onCleanup(() => clearInterval(timer));
+  const done = () => Math.min(props.length, Math.max(0, now() - props.at));
+  return (
+    <div class="song">
+      <i>
+        <u style={{ transform: `scaleX(${done() / props.length})` }} />
+      </i>
+      <span>{clockText(done())}</span>
+      <span>{clockText(props.length)}</span>
+    </div>
   );
 }
 
@@ -255,8 +417,8 @@ const Card = styled("div", {
   base: {
     display: "flex",
     flexDirection: "column",
-    gap: "8px",
-    padding: "10px 12px",
+    gap: "10px",
+    padding: "12px",
     borderRadius: "14px",
     background: "var(--md-sys-color-surface-container)",
     animation: "gangioFadeUp 0.25s ease-out both",
@@ -269,35 +431,71 @@ const Card = styled("div", {
     "& .txt > strong, & .txt > span": { overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" },
     "& .txt strong": { fontSize: "13.5px", fontWeight: 700, color: "var(--md-sys-color-on-surface)" },
     "& .txt > span": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
-    "& .act": { display: "flex", alignItems: "center", gap: "6px", "--tone": "var(--md-sys-color-primary)" },
-    "& .act[data-tone=blue], & small[data-tone=blue]": { "--tone": "#5b8cff" },
-    "& .act[data-tone=purple], & small[data-tone=purple]": { "--tone": "#a974ff" },
-    "& .act[data-tone=spotify], & small[data-tone=spotify]": { "--tone": "#1db954" },
-    "& .act[data-tone=red], & small[data-tone=red]": { "--tone": "#ef4444" },
-    "& .chip": {
+    // room for glowing name styles, which were cut off
+    "& .txt > .name": { padding: "2px 6px", margin: "-2px -6px", fontSize: "14px", lineHeight: 1.3 },
+    "& .live": {
+      flexShrink: 0,
+      padding: "3px 7px",
+      borderRadius: "6px",
+      fontSize: "10.5px",
+      fontWeight: 800,
+      lineHeight: 1.2,
+      color: "#fff",
+      background: "#e5484d",
+    },
+    "& .block": {
+      "--tone": "#5b8cff",
+      display: "flex",
+      flexDirection: "column",
+      gap: "10px",
+      padding: "10px",
+      borderRadius: "10px",
+      background: "var(--md-sys-color-surface-container-low)",
+    },
+    "& .block[data-tone=purple]": { "--tone": "#a974ff" },
+    "& .block[data-tone=spotify]": { "--tone": "#1db954" },
+    "& .block[data-tone=red]": { "--tone": "#f2777b" },
+    "& .screen": { width: "100%", aspectRatio: "16 / 9", objectFit: "cover", borderRadius: "8px", display: "block", background: "#000" },
+    "& .row": { display: "flex", alignItems: "center", gap: "12px", minWidth: 0 },
+    "& .pic": {
       display: "grid",
       placeItems: "center",
-      width: "20px",
-      height: "20px",
+      width: "52px",
+      height: "52px",
       flexShrink: 0,
-      borderRadius: "6px",
+      borderRadius: "10px",
+      overflow: "hidden",
       color: "var(--tone)",
-      background: "color-mix(in srgb, var(--tone) 18%, transparent)",
+      background: "color-mix(in srgb, var(--tone) 14%, transparent)",
     },
-    "& .act em": { fontStyle: "normal", fontWeight: 600, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" },
-    "& .art": { width: "40px", height: "40px", borderRadius: "10px", objectFit: "cover", flexShrink: 0 },
-    "& small": {
+    "& .pic img": { width: "100%", height: "100%", objectFit: "cover" },
+    "& .what": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "2px", fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& .what b": { fontSize: "14px", fontWeight: 700, color: "var(--md-sys-color-on-surface)" },
+    "& .what b, & .what > span, & .where em": { overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" },
+    "& .where, & .time": { display: "flex", alignItems: "center", gap: "4px" },
+    "& .where em": { fontStyle: "normal", minWidth: 0 },
+    "& .time": { fontWeight: 600, fontVariantNumeric: "tabular-nums", color: "var(--gangio-voice-ok, #10b981)" },
+    "& .song": { display: "grid", gridTemplateColumns: "auto auto", justifyContent: "space-between", rowGap: "5px", fontSize: "11px", fontVariantNumeric: "tabular-nums", color: "var(--md-sys-color-on-surface-variant)" },
+    "& .song i": { gridColumn: "1 / -1", height: "4px", borderRadius: "2px", overflow: "hidden", background: "var(--md-sys-color-surface-container-highest)" },
+    "& .song u": { display: "block", height: "100%", transformOrigin: "left", background: "var(--tone)", transition: "transform 1s linear" },
+    "& .watch": {
       display: "flex",
       alignItems: "center",
+      justifyContent: "center",
       gap: "6px",
-      paddingLeft: "42px",
-      marginTop: "-4px",
-      fontSize: "11.5px",
-      fontWeight: 600,
-      color: "var(--md-sys-color-on-surface-variant)",
-      "--tone": "var(--md-sys-color-primary)",
+      height: "34px",
+      border: "none",
+      borderRadius: "8px",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "13px",
+      fontWeight: 700,
+      color: "#fff",
+      background: "#7C5CFF",
+      transition: "background 0.12s",
+      _hover: { background: "#6a49f2" },
     },
-    "& small b": { width: "6px", height: "6px", borderRadius: "50%", background: "var(--tone)", flexShrink: 0 },
+    "& .names": { flex: 1, minWidth: 0, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis", fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)", paddingLeft: "6px" },
     "& .bottom": { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" },
     "& .faces": { display: "flex", alignItems: "center" },
     "& .faces > *": { marginRight: "-6px", borderRadius: "50%", boxShadow: "0 0 0 2px var(--md-sys-color-surface-container)" },

@@ -7,10 +7,11 @@ import { SUPER_COST, boostPricing, fetchShop } from "@revolt/common/lib/gangio";
 import { useModals } from "@revolt/modal";
 import { useNavigate } from "@revolt/routing";
 import { useState } from "@revolt/state";
-import { Header, main } from "@revolt/ui";
+import { main } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
-import { HeaderIcon } from "./common/CommonHeader";
+import { CoinScene } from "./Genesis";
+import { ShopBarLinks } from "./ShopBar";
 import { ShopHero } from "./ShopHero";
 
 /**
@@ -97,12 +98,7 @@ export function GangCoins() {
 
   return (
     <Base>
-      <Header placement="primary">
-        <HeaderIcon>
-          <Symbol>help</Symbol>
-        </HeaderIcon>
-        <Trans>Gang Coins</Trans>
-      </Header>
+      <ShopBarLinks balance={profile()?.balance} />
 
       <main class={main()}>
         <Scroll>
@@ -113,12 +109,13 @@ export function GangCoins() {
             actions={
               <>
               <button class="cta" onClick={() => navigate("/gang-coins/buy")}><Trans>Buy Gang Coins</Trans></button>
-              <button class="cta" onClick={() => navigate("/shop")}>
+              <button class="alt" onClick={() => navigate("/shop")}>
                 <Symbol size={18}>storefront</Symbol>
                 <Trans>Open Gang Shop</Trans>
               </button>
               </>
             }
+            scene={<CoinScene />}
           />
 
           <Inner>
@@ -205,7 +202,8 @@ const Scroll = styled("div", {
   base: {
     height: "100%",
     overflowY: "auto",
-    padding: "0 24px 56px",
+    overflowX: "hidden",
+    paddingBottom: "56px",
     scrollbarColor: "var(--md-sys-color-outline-variant) transparent",
   },
 });
@@ -216,6 +214,7 @@ const Inner = styled("div", {
     maxWidth: "980px",
     width: "100%",
     margin: "8px auto 0",
+    padding: "0 24px",
     display: "flex",
     flexDirection: "column",
     gap: "24px",

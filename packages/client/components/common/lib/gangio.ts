@@ -124,6 +124,9 @@ export interface ShopItem {
   rarity: "common" | "rare" | "epic" | "legendary" | "mythic";
   /** Set the item belongs to, e.g. "countries" */
   collection?: string | null;
+  /** For the shop's search and color filter; set in the admin panel */
+  colors?: string[];
+  tags?: string[];
 }
 
 /** A set of items sold together for less; full_price is what they cost one by one */

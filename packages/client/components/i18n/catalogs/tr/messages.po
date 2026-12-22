@@ -15460,3 +15460,75 @@ msgstr "Coin paketleri şu anda kullanılamıyor."
 
 msgid "Includes {0} bonus coins"
 msgstr "{0} bonus coin dahil"
+
+#: src/interface/Genesis.tsx
+msgid "Best value"
+msgstr "En avantajlı"
+
+#: src/interface/ShopBar.tsx
+msgid "Bundles"
+msgstr "Paketler"
+
+#: src/interface/ShopFilters.tsx
+msgid "Filters"
+msgstr "Filtreler"
+
+#: src/interface/ShopFilters.tsx
+msgid "Clear filters"
+msgstr "Filtreleri temizle"
+
+#: src/interface/ShopFilters.tsx
+msgid "Price"
+msgstr "Fiyat"
+
+#: src/interface/ShopFilters.tsx
+msgid "Rarity"
+msgstr "Nadirlik"
+
+#: src/interface/ShopFilters.tsx
+msgid "I can afford it"
+msgstr "Param yetenler"
+
+#: src/interface/ShopFilters.tsx
+msgid "Rarest first"
+msgstr "Önce en nadir"
+
+#: src/interface/ShopFilters.tsx
+msgid "Red"
+msgstr "Kırmızı"
+
+#: src/interface/ShopFilters.tsx
+msgid "Orange"
+msgstr "Turuncu"
+
+#: src/interface/ShopFilters.tsx
+msgid "Yellow"
+msgstr "Sarı"
+
+#: src/interface/ShopFilters.tsx
+msgid "Green"
+msgstr "Yeşil"
+
+#: src/interface/ShopFilters.tsx
+msgid "Blue"
+msgstr "Mavi"
+
+#: src/interface/ShopFilters.tsx
+msgid "Purple"
+msgstr "Mor"
+
+#: src/interface/ShopFilters.tsx
+msgid "Pink"
+msgstr "Pembe"
+
+#: src/interface/ShopFilters.tsx
+msgid "Brown"
+msgstr "Kahverengi"
+
+#: src/interface/ShopFilters.tsx
+msgid "Black"
+msgstr "Siyah"
+
+#: src/interface/ShopFilters.tsx
+msgid "White"
+msgstr "Beyaz"

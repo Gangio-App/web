@@ -4,6 +4,7 @@ import {
   Show,
   createEffect,
   createResource,
+  createMemo,
   createSignal,
   on,
   onCleanup,
@@ -42,51 +43,26 @@ import {
 } from "@revolt/common/lib/gangio";
 import { useModals } from "@revolt/modal";
 import { useState } from "@revolt/state";
-import { Avatar, Header, StyledName, Tooltip, main } from "@revolt/ui";
+import { Avatar, StyledName, Tooltip, main } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { GangCoin as Coin } from "@revolt/app/interface/GangCoin";
 import { CoinsBanner, SHOP_HERO } from "@revolt/app/interface/ShopArt";
 import { useNavigate, useParams, useSearchParams } from "@revolt/routing";
 
-import { HeaderIcon } from "./common/CommonHeader";
 import { tilt } from "./GenesisShowcase";
-import { ShopHero } from "./ShopHero";
-import { BundlePage, BundleSection, ProfileShowcase, bundleItems, bundlePrice } from "./ShopBundles";
+import { DailyCoins, EarnCoins, EarnHero, type EarnActions } from "./EarnCoins";
+import { ShopBar, ShopTabs } from "./ShopBar";
+import { FilterBar, NO_FILTERS, type Filters, type ShopColor, filtering, fold, kindOf, passes, sorted, useShopWords } from "./ShopFilters";
+import { SceneArt, ShopHero } from "./ShopHero";
+import { BundlePage, BundleSection, BundleTile, ProfileShowcase, bundleItems, bundlePrice } from "./ShopBundles";
 import { CountryBand, PlatePreview } from "./ShopNameplates";
 import { VibeEmojis, VibeText } from "@revolt/app/interface/vibes/VibeEmojis";
 import { fetchMyVibe, rememberVibe, saveVibe } from "@revolt/common/lib/vibes";
 
-type Tab = "all" | "frames" | "plates" | "names" | "vibes" | "quests" | "challenges" | "earn";
-const TABS: Tab[] = ["all", "frames", "names", "vibes", "quests", "challenges", "earn"];
+export type Tab = "all" | "bundles" | "frames" | "plates" | "names" | "vibes" | "quests" | "challenges" | "earn";
+const TABS: Tab[] = ["all", "bundles", "frames", "plates", "names", "vibes", "quests", "challenges", "earn"];
 
-/**
- * Smoothly count to a number
- */
-function CountUp(props: { value: number }) {
-  const [shown, setShown] = createSignal(props.value);
-  let raf = 0;
-  createEffect(
-    on(
-      () => props.value,
-      (to) => {
-        cancelAnimationFrame(raf);
-        const from = shown();
-        const start = performance.now();
-        const step = (now: number) => {
-          const k = Math.min(1, (now - start) / 650);
-          const eased = 1 - Math.pow(1 - k, 3);
-          setShown(Math.round(from + (to - from) * eased));
-          if (k < 1) raf = requestAnimationFrame(step);
-        };
-        raf = requestAnimationFrame(step);
-      },
-      { defer: true },
-    ),
-  );
-  onCleanup(() => cancelAnimationFrame(raf));
-  return <>{shown().toLocaleString()}</>;
-}
 
 /**
  * Gang Shop: spend Gang Coins on frames and name styles
@@ -132,16 +108,9 @@ export function Shop() {
   const [flash, setFlash] = createSignal<string>();
   const [toast, setToast] = createSignal<{ text: string; error?: boolean; key: number }>();
   const [cart, setCart] = createSignal<ShopItem[]>([]);
-  const [cartOpen, setCartOpen] = createSignal(false);
+  const [cartOpen, setCartOpen] = createSignal(!!params.cart);
   const [cartBusy, setCartBusy] = createSignal(false);
   const [cartDone, setCartDone] = createSignal(false);
-  const [sortOpen, setSortOpen] = createSignal(false);
-
-  const SORT_OPTIONS: { id: "featured" | "low" | "high"; label: () => string }[] = [
-    { id: "featured", label: () => t`Featured` },
-    { id: "low", label: () => t`Price: low to high` },
-    { id: "high", label: () => t`Price: high to low` },
-  ];
 
   const inCart = (id: string) => cart().some((i) => i.id === id);
   const toggleCart = (item: ShopItem) => {
@@ -346,46 +315,71 @@ export function Shop() {
   };
 
   const myName = () => client().user?.displayName ?? client().user?.username ?? "gangio";
-  const [show, setShow] = createSignal<"all" | "new" | "owned">("all");
-  const [sort, setSort] = createSignal<"featured" | "low" | "high" | "rarity">("featured");
-  const RANK = { common: 0, rare: 1, epic: 2, legendary: 3, mythic: 4 } as const;
-  const ofType = (p: ShopProfile, type: ShopItem["type"]) => {
-    const list = p.items.filter(
-      (i) =>
-        i.type === type &&
-        (show() === "all" || (show() === "owned") === p.owned.includes(i.id)),
-    );
-    switch (sort()) {
-      case "low":
-        return list.sort((a, b) => a.price - b.price);
-      case "high":
-        return list.sort((a, b) => b.price - a.price);
-      case "rarity":
-        return list.sort((a, b) => RANK[b.rarity] - RANK[a.rarity] || b.price - a.price);
-      default:
-        return list;
-    }
-  };
+  const [filters, setFilters] = createSignal<Filters>(NO_FILTERS);
+  const passing = (p: ShopProfile, items: ShopItem[]) =>
+    items.filter((i) => passes(i, filters(), priceOf(i), p.owned.includes(i.id), p.balance));
+  const ofType = (p: ShopProfile, type: ShopItem["type"]) =>
+    sorted(passing(p, p.items.filter((i) => i.type === type)), filters().sort);
   /** Four frames sold on their own for the nth gap between bundles, cheapest first */
-  const framesBetween = (p: ShopProfile, n: number) =>
-    p.items
+  let ownedAtOpen: Set<string> | undefined;
+  const framesBetween = (p: ShopProfile, n: number) => {
+    // what you own goes last; fixed when the shop opens so rows don't jump after a purchase
+    const owned = (ownedAtOpen ??= new Set(p.owned));
+    return p.items
       .filter((i) => i.type === "frame" && !i.collection)
-      .sort((a, b) => a.price - b.price)
+      .sort((a, b) => Number(owned.has(a.id)) - Number(owned.has(b.id)) || a.price - b.price)
       .slice(n * 4, n * 4 + 4);
-  const rarityLabel = (r: ShopItem["rarity"]) => {
-    switch (r) {
-      case "common":
-        return t`Common`;
-      case "rare":
-        return t`Rare`;
-      case "epic":
-        return t`Epic`;
-      case "mythic":
-        return t`Mythic`;
-      default:
-        return t`Legendary`;
-    }
   };
+  /** The set worn in the hero: the first one with an entrance that you don't own yet */
+  const featured = createMemo(() => {
+    const p = profile();
+    const sets = (p?.bundles ?? []).filter((b) => bundleItems(p!, b).some((i) => i.type === "profile_effect"));
+    return sets.find((b) => !b.items.every((id) => p!.owned.includes(id))) ?? sets[0] ?? p?.bundles?.[0];
+  }, undefined, { equals: (a, b) => a?.id === b?.id });
+
+  const [query, setQuery] = createSignal(typeof params.q === "string" ? params.q : "");
+  /** The results page is open: something is typed, or the filters were opened */
+  const [browsing, setBrowsing] = createSignal(!!params.filters);
+  const searching = () => !!query().trim() || browsing();
+  const words = useShopWords();
+  /** Every word typed must match the name, set, category, rarity, color or a tag; names come first */
+  const score = (text: string, name: string, more: string) => {
+    const q = fold(text).split(/\s+/).filter(Boolean);
+    const own = fold(name);
+    const all = own + " " + fold(more);
+    if (!q.every((word) => all.includes(word))) return 0;
+    return own.startsWith(q.join(" ")) ? 3 : q.every((word) => own.includes(word)) ? 2 : 1;
+  };
+  const found = createMemo(() => {
+    const p = profile();
+    if (!p || !searching()) return { sets: [], items: [] };
+    const f = filters();
+    const setName = new Map((p.bundles ?? []).flatMap((b) => b.items.map((id) => [id, b.name] as const)));
+    const about = (i: ShopItem) =>
+      [setName.get(i.id) ?? "", words.kind(kindOf(i)), words.rarity(i.rarity), ...(i.tags ?? []), ...(i.colors ?? []).map((c) => words.color(c as ShopColor))].join(" ");
+    const hits = p.items
+      .filter((i) => passes(i, f, priceOf(i), p.owned.includes(i.id), p.balance))
+      .map((item) => ({ item, rank: score(query(), item.name, about(item)) }))
+      .filter((h) => h.rank)
+      .sort((a, b) => b.rank - a.rank);
+    // sets only answer to their own name, tags and price
+    const plain = !f.colors.length && !f.rarity && f.owned === undefined && !f.price;
+    const sets = (p.bundles ?? []).filter((b) => {
+      if (f.kind ? f.kind !== "bundle" : !query().trim()) return false;
+      const items = bundleItems(p, b);
+      const rank = score(query(), b.name, items.flatMap((i) => i.tags ?? []).join(" ") + " " + words.kind("bundle"));
+      if (!rank || (!f.kind && rank < 2 && !items.some((i) => (i.tags ?? []).some((tag) => fold(tag) === fold(query().trim()))))) return false;
+      if (plain) return true;
+      const one = { ...items[0], type: "frame" as const, colors: items.flatMap((i) => i.colors ?? []) };
+      return !!items[0] && passes(one, { ...f, kind: undefined }, bundlePrice(p, b), b.items.every((id) => p.owned.includes(id)), p.balance);
+    });
+    return { sets, items: f.kind === "bundle" ? [] : sorted(hits.map((h) => h.item), f.sort) };
+  });
+  // a page of results at a time; every card is animated
+  const PAGE = 24;
+  const [limit, setLimit] = createSignal(PAGE);
+  createEffect(on([query, filters], () => setLimit(PAGE), { defer: true }));
+  const rarityLabel = words.rarity;
   const equippedText = (name: string) => t`${name} equipped!`;
   const boughtText = (name: string) => t`You got ${name}! It's on your avatar now.`;
   const boughtNameText = (name: string) => t`You got ${name}! It's on your name now.`;
@@ -445,6 +439,21 @@ export function Shop() {
       } as Record<string, () => void>
     )[key];
   };
+
+  const earnActions = (p: ShopProfile): EarnActions => ({
+    busy: busy(),
+    claimText: claimText(p),
+    streakText: streakText(p),
+    questText,
+    questIcon,
+    resetsIn,
+    milestoneLabel,
+    milestoneIcon,
+    milestoneAction,
+    onCheckin: () => run("checkin", () => shopCheckin(token()), checkinDone),
+    onClaim: claim,
+    onInvite: () => openModal({ type: "settings", config: "user", context: { page: "referrals" } }),
+  });
 
   /** Shop card: big preview, name and price, then Purchase and Gift */
   function ItemCard(props: {
@@ -673,98 +682,68 @@ export function Shop() {
     );
   }
 
-  // sliding tab indicator
-  const tabRefs: Partial<Record<Tab, HTMLButtonElement>> = {};
-  const [indicator, setIndicator] = createSignal({ left: 0, width: 0 });
-  createEffect(() => {
-    const el = tabRefs[tab()];
-    if (el) setIndicator({ left: el.offsetLeft, width: el.offsetWidth });
-  });
+  const EARN: Tab[] = ["quests", "challenges", "earn"];
+  const earning = () => EARN.includes(tab());
 
   let colorTimer: ReturnType<typeof setTimeout> | undefined;
   const [draftColor, setDraftColor] = createSignal<string>();
 
   const selectTab = (next: Tab) => {
     setTab(next);
+    setQuery("");
+    setBrowsing(false);
+    setFilters(NO_FILTERS);
     if (next === "quests") refetchQuests();
     if (openBundle()) navigate("/shop");
   };
+  const search = (text: string) => {
+    if (text && openBundle()) navigate("/shop");
+    setQuery(text);
+    if (!text) setBrowsing(false);
+  };
+
+  /** Your own card wearing the featured set, with the mascot and loose coins around it */
+  function ShopScene(props: { p: ShopProfile; set: ShopBundle }) {
+    const items = () => bundleItems(props.p, props.set);
+    const image = (type: ShopItem["type"]) => items().find((i) => i.type === type)?.image ?? undefined;
+    return (
+      <>
+        <SceneArt name="coin-flat" class="far bob coin-a" />
+        <span class="mid set" style={{ "--accent": props.set.accent ?? "#7c5cff" }}>
+          <ProfileShowcase
+            avatarFrame={image("frame")}
+            plate={image("nameplate")}
+            profileFrame={profileFrameOf(items().find((i) => i.type === "profile_frame"))}
+          />
+        </span>
+        <SceneArt name="mascot" class="near bob late shop-ghost" />
+        <SceneArt name="coin" class="near bob coin-c" />
+      </>
+    );
+  }
 
   return (
     <Base>
-      <Header placement="primary">
-        <HeaderIcon>
-          <Symbol>storefront</Symbol>
-        </HeaderIcon>
-        <Trans>Gang Shop</Trans>
-        <HeaderBar>
-          <nav class="tabs">
-            <span class="ind" style={{ left: `${indicator().left}px`, width: `${indicator().width}px` }} />
-            <button ref={(el) => (tabRefs.all = el)} data-active={!openBundle() && tab() === "all" ? "" : undefined} onClick={() => selectTab("all")}>
-              <Trans>All</Trans>
-            </button>
-            <button ref={(el) => (tabRefs.frames = el)} data-active={!openBundle() && tab() === "frames" ? "" : undefined} onClick={() => selectTab("frames")}>
-              <Trans>Frames</Trans>
-            </button>
-            <button ref={(el) => (tabRefs.plates = el)} data-active={!openBundle() && tab() === "plates" ? "" : undefined} onClick={() => selectTab("plates")}>
-              <Trans>Nameplates</Trans>
-            </button>
-            <button ref={(el) => (tabRefs.names = el)} data-active={!openBundle() && tab() === "names" ? "" : undefined} onClick={() => selectTab("names")}>
-              <Trans>Name styles</Trans>
-            </button>
-            <button ref={(el) => (tabRefs.vibes = el)} data-active={!openBundle() && tab() === "vibes" ? "" : undefined} onClick={() => selectTab("vibes")}>
-              <Trans>Typing Vibes</Trans>
-            </button>
-            <span class="sep" />
-            <button ref={(el) => (tabRefs.quests = el)} data-active={!openBundle() && tab() === "quests" ? "" : undefined} onClick={() => selectTab("quests")}>
-              <Trans>Quests</Trans>
-              <Show when={quests()?.some((q) => q.done && !q.claimed)}>
-                <i class="dot" />
-              </Show>
-            </button>
-            <button ref={(el) => (tabRefs.challenges = el)} data-active={!openBundle() && tab() === "challenges" ? "" : undefined} onClick={() => selectTab("challenges")}>
-              <Trans>Challenges</Trans>
-            </button>
-            <button ref={(el) => (tabRefs.earn = el)} data-active={!openBundle() && tab() === "earn" ? "" : undefined} onClick={() => selectTab("earn")}>
-              <Trans>Earn coins</Trans>
-            </button>
-          </nav>
-          <div class="right">
-            <Show when={profile()}>
-              {(p) => (
-                <Tooltip content={() => t`Buy Gang Coins`} placement="bottom" aria={t`Buy Gang Coins`}>
-                  <button type="button" class="wallet" onClick={buyCoins} aria-label={t`Buy Gang Coins`}>
-                    <Coin size={16} />
-                    <CountUp value={p().balance} />
-                  </button>
-                </Tooltip>
-              )}
-            </Show>
-            <Tooltip content={() => t`Cart`} placement="bottom" aria={t`Cart`}>
-              <button
-                class="ghost"
-                type="button"
-                onClick={() => {
-                  setCartDone(false);
-                  setCartOpen(true);
-                }}
-              >
-                <Symbol size={16}>shopping_cart</Symbol>
-                <span><Trans>Cart</Trans></span>
-                <Show when={cart().length > 0}>
-                  <i class="badge">{cart().length}</i>
-                </Show>
-              </button>
-            </Tooltip>
-            <Tooltip content={() => t`Redeem a code`} placement="bottom" aria={t`Redeem a code`}>
-              <button class="ghost" type="button" onClick={() => navigate("/genesis")}>
-                <Symbol size={16}>confirmation_number</Symbol>
-                <span><Trans>Redeem a code</Trans></span>
-              </button>
-            </Tooltip>
-          </div>
-        </HeaderBar>
-      </Header>
+      <ShopBar
+        active={!openBundle() && !searching() ? tab() : undefined}
+        query={query()}
+        focusSearch={!!params.q}
+        filtersOn={browsing() || (searching() && filtering(filters()))}
+        onFilters={() => {
+          if (openBundle()) navigate("/shop");
+          setBrowsing((v) => !v);
+        }}
+        onTab={selectTab}
+        onSearch={search}
+        balance={profile()?.balance}
+        onCoins={buyCoins}
+        cart={cart().length}
+        onCart={() => {
+          setCartDone(false);
+          setCartOpen(true);
+        }}
+        claimable={!!quests()?.some((q) => q.done && !q.claimed)}
+      />
 
       <main class={main()}>
         <Scroll>
@@ -772,37 +751,71 @@ export function Shop() {
           <Show when={profile()} fallback={<Skeleton />}>
             {(p) => (
               <>
-              <Show when={!openBundle()}>
-                <ShopHero
-                  balance={<CountUp value={p().balance} />}
-                  genesis={!!p().genesis_discount}
-                  actions={<button class="cta" onClick={buyCoins}><Trans>Buy Gang Coins</Trans></button>}
-                  onGenesis={() => navigate("/genesis")}
-                />
+              <Show when={!openBundle() && !searching() && tab() === "all" && featured()} keyed>
+                {(set) => (
+                  <div class="edge"><ShopHero
+                    title={<Trans>Gang Shop</Trans>}
+                    lead={<Trans>Make your profile yours. Hover anything to try it on.</Trans>}
+                    genesis={!!p().genesis_discount}
+                    onGenesis={() => navigate("/genesis")}
+                    actions={
+                      <>
+                        <button class="cta" onClick={() => navigate(`/shop/${set.id}`)}>{set.name}</button>
+                        <button class="alt" onClick={buyCoins}>
+                          <img src="/assets/web/gang-coin.svg" alt="" />
+                          <Trans>Buy Gang Coins</Trans>
+                        </button>
+                      </>
+                    }
+                    scene={<ShopScene p={p()} set={set} />}
+                  /></div>
+                )}
               </Show>
+              <Show when={!openBundle() && !searching() && earning()}>
+                <div class="edge"><EarnHero p={p()} do={earnActions(p())} /></div>
+              </Show>
+              <ShopTabs active={!openBundle() && !searching() ? tab() : undefined} onTab={selectTab} claimable={!!quests()?.some((q) => q.done && !q.claimed)} />
               <Inner>
               <Show
                 when={openBundle()}
                 keyed
                 fallback={
-                <>
+                <Show
+                  when={!searching()}
+                  fallback={
+                    <>
+                      <FilterBar value={filters()} kinds onChange={setFilters} />
+                      <Show when={found().sets.length}>
+                        <Sets>
+                          <For each={found().sets}>
+                            {(b) => (
+                              <BundleTile p={p()} bundle={b} onOpen={() => navigate(`/shop/${b.id}`)} onBuy={() => buyBundle(b)} onGift={() => giftBundle(b)} />
+                            )}
+                          </For>
+                        </Sets>
+                      </Show>
+                      <Grid>
+                        <For each={found().items.slice(0, limit())}>{(item, i) => <AnyCard p={p()} item={item} index={i() % PAGE} />}</For>
+                      </Grid>
+                      <Show when={found().items.length > limit()}>
+                        <Action data-kind="equip" style={{ "align-self": "center" }} onClick={() => setLimit((n) => n + PAGE)}>
+                          <Trans>Show more</Trans>
+                        </Action>
+                      </Show>
+                      <Show when={!found().items.length && !found().sets.length}>
+                        <Nothing>
+                          <img src="/assets/web/shop/mascot.webp" alt="" />
+                          <strong><Trans>Nothing matches your search</Trans></strong>
+                          <Action data-kind="equip" onClick={() => { setFilters(NO_FILTERS); search(""); }}><Trans>Clear search</Trans></Action>
+                        </Nothing>
+                      </Show>
+                    </>
+                  }
+                >
 
                 {/* daily check-in, only while there's something to claim */}
-                <Show when={p().can_checkin}>
-                  <CheckinStrip>
-                    <span class="flame">
-                      <Symbol size={20} fill>local_fire_department</Symbol>
-                    </span>
-                    <div class="txt">
-                      <strong>
-                        <Trans>Your daily coins are ready</Trans>
-                      </strong>
-                      <span>{streakText(p())}</span>
-                    </div>
-                    <button disabled={busy() === "checkin"} onClick={() => run("checkin", () => shopCheckin(token()), checkinDone)}>
-                      {claimText(p())}
-                    </button>
-                  </CheckinStrip>
+                <Show when={p().can_checkin && !earning()}>
+                  <DailyCoins p={p()} do={earnActions(p())} />
                 </Show>
 
                 {/* All: bundles, the featured collection, Genesis, then every category */}
@@ -838,7 +851,7 @@ export function Shop() {
                                       <Symbol size={18}>chevron_right</Symbol>
                                     </button>
                                   </SectionHead>
-                                  <Grid>
+                                  <Grid data-row="">
                                     <For each={framesBetween(p(), (n() - 1) / 2)}>
                                       {(item, i) => <AnyCard p={p()} item={item} index={i()} />}
                                     </For>
@@ -931,7 +944,7 @@ export function Shop() {
                                   <Symbol size={18}>chevron_right</Symbol>
                                 </button>
                               </SectionHead>
-                              <Grid>
+                              <Grid data-row="">
                                 <For each={sec.items.slice(0, 8)}>
                                   {(item, i) => <AnyCard p={p()} item={item} index={i()} />}
                                 </For>
@@ -944,62 +957,20 @@ export function Shop() {
                   })()}
                 </Show>
 
+                {/* every set, two to a row */}
+                <Show when={tab() === "bundles"}>
+                  <Sets>
+                    <For each={p().bundles ?? []}>
+                      {(b) => (
+                        <BundleTile p={p()} bundle={b} onOpen={() => navigate(`/shop/${b.id}`)} onBuy={() => buyBundle(b)} onGift={() => giftBundle(b)} />
+                      )}
+                    </For>
+                  </Sets>
+                </Show>
+
                 {/* filter and sort for the item tabs */}
                 <Show when={tab() === "frames" || tab() === "plates" || tab() === "names" || tab() === "vibes"}>
-                  <Toolbar>
-                    <div class="chips">
-                      <button data-on={show() === "all" ? "" : undefined} onClick={() => setShow("all")}>
-                        <Trans>All</Trans>
-                      </button>
-                      <button data-on={show() === "new" ? "" : undefined} onClick={() => setShow("new")}>
-                        <Trans>Not owned</Trans>
-                      </button>
-                      <button data-on={show() === "owned" ? "" : undefined} onClick={() => setShow("owned")}>
-                        <Trans>Owned</Trans>
-                      </button>
-                    </div>
-                    <Show when={p().genesis_discount}>
-                      <span class="deal">
-                        <img src="/assets/badges/genesis-tier-1.svg" alt="" />
-                        <Trans>Genesis: 10% off everything</Trans>
-                      </span>
-                    </Show>
-                    <div class="sort-wrap">
-                      <button
-                        type="button"
-                        class="sort-btn"
-                        aria-expanded={sortOpen()}
-                        onClick={() => setSortOpen((v) => !v)}
-                      >
-                        <Symbol size={17}>swap_vert</Symbol>
-                        <span>{(SORT_OPTIONS.find((o) => o.id === sort()) ?? SORT_OPTIONS[0]).label()}</span>
-                        <Symbol size={17}>expand_more</Symbol>
-                      </button>
-                      <Show when={sortOpen()}>
-                        <div class="sort-menu" role="listbox">
-                          <For each={SORT_OPTIONS}>
-                            {(opt) => (
-                              <button
-                                type="button"
-                                role="option"
-                                aria-selected={sort() === opt.id}
-                                data-on={sort() === opt.id ? "" : undefined}
-                                onClick={() => {
-                                  setSort(opt.id);
-                                  setSortOpen(false);
-                                }}
-                              >
-                                <span>{opt.label()}</span>
-                                <Show when={sort() === opt.id}>
-                                  <Symbol size={16}>check</Symbol>
-                                </Show>
-                              </button>
-                            )}
-                          </For>
-                        </div>
-                      </Show>
-                    </div>
-                  </Toolbar>
+                  <FilterBar value={filters()} onChange={setFilters} />
                 </Show>
 
                 {/* Frames */}
@@ -1191,189 +1162,11 @@ export function Shop() {
                 </Show>
 
                 {/* Quests */}
-                <Show when={tab() === "quests"}>
-                  <For each={["daily", "weekly"] as const}>
-                    {(period) => (
-                      <Show when={quests()?.filter((q) => q.period === period)}>
-                        {(list) => (
-                          <Show when={list().length}>
-                            <QuestHead>
-                              <SubTitle>{period === "daily" ? <Trans>Daily quests</Trans> : <Trans>Weekly quests</Trans>}</SubTitle>
-                              <span>
-                                <Symbol size={14}>schedule</Symbol>
-                                {resetsIn(list()[0].ends_at)}
-                              </span>
-                            </QuestHead>
-                            <EarnList>
-                              <For each={list()}>
-                                {(q, i) => (
-                                  <EarnRow
-                                    data-done={q.claimed ? "" : undefined}
-                                    data-ready={q.done && !q.claimed ? "" : undefined}
-                                    style={{ "animation-delay": `${i() * 40}ms` }}
-                                  >
-                                    <span class="ico">
-                                      <Symbol size={20} fill={q.claimed}>{q.claimed ? "check_circle" : questIcon(q.id)}</Symbol>
-                                    </span>
-                                    <div class="txt">
-                                      <strong>{questText(q)}</strong>
-                                      <Meter>
-                                        <i style={{ width: `${Math.min(100, (q.progress / q.goal) * 100)}%` }} />
-                                      </Meter>
-                                    </div>
-                                    <Show
-                                      when={q.done && !q.claimed}
-                                      fallback={
-                                        <span class="val">
-                                          <Show when={!q.claimed} fallback={<Trans>Claimed</Trans>}>
-                                            {q.progress}/{q.goal}
-                                            <span class="reward">
-                                              <Coin size={13} /> {q.coins}
-                                            </span>
-                                          </Show>
-                                        </span>
-                                      }
-                                    >
-                                      <ClaimButton disabled={busy() === "q:" + q.id} onClick={() => claim(q)}>
-                                        <Coin size={14} /> +{q.coins}
-                                      </ClaimButton>
-                                    </Show>
-                                  </EarnRow>
-                                )}
-                              </For>
-                            </EarnList>
-                          </Show>
-                        )}
-                      </Show>
-                    )}
-                  </For>
-                  <Show when={quests() && !quests()!.length}>
-                    <Footnote><Trans>Quests are taking a break. Check back soon!</Trans></Footnote>
-                  </Show>
-                  <Footnote><Trans>Progress from chatting, voice and streaming is added every few minutes.</Trans></Footnote>
+                <Show when={earning()}>
+                  <EarnCoins p={p()} quests={quests()} do={earnActions(p())} />
                 </Show>
 
-                {/* Challenges */}
-                <Show when={tab() === "challenges"}>
-                  {(() => {
-                    const done = () => p().milestones.filter((m) => m.done).length;
-                    const total = () => p().milestones.length;
-                    const left = () =>
-                      p()
-                        .milestones.filter((m) => !m.done)
-                        .reduce((n, m) => n + m.coins, 0)
-                        .toLocaleString();
-                    const sorted = () => [...p().milestones].sort((a, b) => Number(a.done) - Number(b.done));
-                    return (
-                      <>
-                        <QuestHead>
-                          <SubTitle>
-                            {(() => {
-                              const d = done();
-                              const n = total();
-                              return t`${d} of ${n} done`;
-                            })()}
-                          </SubTitle>
-                          <span>
-                            <Coin size={13} />
-                            {(() => {
-                              const coins = left();
-                              return t`${coins} left to earn`;
-                            })()}
-                          </span>
-                        </QuestHead>
-                        <Meter style={{ "margin-bottom": "12px" }}>
-                          <i style={{ width: `${total() ? (done() / total()) * 100 : 0}%` }} />
-                        </Meter>
-                        <EarnList>
-                          <For each={sorted()}>
-                            {(m, i) => {
-                              const action = milestoneAction(m.key);
-                              return (
-                                <EarnRow
-                                  data-done={m.done ? "" : undefined}
-                                  data-clickable={!m.done && action ? "" : undefined}
-                                  style={{ "animation-delay": `${i() * 30}ms` }}
-                                  onClick={() => !m.done && action?.()}
-                                >
-                                  <span class="ico">
-                                    <Symbol size={20} fill={m.done}>{m.done ? "check_circle" : milestoneIcon(m.key)}</Symbol>
-                                  </span>
-                                  <div class="txt">
-                                    <strong>{milestoneLabel(m.key)}</strong>
-                                  </div>
-                                  <span class="val">
-                                    <Show when={!m.done} fallback={<Trans>Done</Trans>}>
-                                      <Coin size={13} /> {m.coins}
-                                      <Show when={action}>
-                                        <Symbol size={18}>chevron_right</Symbol>
-                                      </Show>
-                                    </Show>
-                                  </span>
-                                </EarnRow>
-                              );
-                            }}
-                          </For>
-                        </EarnList>
-                        <Footnote><Trans>Challenges complete on their own a few seconds after you finish them.</Trans></Footnote>
-                      </>
-                    );
-                  })()}
                 </Show>
-
-                {/* Earn */}
-                <Show when={tab() === "earn"}>
-                  <EarnList>
-                    <EarnRow style={{ "animation-delay": "0ms" }}>
-                      <span class="ico"><Symbol size={20}>event_available</Symbol></span>
-                      <div class="txt">
-                        <strong><Trans>Daily check-in</Trans></strong>
-                        <span>{(() => { const bonus = p().rules.checkin_week_bonus; return t`Bigger every day you keep your streak, +${bonus} bonus every 7th day`; })()}</span>
-                      </div>
-                      <span class="val">+{p().next_checkin}</span>
-                    </EarnRow>
-                    <EarnRow style={{ "animation-delay": "40ms" }}>
-                      <span class="ico"><Symbol size={20}>chat</Symbol></span>
-                      <div class="txt">
-                        <strong><Trans>Chat with people</Trans></strong>
-                        <Meter><i style={{ width: `${Math.min(100, (p().today.chat / p().rules.chat_daily_cap) * 100)}%` }} /></Meter>
-                      </div>
-                      <span class="val">{p().today.chat}/{p().rules.chat_daily_cap}</span>
-                    </EarnRow>
-                    <EarnRow style={{ "animation-delay": "80ms" }}>
-                      <span class="ico"><Symbol size={20}>headset_mic</Symbol></span>
-                      <div class="txt">
-                        <strong><Trans>Hang out in voice</Trans></strong>
-                        <Meter><i style={{ width: `${Math.min(100, (p().today.voice / p().rules.voice_daily_cap) * 100)}%` }} /></Meter>
-                      </div>
-                      <span class="val">{p().today.voice}/{p().rules.voice_daily_cap}</span>
-                    </EarnRow>
-                    <EarnRow
-                      data-clickable=""
-                      style={{ "animation-delay": "120ms" }}
-                      onClick={() => openModal({ type: "settings", config: "user", context: { page: "referrals" } })}
-                    >
-                      <span class="ico"><Symbol size={20}>person_add</Symbol></span>
-                      <div class="txt">
-                        <strong><Trans>Invite friends</Trans></strong>
-                        <span>{(() => { const reward = p().rules.referral; return t`+${reward} for every friend who joins and verifies their email`; })()}</span>
-                      </div>
-                      <span class="val"><Symbol size={18}>chevron_right</Symbol></span>
-                    </EarnRow>
-                  </EarnList>
-
-                  <EarnRow data-clickable="" style={{ "animation-delay": "160ms" }} onClick={() => setTab("challenges")}>
-                    <span class="ico"><Symbol size={20}>flag</Symbol></span>
-                    <div class="txt">
-                      <strong><Trans>Challenges</Trans></strong>
-                      <span><Trans>One-time rewards for setting things up</Trans></span>
-                    </div>
-                    <span class="val"><Symbol size={18}>chevron_right</Symbol></span>
-                  </EarnRow>
-                  <Footnote><Trans>Coins from chatting and voice are added every few minutes.</Trans></Footnote>
-                </Show>
-
-                </>
                 }
               >
                 {(b) => (
@@ -1534,6 +1327,7 @@ const Scroll = styled("div", {
     overflowY: "auto",
     overflowX: "hidden",
     padding: "0 24px 56px",
+    "& > .edge": { margin: "0 -24px" },
     // soft coloured light far behind the glass cards, darker toward the bottom
     background:
       "radial-gradient(ellipse 55% 35% at 10% 45%, color-mix(in srgb, #7C5CFF 13%, transparent), transparent 70%), radial-gradient(ellipse 50% 30% at 92% 70%, color-mix(in srgb, #F0407F 8%, transparent), transparent 70%), radial-gradient(ellipse 60% 30% at 50% 100%, color-mix(in srgb, #4F6BFF 9%, transparent), transparent 70%), linear-gradient(180deg, transparent 40%, rgba(0, 0, 0, 0.22))",
@@ -1545,6 +1339,7 @@ const Scroll = styled("div", {
 const Inner = styled("div", {
   base: {
     position: "relative",
+    containerType: "inline-size",
     maxWidth: "1264px",
     width: "100%",
     margin: "0 auto",
@@ -1672,244 +1467,7 @@ const Tabs = styled("div", {
   },
 });
 
-const HeaderBar = styled("div", {
-  base: {
-    flex: 1,
-    minWidth: 0,
-    display: "flex",
-    alignItems: "center",
-    gap: "12px",
-    marginLeft: "10px",
-    "& .tabs": {
-      position: "relative",
-      flex: 1,
-      minWidth: 0,
-      display: "flex",
-      alignItems: "center",
-      gap: "2px",
-      overflowX: "auto",
-      "&::-webkit-scrollbar": { display: "none" },
-    },
-    "& .tabs button": {
-      position: "relative",
-      flexShrink: 0,
-      whiteSpace: "nowrap",
-      padding: "10px 10px",
-      border: "none",
-      cursor: "pointer",
-      fontSize: "13.5px",
-      fontWeight: 600,
-      color: "var(--md-sys-color-outline)",
-      background: "transparent",
-      transition: "color 0.15s",
-      _hover: { color: "var(--md-sys-color-on-surface)" },
-      "&[data-active]": { color: "var(--md-sys-color-on-surface)" },
-    },
-    "& .ind": {
-      position: "absolute",
-      bottom: 0,
-      height: "2.5px",
-      borderRadius: "2.5px 2.5px 0 0",
-      background: "var(--md-sys-color-primary)",
-      transition: "left 0.28s cubic-bezier(.22,1,.36,1), width 0.28s cubic-bezier(.22,1,.36,1)",
-    },
-    "& .sep": { flexShrink: 0, width: "1px", height: "16px", margin: "0 6px", background: "var(--gangio-divider)" },
-    "& .dot": {
-      position: "absolute",
-      top: "8px",
-      right: "5px",
-      width: "6px",
-      height: "6px",
-      borderRadius: "50%",
-      background: "#10b981",
-    },
-    "& .right": {
-      display: "flex",
-      alignItems: "center",
-      gap: "8px",
-      flexShrink: 0,
-    },
-    "& .wallet": {
-      display: "inline-flex",
-      alignItems: "center",
-      gap: "6px",
-      height: "30px",
-      padding: "0 10px",
-      borderRadius: "8px",
-      fontSize: "13px",
-      fontWeight: 700,
-      color: "var(--md-sys-color-on-surface)",
-      background: "rgba(255,255,255,0.07)",
-    },
-    "& .ghost": {
-      position: "relative",
-      display: "inline-flex",
-      alignItems: "center",
-      gap: "6px",
-      height: "30px",
-      padding: "0 11px",
-      border: "none",
-      borderRadius: "8px",
-      font: "inherit",
-      fontSize: "13px",
-      fontWeight: 700,
-      cursor: "pointer",
-      color: "var(--md-sys-color-on-surface)",
-      background: "rgba(255,255,255,0.08)",
-      transition: "background 0.14s",
-      _hover: { background: "rgba(255,255,255,0.14)" },
-    },
-    "& .ghost .badge": {
-      display: "inline-flex",
-      alignItems: "center",
-      justifyContent: "center",
-      minWidth: "18px",
-      height: "18px",
-      padding: "0 5px",
-      borderRadius: "999px",
-      fontStyle: "normal",
-      fontSize: "11px",
-      fontWeight: 800,
-      lineHeight: 1,
-      color: "#fff",
-      background: "var(--md-sys-color-primary)",
-    },
-    "@media (max-width: 720px)": {
-      "& .tabs": { display: "none" },
-      "& .ghost span": { display: "none" },
-    },
-  },
-});
 
-const TopBar = styled("div", {
-  base: {
-    position: "sticky",
-    top: "-20px",
-    zIndex: 5,
-    display: "flex",
-    alignItems: "center",
-    gap: "12px",
-    margin: "-20px -24px 0",
-    padding: "10px 24px 0",
-    background: "var(--md-sys-color-surface-container-lowest, var(--md-sys-color-surface))",
-    borderBottom: "1px solid var(--gangio-divider)",
-    "& .tabs": {
-      position: "relative",
-      flex: 1,
-      minWidth: 0,
-      display: "flex",
-      alignItems: "center",
-      gap: "2px",
-      overflowX: "auto",
-      "&::-webkit-scrollbar": { display: "none" },
-    },
-    "& .tabs button": {
-      position: "relative",
-      flexShrink: 0,
-      whiteSpace: "nowrap",
-      padding: "10px 12px 12px",
-      border: "none",
-      cursor: "pointer",
-      fontSize: "14.5px",
-      fontWeight: 600,
-      color: "var(--md-sys-color-outline)",
-      background: "transparent",
-      transition: "color 0.15s",
-      _hover: { color: "var(--md-sys-color-on-surface)" },
-      "&[data-active]": { color: "var(--md-sys-color-on-surface)" },
-    },
-    "& .ind": {
-      position: "absolute",
-      bottom: 0,
-      height: "3px",
-      borderRadius: "3px 3px 0 0",
-      background: "var(--md-sys-color-primary)",
-      transition: "left 0.28s cubic-bezier(.22,1,.36,1), width 0.28s cubic-bezier(.22,1,.36,1)",
-    },
-    "& .sep": { flexShrink: 0, width: "1px", height: "18px", margin: "0 8px 2px", background: "var(--gangio-divider)" },
-    "& .dot": {
-      display: "inline-block",
-      width: "7px",
-      height: "7px",
-      marginLeft: "6px",
-      verticalAlign: "middle",
-      borderRadius: "50%",
-      background: "#ef4444",
-    },
-    "& .right": { display: "flex", alignItems: "center", gap: "8px", paddingBottom: "8px" },
-    "& .wallet": {
-      display: "inline-flex",
-      alignItems: "center",
-      gap: "6px",
-      height: "34px",
-      padding: "0 12px 0 8px",
-      borderRadius: "10px",
-      fontSize: "14px",
-      fontWeight: 800,
-      fontVariantNumeric: "tabular-nums",
-      background: "var(--md-sys-color-surface-container-high)",
-    },
-    "& .ghost": {
-      display: "inline-flex",
-      alignItems: "center",
-      gap: "6px",
-      height: "34px",
-      padding: "0 12px",
-      border: "none",
-      borderRadius: "10px",
-      cursor: "pointer",
-      whiteSpace: "nowrap",
-      fontSize: "13px",
-      fontWeight: 700,
-      color: "var(--md-sys-color-on-surface)",
-      background: "var(--md-sys-color-surface-container-high)",
-      transition: "background 0.15s, transform 0.12s",
-      _hover: { background: "var(--md-sys-color-surface-container-highest)" },
-      _active: { transform: "scale(0.97)" },
-    },
-    "@media (max-width: 760px)": { "& .ghost": { display: "none" } },
-  },
-});
-
-const CheckinStrip = styled("div", {
-  base: {
-    display: "flex",
-    alignItems: "center",
-    gap: "12px",
-    padding: "12px 14px",
-    borderRadius: "14px",
-    background: "var(--md-sys-color-surface-container-low)",
-    boxShadow: "inset 0 0 0 1px var(--gangio-divider)",
-    animation: "gangioNoteIn 0.3s cubic-bezier(.23, 1, .32, 1)",
-    "& .flame": {
-      display: "grid",
-      placeItems: "center",
-      width: "38px",
-      height: "38px",
-      borderRadius: "12px",
-      color: "#f97316",
-      background: "color-mix(in srgb, #f97316 14%, transparent)",
-    },
-    "& .flame span": { animation: "gangioBob 1.6s ease-in-out infinite" },
-    "& .txt": { flex: 1, display: "flex", flexDirection: "column" },
-    "& .txt strong": { fontSize: "14px" },
-    "& .txt span": { fontSize: "12.5px", color: "var(--md-sys-color-on-surface-variant)" },
-    "& button": {
-      height: "36px",
-      padding: "0 16px",
-      border: "none",
-      borderRadius: "10px",
-      cursor: "pointer",
-      fontSize: "13.5px",
-      fontWeight: 800,
-      color: "#fff",
-      background: ACCENT,
-      transition: "filter 0.15s, transform 0.12s",
-      _hover: { filter: "brightness(1.08)" },
-      _active: { transform: "scale(0.96)" },
-    },
-  },
-});
 
 const Collection = styled("section", {
   base: {
@@ -2032,8 +1590,8 @@ const SectionHead = styled("div", {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
-    margin: "14px 0 12px",
-    "& h2": { margin: 0, fontSize: "22px", fontWeight: 800, letterSpacing: "-0.01em" },
+    margin: "14px 0 14px",
+    "& h2": { margin: 0, fontSize: "26px", fontWeight: 900, letterSpacing: "-0.01em", color: "var(--md-sys-color-on-surface)" },
     "& button": {
       display: "inline-flex",
       alignItems: "center",
@@ -2052,100 +1610,6 @@ const SectionHead = styled("div", {
       _hover: { background: "var(--md-sys-color-surface-container)" },
       "& span": { transition: "transform 0.2s" },
       "&:hover span": { transform: "translateX(2px)" },
-    },
-  },
-});
-
-const Toolbar = styled("div", {
-  base: {
-    display: "flex",
-    alignItems: "center",
-    gap: "10px",
-    flexWrap: "wrap",
-    "& .chips": { display: "flex", gap: "6px" },
-    "& .chips button": {
-      height: "30px",
-      padding: "0 12px",
-      border: "1px solid var(--gangio-divider)",
-      borderRadius: "999px",
-      cursor: "pointer",
-      fontSize: "12.5px",
-      fontWeight: 700,
-      color: "var(--md-sys-color-outline)",
-      background: "transparent",
-      transition: "color 0.15s, background 0.15s, border-color 0.15s, transform 0.12s",
-      _hover: { color: "var(--md-sys-color-on-surface)", background: "var(--md-sys-color-surface-container)" },
-      _active: { transform: "scale(0.96)" },
-      "&[data-on]": {
-        color: "var(--md-sys-color-on-surface)",
-        borderColor: "transparent",
-        background: "var(--md-sys-color-surface-container-highest)",
-      },
-    },
-    "& .deal": {
-      display: "inline-flex",
-      alignItems: "center",
-      gap: "6px",
-      fontSize: "12.5px",
-      fontWeight: 700,
-      color: "var(--md-sys-color-primary)",
-      "& img": { width: "16px", height: "16px" },
-    },
-    "& .sort-wrap": {
-      position: "relative",
-      marginLeft: "auto",
-    },
-    "& .sort-btn": {
-      display: "inline-flex",
-      alignItems: "center",
-      gap: "6px",
-      height: "32px",
-      padding: "0 10px 0 12px",
-      border: "1px solid var(--gangio-divider)",
-      borderRadius: "999px",
-      cursor: "pointer",
-      font: "inherit",
-      fontSize: "12.5px",
-      fontWeight: 700,
-      color: "var(--md-sys-color-on-surface)",
-      background: "var(--md-sys-color-surface-container)",
-      _hover: { background: "var(--md-sys-color-surface-container-high)" },
-    },
-    "& .sort-menu": {
-      position: "absolute",
-      top: "calc(100% + 6px)",
-      right: 0,
-      zIndex: 30,
-      minWidth: "190px",
-      padding: "6px",
-      borderRadius: "14px",
-      display: "flex",
-      flexDirection: "column",
-      gap: "2px",
-      background: "var(--md-sys-color-surface-container)",
-      boxShadow: "0 18px 44px -12px rgba(0,0,0,0.65), inset 0 0 0 1px var(--gangio-divider)",
-      "& button": {
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        gap: "10px",
-        width: "100%",
-        padding: "8px 10px",
-        border: "none",
-        borderRadius: "9px",
-        cursor: "pointer",
-        textAlign: "left",
-        font: "inherit",
-        fontSize: "13px",
-        fontWeight: 600,
-        color: "var(--md-sys-color-on-surface)",
-        background: "transparent",
-        _hover: { background: "var(--md-sys-color-surface-container-high)" },
-        "&[data-on]": {
-          color: "var(--md-sys-color-primary)",
-          background: "color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent)",
-        },
-      },
     },
   },
 });
@@ -2218,11 +1682,39 @@ const SubTitle = styled("h3", {
   },
 });
 
+
+/** A search with no results */
+const Nothing = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: "14px",
+    maxWidth: "280px",
+    margin: "72px auto",
+    textAlign: "center",
+    color: "var(--md-sys-color-on-surface)",
+    "& img": { width: "150px" },
+    "& strong": { fontSize: "18px", fontWeight: 800 },
+  },
+});
+
+const Sets = styled("div", {
+  base: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 480px), 1fr))",
+    gap: "20px",
+  },
+});
+
 const Grid = styled("div", {
   base: {
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(220px, 244px))",
-    gap: "22px",
+    gridTemplateColumns: "repeat(auto-fill, minmax(214px, 1fr))",
+    gap: "16px",
+    // rows of four on the front page: always full, never 3 + 1
+    "&[data-row]": { gridTemplateColumns: "repeat(4, minmax(0, 1fr))" },
+    "@container (max-width: 860px)": { "&[data-row]": { gridTemplateColumns: "repeat(2, minmax(0, 1fr))" } },
     "@media (max-width: 560px)": { gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))", gap: "12px" },
   },
 });
@@ -2258,7 +1750,8 @@ const Card = styled("div", {
     // the item stands in a soft light rising from the card's floor
     "& .stage": {
       position: "relative",
-      height: "196px",
+      flex: "1 0 auto",
+      minHeight: "196px",
       display: "grid",
       placeItems: "center",
       padding: 0,
@@ -2367,9 +1860,9 @@ const Action = styled("button", {
     _active: { transform: "scale(0.97)" },
     "& s": { opacity: 0.7, fontWeight: 600 },
     "&[data-kind=buy]": {
-      color: "var(--md-sys-color-on-primary)",
-      background: "var(--md-sys-color-primary)",
-      _hover: { filter: "brightness(1.1)" },
+      color: "#fff",
+      background: "#7C5CFF",
+      _hover: { background: "#6b4bf0" },
     },
     "&[data-kind=equip]": {
       color: "var(--md-sys-color-on-surface)",
@@ -2656,90 +2149,6 @@ const ColorRow = styled("div", {
       background: "#fff",
     },
     "& .picker input": { position: "absolute", inset: 0, opacity: 0, cursor: "pointer" },
-  },
-});
-
-const EarnList = styled("div", {
-  base: { display: "flex", flexDirection: "column", gap: "6px" },
-});
-
-const EarnRow = styled("div", {
-  base: {
-    display: "flex",
-    alignItems: "center",
-    gap: "12px",
-    padding: "11px 14px",
-    borderRadius: "14px",
-    background: "var(--md-sys-color-surface-container-low)",
-    color: "var(--md-sys-color-on-surface)",
-    animation: "gangioFadeUp 0.3s ease-out both",
-    transition: "background 0.15s, transform 0.15s",
-    "& .ico": { display: "grid", placeItems: "center", width: "34px", height: "34px", borderRadius: "10px", color: "#34d399", background: "rgba(16, 185, 129, 0.12)", flexShrink: 0 },
-    "& .txt": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "4px" },
-    "& .txt strong": { fontSize: "13px", fontWeight: 700 },
-    "& .txt span": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
-    "& .val": { display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "13px", fontWeight: 800, fontVariantNumeric: "tabular-nums", color: "var(--md-sys-color-on-surface-variant)" },
-    "&[data-clickable]": { cursor: "pointer", _hover: { background: "var(--md-sys-color-surface-container)", transform: "translateX(2px)" } },
-    "&[data-done]": { opacity: 0.55 },
-    "&[data-ready]": { boxShadow: "inset 0 0 0 1px rgba(16, 185, 129, 0.45)", background: "rgba(16, 185, 129, 0.06)" },
-    "& .reward": { display: "inline-flex", alignItems: "center", gap: "3px", marginLeft: "8px", color: "#34d399" },
-    "&[data-done] .ico": { color: "#34d399", background: "rgba(52, 211, 153, 0.12)" },
-  },
-});
-
-const QuestHead = styled("div", {
-  base: {
-    display: "flex",
-    alignItems: "baseline",
-    justifyContent: "space-between",
-    gap: "12px",
-    marginTop: "4px",
-    "& > span": {
-      display: "inline-flex",
-      alignItems: "center",
-      gap: "4px",
-      fontSize: "12px",
-      fontWeight: 700,
-      color: "var(--md-sys-color-on-surface-variant)",
-    },
-  },
-});
-
-const ClaimButton = styled("button", {
-  base: {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: "5px",
-    height: "32px",
-    padding: "0 14px",
-    border: "none",
-    borderRadius: "10px",
-    cursor: "pointer",
-    font: "inherit",
-    fontSize: "13px",
-    fontWeight: 800,
-    color: "#fff",
-    background: "linear-gradient(135deg, #10b981, #059669)",
-    boxShadow: "0 6px 16px -8px rgba(16, 185, 129, 0.9)",
-    animation: "gangioPop 1.6s ease-in-out infinite",
-    _hover: { filter: "brightness(1.08)" },
-    _disabled: { opacity: 0.6, cursor: "default", animation: "none" },
-  },
-});
-
-const Meter = styled("div", {
-  base: {
-    height: "5px",
-    borderRadius: "999px",
-    background: "var(--md-sys-color-surface-container-highest)",
-    overflow: "hidden",
-    "& i": {
-      display: "block",
-      height: "100%",
-      borderRadius: "999px",
-      background: `linear-gradient(90deg, ${ACCENT}, #6ee7b7)`,
-      transition: "width 0.8s cubic-bezier(.22,1,.36,1)",
-    },
   },
 });
 
