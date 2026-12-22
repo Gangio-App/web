@@ -3,7 +3,7 @@ import { gameIconFor } from "@revolt/common/lib/gameIcons";
 import { createSignal, onCleanup, onMount, Show, Switch, Match } from "solid-js";
 import { styled } from "styled-system/jsx";
 import MdLiveTv from "@material-symbols/svg-400/outlined/live_tv.svg?component-solid";
-import { floating } from "@revolt/ui/directives";
+import { floating as attachFloating } from "@revolt/ui/directives";
 
 type SteamActivity = {
   isPlaying: boolean;
@@ -49,7 +49,7 @@ function steamIcon(appid?: string, iconUrl?: string | null): string {
 }
 
 /** "12 min", "1 h 5 min" since the game started */
-function played(startedAt: string, now: number) {
+export function played(startedAt: string, now: number) {
   const mins = Math.max(1, Math.floor((now - new Date(startedAt).getTime()) / 60000));
   if (mins < 60) return `${mins} min`;
   const h = Math.floor(mins / 60);
@@ -159,7 +159,7 @@ export function ProfileActivity(props: { userId: string }) {
       {(name) => (
         <Column gap="xs" style={{ padding: "0 4px" }}>
           <Game
-            ref={(el: HTMLElement) => floating(el, () => ({
+            ref={(el: HTMLElement) => attachFloating(el, () => ({
               tooltip: {
                 placement: "top",
                 content: `${name()} · ${

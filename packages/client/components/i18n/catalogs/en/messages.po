@@ -9918,6 +9918,10 @@ msgstr "Playing"
 msgid "Playing {app}"
 msgstr "Playing {app}"
 
+#: components/modal/modals/UserProfile.tsx
+msgid "Playing now"
+msgstr "Playing now"
+
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Plays behind your name in the member list and on your user bar."
 msgstr "Plays behind your name in the member list and on your user bar."

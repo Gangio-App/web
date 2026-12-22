@@ -11,7 +11,7 @@ import { useModals } from "@revolt/modal";
 import { useNavigate } from "@revolt/routing";
 import { VoiceTime } from "./VoiceTime";
 import { useVoice } from "@revolt/rtc";
-import { Avatar, UserStatus } from "@revolt/ui";
+import { Avatar, NameGlow, UserStatus } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 interface Live {
@@ -195,7 +195,9 @@ function PersonCard(props: { user: User; icon: string; tone: string; line: strin
           overlay={<UserStatus.Graphic status={props.user.presence} userId={props.user?.id} />}
         />
         <div class="txt">
-          <strong>{props.user.displayName}</strong>
+          <strong>
+            <NameGlow userId={props.user.id}>{props.user.displayName}</NameGlow>
+          </strong>
           <span
             class="act"
             data-tone={props.tone}
@@ -264,9 +266,9 @@ const Card = styled("div", {
     "& .ic": { display: "grid", placeItems: "center", width: "32px", height: "32px", borderRadius: "10px", flexShrink: 0 },
     "& .ic[data-tone=green]": { color: "var(--md-sys-color-primary)", background: "color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent)" },
     "& .txt": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "1px" },
-    "& .txt strong, & .txt span": { overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" },
+    "& .txt > strong, & .txt > span": { overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" },
     "& .txt strong": { fontSize: "13.5px", fontWeight: 700, color: "var(--md-sys-color-on-surface)" },
-    "& .txt span": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& .txt > span": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
     "& .act": { display: "flex", alignItems: "center", gap: "6px", "--tone": "var(--md-sys-color-primary)" },
     "& .act[data-tone=blue], & small[data-tone=blue]": { "--tone": "#5b8cff" },
     "& .act[data-tone=purple], & small[data-tone=purple]": { "--tone": "#a974ff" },

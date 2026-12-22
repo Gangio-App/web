@@ -3,7 +3,7 @@ import { Show } from "solid-js";
 import { useLingui } from "@lingui-solid/solid/macro";
 import { BiSolidCheckCircle } from "solid-icons/bi";
 import { styled } from "styled-system/jsx";
-import { floating } from "@revolt/ui/directives";
+import { floating as attachFloating } from "@revolt/ui/directives";
 
 /** Gennie's id (kept here too: files @revolt/ui imports can't pull in the client lib) */
 const GENNIE_ID = "01M9WWT7CGJCYDVE3KT4ZEVSHK";
@@ -18,7 +18,7 @@ export function BotTag(props: { verified?: boolean; userId?: string }) {
   return (
     <Tag
       data-app={app() ? "" : undefined}
-      ref={(el: HTMLElement) => floating(el, () => ({
+      ref={(el: HTMLElement) => attachFloating(el, () => ({
         tooltip: { placement: "top", content: app() ? t`Gennie is Gangio's built-in app` : t`This account is a bot` },
       }))}
     >

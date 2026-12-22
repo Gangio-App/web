@@ -11,7 +11,7 @@ import { gameIconFor } from "@revolt/common/lib/gameIcons";
 import { useModals } from "@revolt/modal";
 import { useVoice } from "@revolt/rtc";
 import { useNavigate, useSearchParams } from "@revolt/routing";
-import { Avatar, Header, UserStatus, main } from "@revolt/ui";
+import { Avatar, Header, NameGlow, UserStatus, main } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { ActiveNow } from "./ActivityFeed";
@@ -202,8 +202,8 @@ function Person(props: { user: User }) {
       />
       <div class="who">
         <strong>
-          {props.user.displayName}
-          <span>
+          <NameGlow userId={props.user.id}>{props.user.displayName}</NameGlow>
+          <span class="tag">
             {props.user.username}#{props.user.discriminator}
           </span>
         </strong>
@@ -552,14 +552,14 @@ const Row = styled("div", {
       whiteSpace: "nowrap",
       textOverflow: "ellipsis",
     },
-    "& .who strong span": {
+    "& .who strong .tag": {
       fontSize: "12.5px",
       fontWeight: 500,
       color: "var(--md-sys-color-on-surface-variant)",
       opacity: 0,
       transition: "opacity 0.12s",
     },
-    "&:hover .who strong span": { opacity: 1 },
+    "&:hover .who strong .tag": { opacity: 1 },
     "& .who small": {
       display: "flex",
       alignItems: "center",

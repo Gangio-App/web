@@ -91,6 +91,8 @@ export const ContextMenuItem = styled("a", {
       flexGrow: 1,
       order: 1,
     },
+    // icons drawn as spans (Symbol) go on the right like the svg ones
+    "&:has(> .label) > span:not(.label)": { flexGrow: 0, flexShrink: 0, order: 2, opacity: 0.8 },
   },
   variants: {
     selected: {
@@ -165,7 +167,7 @@ export function ContextMenuButton(props: ButtonProps) {
         ? local.icon?.(iconSize(18))
         : local.icon}
       {local.symbol?.(symbolSize(18))}
-      <span>{local.children}</span>
+      <span class="label">{local.children}</span>
       {typeof local.actionIcon === "function"
         ? local.actionIcon?.(iconSize(20))
         : local.actionIcon}

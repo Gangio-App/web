@@ -9793,6 +9793,10 @@ msgstr "Oynuyor"
 msgid "Playing {app}"
 msgstr "{app} oynuyor"
 
+#: components/modal/modals/UserProfile.tsx
+msgid "Playing now"
+msgstr "Şu an oynuyor"
+
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Plays behind your name in the member list and on your user bar."
 msgstr "Üye listesinde ve kullanıcı çubuğunda isminin arkasında oynar."

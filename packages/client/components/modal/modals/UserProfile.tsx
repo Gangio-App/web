@@ -1,3 +1,5 @@
+import { gameIconFor } from "@revolt/common/lib/gameIcons";
+import { played } from "@revolt/ui/components/features/profiles/ProfileActivity";
 import { createSignal, onMount, onCleanup, For, Show, Switch, Match } from "solid-js";
 import { useLingui } from "@lingui-solid/solid/macro";
 import { useQuery } from "@tanstack/solid-query";
@@ -16,7 +18,7 @@ import { useClient } from "@revolt/client";
 import { useModals } from "..";
 import { Modals } from "../types";
 import { BotTag } from "@revolt/app/interface/BotTag";
-import { frameFor, privateProfileFor, liveFetch } from "@revolt/common/lib/gangio";
+import { activityFor, frameFor, privateProfileFor, liveFetch, watchActivity } from "@revolt/common/lib/gangio";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 // --- Activity types ---
@@ -58,7 +60,7 @@ type AnimeActivity = {
 };
 
 type ActivityItem = {
-  type: "steam" | "spotify" | "anime";
+  type: "steam" | "game" | "spotify" | "anime";
   label: string;
   sublabel: string;
   icon: string;
@@ -88,6 +90,29 @@ export function UserProfileModal(
   const { t } = useLingui();
   const client = useClient();
   const [activeTab, setActiveTab] = createSignal<TabType>("activity");
+  // a game the desktop app detected (Roblox, Fortnite...): not on Steam, so it
+  // comes from the shared activity instead of the query below
+  // eslint-disable-next-line solid/reactivity
+  onCleanup(watchActivity(props.user.id));
+  const [tick, setTick] = createSignal(Date.now());
+  const ticker = setInterval(() => setTick(Date.now()), 30000);
+  onCleanup(() => clearInterval(ticker));
+  const activityItems = (): ActivityItem[] => {
+    const items: ActivityItem[] = activityQuery.data ?? [];
+    const a = activityFor(props.user.id, client().user?.id);
+    if (a?.kind !== "playing" || items.some((i) => i.type === "steam" && !i.isRecent)) return items;
+    return [
+      {
+        type: "game",
+        label: a.text,
+        sublabel: a.since ? played(new Date(a.since).toISOString(), tick()) : t`Playing now`,
+        icon: gameIconFor(a.text) ?? "",
+        color: "var(--gangio-voice-ok, #10b981)",
+        timestamp: new Date(a.since ?? Date.now()),
+      },
+      ...items,
+    ];
+  };
   const activityQuery = useQuery(() => ({
     queryKey: ["activity", props.user.id],
     queryFn: async () => {
@@ -551,7 +576,7 @@ export function UserProfileModal(
               {/* ACTIVITY TAB */}
               <Match when={activeTab() === "activity"}>
                 <Show
-                  when={!activityQuery.isLoading}
+                  when={!activityQuery.isLoading || activityItems().length > 0}
                   fallback={
                     <EmptyState>
                       <EmptyIcon>
@@ -565,7 +590,7 @@ export function UserProfileModal(
                   }
                 >
                 <Show
-                  when={activityQuery.data && activityQuery.data.length > 0}
+                  when={activityItems().length > 0}
                   fallback={
                     <EmptyState>
                       <EmptyIcon>
@@ -583,24 +608,29 @@ export function UserProfileModal(
                   }
                 >
                   {/* ACTIVE ACTIVITY */}
-                  <Show when={activityQuery.data!.some((i: ActivityItem) => !i.isRecent)}>
+                  <Show when={activityItems().some((i: ActivityItem) => !i.isRecent)}>
                     <SectionLabel>Currently Active</SectionLabel>
                     <ActivityList>
-                      <For each={activityQuery.data!.filter((i: ActivityItem) => !i.isRecent)}>
+                      <For each={activityItems().filter((i: ActivityItem) => !i.isRecent)}>
                         {(item: ActivityItem) => (
                           <ActivityCard
                             style={{ cursor: item.url ? "pointer" : "default" }}
                             onClick={item.url ? () => window.open(item.url, "_blank") : undefined}
                           >
                             <ActivityIcon>
-                              <img
-                                src={item.icon}
-                                alt={item.label}
-                                style={{ width: "100%", height: "100%", "object-fit": "cover" }}
-                              />
+                              <Show when={item.icon} fallback={<Symbol size={32}>sports_esports</Symbol>}>
+                                <img
+                                  src={item.icon}
+                                  alt={item.label}
+                                  style={{ width: "100%", height: "100%", "object-fit": "cover" }}
+                                />
+                              </Show>
                               <ActivityBadge style={{ background: item.type === 'spotify' ? '#363636' : item.color }}>
                                 <Show when={item.type === "steam"}>
                                   <img src="/assets/socials/steam.svg" width={16} height={16} />
+                                </Show>
+                                <Show when={item.type === "game"}>
+                                  <Symbol size={14} fill>sports_esports</Symbol>
                                 </Show>
                                 <Show when={item.type === "spotify"}>
                                   <img src="/assets/socials/spotify.svg" width={16} height={16} />
@@ -620,7 +650,7 @@ export function UserProfileModal(
                                     <path d="M11 5L6 9H2v6h4l5 4V5z" style={{ display: item.type === 'spotify' ? 'block' : 'none' }} />
                                     <circle cx="12" cy="12" r="10" style={{ display: item.type === 'anime' ? 'block' : 'none' }} />
                                   </svg>
-                                  {item.type === 'steam' ? 'Playing' : item.type === 'spotify' ? 'Listening' : 'Watching'}
+                                  {item.type === 'steam' || item.type === 'game' ? 'Playing' : item.type === 'spotify' ? 'Listening' : 'Watching'}
                                 </span>
                               </ActivitySub>
                             </ActivityInfo>
@@ -631,10 +661,10 @@ export function UserProfileModal(
                   </Show>
 
                   {/* HISTORY SECTION */}
-                  <Show when={activityQuery.data!.some((i: ActivityItem) => i.isRecent)}>
+                  <Show when={activityItems().some((i: ActivityItem) => i.isRecent)}>
                     <SectionLabel style={{ "margin-bottom": "12px" }}>Activity History</SectionLabel>
                     <ActivityList>
-                      <For each={activityQuery.data!.filter((i: ActivityItem) => i.isRecent)}>
+                      <For each={activityItems().filter((i: ActivityItem) => i.isRecent)}>
                         {(item: ActivityItem) => (
                           <ActivityCard
                             style={{ cursor: item.url ? "pointer" : "default", opacity: 0.8 }}
@@ -1163,6 +1193,8 @@ const ActivityCard = styled("div", {
 const ActivityIcon = styled("div", {
   base: {
     position: "relative",
+    display: "grid",
+    placeItems: "center",
     flexShrink: 0,
     borderRadius: "8px",
     overflow: "hidden",

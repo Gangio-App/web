@@ -7,7 +7,7 @@ import { styled } from "styled-system/jsx";
 import { isSaved, mediaKind, savedMedia, toggleSaved } from "@revolt/common/lib/savedMedia";
 import { useState } from "@revolt/state";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
-import { floating } from "@revolt/ui/directives";
+import { floating as attachFloating } from "@revolt/ui/directives";
 
 /** Voice messages are uploaded under this name by the composer's recorder */
 export const isVoiceMessage = (file?: File) => !!file?.filename?.startsWith("voice-message");
@@ -31,7 +31,7 @@ export function SaveMediaButton(props: { file: File; inline?: boolean }) {
         data-inline={props.inline ? "" : undefined}
         data-on={isSaved(url()) ? "" : undefined}
         aria-label={isSaved(url()) ? t`Remove from saved media` : t`Save to media`}
-        ref={(el: HTMLElement) => floating(el, () => ({
+        ref={(el: HTMLElement) => attachFloating(el, () => ({
           tooltip: { placement: "top", content: isSaved(url()) ? t`Saved` : t`Save to media` },
         }))}
         disabled={busy()}
