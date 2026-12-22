@@ -1,4 +1,10 @@
 window.gangioDE = {
+  "Page not found | Gangio": "Seite nicht gefunden | Gangio",
+  "This page": "Diese Seite ist",
+  "ghosted us.": "abgetaucht.",
+  "The link is old, or there's a typo in the address.": "Der Link ist veraltet oder die Adresse enthält einen Tippfehler.",
+  "Go home": "Zur Startseite",
+  "Read the blog": "Blog lesen",
   "An animated avatar frame, profile frame and nameplate. Included with every active Genesis membership.": "Animierter Avatarrahmen, Profilrahmen und Namensschild. In jeder aktiven Genesis-Mitgliedschaft enthalten.",
   "Refund policy": "Rückerstattung",
   "Child safety": "Kinderschutz",

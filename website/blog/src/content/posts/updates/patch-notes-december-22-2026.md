@@ -3,6 +3,7 @@ title: "Gangio Patch Notes: December 22, 2026"
 description: "Every change in Gangio 0.5.0: the new Gang Shop, friend activity, voice settings, desktop 1.7.0, media channels, server folders, speed and fixes."
 date: 2026-12-22T10:00:00Z
 cover: /blog/covers/patch.webp
+tags: ["0.5.0"]
 coverAlt: "A smiling handheld console, a chat bubble and a star on a green dithered background"
 ---
 

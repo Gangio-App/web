@@ -3,6 +3,7 @@ title: "What we want Gangio to be"
 description: "Gangio is a place for your friends to talk, play and hang out. Here is what we're building, what we believe in and what we won't do."
 date: 2026-12-20T12:00:00Z
 cover: /blog/covers/goal.webp
+tags: ["start"]
 coverAlt: "Two friends laughing on a purple sofa with game controllers"
 ---
 

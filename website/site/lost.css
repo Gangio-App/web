@@ -1,0 +1,12 @@
+/* Page not found */
+.lost .sky{display:grid;place-items:center;min-height:min(100svh,900px);background:#100933}
+.lost .oops{display:grid;justify-items:center;padding:120px 0 90px;text-align:center}
+.lost .code{display:flex;align-items:center;justify-content:center;margin-bottom:18px;font:400 clamp(110px,21vw,270px)/1.1 Poster,Impact,sans-serif;color:#7c5cff}
+.lost .code img{width:1.12em;height:auto;margin:-.1em -.06em;animation:lost 4.5s ease-in-out infinite alternate;transition:scale .25s}
+.lost .code img:hover{scale:1.06}
+.lost h1{font-size:clamp(34px,4.6vw,66px)}
+.lost .oops p{max-width:34em;margin:18px 0 30px;font-size:19px;color:#d9d2ff}
+.lost .ways{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+@keyframes lost{from{transform:translateY(7px) rotate(-3deg)}to{transform:translateY(-11px) rotate(4deg)}}
+@media(max-width:550px){.lost .oops{padding:110px 0 70px}.lost .ways{display:grid;width:100%;max-width:345px}}
+@media(prefers-reduced-motion:reduce){.lost .code img{animation:none}}

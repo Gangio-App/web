@@ -1,4 +1,10 @@
 window.gangioTR = {
+  "Page not found | Gangio": "Sayfa bulunamadı | Gangio",
+  "This page": "Bu sayfa",
+  "ghosted us.": "bizi ghostladı.",
+  "The link is old, or there's a typo in the address.": "Bağlantı eski olabilir ya da adreste bir yazım hatası var.",
+  "Go home": "Ana sayfaya dön",
+  "Read the blog": "Blogu oku",
   "An animated avatar frame, profile frame and nameplate. Included with every active Genesis membership.": "Her aktif Genesis üyeliğine animasyonlu avatar çerçevesi, profil çerçevesi ve isim plakası dahildir.",
   "Refund policy": "İade politikası",
   "Child safety": "Çocuk güvenliği",

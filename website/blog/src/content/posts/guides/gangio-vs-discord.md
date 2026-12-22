@@ -3,6 +3,7 @@ title: "Gangio vs Discord: what's different?"
 description: "An honest look at Gangio and Discord on the free plan: uploads, screen sharing, servers, open source and who each app suits best."
 date: 2026-12-19T12:00:00Z
 cover: /blog/covers/versus.webp
+tags: ["start"]
 coverAlt: "Three Gangio characters side by side on a blue dithered background"
 faq:
   - q: "Is Gangio free?"
@@ -52,4 +53,4 @@ Discord has been around since 2015. It has far more people, far more bots, and m
 
 ## Trying it takes a minute
 
-[Open Gangio in your browser](/app), make a server and send your friends the invite. If they stay for one evening, you'll know.
+[Open Gangio in your browser](/app), [make a server](/blog/guides/how-to-make-a-server) and send your friends the invite. If they stay for one evening, you'll know.

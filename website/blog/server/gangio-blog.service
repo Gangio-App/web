@@ -1,0 +1,9 @@
+[Unit]
+Description=Build and publish the Gangio blog
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/gangio-blog-build
+Nice=10

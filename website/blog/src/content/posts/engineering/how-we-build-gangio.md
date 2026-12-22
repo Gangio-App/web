@@ -3,6 +3,7 @@ title: "How we build Gangio"
 description: "The tools behind Gangio, how a message and a voice call travel, how we cut idle processor use by 80%, and how we plan to grow without slowing down."
 date: 2026-12-21T12:00:00Z
 cover: /blog/covers/build.webp
+tags: ["engineering"]
 coverAlt: "The Gangio ghost wearing a headset on a purple dithered background"
 ---
 
@@ -27,6 +28,8 @@ Our changes are open too. You can read the code on [GitHub](https://github.com/G
 1. The app shows your message right away, so it feels instant.
 2. The server checks your permissions and saves it.
 3. Everyone who can see the channel gets it over a connection that is already open.
+
+The live part has its own story: [how we scale messages](/blog/engineering/how-we-scale-messages).
 
 Voice takes a different path. It goes to a media server that forwards your audio to each person in the call, instead of your computer sending a copy to everyone.
 

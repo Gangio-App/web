@@ -25,6 +25,8 @@ const posts = defineCollection({
     author: z.string().default("The Gangio team"),
     featured: z.boolean().default(false),
     draft: z.boolean().default(false),
+    /** Optional words that tie posts together, e.g. ["coins", "shop"] */
+    tags: z.array(z.string()).default([]),
     faq: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
   }),
 });

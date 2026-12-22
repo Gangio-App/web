@@ -1,4 +1,10 @@
 window.gangioRU = {
+  "Page not found | Gangio": "Страница не найдена | Gangio",
+  "This page": "Эта страница",
+  "ghosted us.": "исчезла, как призрак.",
+  "The link is old, or there's a typo in the address.": "Ссылка устарела или в адресе есть опечатка.",
+  "Go home": "На главную",
+  "Read the blog": "Читать блог",
   "An animated avatar frame, profile frame and nameplate. Included with every active Genesis membership.": "Анимированные рамки аватара и профиля и табличка с именем доступны всем с активной подпиской Genesis.",
   "Refund policy": "Политика возврата",
   "Child safety": "Безопасность детей",

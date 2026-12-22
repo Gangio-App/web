@@ -3,6 +3,7 @@ title: "Gangio 0.5.0 is here. Suit up."
 description: "A new Gang Shop with helmets that open, anime reactions, live friend activity, better voice and a lighter desktop app. Here's everything big in Gangio 0.5.0."
 date: 2026-12-22T12:00:00Z
 cover: /blog/covers/helmets.webp
+tags: ["0.5.0", "shop"]
 coverAlt: "Four 3D helmets, open to show the avatars inside, under the words Helmets that open up"
 featured: true
 ---
@@ -15,12 +16,12 @@ We rebuilt the shop from the top bar down. You can search as you type, filter by
 
 There's plenty to find in there:
 
-- **Helmets** that cover your avatar, then open up to show it. Pick from Juggernaut, Night Rider, Kitsune, Red Oni and more.
+- **[Helmets](/blog/product/helmets-that-open-up)** that cover your avatar, then open up to show it. Pick from Juggernaut, Night Rider, Kitsune, Red Oni and more.
 - **Anime reactions** for the moments words can't handle: NANI?!, ANGRY!!, GAAAN and friends.
 - **12 new sets**, including Dragon Hoard, Ravenna, Sweetheart and Arcade Claw.
 - **Profile entrances**, an animation that plays when someone opens your profile.
 
-New here? The Starter Bundle is 1,000 Gang Coins, and avatar frames start at 300. You can earn coins every day just by checking in.
+New here? The Starter Bundle is 1,000 Gang Coins, and avatar frames start at 300. You can [earn coins every day](/blog/guides/how-to-get-gang-coins) just by checking in.
 
 ## See what your friends are up to
 
@@ -30,7 +31,7 @@ The desktop app spots your games by itself, even which Roblox game you're in. It
 
 ## Better voice
 
-Noise suppression has been rebuilt, and changes to your mic now apply during a call. No more leaving and coming back. You'll also find new controls for input sensitivity, volume leveling and push-to-talk release delay.
+Noise suppression has been rebuilt, and changes to your mic now apply during a call. No more leaving and coming back. See our [voice settings guide](/blog/guides/best-voice-settings). You'll also find new controls for input sensitivity, volume leveling and push-to-talk release delay.
 
 ## A lighter desktop app
 

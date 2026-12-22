@@ -2,25 +2,26 @@
 import { render } from "astro:content";
 import Base from "../../../layouts/Base.astro";
 import Card from "../../../components/Card.astro";
-import { CATEGORIES, allPosts, categoryOf, day, linkOf, minutes, related, slugOf } from "../../../lib/posts";
+import { CATEGORIES, allPosts, categoryOf, day, linkOf, linkedFrom, minutes, related, slugOf } from "../../../lib/posts";
 export async function getStaticPaths() {
   const all = await allPosts();
-  return all.map((post) => ({ params: { category: categoryOf(post), post: slugOf(post) }, props: { post, more: related(post, all) } }));
+  return all.map((post) => ({ params: { category: categoryOf(post), post: slugOf(post) }, props: { post, more: related(post, all), from: linkedFrom(post, all) } }));
 }
-const { post, more } = Astro.props;
+const { post, more, from } = Astro.props;
 const { title, description, cover, coverAlt, date, updated, author, faq } = post.data;
 const id = categoryOf(post), name = CATEGORIES[id].name;
 const { Content, headings } = await render(post);
+const share = `/blog/og/${post.id}.jpg`;
 const at = (p: string) => new URL(p, Astro.site).href;
 const maker = { "@type": "Organization", name: "Gangio", url: at("/"), logo: { "@type": "ImageObject", url: at("/site/app.png") } };
 const data: object[] = [
-  { "@context": "https://schema.org", "@type": "BlogPosting", headline: title, description, image: at(cover), datePublished: date.toISOString(), dateModified: (updated ?? date).toISOString(), author: { "@type": "Organization", name: author, url: at("/") }, publisher: maker, mainEntityOfPage: at(linkOf(post)), articleSection: name, wordCount: (post.body ?? "").split(/\s+/).length, inLanguage: "en" },
+  { "@context": "https://schema.org", "@type": "BlogPosting", headline: title, description, image: [at(share), at(cover)], datePublished: date.toISOString(), dateModified: (updated ?? date).toISOString(), author: { "@type": "Organization", name: author, url: at("/") }, publisher: maker, mainEntityOfPage: at(linkOf(post)), articleSection: name, wordCount: (post.body ?? "").split(/\s+/).length, inLanguage: "en" },
   { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["Blog", "/blog"], [name, `/blog/${id}`], [title, linkOf(post)]].map(([n, p], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: at(p) })) },
 ];
 if (faq.length) data.push({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
 const sections = [...headings.filter((h) => h.depth === 2), ...(faq.length ? [{ slug: "questions", text: "Questions", depth: 2 }] : [])];
 ---
-<Base title={title} description={description} image={cover} imageAlt={coverAlt} type="article" data={data} published={date} updated={updated} section={name} headings={sections} current={id}>
+<Base title={title} description={description} image={share} imageAlt={title} imageSize={[1200, 630]} type="article" data={data} published={date} updated={updated} section={name} headings={sections} current={id}>
   <div class="progress" aria-hidden="true"></div>
   <article class="post">
     <div class="wrap">
@@ -38,6 +39,7 @@ const sections = [...headings.filter((h) => h.depth === 2), ...(faq.length ? [{ 
         {faq.map(({ q, a }) => <details><summary>{q}</summary><p>{a}</p></details>)}
       </section>}
     </div>
+    {from.length > 0 && <aside class="from" aria-labelledby="from"><h2 id="from">Mentioned in</h2><ul>{from.map((p) => <li><a href={linkOf(p)}>{p.data.title}</a></li>)}</ul></aside>}
     <div class="share">
       <button type="button" class="btn" id="copy"><span aria-live="polite">Copy link</span></button>
       <a class="btn quiet" href={`https://bsky.app/intent/compose?text=${encodeURIComponent(`${title} ${at(linkOf(post))}`)}`} target="_blank" rel="noopener">Share on Bluesky</a>

@@ -1,0 +1,8 @@
+[Unit]
+Description=Publish the Gangio blog when the admin panel asks
+
+[Path]
+PathExists=/home/ubuntu/gangio/blog/.publish
+
+[Install]
+WantedBy=multi-user.target

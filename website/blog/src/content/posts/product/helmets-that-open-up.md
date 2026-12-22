@@ -3,6 +3,7 @@ title: "Helmets that open up: how we made them"
 description: "Our new avatar helmets are real 3D models that close over your picture and open again. Here's how they're made, which ones you can get and how to wear one."
 date: 2026-12-22T08:00:00Z
 cover: /blog/covers/faces.webp
+tags: ["shop", "coins"]
 coverAlt: "Six avatars wearing anime reaction frames around the words Say it with your face"
 ---
 
@@ -32,4 +33,4 @@ Helmets came with some loud friends. Anime reaction frames put a mood around you
 2. Search for "helmet" or "anime", or filter by color.
 3. Pick one and see it on your own picture before you buy.
 
-Short on coins? Check in every day and finish a few quests. They add up quickly.
+Short on coins? Our [Gang Coins guide](/blog/guides/how-to-get-gang-coins) shows every way to earn them.

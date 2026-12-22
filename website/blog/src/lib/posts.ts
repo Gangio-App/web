@@ -20,6 +20,11 @@ export const slugOf = (post: Post) => post.id.split("/")[1];
 export const linkOf = (post: Post) => `/blog/${post.id}`;
 export const day = (d: Date) => d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 export const minutes = (post: Post) => Math.max(1, Math.round((post.body ?? "").split(/\s+/).length / 220));
-/** Newest posts of the same category first, then everything else */
-export const related = (post: Post, all: Post[], n = 2) =>
-  all.filter((p) => p.id !== post.id).sort((a, b) => Number(categoryOf(b) === categoryOf(post)) - Number(categoryOf(a) === categoryOf(post))).slice(0, n);
+/** Posts that share the most tags, then the same category, then the newest */
+export const related = (post: Post, all: Post[], n = 2) => {
+  const score = (p: Post) => 2 * p.data.tags.filter((t) => post.data.tags.includes(t)).length + Number(categoryOf(p) === categoryOf(post));
+  return all.filter((p) => p.id !== post.id).sort((a, b) => score(b) - score(a)).slice(0, n);
+};
+/** Posts whose own text links to this one */
+export const linkedFrom = (post: Post, all: Post[]) =>
+  all.filter((p) => p.id !== post.id && new RegExp(`\\]\\(${linkOf(post)}(?![\\w-])`).test(p.body ?? ""));

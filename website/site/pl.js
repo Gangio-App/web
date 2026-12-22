@@ -1,4 +1,10 @@
 window.gangioPL = {
+  "Page not found | Gangio": "Nie znaleziono strony | Gangio",
+  "This page": "Ta strona",
+  "ghosted us.": "zniknęła jak duch.",
+  "The link is old, or there's a typo in the address.": "Link jest nieaktualny albo w adresie jest literówka.",
+  "Go home": "Strona główna",
+  "Read the blog": "Czytaj bloga",
   "An animated avatar frame, profile frame and nameplate. Included with every active Genesis membership.": "Animowana ramka awatara, ramka profilu i plakietka z nazwą. W zestawie z każdą aktywną subskrypcją Genesis.",
   "Refund policy": "Zasady zwrotów",
   "Child safety": "Bezpieczeństwo dzieci",

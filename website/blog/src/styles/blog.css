@@ -109,6 +109,8 @@ h1, h2, h3, p { margin: 0; text-wrap: pretty; }
 .prose li::marker { color: var(--violet); font-weight: 800; }
 .prose strong { font-weight: 800; }
 .prose img, .prose video { width: 100%; border-radius: 28px; }
+.prose p:has(> img) { margin-block: 1.8em; }
+.prose img { box-shadow: 0 0 0 1px var(--line); }
 .prose blockquote { margin-inline: 0; padding: 20px 26px; border-radius: 24px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); font-size: 21px; font-weight: 600; }
 .prose code { padding: 2px 7px; border-radius: 8px; background: var(--panel); font-size: 0.88em; }
 .prose pre { padding: 20px 24px; border-radius: 22px; overflow: auto; font-size: 15px; line-height: 1.55; }
@@ -120,6 +122,12 @@ h1, h2, h3, p { margin: 0; text-wrap: pretty; }
 .prose details { margin-top: 12px; border-radius: 20px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
 .prose summary { padding: 16px 22px; font-weight: 750; cursor: pointer; }
 .prose details p { padding: 0 22px 20px; color: var(--soft); }
+.from { width: min(90%, 720px); margin: 56px auto 0; padding: 22px 26px; border-radius: 24px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+.from h2 { font-size: 19px; font-weight: 800; }
+.from ul { margin-top: 10px; padding: 0; list-style: none; }
+.from li + li { margin-top: 8px; }
+.from a { color: var(--link); font-weight: 650; }
+.from a:hover { text-decoration: underline; }
 .share { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 64px; }
 #copy { min-width: 142px; }
 .progress { position: fixed; inset: 0 0 auto; z-index: 20; height: 5px; background: var(--mint); transform-origin: 0 0; scale: 0 1; }

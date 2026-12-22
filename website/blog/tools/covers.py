@@ -37,5 +37,18 @@ def versus():
     im = ground("#1c2f86", "#4a6bff", "#9fb6ff"); 
     for i, (x, y, w, t) in enumerate(((430, 480, 430, 8), (800, 420, 520, 0), (1170, 480, 430, -8))): put(im, face(i), x, y, w, t)
     return im
+film = here.parents[3] / "art/shop/Announce/film/tex"
+def coins():
+    im = ground("#2b1068", "#8b4dff", "#ffd66b", .5, .62); put(im, Image.open(film / "chest.png").convert("RGBA"), 800, 480, 760)
+    for x, y, w, t in ((270, 270, 190, 14), (1350, 250, 170, -16), (1330, 690, 210, 10), (260, 680, 150, -8)): put(im, Image.open(film / "coin.png").convert("RGBA"), x, y, w, t)
+    return im
+def server():
+    im = ground("#0f3b63", "#2aa5e8", "#a9e6ff"); put(im, face(1), 800, 450, 470); put(im, face(0), 400, 560, 320, 8); put(im, face(2), 1200, 560, 320, -8); put(im, toy(1), 330, 240, 190, 14); put(im, toy(2), 1290, 240, 190, -12); return im
+def voice():
+    im = ground("#5c1740", "#ff5f8f", "#ffc1d2"); put(im, face(2), 800, 460, 620, -4); put(im, toy(0), 310, 330, 230, 12); put(im, toy(2), 1310, 590, 250, -10); return im
+def scale():
+    im = ground("#141138", "#4b36c9", "#8dffdf", .5, .5, .9)
+    for i, (x, y, w, t) in enumerate(((330, 260, 210, 10), (1270, 250, 210, -10), (300, 660, 230, -8), (1310, 660, 230, 8), (800, 460, 460, 0))): put(im, toy(0 if i == 4 else i % 3), x, y, w, t)
+    return im
 if __name__ == "__main__":
-    for n in sys.argv[1:] or ("patch", "build", "goal", "versus"): globals()[n]().convert("RGB").save(out / f"{n}.webp", quality=84); print(n)
+    for n in sys.argv[1:] or ("patch", "build", "goal", "versus", "coins", "server", "voice", "scale"): globals()[n]().convert("RGB").save(out / f"{n}.webp", quality=84); print(n)
