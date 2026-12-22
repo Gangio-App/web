@@ -5,6 +5,7 @@ import {
   createSignal,
   on,
   onCleanup,
+  untrack,
 } from "solid-js";
 
 type Props = JSX.Directives["floating"] & object;
@@ -16,6 +17,7 @@ export type FloatingElement = {
   show: Accessor<Props | undefined>;
 };
 
+/** Elements showing something right now (not every element that could) */
 const [floatingElements, setFloatingElements] = createSignal<FloatingElement[]>(
   [],
 );
@@ -23,21 +25,33 @@ const [floatingElements, setFloatingElements] = createSignal<FloatingElement[]>(
 export { floatingElements };
 
 /**
- * Register a new floating element
+ * Register a new floating element for the lifetime of the current owner
  * @param element element
  */
 export function registerFloatingElement(element: FloatingElement) {
-  setFloatingElements((elements) => [...elements, element]);
-}
+  const remove = () =>
+    setFloatingElements((elements) =>
+      elements.includes(element)
+        ? elements.filter((entry) => entry !== element)
+        : elements,
+    );
 
-/**
- * Un register floating element
- * @param element DOM Element
- */
-export function unregisterFloatingElement(element: HTMLElement) {
-  setFloatingElements((elements) =>
-    elements.filter((entry) => entry.element !== element),
+  createEffect(
+    on(
+      () => !!element.show(),
+      (visible) => {
+        if (visible) setFloatingElements((elements) => [...elements, element]);
+        else if (untrack(floatingElements).includes(element)) remove();
+      },
+    ),
   );
+
+  // Pages are swapped in a transition, and Solid writes the old value of a
+  // signal back right after these clean ups. Removing the element here at once
+  // was undone, so every page ever opened stayed in memory: wait for the end.
+  onCleanup(() => {
+    if (untrack(floatingElements).includes(element)) queueMicrotask(remove);
+  });
 }
 
 /**
@@ -203,6 +217,4 @@ export function floating(element: HTMLElement, accessor: Accessor<Props>) {
       },
     ),
   );
-
-  onCleanup(() => unregisterFloatingElement(element));
 }

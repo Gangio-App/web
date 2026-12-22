@@ -4,7 +4,7 @@ import { Channel, Client, ServerMember, ServerRole, User } from "stoat.js";
 
 import emojiMapping from "../emojiMapping.json";
 
-import { registerFloatingElement, unregisterFloatingElement } from "./floating";
+import { registerFloatingElement } from "./floating";
 
 const EMOJI_KEYS = Object.keys(emojiMapping).sort();
 const MAPPED_EMOJI_KEYS = EMOJI_KEYS.map((id) => ({ id, name: id }));
@@ -239,8 +239,6 @@ export function autoComplete(
   element.addEventListener("blur", onBlur);
 
   onCleanup(() => {
-    unregisterFloatingElement(element);
-
     element.removeEventListener("keydown", onKeyDown as never);
     element.removeEventListener("keyup", onKeyUp);
     element.removeEventListener("focus", onKeyUp);
