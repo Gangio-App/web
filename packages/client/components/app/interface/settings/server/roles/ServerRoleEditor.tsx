@@ -19,6 +19,7 @@ import { SaveBar } from "../../SaveBar";
 import { TextInput } from "../../_layout/Fields";
 import { Callout, SettingsCard, SettingsRow, Toggle } from "../../_layout/Rows";
 import { SettingsSection } from "../../_layout/Section";
+import { RoleMembers } from "./RoleMembers";
 import { ChannelPermissionsEditor } from "../../channel/permissions/ChannelPermissionsEditor";
 
 const SOLID = [
@@ -63,6 +64,7 @@ export function ServerRoleEditor(props: { context: Server; roleId: string }) {
 
   const role = createMemo(() => props.context.orderedRoles.find((r) => r.id == props.roleId) as ServerRole);
   const level = () => serverBoostLevel(props.context.id);
+  const [tab, setTab] = createSignal<"display" | "permissions" | "members">("display");
 
   /* eslint-disable solid/reactivity */
   const editGroup = createFormGroup({
@@ -168,6 +170,19 @@ export function ServerRoleEditor(props: { context: Server; roleId: string }) {
 
   return (
     <Page>
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected={tab() === "display"} onClick={() => setTab("display")}>
+          <Trans>Display</Trans>
+        </button>
+        <button role="tab" aria-selected={tab() === "permissions"} onClick={() => setTab("permissions")}>
+          <Trans>Permissions</Trans>
+        </button>
+        <button role="tab" aria-selected={tab() === "members"} onClick={() => setTab("members")}>
+          <Trans>Members</Trans>
+        </button>
+      </div>
+
+      <Show when={tab() === "display"}>
       <SettingsSection id="display" title={<Trans>Display</Trans>} description={<Trans>Name and colour shown on members with this role.</Trans>}>
         <SettingsCard>
           <div class="pad">
@@ -489,10 +504,6 @@ export function ServerRoleEditor(props: { context: Server; roleId: string }) {
         </SettingsCard>
       </SettingsSection>
 
-      <SettingsSection id="permissions" title={<Trans>Permissions</Trans>} description={<Trans>What members with this role can do.</Trans>}>
-        <ChannelPermissionsEditor type="server_role" context={props.context} roleId={props.roleId} />
-      </SettingsSection>
-
       <SettingsSection id="advanced" title={<Trans>Advanced</Trans>}>
         <SettingsCard>
           <SettingsRow
@@ -512,6 +523,18 @@ export function ServerRoleEditor(props: { context: Server; roleId: string }) {
           />
         </SettingsCard>
       </SettingsSection>
+      </Show>
+
+      {/* kept while you look at another tab, so unsaved changes survive */}
+      <div hidden={tab() !== "permissions"}>
+      <SettingsSection id="permissions" title={<Trans>Permissions</Trans>} description={<Trans>What members with this role can do.</Trans>}>
+        <ChannelPermissionsEditor type="server_role" context={props.context} roleId={props.roleId} />
+      </SettingsSection>
+      </div>
+
+      <Show when={tab() === "members"}>
+        <RoleMembers context={props.context} roleId={props.roleId} />
+      </Show>
 
       <Show when={editGroup.isDirty}>
         <SaveBar>
@@ -543,6 +566,26 @@ const Page = styled("div", {
     flexDirection: "column",
     paddingBottom: "80px",
     "& .pad": { display: "flex", flexDirection: "column", gap: "12px", padding: "16px" },
+    "& .tabs": {
+      display: "flex",
+      gap: "4px",
+      marginBottom: "20px",
+      borderBottom: "1px solid color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent)",
+    },
+    "& .tabs button": {
+      padding: "10px 14px",
+      marginBottom: "-1px",
+      border: "none",
+      borderBottom: "2px solid transparent",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "14px",
+      fontWeight: 700,
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "transparent",
+      _hover: { color: "var(--md-sys-color-on-surface)" },
+      "&[aria-selected=true]": { color: "var(--md-sys-color-on-surface)", borderBottomColor: "var(--md-sys-color-primary)" },
+    },
     "& .label-row": { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px" },
     "& .label": { fontSize: "12px", fontWeight: 800, letterSpacing: "0.02em", color: "var(--md-sys-color-on-surface-variant)" },
     "& .modes": {

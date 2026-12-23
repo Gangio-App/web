@@ -16163,3 +16163,7 @@ msgstr "Unlock 4K"
 #: components/app/interface/settings/user/Keybinds.tsx
 msgid "If a game runs as administrator, use an F key or a combination with Ctrl or Alt."
 msgstr "If a game runs as administrator, use an F key or a combination with Ctrl or Alt."
+
+#: components/app/interface/settings/server/roles/RoleMembers.tsx
+msgid "Nobody has this role yet."
+msgstr "Nobody has this role yet."

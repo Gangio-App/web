@@ -31,7 +31,7 @@ import { DownloadBar } from "./interface/DownloadBar";
 import { MobileMenu } from "./interface/navigation/MobileMenu";
 import { PolicyNotice } from "./interface/PolicyNotice";
 import { Sidebar } from "./interface/Sidebar";
-import { MobileNavbar } from "./interface/navigation/MobileNavbar";
+import "./interface/navigation/mobileMenu.css";
 import { QuickSwitcher } from "./interface/QuickSwitcher";
 import { DesktopBridge } from "./interface/DesktopBridge";
 import { Shortcuts } from "./interface/Shortcuts";
@@ -60,7 +60,6 @@ const Interface = (props: { children: JSX.Element }) => {
     setBrowsing(mobile() && /^\/(?:app|server\/[^/]+)\/?$/.test(path));
   });
   let edge: {x:number; y:number} | undefined;
-  const conversation = () => /\/channel\//.test(location.pathname);
   const { pathname } = location;
   const params = useSmartParams();
 
@@ -336,9 +335,6 @@ const Interface = (props: { children: JSX.Element }) => {
               </Content>
             </Layout>
 
-            <Show when={mobile() && (browsing() || !conversation())}>
-              <MobileNavbar browsing={browsing()} onBrowse={setBrowsing} />
-            </Show>
             </MobileMenu.Provider>
           </Match>
         </Switch>

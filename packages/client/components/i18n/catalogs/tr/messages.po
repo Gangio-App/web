@@ -16045,3 +16045,7 @@ msgstr "4K'nın kilidini aç"
 #: components/app/interface/settings/user/Keybinds.tsx
 msgid "If a game runs as administrator, use an F key or a combination with Ctrl or Alt."
 msgstr "Bir oyun yönetici olarak çalışıyorsa bir F tuşu ya da Ctrl veya Alt içeren bir kombinasyon kullan."
+
+#: components/app/interface/settings/server/roles/RoleMembers.tsx
+msgid "Nobody has this role yet."
+msgstr "Bu role sahip kimse yok."

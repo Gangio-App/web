@@ -2,19 +2,3 @@
 [data-phone-pane="list"] > :not([data-navigation-rail]) {display:none!important}
 [data-phone-pane="list"] > [data-navigation-rail] {width:100%;min-width:0}
 [data-phone-pane="list"] [data-channel-column] {flex:1;min-width:0;--gangio-nav-width:100%}
-.phone-nav {
-  flex:none;display:flex;align-items:stretch;
-  padding:4px env(safe-area-inset-right) calc(4px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
-  background:var(--md-sys-color-surface-container-low);
-  border-top:1px solid var(--md-sys-color-outline-variant);
-}
-.phone-nav button {
-  appearance:none;border:none;background:none;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:4px;min-height:52px;min-width:0;flex:1;
-  color:var(--md-sys-color-on-surface-variant);font:inherit;font-weight:600;font-size:10px;
-  padding:4px;touch-action:manipulation;overflow-wrap:anywhere;
-}
-.phone-nav button[aria-current]{color:var(--md-sys-color-primary)}
-.phone-nav button.active-call{color:var(--md-sys-color-tertiary)}
-.phone-nav button:active{background:var(--md-sys-color-surface-container-high);border-radius:14px}
-.phone-nav svg{fill:currentColor}

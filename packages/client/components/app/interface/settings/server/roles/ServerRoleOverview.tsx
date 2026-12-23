@@ -6,8 +6,8 @@ import { Server } from "stoat.js";
 import { styled } from "styled-system/jsx";
 
 import { useModals } from "@revolt/modal";
-import { ColouredText, Draggable } from "@revolt/ui";
-import { createDragHandle } from "@revolt/ui/components/utils/Draggable";
+import { ColouredText } from "@revolt/ui";
+import { SortableList } from "@revolt/ui/components/utils/SortableList";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { useSettingsNavigation } from "../../Settings";
@@ -94,31 +94,27 @@ export function ServerRoleOverview(props: { context: Server }) {
               </div>
             }
           >
-            <Draggable dragHandles items={roles()} onChange={(order) => !search() && change.mutate(order)}>
-              {(entry) => (
+            <SortableList items={roles()} disabled={!!search()} onChange={(order) => change.mutateAsync(order)}>
+              {(role, handle) => (
                 <ListItem
                   lead={
-                    <span
-                      class="grip"
-                      data-off={search() ? "" : undefined}
-                      {...createDragHandle(entry.dragDisabled, entry.setDragDisabled)}
-                    >
+                    <span class="grip" data-off={search() ? "" : undefined} {...handle}>
                       <Symbol size={20}>drag_indicator</Symbol>
                     </span>
                   }
                   media={
                     <span
                       class="dot"
-                      style={{ background: entry.item.colour ?? "var(--md-sys-color-outline-variant)" }}
+                      style={{ background: role().colour ?? "var(--md-sys-color-outline-variant)" }}
                     />
                   }
-                  title={<ColouredText colour={entry.item.colour ?? undefined}>{entry.item.name}</ColouredText>}
-                  subtitle={entry.item.hoist ? t`Shown separately in the member list` : undefined}
+                  title={<ColouredText colour={role().colour ?? undefined}>{role().name}</ColouredText>}
+                  subtitle={role().hoist ? t`Shown separately in the member list` : undefined}
                   actions={<Symbol size={20}>chevron_right</Symbol>}
-                  onClick={() => navigate(`roles/${entry.item.id}`)}
+                  onClick={() => navigate(`roles/${role().id}`)}
                 />
               )}
-            </Draggable>
+            </SortableList>
           </Show>
         </SettingsCard>
       </SettingsSection>

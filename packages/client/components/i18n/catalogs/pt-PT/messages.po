@@ -14751,3 +14751,7 @@ msgstr ""
 #: components/app/interface/settings/user/Keybinds.tsx
 msgid "If a game runs as administrator, use an F key or a combination with Ctrl or Alt."
 msgstr ""
+
+#: components/app/interface/settings/server/roles/RoleMembers.tsx
+msgid "Nobody has this role yet."
+msgstr "Ainda ninguém tem este cargo."
