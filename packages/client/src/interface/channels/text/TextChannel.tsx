@@ -18,7 +18,7 @@ import { Trans } from "@lingui-solid/solid/macro";
 import { EmailGate } from "@revolt/app/interface/EmailConfirm";
 import { emailConfirmed } from "@revolt/common/lib/emailConfirm";
 import { setSpotlight, spotlight } from "@revolt/common/lib/spotlight";
-import { DraftMessages, Messages } from "@revolt/app";
+import { DraftMessages, Messages, useClearFailed } from "@revolt/app";
 import { useClient } from "@revolt/client";
 import { GENNIE_ID, OFFICIAL_ACCOUNT_ID, watchChannelSocial } from "@revolt/common/lib/gangio";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
@@ -75,6 +75,7 @@ export function TextChannel(props: ChannelPageProps) {
   const phone = useContext(MobileMenu);
   const client = useClient();
   const voice = useVoice();
+  useClearFailed(() => props.channel.id);
 
   // Last unread message id
   const [lastId, setLastId] = createSignal<string>();

@@ -7,7 +7,7 @@ import { useNavigate } from "@solidjs/router";
 import type { Channel } from "stoat.js";
 import { styled } from "styled-system/jsx";
 
-import { DraftMessages, Messages } from "@revolt/app";
+import { DraftMessages, Messages, useClearFailed } from "@revolt/app";
 import { useClient } from "@revolt/client";
 import {
   NEW_THREAD_EVENT,
@@ -1020,6 +1020,7 @@ export function ThreadPanel(props: { thread: Channel; onClose: () => void }) {
   const client = useClient();
   const navigate = useNavigate();
   let jumpToBottom: ((nearby?: string) => void) | undefined;
+  useClearFailed(() => props.thread.id);
   return (
     <SidePanel>
       <div class="top">

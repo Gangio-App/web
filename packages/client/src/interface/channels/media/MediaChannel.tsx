@@ -15,7 +15,7 @@ import type { Channel, Message as MessageInterface } from "stoat.js";
 import { css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
-import { DraftMessages, Message } from "@revolt/app";
+import { DraftMessages, Message, useClearFailed } from "@revolt/app";
 import { EmailGate } from "@revolt/app/interface/EmailConfirm";
 import { MessageContextMenu } from "@revolt/app/menus/MessageContextMenu";
 import { floatingUserMenusFromMessage } from "@revolt/app/menus/UserContextMenu";
@@ -563,6 +563,7 @@ function PostPanel(props: {
   const { openModal } = useModals();
   const [index, setIndex] = createSignal(0);
   const [copied, setCopied] = createSignal(false);
+  useClearFailed(() => props.channel.id);
   let list!: HTMLDivElement;
 
   const files = () => props.post.attachments ?? [];

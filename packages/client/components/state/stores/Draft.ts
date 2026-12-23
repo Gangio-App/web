@@ -1,7 +1,7 @@
 import { Accessor, Setter, batch, createSignal } from "solid-js";
 
 import { API, Channel, Client, Message } from "stoat.js";
-import { ulid } from "ulid";
+import { decodeTime, ulid } from "ulid";
 
 import { CONFIGURATION, insecureUniqueId } from "@revolt/common";
 
@@ -34,9 +34,10 @@ export type UnsentMessage = {
   idempotencyKey: string;
 
   /**
-   * Status
+   * waiting: goes out by itself once the connection is back
+   * failed: the server said no; it's gone when you leave the channel
    */
-  status: "sending" | "unsent" | "failed";
+  status: "sending" | "waiting" | "failed";
 } & DraftData;
 
 export interface TextSelection {
@@ -88,6 +89,35 @@ export const ALLOWED_IMAGE_TYPES = [
   "image/gif",
   "image/webp",
 ];
+
+/** After a reload, only messages this fresh are still sent */
+const RESEND_WITHIN = 10 * 60e3;
+
+/** The file server couldn't be reached */
+class UploadOffline extends Error {}
+
+/**
+ * What a failed send means: the message arrived after all ("sent"), it's worth
+ * trying again (after some milliseconds, or whenever we're connected), or the
+ * server turned it down ("failed").
+ */
+export function sendFailure(error: unknown): "sent" | "failed" | { retry?: number } {
+  // fetch throws a TypeError when it gets no answer at all
+  if (error instanceof TypeError || error instanceof UploadOffline) return {};
+  let data = error;
+  if (typeof data === "string") {
+    try {
+      data = JSON.parse(data);
+    } catch {
+      return {}; // a proxy's error page: the server itself is down
+    }
+  }
+  const { type, retry_after } = (data ?? {}) as { type?: string; retry_after?: number };
+  // an earlier try with the same key did get through, only its answer was lost
+  if (type === "DuplicateNonce") return "sent";
+  if (typeof retry_after === "number") return { retry: retry_after };
+  return "failed";
+}
 
 /**
  * Message drafts store
@@ -165,6 +195,14 @@ export class Draft extends AbstractStore<"draft", TypeDraft> {
           typeof x.mention !== "boolean",
       );
 
+    const isFresh = (key: string) => {
+      try {
+        return Date.now() - decodeTime(key) < RESEND_WITHIN;
+      } catch {
+        return false;
+      }
+    };
+
     const messageDrafts = input.drafts;
     if (typeof messageDrafts === "object") {
       for (const channelId of Object.keys(messageDrafts)) {
@@ -195,16 +233,18 @@ export class Draft extends AbstractStore<"draft", TypeDraft> {
           for (const message of entry) {
             if (
               typeof message === "object" &&
-              ["sending", "unsent", "failed"].includes(message.status) &&
+              // failed ones are not worth bringing back
+              ["sending", "waiting"].includes(message.status) &&
               typeof message.idempotencyKey === "string" &&
-              typeof message.content === "string" // shouldn't be enforced once we support caching files
+              isFresh(message.idempotencyKey) &&
+              // files don't survive a reload, so the message wouldn't be complete
+              !message.files?.length &&
+              typeof message.content === "string"
             ) {
               const msg: UnsentMessage = {
                 idempotencyKey: message.idempotencyKey,
                 content: message.content,
-                status: "unsent",
-                // TODO: support storing unsent files in local storage
-                // files: [..]
+                status: "waiting",
               };
 
               if (validateReplies(message.replies)) {
@@ -216,7 +256,7 @@ export class Draft extends AbstractStore<"draft", TypeDraft> {
           }
         }
 
-        outbox[channelId] = messages;
+        if (messages.length) outbox[channelId] = messages;
       }
     }
 
@@ -289,125 +329,232 @@ export class Draft extends AbstractStore<"draft", TypeDraft> {
    * @param existingDraft The existing draft to send
    */
   async sendDraft(client: Client, channel: Channel, existingDraft?: DraftData) {
-    const draft = existingDraft ?? this.popDraft(channel.id);
+    const { content, replies, files } =
+      existingDraft ?? this.popDraft(channel.id);
 
     // Check if this is something we can even send
-    if (!draft.content && !draft.files?.length) return;
+    if (!content && !files?.length) return;
 
-    // Add message to the outbox
-    const idempotencyKey = ulid();
-    this.set("outbox", channel.id, [
-      ...this.getPendingMessages(channel.id),
-      {
-        ...draft,
-        idempotencyKey,
-        status: "sending",
-      } as UnsentMessage,
-    ]);
-
-    // Try sending the message
-    const { content, replies, files } = draft;
-
-    // Construct message object
-    const attachments: string[] = [];
-    const data: API.DataMessageSend = {
+    // Add message to the outbox, behind the ones that still wait
+    const pending = this.getPendingMessages(channel.id);
+    const queued = pending.some((entry) => entry.status === "waiting");
+    const message: UnsentMessage = {
       content,
       replies,
-      attachments,
+      files,
+      idempotencyKey: ulid(),
+      status: queued ? "waiting" : "sending",
     };
+    this.set("outbox", channel.id, [...pending, message]);
 
-    // Add any files if attached
-    if (files?.length) {
-      // TODO: keep track of % upload progress
-      // we could visually show this in chat like
-      // on Discord mobile and allow individual
-      // files to be cancelled
-      for (const fileId of files) {
-        // Prepare for upload
-        const body = new FormData();
-        const { file, autumnId, uploadProgress } = this.getFile(fileId);
+    if (queued) return this.sendWaiting(client);
+    await this.trySend(client, channel, message);
+  }
 
-        // Use ID if already uploaded
-        if (autumnId) {
-          attachments.push(autumnId);
-          continue;
-        }
+  /**
+   * Try to send a message that's in the outbox
+   */
+  private async trySend(
+    client: Client,
+    channel: Channel,
+    { content, replies, files, idempotencyKey }: UnsentMessage,
+  ) {
+    try {
+      const attachments = files?.length ? await this.upload(client, files) : [];
+      await channel.sendMessage(
+        // the server doesn't take an empty list of attachments
+        { content, replies, ...(attachments.length ? { attachments } : {}) },
+        idempotencyKey,
+      );
+    } catch (error) {
+      return this.settle(client, channel, idempotencyKey, error);
+    }
+    this.retries = 0;
+    this.arrived(channel, idempotencyKey);
+  }
 
-        body.set("file", file);
+  /**
+   * Upload files that aren't uploaded yet
+   * @returns Attachment IDs
+   */
+  private async upload(client: Client, files: string[]) {
+    const attachments: string[] = [];
 
-        // We have to use XMLHttpRequest because modern fetch duplex streams require QUIC or HTTP/2
-        const xhr = new XMLHttpRequest();
+    // TODO: allow individual files to be cancelled
+    for (const fileId of files) {
+      const { file, autumnId, uploadProgress } = this.getFile(fileId);
 
-        const [success, response] = await new Promise<
-          [boolean, { id: string }]
-        >((resolve) => {
-          xhr.upload.addEventListener("progress", (event) => {
-            if (event.lengthComputable) {
-              uploadProgress[1](event.loaded / event.total);
-            }
-          });
+      // Use ID if already uploaded
+      if (autumnId) {
+        attachments.push(autumnId);
+        continue;
+      }
 
-          xhr.addEventListener("loadend", () => {
-            uploadProgress[1](1);
-            resolve([xhr.readyState === 4 && xhr.status === 200, xhr.response]);
-          });
+      // Prepare for upload
+      const body = new FormData();
+      body.set("file", file);
 
-          xhr.open(
-            "POST",
-            `${client.configuration!.features.autumn.url}/attachments`,
-            true,
-          );
+      // We have to use XMLHttpRequest because modern fetch duplex streams require QUIC or HTTP/2
+      const xhr = new XMLHttpRequest();
 
-          const [authHeader, authHeaderValue] = client.authenticationHeader;
-          xhr.setRequestHeader(authHeader, authHeaderValue);
-          xhr.responseType = "json";
-
-          xhr.send(body);
+      const id = await new Promise<string>((resolve, reject) => {
+        xhr.upload.addEventListener("progress", (event) => {
+          if (event.lengthComputable) {
+            uploadProgress[1](event.loaded / event.total);
+          }
         });
 
-        if (!success) throw "Upload Error";
+        xhr.addEventListener("loadend", () => {
+          if (xhr.status === 200 && xhr.response?.id) {
+            uploadProgress[1](1);
+            return resolve(xhr.response.id);
+          }
+          uploadProgress[1](0);
+          // no answer, or a server that is restarting
+          if (!xhr.status || xhr.status >= 502) reject(new UploadOffline());
+          else reject(xhr.response ?? {});
+        });
 
-        attachments.push(response.id);
-        this.fileCache[fileId].autumnId = response.id;
-      }
+        xhr.open(
+          "POST",
+          `${client.configuration!.features.autumn.url}/attachments`,
+          true,
+        );
+
+        const [authHeader, authHeaderValue] = client.authenticationHeader;
+        xhr.setRequestHeader(authHeader, authHeaderValue);
+        xhr.responseType = "json";
+
+        xhr.send(body);
+      });
+
+      attachments.push(id);
+      this.fileCache[fileId].autumnId = id;
     }
 
-    // TODO: fix bug with backend
-    if (!attachments.length) {
-      delete data.attachments;
-    }
+    return attachments;
+  }
 
-    // Send the message and clear the draft
+  /**
+   * Decide what happens to a message that didn't get through
+   */
+  private settle(
+    client: Client,
+    channel: Channel,
+    idempotencyKey: string,
+    error: unknown,
+  ) {
+    const result = sendFailure(error);
+    if (result === "sent") return this.arrived(channel, idempotencyKey);
+
+    this.setStatus(
+      channel.id,
+      idempotencyKey,
+      result === "failed" ? "failed" : "waiting",
+    );
+    if (result !== "failed") {
+      this.retryLater(
+        client,
+        result.retry ?? Math.min(30e3, 2e3 * 2 ** this.retries++),
+      );
+    }
+  }
+
+  private setStatus(
+    channelId: string,
+    idempotencyKey: string,
+    status: UnsentMessage["status"],
+  ) {
+    this.set(
+      "outbox",
+      channelId,
+      this.getPendingMessages(channelId).map((entry) =>
+        entry.idempotencyKey === idempotencyKey ? { ...entry, status } : entry,
+      ),
+    );
+  }
+
+  /**
+   * A message got through: forget it and its files
+   */
+  private arrived(channel: Channel, idempotencyKey: string) {
+    const files = this.getPendingMessages(channel.id).find(
+      (entry) => entry.idempotencyKey === idempotencyKey,
+    )?.files;
+    this.cancelSend(channel, idempotencyKey);
+    for (const file of files ?? []) this.removeFile(channel.id, file);
+  }
+
+  private retries = 0;
+  private retryTimer?: ReturnType<typeof setTimeout>;
+  private sendingWaiting = false;
+
+  private retryLater(client: Client, delay: number) {
+    clearTimeout(this.retryTimer);
+    this.retryTimer = setTimeout(() => this.sendWaiting(client), delay);
+  }
+
+  /**
+   * Send everything that waits for a connection, oldest first. Runs when we
+   * connect again, and now and then while something still waits.
+   * @param client Client
+   */
+  async sendWaiting(client: Client) {
+    if (this.sendingWaiting || !client.ready()) return;
+    this.sendingWaiting = true;
+    clearTimeout(this.retryTimer);
+
     try {
-      await channel.sendMessage(data, idempotencyKey);
+      for (const channelId of Object.keys(this.get().outbox)) {
+        const next = () =>
+          this.getPendingMessages(channelId).find(
+            (entry) => entry.status === "waiting",
+          );
 
-      if (files) {
-        for (const file of files) {
-          this.removeFile(channel.id, file);
+        for (let message = next(); message; message = next()) {
+          const { idempotencyKey } = message;
+          const channel = client.channels.get(channelId);
+          if (!channel) {
+            // left the server, or it's gone
+            this.set("outbox", channelId, []);
+            break;
+          }
+
+          this.setStatus(channelId, idempotencyKey, "sending");
+          await this.trySend(client, channel, message);
+
+          // still no luck, and the rest won't have any either
+          if (next()?.idempotencyKey === idempotencyKey) return;
         }
       }
-
-      this.set(
-        "outbox",
-        channel.id,
-        this.getPendingMessages(channel.id).filter(
-          (entry) => entry.idempotencyKey !== idempotencyKey,
-        ),
-      );
-    } catch {
-      this.set(
-        "outbox",
-        channel.id,
-        this.getPendingMessages(channel.id).map((entry) =>
-          entry.idempotencyKey === idempotencyKey
-            ? {
-                ...entry,
-                status: "failed",
-              }
-            : entry,
-        ),
-      );
+    } finally {
+      this.sendingWaiting = false;
     }
+  }
+
+  /**
+   * Forget everything unsent, so the next account can't send it
+   */
+  clearOutbox() {
+    clearTimeout(this.retryTimer);
+    for (const channelId of Object.keys(this.get().outbox))
+      this.set("outbox", channelId, []);
+  }
+
+  /**
+   * Drop messages the server turned down
+   * @param channelId Channel ID
+   */
+  clearFailed(channelId: string) {
+    const pending = this.getPendingMessages(channelId);
+    const left = pending.filter((entry) => entry.status !== "failed");
+    if (left.length === pending.length) return;
+    for (const entry of pending) {
+      if (entry.status === "failed") {
+        for (const file of entry.files ?? []) this.deleteFile(file);
+      }
+    }
+    this.set("outbox", channelId, left);
   }
 
   /**
@@ -442,10 +589,12 @@ export class Draft extends AbstractStore<"draft", TypeDraft> {
       const draft = this.get().outbox[channel.id].find(
         (entry) => entry.idempotencyKey === idempotencyKey,
       );
-      // TODO: validation?
+      if (!draft) return;
+      // this one keeps its key, in case it did arrive and only the answer got lost
+      if (draft.status === "waiting") return void this.sendWaiting(client);
 
       this.cancelSend(channel, idempotencyKey);
-      this.sendDraft(client, channel, draft!);
+      this.sendDraft(client, channel, draft);
     });
   }
 

@@ -47,11 +47,7 @@ export function DraftMessageContextMenu(props: Props) {
             <Trans>Cancel message</Trans>
           </ContextMenuButton>
         </Show>
-        <Show
-          when={
-            props.draft.status === "failed" || props.draft.status === "unsent"
-          }
-        >
+        <Show when={props.draft.status !== "sending"}>
           <ContextMenuButton icon={MdRefresh} onClick={retrySend}>
             <Trans>Retry sending</Trans>
           </ContextMenuButton>

@@ -315,7 +315,7 @@ export function MessageComposition(props: Props) {
         ...(current?.replies ?? []).filter((reply) => reply.id !== props.replyTo).slice(0, CONFIGURATION.MAX_REPLIES - 1),
         { id: props.replyTo, mention: false },
       ];
-      if (typeof useContent === "string") return props.channel.sendMessage({ content: useContent, replies });
+      if (typeof useContent === "string") return state.draft.sendDraft(client(), props.channel, { content: useContent, replies });
       if (!canSend()) return;
       state.draft.setDraft(props.channel.id, { ...current, replies });
     }
@@ -333,7 +333,7 @@ export function MessageComposition(props: Props) {
         });
         return state.draft.sendDraft(client(), props.channel);
       }
-      return props.channel.sendMessage(useContent);
+      return state.draft.sendDraft(client(), props.channel, { content: useContent });
     }
 
     // tag the message with the chosen tone, then reset it

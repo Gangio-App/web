@@ -207,8 +207,10 @@ class Lifecycle {
         this.#controller.state.auth.markValid();
         this.#setLoadedOnce(true);
         this.#connectionFailures = 0;
+        void this.#controller.state.draft.sendWaiting(this.client);
         break;
       case State.Dispose:
+        this.#controller.state.draft.clearOutbox();
         this.dispose();
         this.transition({
           type: TransitionType.Ready,

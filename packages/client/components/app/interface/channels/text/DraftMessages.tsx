@@ -1,4 +1,4 @@
-import { For } from "solid-js";
+import { For, createEffect, on, onCleanup } from "solid-js";
 
 import { Channel } from "stoat.js";
 
@@ -13,9 +13,18 @@ interface Props {
 }
 
 /**
- *
- * @param props
- * @returns
+ * Forget messages the server turned down once you leave their channel
+ * @param channelId The channel on screen
+ */
+export function useClearFailed(channelId: () => string) {
+  const state = useState();
+  createEffect(
+    on(channelId, (id) => onCleanup(() => state.draft.clearFailed(id))),
+  );
+}
+
+/**
+ * Messages that are on their way, wait for a connection or failed
  */
 export function DraftMessages(props: Props) {
   const state = useState();
@@ -23,13 +32,13 @@ export function DraftMessages(props: Props) {
   const unsent = () =>
     state.draft
       .getPendingMessages(props.channel.id)
-      .filter((draft) => draft.status === "sending")
+      .filter((draft) => draft.status !== "failed")
       .filter((draft) => !props.sentIds.includes(draft.idempotencyKey));
 
   const failed = () =>
     state.draft
       .getPendingMessages(props.channel.id)
-      .filter((draft) => draft.status !== "sending");
+      .filter((draft) => draft.status === "failed");
 
   return (
     <>

@@ -47,10 +47,10 @@ export function DraftMessage(props: Props) {
         ) : props.draft.status === "failed" ? (
           <Trans>Failed to send</Trans>
         ) : (
-          <Trans>Unsent message</Trans>
+          <Trans>Waiting for connection...</Trans>
         )
       }
-      sendStatus={props.draft.status === "sending" ? "sending" : "failed"}
+      sendStatus={props.draft.status === "failed" ? "failed" : "sending"}
       username={<Username username={userInfo().username} />}
       header={
         <For each={props.draft.replies}>
