@@ -205,7 +205,10 @@ const Base = styled("div", {
       paddingLeft: 0,
       justifyContent: "stretch",
       overflowY: "auto",
-      height: "100%",
+      // the bar above takes its share
+      height: "auto",
+      background: "none",
+      "& > *": { flex: 1, minWidth: 0 },
     },
   },
 });
@@ -220,7 +223,8 @@ const Content = styled("div", {
     "& [data-hidden]": { display: "none !important" },
     "@media (max-width: 768px)": {
       width: "100%",
-      padding: "16px",
+      padding: "4px 12px calc(32px + env(safe-area-inset-bottom))",
+      gap: "18px",
     },
   },
 });
@@ -246,6 +250,8 @@ const Search = styled("label", {
       background: "transparent",
       font: "inherit",
       fontSize: "14px",
+      // under 16px iPhones zoom the page in
+      "@media (max-width: 768px)": { fontSize: "16px" },
       color: "var(--md-sys-color-on-surface)",
       "&::placeholder": { color: "var(--md-sys-color-on-surface-variant)", opacity: 0.7 },
     },

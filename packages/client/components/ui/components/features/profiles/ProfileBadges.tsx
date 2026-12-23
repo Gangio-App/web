@@ -92,7 +92,7 @@ export function buildBadgeItems(user: User, ctx: BadgeBuildContext): BadgeInfo[]
     const length = b.months < 1 ? t`less than a month` : b.months === 1 ? t`1 month` : t`${b.months} months`;
     list.push({
       key: "booster",
-      src: "/assets/web/boosted.webp",
+      src: "/assets/web/boost.svg",
       name: t`Server booster`,
       label: t`Boosting for ${length} · since ${since}`,
       tip: t`Boosting for ${length} · since ${since}`,

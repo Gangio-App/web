@@ -105,7 +105,7 @@ export function SystemMessageIcon(props: {
               BOOST_MESSAGE.test((props.systemMessage as { content?: string }).content ?? "")
             }
           >
-            <img src="/assets/web/boosted.webp" alt="" width={18} height={18} draggable={false} />
+            <img src="/assets/web/boost.svg" alt="" width={18} height={18} draggable={false} />
           </Match>
         </Switch>
       </Tooltip>

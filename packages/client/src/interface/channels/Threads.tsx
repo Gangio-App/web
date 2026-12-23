@@ -33,6 +33,7 @@ import {
 import { useState } from "@revolt/state";
 import type { NotificationState } from "@revolt/state/stores/NotificationOptions";
 import { Avatar, TypingIndicator } from "@revolt/ui";
+import { SolidIcon } from "@revolt/ui/components/utils/SolidIcon";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { MessageComposition } from "./text/Composition";
@@ -167,7 +168,7 @@ export function ThreadsButton(props: { channel: Channel; openPanel?: (id: string
             setOpen((v) => !v);
           }}
         >
-          <Symbol>forum</Symbol>
+          <SolidIcon name="threads" size={20} />
         </HeaderBtn>
       </span>
       <Show when={open()}>
@@ -308,7 +309,7 @@ function ThreadList(props: { parent: Channel; onCreate: () => void; onPick: () =
   return (
     <>
       <div class="head">
-        <Symbol>forum</Symbol>
+        <SolidIcon name="threads" size={20} />
         <strong>
           <Trans>Threads</Trans>
         </strong>
@@ -632,7 +633,7 @@ export function ThreadMembersButton(props: { channel: Channel }) {
             setOpen((v) => !v);
           }}
         >
-          <Symbol>group</Symbol>
+          <SolidIcon name="users" size={20} />
           <Show when={list().length}>
             <span class="count">{list().length}</span>
           </Show>
@@ -805,7 +806,7 @@ export function ThreadMenuButton(props: { channel: Channel; inPanel?: boolean; o
             setOpen((v) => !v);
           }}
         >
-          <Symbol>more_horiz</Symbol>
+          <SolidIcon name="more" size={20} />
         </HeaderBtn>
       </span>
       <Show when={open()}>

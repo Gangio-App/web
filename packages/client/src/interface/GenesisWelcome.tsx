@@ -207,7 +207,7 @@ export function GenesisWelcome(props: {
                 i={1}
                 delay={DELAY}
                 step={STEP}
-                art={<img src="/assets/web/boosted.webp" alt="" />}
+                art={<img src="/assets/web/boost.svg" alt="" />}
                 title={<Trans>{props.info.boostSlots} server boosts</Trans>}
                 text={<Trans>Put them on any servers you're in and move them whenever you like.</Trans>}
                 action={

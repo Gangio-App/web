@@ -12,6 +12,7 @@ import {
   createMemo,
   createSignal,
   onCleanup,
+  useContext,
 } from "solid-js";
 
 import { GENNIE_ID, OFFICIAL_ACCOUNT_ID } from "@revolt/common/lib/gangio";
@@ -35,15 +36,12 @@ import {
   dismissFloatingElements,
   typography,
 } from "@revolt/ui";
+import { SolidIcon } from "@revolt/ui/components/utils/SolidIcon";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import { useVoice } from "@revolt/rtc";
 
-import MdGroup from "@material-design-icons/svg/outlined/group.svg?component-solid";
-import MdPersonAdd from "@material-design-icons/svg/outlined/person_add.svg?component-solid";
-import MdSettings from "@material-design-icons/svg/outlined/settings.svg?component-solid";
-
-import MdKeep from "../../svg/keep.svg?component-solid";
 import { HeaderIcon } from "../common/CommonHeader";
+import { MobileMenu } from "../navigation/MobileMenu";
 
 import { SidebarState } from "./text/TextChannel";
 import { isThread } from "@revolt/common/lib/threads";
@@ -77,6 +75,9 @@ export function ChannelHeader(props: Props) {
   const { t } = useLingui();
   const state = useState();
   const voice = useVoice();
+  const phone = useContext(MobileMenu);
+  /** On phones the search box covers the header, and only while it is used */
+  const [searching, setSearching] = createSignal(false);
   let pinAnchor!: HTMLSpanElement;
   const [pins, setPins] = createSignal<string>();
   createEffect(() => {
@@ -232,6 +233,7 @@ export function ChannelHeader(props: Props) {
           </HeaderIcon>
           <NonBreakingText
             class={typography({ class: "title", size: "medium" })}
+            style={phone?.mobile() ? { "min-width": 0, overflow: "hidden", "text-overflow": "ellipsis", "margin-inline-start": "6px" } : undefined}
             onClick={() =>
               openModal({
                 type: "channel_info",
@@ -241,7 +243,7 @@ export function ChannelHeader(props: Props) {
           >
             <TextWithEmoji content={props.channel.name!} />
           </NonBreakingText>
-          <Show when={props.channel.description}>
+          <Show when={props.channel.description && !phone?.mobile()}>
             <Divider />
             <a
               class={descriptionLink}
@@ -309,7 +311,7 @@ export function ChannelHeader(props: Props) {
             },
           }}
         >
-          <MdSettings />
+          <SolidIcon name="settings" size={20} />
         </IconButton>
       </Show>
 
@@ -331,7 +333,7 @@ export function ChannelHeader(props: Props) {
             },
           }}
         >
-          <MdPersonAdd />
+          <SolidIcon name="invite" size={20} />
         </Button>
       </Show>
 
@@ -407,8 +409,8 @@ export function ChannelHeader(props: Props) {
               },
             }}
           >
-            <Show when={voice.channel()?.id === props.channel.id} fallback={<Symbol>call</Symbol>}>
-              <Symbol>call_end</Symbol>
+            <Show when={voice.channel()?.id === props.channel.id} fallback={<SolidIcon name="phone" size={19} />}>
+              <SolidIcon name="hangup" size={20} />
             </Show>
           </IconButton>
           <Show when={props.channel.voiceParticipants.size > 0 && voice.channel()?.id !== props.channel.id}>
@@ -462,7 +464,7 @@ export function ChannelHeader(props: Props) {
             use:floating={{ tooltip: { placement: "bottom", content: t`View pinned messages` } }}
             onPress={() => { dismissFloatingElements(); setPins(pins() ? undefined : props.channel.id); }}
           >
-            <MdKeep />
+            <SolidIcon name="pin" size={20} />
           </IconButton>
         </span>
         <Show when={pins() === props.channel.id}>
@@ -475,6 +477,12 @@ export function ChannelHeader(props: Props) {
       <Show when={props.sidebarState && props.channel.type !== "SavedMessages"}>
         <IconButton
           onPress={() => {
+            if (phone?.mobile()) {
+              const open = props.sidebarState!().state === "default" && phone.members();
+              props.setSidebarState!({ state: "default" });
+              phone.setMembers(!open);
+              return;
+            }
             if (props.sidebarState!().state === "default") {
               state.layout.toggleSectionState(
                 LAYOUT_SECTIONS.MEMBER_SIDEBAR,
@@ -499,16 +507,42 @@ export function ChannelHeader(props: Props) {
             },
           }}
         >
-          <MdGroup />
+          <SolidIcon name="users" size={20} />
+        </IconButton>
+      </Show>
+
+      <Show when={searchValue() !== null && phone?.mobile()}>
+        <IconButton
+          aria-label={t`Search messages`}
+          onPress={() => {
+            setSearching(true);
+            searchInput?.focus();
+          }}
+        >
+          <SolidIcon name="search" size={20} />
         </IconButton>
       </Show>
 
       <Show when={searchValue() !== null}>
         <div
+          data-phone={phone?.mobile() ? "" : undefined}
+          data-open={searching() || draft() ? "" : undefined}
+          onFocusOut={() => setSearching(false)}
           class={css({
             position: "relative",
             display: "flex",
             alignItems: "center",
+            "&[data-phone]": {
+              position: "absolute",
+              inset: 0,
+              zIndex: 2,
+              padding: "0 8px",
+              background: "var(--md-sys-color-surface-container-low)",
+              "& > input, & > input:focus": { width: "100%", fontSize: "16px" },
+              "& > span": { left: "20px" },
+              "& > button": { right: "16px" },
+              "&:not([data-open])": { opacity: 0, pointerEvents: "none" },
+            },
           })}
         >
           <span

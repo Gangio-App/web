@@ -107,7 +107,7 @@ const InnerContent = styled("div", {
 
     "@media (max-width: 768px)": {
       maxWidth: "100%",
-      padding: "20px 12px",
+      padding: "0 12px 20px",
     },
   },
 });
@@ -131,6 +131,18 @@ const HeaderRow = styled("div", {
     alignItems: "center",
     gap: "8px",
     minWidth: 0,
+
+    // phones: stays on top with the way back, over the scrolling page
+    "@media (max-width: 768px)": {
+      position: "sticky",
+      top: 0,
+      zIndex: 5,
+      gap: "4px",
+      minHeight: "56px",
+      margin: "0 -12px",
+      padding: "0 56px 0 4px",
+      background: "var(--md-sys-color-surface-container-low)",
+    },
   },
 });
 
@@ -151,8 +163,11 @@ const CloseAction = styled("div", {
     top: 0,
 
     "@media (max-width: 768px)": {
-      padding: "12px 8px",
-      position: "static",
+      position: "fixed",
+      top: 0,
+      right: 0,
+      zIndex: 6,
+      padding: "8px",
     },
 
     "&:after": {

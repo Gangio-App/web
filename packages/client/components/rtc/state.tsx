@@ -31,7 +31,7 @@ import { VoiceNoticeHost, showVoiceNotice } from "./components/VoiceNotice";
 import { CallEncryption, callEncryptionSupported } from "./e2ee";
 import { nodeUrl, pickVoiceNode } from "./nodes";
 import { playSound } from "../common/lib/sounds";
-import { activityFromTitle, afkSettings, pingStreaming, setMyActivity, setStreamThumb, snapshotTrack } from "../common/lib/gangio";
+import { activityFromTitle, afkSettings, pingStreaming, serverBoostLevel, setMyActivity, setStreamThumb, snapshotTrack } from "../common/lib/gangio";
 
 /** Title of the window picked in the desktop share picker */
 let lastShareTitle: string | undefined;
@@ -59,6 +59,20 @@ export type CameraQuality = "360p" | "720p" | "1080p" | "1080p60";
 export const GENESIS_SCREEN_RESOLUTIONS: ScreenShareResolution[] = ["ultra", "4k"];
 export const GENESIS_FRAME_RATES: ScreenShareFrameRate[] = [60];
 export const GENESIS_CAMERA_QUALITIES: CameraQuality[] = ["1080p", "1080p60"];
+
+/**
+ * A boosted server lifts some of these for everyone in its voice channels:
+ * the boost level each one needs. 4K isn't listed, it stays with Genesis.
+ */
+const BOOST_UNLOCKS: Partial<Record<ScreenShareResolution | ScreenShareFrameRate | CameraQuality, number>> = {
+  60: 1,
+  ultra: 2,
+  "1080p": 2,
+  "1080p60": 3,
+};
+
+/** Voice bitrate by the server's boost level */
+export const VOICE_BITRATES = [64_000, 96_000, 128_000, 192_000];
 
 const CAMERA: Record<CameraQuality, { width: number; height: number; frameRate: number; maxBitrate: number }> = {
   "360p": { width: 640, height: 360, frameRate: 30, maxBitrate: 600_000 },
@@ -385,18 +399,34 @@ class Voice {
     this.#setCameraQuality = setCameraQuality;
   }
 
-  /** The screen share settings you're allowed: Genesis tiers drop to 1080p 30 without it */
+  /** Is this quality out of reach here? Genesis unlocks all of them, a boosted server some */
+  locked(quality: ScreenShareResolution | ScreenShareFrameRate | CameraQuality) {
+    if (this.genesis()) return false;
+    const paid = [...GENESIS_SCREEN_RESOLUTIONS, ...GENESIS_FRAME_RATES, ...GENESIS_CAMERA_QUALITIES] as unknown[];
+    if (!paid.includes(quality)) return false;
+    return serverBoostLevel(this.channel()?.serverId) < (BOOST_UNLOCKS[quality] ?? Infinity);
+  }
+
+  /** The screen share settings you're allowed here, lowered to the best one below a locked pick */
   allowedScreen(resolution: ScreenShareResolution, frameRate: ScreenShareFrameRate) {
-    if (this.genesis()) return { resolution, frameRate };
     return {
-      resolution: GENESIS_SCREEN_RESOLUTIONS.includes(resolution) ? ("high" as const) : resolution,
-      frameRate: GENESIS_FRAME_RATES.includes(frameRate) ? (30 as const) : frameRate,
+      resolution: !this.locked(resolution)
+        ? resolution
+        : resolution === "4k" && !this.locked("ultra")
+          ? ("ultra" as const)
+          : ("high" as const),
+      frameRate: this.locked(frameRate) ? (30 as const) : frameRate,
     };
   }
 
+  /** The camera quality you're allowed here */
+  allowedCamera(quality: CameraQuality): CameraQuality {
+    if (!this.locked(quality)) return quality;
+    return quality === "1080p60" && !this.locked("1080p") ? "1080p" : "720p";
+  }
+
   #camera() {
-    const q = this.cameraQuality();
-    const c = CAMERA[!this.genesis() && GENESIS_CAMERA_QUALITIES.includes(q) ? "720p" : q];
+    const c = CAMERA[this.allowedCamera(this.cameraQuality())];
     return {
       capture: { resolution: { width: c.width, height: c.height, frameRate: c.frameRate } },
       publish: { videoEncoding: { maxBitrate: c.maxBitrate, maxFramerate: c.frameRate, priority: "high" as const } },
@@ -460,9 +490,10 @@ class Voice {
         resolution: VideoPresets.h720.resolution,
       },
       publishDefaults: {
-        // voice: 64 kbps Opus (well above the 32 kbps default), with redundant
+        // voice: 64 kbps Opus (well above the 32 kbps default) and more in
+        // boosted servers, with redundant
         // packets so a lost packet doesn't become a gap, and silence skipped
-        audioPreset: { maxBitrate: 64_000, priority: "high" },
+        audioPreset: { maxBitrate: VOICE_BITRATES[serverBoostLevel(channel.serverId)] ?? VOICE_BITRATES[0], priority: "high" },
         red: true,
         dtx: true,
         // camera: VP9 with layers so slow connections get a lower layer

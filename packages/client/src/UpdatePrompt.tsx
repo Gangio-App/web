@@ -151,6 +151,7 @@ const Pill = styled("div", {
       cursor: "pointer",
       font: "inherit",
       fontSize: "14px",
+      whiteSpace: "nowrap",
       fontWeight: 700,
       color: "#fff",
       background: "#7C5CFF",

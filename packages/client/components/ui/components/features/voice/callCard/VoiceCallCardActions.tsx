@@ -10,9 +10,6 @@ import {
   ScreenShareResolution,
   ScreenShareFrameRate,
   CameraQuality,
-  GENESIS_CAMERA_QUALITIES,
-  GENESIS_FRAME_RATES,
-  GENESIS_SCREEN_RESOLUTIONS,
 } from "@revolt/rtc";
 import { useNavigate } from "@revolt/routing";
 import { useState } from "@revolt/state";
@@ -382,8 +379,8 @@ function CameraMenu() {
   const voice = useVoice();
   const goGenesis = useGenesisLink();
   const { t } = useLingui();
-  const locked = (q: CameraQuality) => !voice.genesis() && GENESIS_CAMERA_QUALITIES.includes(q);
-  const active = () => (locked(voice.cameraQuality()) ? "720p" : voice.cameraQuality());
+  const locked = (q: CameraQuality) => voice.locked(q);
+  const active = () => voice.allowedCamera(voice.cameraQuality());
   const options: { value: CameraQuality; label: string }[] = [
     { value: "360p", label: "360p" },
     { value: "720p", label: "720p" },
@@ -403,8 +400,8 @@ function CameraMenu() {
             onLocked={goGenesis}
           />
         </section>
-        <Show when={!voice.genesis()}>
-          <Upsell text={t`Unlock 1080p and 60 FPS`} onGo={goGenesis} />
+        <Show when={locked("1080p60")}>
+          <Upsell text={locked("1080p") ? t`Unlock 1080p and 60 FPS` : t`Unlock 60 FPS`} onGo={goGenesis} />
         </Show>
       </Panel>
     </ContextMenu>
@@ -415,8 +412,8 @@ function ScreenshareMenu() {
   const voice = useVoice();
   const goGenesis = useGenesisLink();
   const { t } = useLingui();
-  const lockedRes = (r: ScreenShareResolution) => !voice.genesis() && GENESIS_SCREEN_RESOLUTIONS.includes(r);
-  const lockedFps = (f: ScreenShareFrameRate) => !voice.genesis() && GENESIS_FRAME_RATES.includes(f);
+  const lockedRes = (r: ScreenShareResolution) => voice.locked(r);
+  const lockedFps = (f: ScreenShareFrameRate) => voice.locked(f);
   const current = () => voice.allowedScreen(voice.screenshareResolution(), voice.screenshareFrameRate());
 
   const resolutions: { label: string; value: ScreenShareResolution }[] = [
@@ -476,7 +473,7 @@ function ScreenshareMenu() {
         </section>
 
         <Show when={!voice.genesis()}>
-          <Upsell text={t`Unlock 1440p, 4K and 60 FPS`} onGo={goGenesis} />
+          <Upsell text={lockedFps(60) ? t`Unlock 1440p, 4K and 60 FPS` : lockedRes("ultra") ? t`Unlock 1440p and 4K` : t`Unlock 4K`} onGo={goGenesis} />
         </Show>
 
         <section class="switches">

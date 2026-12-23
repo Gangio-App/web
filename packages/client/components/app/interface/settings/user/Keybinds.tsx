@@ -110,7 +110,7 @@ export default function KeybindSettings() {
       case "app":
         return { title: t`App`, text: t`Work anywhere in Gangio, except while typing where they'd clash.` };
       case "voice":
-        return { title: t`Voice`, text: t`Work while you're in a call. Push to talk unmutes you only while the key is held.` };
+        return { title: t`Voice`, text: t`Work while you're in a call. Push to talk unmutes you only while the key is held.` + (window.gangioHotkeys ? " " + t`If a game runs as administrator, use an F key or a combination with Ctrl or Alt.` : "") };
       case "room":
         return { title: t`3D room`, text: t`Single keys, used while the 3D room has focus. The arrow keys always walk too.` };
     }

@@ -14555,3 +14555,199 @@ msgstr ""
 #: components/app/interface/settings/UserSettings.tsx
 msgid "subscription plan billing payment invoice card cancel renew membership"
 msgstr ""
+
+#: components/app/interface/settings/channel/Overview.tsx
+msgid "Threads with no new messages for this long are closed."
+msgstr ""
+
+#: components/app/interface/settings/channel/Overview.tsx
+msgid "Post tags"
+msgstr ""
+
+#: components/app/interface/settings/channel/Overview.tsx
+msgid "Up to 20 single words, separated by commas."
+msgstr ""
+
+#: components/app/interface/settings/channel/Overview.tsx
+msgid "Use up to 20 tags of one word each, 24 characters at most."
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Boost for {cost}"
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Boost this server now"
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "One boost for 30 days. Everyone here gets the perks."
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Paid once, it doesn't renew. Taxes may be added. The boost starts right away, so you lose the right to withdraw once it's active, except as the refund policy allows."
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Thank you! Your boost is on its way"
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "This takes a few seconds."
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "It's taking longer than usual. It will show up here by itself, you don't need to pay again."
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Other ways to boost"
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Ways to boost"
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Chip in with Gang Coins"
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "What each level unlocks"
+msgstr ""
+
+#: src/interface/Genesis.tsx
+msgid "Server boost · 30 days"
+msgstr ""
+
+#: components/app/interface/settings/user/ContentSocial.tsx
+msgid "Joining servers"
+msgstr ""
+
+#: components/app/interface/settings/user/ContentSocial.tsx
+msgid "Welcome screens"
+msgstr ""
+
+#: components/app/interface/settings/user/ContentSocial.tsx
+msgid "Show a server's welcome screen once, the first time you open it."
+msgstr ""
+
+#: components/app/menus/ServerContextMenu.tsx
+msgid "Welcome screen"
+msgstr ""
+
+#: components/app/interface/WelcomeScreen.tsx
+msgid "Welcome to {0}"
+msgstr ""
+
+#: components/app/interface/WelcomeScreen.tsx
+msgid "Couldn't save your roles. Try again."
+msgstr ""
+
+#: components/app/interface/WelcomeScreen.tsx
+msgid "Good places to start"
+msgstr ""
+
+#: components/app/interface/WelcomeScreen.tsx
+msgid "Right-click the server to see this again."
+msgstr ""
+
+#: components/app/interface/WelcomeScreen.tsx
+msgid "Start chatting"
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Current level"
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Voice quality up to {kbps} kbps"
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Use a moving GIF as your icon."
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Put an emoji or a picture next to a role's members."
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Clearer sound in this server's voice channels."
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Screen share in 1080p 60 FPS"
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "For everyone in this server's voice channels."
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Your own picture behind the server invite."
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Room for more custom emoji."
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Members with a higher limit keep theirs."
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Shows visitors this server is boosted."
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Pick a short link that's easy to remember."
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Members can wear it anywhere on Gangio."
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "1080p camera and 1440p screen share"
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Use a moving GIF as your banner."
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Animated gradient role colours"
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Give a role two colours that move."
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Our best sound, great for music."
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Camera in 1080p 60 FPS"
+msgstr ""
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Everything from the level before, plus:"
+msgstr ""
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+msgid "Unlock 60 FPS"
+msgstr ""
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+msgid "Unlock 1440p and 4K"
+msgstr ""
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+msgid "Unlock 4K"
+msgstr ""
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "If a game runs as administrator, use an F key or a combination with Ctrl or Alt."
+msgstr ""

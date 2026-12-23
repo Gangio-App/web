@@ -26,7 +26,15 @@ export function Dropdown<T extends string>(props: {
   placeholder?: string;
   width?: string;
   label?: string;
+  /** Show the digits of each label in the mono font */
+  mono?: boolean;
 }) {
+  const text = (label: string) =>
+    props.mono ? (
+      <For each={label.split(/(\d+)/)}>{(part) => (/^\d/.test(part) ? <span class="num">{part}</span> : part)}</For>
+    ) : (
+      label
+    );
   const { t } = useLingui();
   const [open, setOpen] = createSignal(false);
   const [query, setQuery] = createSignal("");
@@ -134,7 +142,7 @@ export function Dropdown<T extends string>(props: {
         aria-label={props.label}
         disabled={props.disabled}
         data-open={open() ? "" : undefined}
-        style={{ width: props.width }}
+        style={{ width: props.width, "min-width": props.width?.endsWith("px") ? props.width : undefined }}
         onClick={() => (open() ? setOpen(false) : show())}
         onKeyDown={onKey}
       >
@@ -142,7 +150,7 @@ export function Dropdown<T extends string>(props: {
           <Symbol size={18}>{current()!.icon!}</Symbol>
         </Show>
         <span class="value" data-placeholder={current() ? undefined : ""}>
-          {current()?.label ?? props.placeholder ?? t`Select…`}
+          {current() ? text(current()!.label) : (props.placeholder ?? t`Select…`)}
         </span>
         <span class="chev">
           <Symbol size={20}>expand_more</Symbol>
@@ -195,7 +203,7 @@ export function Dropdown<T extends string>(props: {
                       <Symbol size={18}>{o.icon!}</Symbol>
                     </Show>
                     <span class="label">
-                      {o.label}
+                      <span>{text(o.label)}</span>
                       <Show when={o.hint}>
                         <small>{o.hint}</small>
                       </Show>
@@ -240,6 +248,7 @@ const Field = styled("button", {
     "&[data-open]": { boxShadow: "inset 0 0 0 2px var(--md-sys-color-primary)" },
     _disabled: { opacity: 0.55, cursor: "default" },
     "& .value": { flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+    "& .num": { fontFamily: "var(--fonts-monospace, monospace)" },
     "& .value[data-placeholder]": { color: "var(--md-sys-color-outline)" },
     "& .chev": { display: "grid", color: "var(--md-sys-color-on-surface-variant)", transition: "transform 0.15s" },
     "&[data-open] .chev": { transform: "rotate(180deg)" },
@@ -311,6 +320,7 @@ const Panel = styled("div", {
     "& [data-row][data-selected]": { color: "var(--md-sys-color-on-surface)" },
     "& [data-row][data-disabled]": { opacity: 0.4, cursor: "default" },
     "& .label": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+    "& .num": { fontFamily: "var(--fonts-monospace, monospace)" },
     "& .label small": { fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
     "& .tick": { display: "grid", color: "var(--md-sys-color-primary)" },
     "& .none": { padding: "10px 8px", fontSize: "13px", color: "var(--md-sys-color-on-surface-variant)" },

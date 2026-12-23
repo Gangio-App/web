@@ -23,7 +23,7 @@ export function BoosterIcon(props: { userId?: string; size?: number }) {
     <Show when={booster()}>
       <img
         class={gem}
-        src="/assets/web/boosted.webp"
+        src="/assets/web/boost.svg"
         alt=""
         draggable={false}
         use:floating={{ tooltip: { placement: "top", content: tooltip() } }}

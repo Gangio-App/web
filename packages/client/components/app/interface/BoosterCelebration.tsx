@@ -7,7 +7,7 @@ import { styled } from "styled-system/jsx";
 import { useClient } from "@revolt/client";
 import { Avatar } from "@revolt/ui";
 
-const GEM = "/assets/web/boosted.webp";
+const GEM = "/assets/web/boost.svg";
 
 /**
  * Popup after boosting: you got (or kept) the booster badge
@@ -144,7 +144,7 @@ const Card = styled("div", {
       fontSize: "14px",
       fontWeight: 800,
       color: "#fff",
-      background: "#10b981",
+      background: "#7C5CFF",
       _hover: { filter: "brightness(1.08)" },
     },
   },

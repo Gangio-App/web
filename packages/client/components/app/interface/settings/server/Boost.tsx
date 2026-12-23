@@ -1,4 +1,4 @@
-import { For, JSX, Show, createResource, createSignal, onMount } from "solid-js";
+import { For, JSX, Show, Suspense, createResource, createSignal, lazy, onCleanup, onMount } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
@@ -14,6 +14,8 @@ import {
   markBooster,
   fetchShop,
   boostStatus,
+  refreshBoosts,
+  refreshPerks,
   setVanityInvite,
   UPLOAD_LIMITS,
 } from "@revolt/common/lib/gangio";
@@ -25,22 +27,40 @@ import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { BoosterCelebration } from "@revolt/app/interface/BoosterCelebration";
 
+import type { Catalog } from "../../../../../src/interface/Genesis";
 import { ServerSettingsProps } from "../ServerSettings";
+import { SettingsCard } from "../_layout/Rows";
+import { SettingsSection } from "../_layout/Section";
 
-export const BOOST_BADGE = "/assets/web/boosted.webp";
+const BoostPurchase = lazy(() =>
+  import("../../../../../src/interface/Genesis").then((m) => ({ default: m.BoostPurchase })),
+);
+const GenesisPurchase = lazy(() =>
+  import("../../../../../src/interface/Genesis").then((m) => ({ default: m.GenesisPurchase })),
+);
+/** The Genesis plan offered next to the free boosts */
+const GENESIS_PLAN = "genesis_1m";
+/** The boost sold for real money */
+const BOOST_PLAN = "boost_30d";
+
+export const BOOST_BADGE = "/assets/web/boost.svg";
 
 /**
  * Genesis members get 2 boosts: one tap puts a free one on this server
  */
 function GenesisBoost(props: {
   server: string;
+  catalog?: Catalog;
   token?: string;
   onUsed: (status: BoostStatus) => void;
   onError: (message: string) => void;
 }) {
   const navigate = useNavigate();
   const { closeAll } = useModals();
-  const [me, { mutate }] = createResource(
+  const { t } = useLingui();
+  const [buying, setBuying] = createSignal(false);
+  const plan = () => (props.catalog?.ready ? props.catalog.plans[GENESIS_PLAN] : undefined);
+  const [me, { mutate, refetch }] = createResource(
     () => props.token,
     (token) =>
       fetch("/api/billing/public/me", {
@@ -49,13 +69,28 @@ function GenesisBoost(props: {
         body: JSON.stringify({ token }),
       })
         .then((r) => (r.ok ? r.json() : null))
-        .catch(() => null) as Promise<{ active: boolean; boost_servers: (string | null)[] } | null>,
+        .catch(() => null) as Promise<{
+        active: boolean;
+        trial_eligible?: boolean;
+        boost_servers: (string | null)[];
+      } | null>,
   );
   const [busy, setBusy] = createSignal(false);
   const slots = () => me()?.boost_servers ?? [];
   const free = () => slots().indexOf(null);
   const left = () => slots().filter((s) => !s).length;
   const here = () => slots().filter((s) => s === props.server).length;
+
+  /** The button goes straight to the payment, so what it costs is said here */
+  const terms = () => {
+    const price = plan()!.price;
+    if (!me()!.trial_eligible)
+      return t`This is a subscription. You'll be charged ${price} plus any taxes today and every month until you cancel.`;
+    const next = new Date();
+    next.setMonth(next.getMonth() + 1);
+    const date = next.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+    return t`This free month turns into a subscription. Unless you cancel before ${date}, you'll be charged ${price} plus any taxes every month until you cancel. One free month per account.`;
+  };
 
   async function use() {
     if (free() < 0) return;
@@ -79,8 +114,10 @@ function GenesisBoost(props: {
 
   return (
     <Show when={me()}>
-      <GenesisRow>
-        <img src="/assets/badges/genesis-tier-1.svg" alt="" />
+      <Way>
+        <span class="pic">
+          <img src="/assets/badges/genesis-tier-1.svg" alt="" />
+        </span>
         <div class="text">
           <strong>
             <Show when={me()!.active} fallback={<Trans>Get 2 free boosts with Genesis</Trans>}>
@@ -105,63 +142,68 @@ function GenesisBoost(props: {
         <Show
           when={me()!.active}
           fallback={
-            <button
+            <Act
+              type="button"
+              data-main
               onClick={() => {
+                if (plan()?.available) return setBuying(true);
                 closeAll();
                 navigate("/genesis");
               }}
             >
-              <Trans>See Genesis</Trans>
-            </button>
+              <Trans>Get Genesis</Trans>
+            </Act>
           }
         >
           <Show when={left()}>
-            <button class="use" disabled={busy()} onClick={use}>
+            <Act type="button" data-main disabled={busy()} onClick={use}>
               <Trans>Boost this server</Trans>
-            </button>
+            </Act>
           </Show>
         </Show>
-      </GenesisRow>
+      </Way>
+      <Show when={!me()!.active && plan()?.available}>
+        <Legal>
+          {terms()} <Trans>Cancel any time on the Genesis page.</Trans>{" "}
+          <Trans>
+            By continuing you agree to the{" "}
+            <a href="/terms" target="_blank" rel="noopener noreferrer">
+              Terms of Service
+            </a>{" "}
+            and the{" "}
+            <a href="/terms/paid-services" target="_blank" rel="noopener noreferrer">
+              Paid Services Terms
+            </a>
+            . Payment is handled by Polar.
+          </Trans>
+        </Legal>
+      </Show>
+      <Show when={buying()}>
+        <Suspense>
+          <GenesisPurchase
+            planKey={GENESIS_PLAN}
+            catalog={props.catalog!}
+            trial={!!me()!.trial_eligible}
+            onClose={() => {
+              setBuying(false);
+              refetch();
+            }}
+            onBoost={() => {
+              setBuying(false);
+              refetch();
+            }}
+          />
+        </Suspense>
+      </Show>
     </Show>
   );
 }
 
-const GenesisRow = styled("div", {
-  base: {
-    display: "flex",
-    alignItems: "center",
-    gap: "12px",
-    flexWrap: "wrap",
-    padding: "14px 16px",
-    borderRadius: "14px",
-    background: "var(--md-sys-color-surface-container-high)",
-    boxShadow: "inset 0 0 0 1px color-mix(in srgb, #7C5CFF 35%, transparent)",
-    "& > img": { width: "34px", height: "34px", flexShrink: 0 },
-    "& .text": { flex: "1 1 160px", minWidth: 0, display: "flex", flexDirection: "column", gap: "2px" },
-    "& strong": { fontSize: "15px", fontWeight: 700 },
-    "& span": { fontSize: "13px", color: "var(--md-sys-color-on-surface-variant)" },
-    "& button": {
-      flexShrink: 0,
-      height: "36px",
-      padding: "0 16px",
-      border: "none",
-      borderRadius: "10px",
-      font: "inherit",
-      fontSize: "14px",
-      fontWeight: 700,
-      cursor: "pointer",
-      color: "var(--md-sys-color-on-surface)",
-      background: "var(--md-sys-color-surface-container-highest)",
-      _disabled: { opacity: 0.6, cursor: "default" },
-    },
-    "& button.use": { color: "#fff", background: "#7C5CFF", _hover: { background: "#6c4cf0" } },
-  },
-});
-
 /**
- * Server Boost page: level progress, perks per level, boosters and the boost button
+ * Server Boost: how far the server is, three ways to boost it, what each level
+ * unlocks and who helped. Used in server settings and in the boost window.
  */
-export function ServerBoost(props: ServerSettingsProps) {
+export function ServerBoost(props: ServerSettingsProps & { onClose?: () => void }) {
   const { t } = useLingui();
   const state = useState();
   const client = useClient();
@@ -176,7 +218,6 @@ export function ServerBoost(props: ServerSettingsProps) {
   const [code, setCode] = createSignal<string>();
   const [saved, setSaved] = createSignal(false);
 
-  const [celebrate, setCelebrate] = createSignal(false);
   const [popup, setPopup] = createSignal<{ firstTime: boolean; levelUp?: number }>();
 
   async function act(fn: () => Promise<BoostStatus>) {
@@ -216,7 +257,6 @@ export function ServerBoost(props: ServerSettingsProps) {
       return setError(t`The minimum donation is ${min} coins`);
     }
     if (!confirm()) return setConfirm(true);
-    let made = 0;
     const me = client().user?.id;
     const firstTime = !boosterFor(me);
     const tierBefore = status()?.tier ?? 0;
@@ -225,16 +265,11 @@ export function ServerBoost(props: ServerSettingsProps) {
       const tierAfter = next.tier ?? 0;
       if (me) markBooster(me);
       setPopup({ firstTime, levelUp: tierAfter > tierBefore ? tierAfter : undefined });
-      made = next.boosted ?? 0;
       if (typeof next.balance === "number") setWallet(next.balance);
       return next;
     })) {
       setThanks(true);
       setTimeout(() => setThanks(false), 2600);
-      if (made) {
-        setCelebrate(true);
-        setTimeout(() => setCelebrate(false), 1400);
-      }
     }
   }
 
@@ -251,16 +286,11 @@ export function ServerBoost(props: ServerSettingsProps) {
     return t`${left} more coins boost this server for 30 days`;
   };
 
-  /** Fill of the progress bar: nodes sit at 0, 1/3, 2/3 and 1 */
-  const progress = () => {
-    const n = count();
-    const stops = [0, ...BOOST_TIERS.map((tier) => tier.boosts)];
-    for (let i = 1; i < stops.length; i++) {
-      if (n < stops[i]) {
-        return ((i - 1) + (n - stops[i - 1]) / (stops[i] - stops[i - 1])) / (stops.length - 1);
-      }
-    }
-    return 1;
+  /** How full each level's part of the bar is, 0 to 1; coins in the pool count too */
+  const part = (i: number) => {
+    const from = i ? BOOST_TIERS[i - 1].boosts : 0;
+    const have = count() + Math.min(pool().balance / pool().goal, 0.99);
+    return Math.min(1, Math.max(0, (have - from) / (BOOST_TIERS[i].boosts - from)));
   };
 
   const levelTitle = (l: number) => t`Level ${l}`;
@@ -278,6 +308,48 @@ export function ServerBoost(props: ServerSettingsProps) {
       ? t`1 more boost to reach Level ${lvl}`
       : t`${missing} more boosts to reach Level ${lvl}`;
   };
+
+  // ---------- a boost for money ----------
+
+  const [catalog] = createResource(() =>
+    fetch("/api/billing/public/catalog")
+      .then((res) => (res.ok ? (res.json() as Promise<Catalog>) : undefined))
+      .catch(() => undefined),
+  );
+  const forSale = () => (catalog()?.ready && catalog()?.plans[BOOST_PLAN]?.available ? catalog() : undefined);
+  const price = () => forSale()?.plans[BOOST_PLAN].price;
+  const [paying, setPaying] = createSignal(false);
+  /** paid, the boost arrives once the payment partner tells our server */
+  const [landing, setLanding] = createSignal<"wait" | "slow">();
+  let poll: ReturnType<typeof setInterval> | undefined;
+  onCleanup(() => clearInterval(poll));
+
+  function paid() {
+    setPaying(false);
+    setLanding("wait");
+    const had = count();
+    const tierBefore = status()?.tier ?? 0;
+    const me = client().user?.id;
+    const firstTime = !boosterFor(me);
+    let tries = 0;
+    clearInterval(poll);
+    poll = setInterval(async () => {
+      const next = await boostStatus(token(), props.server.id).catch(() => undefined);
+      if (next && next.level > had) {
+        clearInterval(poll);
+        setLanding();
+        mutate((s) => ({ ...s!, ...next }));
+        if (me) markBooster(me);
+        void refreshBoosts();
+        void refreshPerks(props.server.id);
+        setPopup({ firstTime, levelUp: (next.tier ?? 0) > tierBefore ? next.tier : undefined });
+      } else if (++tries > 40) {
+        clearInterval(poll);
+        setLanding("slow");
+      }
+    }, 1500);
+  }
+
   const untilText = () => {
     const date = new Date(status()!.expires!).toLocaleDateString(undefined, { day: "numeric", month: "long" });
     return t`Active until ${date}`;
@@ -292,291 +364,327 @@ export function ServerBoost(props: ServerSettingsProps) {
     return missing === 1 ? t`1 more boost` : t`${missing} more boosts`;
   };
 
-  const perks = (l: number): { icon: string; text: JSX.Element }[] =>
+  const voicePerk = (kbps: number) => t`Voice quality up to ${kbps} kbps`;
+  /** What a level adds on top of the ones before it. Only list what the app really unlocks */
+  const perks = (l: number): { icon: string; text: string; about: string }[] =>
     [
       [
-        { icon: "workspace_premium", text: t`Boosted badge on the server banner` },
-        { icon: "gif_box", text: t`Animated server icon` },
-        { icon: "wallpaper", text: t`Invite background` },
-        { icon: "add_reaction", text: emojiPerk(BOOST_TIERS[0].emoji) },
-        { icon: "upload_file", text: uploadPerk(1) },
+        { icon: "gif_box", text: t`Animated server icon`, about: t`Use a moving GIF as your icon.` },
+        { icon: "workspace_premium", text: t`Role icons`, about: t`Put an emoji or a picture next to a role's members.` },
+        { icon: "graphic_eq", text: voicePerk(96), about: t`Clearer sound in this server's voice channels.` },
+        { icon: "screen_share", text: t`Screen share in 1080p 60 FPS`, about: t`For everyone in this server's voice channels.` },
+        { icon: "wallpaper", text: t`Invite background`, about: t`Your own picture behind the server invite.` },
+        { icon: "add_reaction", text: emojiPerk(BOOST_TIERS[0].emoji), about: t`Room for more custom emoji.` },
+        { icon: "upload_file", text: uploadPerk(1), about: t`Members with a higher limit keep theirs.` },
+        { icon: "verified", text: t`Boosted badge on the server banner`, about: t`Shows visitors this server is boosted.` },
       ],
       [
-        { icon: "link", text: t`Custom invite link` },
-        { icon: "sell", text: t`Server tag next to members' names` },
-        { icon: "add_reaction", text: emojiPerk(BOOST_TIERS[1].emoji) },
-        { icon: "upload_file", text: uploadPerk(2) },
+        { icon: "link", text: t`Custom invite link`, about: t`Pick a short link that's easy to remember.` },
+        { icon: "sell", text: t`Server tag next to members' names`, about: t`Members can wear it anywhere on Gangio.` },
+        { icon: "graphic_eq", text: voicePerk(128), about: t`Clearer sound in this server's voice channels.` },
+        { icon: "videocam", text: t`1080p camera and 1440p screen share`, about: t`For everyone in this server's voice channels.` },
+        { icon: "add_reaction", text: emojiPerk(BOOST_TIERS[1].emoji), about: t`Room for more custom emoji.` },
+        { icon: "upload_file", text: uploadPerk(2), about: t`Members with a higher limit keep theirs.` },
       ],
       [
-        { icon: "panorama", text: t`Animated server banner` },
-        { icon: "add_reaction", text: emojiPerk(BOOST_TIERS[2].emoji) },
-        { icon: "upload_file", text: uploadPerk(3) },
+        { icon: "panorama", text: t`Animated server banner`, about: t`Use a moving GIF as your banner.` },
+        { icon: "palette", text: t`Animated gradient role colours`, about: t`Give a role two colours that move.` },
+        { icon: "graphic_eq", text: voicePerk(192), about: t`Our best sound, great for music.` },
+        { icon: "videocam", text: t`Camera in 1080p 60 FPS`, about: t`For everyone in this server's voice channels.` },
+        { icon: "add_reaction", text: emojiPerk(BOOST_TIERS[2].emoji), about: t`Room for more custom emoji.` },
+        { icon: "upload_file", text: uploadPerk(3), about: t`Members with a higher limit keep theirs.` },
       ],
     ][l - 1];
+  const buyText = () => {
+    const cost = price();
+    return t`Boost for ${cost}`;
+  };
 
   return (
-    <Show when={status()} fallback={<Muted><Trans>Loadingâ€¦</Trans></Muted>}>
+    <Show when={status()} fallback={<Muted><Trans>Loading…</Trans></Muted>}>
       {(s) => (
         <Page>
-          {/* Hero */}
-          <Hero
-            data-pop={celebrate() ? "" : undefined}
-            style={props.server.bannerURL ? { "--banner": `url('${props.server.bannerURL}')` } : undefined}
-          >
-            <div class="bg" />
-            <div class="aura" />
-            <div class="head">
-              <Avatar size={52} src={props.server.animatedIconURL} fallback={props.server.name} shape="rounded-square" />
-              <div class="title">
+          <Head>
+            <div class="art" style={props.server.bannerURL ? { "background-image": `url('${props.server.bannerURL}')` } : undefined} />
+            <Show when={props.onClose}>
+              <button type="button" class="x" aria-label={t`Close`} onClick={() => props.onClose!()}>
+                <Symbol size={20}>close</Symbol>
+              </button>
+            </Show>
+            <div class="who">
+              <Avatar size={64} src={props.server.animatedIconURL} fallback={props.server.name} shape="rounded-square" />
+              <div class="name">
                 <h2>{props.server.name}</h2>
-                <span class="sub">
+                <span>
                   <Show when={count()} fallback={<Trans>No boosts yet. Be the first!</Trans>}>
-                    {countText()} Â· <Show when={level()} fallback={<Trans>no level yet</Trans>}>{levelTitle(level())}</Show>
+                    {countText()} · <Show when={level()} fallback={<Trans>no level yet</Trans>}>{levelTitle(level())}</Show>
                   </Show>
                 </span>
               </div>
-              <div class="badge">
-                <img src={BOOST_BADGE} alt="" draggable={false} />
-                <Show when={celebrate()}>
-                  <i class="ring" />
-                  <i class="ring two" />
-                </Show>
-              </div>
+              <Show when={level()}>
+                <img class="gem" src={`/assets/web/boost-${level()}.svg`} alt="" draggable={false} />
+              </Show>
             </div>
+            <p class="next">
+              {nextText()}
+              <Show when={s().expires}> · {untilText()}</Show>
+            </p>
+          </Head>
 
-            {/* Level progress */}
-            <Progress>
-              <div class="track">
-                <div class="fill" style={{ width: `${progress() * 100}%` }} />
-              </div>
-              <div class="nodes">
-                <For each={BOOST_TIERS}>
-                  {(tier, i) => (
-                    <div
-                      class="node"
-                      data-on={count() >= tier.boosts ? "" : undefined}
-                      style={{ left: `${((i() + 1) / BOOST_TIERS.length) * 100}%` }}
-                    >
-                      <span class="dot">
-                        <Show when={count() >= tier.boosts} fallback={<Symbol size={13}>lock</Symbol>}>
-                          <Symbol size={14} fill>check</Symbol>
-                        </Show>
-                      </span>
-                      <span class="lbl">{levelTitle(tier.level)}</span>
+          <Show when={error()}>
+            <ErrorText role="alert">{error()}</ErrorText>
+          </Show>
+
+          <Wrap>
+          <Cols>
+          <div class="side">
+          <Show when={forSale()}>
+            <Buy>
+              <Show
+                when={landing()}
+                fallback={
+                  <>
+                    <div class="pitch">
+                      <strong><img src={BOOST_BADGE} alt="" /> <Trans>Boost this server now</Trans></strong>
+                      <span><Trans>One boost for 30 days. Everyone here gets the perks.</Trans></span>
                     </div>
-                  )}
-                </For>
-              </div>
-            </Progress>
-
-            <div class="foot">
-              <span class="next">
-                {nextText()}
-                <Show when={s().expires}>
-                  <span class="until"> Â· {untilText()}</span>
-                </Show>
-              </span>
-            </div>
-
-            {/* Community pool */}
-            <Pool data-thanks={thanks() ? "" : undefined}>
-              <div class="row">
-                <span class="label"><Trans>Boost pool</Trans></span>
-                <span class="amt">
-                  <GangCoin size={14} />
-                  <b>{pool().balance.toLocaleString()}</b>
-                  <span>/ {pool().goal.toLocaleString()}</span>
-                </span>
-              </div>
-              <div class="bar">
-                <div class="fill" style={{ width: `${poolPct()}%` }} />
-              </div>
-              <div class="row">
-                <span class="hint">
-                  <Show when={thanks()} fallback={poolHint()}>
-                    <Trans>Thanks for chipping in!</Trans>
-                  </Show>
-                </span>
-                <Show when={wallet() !== undefined}>
-                  <span class="wallet" data-short={short() ? "" : undefined}>
-                    <Trans>You have</Trans>
-                    <GangCoin size={13} />
-                    <b>{wallet()!.toLocaleString()}</b>
+                    <button type="button" class="gangio-trial" data-big onClick={() => setPaying(true)}>
+                      {buyText()}
+                      <span>
+                        <Symbol size={20}>arrow_forward</Symbol>
+                      </span>
+                    </button>
+                    <p>
+                      <Trans>
+                        Paid once, it doesn't renew. Taxes may be added. The boost starts right away, so you lose the
+                        right to withdraw once it's active, except as the refund policy allows.
+                      </Trans>{" "}
+                      <Trans>
+                        By continuing you agree to the{" "}
+                        <a href="/terms" target="_blank" rel="noopener noreferrer">
+                          Terms of Service
+                        </a>{" "}
+                        and the{" "}
+                        <a href="/terms/paid-services" target="_blank" rel="noopener noreferrer">
+                          Paid Services Terms
+                        </a>
+                        . Payment is handled by Polar.
+                      </Trans>
+                    </p>
+                    <Show when={catalog()?.mode === "sandbox"}>
+                      <p class="test"><Trans>Test mode: no real money is charged</Trans></p>
+                    </Show>
+                  </>
+                }
+              >
+                <div class="pitch" role="status">
+                  <strong><Trans>Thank you! Your boost is on its way</Trans></strong>
+                  <span>
+                    <Show when={landing() === "slow"} fallback={<Trans>This takes a few seconds.</Trans>}>
+                      <Trans>It's taking longer than usual. It will show up here by itself, you don't need to pay again.</Trans>
+                    </Show>
                   </span>
-                </Show>
-              </div>
-              <div class="give">
-                <div class="chips">
-                  <button
-                    class="chip"
-                    data-on={!custom() && amount() === pool().goal ? "" : undefined}
-                    onClick={() => {
-                      setCustom(false);
-                      setAmount(pool().goal);
-                      setConfirm(false);
-                      setError();
-                    }}
-                  >
-                    1 boost Â· {pool().goal.toLocaleString()} GC
-                  </button>
-                  <For each={CHIPS}>
-                    {(c) => (
-                      <button
+                </div>
+              </Show>
+            </Buy>
+          </Show>
+
+          <SettingsSection id="boost-ways" title={forSale() ? <Trans>Other ways to boost</Trans> : <Trans>Ways to boost</Trans>}>
+            <SettingsCard>
+              <GenesisBoost
+                server={props.server.id}
+                catalog={catalog()}
+                token={token()}
+                onUsed={(next) => {
+                  const me = client().user?.id;
+                  const firstTime = !boosterFor(me);
+                  if (me) markBooster(me);
+                  const before = status()?.tier ?? 0;
+                  mutate((s) => ({ ...s!, ...next }));
+                  setPopup({ firstTime, levelUp: (next.tier ?? 0) > before ? next.tier : undefined });
+                }}
+                onError={setError}
+              />
+              <Way>
+                <span class="pic"><GangCoin size={24} /></span>
+                <div class="text">
+                  <strong><Trans>Chip in with Gang Coins</Trans></strong>
+                  <span>
+                    <Show when={thanks()} fallback={poolHint()}>
+                      <Trans>Thanks for chipping in!</Trans>
+                    </Show>
+                  </span>
+                </div>
+                <div class="more">
+                  <div class="fill">
+                    <div class="bar"><i style={{ width: `${poolPct()}%` }} /></div>
+                <span class="num">
+                      {pool().balance.toLocaleString()} <i>/ {pool().goal.toLocaleString()}</i>
+                    </span>
+                  </div>
+                  <div class="give">
+                    <For each={[...CHIPS, pool().goal]}>
+                      {(c) => (
+                        <button
+                          type="button"
+                          class="chip"
+                          data-on={!custom() && amount() === c ? "" : undefined}
+                          onClick={() => {
+                            setCustom(false);
+                            setAmount(c);
+                            setConfirm(false);
+                            setError();
+                          }}
+                        >
+                          {c.toLocaleString()}
+                        </button>
+                      )}
+                    </For>
+                    <Show
+                      when={custom()}
+                      fallback={
+                        <button type="button" class="chip words" onClick={() => setCustom(true)}>
+                          <Trans>Custom</Trans>
+                        </button>
+                      }
+                    >
+                      <input
                         class="chip"
-                        data-on={!custom() && amount() === c ? "" : undefined}
-                        onClick={() => {
-                          setCustom(false);
-                          setAmount(c);
+                        type="number"
+                        aria-label={t`Custom`}
+                        min={minimum()}
+                        step={500}
+                        value={amount()}
+                        ref={(el) => setTimeout(() => el.focus())}
+                        onInput={(e) => {
+                          setAmount(Math.floor(Number(e.currentTarget.value) || 0));
                           setConfirm(false);
                           setError();
                         }}
-                      >
-                        {c >= 1000 ? `${c / 1000}k` : c}
-                      </button>
-                    )}
-                  </For>
-                  <Show
-                    when={custom()}
-                    fallback={
-                      <button class="chip" onClick={() => setCustom(true)}>
-                        <Trans>Custom</Trans>
-                      </button>
-                    }
-                  >
-                    <input
-                      class="chip input"
-                      type="number"
-                      min={minimum()}
-                      step={500}
-                      value={amount()}
-                      ref={(el) => setTimeout(() => el.focus())}
-                      onInput={(e) => {
-                        setAmount(Math.floor(Number(e.currentTarget.value) || 0));
-                        setConfirm(false);
-                        setError();
+                      />
+                    </Show>
+                    <Act
+                      type="button"
+                      data-main
+                      data-confirm={confirm() ? "" : undefined}
+                      disabled={busy()}
+                      onClick={() => {
+                        if (!short()) return boost();
+                        closeBoost();
+                        goToWallet("/gang-coins/buy");
                       }}
-                    />
+                    >
+                      <Show when={!short()} fallback={<Trans>Buy Gang Coins</Trans>}>
+                        <Show when={confirm()} fallback={<Trans>Donate</Trans>}>
+                          <Trans>Tap again to confirm</Trans>
+                        </Show>
+                      </Show>
+                    </Act>
+                  </div>
+                  <Show when={wallet() !== undefined}>
+                    <small data-short={short() ? "" : undefined}>
+                      <Trans>You have</Trans> <GangCoin size={13} /> <b>{wallet()!.toLocaleString()}</b>
+                    </small>
                   </Show>
                 </div>
-                <BoostButton data-confirm={confirm() ? "" : undefined} disabled={busy()} onClick={() => { if (!short()) return boost(); closeBoost(); goToWallet("/gang-coins/buy"); }}>
-                  <i class="sheen" />
-                  <img src={BOOST_BADGE} alt="" />
-                  <Show
-                    when={!short()}
-                    fallback={<Trans>Buy Gang Coins</Trans>}
-                  >
-                    <Show when={confirm()} fallback={<Trans>Donate</Trans>}>
-                      <Trans>Tap again to confirm</Trans>
-                    </Show>
-                  </Show>
-                  <span class="price">
-                    <GangCoin size={15} /> {amount().toLocaleString()}
-                  </span>
-                </BoostButton>
-              </div>
-            </Pool>
-          </Hero>
+              </Way>
+            </SettingsCard>
+          </SettingsSection>
 
-          <GenesisBoost
-            server={props.server.id}
-            token={token()}
-            onUsed={(next) => {
-              const me = client().user?.id;
-              if (me) markBooster(me);
-              const before = status()?.tier ?? 0;
-              mutate((s) => ({ ...s!, ...next }));
-              setPopup({ firstTime: false, levelUp: (next.tier ?? 0) > before ? next.tier : undefined });
-              setCelebrate(true);
-              setTimeout(() => setCelebrate(false), 1400);
-            }}
-            onError={setError}
-          />
-
-          <Show when={error()}>
-            <ErrorText>{error()}</ErrorText>
-          </Show>
-
-          {/* Boosters */}
           <Show when={s().boosters.length}>
-            <Block>
-              <h3><Trans>Boosted by</Trans></h3>
-              <Boosters>
+            <SettingsSection id="boost-people" title={<Trans>Boosted by</Trans>}>
+              <People>
                 <For each={s().boosters}>
-                  {(id, i) => {
+                  {(id) => {
                     const u = () => client().users.get(id);
                     const gave = () => s().contributors?.find((c) => c.user === id)?.amount;
                     return (
-                      <span class="booster" style={{ "animation-delay": `${i() * 40}ms` }}>
+                      <span class="one">
                         <Avatar size={28} src={u()?.animatedAvatarURL} fallback={u()?.displayName} />
-                        <span class="who">
-                          <NameGlow userId={id}>{u()?.displayName ?? u()?.username ?? "â€¦"}</NameGlow>
-                        </span>
+                        <NameGlow userId={id}>{u()?.displayName ?? u()?.username ?? "…"}</NameGlow>
                         <Show when={gave()}>
-                          <span class="gave">
+                          <small>
                             <GangCoin size={12} /> {gave()!.toLocaleString()}
-                          </span>
+                          </small>
                         </Show>
-                        <img class="bb" src={BOOST_BADGE} alt="" />
                       </span>
                     );
                   }}
                 </For>
-              </Boosters>
-            </Block>
+              </People>
+            </SettingsSection>
           </Show>
 
-          {/* Levels */}
-          <Block>
-            <h3><Trans>Perks</Trans></h3>
-            <Tiers>
+          </div>
+
+          <div class="main">
+          <SettingsSection id="boost-perks" title={<Trans>What each level unlocks</Trans>}>
+            <Ladder>
               <For each={BOOST_TIERS}>
                 {(tier, i) => (
-                  <Tier
-                    data-on={level() >= tier.level ? "" : undefined}
-                    data-current={level() === tier.level ? "" : undefined}
-                    style={{ "animation-delay": `${i() * 60}ms` }}
+                  <li
+                    data-on={count() >= tier.boosts ? "" : undefined}
+                    data-here={level() === tier.level ? "" : undefined}
                   >
-                    <div class="top">
-                      <img src={BOOST_BADGE} alt="" />
-                      <div>
-                        <strong>{levelTitle(tier.level)}</strong>
-                        <span>{boostsNeeded(tier.boosts)}</span>
-                      </div>
-                      <span class="state">
-                        <Show when={level() >= tier.level} fallback={lockedText(tier.boosts)}>
-                          <Symbol size={14} fill>check_circle</Symbol> <Trans>Unlocked</Trans>
-                        </Show>
-                      </span>
+                    <div class="rail">
+                      <img src={`/assets/web/boost-${tier.level}.svg`} alt="" draggable={false} />
+                      <Show when={i() + 1 < BOOST_TIERS.length}>
+                        <div class="line">
+                          <i style={{ transform: `scaleY(${part(i() + 1)})` }} />
+                        </div>
+                      </Show>
                     </div>
-                    <ul>
-                      <For each={perks(tier.level)}>
-                        {(perk) => (
-                          <li>
-                            <Symbol size={18}>{perk.icon}</Symbol>
-                            <span>{perk.text}</span>
-                          </li>
-                        )}
-                      </For>
-                    </ul>
-                  </Tier>
+                    <div class="stop">
+                      <div class="top">
+                        <div>
+                          <strong>{levelTitle(tier.level)}</strong>
+                          <span>{boostsNeeded(tier.boosts)}</span>
+                        </div>
+                        <Show when={level() === tier.level} fallback={<Show when={count() < tier.boosts}><em>{lockedText(tier.boosts)}</em></Show>}>
+                          <em class="here"><Trans>Current level</Trans></em>
+                        </Show>
+                      </div>
+                      <Show when={i()}>
+                        <p class="plus">
+                          <Trans>Everything from the level before, plus:</Trans>
+                        </p>
+                      </Show>
+                      <ul>
+                        <For each={perks(tier.level)}>
+                          {(perk) => (
+                            <li>
+                              <span class="ic">
+                                <Symbol size={20} fill>{perk.icon}</Symbol>
+                              </span>
+                              <span class="what">
+                                <b>{perk.text}</b>
+                                <small>{perk.about}</small>
+                              </span>
+                            </li>
+                          )}
+                        </For>
+                      </ul>
+                    </div>
+                  </li>
                 )}
               </For>
-            </Tiers>
-          </Block>
+            </Ladder>
+          </SettingsSection>
 
-          {/* Custom invite */}
           <Show when={s().can_manage && level() >= 2}>
-            <Block>
-              <h3><Trans>Custom invite link</Trans></h3>
-              <VanityRow>
-                <span class="prefix">{base}</span>
+            <SettingsSection id="boost-invite" title={<Trans>Custom invite link</Trans>}>
+              <Vanity>
+                <span>{base}</span>
                 <input
                   value={code() ?? s().vanity ?? ""}
                   placeholder="yourname"
+                  aria-label={t`Custom invite link`}
                   maxLength={24}
                   onInput={(e) => setCode(e.currentTarget.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))}
                 />
-                <SaveButton
+                <Act
+                  type="button"
+                  data-main
                   disabled={busy() || code() === undefined || code() === (s().vanity ?? "")}
                   onClick={async () => {
                     if (await act(() => setVanityInvite(token(), props.server.id, code() ?? ""))) {
@@ -586,19 +694,31 @@ export function ServerBoost(props: ServerSettingsProps) {
                   }}
                 >
                   <Trans>Save</Trans>
-                </SaveButton>
-              </VanityRow>
+                </Act>
+              </Vanity>
               <Show when={saved() && s().vanity}>
                 <Muted>
                   <Trans>Live at</Trans> {base}{s().vanity}
                 </Muted>
               </Show>
-            </Block>
+            </SettingsSection>
           </Show>
 
-          <Muted>
-            <Trans>Anyone in the server can donate Gang Coins (1,000 minimum). Every 20,000 coins in the pool boosts the server for 30 days, and boosts stack.</Trans>
-          </Muted>
+          </div>
+          </Cols>
+          </Wrap>
+
+          <Show when={paying() && forSale()}>
+            <Suspense>
+              <BoostPurchase
+                catalog={forSale()!}
+                planKey={BOOST_PLAN}
+                server={props.server.id}
+                onClose={() => setPaying(false)}
+                onPaid={paid}
+              />
+            </Suspense>
+          </Show>
 
           <Show when={popup()}>
             {(p) => (
@@ -616,377 +736,271 @@ export function ServerBoost(props: ServerSettingsProps) {
   );
 }
 
-const EMERALD = "#34d399";
-
 const Page = styled("div", {
   base: {
     display: "flex",
     flexDirection: "column",
-    gap: "18px",
+    gap: "22px",
     color: "var(--md-sys-color-on-surface)",
-    animation: "gangioFadeUp 0.3s ease-out both",
   },
 });
 
-const Hero = styled("div", {
+/** Measures the room there is: the settings page is narrower than the window */
+const Wrap = styled("div", { base: { containerType: "inline-size" } });
+
+const Cols = styled("div", {
+  base: {
+    display: "grid",
+    gap: "22px",
+    "& > div": { display: "flex", flexDirection: "column", gap: "22px", minWidth: 0 },
+    "& section[data-section]": { margin: "0 !important", padding: "0 !important", border: "none !important" },
+    "& section[data-section] h2": { fontSize: "16px !important", fontWeight: "800 !important" },
+    "@container (min-width: 800px)": {
+      gridTemplateColumns: "minmax(0, 1fr) 350px",
+      alignItems: "start",
+      "& > .side": { gridColumn: "2 / 3", gridRow: "1 / 2" },
+      "& > .main": { gridColumn: "1 / 2", gridRow: "1 / 2" },
+    },
+  },
+});
+
+const Head = styled("header", {
   base: {
     position: "relative",
     overflow: "hidden",
-    display: "flex",
-    flexDirection: "column",
-    gap: "16px",
-    padding: "clamp(12px, 3vw, 20px)",
-    borderRadius: "22px",
-    color: "#ecfdf5",
-    background: "linear-gradient(145deg, #30294e, #1d1d2b 68%)",
-    boxShadow: "inset 0 0 0 1px #ffffff18",
-    "& .bg": {
+    padding: "76px 20px 18px",
+    borderRadius: "18px",
+    background: "var(--md-sys-color-surface-container)",
+    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 5%, transparent)",
+    "& .art": {
       position: "absolute",
-      inset: 0,
-      backgroundImage: "var(--banner, none)",
-      backgroundSize: "cover",
-      backgroundPosition: "center",
-      opacity: 0.12,
-      filter: "blur(18px) saturate(1.3)",
-      transform: "scale(1.15)",
+      inset: "0 0 auto",
+      height: "108px",
+      background: "#30294e center / cover no-repeat",
     },
-    "& .aura": {
+    "& .x": {
       position: "absolute",
-      right: "-90px",
-      top: "-120px",
-      width: "340px",
-      height: "340px",
-      borderRadius: "50%",
-      background: "radial-gradient(circle, rgba(124, 92, 255, 0.32), transparent 62%)",
-
-      pointerEvents: "none",
-    },
-    "& .head": { position: "relative", display: "flex", alignItems: "center", gap: "14px" },
-    "& .title": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column" },
-    "& .eyebrow": { fontSize: "11px", fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: EMERALD },
-    "& h2": { fontSize: "clamp(17px, 3vw, 21px)", fontWeight: 750, letterSpacing: "-0.02em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" },
-    "& .sub": { fontSize: "13px", color: "rgba(236, 253, 245, 0.72)" },
-    "& .badge": { position: "relative", width: "clamp(38px, 7vw, 54px)", aspectRatio: "1", flexShrink: 0 },
-    "& .badge img": {
-      width: "100%",
-      height: "100%",
-      filter: "drop-shadow(0 8px 18px rgba(16, 185, 129, 0.55))",
-      animation: "gangioBob 3.2s ease-in-out infinite",
-      userSelect: "none",
-    },
-    "& .ring": {
-      position: "absolute",
-      inset: "-8px",
-      borderRadius: "50%",
-      border: `2px solid ${EMERALD}`,
-      animation: "gangioRing 0.9s ease-out forwards",
-    },
-    "& .ring.two": { animationDelay: "0.25s", opacity: 0 },
-    "&[data-pop] .badge": { animation: "gangioPop 0.5s ease-out" },
-    "& .foot": { position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" },
-    "& .next": { fontSize: "13px", fontWeight: 600, color: "rgba(236, 253, 245, 0.85)" },
-    "& .until": { fontWeight: 500, color: "rgba(226, 224, 245, 0.755)" },
-    "@media (prefers-reduced-motion: reduce)": { "& .badge img, & .aura": { animation: "none" } },
-  },
-});
-
-const Progress = styled("div", {
-  base: {
-    position: "relative",
-    height: "44px",
-    margin: "0 20px 0 4px",
-    "& .track": {
-      position: "absolute",
-      left: 0,
-      right: 0,
-      top: "9px",
-      height: "6px",
-      borderRadius: "999px",
-      background: "rgba(255, 255, 255, 0.1)",
-      overflow: "hidden",
-    },
-    "& .fill": {
-      height: "100%",
-      borderRadius: "999px",
-      background: "linear-gradient(90deg, #10b981, #6ee7b7)",
-      boxShadow: "0 0 12px rgba(52, 211, 153, 0.8)",
-      transition: "width 0.9s cubic-bezier(.22,1,.36,1)",
-    },
-    "& .nodes": { position: "absolute", inset: 0 },
-    "& .node": {
-      position: "absolute",
-      top: 0,
-      transform: "translateX(-50%)",
-      display: "flex",
-      flexDirection: "column",
-      alignItems: "center",
-      gap: "5px",
-    },
-    "& .dot": {
+      top: "12px",
+      right: "12px",
+      zIndex: 1,
       display: "grid",
       placeItems: "center",
-      width: "24px",
-      height: "24px",
-      borderRadius: "50%",
-      color: "rgba(226, 224, 245, 0.755)",
-      background: "#12332a",
-      boxShadow: "0 0 0 3px #08201a",
-      transition: "background 0.3s, color 0.3s, transform 0.3s",
-    },
-    "& .node[data-on] .dot": { color: "#052e22", background: EMERALD, transform: "scale(1.08)" },
-    "& .lbl": { fontSize: "11px", fontWeight: 700, whiteSpace: "nowrap", color: "rgba(236, 253, 245, 0.6)" },
-    "& .node[data-on] .lbl": { color: "#ecfdf5" },
-  },
-});
-
-const Pool = styled("div", {
-  base: {
-    position: "relative",
-    display: "flex",
-    flexDirection: "column",
-    gap: "8px",
-    padding: "14px",
-    borderRadius: "16px",
-    background: "#13131fb3",
-    boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.06)",
-    backdropFilter: "blur(8px)",
-    "& .row": { display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px" },
-    "& .label": { fontSize: "11px", fontWeight: 800, letterSpacing: "0.09em", textTransform: "uppercase", color: "rgba(236, 253, 245, 0.6)" },
-    "& .amt": { display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "13px", fontVariantNumeric: "tabular-nums" },
-    "& .amt b": { fontWeight: 800, color: "#ecfdf5" },
-    "& .amt span": { color: "rgba(226, 224, 245, 0.75)" },
-    "& .bar": { height: "8px", borderRadius: "999px", background: "rgba(255, 255, 255, 0.08)", overflow: "hidden" },
-    "& .fill": {
-      height: "100%",
-      borderRadius: "999px",
-      backgroundImage: "linear-gradient(90deg, #805fff, #bba8ff)",
-
-      transition: "width 0.9s cubic-bezier(.22,1,.36,1)",
-
-    },
-    "& .hint": { fontSize: "12px", color: "rgba(226, 224, 245, 0.8)", transition: "color 0.2s" },
-    "&[data-thanks] .hint": { color: "#fcd34d", fontWeight: 700 },
-    "& .wallet": {
-      display: "inline-flex",
-      alignItems: "center",
-      gap: "5px",
-      flexShrink: 0,
-      fontSize: "12px",
-      color: "rgba(226, 224, 245, 0.8)",
-      fontVariantNumeric: "tabular-nums",
-    },
-    "& .wallet b": { color: "#ecfdf5", fontWeight: 800 },
-    "& .wallet[data-short] b": { color: "#fca5a5" },
-    "& .give": { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", flexWrap: "wrap", marginTop: "4px" },
-    "& .chips": { display: "flex", gap: "6px", flexWrap: "wrap" },
-    "& .chip": {
-      minWidth: "52px",
-      height: "38px",
-      padding: "0 12px",
-      borderRadius: "10px",
-      border: "none",
-      cursor: "pointer",
-      fontSize: "13px",
-      fontWeight: 700,
-      color: "rgba(236, 253, 245, 0.8)",
-      background: "rgba(255, 255, 255, 0.07)",
-      transition: "background 0.15s, color 0.15s, transform 0.15s cubic-bezier(.34,1.56,.64,1)",
-      _hover: { background: "rgba(255, 255, 255, 0.12)", transform: "translateY(-1px)" },
-      _active: { transform: "scale(0.95)" },
-    },
-    "& .chip[data-on]": { color: "#221a41", background: "#c5b7ff" },
-    "& .chip.input": {
-      width: "96px",
-      outline: "none",
-      cursor: "text",
-      boxShadow: `inset 0 0 0 1.5px ${EMERALD}`,
-      color: "#ecfdf5",
-      fontVariantNumeric: "tabular-nums",
-      MozAppearance: "textfield",
-      "&::-webkit-inner-spin-button, &::-webkit-outer-spin-button": { WebkitAppearance: "none", margin: 0 },
-    },
-    "@media (prefers-reduced-motion: reduce)": { "& .fill": { animation: "none" } },
-  },
-});
-
-const BoostButton = styled("button", {
-  base: {
-    position: "relative",
-    overflow: "hidden",
-    display: "inline-flex",
-    alignItems: "center",
-    gap: "8px",
-    minHeight: "46px",
-    maxWidth: "100%",
-    justifyContent: "center",
-    flex: "1 1 auto",
-    padding: "0 6px 0 12px",
-    borderRadius: "14px",
-    border: "none",
-    cursor: "pointer",
-    fontWeight: 800,
-    fontSize: "14px",
-    color: "#fff",
-    background: "linear-gradient(180deg, #805cff, #6541d9)",
-    boxShadow: "inset 0 1px 0 #ffffff35",
-    transition: "transform 0.15s cubic-bezier(.34,1.56,.64,1), box-shadow 0.2s, filter 0.15s",
-    _hover: {
-      transform: "translateY(-1px)",
-      boxShadow: "inset 0 1px 0 #ffffff35",
-    },
-    _active: { transform: "scale(0.97)" },
-    _disabled: { cursor: "default", transform: "none", background: "#343444", color: "#cccbdc", boxShadow: "none" },
-    "& > img": { width: "24px", height: "24px", filter: "drop-shadow(0 2px 4px rgba(6, 78, 59, 0.35))" },
-    "& .price": {
-      display: "inline-flex",
-      alignItems: "center",
-      gap: "5px",
+      width: "34px",
       height: "34px",
-      marginLeft: "4px",
-      padding: "0 10px",
+      border: "none",
       borderRadius: "10px",
-      fontVariantNumeric: "tabular-nums",
-      color: "#ecfdf5",
-      background: "#21164e80",
+      cursor: "pointer",
+      color: "#fff",
+      background: "rgba(0, 0, 0, 0.5)",
+      _hover: { background: "rgba(0, 0, 0, 0.7)" },
     },
-    "& .sheen": {
-      position: "absolute",
-      top: 0,
-      bottom: 0,
-      left: 0,
-      width: "30%",
-      background: "linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.22), transparent)",
-      animation: "gangioSheen 3.6s ease-in-out infinite",
-      pointerEvents: "none",
+    "& .who": { position: "relative", display: "flex", alignItems: "flex-end", gap: "14px" },
+    "& .who > :first-child": {
+      flexShrink: 0,
+      borderRadius: "18px",
+      boxShadow: "0 0 0 5px var(--md-sys-color-surface-container)",
+      background: "var(--md-sys-color-surface-container)",
     },
-    "&[data-confirm]": {
-      color: "#ecfdf5",
-      background: "linear-gradient(180deg, #10b981, #047857)",
-      boxShadow: "0 0 0 1px rgba(110, 231, 183, 0.6), 0 8px 28px -6px rgba(16, 185, 129, 0.9)",
-    },
-    "&[data-confirm] .price": { color: "#064e3b", background: "#ecfdf5" },
+    "& .name": { flex: 1, minWidth: 0, display: "grid", gap: "2px" },
+    "& h2": { margin: 0, fontSize: "20px", fontWeight: 800, lineHeight: 1.2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+    "& .name span": { fontSize: "13px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& .gem": { width: "56px", height: "56px", flexShrink: 0, userSelect: "none" },
+    "& .next": { margin: "14px 0 0", fontSize: "13.5px", color: "var(--md-sys-color-on-surface-variant)" },
   },
 });
 
-const Block = styled("div", {
+const Buy = styled("section", {
   base: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "10px",
-    "& > h3": { fontSize: "11px", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.09em", color: "var(--md-sys-color-outline)" },
+    display: "grid",
+    gap: "14px",
+    padding: "18px 20px",
+    borderRadius: "18px",
+    background: "var(--md-sys-color-surface-container)",
+    boxShadow: "inset 0 0 0 1px color-mix(in srgb, #7C5CFF 45%, transparent)",
+    "& .pitch": { display: "grid", gap: "3px" },
+    "& strong": { display: "flex", alignItems: "center", gap: "8px", fontSize: "17px", fontWeight: 800 },
+    "& strong img": { width: "24px", height: "24px" },
+    "& .pitch span": { fontSize: "13.5px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& p": { margin: 0, fontSize: "11.5px", lineHeight: 1.45, color: "var(--md-sys-color-on-surface-variant)" },
+    "& p a": { color: "var(--md-sys-color-on-surface)", textDecoration: "underline" },
+    "& p.test": { fontWeight: 700 },
   },
 });
 
-const Boosters = styled("div", {
+/** One way to boost, drawn like a settings row */
+const Way = styled("div", {
   base: {
     display: "flex",
     flexWrap: "wrap",
-    gap: "6px",
-    "& .booster": {
+    alignItems: "center",
+    gap: "12px 14px",
+    padding: "14px 16px",
+    "& .pic": {
+      display: "grid",
+      placeItems: "center",
+      flexShrink: 0,
+      width: "38px",
+      height: "38px",
+      borderRadius: "12px",
+      background: "var(--md-sys-color-surface-container-high)",
+    },
+    "& .pic img": { width: "24px", height: "24px" },
+    "& .text": { flex: "1 1 180px", minWidth: 0, display: "grid", gap: "3px" },
+    "& .text strong": { fontSize: "14px", fontWeight: 700 },
+    "& .text span": { fontSize: "12.5px", lineHeight: 1.45, color: "var(--md-sys-color-on-surface-variant)" },
+    "& .num": { fontFamily: "var(--fonts-monospace, monospace)", fontSize: "13px", fontWeight: 600 },
+    "& .num i": { fontStyle: "normal", color: "var(--md-sys-color-outline)" },
+    "& .more": { flex: "1 1 100%", display: "grid", gap: "12px" },
+    "& .fill": { display: "flex", alignItems: "center", gap: "12px" },
+    // beside the levels, and on phones, the button takes a line of its own
+    "@container (min-width: 800px)": { "& > button": { flexBasis: "100%" } },
+    "@container (max-width: 460px)": { "& > button": { flexBasis: "100%" } },
+    "& .bar": { flex: 1, height: "6px", borderRadius: "3px", overflow: "hidden", background: "var(--md-sys-color-surface-container-highest)" },
+    "& .bar i": { display: "block", height: "100%", borderRadius: "inherit", background: "#7C5CFF", transition: "width 0.7s cubic-bezier(.23, 1, .32, 1)" },
+    "& .give": { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px" },
+    "& .chip": {
+      height: "36px",
+      padding: "0 12px",
+      border: "none",
+      borderRadius: "10px",
+      outline: "none",
+      cursor: "pointer",
+      fontFamily: "var(--fonts-monospace, monospace)",
+      fontSize: "13px",
+      fontWeight: 600,
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "var(--md-sys-color-surface-container-high)",
+      _hover: { color: "var(--md-sys-color-on-surface)", background: "var(--md-sys-color-surface-container-highest)" },
+      _focusVisible: { boxShadow: "inset 0 0 0 2px #7C5CFF" },
+    },
+    "& .chip.words": { fontFamily: "inherit" },
+    "& .chip[data-on]": { color: "var(--md-sys-color-on-surface)", boxShadow: "inset 0 0 0 2px #7C5CFF" },
+    "& input.chip": { width: "104px", cursor: "text", color: "var(--md-sys-color-on-surface)", boxShadow: "inset 0 0 0 2px #7C5CFF" },
+    "& .give > :last-child": { marginLeft: "auto" },
+    "& small": { display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& small b": { fontFamily: "var(--fonts-monospace, monospace)", color: "var(--md-sys-color-on-surface)" },
+    "& small[data-short] b": { color: "var(--md-sys-color-error)" },
+  },
+});
+
+const Act = styled("button", {
+  base: {
+    flexShrink: 0,
+    height: "36px",
+    padding: "0 16px",
+    border: "none",
+    borderRadius: "10px",
+    cursor: "pointer",
+    font: "inherit",
+    fontSize: "13.5px",
+    fontWeight: 700,
+    color: "var(--md-sys-color-on-surface)",
+    background: "var(--md-sys-color-surface-container-highest)",
+    transition: "filter 0.12s",
+    _hover: { filter: "brightness(1.1)" },
+    _focusVisible: { outline: "2px solid #7C5CFF", outlineOffset: "2px" },
+    "&[data-main]": { color: "#fff", background: "#7C5CFF" },
+    "&[data-main][data-confirm]": { background: "#10b981" },
+    _disabled: { opacity: 0.5, cursor: "default", filter: "none" },
+  },
+});
+
+/** The levels as an elevator: one stop per level, the rail fills as boosts come in */
+const Ladder = styled("ol", {
+  base: {
+    margin: 0,
+    padding: "18px 18px 4px",
+    listStyle: "none",
+    borderRadius: "18px",
+    background: "var(--md-sys-color-surface-container)",
+    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 5%, transparent)",
+    "& > li": { display: "flex", gap: "16px" },
+    "& .rail": { display: "flex", flexDirection: "column", alignItems: "center", flexShrink: 0, width: "48px" },
+    "& .rail img": { width: "48px", height: "48px", userSelect: "none" },
+    "& > li:not([data-on]) .rail img": { filter: "grayscale(1)", opacity: 0.45 },
+    "& .line": {
+      flex: 1,
+      width: "4px",
+      margin: "8px 0",
+      borderRadius: "2px",
+      overflow: "hidden",
+      background: "var(--md-sys-color-surface-container-highest)",
+    },
+    "& .line i": {
+      display: "block",
+      height: "100%",
+      borderRadius: "inherit",
+      background: "#7C5CFF",
+      transformOrigin: "center top",
+      transition: "transform 0.7s cubic-bezier(.23, 1, .32, 1)",
+    },
+    "& .stop": { flex: 1, minWidth: 0, paddingBottom: "24px" },
+    "& > li:last-child .stop": { paddingBottom: "14px" },
+    "& .top": { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", minHeight: "48px" },
+    "& .top > div": { display: "grid", gap: "1px" },
+    "& strong": { fontSize: "16px", fontWeight: 800, lineHeight: 1.25 },
+    "& .top span": { fontSize: "12.5px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& em": { flexShrink: 0, fontStyle: "normal", fontSize: "12px", fontWeight: 600, color: "var(--md-sys-color-on-surface-variant)" },
+    "& em.here": { padding: "4px 9px", borderRadius: "8px", fontWeight: 700, color: "#fff", background: "#7C5CFF" },
+    "& ul": {
+      display: "grid",
+      gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))",
+      gap: "14px 16px",
+      margin: "12px 0 0",
+      padding: 0,
+      listStyle: "none",
+    },
+    "& ul li": { display: "flex", alignItems: "flex-start", gap: "11px" },
+    "& .what": { display: "grid", gap: "2px", minWidth: 0 },
+    "& .what b": { fontSize: "13.5px", fontWeight: 700, lineHeight: 1.3 },
+    "& .what small": { fontSize: "12px", lineHeight: 1.4, color: "var(--md-sys-color-on-surface-variant)" },
+    "& .plus": { margin: "6px 0 0", fontSize: "12.5px", color: "var(--md-sys-color-on-surface-variant)" },
+    "& .ic": {
+      display: "grid",
+      placeItems: "center",
+      flexShrink: 0,
+      width: "36px",
+      height: "36px",
+      borderRadius: "11px",
+      color: "#fff",
+      background: "#7C5CFF",
+    },
+    "& > li:not([data-on]) ul li": { color: "var(--md-sys-color-on-surface-variant)" },
+    "& > li:not([data-on]) .ic": { color: "var(--md-sys-color-on-surface-variant)", background: "var(--md-sys-color-surface-container-highest)" },
+  },
+});
+
+const People = styled("div", {
+  base: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "8px",
+    "& .one": {
       display: "inline-flex",
       alignItems: "center",
       gap: "8px",
-      padding: "4px 12px 4px 4px",
-      borderRadius: "999px",
-      fontSize: "13px",
+      padding: "6px 12px 6px 6px",
+      borderRadius: "10px",
+      fontSize: "13.5px",
       fontWeight: 600,
       background: "var(--md-sys-color-surface-container)",
-      animation: "gangioFadeUp 0.3s ease-out both",
     },
-    "& .booster .who": { lineHeight: 1.5 },
-    "& .booster .gave": {
-      display: "inline-flex",
-      alignItems: "center",
-      gap: "3px",
-      fontSize: "11px",
-      fontWeight: 700,
-      fontVariantNumeric: "tabular-nums",
-      color: "var(--md-sys-color-outline)",
-    },
-    "& .booster .bb": { width: "16px", height: "16px", filter: "drop-shadow(0 0 4px rgba(52, 211, 153, 0.6))" },
+    "& small": { display: "inline-flex", alignItems: "center", gap: "4px", fontFamily: "var(--fonts-monospace, monospace)", fontSize: "12px", color: "var(--md-sys-color-outline)" },
   },
 });
 
-const Tiers = styled("div", {
-  base: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: "10px" },
-});
-
-const Tier = styled("div", {
-  base: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "12px",
-    padding: "14px",
-    borderRadius: "18px",
-    background: "var(--md-sys-color-surface-container)",
-    boxShadow: "inset 0 0 0 1px transparent",
-    animation: "gangioFadeUp 0.35s ease-out both",
-    transition: "transform 0.2s, box-shadow 0.2s, background 0.2s",
-    _hover: { transform: "translateY(-2px)", background: "var(--md-sys-color-surface-container-high)" },
-    "& .top": { display: "flex", alignItems: "center", gap: "10px" },
-    "& .top img": { width: "30px", height: "30px", filter: "grayscale(1) opacity(0.45)", transition: "filter 0.3s" },
-    "& .top > div": { flex: 1, minWidth: 0, display: "flex", flexDirection: "column" },
-    "& strong": { fontSize: "14px", fontWeight: 800, whiteSpace: "nowrap" },
-    "& .top > div > span": { fontSize: "12px", color: "var(--md-sys-color-outline)", whiteSpace: "nowrap" },
-    "& .state": {
-      display: "inline-flex",
-      alignItems: "center",
-      gap: "3px",
-      fontSize: "11px",
-      fontWeight: 700,
-      whiteSpace: "nowrap",
-      color: "var(--md-sys-color-outline)",
-    },
-    "& ul": { display: "flex", flexDirection: "column", gap: "8px", listStyle: "none", margin: 0, padding: 0 },
-    "& li": { display: "flex", alignItems: "center", gap: "9px", fontSize: "13px", color: "var(--md-sys-color-on-surface-variant)" },
-    "& li > span:first-child": { color: "var(--md-sys-color-outline)" },
-    "&[data-on] .top img": { filter: "drop-shadow(0 3px 8px rgba(16, 185, 129, 0.5))" },
-    "&[data-on] .state": { color: EMERALD },
-    "&[data-on] li": { color: "var(--md-sys-color-on-surface)" },
-    "&[data-on] li > span:first-child": { color: EMERALD },
-    "&[data-current]": { boxShadow: `inset 0 0 0 1.5px ${EMERALD}`, background: "rgba(16, 185, 129, 0.08)" },
-  },
-});
-
-const VanityRow = styled("div", {
+const Vanity = styled("div", {
   base: {
     display: "flex",
     alignItems: "center",
-    gap: "6px",
+    gap: "4px",
     padding: "5px 5px 5px 14px",
-    borderRadius: "14px",
+    borderRadius: "12px",
     background: "var(--md-sys-color-surface-container-high)",
-    boxShadow: "inset 0 0 0 1px transparent",
-    transition: "box-shadow 0.15s",
-    "&:focus-within": { boxShadow: `inset 0 0 0 1px ${EMERALD}` },
-    "& .prefix": { fontSize: "13px", color: "var(--md-sys-color-outline)", whiteSpace: "nowrap" },
-    "& input": {
-      flex: 1,
-      minWidth: 0,
-      border: "none",
-      outline: "none",
-      background: "transparent",
-      color: "inherit",
-      fontSize: "14px",
-      fontWeight: 700,
-    },
-  },
-});
-
-
-const SaveButton = styled("button", {
-  base: {
-    padding: "8px 16px",
-    borderRadius: "10px",
-    border: "none",
-    cursor: "pointer",
-    fontWeight: 700,
-    fontSize: "13px",
-    color: "#052e22",
-    background: EMERALD,
-    transition: "transform 0.12s, opacity 0.15s",
-    _active: { transform: "scale(0.96)" },
-    _disabled: { opacity: 0.35, cursor: "default" },
+    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
+    "&:focus-within": { boxShadow: "inset 0 0 0 2px #7C5CFF" },
+    "& > span": { fontSize: "13px", color: "var(--md-sys-color-outline)", whiteSpace: "nowrap" },
+    "& input": { flex: 1, minWidth: 0, border: "none", outline: "none", font: "inherit", fontSize: "14px", fontWeight: 700, color: "inherit", background: "transparent" },
   },
 });
 
@@ -994,6 +1008,19 @@ const ErrorText = styled("div", {
   base: { fontSize: "13px", fontWeight: 600, color: "var(--md-sys-color-error)" },
 });
 
+const Legal = styled("p", {
+  base: {
+    margin: 0,
+    // belongs to the row above it, so no line between them
+    borderTop: "none !important",
+    padding: "0 16px 14px",
+    fontSize: "12px",
+    lineHeight: 1.5,
+    color: "var(--md-sys-color-outline)",
+    "& a": { color: "inherit", textDecoration: "underline" },
+  },
+});
+
 const Muted = styled("div", {
-  base: { fontSize: "12px", color: "var(--md-sys-color-outline)" },
+  base: { fontSize: "12.5px", color: "var(--md-sys-color-outline)" },
 });

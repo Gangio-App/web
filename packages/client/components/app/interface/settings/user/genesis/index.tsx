@@ -180,6 +180,8 @@ export function GenesisSettings() {
       return t`${amount} Gang Coins`;
     }
     switch (kind) {
+      case "boost_30d":
+        return t`Server boost · 30 days`;
       case "gift_genesis_1m":
         return t`Genesis gift · 1 month`;
       case "gift_genesis_12m":

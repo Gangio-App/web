@@ -4,7 +4,9 @@ import { Trans } from "@lingui-solid/solid/macro";
 import dayjs from "dayjs";
 import { Server } from "stoat.js";
 
+import { openWelcome } from "@revolt/app/interface/WelcomeScreen";
 import { useClient } from "@revolt/client";
+import { perksFor } from "@revolt/common/lib/gangio";
 import { useModals } from "@revolt/modal";
 import { useState } from "@revolt/state";
 import { Column, Text, Time } from "@revolt/ui";
@@ -13,6 +15,7 @@ import MdAlternateEmail from "@material-design-icons/svg/outlined/alternate_emai
 import MdAdd from "@material-design-icons/svg/outlined/add.svg?component-solid";
 import MdFolder from "@material-design-icons/svg/outlined/create_new_folder.svg?component-solid";
 import MdBoost from "@material-design-icons/svg/outlined/rocket_launch.svg?component-solid";
+import MdWave from "@material-design-icons/svg/outlined/waving_hand.svg?component-solid";
 import MdHide from "@material-design-icons/svg/outlined/visibility_off.svg?component-solid";
 import MdBadge from "@material-design-icons/svg/outlined/badge.svg?component-solid";
 import MdFace from "@material-design-icons/svg/outlined/face.svg?component-solid";
@@ -289,6 +292,11 @@ export function ServerContextMenu(props: { server: Server }) {
         </ContextMenuButton>
         <ContextMenuButton icon={MdFolder} onClick={() => openModal({ type: "create_category", server: props.server })}>
           <Trans>Create category</Trans>
+        </ContextMenuButton>
+      </Show>
+      <Show when={perksFor(props.server.id)?.welcome}>
+        <ContextMenuButton icon={MdWave} onClick={() => openWelcome(props.server)}>
+          <Trans>Welcome screen</Trans>
         </ContextMenuButton>
       </Show>
       <ContextMenuButton icon={MdBoost} onClick={() => openModal({ type: "server_boost", server: props.server })}>

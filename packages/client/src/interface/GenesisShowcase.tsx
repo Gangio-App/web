@@ -373,7 +373,7 @@ export function PerkShowcase(props: { monthlyCoins: number; boostSlots: number }
 
       <div class="tile boosts" ref={tilt} data-tilt="5">
         <div class="visual">
-          <img src="/assets/web/boosted.webp" alt="" />
+          <img src="/assets/web/boost.svg" alt="" />
           <span class="count">×{props.boostSlots}</span>
         </div>
         <div class="text">
@@ -1116,7 +1116,7 @@ export function BoostSlots(props: { slots: (string | null)[] }) {
             <span class="icon">
               <Show
                 when={server(id)}
-                fallback={<img src="/assets/web/boosted.webp" alt="" draggable={false} />}
+                fallback={<img src="/assets/web/boost.svg" alt="" draggable={false} />}
               >
                 {(s) => (
                   <Show when={s().animatedIconURL} fallback={<b>{s().name.slice(0, 1)}</b>}>

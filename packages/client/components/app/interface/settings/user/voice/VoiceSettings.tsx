@@ -8,7 +8,7 @@ import { useGenesisTier } from "@revolt/app/interface/GenesisIcon";
 import { useClient } from "@revolt/client";
 import { useModals } from "@revolt/modal";
 import { useNavigate } from "@revolt/routing";
-import { GENESIS_FRAME_RATES, GENESIS_SCREEN_RESOLUTIONS, useVoice } from "@revolt/rtc";
+import { useVoice } from "@revolt/rtc";
 import type { ScreenShareFrameRate, ScreenSharePreset, ScreenShareResolution } from "@revolt/rtc";
 import { useState } from "@revolt/state";
 import { Column } from "@revolt/ui";
@@ -300,7 +300,7 @@ function ScreenShareSettings() {
   ];
   const rates: ScreenShareFrameRate[] = [60, 30, 24, 15];
   const locked = (r?: ScreenShareResolution, f?: ScreenShareFrameRate) =>
-    !hasGenesis() && ((!!r && GENESIS_SCREEN_RESOLUTIONS.includes(r)) || (!!f && GENESIS_FRAME_RATES.includes(f)));
+    !hasGenesis() && ((!!r && voice.locked(r)) || (!!f && voice.locked(f)));
   const genesis = () => {
     closeAll();
     navigate("/genesis");

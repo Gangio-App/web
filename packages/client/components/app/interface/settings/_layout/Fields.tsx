@@ -21,7 +21,7 @@ export function TextInput(
         <div class="foot">
           <span>{local.hint}</span>
           <Show when={local.count !== undefined && rest.maxLength}>
-            <span>
+            <span class="num">
               {local.count}/{rest.maxLength}
             </span>
           </Show>
@@ -47,7 +47,7 @@ export function TextArea(
       <Show when={local.count !== undefined && rest.maxLength}>
         <div class="foot">
           <span />
-          <span>
+          <span class="num">
             {local.count}/{rest.maxLength}
           </span>
         </div>
@@ -92,6 +92,7 @@ const FieldBase = styled("div", {
     "& label": { fontSize: "12px", fontWeight: 800, letterSpacing: "0.02em", color: "var(--md-sys-color-on-surface-variant)" },
     "& input, & textarea": field,
     "& textarea": { minHeight: "88px", resize: "vertical", lineHeight: 1.45 },
+    "& .num": { fontFamily: "var(--fonts-monospace, monospace)" },
     "& .foot": { display: "flex", justifyContent: "space-between", fontSize: "11.5px", color: "var(--md-sys-color-outline)" },
   },
 });

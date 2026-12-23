@@ -90,7 +90,13 @@ const Row = styled("div", {
     "& .text span": { fontSize: "12.5px", lineHeight: 1.45, color: "var(--md-sys-color-on-surface-variant)" },
     "& .control": { flexShrink: 0, display: "flex", alignItems: "center", gap: "8px" },
     "& .below": { paddingLeft: "52px" },
-    "@media (max-width: 768px)": { "& .below": { paddingLeft: 0 } },
+    "@media (max-width: 768px)": {
+      "& .below": { paddingLeft: 0 },
+      // a wide control (a dropdown) goes under the text instead of squeezing it
+      "& .main": { flexWrap: "wrap" },
+      "& .text": { flex: "1 1 170px" },
+      "& .control": { marginLeft: "auto" },
+    },
   },
 });
 

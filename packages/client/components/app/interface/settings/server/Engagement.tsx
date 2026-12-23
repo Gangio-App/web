@@ -293,7 +293,7 @@ const fieldBase = {
   borderRadius: "10px",
   boxShadow: "inset 0 0 0 1.5px transparent",
   transition: "box-shadow 0.15s",
-  _focus: { boxShadow: "inset 0 0 0 1.5px #10b981" },
+  _focus: { boxShadow: "inset 0 0 0 2px var(--md-sys-color-primary)" },
 } as const;
 
 const TextArea = styled("label", {
@@ -379,7 +379,7 @@ const AddButton = styled("button", {
     color: "var(--md-sys-color-on-surface-variant)",
     background: "transparent",
     transition: "border-color 0.15s, color 0.15s",
-    _hover: { borderColor: "#10b981", color: "#10b981" },
+    _hover: { borderColor: "var(--md-sys-color-primary)", color: "var(--md-sys-color-primary)" },
   },
 });
 

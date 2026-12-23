@@ -168,6 +168,24 @@ export function ContentSocial() {
         </SettingsCard>
       </SettingsSection>
 
+      <SettingsSection id="joining" title={<Trans>Joining servers</Trans>}>
+        <SettingsCard>
+          <SettingsRow
+            icon="waving_hand"
+            title={<Trans>Welcome screens</Trans>}
+            description={<Trans>Show a server's welcome screen once, the first time you open it.</Trans>}
+            control={
+              <Toggle
+                label={t`Welcome screens`}
+                checked={prefs()?.welcome_screens ?? true}
+                disabled={!prefs() || saving()}
+                onChange={(v) => set({ welcome_screens: v })}
+              />
+            }
+          />
+        </SettingsCard>
+      </SettingsSection>
+
       <SettingsSection
         id="people"
         title={<Trans>Ignore & block</Trans>}

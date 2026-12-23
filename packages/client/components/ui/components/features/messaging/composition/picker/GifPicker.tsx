@@ -2,6 +2,7 @@ import {
   For,
   Match,
   Show,
+  Suspense,
   Switch,
   createMemo,
   createSignal,
@@ -63,11 +64,22 @@ export function GifPicker() {
           ) : undefined
         }
       />
-      <Switch fallback={<Categories open={open} />}>
-        <Match when={query()}>
-          <GifSearch query={query()} />
-        </Match>
-      </Switch>
+      {/* the search box stays while GIFs load */}
+      <Suspense
+        fallback={
+          <Scroller>
+            <Tiles>
+              <Skeleton count={8} />
+            </Tiles>
+          </Scroller>
+        }
+      >
+        <Switch fallback={<Categories open={open} />}>
+          <Match when={query()}>
+            <GifSearch query={query()} />
+          </Match>
+        </Switch>
+      </Suspense>
     </Stack>
   );
 }

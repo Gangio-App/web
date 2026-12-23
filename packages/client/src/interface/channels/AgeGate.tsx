@@ -1,4 +1,4 @@
-import { JSXElement, Match, Show, Suspense, Switch } from "solid-js";
+import { JSXElement, Match, Show, Switch } from "solid-js";
 
 import { Trans } from "@lingui-solid/solid/macro";
 import { useQuery } from "@tanstack/solid-query";
@@ -28,14 +28,16 @@ interface Props {
  *
  * The check is only created where it applies: set up for every channel, its
  * cancelled query kept each closed page in memory.
+ *
+ * No Suspense around the content: it would swap the whole chat for a spinner
+ * whenever anything inside it loads (GIFs, polls, gifts), as if the page
+ * refreshed.
  */
 export function AgeGate(props: Props) {
   return (
-    <Suspense fallback={<CircularProgress />}>
-      <Show when={props.enabled} fallback={props.children}>
-        <Gate {...props} />
-      </Show>
-    </Suspense>
+    <Show when={props.enabled} fallback={props.children}>
+      <Gate {...props} />
+    </Show>
   );
 }
 
@@ -63,11 +65,13 @@ function Gate(props: Props) {
 
   return (
     <Switch fallback={props.children}>
+      <Match when={geoQuery.isLoading}>
+        <CircularProgress />
+      </Match>
       <Match
         when={
+          geoQuery.isError ||
           !geoQuery.data ||
-          geoQuery.isLoading ||
-          geoQuery.error ||
           geoQuery.data.isAgeRestrictedGeo
         }
       >

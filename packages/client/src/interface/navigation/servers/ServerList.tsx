@@ -1,4 +1,4 @@
-import { Accessor, For, JSX, Show, createMemo, createSignal } from "solid-js";
+import { Accessor, For, JSX, Show, createMemo, createSignal, useContext } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { Channel, Server, User } from "stoat.js";
@@ -19,6 +19,7 @@ import { CountPill } from "@revolt/ui/components/design/Unreads";
 import { Tooltip } from "../../../../components/ui/components/floating";
 import { FolderRail, DownloadMenu } from "./FolderRail";
 
+import { MobileMenu } from "../MobileMenu";
 import { UserMenu } from "./UserMenu";
 import { frameFor } from "@revolt/common/lib/gangio";
 import { SolidIcon } from "@revolt/ui/components/utils/SolidIcon";
@@ -69,6 +70,7 @@ interface Props {
  */
 export const ServerList = (props: Props) => {
   const state = useState();
+  const phone = useContext(MobileMenu);
   // fetch hover-card counts up front so the first hover already has them
   setTimeout(() => loadServerCounts(state.auth.getSession()?.token, props.orderedServers.map((s) => s.id)), 1500);
   const client = useClient();
@@ -274,7 +276,7 @@ export const ServerList = (props: Props) => {
                 })}
                 use:floating={props.menuGenerator(entry.item)}
               >
-                <a draggable={false} href={state.layout.getLastActiveServerPath(entry.item.id)}>
+                <a draggable={false} href={phone?.mobile() ? `/server/${entry.item.id}` : state.layout.getLastActiveServerPath(entry.item.id)}>
                   <Avatar
                     shape="rounded-square"
                     size={42}

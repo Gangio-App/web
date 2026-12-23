@@ -59,6 +59,7 @@ import {
 } from "@revolt/ui";
 import { VoiceTime } from "../../VoiceTime";
 import { VoiceChannelPreview } from "@revolt/ui/components/features/voice/VoiceChannelPreview";
+import { SeatCount } from "./SeatCount";
 import { VoiceHoverCard } from "./VoiceHoverCard";
 import { createDragHandle } from "@revolt/ui/components/utils/Draggable";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
@@ -397,7 +398,7 @@ function ServerInfo(
           openModal({ type: "server_boost", server: props.server });
         }}
       >
-        <img src="/assets/web/boosted.webp" alt="" draggable={false} />
+        <img src="/assets/web/boost.svg" alt="" draggable={false} />
         <Show
           when={serverBoostLevel(props.server.id)}
           fallback={
@@ -1175,9 +1176,7 @@ function Entry(
             <VoiceTime channel={props.channel} />
           </Show>
           <Show when={props.channel.isVoice && props.channel.voiceLimit}>
-            <small style={{"font-variant-numeric":"tabular-nums","font-size":"12px","white-space":"nowrap"}}>
-              {props.channel.voiceParticipants.size} / {props.channel.voiceLimit}
-            </small>
+            <SeatCount used={props.channel.voiceParticipants.size} limit={props.channel.voiceLimit!} />
           </Show>
           <Show when={alertState()}>
             <span class="alert">

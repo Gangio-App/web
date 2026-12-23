@@ -3,9 +3,11 @@ import {
   Show,
   Switch,
   createEffect,
+  createMemo,
   createSignal,
   on,
   onCleanup,
+  useContext,
 } from "solid-js";
 
 import { css, cva } from "styled-system/css";
@@ -42,6 +44,7 @@ import { MessageComposition } from "./Composition";
 import { isRequestChannel } from "@revolt/common/lib/messageRequests";
 import { RequestBar } from "../../MessageRequests";
 import { ThreadPanel } from "../Threads";
+import { MobileMenu } from "../../navigation/MobileMenu";
 import { MemberSidebar } from "./MemberSidebar";
 import { TextSearchSidebar } from "./TextSearchSidebar";
 import { parseSearch } from "./searchFilters";
@@ -69,6 +72,7 @@ export type SidebarState =
  */
 export function TextChannel(props: ChannelPageProps) {
   const state = useState();
+  const phone = useContext(MobileMenu);
   const client = useClient();
   const voice = useVoice();
 
@@ -157,27 +161,62 @@ export function TextChannel(props: ChannelPageProps) {
     ),
   );
 
-  // Like micup's "sticky unread": the channel gets marked read on the server as
-  // soon as you look at it, but the line and the bar stay where your unread
-  // messages began for the whole visit. They only go when you leave the
-  // channel or press "Mark as read", so nothing jumps around while you read.
-  let markerFromBackground = false;
+  // The channel gets marked read on the server as soon as you look at it. The
+  // line stays where your unread messages began, so nothing jumps while you
+  // read; the bar goes once you have seen that line. Both only ever cover what
+  // came in while you weren't looking, not what arrives while you are here.
+  const [newUntil, setNewUntil] = createSignal<string>();
+  const [seen, setSeen] = createSignal(false);
   createEffect(
     on(
       () => props.channel.id,
-      () => (markerFromBackground = false),
+      () => {
+        setSeen(false);
+        setNewUntil(props.channel.lastMessageId);
+      },
     ),
   );
 
-  /** Messages after the marker that are loaded here (at least this many are new) */
-  const newCount = () => {
+  const loadedNew = createMemo(() => {
     const from = lastId();
-    if (!from) return 0;
-    const me = client().user?.id;
+    const until = newUntil();
+    if (!from || !until) return [];
     return client().messages.filter(
-      (m) => m.channelId === props.channel.id && m.id > from && m.authorId !== me,
-    ).length;
-  };
+      (m) => m.channelId === props.channel.id && m.id > from && m.id <= until,
+    );
+  });
+  /** Messages after the marker that are loaded here (at least this many are new) */
+  const newCount = () => loadedNew().filter((m) => !m.author?.self).length;
+  /** Nothing but our own messages, sent from another device: not news to us */
+  const onlyOwn = () => loadedNew().length > 0 && newCount() === 0;
+  const barFrom = () => (seen() || onlyOwn() ? undefined : lastId());
+
+  // the bar has done its job after the line was on screen for two seconds, when
+  // you wrote something, or after a while at the bottom of the chat
+  createEffect(() => {
+    if (!barFrom()) return;
+    let looks = 0;
+    let atBottom = 0;
+    const timer = setInterval(() => {
+      if (!document.hasFocus()) return;
+      const last = props.channel.lastMessage;
+      if (last?.author?.self && last.id > (newUntil() ?? "")) return setSeen(true);
+      if (atEndRef?.() && ++atBottom >= 30) return setSeen(true);
+      const box = document.querySelector("[data-new-line]")?.getBoundingClientRect();
+      const visible = box && box.height > 0 && box.top >= 0 && box.bottom <= window.innerHeight;
+      looks = visible ? looks + 1 : 0;
+      if (looks >= 4) setSeen(true);
+    }, 500);
+    onCleanup(() => clearInterval(timer));
+  });
+
+  // leaving the window with everything seen: start clean, so coming back only
+  // marks what arrived in between
+  function onBlur() {
+    if (seen() || onlyOwn()) setLastId(undefined);
+  }
+  window.addEventListener("blur", onBlur);
+  onCleanup(() => window.removeEventListener("blur", onBlur));
 
   // Mark channel as read whenever it is marked as unread
   createEffect(
@@ -192,10 +231,11 @@ export function TextChannel(props: ChannelPageProps) {
           } else {
             // otherwise mark this location as the last read location
             if (!lastId()) {
-              markerFromBackground = true;
+              setSeen(false);
               // (taking away one second from the seed)
               setLastId(ulid(decodeTime(props.channel.lastMessageId!) - 1));
             }
+            setNewUntil(props.channel.lastMessageId);
           }
         }
       },
@@ -292,7 +332,7 @@ export function TextChannel(props: ChannelPageProps) {
               <BelowFloatingHeader>
                 <div>
                   <NewMessages
-                    lastId={lastId}
+                    lastId={barFrom}
                     count={newCount()}
                     jumpBack={() => navigate(lastId()!)}
                     dismiss={() => {
@@ -308,7 +348,7 @@ export function TextChannel(props: ChannelPageProps) {
                         position: "absolute",
                         left: 0,
                         right: 0,
-                        top: lastId() ? "44px" : "0",
+                        top: barFrom() ? "44px" : "0",
                         display: "block",
                         "pointer-events": "none",
                       }}
@@ -327,7 +367,7 @@ export function TextChannel(props: ChannelPageProps) {
 
           <Messages
             channel={props.channel}
-            lastReadId={lastId}
+            lastReadId={() => (onlyOwn() ? undefined : lastId())}
             pendingMessages={(pendingProps) => (
               <DraftMessages
                 channel={props.channel}
@@ -417,14 +457,21 @@ export function TextChannel(props: ChannelPageProps) {
         <Show
           when={
             sidebarState().state !== "thread" &&
-            ((state.layout.getSectionState(
-              LAYOUT_SECTIONS.MEMBER_SIDEBAR,
-              true,
-            ) &&
+            (((phone?.mobile()
+              ? phone.members()
+              : state.layout.getSectionState(LAYOUT_SECTIONS.MEMBER_SIDEBAR, true)) &&
               props.channel.type !== "SavedMessages") ||
             sidebarState().state !== "default")
           }
         >
+          <Show when={phone?.mobile()}>
+            <Shade
+              onClick={() => {
+                phone!.setMembers(false);
+                setSidebarState({ state: "default" });
+              }}
+            />
+          </Show>
           <div
             ref={sidebarScrollTargetElement}
             use:scrollable={{
@@ -502,6 +549,11 @@ const Content = styled("div", {
 /**
  * Base styles
  */
+/** Behind the member list on phones; tapping it closes the list */
+const Shade = styled("div", {
+  base: { position: "absolute", inset: 0, zIndex: 19, background: "rgba(0, 0, 0, 0.5)", animation: "gangioFade 0.16s ease-out" },
+});
+
 const sidebar = cva({
   base: {
     flexShrink: 0,

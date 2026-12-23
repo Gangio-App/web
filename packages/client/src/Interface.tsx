@@ -50,11 +50,13 @@ const Interface = (props: { children: JSX.Element }) => {
   const viewport = matchMedia("(max-width: 768px)");
   const [mobile, setMobile] = createSignal(viewport.matches);
   const [browsing, setBrowsing] = createSignal(false);
+  const [members, setMembers] = createSignal(false);
   const resize = () => { setMobile(viewport.matches); };
   viewport.addEventListener("change", resize);
   onCleanup(() => viewport.removeEventListener("change", resize));
   createEffect(() => {
     const path = location.pathname;
+    setMembers(false);
     setBrowsing(mobile() && /^\/(?:app|server\/[^/]+)\/?$/.test(path));
   });
   let edge: {x:number; y:number} | undefined;
@@ -286,7 +288,7 @@ const Interface = (props: { children: JSX.Element }) => {
           </Match>
           <Match when={lifecycle.loadedOnce()}>
             <PolicyNotice />
-            <MobileMenu.Provider value={{ mobile, open: () => setBrowsing(true) }}>
+            <MobileMenu.Provider value={{ mobile, open: () => setBrowsing(true), members, setMembers }}>
             <Layout
               onTouchStart={e => {
                 const touch=e.touches[0];

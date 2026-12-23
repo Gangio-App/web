@@ -987,7 +987,7 @@ export const boosterStep = (months: number) => BOOSTER_STEPS.filter((m) => month
 /** CSS filter that tints the booster gem for its tenure */
 export const boosterFilter = (months: number) => {
   const step = boosterStep(months);
-  return `hue-rotate(${BOOSTER_HUES[step]}deg) saturate(${1 + step * 0.06}) drop-shadow(0 0 ${2 + step * 0.8}px rgba(255, 255, 255, ${0.15 + step * 0.06}))`;
+  return `hue-rotate(${BOOSTER_HUES[step]}deg) saturate(${1 + step * 0.06})`;
 };
 
 export async function refreshBoosters() {
@@ -1080,6 +1080,10 @@ export async function savePerks(
   await refreshPerks(server);
   return r;
 }
+
+/** Should the welcome screen open? Our server says yes once per server, so it can't come back on another device */
+export const shouldWelcome = (token: string | undefined, server: string) =>
+  socialCall<{ show: boolean }>("perks/welcome-show", token, { server });
 
 /** Pick which of the offered roles you want (the rest are removed) */
 export const pickWelcomeRoles = (token: string | undefined, server: string, roles: string[]) =>
@@ -1470,6 +1474,8 @@ export interface PrivacyPrefs {
   fr_server_members: boolean;
   /** Who can see your bio and banner */
   profile_visibility: "Everyone" | "Friends" | "Nobody";
+  /** Greet you with a server's welcome screen when you join */
+  welcome_screens: boolean;
 }
 
 /** users.flags bits the API reads for private profiles */

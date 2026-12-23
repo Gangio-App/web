@@ -7,7 +7,7 @@ import { styled } from "styled-system/jsx";
 import { BOOST_TIERS, ServerPerks, UPLOAD_LIMITS } from "@revolt/common/lib/gangio";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
-const BOOST_BADGE = "/assets/web/boosted.webp";
+const BOOST_BADGE = "/assets/web/boost.svg";
 
 /**
  * Where a server is on the way to its next boost level

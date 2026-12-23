@@ -36,6 +36,19 @@ export class ChannelUnreadCollection extends ClassCollection<
           if (mention > lastMessageId) messageMentionIds.add(mention);
         }
       }
+
+      // read here moments ago, but the server hasn't saved it (or never got it)
+      const recent = this.client.options.readMemory?.load() ?? {};
+      for (const [id, messageId] of Object.entries(recent)) {
+        const channel = this.client.channels.get(id);
+        if (!channel || (this.get(id)?.lastMessageId ?? "") >= messageId) {
+          continue;
+        }
+        this.markRead(id, messageId);
+        void this.client.api
+          .put(`/channels/${id}/ack/${messageId as ""}`)
+          .catch(() => {});
+      }
     });
   }
 

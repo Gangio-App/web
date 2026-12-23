@@ -18,7 +18,11 @@ import { SettingsConfiguration, SettingsEntry, SettingsList } from ".";
 import { SettingsContent } from "./_layout/Content";
 import { SettingsSidebar, useClassicSettings } from "./_layout/Sidebar";
 import { SettingsSidebarClassic } from "./_layout/SidebarClassic";
+import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
+
+import { IconButton } from "@revolt/ui";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 export interface SettingsProps {
   /**
@@ -61,7 +65,10 @@ export function Settings(props: SettingsProps & SettingsConfiguration<never>) {
   const [transition, setTransition] =
     createSignal<SettingsTransition>("normal");
 
-  const [isMobile, setIsMobile] = createSignal(false);
+  const { t } = useLingui();
+  const [isMobile, setIsMobile] = createSignal(
+    typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches,
+  );
   // backup: the old sidebar, switchable from Advanced
   const classic = useClassicSettings();
 
@@ -141,6 +148,19 @@ export function Settings(props: SettingsProps & SettingsConfiguration<never>) {
       <MemoisedList context={props.context} list={props.list}>
         {(list) => (
           <Layout onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+            {/* on phones the menu is a page of its own, so it needs its own way out */}
+            <Show when={isMobile() && !page()}>
+              <PhoneBar>
+                <strong>
+                  <Trans>Settings</Trans>
+                </strong>
+                <Show when={props.onClose}>
+                  <IconButton variant="standard" aria-label={t`Close`} onPress={props.onClose}>
+                    <Symbol>close</Symbol>
+                  </IconButton>
+                </Show>
+              </PhoneBar>
+            </Show>
             <Show when={!isMobile() || !page()}>
               <Show
                 when={!classic}
@@ -240,6 +260,19 @@ const Layout = styled("div", {
       borderRadius: 0,
       background: "var(--md-sys-color-surface-container-low)",
     },
+  },
+});
+
+const PhoneBar = styled("div", {
+  base: {
+    flexShrink: 0,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    height: "56px",
+    padding: "0 8px 0 20px",
+    color: "var(--md-sys-color-on-surface)",
+    "& strong": { fontSize: "20px", fontWeight: 800 },
   },
 });
 

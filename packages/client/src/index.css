@@ -35,3 +35,17 @@
   from { transform: translateX(100%); }
   to   { transform: translateX(0); }
 }
+
+/*
+ * iPhones and iPads zoom into any text box with letters under 16px and stay
+ * zoomed. Only Apple's touch browsers know this property.
+ */
+@supports (-webkit-touch-callout: none) {
+  input,
+  textarea,
+  select,
+  [contenteditable="true"],
+  .cm-editor .cm-content {
+    font-size: max(16px, var(--message-size, 16px)) !important;
+  }
+}

@@ -15849,3 +15849,199 @@ msgstr "Bir arkadaşına Genesis hediye et veya aldığın kodu kullan"
 #: components/app/interface/settings/UserSettings.tsx
 msgid "subscription plan billing payment invoice card cancel renew membership"
 msgstr "abonelik plan fatura ödeme kart iptal yenileme üyelik genesis"
+
+#: components/app/interface/settings/channel/Overview.tsx
+msgid "Threads with no new messages for this long are closed."
+msgstr "Bu süre boyunca yeni mesaj gelmeyen alt başlıklar kapatılır."
+
+#: components/app/interface/settings/channel/Overview.tsx
+msgid "Post tags"
+msgstr "Gönderi etiketleri"
+
+#: components/app/interface/settings/channel/Overview.tsx
+msgid "Up to 20 single words, separated by commas."
+msgstr "Virgülle ayrılmış en fazla 20 tek kelime."
+
+#: components/app/interface/settings/channel/Overview.tsx
+msgid "Use up to 20 tags of one word each, 24 characters at most."
+msgstr "En fazla 20 etiket kullan. Her biri tek kelime ve en fazla 24 karakter olmalı."
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Boost for {cost}"
+msgstr "{cost} ile takviye et"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Boost this server now"
+msgstr "Bu sunucuyu şimdi takviye et"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "One boost for 30 days. Everyone here gets the perks."
+msgstr "30 günlük bir takviye. Avantajlardan buradaki herkes yararlanır."
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Paid once, it doesn't renew. Taxes may be added. The boost starts right away, so you lose the right to withdraw once it's active, except as the refund policy allows."
+msgstr "Bir kez ödenir, yenilenmez. Vergi eklenebilir. Takviye hemen başlar. Bu yüzden iade politikasının izin verdiği durumlar dışında, etkinleştikten sonra cayma hakkın sona erer."
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Thank you! Your boost is on its way"
+msgstr "Teşekkürler! Takviyen yolda"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "This takes a few seconds."
+msgstr "Bu birkaç saniye sürer."
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "It's taking longer than usual. It will show up here by itself, you don't need to pay again."
+msgstr "Her zamankinden uzun sürüyor. Kendiliğinden burada görünecek, tekrar ödemen gerekmez."
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Other ways to boost"
+msgstr "Diğer takviye yolları"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Ways to boost"
+msgstr "Takviye yolları"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Chip in with Gang Coins"
+msgstr "Gang Coin ile katkıda bulun"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "What each level unlocks"
+msgstr "Her seviyede açılanlar"
+
+#: src/interface/Genesis.tsx
+msgid "Server boost · 30 days"
+msgstr "Sunucu takviyesi · 30 gün"
+
+#: components/app/interface/settings/user/ContentSocial.tsx
+msgid "Joining servers"
+msgstr "Sunuculara katılma"
+
+#: components/app/interface/settings/user/ContentSocial.tsx
+msgid "Welcome screens"
+msgstr "Karşılama ekranları"
+
+#: components/app/interface/settings/user/ContentSocial.tsx
+msgid "Show a server's welcome screen once, the first time you open it."
+msgstr "Bir sunucuyu ilk açtığında karşılama ekranını bir kez göster."
+
+#: components/app/menus/ServerContextMenu.tsx
+msgid "Welcome screen"
+msgstr "Karşılama ekranı"
+
+#: components/app/interface/WelcomeScreen.tsx
+msgid "Welcome to {0}"
+msgstr "{0} sunucusuna hoş geldin"
+
+#: components/app/interface/WelcomeScreen.tsx
+msgid "Couldn't save your roles. Try again."
+msgstr "Rollerin kaydedilemedi. Tekrar dene."
+
+#: components/app/interface/WelcomeScreen.tsx
+msgid "Good places to start"
+msgstr "Başlamak için iyi yerler"
+
+#: components/app/interface/WelcomeScreen.tsx
+msgid "Right-click the server to see this again."
+msgstr "Bunu tekrar görmek için sunucuya sağ tıkla."
+
+#: components/app/interface/WelcomeScreen.tsx
+msgid "Start chatting"
+msgstr "Sohbete başla"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Current level"
+msgstr "Şu anki seviye"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Voice quality up to {kbps} kbps"
+msgstr "{kbps} kbps'ye kadar ses kalitesi"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Use a moving GIF as your icon."
+msgstr "Simge olarak hareketli bir GIF kullan."
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Put an emoji or a picture next to a role's members."
+msgstr "Bir rolün üyelerinin yanına emoji veya resim koy."
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Clearer sound in this server's voice channels."
+msgstr "Bu sunucunun ses kanallarında daha net ses."
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Screen share in 1080p 60 FPS"
+msgstr "1080p 60 FPS ekran paylaşımı"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "For everyone in this server's voice channels."
+msgstr "Bu sunucunun ses kanallarındaki herkes için."
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Your own picture behind the server invite."
+msgstr "Sunucu davetinin arkasında kendi resmin."
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Room for more custom emoji."
+msgstr "Daha fazla özel emoji için yer."
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Members with a higher limit keep theirs."
+msgstr "Sınırı daha yüksek olan üyelerinki aynı kalır."
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Shows visitors this server is boosted."
+msgstr "Ziyaretçilere bu sunucunun takviyeli olduğunu gösterir."
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Pick a short link that's easy to remember."
+msgstr "Akılda kalan kısa bir bağlantı seç."
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Members can wear it anywhere on Gangio."
+msgstr "Üyeler bunu Gangio'nun her yerinde takabilir."
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "1080p camera and 1440p screen share"
+msgstr "1080p kamera ve 1440p ekran paylaşımı"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Use a moving GIF as your banner."
+msgstr "Afiş olarak hareketli bir GIF kullan."
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Animated gradient role colours"
+msgstr "Hareketli renk geçişli rol renkleri"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Give a role two colours that move."
+msgstr "Bir role hareket eden iki renk ver."
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Our best sound, great for music."
+msgstr "En iyi sesimiz, müzik için harika."
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Camera in 1080p 60 FPS"
+msgstr "1080p 60 FPS kamera"
+
+#: components/app/interface/settings/server/Boost.tsx
+msgid "Everything from the level before, plus:"
+msgstr "Önceki seviyedeki her şey ve ayrıca:"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+msgid "Unlock 60 FPS"
+msgstr "60 FPS'nin kilidini aç"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+msgid "Unlock 1440p and 4K"
+msgstr "1440p ve 4K'nın kilidini aç"
+
+#: components/ui/components/features/voice/callCard/VoiceCallCardActions.tsx
+msgid "Unlock 4K"
+msgstr "4K'nın kilidini aç"
+
+#: components/app/interface/settings/user/Keybinds.tsx
+msgid "If a game runs as administrator, use an F key or a combination with Ctrl or Alt."
+msgstr "Bir oyun yönetici olarak çalışıyorsa bir F tuşu ya da Ctrl veya Alt içeren bir kombinasyon kullan."

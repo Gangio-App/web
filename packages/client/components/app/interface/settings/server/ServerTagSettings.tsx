@@ -20,7 +20,7 @@ import { SaveBar } from "../SaveBar";
 
 import { ServerSettingsProps } from "../ServerSettings";
 
-export const BOOST_BADGE = "/assets/web/boosted.webp";
+export const BOOST_BADGE = "/assets/web/boost.svg";
 const ICON_SIZE = 64;
 
 interface Draft {

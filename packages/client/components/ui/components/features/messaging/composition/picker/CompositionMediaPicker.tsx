@@ -6,6 +6,7 @@ import {
   Ref,
   Setter,
   Show,
+  Suspense,
   Switch,
   createContext,
   createSignal,
@@ -172,6 +173,8 @@ function Picker(
           </button>
         </Tabs>
 
+        {/* what loads in here must not reach the chat's own loading state */}
+        <Suspense>
         <Switch>
           <Match when={props.show() === "gif"}>
             <GifPicker />
@@ -183,6 +186,7 @@ function Picker(
             <EmojiPicker />
           </Match>
         </Switch>
+        </Suspense>
       </Container>
     </Base>
   );

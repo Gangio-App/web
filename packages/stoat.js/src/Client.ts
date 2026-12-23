@@ -134,6 +134,19 @@ export type ClientOptions = Partial<EventClientOptions> & {
   syncUnreads: boolean;
 
   /**
+   * Somewhere to keep the last few read positions across a reload. The server
+   * saves them several seconds late, so right after a reload it can still
+   * report messages as unread that were read here.
+   * @default nothing is kept
+   */
+  readMemory?: {
+    /** Remember that a channel was read (or marked unread) up to a message */
+    save(channelId: string, messageId: string): void;
+    /** Recent positions by channel ID */
+    load(): Record<string, string>;
+  };
+
+  /**
    * Whether to reconnect when disconnected
    * @default true
    */

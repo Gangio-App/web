@@ -408,6 +408,9 @@ function useSubmitHandler(
       control.markTouched(true);
     }
 
+    // the last attempt's error would keep the form invalid and block a retry
+    group.setErrors(null);
+
     if (!canSubmit(group)) return;
 
     group.markPending(true);

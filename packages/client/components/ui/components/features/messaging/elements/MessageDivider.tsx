@@ -75,7 +75,7 @@ interface Props {
  */
 export function MessageDivider(props: Props) {
   return (
-    <Base unread={props.unread}>
+    <Base unread={props.unread} data-new-line={props.unread ? "" : undefined}>
       <Show when={props.unread}>
         <Unread>
           <Trans>NEW</Trans>

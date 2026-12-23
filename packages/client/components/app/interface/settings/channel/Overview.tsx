@@ -1,6 +1,6 @@
 import { createFormControl, createFormGroup } from "solid-forms";
-import { forumOptions, type ForumOptions } from "@revolt/common/lib/threads";
-import { createResource, createSignal, Show } from "solid-js";
+import { forumOptions } from "@revolt/common/lib/threads";
+import { createEffect, createResource, createSignal, on, Show } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import type { API } from "stoat.js";
@@ -63,10 +63,52 @@ export default function ChannelOverview(props: ChannelSettingsProps) {
     customIcon: createFormControl<string | null>(initialMeta?.icon ?? null),
     customColor: createFormControl<string | null>(initialMeta?.color ?? null),
     linkUrl: createFormControl(initialMeta?.url ?? ""),
+    archive: createFormControl("0"),
+    tags: createFormControl(""),
+    hideDownloads: createFormControl(false),
   });
   /* eslint-enable solid/reactivity */
 
+  // thread settings are kept apart from the channel, so they load on their own
+  const [tagsWrong, setTagsWrong] = createSignal(false);
+  const [threads, { mutate: setThreads }] = createResource(
+    () =>
+      props.channel.type === "TextChannel" && props.channel.server?.havePermission("ManageServer")
+        ? props.channel.id
+        : undefined,
+    (id) => forumOptions(state.auth.getSession()?.token, id).catch(() => undefined),
+  );
+  const isMedia = () => currentMeta()?.kind === "media";
+
+  function resetThreads() {
+    const saved = threads();
+    setTagsWrong(false);
+    editGroup.controls.archive.setValue(String(saved?.archiveHours ?? 0));
+    editGroup.controls.tags.setValue(saved?.tags.join(", ") ?? "");
+    editGroup.controls.hideDownloads.setValue(saved?.hideDownloads ?? false);
+    for (const key of ["archive", "tags", "hideDownloads"] as const) editGroup.controls[key].markDirty(false);
+  }
+  createEffect(on(() => threads.state, (s) => s === "ready" && resetThreads()));
+
+  async function saveThreads() {
+    const { archive, tags, hideDownloads } = editGroup.controls;
+    if (!threads() || !(archive.isDirty || tags.isDirty || hideDownloads.isDirty)) return;
+    const list = tags.value.split(",").map((x) => x.trim()).filter(Boolean);
+    const wrong = list.length > 20 || list.some((x) => !/^[\p{L}\p{N}_-]{1,24}$/u.test(x));
+    setTagsWrong(wrong);
+    if (wrong) throw new Error("Invalid tags");
+    setThreads(
+      await forumOptions(state.auth.getSession()?.token, props.channel.id, {
+        tags: list,
+        archiveHours: Number(archive.value),
+        hideDownloads: hideDownloads.value,
+      }),
+    );
+  }
+
   function onReset() {
+    editGroup.setErrors(null);
+    resetThreads();
     const meta = currentMeta();
     editGroup.controls.name.setValue(props.channel.name);
     editGroup.controls.description.setValue(props.channel.description || "");
@@ -80,6 +122,8 @@ export default function ChannelOverview(props: ChannelSettingsProps) {
   }
 
   async function onSubmit() {
+    await saveThreads();
+
     const changes: API.DataEditChannel = {
       remove: [],
     };
@@ -231,9 +275,6 @@ export default function ChannelOverview(props: ChannelSettingsProps) {
                   editGroup.controls.description.markDirty(true);
                 }}
               />
-              <Show when={props.channel.type === "TextChannel" && props.channel.server?.havePermission("ManageServer")}>
-                <ForumControls channel={props.channel.id} media={currentMeta()?.kind === "media"} />
-              </Show>
               <Show when={currentMeta()?.kind === "link"}>
                 <TextInput
                   label={t`Destination URL`}
@@ -278,7 +319,7 @@ export default function ChannelOverview(props: ChannelSettingsProps) {
           <Show when={isVoice()}>
             <SettingsRow icon="groups" title="Room capacity"
               description="Members who manage channels can join a full room."
-              control={<Dropdown width="150px" label="Room capacity"
+              control={<Dropdown mono width="150px" label="Room capacity"
                 value={editGroup.controls.seats.value}
                 options={[...new Set([0,2,3,4,5,6,8,10,12,16,20,25,32,50,99,props.channel.voiceLimit ?? 0])].map(n => ({value:String(n),label:n ? n + " people" : "Unlimited"}))}
                 onChange={value => {
@@ -294,13 +335,77 @@ export default function ChannelOverview(props: ChannelSettingsProps) {
               description={<Trans>Members can only send one message per this many seconds.</Trans>}
               control={
                 <Dropdown
-                  width="140px"
+                  mono
+                  width="150px"
                   label={t`Slowmode`}
                   value={editGroup.controls.slowMode.value}
                   options={SLOWMODE.map(([value, label]) => ({ value, label }))}
                   onChange={(v) => {
                     editGroup.controls.slowMode.setValue(v);
                     editGroup.controls.slowMode.markDirty(true);
+                  }}
+                />
+              }
+            />
+          </Show>
+          <Show when={threads()}>
+            <SettingsRow
+              icon="inventory_2"
+              title={<Trans>Archive inactive threads</Trans>}
+              description={<Trans>Threads with no new messages for this long are closed.</Trans>}
+              control={
+                <Dropdown
+                  mono
+                  width="150px"
+                  label={t`Archive inactive threads`}
+                  value={editGroup.controls.archive.value}
+                  options={[
+                    { value: "0", label: t`Never` },
+                    { value: "24", label: t`1 day` },
+                    { value: "72", label: t`3 days` },
+                    { value: "168", label: t`7 days` },
+                  ]}
+                  onChange={(v) => {
+                    editGroup.controls.archive.setValue(v);
+                    editGroup.controls.archive.markDirty(true);
+                  }}
+                />
+              }
+            />
+          </Show>
+          <Show when={threads() && isMedia()}>
+            <SettingsRow
+              icon="sell"
+              title={<Trans>Post tags</Trans>}
+              description={<Trans>Up to 20 single words, separated by commas.</Trans>}
+              below={
+                <TextInput
+                  aria-label={t`Post tags`}
+                  value={editGroup.controls.tags.value}
+                  hint={
+                    <Show when={tagsWrong()}>
+                      <span class="wrong" role="alert">
+                        <Trans>Use up to 20 tags of one word each, 24 characters at most.</Trans>
+                      </span>
+                    </Show>
+                  }
+                  onInput={(e) => {
+                    setTagsWrong(false);
+                    editGroup.controls.tags.setValue(e.currentTarget.value);
+                    editGroup.controls.tags.markDirty(true);
+                  }}
+                />
+              }
+            />
+            <SettingsRow
+              icon="file_download_off"
+              title={<Trans>Hide media download buttons</Trans>}
+              control={
+                <Toggle
+                  checked={editGroup.controls.hideDownloads.value}
+                  onChange={() => {
+                    editGroup.controls.hideDownloads.setValue(!editGroup.controls.hideDownloads.value);
+                    editGroup.controls.hideDownloads.markDirty(true);
                   }}
                 />
               }
@@ -362,46 +467,10 @@ const Page = styled("div", {
     display: "flex",
     flexDirection: "column",
     paddingBottom: "80px",
+    "& .wrong": { color: "var(--md-sys-color-error)" },
     "& .info": { display: "flex", gap: "20px", padding: "16px", flexWrap: "wrap" },
     "& .info .icon": { flexShrink: 0 },
     "& .info .fields": { flex: 1, minWidth: "240px", display: "flex", flexDirection: "column", gap: "14px" },
     "& .cap": { display: "block", marginBottom: "8px", fontSize: "12px", fontWeight: 800, color: "var(--md-sys-color-on-surface-variant)" },
   },
 });
-
-function ForumControls(props: {channel:string; media:boolean}) {
-  const state = useState();
-  const token = () => state.auth.getSession()?.token;
-  const { t } = useLingui();
-  const [notice,setNotice] = createSignal("");
-  const [busy,setBusy] = createSignal(false);
-  const [options] = createResource(() => props.channel, async id => forumOptions(token(),id).catch(() => null));
-  return <Show when={options()} keyed>{initial => {
-    const [tags,setTags] = createSignal(initial.tags.join(", "));
-    const [hours,setHours] = createSignal(initial.archiveHours);
-    const [hide,setHide] = createSignal(initial.hideDownloads);
-    async function save(){
-      setBusy(true);
-      try {
-        const value:ForumOptions = {tags:tags().split(",").map(x=>x.trim()).filter(Boolean), archiveHours:hours(), hideDownloads:hide()};
-        await forumOptions(token(),props.channel,value);
-        setNotice(t`Saved`);
-      } catch {setNotice(t`Could not save channel options. Check the tags and permissions.`);}
-      finally { setBusy(false); }
-    }
-    return <section style={{display:"grid",gap:"12px"}} onInput={()=>setNotice("")}>
-      <Show when={props.media}>
-        <TextInput label={t`Post tags (comma-separated, up to 20 single words)`} value={tags()} onInput={e=>setTags(e.currentTarget.value)} />
-        <label><input type="checkbox" checked={hide()} onChange={e=>setHide(e.currentTarget.checked)} /> <Trans>Hide media download buttons</Trans></label>
-      </Show>
-      <label><Trans>Archive inactive threads</Trans>{" "}
-        <select value={hours()} onChange={e=>setHours(Number(e.currentTarget.value))}>
-          <option value="0">{t`Never`}</option><option value="24">{t`1 day`}</option>
-          <option value="72">{t`3 days`}</option><option value="168">{t`7 days`}</option>
-        </select>
-      </label>
-      <button style={{padding:"10px",background:"var(--md-sys-color-primary)",color:"var(--md-sys-color-on-primary)","border-radius":"10px",cursor:"pointer"}} type="button" disabled={busy()} onClick={save}><Trans>Save channel options</Trans></button>
-      <small role="status">{notice()}</small>
-    </section>;
-  }}</Show>;
-}

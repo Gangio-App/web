@@ -370,7 +370,7 @@ export function BadgeSettings() {
             <Show when={!hasBooster()}>
               <EarnItem>
                 <span class="art">
-                  <img src="/assets/web/boosted.webp" width={32} height={32} alt="" />
+                  <img src="/assets/web/boost.svg" width={32} height={32} alt="" />
                 </span>
                 <span class="text">
                   <strong>

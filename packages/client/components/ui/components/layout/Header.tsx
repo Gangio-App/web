@@ -33,6 +33,9 @@ export const Header = styled("div", {
     "& svg": {
       flexShrink: 0,
     },
+
+    // phones: room for the title next to all the buttons
+    "@media (max-width: 768px)": { gap: "2px", padding: "0 6px 0 10px" },
   },
   variants: {
     placement: {

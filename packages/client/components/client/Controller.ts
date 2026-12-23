@@ -10,6 +10,8 @@ import { ModalControllerExtended } from "@revolt/modal";
 import type { State as ApplicationState } from "@revolt/state";
 import type { Session } from "@revolt/state/stores/Auth";
 
+import { readMemory } from "./readMemory";
+
 export enum State {
   Ready = "Ready",
   LoggingIn = "Logging In",
@@ -130,6 +132,7 @@ class Lifecycle {
       baseURL: CONFIGURATION.DEFAULT_API_URL,
       autoReconnect: false,
       syncUnreads: true,
+      readMemory: readMemory(() => this.client?.user?.id),
       debug: import.meta.env.DEV,
       channelIsMuted: (channel) =>
         this.#controller.state.notifications.isMuted(channel),

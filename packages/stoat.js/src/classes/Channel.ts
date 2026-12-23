@@ -725,7 +725,7 @@ export class Channel {
   }
 
   #ackTimeout?: number;
-  #ackLimit?: number;
+  #ackSent?: number;
   #manuallyMarked?: boolean;
 
   /**
@@ -770,6 +770,8 @@ export class Channel {
       }
     });
 
+    this.#collection.client.options.readMemory?.save(this.id, lastMessageId);
+
     // Skip request if not needed
     if (skipRequest) return;
 
@@ -777,24 +779,20 @@ export class Channel {
      * Send the actual acknowledgement request
      */
     const performAck = (): void => {
-      this.#ackLimit = undefined;
-      this.#collection.client.api.put(
-        `/channels/${this.id}/ack/${lastMessageId as ""}`,
-      );
+      this.#ackSent = Date.now();
+      this.#collection.client.api
+        .put(`/channels/${this.id}/ack/${lastMessageId as ""}`)
+        .catch(() => {});
     };
 
+    clearTimeout(this.#ackTimeout);
     if (skipRateLimiter) return performAck();
 
-    clearTimeout(this.#ackTimeout);
-    if (this.#ackLimit && +new Date() > this.#ackLimit) {
-      performAck();
-    }
-
-    this.#ackTimeout = setTimeout(performAck, 1500) as unknown as number;
-
-    if (!this.#ackLimit) {
-      this.#ackLimit = +new Date() + 4e3;
-    }
+    // the first one goes out right away, so leaving or reloading can't lose
+    // it; in a busy chat the rest follow at most every 1.5 seconds
+    const wait = (this.#ackSent ?? 0) + 1500 - Date.now();
+    if (wait <= 0) return performAck();
+    this.#ackTimeout = setTimeout(performAck, wait) as unknown as number;
   }
 
   /**

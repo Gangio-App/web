@@ -77,7 +77,8 @@ const windowStyle = css({
   transformOrigin: "center",
   "@media (max-width: 768px)": {
     width: "100vw",
-    height: "100vh",
+    // the part of the screen the browser's bars leave free
+    height: "100dvh",
     borderRadius: 0,
   },
 });

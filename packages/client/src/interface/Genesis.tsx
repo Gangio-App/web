@@ -25,7 +25,7 @@ import { GenesisWelcome } from "./GenesisWelcome";
 import { HeaderIcon } from "./common/CommonHeader";
 
 type Plan = {
-  kind: "genesis" | "coins" | "gift";
+  kind: "genesis" | "coins" | "gift" | "boost";
   months?: number;
   coins?: number;
   bonus?: number;
@@ -781,6 +781,8 @@ function PurchasePanel(props: {
   plans: Record<string, Plan>;
   trial: boolean;
   recipient?: User;
+  /** the server a paid boost is for */
+  server?: string;
   /** the terms were agreed to already, go straight to the card form */
   start?: boolean;
   onClose: () => void;
@@ -810,6 +812,8 @@ function PurchasePanel(props: {
   // Genesis gets the full welcome screen instead of the small thank-you
   createEffect(() => {
     if (step() === "done" && kind() === "genesis") props.onGenesis();
+    // a boost shows up in the boost window itself
+    if (step() === "done" && kind() === "boost") props.onPaid();
   });
 
   // Friend gift: poll for the created gift record and send the interactive DM card
@@ -845,7 +849,12 @@ function PurchasePanel(props: {
   };
   /** They closed the card form: back to where they came from */
   const cancelled = () => (props.start ? close() : setStep("review"));
-  const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key !== "Escape") return;
+    // only this window closes, not the one it was opened from
+    e.stopPropagation();
+    close();
+  };
   // Polar's checkout frame reports back with postMessage
   const onMessage = (e: MessageEvent) => {
     if (!/(^|\.)polar\.sh$/.test(new URL(e.origin).hostname)) return;
@@ -951,6 +960,7 @@ function PurchasePanel(props: {
       const { url } = await call<{ url: string }>("checkout", state.auth.getSession()?.token, {
         product: key(),
         ...(props.recipient ? { to: props.recipient.id } : {}),
+        ...(props.server ? { server: props.server } : {}),
       });
       setUrl(url);
       setStep("pay");
@@ -987,7 +997,10 @@ function PurchasePanel(props: {
         ? key() === "gift_genesis_12m"
           ? t`Genesis gift · 1 year`
           : t`Genesis gift · 1 month`
-        : "GENESIS";
+        : kind() === "boost"
+          ? t`Server boost · 30 days`
+          : "GENESIS";
+  const picture = () => (kind() === "boost" ? "/assets/web/boost.svg" : GENESIS_BADGE);
   const cta = () =>
     trial() ? t`Start free month` : kind() === "genesis" ? t`Get Genesis ${periodLabel(key())}` : t`Continue to payment`;
 
@@ -1014,7 +1027,7 @@ function PurchasePanel(props: {
             <Match when={step() === "review"}>
               <div class="body">
                 <div class="product">
-                  <Show when={kind() === "coins"} fallback={<img src={GENESIS_BADGE} alt="" />}>
+                  <Show when={kind() === "coins"} fallback={<img src={picture()} alt="" />}>
                     <GangCoin size={30} />
                   </Show>
                   <span>{title()}</span>
@@ -1229,11 +1242,40 @@ function PurchasePanel(props: {
   );
 }
 
+/** Paying for a server boost: straight to the card form, the terms are shown in the boost window */
+export function BoostPurchase(props: {
+  planKey: string;
+  catalog: Catalog;
+  server: string;
+  onClose: () => void;
+  onPaid: () => void;
+}) {
+  return (
+    <PurchasePanel
+      start
+      planKey={props.planKey}
+      plans={props.catalog.plans}
+      trial={false}
+      server={props.server}
+      onClose={props.onClose}
+      onPaid={props.onPaid}
+      onGenesis={props.onPaid}
+    />
+  );
+}
+
 /**
  * Paying for Genesis away from its page: the card form, then the welcome
  * screen. Used by the offer window, where the terms were shown already.
  */
-export function GenesisPurchase(props: { planKey: string; catalog: Catalog; trial: boolean; onClose: () => void }) {
+export function GenesisPurchase(props: {
+  planKey: string;
+  catalog: Catalog;
+  trial: boolean;
+  onClose: () => void;
+  /** What "use your boosts" does; opens the Genesis page when left out */
+  onBoost?: () => void;
+}) {
   const state = useState();
   const client = useClient();
   const navigate = useNavigate();
@@ -1283,7 +1325,7 @@ export function GenesisPurchase(props: { planKey: string; catalog: Catalog; tria
           boostSlots: props.catalog.boost_slots,
         }}
         onClose={props.onClose}
-        onBoost={() => leave("/genesis")}
+        onBoost={() => (props.onBoost ? props.onBoost() : leave("/genesis"))}
         onShop={() => leave("/shop")}
       />
     </Show>
