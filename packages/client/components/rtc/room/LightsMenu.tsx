@@ -110,7 +110,8 @@ const Menu = styled(Card, {
     bottom: "calc(100% + 14px)",
     marginLeft: "-146px",
     width: "292px",
-    maxHeight: "min(540px, calc(100vh - 150px))",
+    // the call stage is a size container: never taller than what is left of it
+    maxHeight: "min(540px, calc(100cqh - 96px - var(--room-foot, 0px)))",
     overflowY: "auto",
     scrollbarWidth: "thin",
     scrollbarColor: "#d9c8f2 transparent",

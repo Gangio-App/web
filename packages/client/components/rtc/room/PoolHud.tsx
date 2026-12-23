@@ -3,6 +3,8 @@ import { For, Show, createSignal, onCleanup } from "solid-js";
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
+import { floating as attachFloating } from "@revolt/ui/directives";
+
 import { useClient } from "@revolt/client";
 import { Avatar } from "@revolt/ui";
 
@@ -173,10 +175,12 @@ export function PoolHud(props: { view: PoolView; table: PoolTable; name: (id: st
             <span class="knob" style={{ top: `calc(${props.view.power} * (100% - 36px))` }} />
           </Power>
           <Spin
-            ref={face}
+            ref={(el: HTMLButtonElement) => {
+              face = el;
+              attachFloating(el, () => ({ tooltip: { placement: "right", content: t`Spin: where the cue hits the ball` } }));
+            }}
             type="button"
             aria-label={t`Spin: where the cue hits the ball`}
-            use:floating={{ tooltip: { placement: "right", content: t`Spin: where the cue hits the ball` } }}
             onPointerDown={(e) => {
               e.currentTarget.setPointerCapture(e.pointerId);
               setSpinning(true);
@@ -311,7 +315,7 @@ const Spin = styled("button", {
   base: {
     position: "absolute",
     left: "18px",
-    bottom: "18px",
+    bottom: "calc(18px + var(--room-foot, 0px))",
     width: "74px",
     height: "74px",
     border: "none",
@@ -325,6 +329,16 @@ const Spin = styled("button", {
   },
 });
 
+/** In the corner, clear of the pockets */
 const Actions = styled("div", {
-  base: { position: "absolute", left: "50%", bottom: "18px", display: "flex", gap: "10px", transform: "translateX(-50%)" },
+  base: {
+    position: "absolute",
+    right: "18px",
+    bottom: "calc(18px + var(--room-foot, 0px))",
+    display: "flex",
+    flexWrap: "wrap",
+    justifyContent: "flex-end",
+    gap: "10px",
+    maxWidth: "calc(100% - 128px)",
+  },
 });

@@ -16679,3 +16679,27 @@ msgstr "Use your character"
 #: components/app/interface/channels/text/DraftMessage.tsx
 msgid "Waiting for connection..."
 msgstr "Waiting for connection..."
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Try it with"
+msgstr "Try it with"
+
+#: components/modal/modals/ImageViewer.tsx
+msgid "Zoom out"
+msgstr "Zoom out"
+
+#: components/modal/modals/ImageViewer.tsx
+msgid "Fit to screen"
+msgstr "Fit to screen"
+
+#: components/modal/modals/ImageViewer.tsx
+msgid "Zoom in"
+msgstr "Zoom in"
+
+#: components/modal/modals/ImageViewer.tsx
+msgid "Download"
+msgstr "Download"
+
+#: components/modal/modals/ImageViewer.tsx
+msgid "Open in browser"
+msgstr "Open in browser"

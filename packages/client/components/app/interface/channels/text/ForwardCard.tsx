@@ -12,6 +12,7 @@ import { forwardInfo } from "@revolt/common/lib/gangio";
 import { useTime } from "@revolt/i18n";
 import { Markdown } from "@revolt/markdown";
 import { Attachment, Avatar, Embed, NameGlow } from "@revolt/ui";
+import { picturesOf } from "@revolt/ui/components/features/messaging/elements/pictures";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 /**
@@ -95,8 +96,8 @@ export function ForwardCard(props: { id: string }) {
             </Show>
             <Show when={files().length || embeds().length}>
               <div class="media">
-                <For each={files()}>{(file) => <Attachment file={file} />}</For>
-                <For each={embeds()}>{(embed) => <Embed embed={embed} />}</For>
+                <For each={files()}>{(file) => <Attachment file={file} pictures={picturesOf(files(), embeds())} />}</For>
+                <For each={embeds()}>{(embed) => <Embed embed={embed} pictures={picturesOf(files(), embeds())} />}</For>
               </div>
             </Show>
           </div>

@@ -67,6 +67,8 @@ export interface EngineEvents {
   level(id: string): number;
   /** Someone clicked a character */
   pick?(id: string): void;
+  /** Right-clicked someone */
+  menu?(id: string): void;
   /** What the E key would do right now, for the on-screen prompt */
   hint?(h: RoomHint): void;
   /** Camera switched between first and third person */
@@ -781,6 +783,7 @@ export class RoomEngine {
       this.drag = { x: e.clientX, y: e.clientY, moved: false, button: e.button };
       canvas.setPointerCapture(e.pointerId);
     };
+    let swung = false;
     const pointerMove = (e: PointerEvent) => {
       const t = this.table;
       if (t?.playing) {
@@ -803,6 +806,7 @@ export class RoomEngine {
     const pointerUp = (e: PointerEvent) => {
       const d = this.drag;
       this.drag = undefined;
+      swung = !!d?.moved;
       const t = this.table;
       if (t?.playing) {
         if (this.pull) {
@@ -832,7 +836,13 @@ export class RoomEngine {
     canvas.addEventListener("pointermove", pointerMove);
     canvas.addEventListener("pointerup", pointerUp);
     canvas.addEventListener("wheel", wheel, { passive: false });
-    canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+    canvas.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      // turning the camera with the right button isn't asking for a menu
+      if (swung || this.drag?.moved || this.view === "first" || this.table?.playing) return;
+      const id = this.personAt(this.ndc(e));
+      if (id) this.events.menu?.(id);
+    });
 
     this.unbind = () => {
       window.removeEventListener("keydown", down);
@@ -854,8 +864,13 @@ export class RoomEngine {
     if (this.raycaster.ray.intersectPlane(new Plane(new Vector3(0, 1, 0), -t.at.y - 0.042), p)) t.pointAt(p.x, p.z);
   }
 
-  /** Open the profile of whoever is under this point of the view */
-  private pickAt(ndc: Vector2) {
+  private ndc(e: MouseEvent) {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    return new Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+  }
+
+  /** Whoever is under this point of the view */
+  private personAt(ndc: Vector2) {
     this.raycaster.setFromCamera(ndc, this.camera);
     let hit: { id: string; d: number } | undefined;
     for (const [id, a] of this.others) {
@@ -863,14 +878,18 @@ export class RoomEngine {
       const d = this.raycaster.ray.distanceToPoint(head);
       if (d < 0.55 && (!hit || d < hit.d)) hit = { id, d };
     }
-    if (hit) this.events.pick?.(hit.id);
-    return !!hit;
+    return hit?.id;
+  }
+
+  /** Open the profile of whoever is under this point of the view */
+  private pickAt(ndc: Vector2) {
+    const id = this.personAt(ndc);
+    if (id) this.events.pick?.(id);
+    return !!id;
   }
 
   private click(e: PointerEvent) {
-    const rect = this.renderer.domElement.getBoundingClientRect();
-    const ndc = new Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
-    if (this.pickAt(ndc)) return;
+    if (this.pickAt(this.ndc(e))) return;
     const lamp = this.lampAt();
     if (lamp && this.events.light) return this.events.light(lamp.id);
 

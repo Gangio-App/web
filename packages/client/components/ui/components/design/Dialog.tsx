@@ -84,7 +84,7 @@ export function Dialog(props: Props) {
               <Container
                 style={{
                   "min-width": props.minWidth
-                    ? `${props.minWidth}px`
+                    ? `min(${props.minWidth}px, 94vw)` // never wider than a phone
                     : undefined,
                   padding: props.padding !== undefined ? `${props.padding}px` : undefined,
                   ...(props.fitViewport && {
@@ -181,6 +181,7 @@ Dialog.Scrim = styled("div", {
     padding: {
       true: {
         padding: "80px",
+        "@media (max-width: 760px)": { padding: "12px 3vw" },
       },
     },
     overflow: {

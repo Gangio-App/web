@@ -14,6 +14,7 @@ import { FileInfo } from "./FileInfo";
 import { AudioPlayer, VideoPlayer } from "./MediaPlayer";
 import { SaveMediaButton, Saveable, VoiceMessage, isVoiceMessage } from "./SaveMedia";
 import { TextFile } from "./TextFile";
+import type { Picture } from "./pictures";
 
 /**
  * List of attachments
@@ -35,7 +36,7 @@ export const AttachmentContainer = styled(Column, {
 /**
  * Render a given list of files
  */
-export function Attachment(props: { file: File; message?: Message }) {
+export function Attachment(props: { file: File; message?: Message; pictures?: Picture[] }) {
   const { openModal } = useModals();
 
   return (
@@ -59,6 +60,7 @@ export function Attachment(props: { file: File; message?: Message }) {
               openModal({
                 type: "image_viewer",
                 file: props.file,
+                pictures: props.pictures,
               })
             }
             loading="lazy"

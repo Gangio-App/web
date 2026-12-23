@@ -1,7 +1,6 @@
 import { For, Show, Suspense, createEffect, createResource, createSignal, lazy, onCleanup, onMount } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
-import { DirectionalLight, HemisphereLight, PerspectiveCamera, SRGBColorSpace, Scene, WebGLRenderer } from "three";
 import { styled } from "styled-system/jsx";
 
 import { GangCoin } from "@revolt/app/interface/GangCoin";
@@ -13,8 +12,8 @@ import { useModals } from "@revolt/modal";
 import { useNavigate } from "@revolt/routing";
 import { useState } from "@revolt/state";
 
-import { type RoomCharacter, makeCharacter } from "./chibi";
 import { RoomIcon, type RoomIconName } from "./icons";
+import { Mirror } from "./mirror";
 import {
   BOTTOMS,
   CLOTH_COLORS,
@@ -79,9 +78,7 @@ export function OutfitPanel(props: {
   const thumbs = new Thumbs();
   onCleanup(() => thumbs.dispose());
   let preview!: HTMLDivElement;
-  let char: RoomCharacter | undefined;
-  /** Set while the hand items are shown, so the arm is seen carrying */
-  let cheer = 0;
+  let mirror: Mirror | undefined;
 
   /** The shop item behind a piece, and whether it still has to be bought */
   const locked = (k: string, v: string) => {
@@ -110,81 +107,19 @@ export function OutfitPanel(props: {
   }
 
   onMount(() => {
-    let renderer: WebGLRenderer;
     try {
-      renderer = new WebGLRenderer({ antialias: true, alpha: true });
+      mirror = new Mirror(preview, draft());
     } catch {
-      return;
+      return; // no WebGL: everything but the preview works
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.outputColorSpace = SRGBColorSpace;
-    const scene = new Scene();
-    const camera = new PerspectiveCamera(28, 1, 0.1, 50);
-    camera.position.set(0, 1.0, 3.75);
-    camera.lookAt(0, 0.76, 0);
-    scene.add(new HemisphereLight("#ffffff", "#e6c9ee", 2.1));
-    const key = new DirectionalLight("#fff1e2", 1.9);
-    key.position.set(-2, 4, 5);
-    scene.add(key);
-    char = makeCharacter(draft());
-    scene.add(char.root);
-    preview.appendChild(renderer.domElement);
-    const fit = () => {
-      const w = preview.clientWidth;
-      const h = preview.clientHeight;
-      renderer.setSize(w, h, false);
-      renderer.domElement.style.width = "100%";
-      renderer.domElement.style.height = "100%";
-      camera.aspect = w / Math.max(1, h);
-      camera.updateProjectionMatrix();
-    };
-    const ro = new ResizeObserver(fit);
-    ro.observe(preview);
-    fit();
-
-    let spin = 0.35;
-    let idle = 0;
-    let dragX: number | undefined;
-    preview.onpointerdown = (e) => {
-      dragX = e.clientX;
-      preview.setPointerCapture(e.pointerId);
-    };
-    preview.onpointermove = (e) => {
-      if (dragX === undefined) return;
-      spin += (e.clientX - dragX) * 0.012;
-      dragX = e.clientX;
-    };
-    preview.onpointerup = () => (dragX = undefined);
-
-    let last = performance.now();
-    let frame = 0;
-    const loop = () => {
-      frame = requestAnimationFrame(loop);
-      const now = performance.now();
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      // sways a little, so the face stays in view
-      idle += dt;
-      if (dragX !== undefined) idle = 0;
-      char!.root.rotation.y = spin + Math.sin(idle * 0.7) * 0.35;
-      cheer = Math.max(0, cheer - dt);
-      char!.update(dt, cheer ? "cheer" : "idle", 0);
-      renderer.render(scene, camera);
-    };
-    loop();
-    onCleanup(() => {
-      cancelAnimationFrame(frame);
-      ro.disconnect();
-      char?.dispose();
-      renderer.dispose();
-    });
+    onCleanup(() => mirror?.dispose());
   });
 
   const set = <K extends keyof Outfit>(k: K, v: Outfit[K]) => put({ ...draft(), [k]: v });
   const put = (next: Outfit) => {
     setDraft(next);
     setError("");
-    char?.setOutfit(next);
+    mirror?.setOutfit(next);
   };
 
   async function save() {
@@ -220,7 +155,7 @@ export function OutfitPanel(props: {
       hand: Math.random() < 0.5 ? "none" : free("hand", HANDS),
       extra: Math.random() < 0.6 ? "none" : any(EXTRAS),
     });
-    cheer = 1.1;
+    mirror?.play("cheer", 1.1);
   }
 
   function tabLabel(x: Tab) {
@@ -573,7 +508,7 @@ const Panel = styled(Card, {
     position: "absolute",
     top: "12px",
     right: "12px",
-    bottom: "16px",
+    bottom: "calc(16px + var(--room-foot, 0px))",
     width: "min(352px, calc(100% - 24px))",
     overflow: "hidden",
     zIndex: 3,

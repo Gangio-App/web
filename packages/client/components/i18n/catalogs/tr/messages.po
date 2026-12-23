@@ -16557,3 +16557,27 @@ msgstr "Karakterini kullan"
 #: components/app/interface/channels/text/DraftMessage.tsx
 msgid "Waiting for connection..."
 msgstr "Bağlantı bekleniyor..."
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Try it with"
+msgstr "Bununla dene"
+
+#: components/modal/modals/ImageViewer.tsx
+msgid "Zoom out"
+msgstr "Uzaklaştır"
+
+#: components/modal/modals/ImageViewer.tsx
+msgid "Fit to screen"
+msgstr "Ekrana sığdır"
+
+#: components/modal/modals/ImageViewer.tsx
+msgid "Zoom in"
+msgstr "Yakınlaştır"
+
+#: components/modal/modals/ImageViewer.tsx
+msgid "Download"
+msgstr "İndir"
+
+#: components/modal/modals/ImageViewer.tsx
+msgid "Open in browser"
+msgstr "Tarayıcıda aç"

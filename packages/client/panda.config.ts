@@ -252,6 +252,11 @@ export default defineConfig({
           "55%": { opacity: 1, transform: "translateX(-50%) translateY(0) scale(1.02)" },
           "100%": { opacity: 1, transform: "translateX(-50%) translateY(0) scale(1)" },
         },
+        // the next picture in the viewer, from the side you are going to
+        gangioPictureIn: {
+          from: { opacity: 0, translate: "var(--from) 0" },
+          to: { opacity: 1, translate: "0 0" },
+        },
         gangioSettleIn: {
           "0%": { opacity: 0, transform: "scale(0.96)" },
           "100%": { opacity: 1, transform: "scale(1)" },

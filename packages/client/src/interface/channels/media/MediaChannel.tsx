@@ -38,6 +38,7 @@ import {
   Username,
   main,
 } from "@revolt/ui";
+import { picturesOf } from "@revolt/ui/components/features/messaging/elements/pictures";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import { floating as attachFloating } from "@revolt/ui/directives";
 
@@ -695,7 +696,7 @@ function PostPanel(props: {
                   onClick={() =>
                     !props.keepFiles &&
                     file() &&
-                    openModal({ type: "image_viewer", file: file()! })
+                    openModal({ type: "image_viewer", file: file()!, pictures: picturesOf(files()) })
                   }
                 />
               }

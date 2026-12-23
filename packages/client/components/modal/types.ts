@@ -183,6 +183,8 @@ export type Modals =
       embed?: ImageEmbed;
       gif?: VideoEmbed;
       file?: File;
+      /** Everything the arrows go through, the opened one included */
+      pictures?: import("@revolt/ui/components/features/messaging/elements/pictures").Picture[];
     }
   | {
       type: "inbox";

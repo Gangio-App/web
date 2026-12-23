@@ -26,6 +26,8 @@ const Base = styled("div", {
     padding: "6px",
     maxHeight: "calc(100dvh - 24px)",
     overflowY: "auto",
+    // the volume slider's handle reaches a little past the edge
+    overflowX: "hidden",
     overscrollBehavior: "contain",
     scrollbarWidth: "thin",
     "& > *": { flexShrink: 0 },

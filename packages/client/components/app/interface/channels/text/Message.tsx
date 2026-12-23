@@ -14,6 +14,7 @@ import { ServerTag } from "@revolt/app/interface/ServerTag";
 import { RoleIcon } from "@revolt/app/interface/RoleIcon";
 import { GenesisIcon } from "@revolt/app/interface/GenesisIcon";
 import { BotTag } from "@revolt/app/interface/BotTag";
+import { picturesOf } from "@revolt/ui/components/features/messaging/elements/pictures";
 import { useTime } from "@revolt/i18n";
 import { Markdown } from "@revolt/markdown";
 import { useState } from "@revolt/state";
@@ -382,13 +383,13 @@ export function Message(props: Props) {
       <Show when={props.message.attachments}>
         <For each={props.message.attachments}>
           {(attachment) => (
-            <Attachment message={props.message} file={attachment} />
+            <Attachment message={props.message} file={attachment} pictures={picturesOf(props.message.attachments, props.message.embeds)} />
           )}
         </For>
       </Show>
       <Show when={props.message.embeds}>
         <For each={props.message.embeds?.filter((e) => !isInviteEmbed(e))}>
-          {(embed) => <Embed embed={embed} />}
+          {(embed) => <Embed embed={embed} pictures={picturesOf(props.message.attachments, props.message.embeds)} />}
         </For>
       </Show>
       <Reactions

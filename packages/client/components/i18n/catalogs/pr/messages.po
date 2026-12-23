@@ -15303,3 +15303,27 @@ msgstr ""
 #: components/app/interface/channels/text/DraftMessage.tsx
 msgid "Waiting for connection..."
 msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Try it with"
+msgstr ""
+
+#: components/modal/modals/ImageViewer.tsx
+msgid "Zoom out"
+msgstr ""
+
+#: components/modal/modals/ImageViewer.tsx
+msgid "Fit to screen"
+msgstr ""
+
+#: components/modal/modals/ImageViewer.tsx
+msgid "Zoom in"
+msgstr ""
+
+#: components/modal/modals/ImageViewer.tsx
+msgid "Download"
+msgstr ""
+
+#: components/modal/modals/ImageViewer.tsx
+msgid "Open in browser"
+msgstr ""

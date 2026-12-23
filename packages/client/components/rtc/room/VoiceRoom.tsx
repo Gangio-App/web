@@ -1,16 +1,18 @@
-import { For, Match, Show, Switch, createEffect, createSignal, on, onCleanup, onMount } from "solid-js";
+import { For, Match, Show, Switch, createEffect, createMemo, createSignal, on, onCleanup, onMount } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { RoomEvent, Track } from "livekit-client";
 import { Channel, Message } from "stoat.js";
 import { styled } from "styled-system/jsx";
 
+import { UserContextMenu } from "@revolt/app/menus/UserContextMenu";
 import { useClient } from "@revolt/client";
 import { roomOutfits, roomTheme, saveRoomOutfit } from "@revolt/common/lib/gangio";
 import { type KeybindId, keybind, keybindParts } from "@revolt/common/lib/keybinds";
 import { useModals } from "@revolt/modal";
 import { useState } from "@revolt/state";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
+import { floating as attachFloating } from "@revolt/ui/directives";
 
 import { useVoice } from "../state";
 import { LightsMenu } from "./LightsMenu";
@@ -106,16 +108,43 @@ export default function VoiceRoom(props: {
       () => {
         const missing = [...new Set([...people(), selfId()])].filter((id) => !(id in outfits()));
         if (!missing.length) return;
-        void roomOutfits(token(), missing)
-          .then((raw) => {
-            const next = { ...outfits() };
-            for (const id of missing) next[id] = raw[id] ? cleanOutfit(raw[id], starterOutfit(id)) : starterOutfit(id);
-            setOutfits(next);
-          })
-          .catch(() => void 0);
+        let timer: ReturnType<typeof setTimeout>;
+        let gone = false;
+        const load = (tries: number) =>
+          roomOutfits(token(), missing)
+            .then((raw) => {
+              const next = { ...outfits() };
+              // something saved while this was on its way is newer
+              for (const id of missing)
+                if (!(id in next)) next[id] = raw[id] ? cleanOutfit(raw[id], starterOutfit(id)) : starterOutfit(id);
+              setOutfits(next);
+            })
+            .catch(() => {
+              if (!gone) timer = setTimeout(() => void load(tries + 1), Math.min(30_000, 1500 * 2 ** tries));
+            });
+        void load(0);
+        onCleanup(() => {
+          gone = true;
+          clearTimeout(timer);
+        });
       },
     ),
   );
+
+  // The room often opens before our saved outfit is here: put it on when it
+  // comes, and show it to everyone, or we'd stand there in the starter look
+  const saved = createMemo(() => outfits()[selfId()]);
+  createEffect(() => {
+    const e = engine();
+    const mine = saved();
+    if (!e || !mine) return;
+    e.setOutfit(selfId(), mine);
+    net?.hello(mine, e.currentPose());
+  });
+
+  // right-clicking a character opens the same menu as their tile in the grid
+  const [menuFor, setMenuFor] = createSignal("");
+  let menuAnchor!: HTMLElement;
 
   const applyLights = (off: LightId[], at: number) => {
     lightsAt = at;
@@ -131,11 +160,16 @@ export default function VoiceRoom(props: {
   // the character model loads once; people appear after it (or the simple ones if it fails)
   const [modelReady, setModelReady] = createSignal(false);
   void loadChibi().then(() => setModelReady(true));
+  // give our saved outfit a moment to arrive, so we don't walk in as someone else
+  const [waited, setWaited] = createSignal(false);
+  const waiting = setTimeout(() => setWaited(true), 2500);
+  onCleanup(() => clearTimeout(waiting));
+  const dressed = createMemo(() => waited() || !!saved());
 
   // start the room once we're in the call
   createEffect(
     on(
-      () => [inCall(), voice.room(), modelReady()] as const,
+      () => [inCall(), voice.room(), modelReady() && dressed()] as const,
       ([ok, lk, ready]) => {
         if (!ok || !lk || !ready) return;
         let e: RoomEngine;
@@ -156,6 +190,11 @@ export default function VoiceRoom(props: {
             pick: (id) => {
               const user = client().users.get(id);
               if (user) openModal({ type: "user_profile", user });
+            },
+            menu: (id) => {
+              if (!client().users.get(id)) return;
+              setMenuFor(id);
+              menuAnchor.dispatchEvent(new MouseEvent("contextmenu", { cancelable: true }));
             },
           });
         } catch (err) {
@@ -290,9 +329,6 @@ export default function VoiceRoom(props: {
   async function saveOutfit(o: Outfit) {
     await saveRoomOutfit(token(), o);
     setOutfits({ ...outfits(), [selfId()]: o });
-    engine()?.setOutfit(selfId(), o);
-    const e = engine();
-    if (e) net?.hello(o, e.currentPose());
   }
 
   // the model has to be there before it can be asked about its lights
@@ -308,6 +344,21 @@ export default function VoiceRoom(props: {
 
   return (
     <Stage ref={host} data-dressing={dressing() ? "" : undefined}>
+      <i
+        hidden
+        ref={(el) => {
+          menuAnchor = el;
+          attachFloating(el, () => ({
+            contextMenu: () => (
+              <UserContextMenu
+                user={client().users.get(menuFor())!}
+                member={props.channel.server ? client().serverMembers.getByKey({ server: props.channel.server.id, user: menuFor() }) : undefined}
+                inVoice
+              />
+            ),
+          }));
+        }}
+      />
       <video ref={shareVideo} class="share" muted playsinline autoplay />
       <Show when={failed()}>
         <Empty>
@@ -539,7 +590,8 @@ export default function VoiceRoom(props: {
           </Help>
         </Show>
 
-        <Show when={dressing()}>
+        {/* wait for the saved outfit, or saving here would replace it with the starter one */}
+        <Show when={dressing() && saved()}>
           <OutfitPanel picture outfit={outfitOf(selfId())} onClose={() => setDressing(false)} onSave={saveOutfit} />
         </Show>
       </Show>
@@ -651,12 +703,15 @@ const Bottom = styled("div", {
     position: "absolute",
     left: "12px",
     right: "12px",
-    bottom: "12px",
+    bottom: "calc(12px + var(--room-foot, 0px))",
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
     gap: "10px",
     pointerEvents: "none",
+    // the wardrobe is on the right: step aside, or out of the way
+    "[data-dressing] > &": { right: "376px" },
+    "@container stage (max-width: 940px)": { "[data-dressing] > &": { display: "none" } },
     "& > *": { pointerEvents: "auto" },
   },
 });
@@ -794,6 +849,10 @@ const Help = styled(Card, {
     left: "12px",
     top: "12px",
     maxWidth: "min(340px, calc(100% - 24px))",
+    maxHeight: "calc(100% - 110px - var(--room-foot, 0px))",
+    overflowY: "auto",
+    scrollbarWidth: "thin",
+    scrollbarColor: "#d9c8f2 transparent",
     gap: "8px",
     padding: "16px 18px 18px",
     fontSize: "13px",

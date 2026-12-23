@@ -1,4 +1,4 @@
-import { Match, Show, Switch, createSignal } from "solid-js";
+import { For, Match, Show, Suspense, Switch, createSignal, lazy } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
@@ -18,7 +18,10 @@ import { VibeEmojis, VibeText } from "@revolt/app/interface/vibes/VibeEmojis";
 import { effectPoster, profileEffectOf, profileFrameOf } from "@revolt/common/lib/gangio";
 import { ProfileEffectOverlay } from "@revolt/app/interface/ProfileEffect";
 import { ProfileFrameOverlay } from "@revolt/app/interface/ProfileFrame";
-import { RoomItemArt } from "../../../src/interface/ShopRoomItems";
+import { RoomItemArt, roomSlot } from "../../../src/interface/ShopRoomItems";
+
+/** It brings the 3D code, so it comes in when a room item is opened */
+const RoomItemStage = lazy(() => import("./RoomItemStage"));
 
 const RARITY: Record<string, string> = {
   common: "148, 163, 184",
@@ -317,8 +320,28 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
   const { openModal } = useModals();
   const me = () => client().user;
   const navigate = useNavigate();
-  const cost = () => Math.round(props.item.price * (1 - (props.profile.genesis_discount ?? 0)));
+  const cost = () => priceOf(props.item);
   const owned = () => props.profile.owned.includes(props.item.id);
+  const priceOf = (item: ShopItem) => Math.round(item.price * (1 - (props.profile.genesis_discount ?? 0)));
+  const short = () => Math.max(0, cost() - props.profile.balance);
+
+  const room = () => props.item.type === "room_item";
+  /** Pieces tried on together with this one */
+  const [also, setAlso] = createSignal<string[]>([]);
+  const toggle = (id: string) => setAlso((a) => (a.includes(id) ? a.filter((x) => x !== id) : [...a, id]));
+  /** The best match for each other part of the body: the same set first, then what has most in common */
+  const matches = () => {
+    const kin = (i: ShopItem) =>
+      (i.id.split("-")[2] === props.item.id.split("-")[2] ? 10 : 0) +
+      (i.tags ?? []).filter((x) => props.item.tags?.includes(x)).length;
+    const best = new Map<string, ShopItem>();
+    for (const i of props.profile.items) {
+      if (i.type !== "room_item" || roomSlot(i) === roomSlot(props.item)) continue;
+      const now = best.get(roomSlot(i));
+      if (!now || kin(i) > kin(now)) best.set(roomSlot(i), i);
+    }
+    return [...best.values()].sort((a, b) => kin(b) - kin(a));
+  };
 
   const message = () =>
     props.item.type === "frame"
@@ -331,9 +354,12 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
     <Dialog show={props.show} onClose={props.onClose} padding={0} minWidth={760}>
       <Details style={{ "--rc": RARITY[props.item.rarity] ?? RARITY.common }}>
         <div class="side">
-          <div class="art">
-            <ItemArt item={props.item} size={132} nameSize={30} />
-          </div>
+          {/* room items are worn by your character in the scene */}
+          <Show when={!room()}>
+            <div class="art">
+              <ItemArt item={props.item} size={132} nameSize={30} />
+            </div>
+          </Show>
           <div class="info">
             <span class="chips">
               <span class="rarity">
@@ -344,7 +370,41 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
             </span>
             <h2>{props.item.name}</h2>
             <p>{labels.blurb(props.item)}</p>
+            <Show when={room() && roomSlot(props.item) === "hand"}>
+              <p>
+                <Trans>You put it away while you play 8-ball.</Trans>
+              </p>
+            </Show>
           </div>
+          <Show when={room() && matches().length}>
+            <div class="with">
+              <span>
+                <Trans>Try it with</Trans>
+              </span>
+              <div>
+                <For each={matches()}>
+                  {(item) => (
+                    <button type="button" aria-pressed={also().includes(item.id)} onClick={() => toggle(item.id)}>
+                      <RoomItemArt item={item} size={84} />
+                      <strong>{item.name}</strong>
+                      <Show
+                        when={!props.profile.owned.includes(item.id)}
+                        fallback={
+                          <small>
+                            <Trans>Owned</Trans>
+                          </small>
+                        }
+                      >
+                        <small>
+                          <GangCoin size={12} /> {priceOf(item).toLocaleString()}
+                        </small>
+                      </Show>
+                    </button>
+                  )}
+                </For>
+              </div>
+            </div>
+          </Show>
           <div class="buy">
             <div class="using">
               <span>
@@ -352,8 +412,16 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
               </span>
               <strong>
                 <GangCoin size={16} /> {cost().toLocaleString()}
+                <Show when={cost() < props.item.price}>
+                  <s>{props.item.price.toLocaleString()}</s>
+                </Show>
               </strong>
             </div>
+            <Show when={!owned() && short()}>
+              <span class="need">
+                <Trans>You need {short().toLocaleString()} more</Trans>
+              </span>
+            </Show>
             <div class="row">
               <Show
                 when={!owned()}
@@ -389,10 +457,20 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
           </div>
         </div>
 
-        <div class="scene" style={{ "--hero": "url('/assets/web/genesis_page/genesis_page_header_bg.webp')" }}>
+        <div
+          class="scene"
+          data-room={room() ? "" : undefined}
+          style={{ "--hero": room() ? "url('/rooms/view-lounge.webp')" : "url('/assets/web/genesis_page/genesis_page_header_bg.webp')" }}
+        >
           <button class="close" aria-label={t`Close`} onClick={props.onClose}>
             <Symbol size={18}>close</Symbol>
           </button>
+          <Show when={room()}>
+            <Suspense>
+              <RoomItemStage item={props.item} also={also()} />
+            </Suspense>
+          </Show>
+          <Show when={!room()}>
           <Show when={props.item.type === "nameplate"} fallback={<>
           <div class="card" style={{ position: "relative", overflow: "visible" }}>
             <ProfileFrameOverlay frame={profileFrameOf(props.item)} scale={0.6} />
@@ -407,7 +485,7 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
               </Show>
             </div>
             <div class="name">
-              <Show when={props.item.type !== "frame" && props.item.type !== "vibe" && props.item.type !== "profile_frame" && props.item.type !== "profile_effect" && props.item.type !== "room_item"} fallback={me()?.displayName}>
+              <Show when={props.item.type !== "frame" && props.item.type !== "vibe" && props.item.type !== "profile_frame" && props.item.type !== "profile_effect"} fallback={me()?.displayName}>
                 <ItemArt item={props.item} size={0} nameSize={20} />
               </Show>
             </div>
@@ -423,7 +501,7 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
               </Show>
               <div>
                 <div class="who">
-                  <Show when={props.item.type !== "frame" && props.item.type !== "vibe" && props.item.type !== "profile_frame" && props.item.type !== "profile_effect" && props.item.type !== "room_item"} fallback={<strong>{me()?.displayName}</strong>}>
+                  <Show when={props.item.type !== "frame" && props.item.type !== "vibe" && props.item.type !== "profile_frame" && props.item.type !== "profile_effect"} fallback={<strong>{me()?.displayName}</strong>}>
                     <ItemArt item={props.item} size={0} nameSize={15} />
                   </Show>
                   <time>
@@ -448,6 +526,7 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
           </div>
           </>}>
             <PlateScene item={props.item} />
+          </Show>
           </Show>
         </div>
       </Details>
@@ -735,7 +814,7 @@ const Details = styled("div", {
       fontSize: "15px",
       fontWeight: 800,
       color: "#fff",
-      background: "#10b981",
+      background: "#7c5cff",
       transition: "filter 0.15s, transform 0.12s",
       _hover: { filter: "brightness(1.1)" },
       _active: { transform: "scale(0.98)" },
@@ -752,8 +831,34 @@ const Details = styled("div", {
       color: "var(--md-sys-color-on-surface)",
       background: "var(--md-sys-color-surface-container-high)",
       transition: "background 0.15s, color 0.15s",
-      _hover: { color: "#34d399", background: "rgba(16, 185, 129, 0.18)" },
+      _hover: { background: "var(--md-sys-color-surface-container-highest)" },
     },
+    "& .using s": { fontSize: "14px", fontWeight: 600, color: "var(--md-sys-color-on-surface-variant)" },
+    "& .need": { marginTop: "-4px", fontSize: "13px", fontWeight: 600, color: "#e5484d", textAlign: "right" },
+    "& .with": { flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: "8px" },
+    "& .with > span": { fontSize: "13px", fontWeight: 700, color: "var(--md-sys-color-on-surface-variant)" },
+    "& .with > div": { display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "8px" },
+    "& .with button": {
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      gap: "4px",
+      minWidth: 0,
+      padding: "10px 6px 11px",
+      border: "none",
+      borderRadius: "14px",
+      cursor: "pointer",
+      font: "inherit",
+      color: "var(--md-sys-color-on-surface)",
+      background: "var(--md-sys-color-surface-container-high)",
+      transition: "background 0.15s, box-shadow 0.15s",
+      _hover: { background: "var(--md-sys-color-surface-container-highest)" },
+      _focusVisible: { outline: "2px solid #7c5cff", outlineOffset: "2px" },
+    },
+    "& .with button[aria-pressed=true]": { boxShadow: "inset 0 0 0 2px #7c5cff" },
+    "& .with strong": { flex: 1, display: "grid", placeItems: "center", fontSize: "12.5px", fontWeight: 700, lineHeight: 1.2, textAlign: "center", textWrap: "balance" },
+    "& .with img": { maxWidth: "100%" },
+    "& .with small": { display: "inline-flex", alignItems: "center", gap: "3px", fontSize: "12px", color: "var(--md-sys-color-on-surface-variant)" },
     "& .scene": {
       position: "relative",
       flex: 1,
@@ -780,7 +885,9 @@ const Details = styled("div", {
       background: "radial-gradient(60% 60% at 50% 45%, rgba(var(--rc), 0.25), transparent 75%), rgba(0, 0, 0, 0.25)",
     },
     "& .scene > *": { position: "relative", zIndex: 1 },
-    "& .close": {
+    "& .scene[data-room]::before": { filter: "blur(5px)", opacity: 0.9 },
+    // the rule above would put it in the middle
+    "& .scene > .close": {
       position: "absolute",
       top: "14px",
       right: "14px",
@@ -846,7 +953,11 @@ const Details = styled("div", {
       flexDirection: "column",
       height: "auto",
       "& .side": { flex: "none" },
-      "& .scene": { display: "none" },
+      "& .scene:not([data-room])": { display: "none" },
+      // your character comes first, the text below it
+      "& .scene[data-room]": { order: -1, flex: "none", height: "min(300px, 38vh)" },
+      maxHeight: "88vh",
+      overflowY: "auto",
     },
   },
 });

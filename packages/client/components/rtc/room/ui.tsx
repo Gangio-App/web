@@ -1,4 +1,8 @@
+import { type ComponentProps, type JSX, splitProps } from "solid-js";
+
 import { styled } from "styled-system/jsx";
+
+import { floating as attachFloating } from "@revolt/ui/directives";
 
 /**
  * The look of everything on top of the 3D room: cream, round and a little
@@ -19,8 +23,7 @@ export const Tray = styled("div", {
   },
 });
 
-/** Round, puffy button; goes down when pressed */
-export const Puff = styled("button", {
+const PuffButton = styled("button", {
   base: {
     position: "relative",
     display: "inline-flex",
@@ -64,6 +67,23 @@ export const Puff = styled("button", {
   },
   defaultVariants: { kind: "plain" },
 });
+
+/**
+ * Round, puffy button; goes down when pressed. A directive only works on a real
+ * element, so the tooltip given with use:floating is attached to the button here.
+ */
+export function Puff(props: ComponentProps<typeof PuffButton> & { "use:floating"?: JSX.Directives["floating"] }) {
+  const [tip, rest] = splitProps(props, ["use:floating", "ref"]);
+  return (
+    <PuffButton
+      {...rest}
+      ref={(el: HTMLButtonElement) => {
+        if (tip["use:floating"]) attachFloating(el, () => tip["use:floating"] as JSX.Directives["floating"] & object);
+        (tip.ref as ((el: HTMLButtonElement) => void) | undefined)?.(el);
+      }}
+    />
+  );
+}
 
 /** A floating card: menus, help, the wardrobe */
 export const Card = styled("div", {

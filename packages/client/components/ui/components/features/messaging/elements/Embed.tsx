@@ -14,11 +14,12 @@ import { SizedContent } from "@revolt/ui/components/utils";
 
 import { VideoPlayer } from "./MediaPlayer";
 import { TextEmbed } from "./TextEmbed";
+import type { Picture } from "./pictures";
 
 /**
  * Render a given embed
  */
-export function Embed(props: { embed: MessageEmbed }) {
+export function Embed(props: { embed: MessageEmbed; pictures?: Picture[] }) {
   const { openModal } = useModals();
 
   /**
@@ -60,6 +61,7 @@ export function Embed(props: { embed: MessageEmbed }) {
               openModal({
                 type: "image_viewer",
                 embed: image(),
+                pictures: props.pictures,
               })
             }
           />
@@ -85,6 +87,7 @@ export function Embed(props: { embed: MessageEmbed }) {
               openModal({
                 type: "image_viewer",
                 gif: video(),
+                pictures: props.pictures,
               })
             }
           />
