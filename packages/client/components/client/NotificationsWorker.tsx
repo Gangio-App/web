@@ -18,9 +18,11 @@ import { useNavigate, useSmartParams } from "@revolt/routing";
 import { useState } from "@revolt/state";
 
 import { useClient } from ".";
+import { inboxCount, showAppBadge, trackUnread } from "./unread";
 import { playSound } from "../common/lib/sounds";
 import { specialMessageKind } from "../common/lib/gangio";
 import { rememberMassMention, restoreMassMentions } from "../common/lib/massMentions";
+import { unreadOfficialMessages } from "../common/lib/gangio";
 import { setMentionSelf } from "../common/lib/mentionFix";
 import {
   isAcceptedChannel,
@@ -48,18 +50,21 @@ let flashTimer: ReturnType<typeof setInterval> | undefined;
 function flashTitle(text: string) {
   if (typeof document === "undefined" || document.hasFocus() || flashTimer) return;
   if (!readBool("notify_flash", true)) return;
-  const original = document.title;
+  const flash = `● ${text}`;
+  let original = document.title;
   let on = false;
   flashTimer = setInterval(() => {
+    // the title keeps changing underneath (the number of new messages)
+    if (document.title !== flash) original = document.title;
     on = !on;
-    document.title = on ? `● ${text}` : original;
+    document.title = on ? flash : original;
   }, 1000);
   window.addEventListener(
     "focus",
     () => {
       clearInterval(flashTimer);
       flashTimer = undefined;
-      document.title = original;
+      if (document.title === flash) document.title = original;
     },
     { once: true },
   );
@@ -303,6 +308,22 @@ export function NotificationsWorker() {
     c.addListener("ready", restore);
     onCleanup(() => c.removeListener("ready", restore));
   });
+
+  // count new messages, and show them on the tab and the taskbar too
+  createEffect(() => {
+    onCleanup(trackUnread(client(), () => state.auth.getSession()?.token));
+  });
+
+  createEffect(() => {
+    const { count, quiet } = inboxCount(client(), state);
+    const total = count + unreadOfficialMessages().length;
+    const badge = total || (quiet ? -1 : 0);
+    // a message in the channel you are looking at is read right away: wait a
+    // moment, so that doesn't blink
+    const timer = setTimeout(() => showAppBadge(badge), 200);
+    onCleanup(() => clearTimeout(timer));
+  });
+  onCleanup(() => showAppBadge(0));
 
   createEffect(() => {
     client().addListener("messageCreate", onMessage);

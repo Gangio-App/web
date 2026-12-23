@@ -21,9 +21,47 @@ export class ChannelUnreadCollection extends ClassCollection<
   async sync(): Promise<void> {
     const unreads = await this.client.api.get("/sync/unreads");
     batch(() => {
-      this.reset();
       for (const unread of unreads) {
-        this.getOrCreate(unread._id.channel, unread);
+        const id = unread._id.channel;
+        if (!this.has(id)) {
+          this.getOrCreate(id, unread);
+          continue;
+        }
+
+        // reconnected: take over what was read elsewhere in the meantime,
+        // but keep anything read here that the server hasn't heard of yet
+        if (unread.last_id) this.markRead(id, unread.last_id);
+        const { lastMessageId = "", messageMentionIds } = this.get(id)!;
+        for (const mention of unread.mentions ?? []) {
+          if (mention > lastMessageId) messageMentionIds.add(mention);
+        }
+      }
+    });
+  }
+
+  /**
+   * Everything up to this message was read, here or on another device.
+   * Never moves backwards: a late answer can't bring read messages back.
+   * @param id Channel ID
+   * @param messageId Last read message
+   */
+  markRead(id: string, messageId: string): void {
+    const unread = this.get(id);
+    if (!unread) {
+      this.getOrCreate(id, {
+        _id: { channel: id, user: this.client.user!.id },
+        last_id: messageId,
+        mentions: [],
+      });
+      return;
+    }
+
+    batch(() => {
+      if ((unread.lastMessageId ?? "") < messageId) {
+        this.updateUnderlyingObject(id, "lastMessageId", messageId);
+      }
+      for (const mention of [...unread.messageMentionIds]) {
+        if (mention <= messageId) unread.messageMentionIds.delete(mention);
       }
     });
   }

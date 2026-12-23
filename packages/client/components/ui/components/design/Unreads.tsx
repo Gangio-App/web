@@ -61,3 +61,37 @@ export function Unreads(props: Props & { size: string }) {
 }
 
 Unreads.Graphic = UnreadsGraphic;
+
+/**
+ * A small number with rounded corners, "99+" at most
+ */
+export const CountPill = styled("span", {
+  base: {
+    flexShrink: 0,
+    minWidth: "16px",
+    height: "16px",
+    padding: "0 4px",
+    display: "grid",
+    placeItems: "center",
+    borderRadius: "5px",
+    fontSize: "10px",
+    fontWeight: 800,
+    lineHeight: 1,
+    color: "#fff",
+    background: "#e5484d",
+    fontVariantNumeric: "tabular-nums",
+    pointerEvents: "none",
+  },
+  variants: {
+    // on the corner of an icon in the server list (the bottom one is for voice)
+    corner: {
+      true: {
+        position: "absolute",
+        zIndex: 2,
+        right: "3px",
+        top: "3px",
+        boxShadow: "0 0 0 2px var(--md-sys-color-surface-container-lowest)",
+      },
+    },
+  },
+});

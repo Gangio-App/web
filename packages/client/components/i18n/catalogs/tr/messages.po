@@ -15600,3 +15600,8 @@ msgstr "Güncellemeleri kontrol et"
 #: components/app/interface/settings/user/Native.tsx
 msgid "Checking…"
 msgstr "Kontrol ediliyor…"
+
+#. placeholder {0}: label()
+#: src/interface/navigation/servers/ServerList.tsx
+msgid "{0} new messages"
+msgstr "{0} yeni mesaj"

@@ -3,6 +3,7 @@ import Bell from "@material-design-icons/svg/outlined/notifications_active.svg?c
 import Settings from "@material-design-icons/svg/outlined/settings.svg?component-solid";
 import Eye from "@material-design-icons/svg/outlined/visibility_off.svg?component-solid";
 import { useClient } from "@revolt/client";
+import { countLabel, serverCount } from "@revolt/client/unread";
 import { useModals } from "@revolt/modal";
 import { useState } from "@revolt/state";
 import { Avatar } from "@revolt/ui";
@@ -321,8 +322,9 @@ export function FolderRail(props: {
     const active = () => servers().some((s) => s.id === props.selected);
     const expanded = () => state.layout.getSectionState("rail:" + p.id, false);
     const unread = () => servers().some((s) => s.unread && !n.isMuted(s));
-    const count = () =>
-      servers().reduce((a, s) => a + (n.isMuted(s) ? 0 : s.mentions.length), 0);
+    const count = createMemo(() =>
+      servers().reduce((sum, s) => sum + serverCount(client(), state, s), 0),
+    );
     async function privacy(prefix: string, allowed: boolean) {
       const values = Object.fromEntries(
         servers().map((s) => [prefix + s.id, allowed ? "allow" : "deny"]),
@@ -462,8 +464,8 @@ export function FolderRail(props: {
               </Symbol>
             </Show>
             <Show when={!expanded()}><Activity servers={servers()} /></Show>
-            <Show when={!expanded() && count() > 0}>
-              <b>{count() > 99 ? "99+" : count()}</b>
+            <Show when={!expanded() && count()}>
+              <b>{countLabel(count())}</b>
             </Show>
           </button>
         </div>

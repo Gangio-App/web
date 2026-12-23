@@ -302,7 +302,18 @@ export async function handleEvent(
 
         if (event.channels) {
           for (const channel of event.channels) {
-            client.channels.getOrCreate(channel._id, channel);
+            const known = client.channels.getOrCreate(channel._id, channel);
+
+            // reconnected: messages may have come in while we were away
+            const last =
+              "last_message_id" in channel ? channel.last_message_id : null;
+            if (last && (known.lastMessageId ?? "") < last) {
+              client.channels.updateUnderlyingObject(
+                channel._id,
+                "lastMessageId",
+                last,
+              );
+            }
           }
         }
 
@@ -654,6 +665,9 @@ export async function handleEvent(
     case "ChannelAck": {
       const channel = client.channels.getOrPartial(event.id);
       if (channel) {
+        if (client.options.syncUnreads) {
+          client.channelUnreads.markRead(event.id, event.message_id);
+        }
         client.emit("channelAcknowledged", channel, event.message_id);
       }
       break;

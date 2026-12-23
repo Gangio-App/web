@@ -35,6 +35,8 @@ declare global {
       minimise(): void;
       maximise(): void;
       close(): void;
+      /** taskbar or dock number, -1 for a dot; missing in very old versions */
+      setBadgeCount?(count: number): void;
     };
 
     desktopConfig: {

@@ -209,8 +209,9 @@ export function TextChannel(props: ChannelPageProps) {
     }
   }
 
-  document.addEventListener("focus", onFocus);
-  onCleanup(() => document.removeEventListener("focus", onFocus));
+  // (on window: the document never gets a focus event of its own)
+  window.addEventListener("focus", onFocus);
+  onCleanup(() => window.removeEventListener("focus", onFocus));
 
   // Esc leaves Spotlight; switching channels drops it too
   const onSpotlightKey = (e: KeyboardEvent) => {

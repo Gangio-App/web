@@ -7,11 +7,13 @@ import { styled } from "styled-system/jsx";
 
 import { unreadOfficialMessages } from "@revolt/common/lib/gangio";
 import { useClient } from "@revolt/client";
+import { channelCount, countLabel, inboxCount, serverCount } from "@revolt/client/unread";
 import { KeybindAction, createKeybind } from "@revolt/keybinds";
 import { useModals } from "@revolt/modal";
 import { useNavigate } from "@revolt/routing";
 import { useState } from "@revolt/state";
 import { Avatar, Column, Text, Time, Unreads, UserStatus } from "@revolt/ui";
+import { CountPill } from "@revolt/ui/components/design/Unreads";
 
 
 import { Tooltip } from "../../../../components/ui/components/floating";
@@ -19,6 +21,7 @@ import { FolderRail, DownloadMenu } from "./FolderRail";
 
 import { UserMenu } from "./UserMenu";
 import { frameFor } from "@revolt/common/lib/gangio";
+import { SolidIcon } from "@revolt/ui/components/utils/SolidIcon";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 const MOD_KEY = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
@@ -115,36 +118,15 @@ export const ServerList = (props: Props) => {
   });
 
   const inboxState = createMemo(() => {
-    let mentions = 0;
-    let unread = false;
-    for (const channel of client().channels.toList()) {
-      const channelMentions = channel.mentions?.size ?? 0;
-      mentions += channelMentions;
-
-      if (!unread) {
-        if (!state.notifications.isMuted(channel) && channel.unread) {
-          const config = state.notifications.computeForChannel(channel);
-          if (config !== "none") {
-            if (config === "mention") {
-              if (channelMentions > 0) unread = true;
-            } else {
-              unread = true;
-            }
-          }
-        }
-      }
-    }
-    
+    const messages = inboxCount(client(), state);
     const hasReward = client().user && (client().user!.badges ?? 0) & 256 && !localStorage.getItem("reward_early_adopter_seen");
     const rewards = hasReward ? 1 : 0;
 
     const official = unreadOfficialMessages().length;
 
     return {
-      mentions,
-      rewards,
-      unread: unread || mentions > 0 || hasReward || official > 0,
-      total: mentions + rewards + official,
+      unread: messages.listed || hasReward || official > 0,
+      total: messages.count + rewards + official,
     };
   });
 
@@ -168,7 +150,7 @@ export const ServerList = (props: Props) => {
           }}
         >
           <RailTile data-on={!props.selectedServer() ? "" : undefined}>
-            <Symbol size={24} fill={!props.selectedServer()}>home</Symbol>
+            <SolidIcon name="home" size={24} />
             <Show when={homeNotifications()}>
               <span class="badge">{homeNotifications()}</span>
             </Show>
@@ -210,22 +192,20 @@ export const ServerList = (props: Props) => {
                   size={42}
                   // TODO: fix this
                   src={conversation.iconURL}
-                  holepunch={conversation.unread ? "top-right" : "none"}
+                  holepunch={conversation.unread && !channelCount(client(), conversation) ? "top-right" : "none"}
                   overlay={
-                    <>
-                      <Show when={conversation.unread}>
-                        <Unreads.Graphic
-                          count={conversation.mentions?.size ?? 0}
-                          unread
-                        />
-                      </Show>
-                    </>
+                    <Show when={conversation.unread && !channelCount(client(), conversation)}>
+                      <Unreads.Graphic count={0} unread />
+                    </Show>
                   }
                   fallback={
                     conversation.name ?? conversation.recipient?.username
                   }
                   interactive
                 />
+                <Show when={channelCount(client(), conversation)}>
+                  {(count) => <CountPill corner>{countLabel(count())}</CountPill>}
+                </Show>
               </a>
             </Tooltip>
           )}
@@ -299,27 +279,10 @@ export const ServerList = (props: Props) => {
                     shape="rounded-square"
                     size={42}
                     src={entry.item.iconURL}
-                    holepunch={
-                      entry.item.mentions.length ? "top-right" : "none"
-                    }
-                    overlay={
-                      <>
-                        <Show
-                          when={
-                            entry.item.mentions
-                              .length /* as opposed to item.unread */
-                          }
-                        >
-                          <Unreads.Graphic
-                            count={entry.item.mentions.length}
-                            unread
-                          />
-                        </Show>
-                      </>
-                    }
                     fallback={entry.item.name}
                     interactive
                   />
+                  <ServerCount server={entry.item} />
                 </a>
               </div>
             </Tooltip>
@@ -342,7 +305,7 @@ export const ServerList = (props: Props) => {
               class={entryContainer({ tool: true })}
             >
               <RailTile>
-                <Symbol size={24}>explore</Symbol>
+                <SolidIcon name="explore" size={23} />
               </RailTile>
             </a>
           </Tooltip>
@@ -359,9 +322,9 @@ export const ServerList = (props: Props) => {
           onClick={() => openModal({ type: "inbox" })}
         >
           <RailTile>
-            <Symbol size={24} fill={inboxState().unread}>inbox</Symbol>
-            <Show when={inboxState().unread}>
-              <span class="badge">{inboxState().total > 99 ? "99+" : inboxState().total}</span>
+            <SolidIcon name="inbox" size={23} />
+            <Show when={inboxState().total}>
+              <span class="badge">{countLabel(inboxState().total)}</span>
             </Show>
           </RailTile>
         </a>
@@ -371,7 +334,7 @@ export const ServerList = (props: Props) => {
         <Tooltip placement="right" content={t`Download the app`}>
           <a class={entryContainer()} href="/download" use:floating={{contextMenu:()=> <DownloadMenu />}}>
             <RailTile data-kind="download">
-              <Symbol size={24}>download</Symbol>
+              <SolidIcon name="download" size={24} />
             </RailTile>
           </a>
         </Tooltip>
@@ -379,6 +342,24 @@ export const ServerList = (props: Props) => {
     </ServerListBase>
   );
 };
+
+/**
+ * New messages on a server's icon
+ */
+function ServerCount(props: { server: Server }) {
+  const client = useClient();
+  const state = useState();
+  const { t } = useLingui();
+  const count = createMemo(() => serverCount(client(), state, props.server));
+  const label = () => countLabel(count());
+  return (
+    <Show when={count()}>
+      <CountPill corner role="img" aria-label={t`${label()} new messages`}>
+        {label()}
+      </CountPill>
+    </Show>
+  );
+}
 
 /**
  * Server list container
@@ -492,18 +473,18 @@ const RailTile = styled("span", {
       position: "absolute",
       right: "-4px",
       bottom: "-3px",
-      minWidth: "18px",
-      height: "18px",
-      padding: "0 5px",
+      minWidth: "16px",
+      height: "16px",
+      padding: "0 4px",
       display: "grid",
       placeItems: "center",
-      borderRadius: "9px",
-      fontSize: "11px",
+      borderRadius: "5px",
+      fontSize: "10px",
       fontWeight: 800,
       lineHeight: 1,
       color: "#fff",
       background: "#e5484d",
-      boxShadow: "0 0 0 3px var(--md-sys-color-surface-container-highest)",
+      boxShadow: "0 0 0 2px var(--md-sys-color-surface-container-lowest)",
       fontVariantNumeric: "tabular-nums",
     },
   },

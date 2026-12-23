@@ -4,7 +4,6 @@ import { cva } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
 import { Ripple } from "./Ripple";
-import { Unreads } from "./Unreads";
 
 export type Props = {
   /**
@@ -30,7 +29,7 @@ export type Props = {
   readonly children?: JSX.Element;
 
   /**
-   * Alert indicator
+   * Alert indicator: a dot, red when given a number (of mentions)
    */
   readonly alert?: number | boolean;
 
@@ -71,11 +70,7 @@ export function MenuButton(props: Props & JSX.HTMLAttributes<HTMLDivElement>) {
       <Content>{local.children}</Content>
       <Show when={local.alert}>
         <span class="hover-hide">
-          <Unreads
-            count={typeof local.alert === "number" ? local.alert : 0}
-            size={typeof local.alert === "number" ? "0.85rem" : "0.4rem"}
-            unread
-          />
+          <Dot data-mention={typeof local.alert === "number" ? "" : undefined} />
         </span>
       </Show>
       {local.actions && (
@@ -87,6 +82,24 @@ export function MenuButton(props: Props & JSX.HTMLAttributes<HTMLDivElement>) {
     </div>
   );
 }
+
+/**
+ * New messages in here
+ */
+const Dot = styled("span", {
+  base: {
+    display: "block",
+    flexShrink: 0,
+    width: "7px",
+    height: "7px",
+    borderRadius: "50%",
+    background: "var(--md-sys-color-on-surface)",
+
+    "&[data-mention]": {
+      background: "#e5484d",
+    },
+  },
+});
 
 /**
  * Top-level container

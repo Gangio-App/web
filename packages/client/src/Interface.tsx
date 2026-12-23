@@ -9,6 +9,7 @@ import { Titlebar } from "@revolt/app/interface/desktop/Titlebar";
 import { useClient, useClientLifecycle } from "@revolt/client";
 import { State } from "@revolt/client/Controller";
 import { NotificationsWorker } from "@revolt/client/NotificationsWorker";
+import { appBadge, countLabel } from "@revolt/client/unread";
 import { useModals } from "@revolt/modal";
 import {
   Navigate,
@@ -98,7 +99,9 @@ const Interface = (props: { children: JSX.Element }) => {
       context = "Home";
     }
 
-    document.title = context ? `${context} | ${base}` : base;
+    const title = context ? `${context} | ${base}` : base;
+    const count = appBadge();
+    document.title = count > 0 ? `(${countLabel(count)}) ${title}` : title;
   });
 
   createEffect(async () => {
