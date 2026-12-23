@@ -79,6 +79,11 @@ interface Props {
    * Whether this message is a link
    */
   isLink?: boolean;
+
+  /**
+   * Leave out the "replying to" line for this message, where it goes without saying
+   */
+  hideReplyTo?: string;
 }
 
 /**
@@ -205,7 +210,7 @@ export function Message(props: Props) {
       tail={props.tail || state.settings.getValue("appearance:compact_mode")}
       header={
         <Show when={props.message.replyIds}>
-          <For each={props.message.replyIds}>
+          <For each={props.message.replyIds?.filter((id) => id !== props.hideReplyTo)}>
             {(reply_id) => {
               /**
                * Signal the actual message

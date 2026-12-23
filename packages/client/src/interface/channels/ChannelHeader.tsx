@@ -15,7 +15,7 @@ import {
   useContext,
 } from "solid-js";
 
-import { GENNIE_ID, OFFICIAL_ACCOUNT_ID } from "@revolt/common/lib/gangio";
+import { GENNIE_ID, OFFICIAL_ACCOUNT_ID, channelMetaFor } from "@revolt/common/lib/gangio";
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { Channel } from "stoat.js";
 import { css } from "styled-system/css";
@@ -229,7 +229,7 @@ export function ChannelHeader(props: Props) {
           }
         >
           <HeaderIcon>
-            <Symbol>{props.channel.isVoice ? "volume_up" : "grid_3x3"}</Symbol>
+            <Symbol>{props.channel.isVoice ? "volume_up" : channelMetaFor(props.channel.serverId)?.[props.channel.id]?.kind === "media" ? "photo_library" : "grid_3x3"}</Symbol>
           </HeaderIcon>
           <NonBreakingText
             class={typography({ class: "title", size: "medium" })}

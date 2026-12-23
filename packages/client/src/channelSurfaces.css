@@ -9,33 +9,6 @@
 [data-account-dock] .plate {mask-image:linear-gradient(90deg,transparent 4%,#000 55%,#0004 100%)!important}
 [data-account-dock] .me {position:relative}
 [data-account-dock] .me .status {line-height:16px}
-[data-media-feed] {container-type:inline-size;position:relative}
-[data-media-feed] [data-post-grid] {grid-template-columns:repeat(auto-fill,minmax(min(100%,268px),1fr));gap:16px}
-[data-media-feed] [data-post-grid][data-list] {grid-template-columns:1fr}
-[data-post-grid] > button {min-width:0;position:relative;isolation:isolate;outline:1px solid transparent;outline-offset:-1px;transition:transform .23s,outline-color .2s,background .2s,box-shadow .2s}
-[data-post-grid] > button:is(:hover,:focus-visible,[data-active]) {outline-color:var(--md-sys-color-primary);background:color-mix(in srgb,var(--md-sys-color-primary) 11%,var(--md-sys-color-surface-container));box-shadow:0 8px 20px #0002}
-[data-post-grid] > button:active {transform:scale(.985)}
-[data-post-grid] .media {overflow:hidden;background:radial-gradient(ellipse at 50% 20%,#36344b,#191923)}
-[data-post-grid] .media :is(img,video) {transition:transform .38s cubic-bezier(.2,.8,.2,1)}
-[data-post-grid] button:hover .media :is(img,video) {transform:scale(1.045)}
-[data-post-grid] .info {width:100%;min-width:0;box-sizing:border-box;padding:14px;gap:8px}
-[data-post-grid] .info .title {font-size:16px;line-height:1.35}
-[data-post-grid] .foot .byline {display:flex;gap:7px;align-items:center;min-width:0}
-[data-post-grid] .foot .byline span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-[data-post-grid] .foot .replies {flex-shrink:0;font-variant-numeric:tabular-nums}
-[data-media-feed] [data-search] {transition:box-shadow .18s}
-[data-media-feed] [data-search]:focus-within {box-shadow:0 0 0 2px var(--md-sys-color-primary)}
-[data-media-feed] [data-search] button {transition:filter .15s,transform .15s}
-[data-media-feed] [data-search] button:hover {filter:brightness(1.12);transform:translateY(-1px)}
-[data-media-feed] [data-post-detail] {width:clamp(340px,42%,560px);max-width:100%;animation:post-enter .24s cubic-bezier(.22,1,.36,1)}
-[data-post-detail] .viewer img {border-radius:12px;animation:tile-enter .24s ease-out}
-@container (max-width:710px) {
-  [data-media-feed] [data-post-detail] {position:absolute;inset:0;width:100%;z-index:4}
-}
-@container (min-width:540px) {
-  [data-post-grid][data-list] > button {flex-direction:row;align-items:center}
-  [data-post-grid][data-list] .media {width:30%;flex:none}
-}
 [data-voice-preview], [data-call-room] {background:#121419;color:#faf9ff}
 [data-voice-preview] .center {animation:tile-enter .35s ease-out}
 [data-voice-preview] .empty .icon {position:relative;background:linear-gradient(145deg,#8e7fff33,#937cff0c);box-shadow:inset 0 0 0 1px #b3a5ff40,0 0 0 12px #9684ff0b,0 0 0 26px #9684ff08;margin-bottom:16px;color:#d0c8ff}
@@ -56,7 +29,7 @@
 @keyframes tile-enter {from{opacity:0;transform:translateY(6px) scale(.987)}to{opacity:1;transform:none}}
 @keyframes post-enter {from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce) {
-  :is([data-media-feed],[data-call-room],[data-voice-preview],[data-account-dock]) * {animation:none!important;transition:none!important}
+  :is([data-call-room],[data-voice-preview],[data-account-dock]) * {animation:none!important;transition:none!important}
 }
 
 /* Keep the stage steady when the controls fade or the chat pane opens. */
@@ -233,8 +206,6 @@
 }
 [data-navigation-rail]>[data-account-dock]{padding:6px 0 0;background:var(--md-sys-color-surface-container-low)} [data-phone-pane] [data-account-dock]{padding-bottom:0}
 
-[data-media-feed] .sort-pill[aria-pressed=true]{background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary)}
-[data-media-feed] .viewer .media-save{position:absolute;top:10px;right:10px;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#12121bd9;color:white}
 
 body .gangio-trial.gangio-trial {
   position:relative; isolation:isolate; color:white; border:1px solid #d6c6ff80;

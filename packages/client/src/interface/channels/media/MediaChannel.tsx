@@ -1,36 +1,72 @@
-import { forumOptions } from "@revolt/common/lib/threads";
-import { createResource } from "solid-js";
-import { previewAt } from "@revolt/common/lib/previewAt";
-import { For, Show, createEffect, createMemo, createSignal, onCleanup, onMount } from "solid-js";
+import {
+  For,
+  Show,
+  createEffect,
+  createMemo,
+  createResource,
+  createSignal,
+  on,
+  onCleanup,
+  onMount,
+} from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
-import type { Channel, Message } from "stoat.js";
+import type { Channel, Message as MessageInterface } from "stoat.js";
+import { css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
-import { useClient } from "@revolt/client";
-import { useModals } from "@revolt/modal";
-import { useState } from "@revolt/state";
-import { Avatar } from "@revolt/ui";
-import { Symbol } from "@revolt/ui/components/utils/Symbol";
-
-import { useSearchParams } from "@revolt/routing";
+import { DraftMessages, Message } from "@revolt/app";
+import { EmailGate } from "@revolt/app/interface/EmailConfirm";
 import { MessageContextMenu } from "@revolt/app/menus/MessageContextMenu";
-import { ChannelHeader } from "../ChannelHeader";
+import { useClient } from "@revolt/client";
+import { emailConfirmed } from "@revolt/common/lib/emailConfirm";
+import { previewAt } from "@revolt/common/lib/previewAt";
+import { forumOptions } from "@revolt/common/lib/threads";
+import { Markdown } from "@revolt/markdown";
+import { useModals } from "@revolt/modal";
+import { useSearchParams } from "@revolt/routing";
+import { useState } from "@revolt/state";
+import {
+  Avatar,
+  CompositionMediaPicker,
+  FileDropAnywhereCollector,
+  FilePasteCollector,
+  Header,
+  Reactions,
+  Time,
+  main,
+} from "@revolt/ui";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import { floating as attachFloating } from "@revolt/ui/directives";
 
-const QUICK_REACTIONS = ["❤️", "👍", "🔥", "😂", "😮", "🎉"];
+import { ChannelHeader } from "../ChannelHeader";
+import { MessageComposition } from "../text/Composition";
 
-function parsePost(msg: Message) {
-  const raw = (msg.content ?? "").trim();
-  if (!raw) return { title: msg.attachments?.[0]?.filename ?? "", body: "" };
-  const nl = raw.indexOf("\n");
-  if (nl === -1) return { title: raw, body: "" };
-  return { title: raw.slice(0, nl).trim(), body: raw.slice(nl + 1).trim() };
+import { PostDialog, TagChip } from "./PostDialog";
+
+const PAGE = 80;
+
+const isMedia = (message: MessageInterface) =>
+  message.attachments?.some(
+    (file) =>
+      file.metadata?.type === "Image" || file.metadata?.type === "Video",
+  );
+
+/** First line is the title, the rest is the caption */
+function parsePost(message: MessageInterface) {
+  // the line of tags at the end is shown on its own
+  const content = (message.content ?? "").trim().replace(/\n(#\S+\s*)+$/, "");
+  const [title, ...rest] = content.split("\n");
+  return { title: title.trim(), body: rest.join("\n").trim() };
 }
 
+/** Emoji from the picker, in the form reactions are stored in */
+const reactionId = (raw: string) =>
+  raw.startsWith(":") ? raw.slice(1, -1) : raw;
+
 /**
- * Micup-style Media Channel: inline search/create bar, inline composer card,
- * responsive post grid, and a right-hand split thread/detail panel on click.
+ * Media channel: a wall of picture and video posts. A post opens beside it,
+ * with its own conversation.
  */
 export function MediaChannel(props: { channel: Channel }) {
   const { t } = useLingui();
@@ -39,76 +75,60 @@ export function MediaChannel(props: { channel: Channel }) {
   const { openModal } = useModals();
 
   const [query, setQuery] = createSignal("");
-  const [options] = createResource(() => props.channel.id, async id =>
-    forumOptions(state.auth.getSession()?.token,id).catch(() => null));
-  const [filterTags, setFilterTags] = createSignal<string[]>([]);
-  const [postTags, setPostTags] = createSignal<string[]>([]);
-  const [lastCard, setLastCard] = createSignal<string>();
-  const toggleTag = (list:string[],tag:string) => list.includes(tag) ? list.filter(x=>x!==tag) : [...list,tag];
-  const tagsOf = (msg: Message) => (options()?.tags ?? []).filter(tag =>
-    msg.content?.split(/\s+/).includes("#" + tag));
-  createEffect(() => {
-    void props.channel.id;
-    setFilterTags([]); setPostTags([]); setLastCard();
-  });
-  const [sort, setSort] = createSignal<"newest" | "oldest">("newest");
-  const [viewMode, setViewMode] = createSignal<"grid" | "list">("grid");
-
-  // Inline composer state
-  const [composerOpen, setComposerOpen] = createSignal(false);
-  const [title, setTitle] = createSignal("");
-  const [caption, setCaption] = createSignal("");
-  const [files, setFiles] = createSignal<File[]>([]);
-  const [dragging, setDragging] = createSignal(false);
-  const [busy, setBusy] = createSignal(false);
-  const [error, setError] = createSignal<string>();
-
-  // Right-hand split panel state
-  const [params, setParams] = useSearchParams();
-  const selectedId = () => typeof params.post === "string" && /^[A-Z0-9]{26}$/.test(params.post) ? params.post : null;
-  createEffect(() => { const id = selectedId(); if (id) setLastCard(id); });
-  const setSelectedId = (id: string | null) => setParams({post: id || undefined}, {scroll:false,replace:!id});
-  const postUrl = (id: string) => location.origin + "/server/" + props.channel.serverId + "/channel/" + props.channel.id + "?post=" + id;
-  let replyInput: HTMLInputElement | undefined;
-  const [editing, setEditing] = createSignal<Message>();
-  const [editText, setEditText] = createSignal("");
-  const messageMenu = (msg: Message, parent: string) => (
-    <MessageContextMenu message={msg}
-      file={options()?.hideDownloads === false ? msg.attachments?.[selectedId() === msg.id ? mediaIdx() : 0] : undefined}
-      postUrl={postUrl(parent)}
-      onReply={() => {
-        if (selectedId() !== parent) setSelectedId(parent);
-        requestAnimationFrame(() => replyInput?.focus());
-      }}
-      onEdit={() => {setEditText(msg.content ?? ""); setEditing(msg);}} />
+  const [options] = createResource(
+    () => props.channel.id,
+    (id) => forumOptions(state.auth.getSession()?.token, id).catch(() => null),
   );
-  const [mediaIdx, setMediaIdx] = createSignal(0);
-  const [replyText, setReplyText] = createSignal("");
-  const [replyBusy, setReplyBusy] = createSignal(false);
-  const [reactOpen, setReactOpen] = createSignal(false);
-  const [copied, setCopied] = createSignal(false);
-
-  let fileInput!: HTMLInputElement;
-
-  const [messages, setMessages] = createSignal<Message[]>([]);
+  // .latest: reading the resource itself would blank the page while it loads
+  const tags = () => options.latest?.tags ?? [];
+  const [filterTags, setFilterTags] = createSignal<string[]>([]);
+  const [sort, setSort] = createSignal<"newest" | "oldest">("newest");
+  const [dialog, setDialog] = createSignal(false);
+  const [incoming, setIncoming] = createSignal<File[]>();
+  const [editing, setEditing] = createSignal<MessageInterface>();
+  const [messages, setMessages] = createSignal<MessageInterface[]>([]);
   const [loaded, setLoaded] = createSignal(false);
   const [cursor, setCursor] = createSignal<string>();
   const [paging, setPaging] = createSignal(false);
-  const [historyError, setHistoryError] = createSignal(false);
+  const [failed, setFailed] = createSignal(false);
+
+  const [params, setParams] = useSearchParams();
+  const selectedId = () =>
+    typeof params.post === "string" && /^[A-Z0-9]{26}$/.test(params.post)
+      ? params.post
+      : undefined;
+  const select = (id?: string) =>
+    setParams({ post: id }, { scroll: false, replace: !id });
+
+  const canPost = () =>
+    emailConfirmed() &&
+    props.channel.havePermission("SendMessage", "UploadFiles");
+  const tagsOf = (message: MessageInterface) =>
+    tags().filter((tag) => message.content?.split(/\s+/).includes("#" + tag));
+
+  const insert = (list: MessageInterface[]) =>
+    setMessages((old) => {
+      const known = new Set(old.map((message) => message.id));
+      return [...old, ...list.filter((message) => !known.has(message.id))].sort(
+        (a, b) => b.id.localeCompare(a.id),
+      );
+    });
+
   let generation = 0;
   async function loadPage(channel: Channel, version: number, before?: string) {
     setPaging(true);
-    setHistoryError(false);
+    setFailed(false);
     try {
-      const page = await channel.fetchMessages({limit:80, sort:"Latest", before});
-      if (version !== generation) return;
-      setMessages(prev => {
-        const known = new Set(prev.map(m => m.id));
-        return [...prev, ...page.filter(m => !known.has(m.id))].sort((a,b) => b.id.localeCompare(a.id));
+      const page = await channel.fetchMessages({
+        limit: PAGE,
+        sort: "Latest",
+        before,
       });
-      setCursor(page.length === 80 ? page[page.length - 1].id : undefined);
+      if (version !== generation) return;
+      insert(page);
+      setCursor(page.length === PAGE ? page[page.length - 1].id : undefined);
     } catch {
-      if (version === generation) setHistoryError(true);
+      if (version === generation) setFailed(true);
     } finally {
       if (version === generation) {
         setLoaded(true);
@@ -117,1223 +137,1119 @@ export function MediaChannel(props: { channel: Channel }) {
     }
   }
 
-  createEffect(() => {
-    const channel = props.channel;
-    setCursor();
-    setLoaded(false);
-    setMessages([]);
-    setEditing(undefined);
-    setComposerOpen(false);
-    void loadPage(channel, ++generation);
-  });
+  createEffect(
+    on(
+      () => props.channel.id,
+      () => {
+        setFilterTags([]);
+        setQuery("");
+        setCursor();
+        setLoaded(false);
+        setMessages([]);
+        setEditing();
+        setDialog(false);
+        void loadPage(props.channel, ++generation);
+      },
+    ),
+  );
+  onCleanup(() => generation++);
 
-  createEffect(() => {
-    const id = selectedId();
-    const channel = props.channel;
-    setMediaIdx(0);
-    setReplyText("");
-    setReactOpen(false);
-    if (!id || !loaded()) return;
-    let stale = false;
-    onCleanup(() => { stale = true; });
-    const cached = client().messages.get(id); // Also handles posts outside the latest page.
-    if (cached?.channelId === channel.id && cached.attachments?.length) {
-      appendMessage(cached);
-      return;
-    }
-    channel.fetchMessage(id).then(msg => {
-      if (!stale && msg.channelId === channel.id && msg.attachments?.length) appendMessage(msg);
-    }).catch(() => { if (!stale) setSelectedId(null); });
-  });
-
-  const appendMessage = (msg: Message) => {
-    setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [msg, ...prev]));
+  // Everything here is on screen, so new messages are read right away
+  const read = () => {
+    if (props.channel.unread && document.hasFocus()) void props.channel.ack();
   };
+  createEffect(
+    on(
+      () => [
+        props.channel.id,
+        props.channel.unread,
+        props.channel.lastMessageId,
+      ],
+      read,
+    ),
+  );
+  window.addEventListener("focus", read);
+  onCleanup(() => window.removeEventListener("focus", read));
+
+  // A link can point at a post older than what is loaded
+  createEffect(
+    on([selectedId, loaded], ([id, ready]) => {
+      if (!id || !ready || messages().some((message) => message.id === id))
+        return;
+      const channel = props.channel;
+      let stale = false;
+      onCleanup(() => (stale = true));
+      channel
+        .fetchMessage(id)
+        .then((message) => {
+          if (stale) return;
+          if (message.channelId === channel.id && isMedia(message))
+            insert([message]);
+          else select();
+        })
+        .catch(() => !stale && select());
+    }),
+  );
 
   onMount(() => {
-    const onMsg = (msg: Message) => {
-      if (msg.channelId === props.channel.id) appendMessage(msg);
+    const onCreate = (message: MessageInterface) => {
+      if (message.channelId === props.channel.id) insert([message]);
     };
-    const onDel = (msg: Pick<Message, "id" | "channelId">) => {
-      if (msg.channelId === props.channel.id) {
-        setMessages((prev) => prev.filter((m) => m.id !== msg.id));
-        if (selectedId() === msg.id) setSelectedId(null);
-      }
+    const onDelete = (message: Pick<MessageInterface, "id" | "channelId">) => {
+      if (message.channelId !== props.channel.id) return;
+      setMessages((old) => old.filter((entry) => entry.id !== message.id));
+      if (selectedId() === message.id) select();
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !editing()) {
-        if (reactOpen()) setReactOpen(false);
-        else if (composerOpen() && !busy()) setComposerOpen(false);
-        else if (selectedId()) setSelectedId(null);
-      }
+    const onKey = (event: KeyboardEvent) => {
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        dialog() ||
+        editing()
+      )
+        return;
+      if (selectedId() && !state.draft.editingMessageId) select();
     };
-    client().on("messageCreate", onMsg);
-    client().on("messageDelete", onDel);
+    client().on("messageCreate", onCreate);
+    client().on("messageDelete", onDelete);
     window.addEventListener("keydown", onKey);
     onCleanup(() => {
-      client().off("messageCreate", onMsg);
-      client().off("messageDelete", onDel);
+      client().off("messageCreate", onCreate);
+      client().off("messageDelete", onDelete);
       window.removeEventListener("keydown", onKey);
     });
   });
 
-  const canDeleteMsg = (msg: Message) =>
-    msg.authorId === client().user?.id || props.channel.havePermission("ManageMessages");
-
-  async function toggleReaction(msg: Message, emoji: string) {
-    const me = client().user?.id;
-    const has = me ? msg.reactions.get(emoji)?.has(me) : false;
-    if (has) await msg.unreact(emoji);
-    else await msg.react(emoji);
-    setMessages((prev) => [...prev]);
-  }
-
-  async function removeMessage(msg: Message) {
-    await msg.delete();
-    setMessages((prev) => prev.filter((m) => m.id !== msg.id));
-    if (selectedId() === msg.id) setSelectedId(null);
-  }
-
-  function copyPostLink() {
-    if (!selectedId()) return;
-    navigator.clipboard.writeText(postUrl(selectedId()!));
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
-  }
-
-  const mediaPosts = createMemo(() => {
-    const q = query().trim().toLowerCase();
-    const list = (messages() ?? []).filter(
-      (m) => (m.attachments?.length ?? 0) > 0 && !(m.replyIds?.length) && filterTags().every(tag=>tagsOf(m).includes(tag)),
+  const posts = createMemo(() => {
+    const text = query().trim().toLowerCase();
+    const list = messages().filter(
+      (message) =>
+        isMedia(message) &&
+        !message.replyIds?.length &&
+        (!text || (message.content ?? "").toLowerCase().includes(text)) &&
+        filterTags().every((tag) => tagsOf(message).includes(tag)),
     );
-    const filtered = q
-      ? list.filter((m) => (m.content ?? "").toLowerCase().includes(q))
-      : list;
-    return sort() === "newest" ? filtered : [...filtered].reverse();
+    return sort() === "newest" ? list : list.reverse();
   });
 
-  const repliesFor = (postId: string) =>
-    (messages() ?? [])
-      .filter((m) => m.replyIds?.includes(postId))
-      .slice()
-      .reverse();
+  const replies = createMemo(() => {
+    const byPost = new Map<string, MessageInterface[]>();
+    for (const message of messages()) {
+      for (const id of message.replyIds ?? [])
+        byPost.set(id, [message, ...(byPost.get(id) ?? [])]);
+    }
+    return byPost;
+  });
 
-  const selectedPost = createMemo(() =>
-    (messages() ?? []).find((m) => m.id === selectedId()),
+  const selected = createMemo(() =>
+    messages().find((message) => message.id === selectedId()),
+  );
+  const filtering = () => !!query().trim() || filterTags().length > 0;
+
+  const postUrl = (id: string) =>
+    `${location.origin}/server/${props.channel.serverId}/channel/${props.channel.id}?post=${id}`;
+
+  const postMenu = (message: MessageInterface, index = 0) => (
+    <MessageContextMenu
+      message={message}
+      file={
+        options.latest?.hideDownloads === false
+          ? message.attachments?.[index]
+          : undefined
+      }
+      postUrl={postUrl(message.id)}
+      onReply={() => select(message.id)}
+      onEdit={() => setEditing(message)}
+    />
   );
 
-  function addFiles(list: FileList | null) {
-    if (!list?.length) return;
-    const valid = Array.from(list).filter(
-      (f) => f.type.startsWith("image/") || f.type.startsWith("video/"),
-    );
-    setFiles((prev) => [...prev, ...valid].slice(0, 6));
-  }
-
-  function openInlineComposer() {
-    setError(undefined);
-    if (!title().trim() && query().trim()) {
-      setTitle(query().trim().slice(0, 100));
-    }
-    setComposerOpen(true);
-  }
-
-  async function publishPost() {
-    if (!files().length || busy()) return;
-    setBusy(true);
-    setError(undefined);
-    try {
-      const attachmentIds: string[] = [];
-      for (const file of files()) {
-        const form = new FormData();
-        form.append("file", file);
-        const res = await fetch("/autumn/attachments", {
-          method: "POST",
-          headers: { "x-session-token": state.auth.getSession()?.token ?? "" },
-          body: form,
-        });
-        const body = await res.json().catch(() => ({}));
-        if (!res.ok || !body.id) throw new Error(t`Upload failed`);
-        attachmentIds.push(body.id);
-      }
-      const parts = [title().trim() || (postTags().length ? files()[0].name : ""), caption().trim(), postTags().map(tag=>"#"+tag).join(" ")].filter(Boolean);
-      const created = await props.channel.sendMessage({
-        content: parts.join("\n") || undefined,
-        attachments: attachmentIds,
-      });
-      if (created) {
-        appendMessage(created);
-        setSelectedId(created.id);
-        setMediaIdx(0);
-      }
-      setPostTags([]);
-      setTitle("");
-      setCaption("");
-      setFiles([]);
-      setComposerOpen(false);
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function sendReply() {
-    const post = selectedPost();
-    const text = replyText().trim();
-    if (!post || !text || replyBusy()) return;
-    setReplyBusy(true);
-    try {
-      const created = await props.channel.sendMessage({
-        content: text,
-        replies: [{ id: post.id, mention: false }],
-      });
-      if (created) appendMessage(created);
-      setReplyText("");
-    } finally {
-      setReplyBusy(false);
-    }
+  function newPost(files?: File[]) {
+    if (files) setIncoming([...files]);
+    setDialog(true);
   }
 
   return (
-    <Shell data-media-feed="">
-      <TopBar>
+    <>
+      <Header placement="primary">
         <ChannelHeader channel={props.channel} />
-      </TopBar>
-
-      <SplitBody>
-        <FeedScroller>
-          <FeedInner>
-            <Show
-              when={!composerOpen()}
-              fallback={
-                <ComposerCard>
-                  <div class="top">
-                    <input
-                      class="title-in"
-                      maxLength={100}
-                      value={title()}
-                      placeholder={t`Post title`}
-                      onInput={(e) => setTitle(e.currentTarget.value)}
-                    />
-                    <button
-                      type="button"
-                      class="x-btn"
-                      aria-label={t`Close`}
-                      disabled={busy()}
-                      onClick={() => setComposerOpen(false)}
-                    >
-                      <Symbol size={18}>close</Symbol>
-                    </button>
-                  </div>
-
-                  <textarea
-                    class="cap-in"
-                    rows={3}
-                    maxLength={2000}
-                    value={caption()}
-                    placeholder={t`Write a caption or description…`}
-                    onInput={(e) => setCaption(e.currentTarget.value)}
+      </Header>
+      <Split>
+        <main
+          class={main()}
+          style={{ background: "var(--gangio-chat)", padding: 0 }}
+        >
+          <div
+            use:scrollable={{
+              direction: "y",
+              showOnHover: true,
+              class: scroller,
+            }}
+          >
+            <Wall>
+              <Bar>
+                <label class="search">
+                  <Symbol size={18}>search</Symbol>
+                  <input
+                    value={query()}
+                    placeholder={t`Search posts`}
+                    onInput={(event) => setQuery(event.currentTarget.value)}
                   />
-
-                  <Show when={options()?.tags.length}>
-                    <FilterRow>
-                      <For each={options()?.tags}>{tag =>
-                        <button class="sort-pill" type="button" aria-pressed={postTags().includes(tag)}
-                          onClick={() => setPostTags(old => toggleTag(old,tag))}>#{tag}</button>
-                      }</For>
-                    </FilterRow>
-                  </Show>
-                  <DropZone
+                </label>
+                <div class="tabs" data-at={sort()}>
+                  <span class="pill" />
+                  <button
                     type="button"
-                    data-drag={dragging() ? "" : undefined}
-                    onDragOver={(e) => {
-                      e.preventDefault();
-                      setDragging(true);
-                    }}
-                    onDragLeave={() => setDragging(false)}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      setDragging(false);
-                      addFiles(e.dataTransfer?.files ?? null);
-                    }}
-                    onClick={() => fileInput.click()}
+                    data-on={sort() === "newest" ? "" : undefined}
+                    onClick={() => setSort("newest")}
                   >
-                    <input
-                      ref={fileInput}
-                      type="file"
-                      accept="image/*,video/*"
-                      multiple
-                      style={{ display: "none" }}
-                      onChange={(e) => {
-                        addFiles(e.currentTarget.files);
-                        e.currentTarget.value = "";
-                      }}
-                    />
-                    <Symbol size={24}>cloud_upload</Symbol>
-                    <strong><Trans>Drop images or videos here, or click to browse</Trans></strong>
-                    <span><Trans>Up to 6 files per post</Trans></span>
-                  </DropZone>
-
-                  <Show when={files().length > 0}>
-                    <PreviewRow>
-                      <For each={files()}>
-                        {(f, idx) => {
-                          const previewUrl = URL.createObjectURL(f);
-                          onCleanup(() => URL.revokeObjectURL(previewUrl));
-                          return (
-                            <div class="thumb">
-                              <Show
-                                when={f.type.startsWith("video/")}
-                                fallback={<img src={previewUrl} alt={f.name} />}
-                              >
-                                <video src={previewUrl} muted />
-                              </Show>
-                              <button
-                                type="button"
-                                aria-label={t`Remove`}
-                                onClick={() => setFiles((prev) => prev.filter((_, i) => i !== idx()))}
-                              >
-                                <Symbol size={14}>close</Symbol>
-                              </button>
-                            </div>
-                          );
-                        }}
-                      </For>
-                    </PreviewRow>
-                  </Show>
-
-                  <Show when={error()}>
-                    <p class="err">{error()}</p>
-                  </Show>
-
-                  <div class="foot">
-                    <button type="button" class="cancel" disabled={busy()} onClick={() => setComposerOpen(false)}>
-                      <Trans>Cancel</Trans>
-                    </button>
-                    <button type="button" class="publish" disabled={busy() || !files().length} onClick={publishPost}>
-                      <Show when={!busy()} fallback={<Trans>Publishing…</Trans>}>
-                        <Trans>Publish post</Trans>
-                      </Show>
-                    </button>
-                  </div>
-                </ComposerCard>
-              }
-            >
-              <SearchCard data-search="">
-                <Symbol size={18}>search</Symbol>
-                <input
-                  value={query()}
-                  placeholder={t`Search or create a post…`}
-                  onInput={(e) => setQuery(e.currentTarget.value)}
-                />
-                <button type="button" class="new-btn" onClick={openInlineComposer}>
-                  <Symbol size={18}>add</Symbol>
-                  <span><Trans>New post</Trans></span>
-                </button>
-              </SearchCard>
-
-              <FilterRow>
-                <button
-                  type="button"
-                  class="sort-pill"
-                  onClick={() => setSort((s) => (s === "newest" ? "oldest" : "newest"))}
-                >
-                  <Symbol size={16}>sort</Symbol>
-                  <span>{sort() === "newest" ? <Trans>Sort: Newest</Trans> : <Trans>Sort: Oldest</Trans>}</span>
-                </button>
-                <button
-                  type="button"
-                  class="sort-pill"
-                  onClick={() => setViewMode((v) => (v === "grid" ? "list" : "grid"))}
-                >
-                  <Symbol size={16}>{viewMode() === "grid" ? "grid_view" : "view_agenda"}</Symbol>
-                  <span>{viewMode() === "grid" ? <Trans>Grid</Trans> : <Trans>List</Trans>}</span>
-                </button>
-                <For each={options()?.tags}>{tag =>
-                  <button type="button" class="sort-pill" aria-pressed={filterTags().includes(tag)}
-                    onClick={() => setFilterTags(old=>toggleTag(old,tag))}>#{tag}</button>
-                }</For>
-              </FilterRow>
-            </Show>
-
-            <Show when={editing()} keyed>{msg =>
-              <dialog class="gangio-message-prompt" ref={el => queueMicrotask(() => { if (el.isConnected) el.showModal(); })}
-                onClose={() => setEditing(undefined)} aria-label="Edit message">
-                <h2>Edit message</h2>
-                <textarea rows={5} value={editText()} onInput={e => setEditText(e.currentTarget.value)} />
-                <footer>
-                  <button type="button" onClick={() => setEditing(undefined)}>Cancel</button>
-                  <button type="button" disabled={!editText().trim() || busy()} onClick={async () => {
-                    setBusy(true);
-                    try {
-                      await msg.edit({content:editText().trim()});
-                      setMessages(prev => [...prev]);
-                      setEditing(undefined);
-                    } catch (error) { window.alert(error instanceof Error ? error.message : "Could not save your edit."); }
-                    finally { setBusy(false); }
-                  }}>Save</button>
-                </footer>
-              </dialog>
-            }</Show>
-            <Grid data-post-grid="" data-list={viewMode() === "list" ? "" : undefined}>
+                    <Trans>Newest</Trans>
+                  </button>
+                  <button
+                    type="button"
+                    data-on={sort() === "oldest" ? "" : undefined}
+                    onClick={() => setSort("oldest")}
+                  >
+                    <Trans>Oldest</Trans>
+                  </button>
+                </div>
+                <Show when={canPost()}>
+                  <button
+                    type="button"
+                    class="primary"
+                    onClick={() => newPost()}
+                  >
+                    <Symbol size={18}>add</Symbol>
+                    <span>
+                      <Trans>New post</Trans>
+                    </span>
+                  </button>
+                </Show>
+              </Bar>
+              <Show when={tags().length}>
+                <TagRow>
+                  <For each={tags()}>
+                    {(tag) => (
+                      <TagChip
+                        type="button"
+                        aria-pressed={filterTags().includes(tag)}
+                        onClick={() =>
+                          setFilterTags((old) =>
+                            old.includes(tag)
+                              ? old.filter((x) => x !== tag)
+                              : [...old, tag],
+                          )
+                        }
+                      >
+                        #{tag}
+                      </TagChip>
+                    )}
+                  </For>
+                </TagRow>
+              </Show>
               <Show
-                when={mediaPosts().length > 0 || !loaded()}
+                when={posts().length || !loaded() || failed()}
                 fallback={
                   <Empty>
-                    <Symbol size={42}>photo_library</Symbol>
+                    <span class="ico">
+                      <Symbol size={28}>photo_library</Symbol>
+                    </span>
                     <strong>
-                      <Show when={!query()} fallback={<Trans>No matching posts</Trans>}>
+                      <Show
+                        when={!filtering()}
+                        fallback={<Trans>No matching posts</Trans>}
+                      >
                         <Trans>No media posts yet</Trans>
                       </Show>
                     </strong>
-                    <span><Trans>Create a post with images or videos to start this channel.</Trans></span>
+                    <Show when={!filtering() && canPost()}>
+                      <span>
+                        <Trans>
+                          Drop a picture or video anywhere here to make the
+                          first one.
+                        </Trans>
+                      </span>
+                    </Show>
                   </Empty>
                 }
               >
-                <For each={mediaPosts()}>
-                  {(msg) => {
-                    const first = () => msg.attachments?.[0];
-                    const isVideo = () => first()?.metadata?.type === "Video";
-                    const url = () => first()?.createFileURL() ?? `/autumn/attachments/${first()?.id}`;
-                    const author = () => msg.author ?? client().users.get(msg.authorId ?? "");
-                    const parsed = () => parsePost(msg);
-                    const replyCount = () => repliesFor(msg.id).length;
-                    return (
+                <Grid>
+                  <Show when={!loaded()}>
+                    <For each={Array.from({ length: 8 })}>
+                      {() => <div class="ghost" />}
+                    </For>
+                  </Show>
+                  <For each={posts()}>
+                    {(message) => (
                       <PostCard
-                        type="button"
-                        ref={(el: HTMLElement) => attachFloating(el, () => ({contextMenu: () => messageMenu(msg, msg.id)}))}
-                        data-active={(selectedId() ?? lastCard()) === msg.id ? "" : undefined}
-                        onClick={() => {
-                          setMediaIdx(0);
-                          setSelectedId(msg.id);
-                        }}
-                      >
-                        <div class="media">
-                          <Show
-                            when={isVideo()}
-                            fallback={<img src={previewAt(url(), 512)} alt={parsed().title} decoding="async" loading="lazy" />}
-                          >
-                            <video src={url()} preload="metadata" muted />
-                          </Show>
-                          <Show when={(msg.attachments?.length ?? 0) > 1}>
-                            <span class="multi">+{msg.attachments!.length - 1}</span>
-                          </Show>
-                        </div>
-                        <div class="info">
-                          <strong class="title">{parsed().title || t`Untitled`}</strong>
-                          <Show when={tagsOf(msg).length}><small>{tagsOf(msg).map(x=>"#"+x).join(" ")}</small></Show>
-                          <div class="foot">
-                            <div class="byline">
-                              <Avatar size={18} src={author()?.animatedAvatarURL} fallback={author()?.displayName} />
-                              <span>{author()?.displayName || author()?.username || t`Member`}</span>
-                            </div>
-                            <span class="replies">
-                              <Symbol size={14}>chat_bubble</Symbol>
-                              {replyCount() === 1 ? t`1 message` : t`${replyCount()} messages`}
-                            </span>
-                          </div>
-                        </div>
-                      </PostCard>
-                    );
-                  }}
-                </For>
+                        message={message}
+                        tags={tagsOf(message)}
+                        replies={replies().get(message.id)?.length ?? 0}
+                        active={selectedId() === message.id}
+                        menu={() => postMenu(message)}
+                        onOpen={() => select(message.id)}
+                      />
+                    )}
+                  </For>
+                </Grid>
               </Show>
-            </Grid>
-            <Show when={cursor() || historyError()}>
-              <FilterRow>
-                <button class="sort-pill" type="button" disabled={paging()}
-                  onClick={() => void loadPage(props.channel, generation, cursor())}>
-                  {paging() ? t`Loading…` : historyError() ? t`Retry loading posts` : t`Load older posts and replies`}
-                </button>
-              </FilterRow>
-            </Show>
-          </FeedInner>
-        </FeedScroller>
-
-        {/* Right-hand Split Post Panel (micup style) */}
-        <Show when={selectedPost()}>
-          {(post) => {
-            const atts = () => post().attachments ?? [];
-            const active = () => atts()[mediaIdx()] ?? atts()[0];
-            const isVideo = () => active()?.metadata?.type === "Video";
-            const url = () => active()?.createFileURL() ?? `/autumn/attachments/${active()?.id}`;
-            const author = () => post().author ?? client().users.get(post().authorId ?? "");
-            const parsed = () => parsePost(post());
-            const postReplies = () => repliesFor(post().id);
-
-            return (
-              <SidePanel data-post-detail="">
-                <div class="panel-head">
-                  <strong>{parsed().title || t`Media post`}</strong>
-                  <div class="head-acts">
-                    <Show when={canDeleteMsg(post())}>
-                      <button
-                        type="button"
-                        class="close danger"
-                        onClick={() => void removeMessage(post())}
-                        aria-label={t`Delete post`}
-                        title={t`Delete post`}
-                      >
-                        <Symbol size={18}>delete</Symbol>
-                      </button>
-                    </Show>
-                    <button type="button" class="close" onClick={() => setSelectedId(null)} aria-label={t`Close`}>
-                      <Symbol size={18}>close</Symbol>
-                    </button>
-                  </div>
-                </div>
-
-                <div class="panel-scroll">
-                  <div class="op-block" use:floating={{contextMenu: () => messageMenu(post(), post().id)}}>
-                    <div class="op-meta">
-                      <Avatar size={32} src={author()?.animatedAvatarURL} fallback={author()?.displayName} />
-                      <span class="name">{author()?.displayName || author()?.username || t`Member`}</span>
-                      <span class="op-tag">OP</span>
-                    </div>
-                    <Show when={parsed().body}>
-                      <p class="op-body">{parsed().body}</p>
-                    </Show>
-                    <div class="viewer">
-                      <Show when={active()}>
-                        <Show
-                          when={isVideo()}
-                          fallback={
-                            <img
-                              src={url()}
-                              alt={parsed().title}
-                              style={{ cursor: options()?.hideDownloads ? "default" : "zoom-in" }}
-                              onClick={() =>
-                                !options()?.hideDownloads && active() && openModal({ type: "image_viewer", file: active()! })
-                              }
-                            />
-                          }
-                        >
-                          <video src={url()} controls controlslist={options()?.hideDownloads ? "nodownload" : undefined} />
-                        </Show>
-                      </Show>
-                      <Show when={active() && options() && !options()?.hideDownloads}>
-                        <a class="media-save" href={active()?.originalUrl} download={active()?.filename} aria-label={t`Save file`}>
-                          <Symbol size={20}>download</Symbol>
-                        </a>
-                      </Show>
-                      <Show when={atts().length > 1}>
-                        <button
-                          type="button"
-                          class="nav prev"
-                          onClick={() => setMediaIdx((i) => (i - 1 + atts().length) % atts().length)}
-                        >
-                          <Symbol size={20}>chevron_left</Symbol>
-                        </button>
-                        <button
-                          type="button"
-                          class="nav next"
-                          onClick={() => setMediaIdx((i) => (i + 1) % atts().length)}
-                        >
-                          <Symbol size={20}>chevron_right</Symbol>
-                        </button>
-                      </Show>
-                    </div>
-
-                    <Show when={post().reactions.size > 0}>
-                      <div class="rx-row">
-                        <For each={[...post().reactions.entries()]}>
-                          {([emoji, users]) => {
-                            const mine = () => users.has(client().user?.id ?? "");
-                            return (
-                              <button
-                                type="button"
-                                class="rx-pill"
-                                data-on={mine() ? "" : undefined}
-                                onClick={() => void toggleReaction(post(), emoji)}
-                              >
-                                <span>{emoji}</span>
-                                <b>{users.size}</b>
-                              </button>
-                            );
-                          }}
-                        </For>
-                      </div>
-                    </Show>
-
-                    <div class="op-actions">
-                      <div class="rx-wrap">
-                        <button
-                          type="button"
-                          class="act-btn"
-                          onClick={() => setReactOpen((v) => !v)}
-                        >
-                          <Symbol size={16}>add_reaction</Symbol>
-                          <span><Trans>React to post</Trans></span>
-                        </button>
-                        <Show when={reactOpen()}>
-                          <div class="rx-pop">
-                            <For each={QUICK_REACTIONS}>
-                              {(em) => (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    void toggleReaction(post(), em);
-                                    setReactOpen(false);
-                                  }}
-                                >
-                                  {em}
-                                </button>
-                              )}
-                            </For>
-                          </div>
-                        </Show>
-                      </div>
-                      <button type="button" class="act-btn" onClick={copyPostLink}>
-                        <Symbol size={16}>{copied() ? "check" : "link"}</Symbol>
-                        <span>{copied() ? <Trans>Copied</Trans> : <Trans>Copy link</Trans>}</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  <div class="replies-list">
-                    <Show
-                      when={postReplies().length > 0}
-                      fallback={<div class="no-rep"><Trans>No replies yet. Start the conversation!</Trans></div>}
-                    >
-                      <For each={postReplies()}>
-                        {(rep) => {
-                          const rAuthor = () => rep.author ?? client().users.get(rep.authorId ?? "");
-                          return (
-                            <div class="rep" use:floating={{contextMenu: () => messageMenu(rep, post().id)}}>
-                              <Avatar size={28} src={rAuthor()?.animatedAvatarURL} fallback={rAuthor()?.displayName} />
-                              <div class="rbody">
-                                <strong>{rAuthor()?.displayName || rAuthor()?.username || t`Member`}</strong>
-                                <span>{rep.content}</span>
-                              </div>
-                              <Show when={canDeleteMsg(rep)}>
-                                <button
-                                  type="button"
-                                  class="rep-del"
-                                  aria-label={t`Delete reply`}
-                                  onClick={() => void removeMessage(rep)}
-                                >
-                                  <Symbol size={15}>delete</Symbol>
-                                </button>
-                              </Show>
-                            </div>
-                          );
-                        }}
-                      </For>
-                    </Show>
-                  </div>
-                </div>
-
-                <form
-                  class="reply-bar"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    void sendReply();
-                  }}
+              <Show when={loaded() && (cursor() || failed())}>
+                <More
+                  type="button"
+                  disabled={paging()}
+                  onClick={() =>
+                    void loadPage(props.channel, generation, cursor())
+                  }
                 >
-                  <input
-                    ref={replyInput}
-                    value={replyText()}
-                    placeholder={t`Send a message in "${parsed().title || props.channel.name}"`}
-                    onInput={(e) => setReplyText(e.currentTarget.value)}
-                  />
-                  <button type="submit" disabled={replyBusy() || !replyText().trim()}>
-                    <Symbol size={18}>send</Symbol>
-                  </button>
-                </form>
-              </SidePanel>
-            );
-          }}
+                  {paging() ? t`Loading…` : failed() ? t`Retry` : t`Load more`}
+                </More>
+              </Show>
+            </Wall>
+          </div>
+        </main>
+
+        <Show when={selected()} keyed>
+          {(post) => (
+            <PostPanel
+              channel={props.channel}
+              post={post}
+              replies={replies().get(post.id) ?? []}
+              tags={tagsOf(post)}
+              keepFiles={options.latest?.hideDownloads !== false}
+              url={postUrl(post.id)}
+              menu={(index) => postMenu(post, index)}
+              onClose={() => select()}
+              onDelete={() =>
+                openModal({ type: "delete_message", message: post })
+              }
+              onEdit={() => setEditing(post)}
+            />
+          )}
         </Show>
-      </SplitBody>
-    </Shell>
+      </Split>
+
+      {/* with a post open, its message box takes dropped and pasted files */}
+      <Show when={canPost() && !selected() && !editing()}>
+        <FilePasteCollector onFiles={newPost} />
+        <Show when={!dialog()}>
+          <FileDropAnywhereCollector
+            onFiles={newPost}
+            targetName={"#" + props.channel.name}
+          />
+        </Show>
+      </Show>
+      <PostDialog
+        channel={props.channel}
+        show={dialog() || !!editing()}
+        editing={editing()}
+        incoming={incoming()}
+        tags={tags()}
+        onClose={() => (editing() ? setEditing() : setDialog(false))}
+        onPublished={(message) => insert([message])}
+      />
+    </>
   );
 }
 
-const Shell = styled("div", {
+function PostCard(props: {
+  message: MessageInterface;
+  tags: string[];
+  replies: number;
+  active: boolean;
+  menu: () => any;
+  onOpen: () => void;
+}) {
+  const { t } = useLingui();
+  const file = () => props.message.attachments?.[0];
+  const video = () => file()?.metadata?.type === "Video";
+  const extra = () => (props.message.attachments?.length ?? 1) - 1;
+  const likes = () =>
+    [...props.message.reactions.values()].reduce(
+      (sum, users) => sum + users.size,
+      0,
+    );
+  const title = () => parsePost(props.message).title;
+
+  return (
+    <Card
+      type="button"
+      ref={(element: HTMLElement) =>
+        attachFloating(element, () => ({ contextMenu: props.menu }))
+      }
+      data-on={props.active ? "" : undefined}
+      onClick={() => props.onOpen()}
+    >
+      <span class="art">
+        <Show
+          when={video()}
+          fallback={
+            <img
+              src={previewAt(file()?.createFileURL(), 512)}
+              alt={title()}
+              decoding="async"
+              loading="lazy"
+            />
+          }
+        >
+          <video src={file()?.createFileURL()} preload="metadata" muted />
+          <span class="chip play">
+            <Symbol size={18}>play_arrow</Symbol>
+          </span>
+        </Show>
+        <Show when={extra() > 0}>
+          <span class="chip count">+{extra()}</span>
+        </Show>
+      </span>
+      <span class="info">
+        <strong>{title() || t`Untitled`}</strong>
+        <Show when={props.tags.length}>
+          <span class="tags">
+            {props.tags.map((tag) => "#" + tag).join(" ")}
+          </span>
+        </Show>
+        <span class="meta">
+          <Avatar
+            size={20}
+            src={props.message.animatedAvatarURL}
+            fallback={props.message.username}
+          />
+          <span class="who">{props.message.username}</span>
+          <Show when={likes()}>
+            <span class="stat">
+              <Symbol size={15}>favorite</Symbol>
+              {likes()}
+            </span>
+          </Show>
+          <Show when={props.replies}>
+            <span class="stat">
+              <Symbol size={15}>chat_bubble</Symbol>
+              {props.replies}
+            </span>
+          </Show>
+        </span>
+      </span>
+    </Card>
+  );
+}
+
+function PostPanel(props: {
+  channel: Channel;
+  post: MessageInterface;
+  replies: MessageInterface[];
+  tags: string[];
+  /** Downloads are off here */
+  keepFiles: boolean;
+  url: string;
+  menu: (index: number) => any;
+  onClose: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  const { t } = useLingui();
+  const client = useClient();
+  const state = useState();
+  const { openModal } = useModals();
+  const [index, setIndex] = createSignal(0);
+  const [copied, setCopied] = createSignal(false);
+  let list!: HTMLDivElement;
+
+  const files = () => props.post.attachments ?? [];
+  const file = () => files()[index()] ?? files()[0];
+  const parsed = () => parsePost(props.post);
+  const mine = () => props.post.authorId === client().user?.id;
+  const step = (by: number) =>
+    setIndex((at) => (at + by + files().length) % files().length);
+
+  const toEnd = () =>
+    requestAnimationFrame(() => list.scrollTo({ top: list.scrollHeight }));
+  const nearEnd = () =>
+    list.scrollHeight - list.scrollTop - list.clientHeight < 160;
+  createEffect(
+    on(
+      () => props.replies.at(-1)?.id,
+      () => {
+        if (nearEnd() || props.replies.at(-1)?.author?.self) toEnd();
+      },
+      { defer: true },
+    ),
+  );
+
+  /** Same person within five minutes: no second avatar and name */
+  const tail = (at: number) => {
+    const before = props.replies[at - 1];
+    const now = props.replies[at];
+    return (
+      !!before &&
+      before.authorId === now.authorId &&
+      (now.replyIds?.length ?? 0) < 2 &&
+      +now.createdAt - +before.createdAt < 5 * 60_000
+    );
+  };
+
+  const Tip = (tip: {
+    icon: string;
+    label: string;
+    danger?: boolean;
+    onClick: () => void;
+  }) => (
+    <span
+      style={{ display: "inline-flex" }}
+      use:floating={{ tooltip: { placement: "bottom", content: tip.label } }}
+    >
+      <button
+        type="button"
+        class="btn"
+        data-danger={tip.danger ? "" : undefined}
+        aria-label={tip.label}
+        onClick={() => tip.onClick()}
+      >
+        <Symbol size={20}>{tip.icon}</Symbol>
+      </button>
+    </span>
+  );
+
+  return (
+    <Panel>
+      <div class="top">
+        <Symbol size={20}>photo_library</Symbol>
+        <strong>{parsed().title || t`Media post`}</strong>
+        <Show when={mine()}>
+          <Tip icon="edit" label={t`Edit post`} onClick={props.onEdit} />
+        </Show>
+        <Show when={mine() || props.channel.havePermission("ManageMessages")}>
+          <Tip
+            icon="delete"
+            label={t`Delete post`}
+            danger
+            onClick={props.onDelete}
+          />
+        </Show>
+        <Tip
+          icon={copied() ? "check" : "link"}
+          label={copied() ? t`Copied` : t`Copy link`}
+          onClick={() => {
+            void navigator.clipboard.writeText(props.url);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1800);
+          }}
+        />
+        <Tip icon="close" label={t`Close`} onClick={props.onClose} />
+      </div>
+
+      <div
+        class="scroll"
+        ref={list}
+        use:scrollable={{ direction: "y", showOnHover: true }}
+      >
+        <article
+          ref={(element) =>
+            attachFloating(element, () => ({
+              contextMenu: () => props.menu(index()),
+            }))
+          }
+        >
+          <div class="by">
+            <Avatar
+              size={36}
+              src={props.post.animatedAvatarURL}
+              fallback={props.post.username}
+            />
+            <span>
+              <strong>{props.post.username}</strong>
+              <small>
+                <Time value={props.post.createdAt} format="calendar" />
+              </small>
+            </span>
+          </div>
+          <div class="view">
+            <Show
+              when={file()?.metadata?.type === "Video"}
+              fallback={
+                <img
+                  src={file()?.createFileURL(true)}
+                  alt={parsed().title}
+                  data-zoom={props.keepFiles ? undefined : ""}
+                  onClick={() =>
+                    !props.keepFiles &&
+                    file() &&
+                    openModal({ type: "image_viewer", file: file()! })
+                  }
+                />
+              }
+            >
+              <video
+                src={file()?.createFileURL()}
+                controls
+                controlslist={props.keepFiles ? "nodownload" : undefined}
+              />
+            </Show>
+            <Show when={!props.keepFiles}>
+              <a
+                class="over save"
+                href={file()?.originalUrl}
+                download={file()?.filename}
+                aria-label={t`Save file`}
+              >
+                <Symbol size={20}>download</Symbol>
+              </a>
+            </Show>
+            <Show when={files().length > 1}>
+              <button
+                type="button"
+                class="over prev"
+                aria-label={t`Previous`}
+                onClick={() => step(-1)}
+              >
+                <Symbol size={22}>chevron_left</Symbol>
+              </button>
+              <button
+                type="button"
+                class="over next"
+                aria-label={t`Next`}
+                onClick={() => step(1)}
+              >
+                <Symbol size={22}>chevron_right</Symbol>
+              </button>
+              <span class="over at">
+                {index() + 1}/{files().length}
+              </span>
+            </Show>
+          </div>
+          <Show when={props.tags.length}>
+            <div class="tags">
+              {props.tags.map((tag) => "#" + tag).join(" ")}
+            </div>
+          </Show>
+          <Show when={parsed().body}>
+            <div class="text">
+              <Markdown content={parsed().body} />
+            </div>
+          </Show>
+          <div class="react">
+            <Show
+              when={props.post.reactions.size}
+              fallback={
+                <Show when={props.channel.havePermission("React")}>
+                  <CompositionMediaPicker
+                    onMessage={(content) =>
+                      props.channel.sendMessage({
+                        content,
+                        replies: [{ id: props.post.id, mention: false }],
+                      })
+                    }
+                    onTextReplacement={(emoji) =>
+                      props.post.react(reactionId(emoji))
+                    }
+                  >
+                    {(trigger) => (
+                      <button
+                        type="button"
+                        class="add"
+                        ref={trigger.ref}
+                        onClick={trigger.onClickEmoji}
+                      >
+                        <Symbol size={18}>add_reaction</Symbol>
+                        <Trans>Add reaction</Trans>
+                      </button>
+                    )}
+                  </CompositionMediaPicker>
+                </Show>
+              }
+            >
+              <Reactions
+                reactions={
+                  props.post.reactions as never as Map<string, Set<string>>
+                }
+                interactions={props.post.interactions}
+                userId={client().user!.id}
+                addReaction={(emoji) => props.post.react(emoji)}
+                removeReaction={(emoji) => props.post.unreact(emoji)}
+                sendGIF={(content) =>
+                  props.channel.sendMessage({
+                    content,
+                    replies: [{ id: props.post.id, mention: false }],
+                  })
+                }
+              />
+            </Show>
+          </div>
+        </article>
+        <Show when={!props.replies.length}>
+          <p class="quiet">
+            <Trans>No replies yet. Start the conversation!</Trans>
+          </p>
+        </Show>
+        <For each={props.replies}>
+          {(message, at) => (
+            <Message
+              message={message}
+              tail={tail(at())}
+              hideReplyTo={props.post.id}
+              editing={state.draft.editingMessageId === message.id}
+            />
+          )}
+        </For>
+        <DraftMessages
+          channel={props.channel}
+          tail={false}
+          sentIds={props.replies.map((message) => message.nonce!)}
+        />
+      </div>
+
+      <Show
+        when={emailConfirmed()}
+        fallback={
+          <EmailGate
+            variant="bar"
+            description={
+              <Trans>Confirm your email to talk in this community.</Trans>
+            }
+          />
+        }
+      >
+        <div class="say">
+          <MessageComposition
+            channel={props.channel}
+            replyTo={props.post.id}
+            onMessageSend={toEnd}
+          />
+        </div>
+      </Show>
+    </Panel>
+  );
+}
+
+const quiet = "var(--md-sys-color-on-surface-variant)";
+const text = "var(--md-sys-color-on-surface)";
+const well =
+  "var(--md-sys-color-surface-container-lowest, var(--md-sys-color-surface))";
+const hairline =
+  "color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)";
+
+const Split = styled("div", {
   base: {
-    flex: 1,
+    position: "relative",
+    display: "flex",
+    flexGrow: 1,
     minWidth: 0,
     minHeight: 0,
-    display: "flex",
-    flexDirection: "column",
-    background: "var(--md-sys-color-background)",
   },
 });
 
-const TopBar = styled("div", {
-  base: {
-    display: "flex",
-    alignItems: "center",
-    height: "48px",
-    padding: "0 16px",
-    flexShrink: 0,
-    borderBottom: "1px solid color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
-    background: "var(--md-sys-color-surface)",
-  },
-});
+const scroller = css({ flex: 1, minHeight: 0, containerType: "inline-size" });
 
-const SplitBody = styled("div", {
+const Wall = styled("div", {
   base: {
-    flex: 1,
-    minHeight: 0,
-    display: "flex",
-  },
-});
-
-const FeedScroller = styled("div", {
-  base: {
-    flex: 1,
-    minWidth: 0,
-    overflowY: "auto",
-  },
-});
-
-const FeedInner = styled("div", {
-  base: {
-    maxWidth: "1080px",
-    width: "100%",
-    margin: "0 auto",
-    padding: "20px 24px",
     display: "flex",
     flexDirection: "column",
     gap: "14px",
-  },
-});
-
-const SearchCard = styled("div", {
-  base: {
-    display: "flex",
-    alignItems: "center",
-    gap: "10px",
-    padding: "6px 6px 6px 14px",
-    borderRadius: "14px",
-    background: "var(--md-sys-color-surface-container)",
-    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
-    color: "var(--md-sys-color-on-surface-variant)",
-    "& input": {
-      flex: 1,
-      minWidth: 0,
-      height: "36px",
-      border: "none",
-      outline: "none",
-      background: "transparent",
-      font: "inherit",
-      fontSize: "14px",
-      color: "var(--md-sys-color-on-surface)",
-    },
-    "& .new-btn": {
-      display: "inline-flex",
-      alignItems: "center",
-      gap: "6px",
-      height: "36px",
-      padding: "0 14px",
-      border: "none",
-      borderRadius: "10px",
-      font: "inherit",
-      fontSize: "13.5px",
-      fontWeight: 700,
-      cursor: "pointer",
-      color: "var(--md-sys-color-on-primary)",
-      background: "var(--md-sys-color-primary)",
-      _hover: { filter: "brightness(1.06)" },
-    },
-  },
-});
-
-const FilterRow = styled("div", {
-  base: {
-    flexWrap: "wrap",
-    display: "flex",
-    alignItems: "center",
-    gap: "8px",
-    "& .sort-pill": {
-      display: "inline-flex",
-      alignItems: "center",
-      gap: "6px",
-      height: "32px",
-      padding: "0 12px",
-      border: "none",
-      borderRadius: "10px",
-      font: "inherit",
-      fontSize: "12.5px",
-      fontWeight: 700,
-      cursor: "pointer",
-      color: "var(--md-sys-color-on-surface)",
-      background: "var(--md-sys-color-surface-container-high)",
-      _hover: { background: "var(--md-sys-color-surface-container-highest)" },
-    },
-  },
-});
-
-const ComposerCard = styled("div", {
-  base: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "10px",
+    maxWidth: "1400px",
+    margin: "0 auto",
     padding: "16px",
-    borderRadius: "16px",
-    background: "var(--md-sys-color-surface-container)",
-    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-primary) 35%, transparent)",
-    "& .top": {
+  },
+});
+
+const Bar = styled("div", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
+    "& .search": {
       display: "flex",
       alignItems: "center",
       gap: "8px",
-      "& .title-in": {
+      flex: 1,
+      minWidth: 0,
+      height: "44px",
+      padding: "0 12px",
+      borderRadius: "12px",
+      color: quiet,
+      background: well,
+      boxShadow:
+        "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent)",
+      "& input": {
         flex: 1,
-        height: "38px",
-        padding: "0 12px",
+        minWidth: 0,
         border: "none",
-        borderRadius: "10px",
         outline: "none",
         font: "inherit",
         fontSize: "15px",
-        fontWeight: 700,
-        color: "var(--md-sys-color-on-surface)",
-        background: "var(--md-sys-color-surface-container-highest)",
+        color: text,
+        background: "none",
       },
-      "& .x-btn": {
-        display: "grid",
-        placeItems: "center",
-        width: "34px",
-        height: "34px",
-        border: "none",
-        borderRadius: "10px",
-        cursor: "pointer",
-        color: "var(--md-sys-color-on-surface-variant)",
-        background: "var(--md-sys-color-surface-container-high)",
-        _hover: { color: "var(--md-sys-color-on-surface)" },
-      },
+      "&:focus-within": { boxShadow: "inset 0 0 0 1.5px #7C5CFF" },
     },
-    "& .cap-in": {
-      width: "100%",
-      minHeight: "72px",
-      padding: "10px 12px",
-      border: "none",
-      borderRadius: "10px",
-      outline: "none",
-      resize: "vertical",
-      font: "inherit",
-      fontSize: "13.5px",
-      color: "var(--md-sys-color-on-surface)",
-      background: "var(--md-sys-color-surface-container-highest)",
-    },
-    "& .err": { margin: 0, fontSize: "13px", color: "var(--md-sys-color-error)" },
-    "& .foot": {
-      display: "flex",
-      justifyContent: "flex-end",
-      gap: "8px",
-      "& button": {
-        height: "36px",
-        padding: "0 16px",
-        border: "none",
-        borderRadius: "10px",
-        font: "inherit",
-        fontSize: "13.5px",
-        fontWeight: 700,
-        cursor: "pointer",
-      },
-      "& .cancel": {
-        color: "var(--md-sys-color-on-surface)",
-        background: "var(--md-sys-color-surface-container-high)",
-      },
-      "& .publish": {
-        color: "var(--md-sys-color-on-primary)",
-        background: "var(--md-sys-color-primary)",
-        _disabled: { opacity: 0.45, cursor: "not-allowed" },
-      },
-    },
-  },
-});
-
-const DropZone = styled("button", {
-  base: {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "4px",
-    padding: "18px 14px",
-    borderRadius: "12px",
-    border: "2px dashed color-mix(in srgb, var(--md-sys-color-on-surface) 18%, transparent)",
-    background: "var(--md-sys-color-surface-container-high)",
-    color: "var(--md-sys-color-on-surface-variant)",
-    font: "inherit",
-    cursor: "pointer",
-    "& strong": { fontSize: "13.5px", color: "var(--md-sys-color-on-surface)" },
-    "& span": { fontSize: "12px" },
-    "&[data-drag]": {
-      borderColor: "var(--md-sys-color-primary)",
-      background: "color-mix(in srgb, var(--md-sys-color-primary) 10%, transparent)",
-    },
-  },
-});
-
-const PreviewRow = styled("div", {
-  base: {
-    display: "flex",
-    flexWrap: "wrap",
-    gap: "8px",
-    "& .thumb": {
+    "& .tabs": {
       position: "relative",
-      width: "72px",
-      height: "72px",
-      borderRadius: "10px",
-      overflow: "hidden",
-      background: "#0d0d10",
-      "& img, & video": { width: "100%", height: "100%", objectFit: "cover" },
-      "& button": {
+      display: "grid",
+      gridTemplateColumns: "1fr 1fr",
+      flexShrink: 0,
+      padding: "4px",
+      borderRadius: "12px",
+      background: "var(--md-sys-color-surface-container-high)",
+      "& .pill": {
         position: "absolute",
         top: "4px",
-        right: "4px",
-        width: "20px",
-        height: "20px",
-        display: "grid",
-        placeItems: "center",
-        border: "none",
-        borderRadius: "50%",
-        cursor: "pointer",
-        color: "#fff",
-        background: "rgba(0,0,0,0.72)",
+        bottom: "4px",
+        left: "4px",
+        width: "calc(50% - 4px)",
+        borderRadius: "9px",
+        background: well,
+        transition: "transform 0.25s cubic-bezier(.22,1,.36,1)",
       },
+      "&[data-at=oldest] .pill": { transform: "translateX(100%)" },
+      "& button": {
+        position: "relative",
+        height: "36px",
+        padding: "0 14px",
+        border: "none",
+        cursor: "pointer",
+        font: "inherit",
+        fontSize: "14px",
+        fontWeight: 700,
+        color: quiet,
+        background: "none",
+      },
+      "& button[data-on]": { color: text },
+    },
+    "& .primary": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "6px",
+      flexShrink: 0,
+      height: "44px",
+      padding: "0 16px 0 12px",
+      border: "none",
+      borderRadius: "12px",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "14px",
+      fontWeight: 700,
+      color: "#fff",
+      background: "#7C5CFF",
+      transition: "filter 0.15s",
+      _hover: { filter: "brightness(1.08)" },
+    },
+    "@container (max-width: 560px)": {
+      flexWrap: "wrap",
+      "& .search": { flexBasis: "100%" },
+      "& .tabs": { flex: 1 },
     },
   },
+});
+
+const TagRow = styled("div", {
+  base: { display: "flex", flexWrap: "wrap", gap: "6px" },
 });
 
 const Grid = styled("div", {
   base: {
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
-    gap: "14px",
-    alignContent: "start",
-    "&[data-list]": {
-      gridTemplateColumns: "1fr",
+    gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 230px), 1fr))",
+    gap: "12px",
+    alignItems: "start",
+    "& .ghost": {
+      aspectRatio: "1 / 1.1",
+      borderRadius: "14px",
+      background: "var(--md-sys-color-surface-container)",
+      animation: "gangioFade 0.8s ease-in-out infinite alternate",
+    },
+    "@container (max-width: 560px)": {
+      gridTemplateColumns: "1fr 1fr",
+      gap: "8px",
+    },
+  },
+});
+
+const Card = styled("button", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    minWidth: 0,
+    padding: "6px",
+    border: "none",
+    borderRadius: "14px",
+    cursor: "pointer",
+    font: "inherit",
+    textAlign: "left",
+    color: text,
+    background: "var(--md-sys-color-surface-container)",
+    transition: "background 0.12s",
+    _hover: { background: "var(--md-sys-color-surface-container-high)" },
+    _focusVisible: { outline: "2px solid #7C5CFF" },
+    "&[data-on]": {
+      background: "var(--md-sys-color-surface-container-high)",
+      boxShadow: "inset 0 0 0 2px #7C5CFF",
+    },
+    "& .art": {
+      position: "relative",
+      display: "block",
+      width: "100%",
+      aspectRatio: "4 / 3",
+      overflow: "hidden",
+      borderRadius: "10px",
+      background: well,
+      "& img, & video": {
+        display: "block",
+        width: "100%",
+        height: "100%",
+        objectFit: "cover",
+      },
+    },
+    "& .chip": {
+      position: "absolute",
+      display: "grid",
+      placeItems: "center",
+      height: "26px",
+      padding: "0 7px",
+      borderRadius: "8px",
+      fontSize: "12.5px",
+      fontWeight: 700,
+      color: "#fff",
+      background: "rgba(0, 0, 0, 0.7)",
+      "&.play": { left: "8px", bottom: "8px", padding: "0 4px" },
+      "&.count": { right: "8px", bottom: "8px" },
+    },
+    "& .info": {
+      display: "flex",
+      flexDirection: "column",
+      gap: "5px",
+      minWidth: 0,
+      padding: "9px 6px 6px",
+    },
+    "& .info strong": {
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap",
+      fontSize: "15px",
+      fontWeight: 700,
+    },
+    "& .tags": {
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap",
+      fontSize: "12.5px",
+      fontWeight: 600,
+      color: quiet,
+    },
+    "& .meta": {
+      display: "flex",
+      alignItems: "center",
+      gap: "7px",
+      minWidth: 0,
+      fontSize: "12.5px",
+      color: quiet,
+    },
+    "& .who": {
+      flex: 1,
+      minWidth: 0,
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap",
+      fontWeight: 600,
+    },
+    "& .stat": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "3px",
+      flexShrink: 0,
+      fontWeight: 700,
     },
   },
 });
 
 const Empty = styled("div", {
   base: {
-    gridColumn: "1 / -1",
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
-    justifyContent: "center",
-    gap: "8px",
-    padding: "64px 20px",
-    color: "var(--md-sys-color-on-surface-variant)",
+    gap: "6px",
+    padding: "72px 20px",
     textAlign: "center",
-    "& strong": { fontSize: "16px", color: "var(--md-sys-color-on-surface)" },
-    "& span": { fontSize: "13.5px" },
+    color: quiet,
+    "& .ico": {
+      display: "grid",
+      placeItems: "center",
+      width: "56px",
+      height: "56px",
+      marginBottom: "4px",
+      borderRadius: "50%",
+      background: "var(--md-sys-color-surface-container-high)",
+    },
+    "& strong": { fontSize: "16px", color: text },
+    "& span:not(.ico)": { maxWidth: "320px", fontSize: "13.5px" },
   },
 });
 
-const PostCard = styled("button", {
+const More = styled("button", {
   base: {
-    display: "flex",
-    flexDirection: "column",
-    padding: 0,
+    alignSelf: "center",
+    height: "38px",
+    padding: "0 18px",
     border: "none",
-    textAlign: "left",
-    font: "inherit",
+    borderRadius: "10px",
     cursor: "pointer",
-    borderRadius: "14px",
-    overflow: "hidden",
-    background: "var(--md-sys-color-surface-container)",
-    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
-    transition: "transform 0.14s, box-shadow 0.14s",
-    _hover: {
-      transform: "translateY(-2px)",
-      boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-primary) 55%, transparent)",
-    },
-    "&[data-active]": {
-      boxShadow: "inset 0 0 0 2px var(--md-sys-color-primary)",
-    },
-    "& .media": {
-      position: "relative",
-      width: "100%",
-      aspectRatio: "16 / 10",
-      background: "#0d0d10",
-      "& img, & video": { width: "100%", height: "100%", objectFit: "cover", display: "block" },
-      "& .multi": {
-        position: "absolute",
-        right: "8px",
-        bottom: "8px",
-        padding: "2px 8px",
-        borderRadius: "999px",
-        fontSize: "11.5px",
-        fontWeight: 800,
-        color: "#fff",
-        background: "rgba(0,0,0,0.7)",
-      },
-    },
-    "& .info": {
-      display: "flex",
-      flexDirection: "column",
-      gap: "4px",
-      padding: "12px",
-      "& .title": {
-        fontSize: "14px",
-        fontWeight: 700,
-        color: "var(--md-sys-color-on-surface)",
-        overflow: "hidden",
-        textOverflow: "ellipsis",
-        whiteSpace: "nowrap",
-      },
-      "& .sub": {
-        fontSize: "12px",
-        color: "var(--md-sys-color-on-surface-variant)",
-      },
-      "& .foot": {
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        gap: "8px",
-        marginTop: "6px",
-        fontSize: "12px",
-        color: "var(--md-sys-color-on-surface-variant)",
-        "& .replies": { display: "inline-flex", alignItems: "center", gap: "4px", fontWeight: 600 },
-      },
-    },
+    font: "inherit",
+    fontSize: "14px",
+    fontWeight: 700,
+    color: text,
+    background: "var(--md-sys-color-surface-container-high)",
+    _hover: { background: "var(--md-sys-color-surface-container-highest)" },
+    _disabled: { opacity: 0.6, cursor: "default" },
   },
 });
 
-const SidePanel = styled("aside", {
+const Panel = styled("aside", {
   base: {
-    width: "400px",
-    maxWidth: "46vw",
-    flexShrink: 0,
     display: "flex",
     flexDirection: "column",
+    flexShrink: 0,
+    width: "440px",
+    minWidth: 0,
     minHeight: 0,
-    borderLeft: "1px solid color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
-    background: "var(--md-sys-color-surface-container-low)",
-    "& .panel-head": {
+    borderInlineStart: `1px solid var(--gangio-divider, ${hairline})`,
+    background: well,
+    "@media (max-width: 1100px)": {
+      position: "absolute",
+      top: 0,
+      right: 0,
+      bottom: 0,
+      zIndex: 20,
+      width: "min(440px, 100%)",
+    },
+    "& .top": {
       display: "flex",
       alignItems: "center",
-      justifyContent: "space-between",
-      gap: "10px",
-      height: "48px",
-      padding: "0 14px",
+      gap: "2px",
+      height: "56px",
       flexShrink: 0,
-      borderBottom: "1px solid color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
+      padding: "0 8px 0 14px",
+      borderBottom: `1px solid ${hairline}`,
+      color: quiet,
       "& strong": {
-        fontSize: "14.5px",
-        fontWeight: 700,
+        flex: 1,
+        minWidth: 0,
+        marginLeft: "6px",
         overflow: "hidden",
         textOverflow: "ellipsis",
         whiteSpace: "nowrap",
+        fontSize: "15.5px",
+        fontWeight: 800,
+        color: text,
       },
-      "& .head-acts": { display: "flex", alignItems: "center", gap: "4px" },
-      "& .close": {
+      "& .btn": {
         display: "grid",
         placeItems: "center",
-        width: "30px",
-        height: "30px",
+        width: "36px",
+        height: "36px",
         border: "none",
-        borderRadius: "8px",
+        borderRadius: "10px",
         cursor: "pointer",
-        color: "var(--md-sys-color-on-surface-variant)",
-        background: "transparent",
-        _hover: { background: "var(--md-sys-color-surface-container-highest)", color: "var(--md-sys-color-on-surface)" },
-        "&.danger:hover": { color: "var(--md-sys-color-error)" },
+        color: quiet,
+        background: "none",
+        transition: "background 0.12s, color 0.12s",
+        _hover: {
+          color: text,
+          background: "var(--md-sys-color-surface-container-high)",
+        },
+        "&[data-danger]:hover": { color: "#e5484d" },
       },
     },
-    "& .panel-scroll": {
+    "& .scroll": {
       flex: 1,
       minHeight: 0,
       overflowY: "auto",
-      padding: "14px",
-      display: "flex",
-      flexDirection: "column",
-      gap: "14px",
+      paddingBottom: "12px",
     },
-    "& .op-block": {
-      display: "flex",
-      flexDirection: "column",
-      gap: "10px",
-      paddingBottom: "14px",
-      borderBottom: "1px solid color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
-      "& .op-meta": {
-        display: "flex",
-        alignItems: "center",
-        gap: "8px",
-        "& .name": { fontSize: "14px", fontWeight: 700 },
-        "& .op-tag": {
-          padding: "1px 6px",
-          borderRadius: "6px",
-          fontSize: "10.5px",
-          fontWeight: 800,
-          color: "var(--md-sys-color-on-primary)",
-          background: "var(--md-sys-color-primary)",
-        },
-      },
-      "& .op-body": {
-        margin: 0,
-        fontSize: "13.5px",
-        color: "var(--md-sys-color-on-surface)",
-        whiteSpace: "pre-wrap",
-      },
-      "& .viewer": {
-        position: "relative",
-        borderRadius: "12px",
-        overflow: "hidden",
-        background: "#09090b",
-        "& img, & video": { width: "100%", maxHeight: "360px", objectFit: "contain", display: "block" },
-        "& .nav": {
-          position: "absolute",
-          top: "50%",
-          transform: "translateY(-50%)",
-          width: "32px",
-          height: "32px",
-          display: "grid",
-          placeItems: "center",
-          border: "none",
-          borderRadius: "50%",
-          cursor: "pointer",
-          color: "#fff",
-          background: "rgba(0,0,0,0.65)",
-          "&.prev": { left: "8px" },
-          "&.next": { right: "8px" },
-        },
-      },
-      "& .rx-row": {
-        display: "flex",
-        flexWrap: "wrap",
-        gap: "6px",
-        "& .rx-pill": {
-          display: "inline-flex",
-          alignItems: "center",
-          gap: "5px",
-          height: "28px",
-          padding: "0 9px",
-          border: "none",
-          borderRadius: "8px",
-          font: "inherit",
-          fontSize: "13px",
-          cursor: "pointer",
-          color: "var(--md-sys-color-on-surface)",
-          background: "var(--md-sys-color-surface-container-high)",
-          boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
-          "&[data-on]": {
-            background: "color-mix(in srgb, var(--md-sys-color-primary) 20%, transparent)",
-            boxShadow: "inset 0 0 0 1px var(--md-sys-color-primary)",
-          },
-        },
-      },
-      "& .op-actions": {
-        display: "flex",
-        alignItems: "center",
-        gap: "8px",
-        flexWrap: "wrap",
-        "& .rx-wrap": { position: "relative" },
-        "& .rx-pop": {
-          position: "absolute",
-          left: 0,
-          bottom: "calc(100% + 6px)",
-          zIndex: 20,
-          display: "flex",
-          gap: "4px",
-          padding: "6px",
-          borderRadius: "12px",
-          background: "var(--md-sys-color-surface-container)",
-          boxShadow: "0 12px 32px rgba(0,0,0,0.6), inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent)",
-          "& button": {
-            width: "32px",
-            height: "32px",
-            display: "grid",
-            placeItems: "center",
-            border: "none",
-            borderRadius: "8px",
-            fontSize: "18px",
-            cursor: "pointer",
-            background: "transparent",
-            _hover: { background: "var(--md-sys-color-surface-container-highest)" },
-          },
-        },
-        "& .act-btn": {
-          display: "inline-flex",
-          alignItems: "center",
-          gap: "6px",
-          height: "32px",
-          padding: "0 11px",
-          border: "none",
-          borderRadius: "8px",
-          font: "inherit",
-          fontSize: "12.5px",
-          fontWeight: 700,
-          cursor: "pointer",
-          color: "var(--md-sys-color-on-surface)",
-          background: "var(--md-sys-color-surface-container-high)",
-          _hover: { background: "var(--md-sys-color-surface-container-highest)" },
-        },
-      },
-    },
-    "& .replies-list": {
+    "& article": {
       display: "flex",
       flexDirection: "column",
       gap: "12px",
-      "& .no-rep": { fontSize: "13px", color: "var(--md-sys-color-on-surface-variant)", textAlign: "center", padding: "16px 0" },
-      "& .rep": {
-        display: "flex",
-        gap: "10px",
-        alignItems: "flex-start",
-        "& .rbody": {
-          flex: 1,
-          minWidth: 0,
-          display: "flex",
-          flexDirection: "column",
-          gap: "2px",
-          fontSize: "13.5px",
-          "& strong": { fontWeight: 700 },
-          "& span": { color: "var(--md-sys-color-on-surface-variant)", wordBreak: "break-word" },
-        },
-        "& .rep-del": {
-          opacity: 0,
-          display: "grid",
-          placeItems: "center",
-          width: "26px",
-          height: "26px",
-          border: "none",
-          borderRadius: "6px",
-          cursor: "pointer",
-          color: "var(--md-sys-color-on-surface-variant)",
-          background: "transparent",
-          _hover: { color: "var(--md-sys-color-error)", background: "var(--md-sys-color-surface-container-highest)" },
-        },
-        "&:hover .rep-del": { opacity: 1 },
-      },
+      marginBottom: "8px",
+      padding: "14px",
+      borderBottom: `1px solid ${hairline}`,
     },
-    "& .reply-bar": {
+    "& .by": {
       display: "flex",
-      gap: "8px",
-      padding: "12px",
-      flexShrink: 0,
-      borderTop: "1px solid color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
-      "& input": {
-        flex: 1,
-        height: "38px",
-        padding: "0 12px",
-        border: "none",
-        borderRadius: "10px",
-        outline: "none",
-        font: "inherit",
-        fontSize: "13.5px",
-        color: "var(--md-sys-color-on-surface)",
-        background: "var(--md-sys-color-surface-container-highest)",
+      alignItems: "center",
+      gap: "10px",
+      "& > span": { display: "flex", flexDirection: "column" },
+      "& strong": { fontSize: "15px", fontWeight: 700, color: text },
+      "& small": { fontSize: "12.5px", color: quiet },
+    },
+    "& .view": {
+      position: "relative",
+      display: "grid",
+      placeItems: "center",
+      minHeight: "160px",
+      overflow: "hidden",
+      borderRadius: "14px",
+      background: "var(--md-sys-color-surface-container)",
+      "& img, & video": {
+        display: "block",
+        maxWidth: "100%",
+        maxHeight: "min(460px, 50dvh)",
+        objectFit: "contain",
       },
-      "& button": {
-        width: "38px",
-        height: "38px",
+      "& [data-zoom]": { cursor: "zoom-in" },
+      "& .over": {
+        position: "absolute",
         display: "grid",
         placeItems: "center",
+        width: "34px",
+        height: "34px",
         border: "none",
         borderRadius: "10px",
+        color: "#fff",
+        background: "rgba(0, 0, 0, 0.66)",
         cursor: "pointer",
-        color: "var(--md-sys-color-on-primary)",
-        background: "var(--md-sys-color-primary)",
-        _disabled: { opacity: 0.4, cursor: "not-allowed" },
+        _hover: { background: "rgba(0, 0, 0, 0.85)" },
       },
+      "& .save": { top: "8px", right: "8px" },
+      "& .prev": { left: "8px", top: "calc(50% - 17px)" },
+      "& .next": { right: "8px", top: "calc(50% - 17px)" },
+      "& .at": {
+        top: "8px",
+        left: "8px",
+        width: "auto",
+        height: "26px",
+        padding: "0 8px",
+        borderRadius: "8px",
+        fontSize: "12.5px",
+        fontWeight: 700,
+        pointerEvents: "none",
+      },
+    },
+    "& .tags": { fontSize: "13px", fontWeight: 600, color: quiet },
+    "& .text": { fontSize: "15px", color: text, overflowWrap: "anywhere" },
+    "& .add": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "6px",
+      height: "34px",
+      padding: "0 12px",
+      border: "none",
+      borderRadius: "10px",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "13.5px",
+      fontWeight: 700,
+      color: quiet,
+      background: "var(--md-sys-color-surface-container-high)",
+      _hover: { color: text },
+    },
+    "& .react:empty": { display: "none" },
+    "& .say": {
+      display: "flex",
+      flexDirection: "column",
+      flexShrink: 0,
+      padding: "0 8px",
+    },
+    "& .quiet": {
+      margin: 0,
+      padding: "18px 14px",
+      textAlign: "center",
+      fontSize: "13.5px",
+      color: quiet,
     },
   },
 });

@@ -14804,3 +14804,47 @@ msgstr ""
 #: components/app/interface/settings/server/roles/RoleMembers.tsx
 msgid "Nobody has this role yet."
 msgstr "Noch niemand hat diese Rolle."
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Search posts"
+msgstr "Beiträge suchen"
+
+#: src/interface/channels/media/PostDialog.tsx
+msgid "Edit post"
+msgstr "Beitrag bearbeiten"
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Drop a picture or video anywhere here to make the first one."
+msgstr "Zieh ein Bild oder Video hierher, um den ersten Beitrag zu erstellen."
+
+#: src/interface/channels/media/PostDialog.tsx
+msgid "Drop pictures or videos here"
+msgstr "Bilder oder Videos hierher ziehen"
+
+#: src/interface/channels/media/PostDialog.tsx
+msgid "or click to choose. Up to {MAX_FILES} files per post."
+msgstr "oder klicke zum Auswählen. Bis zu {MAX_FILES} Dateien pro Beitrag."
+
+#: src/interface/channels/media/PostDialog.tsx
+msgid "A post can have up to {MAX_FILES} files."
+msgstr "Ein Beitrag kann bis zu {MAX_FILES} Dateien haben."
+
+#: src/interface/channels/media/PostDialog.tsx
+msgid "Too big. The limit is {0}."
+msgstr "Zu groß. Das Limit ist {0}."
+
+#: src/interface/channels/media/PostDialog.tsx
+msgid "Give your post a title"
+msgstr "Gib deinem Beitrag einen Titel"
+
+#: src/interface/channels/media/PostDialog.tsx
+msgid "Say something about it"
+msgstr "Schreib etwas dazu"
+
+#: src/interface/channels/media/PostDialog.tsx
+msgid "Add files"
+msgstr "Dateien hinzufügen"
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Previous"
+msgstr "Zurück"

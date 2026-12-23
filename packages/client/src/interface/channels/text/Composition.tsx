@@ -49,6 +49,11 @@ interface Props {
    * Notify parent component when a message is sent
    */
   onMessageSend?: () => void;
+
+  /**
+   * Everything sent from here answers this message (a post in a media channel)
+   */
+  replyTo?: string;
 }
 
 /**
@@ -304,6 +309,17 @@ export function MessageComposition(props: Props) {
       setSlowModeCooldown(slowMode);
     }
 
+    if (props.replyTo) {
+      const current = draft();
+      const replies = [
+        ...(current?.replies ?? []).filter((reply) => reply.id !== props.replyTo).slice(0, CONFIGURATION.MAX_REPLIES - 1),
+        { id: props.replyTo, mention: false },
+      ];
+      if (typeof useContent === "string") return props.channel.sendMessage({ content: useContent, replies });
+      if (!canSend()) return;
+      state.draft.setDraft(props.channel.id, { ...current, replies });
+    }
+
     if (typeof useContent === "string") {
       const currentDraft = draft();
       if (
@@ -430,10 +446,10 @@ export function MessageComposition(props: Props) {
       items.push({ icon: "attach_file", label: t`Upload file`, onSelect: addFile });
       items.push({ icon: "mic", label: t`Send voice message`, keys: ["Ctrl", "Alt", "V"], onSelect: () => setRecording(true) });
     }
-    if (props.channel.type === "TextChannel" && props.channel.serverId && !isThread(props.channel)) {
+    if (props.channel.type === "TextChannel" && props.channel.serverId && !isThread(props.channel) && !props.replyTo) {
       items.push({ icon: "forum", label: t`Create thread`, onSelect: () => window.dispatchEvent(new Event(NEW_THREAD_EVENT)) });
     }
-    if (props.channel.type !== "SavedMessages") {
+    if (props.channel.type !== "SavedMessages" && !props.replyTo) {
       items.push({ icon: "ballot", label: t`Create a poll`, onSelect: () => openModal({ type: "create_poll", channel: props.channel }) });
       items.push({ icon: "hourglass_top", label: t`Time capsule`, onSelect: () => openModal({ type: "create_capsule", channel: props.channel }) });
     }

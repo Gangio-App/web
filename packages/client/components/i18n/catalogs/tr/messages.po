@@ -16049,3 +16049,47 @@ msgstr "Bir oyun yönetici olarak çalışıyorsa bir F tuşu ya da Ctrl veya Al
 #: components/app/interface/settings/server/roles/RoleMembers.tsx
 msgid "Nobody has this role yet."
 msgstr "Bu role sahip kimse yok."
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Search posts"
+msgstr "Gönderilerde ara"
+
+#: src/interface/channels/media/PostDialog.tsx
+msgid "Edit post"
+msgstr "Gönderiyi düzenle"
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Drop a picture or video anywhere here to make the first one."
+msgstr "İlk gönderiyi paylaşmak için buraya bir fotoğraf veya video bırak."
+
+#: src/interface/channels/media/PostDialog.tsx
+msgid "Drop pictures or videos here"
+msgstr "Fotoğraf veya videoları buraya bırak"
+
+#: src/interface/channels/media/PostDialog.tsx
+msgid "or click to choose. Up to {MAX_FILES} files per post."
+msgstr "ya da seçmek için tıkla. Gönderi başına en fazla {MAX_FILES} dosya."
+
+#: src/interface/channels/media/PostDialog.tsx
+msgid "A post can have up to {MAX_FILES} files."
+msgstr "Bir gönderide en fazla {MAX_FILES} dosya olabilir."
+
+#: src/interface/channels/media/PostDialog.tsx
+msgid "Too big. The limit is {0}."
+msgstr "Çok büyük. Sınır {0}."
+
+#: src/interface/channels/media/PostDialog.tsx
+msgid "Give your post a title"
+msgstr "Gönderine bir başlık ver"
+
+#: src/interface/channels/media/PostDialog.tsx
+msgid "Say something about it"
+msgstr "Bunun hakkında bir şeyler yaz"
+
+#: src/interface/channels/media/PostDialog.tsx
+msgid "Add files"
+msgstr "Dosya ekle"
+
+#: src/interface/channels/media/MediaChannel.tsx
+msgid "Previous"
+msgstr "Önceki"
