@@ -15731,3 +15731,87 @@ msgstr "Checking…"
 #: src/interface/navigation/servers/ServerList.tsx
 msgid "{0} new messages"
 msgstr "{0} new messages"
+
+#: src/interface/Home.tsx
+msgid "Add a profile picture"
+msgstr "Add a profile picture"
+
+#: src/interface/Home.tsx
+msgid "{left} of {all} done"
+msgstr "{left} of {all} done"
+
+#: src/interface/Home.tsx
+msgid "Invite unavailable. Try again."
+msgstr "Invite unavailable. Try again."
+
+#: src/interface/Home.tsx
+msgid "Good morning, {name}"
+msgstr "Good morning, {name}"
+
+#: src/interface/Home.tsx
+msgid "Good afternoon, {name}"
+msgstr "Good afternoon, {name}"
+
+#: src/interface/Home.tsx
+msgid "Good evening, {name}"
+msgstr "Good evening, {name}"
+
+#: src/interface/Home.tsx
+msgid "Get started"
+msgstr "Get started"
+
+#: src/interface/Home.tsx
+msgid "See the set"
+msgstr "See the set"
+
+#: src/interface/GenesisOffer.tsx
+msgid "Animated profile set"
+msgstr "Animated profile set"
+
+#: src/interface/GenesisOffer.tsx
+msgid "You with Genesis"
+msgstr "You with Genesis"
+
+#: src/interface/GenesisOffer.tsx
+msgid "Get more out of Gangio"
+msgstr "Get more out of Gangio"
+
+#: src/interface/GenesisOffer.tsx
+msgid "Your first month is free"
+msgstr "Your first month is free"
+
+#: src/interface/GenesisOffer.tsx
+msgid "From {date}"
+msgstr "From {date}"
+
+#: src/interface/GenesisOffer.tsx
+msgid "{price} a month"
+msgstr "{price} a month"
+
+#: src/interface/GenesisOffer.tsx
+msgid "This free month turns into a subscription. Unless you cancel before {date}, you'll be charged {price} plus any taxes every month until you cancel. One free month per account."
+msgstr "This free month turns into a subscription. Unless you cancel before {date}, you'll be charged {price} plus any taxes every month until you cancel. One free month per account."
+
+#: src/interface/GenesisOffer.tsx
+msgid "This is a subscription. You'll be charged {price} plus any taxes today and every month until you cancel."
+msgstr "This is a subscription. You'll be charged {price} plus any taxes today and every month until you cancel."
+
+#: src/interface/GenesisOffer.tsx
+msgid "Cancel any time on the Genesis page."
+msgstr "Cancel any time on the Genesis page."
+
+#: src/interface/GenesisOffer.tsx
+msgid "*Monthly coins start with your first payment."
+msgstr "*Monthly coins start with your first payment."
+
+#: src/interface/GenesisOffer.tsx
+msgid "By continuing you agree to the <0>Terms of Service</0> and the <1>Paid Services Terms</1>. Payment is handled by Polar."
+msgstr "By continuing you agree to the <0>Terms of Service</0> and the <1>Paid Services Terms</1>. Payment is handled by Polar."
+
+#: src/interface/Genesis.tsx
+msgid "Opening secure payment…"
+msgstr "Opening secure payment…"
+
+#: src/interface/Home.tsx
+msgid "Hide"
+msgstr "Hide"

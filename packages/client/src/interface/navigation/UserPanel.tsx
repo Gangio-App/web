@@ -23,6 +23,7 @@ import { useState } from "@revolt/state";
 import { Avatar, FitText, NameGlow, Profile, UserStatus } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
+import { GenesisOffer } from "../GenesisOffer";
 import { GameNow, playingNow } from "./GameNow";
 import { VoiceConnected } from "./VoiceConnected";
 import { ProfileEffectOverlay } from "@revolt/app/interface/ProfileEffect";
@@ -43,6 +44,7 @@ export function UserPanel() {
   const { openModal } = useModals();
   const [open, setOpen] = createSignal(false);
   const [tagShown, setTagShown] = createSignal(false);
+  const [newsShown, setNewsShown] = createSignal(false);
   let panel!: HTMLDivElement;
 
   const profile = useQuery(() => ({
@@ -145,7 +147,8 @@ export function UserPanel() {
             </div>
           </Panel>
           <TagOffer anchor={panel} hidden={open()} onShow={setTagShown} />
-          <FeatureNews anchor={panel} hidden={open() || tagShown()} />
+          <FeatureNews anchor={panel} hidden={open() || tagShown()} onShow={setNewsShown} />
+          <GenesisOffer hidden={open() || tagShown() || newsShown() || !!voice.channel()} />
           <Show when={open()}>
             <SelfPopout anchor={panel} banner={banner()} bio={profile.data?.content} onClose={() => setOpen(false)} />
           </Show>

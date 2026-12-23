@@ -51,7 +51,7 @@ import { CoinsBanner, SHOP_HERO } from "@revolt/app/interface/ShopArt";
 import { useNavigate, useParams, useSearchParams } from "@revolt/routing";
 
 import { tilt } from "./GenesisShowcase";
-import { DailyCoins, EarnCoins, EarnHero, type EarnActions } from "./EarnCoins";
+import { DailyCoins, EarnCoins, EarnHero, type EarnActions, useEarnText } from "./EarnCoins";
 import { ShopBar, ShopTabs } from "./ShopBar";
 import { FilterBar, NO_FILTERS, type Filters, type ShopColor, filtering, fold, kindOf, passes, sorted, useShopWords } from "./ShopFilters";
 import { SceneArt, ShopHero } from "./ShopHero";
@@ -171,21 +171,7 @@ export function Shop() {
   const clock = setInterval(() => setNow(Date.now()), 30_000);
   onCleanup(() => clearInterval(clock));
 
-  const questText = (q: Quest) => {
-    const goal = q.goal;
-    return (
-      {
-        msgs20: t`Send ${goal} messages`,
-        channels3: t`Chat in ${goal} different channels`,
-        voice30: t`Spend ${goal} minutes in voice`,
-        stream15: t`Stream your screen for ${goal} minutes`,
-        friends3: t`Hang out in voice with ${goal} different friends`,
-        checkin5: t`Check in on ${goal} days this week`,
-      } as Record<string, string>
-    )[q.id] ?? q.id;
-  };
-  const questIcon = (id: string) =>
-    ({ msgs20: "chat", channels3: "forum", voice30: "headset_mic", stream15: "screen_share", friends3: "group", checkin5: "event_available" })[id] ?? "flag";
+  const { questText, questIcon, streakText, claimText, checkinDone, questDone } = useEarnText();
   const resetsIn = (endsAt: number) => {
     const mins = Math.max(0, Math.round((endsAt - now()) / 60000));
     const days = Math.floor(mins / 1440);
@@ -202,8 +188,7 @@ export function Shop() {
       const next = await claimQuest(token(), q.id);
       mutate(next);
       setQuests(next.quests);
-      const coins = next.coins;
-      say(t`Quest complete! +${coins} Gang Coins`);
+      say(questDone(next.coins));
     } catch (e) {
       say((e as Error).message, true);
     } finally {
@@ -385,19 +370,6 @@ export function Shop() {
   const equippedText = (name: string) => t`${name} equipped!`;
   const boughtText = (name: string) => t`You got ${name}! It's on your avatar now.`;
   const boughtNameText = (name: string) => t`You got ${name}! It's on your name now.`;
-  const streakText = (p: ShopProfile) => {
-    const streak = p.streak;
-    return t`${streak} day streak`;
-  };
-  const claimText = (p: ShopProfile) => {
-    const next = p.next_checkin;
-    return t`Claim +${next}`;
-  };
-  const checkinDone = (p: ShopProfile) => {
-    const coins = p.coins ?? 0;
-    return t`+${coins} Gang Coins! See you tomorrow.`;
-  };
-
   const milestoneLabel = (key: string) =>
     (
       {

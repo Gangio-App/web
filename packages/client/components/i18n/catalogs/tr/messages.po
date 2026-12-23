@@ -15605,3 +15605,95 @@ msgstr "Kontrol ediliyor…"
 #: src/interface/navigation/servers/ServerList.tsx
 msgid "{0} new messages"
 msgstr "{0} yeni mesaj"
+
+#: src/interface/Home.tsx
+msgid "Add a profile picture"
+msgstr "Profil fotoğrafı ekle"
+
+#: src/interface/Home.tsx
+msgid "{left} of {all} done"
+msgstr "{left}/{all} tamamlandı"
+
+#: src/interface/Home.tsx
+msgid "Invite unavailable. Try again."
+msgstr "Davet şu an kullanılamıyor. Tekrar dene."
+
+#: src/interface/Home.tsx
+msgid "Good morning, {name}"
+msgstr "Günaydın, {name}"
+
+#: src/interface/Home.tsx
+msgid "Good afternoon, {name}"
+msgstr "İyi günler, {name}"
+
+#: src/interface/Home.tsx
+msgid "Good evening, {name}"
+msgstr "İyi akşamlar, {name}"
+
+#: src/interface/Home.tsx
+msgid "Get started"
+msgstr "Başlarken"
+
+#: src/interface/Home.tsx
+msgid "See the set"
+msgstr "Seti gör"
+
+#: src/interface/Home.tsx
+msgid "Jump back in"
+msgstr "Kaldığın yerden devam et"
+
+#: src/interface/Home.tsx
+msgid "Official server"
+msgstr "Resmî sunucu"
+
+#: src/interface/GenesisOffer.tsx
+msgid "Animated profile set"
+msgstr "Animasyonlu profil seti"
+
+#: src/interface/GenesisOffer.tsx
+msgid "You with Genesis"
+msgstr "Genesis ile sen"
+
+#: src/interface/GenesisOffer.tsx
+msgid "Get more out of Gangio"
+msgstr "Gangio'dan daha fazlasını al"
+
+#: src/interface/GenesisOffer.tsx
+msgid "Your first month is free"
+msgstr "İlk ayın ücretsiz"
+
+#: src/interface/GenesisOffer.tsx
+msgid "From {date}"
+msgstr "{date} tarihinden itibaren"
+
+#: src/interface/GenesisOffer.tsx
+msgid "{price} a month"
+msgstr "Ayda {price}"
+
+#: src/interface/GenesisOffer.tsx
+msgid "This free month turns into a subscription. Unless you cancel before {date}, you'll be charged {price} plus any taxes every month until you cancel. One free month per account."
+msgstr "Bu ücretsiz ay aboneliğe dönüşür. {date} tarihinden önce iptal etmezsen, iptal edene kadar her ay {price} ve varsa vergiler alınır. Hesap başına bir ücretsiz ay."
+
+#: src/interface/GenesisOffer.tsx
+msgid "This is a subscription. You'll be charged {price} plus any taxes today and every month until you cancel."
+msgstr "Bu bir aboneliktir. Bugün ve iptal edene kadar her ay {price} ve varsa vergiler alınır."
+
+#: src/interface/GenesisOffer.tsx
+msgid "Cancel any time on the Genesis page."
+msgstr "İstediğin zaman Genesis sayfasından iptal edebilirsin."
+
+#: src/interface/GenesisOffer.tsx
+msgid "*Monthly coins start with your first payment."
+msgstr "*Aylık coinler ilk ödemenle başlar."
+
+#: src/interface/GenesisOffer.tsx
+msgid "By continuing you agree to the <0>Terms of Service</0> and the <1>Paid Services Terms</1>. Payment is handled by Polar."
+msgstr "Devam ederek <0>Hizmet Şartları</0> ve <1>Ücretli Hizmetler Şartları</1>'nı kabul edersin. Ödemeyi Polar işler."
+
+#: src/interface/Genesis.tsx
+msgid "Opening secure payment…"
+msgstr "Güvenli ödeme açılıyor…"
+
+#: src/interface/Home.tsx
+msgid "Hide"
+msgstr "Gizle"

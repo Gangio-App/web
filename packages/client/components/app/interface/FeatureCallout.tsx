@@ -1,4 +1,4 @@
-import { JSX, Show, createResource, createSignal, onCleanup, onMount } from "solid-js";
+import { JSX, Show, createEffect, createResource, createSignal, onCleanup, onMount } from "solid-js";
 import { Portal } from "solid-js/web";
 
 import { useLingui } from "@lingui-solid/solid/macro";
@@ -120,7 +120,7 @@ const dismissedNews = (): string[] => {
  *  - "shop" or "shop:<tab>" opens the Gang Shop
  *  - "url:<https://…>" opens a link
  */
-export function FeatureNews(props: { anchor: HTMLElement; hidden: boolean }) {
+export function FeatureNews(props: { anchor: HTMLElement; hidden: boolean; onShow?: (shown: boolean) => void }) {
   const navigate = useNavigate();
   const { openModal, closeAll } = useModals();
   const { t } = useLingui();
@@ -151,6 +151,8 @@ export function FeatureNews(props: { anchor: HTMLElement; hidden: boolean }) {
     }
     return news()?.find(n => !closed().includes(n.id));
   };
+
+  createEffect(() => props.onShow?.(!!item()));
 
   const dismiss = (id: string) => {
     const next = [...new Set([...closed(), id])];

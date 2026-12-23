@@ -14311,3 +14311,95 @@ msgstr ""
 #: src/interface/navigation/servers/ServerList.tsx
 msgid "{0} new messages"
 msgstr ""
+
+#: src/interface/Home.tsx
+msgid "Add a profile picture"
+msgstr ""
+
+#: src/interface/Home.tsx
+msgid "{left} of {all} done"
+msgstr ""
+
+#: src/interface/Home.tsx
+msgid "Invite unavailable. Try again."
+msgstr ""
+
+#: src/interface/Home.tsx
+msgid "Good morning, {name}"
+msgstr ""
+
+#: src/interface/Home.tsx
+msgid "Good afternoon, {name}"
+msgstr ""
+
+#: src/interface/Home.tsx
+msgid "Good evening, {name}"
+msgstr ""
+
+#: src/interface/Home.tsx
+msgid "Get started"
+msgstr ""
+
+#: src/interface/Home.tsx
+msgid "See the set"
+msgstr ""
+
+#: src/interface/Home.tsx
+msgid "Jump back in"
+msgstr ""
+
+#: src/interface/Home.tsx
+msgid "Official server"
+msgstr ""
+
+#: src/interface/GenesisOffer.tsx
+msgid "Animated profile set"
+msgstr ""
+
+#: src/interface/GenesisOffer.tsx
+msgid "You with Genesis"
+msgstr ""
+
+#: src/interface/GenesisOffer.tsx
+msgid "Get more out of Gangio"
+msgstr ""
+
+#: src/interface/GenesisOffer.tsx
+msgid "Your first month is free"
+msgstr ""
+
+#: src/interface/GenesisOffer.tsx
+msgid "From {date}"
+msgstr ""
+
+#: src/interface/GenesisOffer.tsx
+msgid "{price} a month"
+msgstr ""
+
+#: src/interface/GenesisOffer.tsx
+msgid "This free month turns into a subscription. Unless you cancel before {date}, you'll be charged {price} plus any taxes every month until you cancel. One free month per account."
+msgstr ""
+
+#: src/interface/GenesisOffer.tsx
+msgid "This is a subscription. You'll be charged {price} plus any taxes today and every month until you cancel."
+msgstr ""
+
+#: src/interface/GenesisOffer.tsx
+msgid "Cancel any time on the Genesis page."
+msgstr ""
+
+#: src/interface/GenesisOffer.tsx
+msgid "*Monthly coins start with your first payment."
+msgstr ""
+
+#: src/interface/GenesisOffer.tsx
+msgid "By continuing you agree to the <0>Terms of Service</0> and the <1>Paid Services Terms</1>. Payment is handled by Polar."
+msgstr ""
+
+#: src/interface/Genesis.tsx
+msgid "Opening secure payment…"
+msgstr ""
+
+#: src/interface/Home.tsx
+msgid "Hide"
+msgstr ""

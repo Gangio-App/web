@@ -3,6 +3,9 @@
   --secondary: var(--md-sys-color-on-surface-variant);
   --accent: var(--md-sys-color-primary);
   --edge: color-mix(in srgb, var(--ink) 9%, transparent);
+  --card: var(--md-sys-color-surface-container);
+  --card-up: var(--md-sys-color-surface-container-high);
+  --card-top: var(--md-sys-color-surface-container-highest);
   container: homepage / size;
   flex-wrap: wrap;
   display: flex;
@@ -12,7 +15,9 @@
   color: var(--ink);
   background: var(--md-sys-color-surface);
 }
+
 .home-center {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -24,77 +29,163 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--card-top) transparent;
   container: shortcuts / size;
   display: flex;
 }
 .home-board {
-  width: min(100%, 632px);
-  margin: auto;
-  padding: clamp(14px, 4cqw, 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: min(100%, 780px);
+  margin: 0 auto auto;
+  padding: clamp(18px, 4cqw, 36px) clamp(14px, 4cqw, 32px) 32px;
   box-sizing: border-box;
 }
-.home-board .home-logo {
-  display: block;
-  width: clamp(104px, 26cqw, 156px);
-  margin: 0 auto clamp(26px, 6cqh, 54px);
-  fill: var(--ink);
-}
-.home-links {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-.home-links button {
+.home-board h1 {margin: 0 0 -6px; font-size: 26px; line-height: 1.25; font-weight: 800; overflow-wrap: anywhere}
+.home-board h2 {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  min-height: clamp(48px, 8.6cqh, 64px);
-  padding: 9px 14px;
-  text-align: start;
-  font: inherit;
-  font-size: 14px;
-  line-height: 1.35;
-  font-weight: 550;
-  color: var(--ink);
-  background: color-mix(in srgb, var(--ink) 4%, transparent);
-  border: 1px solid var(--edge);
-  border-radius: 12px;
-  cursor: pointer;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 700;
 }
-.home-links button > svg, .home-links button > span:first-child {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  fill: var(--secondary);
+/* not every button: the daily coins card brings its own */
+:where(:is(.home-steps, .home-recent, .home-daily, .home-row, .home-board h2) button, .home-set) {font: inherit; color: inherit; border: 0; cursor: pointer}
+:where(:is(.home-steps, .home-recent, .home-daily, .home-row, .home-board h2) button, .home-set):disabled {cursor: default}
+.home-board button:focus-visible {outline: 2px solid var(--accent); outline-offset: 2px}
+.home-board h2 button {padding: 2px 4px; font-size: 13px; font-weight: 600; color: var(--secondary); background: none}
+.home-board h2 button:hover {color: var(--ink)}
+
+.home-wait {height: 148px; border-radius: 20px; background: var(--card); opacity: .5}
+
+/* the first steps */
+.home-steps {display: grid; gap: 6px; padding: 16px; border-radius: 16px; background: var(--card)}
+.home-steps header {display: flex; align-items: baseline; justify-content: space-between; margin: 0 4px 6px; font-size: 18px}
+.home-steps header strong {font-weight: 800}
+.home-steps header span {font-size: 13px; color: var(--secondary)}
+.home-steps button {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 48px; padding: 8px 14px; text-align: start;
+  font-size: 14px; font-weight: 600;
+  border-radius: 12px; background: var(--card-up);
 }
-.home-links button:nth-child(-n+2) > svg {fill: var(--accent)}
-.home-links button:hover {
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-  border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+.home-steps button svg {color: var(--accent)}
+.home-steps button:disabled {color: var(--secondary); background: none}
+.home-steps button:disabled svg {color: #10b981}
+
+/* a set from the shop: its nameplate behind, you in its frame in front */
+.home-board .home-set {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; align-items: center; gap: 26px;
+  width: 100%; min-height: 148px; padding: 20px 24px 20px 32px; text-align: start;
+  border-radius: 20px; color: #fff; background: #14151b;
 }
-.home-links button:hover > svg {fill: var(--accent)}
-.home-links button:focus-visible {outline: 2px solid var(--accent); outline-offset: 2px}
-.home-links button:only-child, .home-links button:last-child:nth-child(odd) {grid-column: 1/-1}
+.home-offer {position: relative}
+.home-offer .hide {
+  position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0;
+  border: 0; border-radius: 50%; color: #fff; background: rgb(14 15 20 / .55); cursor: pointer; opacity: 0; transition: opacity .16s, background .16s;
+}
+.home-offer:is(:hover, :focus-within) .hide {opacity: 1}
+.home-offer .hide:hover {background: rgb(14 15 20 / .85)}
+@media (hover: none) {.home-offer .hide {opacity: 1}}
+.home-set .plate {position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover}
+.home-set::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, rgb(14 15 20 / .86) 30%, rgb(14 15 20 / .35));
+}
+.home-set > :nth-last-child(3) {flex: none}
+.home-set .txt {flex: 1; min-width: 0; display: grid; gap: 6px}
+.home-set strong {font-size: 21px; font-weight: 800; line-height: 1.2}
+.home-set .txt > span {
+  max-width: 400px; font-size: 14px; line-height: 1.45; color: rgb(255 255 255 / .84);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.home-set b {display: flex; align-items: center; gap: 6px; font-size: 14px}
+.home-set .go {flex: none; padding: 12px 20px; border-radius: 12px; font-size: 14px; font-weight: 800; color: #fff; background: #7c5cff}
+
+.home-recent {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px}
+.home-recent button {
+  display: flex; align-items: center; gap: 12px; min-width: 0;
+  padding: 10px 14px 10px 10px; text-align: start;
+  border-radius: 14px; background: var(--card);
+}
+.home-recent .txt {flex: 1; min-width: 0; display: grid; gap: 1px}
+.home-recent .txt > * {overflow: hidden; white-space: nowrap; text-overflow: ellipsis}
+.home-recent strong {font-size: 14px; font-weight: 600; color: var(--secondary)}
+.home-recent [data-unread] strong {font-weight: 700; color: var(--ink)}
+.home-recent .txt > span {font-size: 12px; color: var(--secondary)}
+.home-recent i {flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ink)}
+.home-recent i[data-mention] {background: #e5484d}
+
+/* today's quests, folded into one row */
+.home-daily {border-radius: 16px; background: var(--card)}
+.home-daily .bar-row {position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 14px}
+.home-daily .fold {flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; padding: 0; text-align: start; background: none}
+/* the whole row opens it */
+.home-daily .fold::after {content: ""; position: absolute; inset: 0; border-radius: 16px}
+.home-daily .fold:focus-visible {outline: 0}
+.home-daily .fold:focus-visible::after {outline: 2px solid var(--accent); outline-offset: 2px}
+.home-daily .claim {position: relative}
+.home-daily .icons {display: flex; gap: 6px}
+.home-daily i {
+  flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px;
+  color: var(--secondary); background: var(--card-top);
+}
+.home-daily i[data-ready] {color: #fff; background: #7c5cff}
+.home-daily i[data-done], .home-daily li[data-done] i {color: #fff; background: #10b981}
+.home-daily .txt {flex: 1; min-width: 0; display: grid; gap: 2px}
+.home-daily .fold strong {font-size: 14.5px; font-weight: 700}
+.home-daily .fold .txt span, .home-daily .count {font-size: 12.5px; color: var(--secondary)}
+.home-daily .arrow {display: grid; color: var(--secondary); pointer-events: none}
+.home-daily[data-open] .arrow {transform: rotate(180deg)}
+.home-daily .claim {
+  flex: none; display: flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 36px; padding: 0 14px; border-radius: 10px; font-size: 13px; font-weight: 800; color: #fff; background: #7c5cff;
+}
+.home-daily ul {display: grid; gap: 4px; margin: 0; padding: 2px 14px 12px; list-style: none}
+.home-daily li {display: flex; align-items: center; gap: 14px; min-height: 50px}
+.home-daily li .txt {gap: 7px}
+.home-daily li strong {font-size: 13.5px; font-weight: 600}
+.home-daily li[data-done] strong {color: var(--secondary)}
+.home-daily .bar {height: 6px; border-radius: 3px; overflow: hidden; background: var(--card-top)}
+.home-daily .bar u {display: block; height: 100%; border-radius: 3px; background: #7c5cff}
+.home-daily li[data-done] .bar u {background: #10b981}
+.home-daily .count {min-width: 38px; text-align: end; font-variant-numeric: tabular-nums}
+.home-daily .coins {display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 52px; font-size: 13px; font-weight: 700}
+.home-daily .all {justify-self: start; margin-top: 4px; padding: 6px 0; font-size: 13px; font-weight: 700; color: var(--accent); background: none}
+
+.home-row {display: flex; flex-wrap: wrap; gap: 8px}
+.home-row button {
+  display: flex; align-items: center; gap: 8px;
+  min-height: 38px; padding: 0 14px;
+  font-size: 13px; font-weight: 600;
+  border-radius: 12px; background: var(--card);
+}
+.home-row svg {color: var(--secondary)}
+.home-steps button:not(:disabled):hover {background: var(--card-top)}
+.home-recent button:hover, .home-row button:hover {background: var(--card-up)}
+.home-set:hover .go, .home-daily .claim:hover {filter: brightness(1.08)}
+
+.home-note {
+  position: absolute; inset-inline: 0; bottom: 20px; width: fit-content; max-width: 80%; margin: auto;
+  padding: 10px 16px; border-radius: 12px; font-size: 14px; font-weight: 600;
+  color: #fff; background: #10b981; opacity: 0; transform: translateY(8px); pointer-events: none;
+}
+.home-note[data-error] {background: #e5484d}
+.home-note[data-open] {opacity: 1; transform: none}
 .home-live {
   height: 100%;
 }
-@container shortcuts (width < 490px) {
-  .home-links {gap: 6px}
-  .home-links button {font-size: 13px; padding: 8px; gap: 7px}
-  .home-links button > svg {width: 18px; height: 18px}
-}
-@container shortcuts (width < 370px) {
-  .home-links {grid-template-columns: 1fr; gap: 4px}
-  .home-links button {min-height: 36px; padding: 5px 10px}
-  .home-board .home-logo {margin-bottom: 16px}
-}
-@container shortcuts (height < 445px) {
-  .home-board {padding-block: 5px}
-  .home-board .home-logo {width: 90px; margin-bottom: 12px}
-  .home-links button {min-height: 32px; padding-block: 4px}
+@container shortcuts (width < 560px) {
+  .home-board {gap: 22px}
+  .home-board h1 {font-size: 21px}
+  .home-recent {grid-template-columns: 1fr}
+  .home-board .home-set {flex-wrap: wrap; gap: 18px; padding: 20px}
+  .home-set .txt {flex-basis: 50%}
+  .home-set .go {flex: 1 0 100%; box-sizing: border-box; text-align: center}
 }
 @container homepage (width < 724px) {
   .home-center {flex-basis: 100%; height: 77%}
@@ -110,6 +201,9 @@
   .home-live [data-quiet] strong {display: none}
 }
 @media (prefers-reduced-motion: no-preference) {
-  .home-links button {transition: background .16s, border-color .16s, transform .14s}
-  .home-links button:active {transform: scale(.98)}
+  :where(:is(.home-steps, .home-recent, .home-daily, .home-row, .home-board h2) button, .home-set), .home-set .go {transition: background .16s, filter .16s, transform .14s}
+  :where(:is(.home-steps, .home-recent, .home-daily, .home-row, .home-board h2) button, .home-set):not(:disabled):active {transform: scale(.985)}
+  .home-daily .bar u {transition: width .4s}
+  .home-daily .arrow {transition: transform .2s}
+  .home-note {transition: opacity .18s, transform .18s}
 }

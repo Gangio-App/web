@@ -256,6 +256,25 @@ body .gangio-trial.gangio-trial:is(:hover,:focus-visible) {
 }
 body .gangio-trial.gangio-trial:is(:hover,:focus-visible)::before {opacity:.94;background-position:100% 80%}
 body .gangio-trial.gangio-trial:active {transform:scale(.97)}
+/* the main button of the Genesis offer: raised, presses down, light runs over it now and then */
+body .gangio-trial.gangio-trial[data-big] {
+  display:flex;align-items:center;justify-content:center;gap:10px;flex:none;width:100%;height:56px;padding:0 20px;overflow:hidden;
+  border-radius:15px;font:inherit;font-size:17px;font-weight:800;cursor:pointer;
+  box-shadow:inset 0 1px #fff6,0 4px 0 #37207c;transition:transform .14s ease,box-shadow .14s ease;
+}
+body .gangio-trial.gangio-trial[data-big]::before {opacity:.6}
+body .gangio-trial.gangio-trial[data-big]::after {
+  content:"";position:absolute;inset:0 auto 0 0;width:34%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,#ffffff4d,transparent);transform:translateX(-120%);
+  animation:gangioTrialShine 5s ease-in-out 1s infinite;
+}
+body .gangio-trial.gangio-trial[data-big]:is(:hover,:focus-visible) {transform:translateY(-1px);box-shadow:inset 0 1px #fff9,0 5px 0 #37207c}
+body .gangio-trial.gangio-trial[data-big]:focus-visible {outline:2px solid #fff;outline-offset:3px}
+body .gangio-trial.gangio-trial[data-big]:active {transform:translateY(3px);box-shadow:inset 0 1px #fff4,0 1px 0 #37207c}
+body .gangio-trial.gangio-trial[data-big] > span {transition:transform .2s ease}
+body .gangio-trial.gangio-trial[data-big]:hover > span {transform:translateX(3px)}
+@keyframes gangioTrialShine {0%,60% {transform:translateX(-120%)} 100% {transform:translateX(320%)}}
+@media(prefers-reduced-motion:reduce){body .gangio-trial.gangio-trial[data-big]::after{display:none}}
 @media(prefers-reduced-motion:reduce){body .gangio-trial.gangio-trial,body .gangio-trial.gangio-trial::before{transition:none}}
 
 [data-navigation-rail]>[data-account-dock] {

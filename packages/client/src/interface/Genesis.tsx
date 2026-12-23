@@ -19,6 +19,7 @@ import { useState } from "@revolt/state";
 import { Avatar, Header, main } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
+import { noteGenesisInterest } from "./GenesisOffer";
 import { BoostSlots, CompareTable, FloatingBuy, GenesisFaq, GenesisHero, LookPreview, PerkShowcase, TierLadder, useTierNames } from "./GenesisShowcase";
 import { GenesisWelcome } from "./GenesisWelcome";
 import { HeaderIcon } from "./common/CommonHeader";
@@ -33,7 +34,7 @@ type Plan = {
   available: boolean;
 };
 
-type Catalog = {
+export type Catalog = {
   mode: string;
   ready: boolean;
   monthly_coins: number;
@@ -229,6 +230,7 @@ export function Genesis() {
   const [giftOpen, setGiftOpen] = createSignal(false);
   const [tab, setTab] = createSignal<"home" | "plans" | "compare">("home");
   const trial = () => !!me()?.trial_eligible;
+  noteGenesisInterest(client().user?.id);
 
   const navigate = useNavigate();
   const { openModal } = useModals();
@@ -782,6 +784,8 @@ function PurchasePanel(props: {
   plans: Record<string, Plan>;
   trial: boolean;
   recipient?: User;
+  /** the terms were agreed to already, go straight to the card form */
+  start?: boolean;
   onClose: () => void;
   onPaid: () => void;
   onGenesis: () => void;
@@ -790,8 +794,8 @@ function PurchasePanel(props: {
   const state = useState();
   const navigate = useNavigate();
   const [key, setKey] = createSignal(props.planKey);
-  const [agree, setAgree] = createSignal(false);
-  const [step, setStep] = createSignal<"review" | "pay" | "done">("review");
+  const [agree, setAgree] = createSignal(!!props.start);
+  const [step, setStep] = createSignal<"review" | "pay" | "done">(props.start ? "pay" : "review");
   const [url, setUrl] = createSignal<string>();
   const [dmChannelId, setDmChannelId] = createSignal<string>();
   let giftSent = false;
@@ -838,9 +842,12 @@ function PurchasePanel(props: {
   });
 
   const close = () => {
+    if (leaving()) return;
     setLeaving(true);
     setTimeout(step() === "done" ? props.onPaid : props.onClose, 160);
   };
+  /** They closed the card form: back to where they came from */
+  const cancelled = () => (props.start ? close() : setStep("review"));
   const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
   // Polar's checkout frame reports back with postMessage
   const onMessage = (e: MessageEvent) => {
@@ -848,12 +855,13 @@ function PurchasePanel(props: {
     const data = (e.data ?? {}) as { event?: string; type?: string };
     const ev = data.event ?? data.type;
     if (ev === "loaded") setLoading(false);
-    if (ev === "close") setStep("review");
+    if (ev === "close" && step() === "pay") cancelled();
     if (ev === "success" || ev === "confirmed") setStep("done");
   };
   onMount(() => {
     document.addEventListener("keydown", onKey);
     window.addEventListener("message", onMessage);
+    if (props.start) void pay();
   });
   onCleanup(() => {
     document.removeEventListener("keydown", onKey);
@@ -894,7 +902,7 @@ function PurchasePanel(props: {
         // closed by hand: if the payment did land anyway, still say thanks
         const me = await call<Me>("me", state.auth.getSession()?.token).catch(() => null);
         if (kind() === "genesis" && me?.active) setStep("done");
-        else setStep("review");
+        else cancelled();
       }
     }, 700);
   }
@@ -931,7 +939,7 @@ function PurchasePanel(props: {
       });
       c.addEventListener("close", () => {
         embedded = undefined;
-        if (step() === "pay") setStep("review");
+        if (step() === "pay") cancelled();
       });
       return true;
     } catch {
@@ -1114,26 +1122,32 @@ function PurchasePanel(props: {
               <div class="body waiting">
                 <span class="spin big" />
                 <h3>
-                  <Trans>Finish paying in the secure window</Trans>
+                  <Show when={!loading()} fallback={<Trans>Opening secure payment…</Trans>}>
+                    <Trans>Finish paying in the secure window</Trans>
+                  </Show>
                 </h3>
-                <p>
-                  <Trans>
-                    Enter your card in the Polar window that just opened. This closes by itself once the payment goes
-                    through.
-                  </Trans>
-                </p>
+                <Show when={!loading()}>
+                  <p>
+                    <Trans>
+                      Enter your card in the Polar window that just opened. This closes by itself once the payment goes
+                      through.
+                    </Trans>
+                  </p>
+                </Show>
                 <div class="summary">
                   <span>{title()}</span>
                   <strong>{trial() ? "$0.00" : plan().price}</strong>
                 </div>
-                <button class="reopen" onClick={() =>
-                    win && !win.closed
-                      ? win.focus()
-                      : payEmbedded(url()!).then((ok) => ok || openWindow(url()))
-                  }>
-                  <Symbol size={16}>open_in_new</Symbol>
-                  <Trans>Show the payment window</Trans>
-                </button>
+                <Show when={!loading()}>
+                  <button class="reopen" onClick={() =>
+                      win && !win.closed
+                        ? win.focus()
+                        : payEmbedded(url()!).then((ok) => ok || openWindow(url()))
+                    }>
+                    <Symbol size={16}>open_in_new</Symbol>
+                    <Trans>Show the payment window</Trans>
+                  </button>
+                </Show>
               </div>
               <div class="foot slim">
                 <span class="secure">
@@ -1145,7 +1159,7 @@ function PurchasePanel(props: {
                   onClick={() => {
                     clearInterval(watch);
                     win?.close();
-                    setStep("review");
+                    cancelled();
                   }}
                 >
                   <Trans>Back</Trans>
@@ -1215,6 +1229,67 @@ function PurchasePanel(props: {
         </Sheet>
       </Overlay>
     </Portal>
+  );
+}
+
+/**
+ * Paying for Genesis away from its page: the card form, then the welcome
+ * screen. Used by the offer window, where the terms were shown already.
+ */
+export function GenesisPurchase(props: { planKey: string; catalog: Catalog; trial: boolean; onClose: () => void }) {
+  const state = useState();
+  const client = useClient();
+  const navigate = useNavigate();
+  const [paid, setPaid] = createSignal(false);
+  const [me, setMe] = createSignal<Me>();
+  let polling: ReturnType<typeof setInterval> | undefined;
+  onCleanup(() => clearInterval(polling));
+
+  function welcome() {
+    setPaid(true);
+    const id = client().user?.id;
+    if (id) markGenesis(id);
+    // the payment can take a few seconds to reach us
+    let tries = 0;
+    clearInterval(polling);
+    polling = setInterval(async () => {
+      const next = await call<Me>("me", state.auth.getSession()?.token).catch(() => null);
+      if (next) setMe(next);
+      if (next?.active || ++tries > 40) clearInterval(polling);
+    }, 1500);
+  }
+  const leave = (path: string) => {
+    props.onClose();
+    navigate(path);
+  };
+
+  return (
+    <Show
+      when={paid()}
+      fallback={
+        <PurchasePanel
+          start
+          planKey={props.planKey}
+          plans={props.catalog.plans}
+          trial={props.trial}
+          onClose={props.onClose}
+          onPaid={props.onClose}
+          onGenesis={welcome}
+        />
+      }
+    >
+      <GenesisWelcome
+        info={{
+          trialing: me()?.active ? me()!.trialing : props.trial,
+          until: me()?.until ?? null,
+          monthlyCoins: props.catalog.monthly_coins,
+          boostSlots: props.catalog.boost_slots,
+        }}
+        onClose={props.onClose}
+        onBoost={() => leave("/genesis")}
+        onShop={() => leave("/shop")}
+      />
+    </Show>
   );
 }
 

@@ -30,10 +30,44 @@ const share = (value: number, goal: number) => (goal ? Math.min(1, Math.max(0, v
 // which of the seven days are behind us
 const daysDone = (p: ShopProfile) => (p.can_checkin ? p.streak % 7 : p.streak ? ((p.streak - 1) % 7) + 1 : 0);
 
-/** Today's coins, waiting on the shop's front page */
-export function DailyCoins(props: { p: ShopProfile; do: EarnActions }) {
+/** How check-ins and quests are worded, for the shop and the home page */
+export function useEarnText() {
+  const { t } = useLingui();
+  const questText = (q: Quest) => {
+    const goal = q.goal;
+    return (
+      {
+        msgs20: t`Send ${goal} messages`,
+        channels3: t`Chat in ${goal} different channels`,
+        voice30: t`Spend ${goal} minutes in voice`,
+        stream15: t`Stream your screen for ${goal} minutes`,
+        friends3: t`Hang out in voice with ${goal} different friends`,
+        checkin5: t`Check in on ${goal} days this week`,
+      } as Record<string, string>
+    )[q.id] ?? q.id;
+  };
+  const questIcon = (id: string) =>
+    ({ msgs20: "chat", channels3: "forum", voice30: "headset_mic", stream15: "screen_share", friends3: "group", checkin5: "event_available" })[id] ?? "flag";
+  const streakText = (p: ShopProfile) => {
+    const streak = p.streak;
+    return t`${streak} day streak`;
+  };
+  const claimText = (p: ShopProfile) => {
+    const next = p.next_checkin;
+    return t`Claim +${next}`;
+  };
+  const checkinDone = (p: ShopProfile) => {
+    const coins = p.coins ?? 0;
+    return t`+${coins} Gang Coins! See you tomorrow.`;
+  };
+  const questDone = (coins: number) => t`Quest complete! +${coins} Gang Coins`;
+  return { questText, questIcon, streakText, claimText, checkinDone, questDone };
+}
+
+/** Today's coins, waiting on the shop's front page and at home */
+export function DailyCoins(props: { p: ShopProfile; do: Pick<EarnActions, "busy" | "claimText" | "streakText" | "onCheckin">; plain?: boolean }) {
   return (
-    <Daily>
+    <Daily data-plain={props.plain ? "" : undefined}>
       <img class="coin" src="/assets/web/shop/coin.webp" alt="" draggable={false} />
       <div class="txt">
         <strong>
@@ -92,6 +126,23 @@ const Daily = styled("div", {
       _hover: { transform: "translateY(-1px)", boxShadow: "0 5px 0 #bdaaf5" },
       _active: { transform: "translateY(3px)", boxShadow: "0 1px 0 #bdaaf5" },
       _disabled: { opacity: 0.6, cursor: "default" },
+    },
+    // on the home page: a calm card, the accent is on the button
+    "&[data-plain]": {
+      minHeight: "84px",
+      background: "var(--md-sys-color-surface-container)",
+      color: "var(--md-sys-color-on-surface)",
+      "& .run": { color: "var(--md-sys-color-on-surface-variant)" },
+      "& .days i": { background: "var(--md-sys-color-surface-container-highest)" },
+      "& .days i[data-done]": { background: "#ffd05c" },
+      "& .days i[data-next]": { background: "#7c5cff" },
+      "& button": {
+        color: "#fff",
+        background: "#7c5cff",
+        boxShadow: "0 4px 0 #5536d6",
+        _hover: { boxShadow: "0 5px 0 #5536d6" },
+        _active: { boxShadow: "0 1px 0 #5536d6" },
+      },
     },
     "@media (max-width: 560px)": {
       flexWrap: "wrap",
