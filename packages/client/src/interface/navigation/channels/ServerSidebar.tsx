@@ -123,6 +123,8 @@ const channelOffsets = new WeakMap<Server, number>();
 export const ServerSidebar = (props: Props) => {
   let list!: HTMLDivElement;
   const state = useState();
+  /** Remember where the list was; the server is gone while its page closes */
+  const keepOffset = () => props.server && channelOffsets.set(props.server, list.scrollTop);
   const hideMuted = () => state.layout.getSectionState("hide-muted:" + props.server.id);
   createEffect(on(() => [props.server, props.channelId] as const, ([server]) => {
     const top = channelOffsets.get(server) ?? 0;
@@ -290,8 +292,8 @@ export const ServerSidebar = (props: Props) => {
         ref={list}
         class={channelListScroll}
         use:invisibleScrollable
-        onScroll={() => channelOffsets.set(props.server, list.scrollTop)}
-        onPointerDown={() => channelOffsets.set(props.server, list.scrollTop)}
+        onScroll={keepOffset}
+        onPointerDown={keepOffset}
         style={{ "flex-grow": 1, "min-height": "0", "overflow-anchor": "none" }}
         use:floating={props.menuGenerator(props.server)}
       >

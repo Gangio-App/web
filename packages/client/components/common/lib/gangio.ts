@@ -1301,6 +1301,43 @@ function liveTtl(status: number) {
   return 60_000;
 }
 
+/** Who has connected an app: asked once for everyone on screen, kept for five minutes */
+const linkedCache = new Map<string, { at: number; linked: Promise<boolean> }>();
+const linkedQueue = new Map<string, Map<string, (linked: boolean) => void>>();
+
+function askLinked(app: string) {
+  const waiting = linkedQueue.get(app);
+  linkedQueue.delete(app);
+  if (!waiting) return;
+  const ids = [...waiting.keys()];
+  for (let i = 0; i < ids.length; i += 100) {
+    const part = ids.slice(i, i + 100);
+    fetch(`/api/${app}/linked?ids=${part.join(",")}`)
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+      .then(({ linked }: { linked: string[] }) => part.forEach((id) => waiting.get(id)!(linked.includes(id))))
+      // no answer: look each person up, the way it worked before
+      .catch(() => part.forEach((id) => waiting.get(id)!(true)));
+  }
+}
+
+function isLinked(app: string, id: string): Promise<boolean> {
+  const key = `${app}/${id}`;
+  const known = linkedCache.get(key);
+  if (known && Date.now() - known.at < 5 * 60_000) return known.linked;
+  const linked = new Promise<boolean>((resolve) => {
+    let waiting = linkedQueue.get(app);
+    if (!waiting) {
+      linkedQueue.set(app, (waiting = new Map()));
+      setTimeout(() => askLinked(app), 60);
+    }
+    waiting.set(id, resolve);
+  });
+  linkedCache.set(key, { at: Date.now(), linked });
+  return linked;
+}
+
+const LIVE_URL = /^\/api\/(steam|spotify|anime)\/(?:nowplaying|watching)\/(\w+)$/;
+
 /**
  * fetch() for Steam / Spotify / anime "now playing" lookups.
  * Every profile surface asks for the same people, so answers are shared,
@@ -1308,6 +1345,9 @@ function liveTtl(status: number) {
  * not asked again for five minutes.
  */
 export async function liveFetch(url: string): Promise<Response> {
+  const [, app, id] = LIVE_URL.exec(url) ?? [];
+  if (app && !(await isLinked(app, id))) return new Response(null, { status: 404 });
+
   let entry = liveCache.get(url);
   if (!entry || entry.pending || Date.now() - entry.at > liveTtl(entry.status)) {
     if (!entry) {

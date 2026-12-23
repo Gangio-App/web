@@ -258,10 +258,18 @@ export function TextChannel(props: ChannelPageProps) {
     if (e.key === "Escape" && spotlight()) setSpotlight(undefined);
   };
   document.addEventListener("keydown", onSpotlightKey);
-  onCleanup(() => {
-    document.removeEventListener("keydown", onSpotlightKey);
-    if (spotlight()?.channelId === props.channel.id) setSpotlight(undefined);
-  });
+  onCleanup(() => document.removeEventListener("keydown", onSpotlightKey));
+  // The id is taken beforehand: reading props while the page is being torn down
+  // makes the router tear it down a second time, and it stays stuck after that
+  createEffect(
+    on(
+      () => props.channel.id,
+      (id) =>
+        onCleanup(() => {
+          if (spotlight()?.channelId === id) setSpotlight(undefined);
+        }),
+    ),
+  );
 
   // Register ack/jump latest
   createKeybind(KeybindAction.CHAT_JUMP_END, () => {
