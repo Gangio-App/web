@@ -18,40 +18,24 @@ import { useClient, useClientLifecycle } from "../../../client";
 import { State, TransitionType } from "../../../client/Controller";
 import { useModals } from "../../../modal";
 import { useLocation, useSmartParams } from "../../../routing";
-import { pendingUpdate } from "../../../../src/serviceWorkerInterface";
+import { hasTitlebar } from "../../../../src/updates";
 
 import {
   Avatar,
-  Button,
   Ripple,
   symbolSize,
 } from "../../../ui";
+import { UpdateButton } from "./UpdateButton";
 
 export function Titlebar() {
   const [isMaximised, setIsMaximised] = createSignal(
     window.native ? window.desktopConfig.get().windowState.isMaximised : false,
   );
-  const [desktopUpdateDownloading, setDesktopUpdateDownloading] = createSignal(false);
-  const [desktopUpdateReady, setDesktopUpdateReady] = createSignal(false);
   const { lifecycle } = useClientLifecycle();
   const { openModal } = useModals();
   const client = useClient();
   const params = useSmartParams();
   const { pathname } = useLocation();
-
-  createEffect(() => {
-    if (window.native) {
-      // @ts-expect-error - electron events
-      window.native.onUpdateAvailable?.(() => {
-        setDesktopUpdateDownloading(true);
-      });
-      // @ts-expect-error - electron events
-      window.native.onUpdateReady?.(() => {
-        setDesktopUpdateDownloading(false);
-        setDesktopUpdateReady(true);
-      });
-    }
-  });
 
   const context = createMemo(() => {
     const p = params();
@@ -205,35 +189,11 @@ export function Titlebar() {
               </StatusText>
             </Show>
           </AbsoluteCenter>
-          <Show when={pendingUpdate() || desktopUpdateReady() || desktopUpdateDownloading()}>
-            <div style={{ "-webkit-app-region": "no-drag" }}>
-              <Button
-                size="sm"
-                disabled={desktopUpdateDownloading()}
-                onPress={() => {
-                  if (desktopUpdateReady()) {
-                    window.native.restartToUpdate();
-                  } else {
-                    pendingUpdate()?.();
-                  }
-                }}
-              >
-                <Switch>
-                  <Match when={desktopUpdateDownloading()}>
-                    Downloading...
-                  </Match>
-                  <Match when={desktopUpdateReady()}>
-                    Restart to Update
-                  </Match>
-                  <Match when={true}>
-                    Update
-                  </Match>
-                </Switch>
-              </Button>
-            </div>
-          </Show>
         </DragHandle>
         <ActionsArea>
+          <Show when={hasTitlebar()}>
+            <UpdateButton />
+          </Show>
           <ActionAreaButton
             style={{ "-webkit-app-region": "no-drag" }}
             onClick={(e) => {

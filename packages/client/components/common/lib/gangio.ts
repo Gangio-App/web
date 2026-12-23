@@ -1,4 +1,5 @@
 import { createSignal } from "solid-js";
+import type { API } from "stoat.js";
 
 /**
  * Plain-text preview of a markdown string (drops formatting symbols, keeps link text)
@@ -799,7 +800,8 @@ export interface ForwardSnapshot {
   content: string;
   message: string;
   created: string;
-  attachments: { _id: string; tag: string; filename: string; content_type: string; size: number; metadata?: { type?: string; width?: number; height?: number } }[];
+  attachments: (Pick<API.File, "_id" | "tag" | "filename" | "content_type" | "size"> & { metadata?: API.File["metadata"] })[];
+  embeds?: API.Embed[];
   author: { id: string | null; username: string; display_name?: string | null; avatar: string | null } | null;
   source: { channel: string; name: string | null; dm: boolean; server: { id: string; name: string; icon: string | null } | null } | null;
 }

@@ -1,7 +1,8 @@
-import { For, Show, createResource } from "solid-js";
+import { For, Show, createMemo, createResource } from "solid-js";
 
 import { Trans } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
+import { File, MessageEmbed } from "stoat.js";
 import { decodeTime } from "ulid";
 
 import { useNavigate } from "@solidjs/router";
@@ -10,7 +11,7 @@ import { useClient } from "@revolt/client";
 import { forwardInfo } from "@revolt/common/lib/gangio";
 import { useTime } from "@revolt/i18n";
 import { Markdown } from "@revolt/markdown";
-import { Avatar, NameGlow } from "@revolt/ui";
+import { Attachment, Avatar, Embed, NameGlow } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 /**
@@ -21,6 +22,14 @@ export function ForwardCard(props: { id: string }) {
   const navigate = useNavigate();
   const dayjs = useTime();
   const [fwd] = createResource(() => props.id, forwardInfo);
+
+  // the original upload itself, served from where it already is
+  const files = createMemo(() =>
+    (fwd()?.attachments ?? []).map(
+      (a) => new File(client(), { ...a, metadata: a.metadata ?? { type: "File" } }),
+    ),
+  );
+  const embeds = createMemo(() => (fwd()?.embeds ?? []).map((e) => MessageEmbed.from(client(), e)));
 
   /** Jump to the original when the viewer can see that channel */
   const canJump = () => {
@@ -84,25 +93,10 @@ export function ForwardCard(props: { id: string }) {
                 <Markdown content={f().content} />
               </div>
             </Show>
-            <Show when={f().attachments.length}>
+            <Show when={files().length || embeds().length}>
               <div class="media">
-                <For each={f().attachments}>
-                  {(file) => (
-                    <Show
-                      when={file.metadata?.type === "Image"}
-                      fallback={
-                        <a class="file" href={`/autumn/attachments/${file._id}/${encodeURIComponent(file.filename)}`} target="_blank" rel="noreferrer">
-                          <Symbol size={18}>description</Symbol>
-                          <span>{file.filename}</span>
-                        </a>
-                      }
-                    >
-                      <a href={`/autumn/attachments/${file._id}/${encodeURIComponent(file.filename)}`} target="_blank" rel="noreferrer">
-                        <img src={`/autumn/attachments/${file._id}`} alt={file.filename} loading="lazy" />
-                      </a>
-                    </Show>
-                  )}
-                </For>
+                <For each={files()}>{(file) => <Attachment file={file} />}</For>
+                <For each={embeds()}>{(embed) => <Embed embed={embed} />}</For>
               </div>
             </Show>
           </div>
@@ -161,19 +155,7 @@ const Card = styled("div", {
     "& .body": { display: "flex", flexDirection: "column", gap: "4px" },
     "& .author": { display: "flex", alignItems: "center", gap: "6px", fontSize: "13px" },
     "& .content": { wordBreak: "break-word" },
-    "& .media": { display: "flex", flexWrap: "wrap", gap: "6px", marginTop: "2px" },
-    "& .media img": { maxWidth: "320px", maxHeight: "240px", borderRadius: "10px", objectFit: "cover", display: "block" },
-    "& .file": {
-      display: "inline-flex",
-      alignItems: "center",
-      gap: "6px",
-      padding: "8px 10px",
-      borderRadius: "10px",
-      fontSize: "13px",
-      color: "var(--md-sys-color-on-surface)",
-      background: "var(--md-sys-color-surface-container)",
-      textDecoration: "none",
-    },
+    "& .media": { display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "6px", marginTop: "2px" },
     "& .foot": { display: "flex", alignItems: "center", gap: "8px", fontSize: "11.5px", color: "var(--md-sys-color-outline)" },
     "& .src": {
       display: "inline-flex",

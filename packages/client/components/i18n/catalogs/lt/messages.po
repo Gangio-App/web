@@ -14311,3 +14311,47 @@ msgstr ""
 #: src/interface/ActivityFeed.tsx
 msgid "Since {time}"
 msgstr "Nuo {time}"
+
+#: components/app/interface/desktop/UpdateButton.tsx
+msgid "Downloading an update"
+msgstr ""
+
+#: components/app/interface/desktop/UpdateButton.tsx
+msgid "Update ready"
+msgstr ""
+
+#: components/app/interface/desktop/UpdateButton.tsx
+msgid "It only takes a few seconds."
+msgstr ""
+
+#: components/app/interface/desktop/UpdateButton.tsx
+msgid "You'll leave the call you're in."
+msgstr ""
+
+#: components/app/interface/desktop/UpdateButton.tsx
+msgid "Restart now"
+msgstr ""
+
+#: components/app/interface/settings/user/Native.tsx
+msgid "Updates"
+msgstr ""
+
+#: components/app/interface/settings/user/Native.tsx
+msgid "New versions download by themselves in the background."
+msgstr ""
+
+#: components/app/interface/settings/user/Native.tsx
+msgid "Couldn't check for updates. Try again in a minute."
+msgstr ""
+
+#: components/app/interface/settings/user/Native.tsx
+msgid "You have the latest version."
+msgstr ""
+
+#: components/app/interface/settings/user/Native.tsx
+msgid "Check for updates"
+msgstr ""
+
+#: components/app/interface/settings/user/Native.tsx
+msgid "Checking…"
+msgstr ""

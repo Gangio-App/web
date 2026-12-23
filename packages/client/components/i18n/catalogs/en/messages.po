@@ -15682,3 +15682,47 @@ msgstr "White"
 #: src/interface/ActivityFeed.tsx
 msgid "Since {time}"
 msgstr "Since {time}"
+
+#: components/app/interface/desktop/UpdateButton.tsx
+msgid "Downloading an update"
+msgstr "Downloading an update"
+
+#: components/app/interface/desktop/UpdateButton.tsx
+msgid "Update ready"
+msgstr "Update ready"
+
+#: components/app/interface/desktop/UpdateButton.tsx
+msgid "It only takes a few seconds."
+msgstr "It only takes a few seconds."
+
+#: components/app/interface/desktop/UpdateButton.tsx
+msgid "You'll leave the call you're in."
+msgstr "You'll leave the call you're in."
+
+#: components/app/interface/desktop/UpdateButton.tsx
+msgid "Restart now"
+msgstr "Restart now"
+
+#: components/app/interface/settings/user/Native.tsx
+msgid "Updates"
+msgstr "Updates"
+
+#: components/app/interface/settings/user/Native.tsx
+msgid "New versions download by themselves in the background."
+msgstr "New versions download by themselves in the background."
+
+#: components/app/interface/settings/user/Native.tsx
+msgid "Couldn't check for updates. Try again in a minute."
+msgstr "Couldn't check for updates. Try again in a minute."
+
+#: components/app/interface/settings/user/Native.tsx
+msgid "You have the latest version."
+msgstr "You have the latest version."
+
+#: components/app/interface/settings/user/Native.tsx
+msgid "Check for updates"
+msgstr "Check for updates"
+
+#: components/app/interface/settings/user/Native.tsx
+msgid "Checking…"
+msgstr "Checking…"

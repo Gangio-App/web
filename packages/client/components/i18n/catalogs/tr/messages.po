@@ -15556,3 +15556,47 @@ msgstr "Beyaz"
 #: src/interface/ActivityFeed.tsx
 msgid "Since {time}"
 msgstr "{time} itibarıyla"
+
+#: components/app/interface/desktop/UpdateButton.tsx
+msgid "Downloading an update"
+msgstr "Güncelleme indiriliyor"
+
+#: components/app/interface/desktop/UpdateButton.tsx
+msgid "Update ready"
+msgstr "Güncelleme hazır"
+
+#: components/app/interface/desktop/UpdateButton.tsx
+msgid "It only takes a few seconds."
+msgstr "Sadece birkaç saniye sürer."
+
+#: components/app/interface/desktop/UpdateButton.tsx
+msgid "You'll leave the call you're in."
+msgstr "Bulunduğun aramadan ayrılırsın."
+
+#: components/app/interface/desktop/UpdateButton.tsx
+msgid "Restart now"
+msgstr "Şimdi yeniden başlat"
+
+#: components/app/interface/settings/user/Native.tsx
+msgid "Updates"
+msgstr "Güncellemeler"
+
+#: components/app/interface/settings/user/Native.tsx
+msgid "New versions download by themselves in the background."
+msgstr "Yeni sürümler arka planda kendiliğinden iner."
+
+#: components/app/interface/settings/user/Native.tsx
+msgid "Couldn't check for updates. Try again in a minute."
+msgstr "Güncellemeler kontrol edilemedi. Bir dakika sonra tekrar dene."
+
+#: components/app/interface/settings/user/Native.tsx
+msgid "You have the latest version."
+msgstr "En son sürümü kullanıyorsun."
+
+#: components/app/interface/settings/user/Native.tsx
+msgid "Check for updates"
+msgstr "Güncellemeleri kontrol et"
+
+#: components/app/interface/settings/user/Native.tsx
+msgid "Checking…"
+msgstr "Kontrol ediliyor…"

@@ -1,12 +1,13 @@
 import { overlayEnabled, toggleOverlay } from "../../../../common/lib/voiceOverlay";
 import { setShareGame, shareGameEnabled } from "../../../../common/lib/shareGame";
-import { Show, createSignal, onMount } from "solid-js";
+import { Match, Show, Switch, createSignal, onMount } from "solid-js";
 
 import { Trans } from "@lingui-solid/solid/macro";
 
 import { Column } from "@revolt/ui";
 
-import { SettingsCard, SettingsRow, Toggle } from "../_layout/Rows";
+import { appUpdate, applyUpdate, canCheckForUpdates, checkForAppUpdate } from "../../../../../src/updates";
+import { RowButton, SettingsCard, SettingsRow, Toggle } from "../_layout/Rows";
 import { SettingsSection } from "../_layout/Section";
 
 declare type DesktopConfig = {
@@ -50,6 +51,7 @@ declare global {
  */
 export default function Native() {
   const [autostart, setAutostart] = createSignal(false);
+  const [asked, setAsked] = createSignal(false);
   const [config, setConfig] = createSignal(window.desktopConfig.get());
 
   function set(config: Partial<DesktopConfig>) {
@@ -150,6 +152,50 @@ export default function Native() {
               </>
             }
           />
+          <Show when={canCheckForUpdates()}>
+            <SettingsRow
+              icon="download"
+              title={<Trans>Updates</Trans>}
+              description={
+                <Switch fallback={<Trans>New versions download by themselves in the background.</Trans>}>
+                  <Match when={appUpdate().status === "ready"}>
+                    <Trans>A new version of Gangio is ready</Trans>
+                  </Match>
+                  <Match when={appUpdate().status === "downloading"}>
+                    <Trans>Downloading an update</Trans>
+                  </Match>
+                  <Match when={asked() && appUpdate().status === "none" && appUpdate().failed}>
+                    <Trans>Couldn't check for updates. Try again in a minute.</Trans>
+                  </Match>
+                  <Match when={asked() && appUpdate().status === "none"}>
+                    <Trans>You have the latest version.</Trans>
+                  </Match>
+                </Switch>
+              }
+              control={
+                <Show
+                  when={appUpdate().status === "ready"}
+                  fallback={
+                    <RowButton
+                      disabled={appUpdate().status !== "none"}
+                      onClick={() => {
+                        checkForAppUpdate();
+                        setAsked(true);
+                      }}
+                    >
+                      <Show when={appUpdate().status === "checking"} fallback={<Trans>Check for updates</Trans>}>
+                        <Trans>Checking…</Trans>
+                      </Show>
+                    </RowButton>
+                  }
+                >
+                  <RowButton data-kind="primary" onClick={applyUpdate}>
+                    <Trans>Restart now</Trans>
+                  </RowButton>
+                </Show>
+              }
+            />
+          </Show>
         </SettingsCard>
       </SettingsSection>
     </Column>

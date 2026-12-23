@@ -7,33 +7,18 @@ import { styled } from "styled-system/jsx";
 import { useVoice } from "@revolt/rtc";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
-import { pendingUpdate } from "./serviceWorkerInterface";
+import { appUpdate, applyUpdate, hardReload, hasTitlebar, readyUpdate, setWebBuild } from "./updates";
 
 const BUILD: string | undefined = import.meta.env.VITE_GANGIO_BUILD;
 const CHECK_EVERY = 3 * 60e3;
 const RELOADED_AT = "gangio:reloaded-for-update";
 
 /**
- * Throw away the service worker and its caches, then load the page fresh:
- * what Ctrl+Shift+R does, from a button.
- */
-async function hardReload() {
-  try {
-    const regs = (await navigator.serviceWorker?.getRegistrations?.()) ?? [];
-    await Promise.all(regs.map((r) => r.unregister()));
-    if ("caches" in window) await Promise.all((await caches.keys()).map((k) => caches.delete(k)));
-  } catch {
-    // reload anyway
-  }
-  location.reload();
-}
-
-/**
  * "A new version is ready" pill: polls /version.json and shows up when the
- * server has a newer build than the one running here.
+ * server has a newer build than the one running here, or when a new desktop
+ * version is ready. With Gangio's own title bar, the icon there does this.
  */
 export function UpdatePrompt() {
-  const [next, setNext] = createSignal<string>();
   const [hidden, setHidden] = createSignal(false);
   const [busy, setBusy] = createSignal(false);
   const voice = useVoice();
@@ -45,7 +30,7 @@ export function UpdatePrompt() {
       if (!res.ok) return;
       const data = (await res.json()) as { version?: string; build?: string; number?: string };
       if (data.build && data.build !== BUILD) {
-        setNext(`${data.version ?? ""}${data.number ? ` · build ${data.number}` : ""}`);
+        setWebBuild(`${data.version ?? ""}${data.number ? ` · build ${data.number}` : ""}`);
       }
     } catch {
       // offline, try later
@@ -61,7 +46,7 @@ export function UpdatePrompt() {
     const last = Number(sessionStorage.getItem(RELOADED_AT) ?? 0);
     if (voice?.channel() || Date.now() - last < 60e3) {
       setHidden(false);
-      setNext((n) => n ?? "");
+      setWebBuild((n) => n ?? "");
       check();
       return;
     }
@@ -84,7 +69,7 @@ export function UpdatePrompt() {
     });
   });
 
-  const show = () => !hidden() && (next() !== undefined || !!pendingUpdate());
+  const show = () => !hidden() && !hasTitlebar() && !!readyUpdate();
 
   return (
     <Show when={show()}>
@@ -95,8 +80,8 @@ export function UpdatePrompt() {
           </span>
           <span class="text">
             <strong>
-              <Show when={next()} fallback={<Trans>A new version of Gangio is ready</Trans>}>
-                <Trans>Gangio {next()} is ready</Trans>
+              <Show when={readyUpdate()?.version} fallback={<Trans>A new version of Gangio is ready</Trans>}>
+                {(version) => <Trans>Gangio {version()} is ready</Trans>}
               </Show>
             </strong>
             <span>
@@ -108,10 +93,11 @@ export function UpdatePrompt() {
             disabled={busy()}
             onClick={() => {
               setBusy(true);
-              hardReload();
+              applyUpdate();
+              setTimeout(() => setBusy(false), 15e3);
             }}
           >
-            <Show when={busy()} fallback={<Trans>Update</Trans>}>
+            <Show when={busy()} fallback={appUpdate().status === "ready" ? <Trans>Restart now</Trans> : <Trans>Update</Trans>}>
               <Trans>Updating…</Trans>
             </Show>
           </button>
