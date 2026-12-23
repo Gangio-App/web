@@ -18,6 +18,7 @@ import { styled } from "styled-system/jsx";
 import { DraftMessages, Message } from "@revolt/app";
 import { EmailGate } from "@revolt/app/interface/EmailConfirm";
 import { MessageContextMenu } from "@revolt/app/menus/MessageContextMenu";
+import { floatingUserMenusFromMessage } from "@revolt/app/menus/UserContextMenu";
 import { useClient } from "@revolt/client";
 import { emailConfirmed } from "@revolt/common/lib/emailConfirm";
 import { previewAt } from "@revolt/common/lib/previewAt";
@@ -34,6 +35,7 @@ import {
   Header,
   Reactions,
   Time,
+  Username,
   main,
 } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
@@ -476,7 +478,10 @@ function PostCard(props: {
         attachFloating(element, () => ({ contextMenu: props.menu }))
       }
       data-on={props.active ? "" : undefined}
-      onClick={() => props.onOpen()}
+      onClick={(event: MouseEvent) => {
+        // the picture and name of the person open their profile card
+        if (!(event.target as Element).closest("[data-person]")) props.onOpen();
+      }}
     >
       <span class="art">
         <Show
@@ -507,12 +512,20 @@ function PostCard(props: {
           </span>
         </Show>
         <span class="meta">
-          <Avatar
-            size={20}
-            src={props.message.animatedAvatarURL}
-            fallback={props.message.username}
-          />
-          <span class="who">{props.message.username}</span>
+          <span class="who">
+            <span
+              class="person"
+              data-person=""
+              use:floating={floatingUserMenusFromMessage(props.message)}
+            >
+              <Avatar
+                size={20}
+                src={props.message.animatedAvatarURL}
+                fallback={props.message.username}
+              />
+              <span>{props.message.username}</span>
+            </span>
+          </span>
           <Show when={likes()}>
             <span class="stat">
               <Symbol size={15}>favorite</Symbol>
@@ -648,13 +661,23 @@ function PostPanel(props: {
           }
         >
           <div class="by">
-            <Avatar
-              size={36}
-              src={props.post.animatedAvatarURL}
-              fallback={props.post.username}
-            />
+            <div use:floating={floatingUserMenusFromMessage(props.post)}>
+              <Avatar
+                size={36}
+                src={props.post.animatedAvatarURL}
+                fallback={props.post.username}
+              />
+            </div>
             <span>
-              <strong>{props.post.username}</strong>
+              <strong use:floating={floatingUserMenusFromMessage(props.post)}>
+                <Username
+                  username={props.post.username}
+                  colour={props.post.roleColour!}
+                  userId={
+                    props.post.masquerade ? undefined : props.post.authorId
+                  }
+                />
+              </strong>
               <small>
                 <Time value={props.post.createdAt} format="calendar" />
               </small>
@@ -1039,13 +1062,18 @@ const Card = styled("button", {
       fontSize: "12.5px",
       color: quiet,
     },
-    "& .who": {
-      flex: 1,
+    "& .who": { display: "flex", flex: 1, minWidth: 0, fontWeight: 600 },
+    "& .person": {
+      display: "flex",
+      alignItems: "center",
+      gap: "6px",
       minWidth: 0,
-      overflow: "hidden",
-      textOverflow: "ellipsis",
-      whiteSpace: "nowrap",
-      fontWeight: 600,
+      "& > span": {
+        overflow: "hidden",
+        textOverflow: "ellipsis",
+        whiteSpace: "nowrap",
+      },
+      "&:hover > span": { textDecoration: "underline" },
     },
     "& .stat": {
       display: "inline-flex",
@@ -1172,8 +1200,18 @@ const Panel = styled("aside", {
       display: "flex",
       alignItems: "center",
       gap: "10px",
-      "& > span": { display: "flex", flexDirection: "column" },
-      "& strong": { fontSize: "15px", fontWeight: 700, color: text },
+      "& > span": {
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "flex-start",
+        minWidth: 0,
+      },
+      "& strong": {
+        fontSize: "15px",
+        fontWeight: 700,
+        color: text,
+        "&:hover": { textDecoration: "underline" },
+      },
       "& small": { fontSize: "12.5px", color: quiet },
     },
     "& .view": {
