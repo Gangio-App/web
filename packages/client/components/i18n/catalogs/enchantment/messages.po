@@ -14861,3 +14861,458 @@ msgstr "Ring again"
 #. placeholder {0}: name()
 msgid "{0} is calling you"
 msgstr "{0} is calling you"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Couldn't save your outfit"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+#: src/interface/Shop.tsx
+msgid "In your hand"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Loafers"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Pigtails"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Sailor uniform"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Bunny"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Frog"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Witch"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Astronaut"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Knight"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Shorts"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Skirt"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Joyful"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Sweet"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Cheeky"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Plaster"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Heart glasses"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Star glasses"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Pixel shades"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Eye patch"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Monocle"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Lollipop"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Boba tea"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Balloon"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Ice cream"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Foam finger"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Star wand"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Light stick"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Teddy"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Tulips"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Cat paw"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Eyes"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Bottoms"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "You put it away while you play 8-ball."
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "{0} comes to the Gang Shop soon. You can try it on until then."
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Get {0}"
+msgstr ""
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Room light"
+msgstr ""
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "String lights"
+msgstr ""
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Pool table lamps"
+msgstr ""
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Dance floor"
+msgstr ""
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Signs"
+msgstr ""
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Berry lava lamp"
+msgstr ""
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Lime lava lamp"
+msgstr ""
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Ocean lava lamp"
+msgstr ""
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Peach lava lamp"
+msgstr ""
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Mini lava lamp"
+msgstr ""
+
+#: components/rtc/room/LightsMenu.tsx
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Lights"
+msgstr ""
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Lava lamps"
+msgstr ""
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Cosy"
+msgstr ""
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "All off"
+msgstr ""
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "All on"
+msgstr ""
+
+#: components/rtc/room/PoolHud.tsx
+msgid "You win!"
+msgstr ""
+
+#: components/rtc/room/PoolHud.tsx
+msgid "{0} wins!"
+msgstr ""
+
+#: components/rtc/room/PoolHud.tsx
+msgid "Your turn"
+msgstr ""
+
+#: components/rtc/room/PoolHud.tsx
+msgid "You break"
+msgstr ""
+
+#: components/rtc/room/PoolHud.tsx
+msgid "{name} breaks"
+msgstr ""
+
+#: components/rtc/room/PoolHud.tsx
+msgid "Practice until someone joins"
+msgstr ""
+
+#: components/rtc/room/PoolHud.tsx
+msgid "The white ball went in"
+msgstr ""
+
+#: components/rtc/room/PoolHud.tsx
+msgid "{name} potted the white ball"
+msgstr ""
+
+#: components/rtc/room/PoolHud.tsx
+msgid "You didn't hit a ball"
+msgstr ""
+
+#: components/rtc/room/PoolHud.tsx
+msgid "{name} didn't hit a ball"
+msgstr ""
+
+#: components/rtc/room/PoolHud.tsx
+msgid "Wrong ball first"
+msgstr ""
+
+#: components/rtc/room/PoolHud.tsx
+msgid "{name} hit the wrong ball first"
+msgstr ""
+
+#: components/rtc/room/PoolHud.tsx
+msgid "Your time ran out"
+msgstr ""
+
+#: components/rtc/room/PoolHud.tsx
+msgid "{name} ran out of time"
+msgstr ""
+
+#: components/rtc/room/PoolHud.tsx
+msgid "The other player left. Practice until someone joins"
+msgstr ""
+
+#: components/rtc/room/PoolHud.tsx
+msgid "You have the solid balls"
+msgstr ""
+
+#: components/rtc/room/PoolHud.tsx
+msgid "{name} has the solid balls"
+msgstr ""
+
+#: components/rtc/room/PoolHud.tsx
+msgid "You have the striped balls"
+msgstr ""
+
+#: components/rtc/room/PoolHud.tsx
+msgid "{name} has the striped balls"
+msgstr ""
+
+#: components/rtc/room/PoolHud.tsx
+msgid "Nice! Go again"
+msgstr ""
+
+#: components/rtc/room/PoolHud.tsx
+msgid "{name} goes again"
+msgstr ""
+
+#: components/rtc/room/PoolHud.tsx
+msgid "Put the white ball where you like"
+msgstr ""
+
+#: components/rtc/room/PoolHud.tsx
+msgid "Drag to aim, then pull the slider"
+msgstr ""
+
+#: components/rtc/room/PoolHud.tsx
+msgid "Move to aim. Hold, pull back and let go to shoot"
+msgstr ""
+
+#: components/rtc/room/PoolHud.tsx
+msgid "Free place"
+msgstr ""
+
+#: components/rtc/room/PoolHud.tsx
+msgid "Power"
+msgstr ""
+
+#: components/rtc/room/PoolHud.tsx
+msgid "Spin: where the cue hits the ball"
+msgstr ""
+
+#: components/rtc/room/PoolHud.tsx
+msgid "Leave the table"
+msgstr ""
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Play 8-ball"
+msgstr ""
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Join the game"
+msgstr ""
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Click a lamp to switch it on or off."
+msgstr ""
+
+#: components/app/interface/settings/channel/VoiceRoom.tsx
+msgid "Clubhouse"
+msgstr ""
+
+#: components/app/interface/settings/channel/VoiceRoom.tsx
+msgid "Lava lamps, a cloud sofa, a dance floor and an 8-ball table for two. You can switch the lights."
+msgstr ""
+
+#: src/interface/ShopRoomItems.tsx
+msgid "Voice rooms"
+msgstr ""
+
+#: src/interface/ShopRoomItems.tsx
+msgid "Dress your character"
+msgstr ""
+
+#: src/interface/ShopRoomItems.tsx
+msgid "Costumes, hats, glasses and things to hold. Everyone in the 3D voice room sees them."
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Couldn't load your outfit. Try again in a moment."
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Costumes"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Show more"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Your character wears these in 3D voice rooms. Things you hold are put away while you play 8-ball."
+msgstr ""
+
+#: src/interface/ShopBar.tsx
+#: src/interface/ShopFilters.tsx
+msgid "Voice room"
+msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Voice room outfit"
+msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Your character wears it in 3D voice rooms."
+msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Put it on in the shop, or under Outfit in a voice room."
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Use as profile picture"
+msgstr ""
+
+#: components/app/interface/settings/user/profile/CharacterPicture.tsx
+msgid "Couldn't change your profile picture. Try again."
+msgstr ""
+
+#: components/app/interface/settings/user/profile/CharacterPicture.tsx
+msgid "Candy"
+msgstr ""
+
+#: components/app/interface/settings/user/profile/CharacterPicture.tsx
+msgid "Berry"
+msgstr ""
+
+#: components/app/interface/settings/user/profile/CharacterPicture.tsx
+msgid "Peach"
+msgstr ""
+
+#: components/app/interface/settings/user/profile/CharacterPicture.tsx
+msgid "Lime"
+msgstr ""
+
+#: components/app/interface/settings/user/profile/CharacterPicture.tsx
+msgid "Ocean"
+msgstr ""
+
+#: components/app/interface/settings/user/profile/CharacterPicture.tsx
+msgid "Night"
+msgstr ""
+
+#: components/app/interface/settings/user/profile/CharacterPicture.tsx
+msgid "Cream"
+msgstr ""
+
+#: components/app/interface/settings/user/profile/CharacterPicture.tsx
+msgid "Your character. Use the arrow keys to turn it"
+msgstr ""
+
+#: components/app/interface/settings/user/profile/CharacterPicture.tsx
+msgid "Background"
+msgstr ""
+
+#: components/app/interface/settings/user/profile/CharacterPicture.tsx
+msgid "Your character as a picture"
+msgstr ""
+
+#: components/app/interface/settings/user/profile/CharacterPicture.tsx
+msgid "Your character couldn't load. Turn on hardware acceleration in your browser settings and try again."
+msgstr ""
+
+#: components/app/interface/settings/user/profile/CharacterPicture.tsx
+msgid "Drag to turn"
+msgstr ""
+
+#: components/app/interface/settings/user/profile/CharacterPicture.tsx
+msgid "Change look"
+msgstr ""
+
+#: components/app/interface/settings/user/profile/CharacterPicture.tsx
+msgid "Use picture"
+msgstr ""
+
+#: components/app/interface/settings/user/profile/UserProfileEditor.tsx
+msgid "Use your character"
+msgstr ""
+
+#: components/app/interface/channels/text/DraftMessage.tsx
+msgid "Waiting for connection..."
+msgstr ""

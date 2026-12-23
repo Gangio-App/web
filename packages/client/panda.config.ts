@@ -46,6 +46,10 @@ export default defineConfig({
           from: { opacity: 0, transform: "translateY(-6px) scale(0.98)" },
           to: { opacity: 1, transform: "none" },
         },
+        gangioLava: {
+          "0%, 100%": { transform: "translateY(0) scale(1.15, 0.9)" },
+          "50%": { transform: "translateY(-19px) scale(0.8, 1.05)" },
+        },
         gangioBob: {
           "0%, 100%": { transform: "translateY(0)" },
           "50%": { transform: "translateY(-4px)" },

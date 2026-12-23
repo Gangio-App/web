@@ -7,6 +7,7 @@ import { styled } from "styled-system/jsx";
 import { GangCoin } from "@revolt/app/interface/GangCoin";
 import { Nameplate } from "@revolt/app/interface/Nameplate";
 import { ProfileFrameOverlay } from "@revolt/app/interface/ProfileFrame";
+import { RoomItemArt } from "../../../src/interface/ShopRoomItems";
 import { SHOP_HERO } from "@revolt/app/interface/ShopArt";
 import { useClient } from "@revolt/client";
 import { giftOptions, profileFrameOf, sendGift } from "@revolt/common/lib/gangio";
@@ -161,6 +162,9 @@ export function ShopGiftModal(props: DialogProps & Modals & { type: "shop_gift" 
                   <Avatar size={34} src={previewUser()?.animatedAvatarURL} fallback={previewUser()?.displayName} />
                   <span>{previewUser()?.displayName ?? "gangio"}</span>
                 </span>
+              </Match>
+              <Match when={props.item.type === "room_item"}>
+                <RoomItemArt item={props.item} size={104} />
               </Match>
               <Match when={props.item.type === "profile_frame"}>
                 <span class="pfbox">

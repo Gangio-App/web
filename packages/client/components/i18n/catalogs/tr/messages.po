@@ -16106,3 +16106,454 @@ msgstr "Tekrar ara"
 #. placeholder {0}: name()
 msgid "{0} is calling you"
 msgstr "{0} seni arıyor"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Couldn't save your outfit"
+msgstr "Kıyafetin kaydedilemedi"
+
+#: components/rtc/room/OutfitPanel.tsx
+#: src/interface/Shop.tsx
+msgid "In your hand"
+msgstr "Elinde"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Loafers"
+msgstr "Makosen"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Pigtails"
+msgstr "İki yandan toplu"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Sailor uniform"
+msgstr "Denizci üniforması"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Bunny"
+msgstr "Tavşan"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Frog"
+msgstr "Kurbağa"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Witch"
+msgstr "Cadı"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Astronaut"
+msgstr "Astronot"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Knight"
+msgstr "Şövalye"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Shorts"
+msgstr "Şort"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Skirt"
+msgstr "Etek"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Joyful"
+msgstr "Neşeli"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Sweet"
+msgstr "Tatlı"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Cheeky"
+msgstr "Yaramaz"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Plaster"
+msgstr "Yara bandı"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Heart glasses"
+msgstr "Kalpli gözlük"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Star glasses"
+msgstr "Yıldızlı gözlük"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Pixel shades"
+msgstr "Piksel gözlük"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Eye patch"
+msgstr "Göz bandı"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Monocle"
+msgstr "Monokl"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Lollipop"
+msgstr "Lolipop"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Boba tea"
+msgstr "Boba çayı"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Balloon"
+msgstr "Balon"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Ice cream"
+msgstr "Dondurma"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Foam finger"
+msgstr "Sünger parmak"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Star wand"
+msgstr "Yıldızlı asa"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Light stick"
+msgstr "Işıklı çubuk"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Teddy"
+msgstr "Ayıcık"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Tulips"
+msgstr "Laleler"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Cat paw"
+msgstr "Kedi patisi"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Eyes"
+msgstr "Gözler"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Bottoms"
+msgstr "Alt giyim"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "You put it away while you play 8-ball."
+msgstr "Bilardo oynarken onu kaldırırsın."
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "{0} comes to the Gang Shop soon. You can try it on until then."
+msgstr "{0} yakında Gang Shop'ta. O zamana kadar üzerinde deneyebilirsin."
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Get {0}"
+msgstr "{0} al"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Room light"
+msgstr "Oda ışığı"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "String lights"
+msgstr "İp ışıklar"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Pool table lamps"
+msgstr "Bilardo lambaları"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Dance floor"
+msgstr "Dans pisti"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Signs"
+msgstr "Tabelalar"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Berry lava lamp"
+msgstr "Böğürtlen lav lambası"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Lime lava lamp"
+msgstr "Limon lav lambası"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Ocean lava lamp"
+msgstr "Okyanus lav lambası"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Peach lava lamp"
+msgstr "Şeftali lav lambası"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Mini lava lamp"
+msgstr "Mini lav lambası"
+
+#: components/rtc/room/LightsMenu.tsx
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Lights"
+msgstr "Işıklar"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Lava lamps"
+msgstr "Lav lambaları"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Cosy"
+msgstr "Loş"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "All off"
+msgstr "Hepsini kapat"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "All on"
+msgstr "Hepsini aç"
+
+#: components/rtc/room/PoolHud.tsx
+msgid "You win!"
+msgstr "Kazandın!"
+
+#: components/rtc/room/PoolHud.tsx
+msgid "{0} wins!"
+msgstr "{0} kazandı!"
+
+#: components/rtc/room/PoolHud.tsx
+msgid "Your turn"
+msgstr "Sıra sende"
+
+#: components/rtc/room/PoolHud.tsx
+msgid "You break"
+msgstr "Açılış senin"
+
+#: components/rtc/room/PoolHud.tsx
+msgid "{name} breaks"
+msgstr "Açılışı {name} yapıyor"
+
+#: components/rtc/room/PoolHud.tsx
+msgid "Practice until someone joins"
+msgstr "Biri katılana kadar antrenman yap"
+
+#: components/rtc/room/PoolHud.tsx
+msgid "The white ball went in"
+msgstr "Beyaz top deliğe girdi"
+
+#: components/rtc/room/PoolHud.tsx
+msgid "{name} potted the white ball"
+msgstr "{name} beyaz topu deliğe soktu"
+
+#: components/rtc/room/PoolHud.tsx
+msgid "You didn't hit a ball"
+msgstr "Hiçbir topa vurmadın"
+
+#: components/rtc/room/PoolHud.tsx
+msgid "{name} didn't hit a ball"
+msgstr "{name} hiçbir topa vurmadı"
+
+#: components/rtc/room/PoolHud.tsx
+msgid "Wrong ball first"
+msgstr "Önce yanlış topa vurdun"
+
+#: components/rtc/room/PoolHud.tsx
+msgid "{name} hit the wrong ball first"
+msgstr "{name} önce yanlış topa vurdu"
+
+#: components/rtc/room/PoolHud.tsx
+msgid "Your time ran out"
+msgstr "Süren doldu"
+
+#: components/rtc/room/PoolHud.tsx
+msgid "{name} ran out of time"
+msgstr "{name} süresini doldurdu"
+
+#: components/rtc/room/PoolHud.tsx
+msgid "The other player left. Practice until someone joins"
+msgstr "Diğer oyuncu ayrıldı. Biri katılana kadar antrenman yap"
+
+#: components/rtc/room/PoolHud.tsx
+msgid "You have the solid balls"
+msgstr "Düz toplar senin"
+
+#: components/rtc/room/PoolHud.tsx
+msgid "{name} has the solid balls"
+msgstr "Düz toplar {name} oyuncusunda"
+
+#: components/rtc/room/PoolHud.tsx
+msgid "You have the striped balls"
+msgstr "Çizgili toplar senin"
+
+#: components/rtc/room/PoolHud.tsx
+msgid "{name} has the striped balls"
+msgstr "Çizgili toplar {name} oyuncusunda"
+
+#: components/rtc/room/PoolHud.tsx
+msgid "Nice! Go again"
+msgstr "Güzel! Devam et"
+
+#: components/rtc/room/PoolHud.tsx
+msgid "{name} goes again"
+msgstr "{name} devam ediyor"
+
+#: components/rtc/room/PoolHud.tsx
+msgid "Put the white ball where you like"
+msgstr "Beyaz topu istediğin yere koy"
+
+#: components/rtc/room/PoolHud.tsx
+msgid "Drag to aim, then pull the slider"
+msgstr "Sürükleyerek nişan al, sonra çubuğu çek"
+
+#: components/rtc/room/PoolHud.tsx
+msgid "Move to aim. Hold, pull back and let go to shoot"
+msgstr "Fareyle nişan al. Basılı tut, geri çek ve bırak"
+
+#: components/rtc/room/PoolHud.tsx
+msgid "Free place"
+msgstr "Boş yer"
+
+#: components/rtc/room/PoolHud.tsx
+msgid "Power"
+msgstr "Güç"
+
+#: components/rtc/room/PoolHud.tsx
+msgid "Spin: where the cue hits the ball"
+msgstr "Falso: ıstakanın topa vurduğu yer"
+
+#: components/rtc/room/PoolHud.tsx
+msgid "Leave the table"
+msgstr "Masadan kalk"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Play 8-ball"
+msgstr "Bilardo oyna"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Join the game"
+msgstr "Oyuna katıl"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Click a lamp to switch it on or off."
+msgstr "Bir lambayı açıp kapatmak için üzerine tıkla."
+
+#: components/app/interface/settings/channel/VoiceRoom.tsx
+msgid "Clubhouse"
+msgstr "Kulüp evi"
+
+#: components/app/interface/settings/channel/VoiceRoom.tsx
+msgid "Lava lamps, a cloud sofa, a dance floor and an 8-ball table for two. You can switch the lights."
+msgstr "Lav lambaları, bulut koltuk, dans pisti ve iki kişilik bilardo masası. Işıkları açıp kapatabilirsin."
+
+#: src/interface/ShopRoomItems.tsx
+msgid "Voice rooms"
+msgstr "Ses odaları"
+
+#: src/interface/ShopRoomItems.tsx
+msgid "Dress your character"
+msgstr "Karakterini giydir"
+
+#: src/interface/ShopRoomItems.tsx
+msgid "Costumes, hats, glasses and things to hold. Everyone in the 3D voice room sees them."
+msgstr "Kostümler, şapkalar, gözlükler ve elde taşınan eşyalar. 3D ses odasındaki herkes görür."
+
+#: src/interface/Shop.tsx
+msgid "Couldn't load your outfit. Try again in a moment."
+msgstr "Kıyafetin yüklenemedi. Birazdan tekrar dene."
+
+#: src/interface/Shop.tsx
+msgid "Costumes"
+msgstr "Kostümler"
+
+#: src/interface/Shop.tsx
+msgid "Your character wears these in 3D voice rooms. Things you hold are put away while you play 8-ball."
+msgstr "Karakterin bunları 3D ses odalarında giyer. Elindekiler bilardo oynarken kaldırılır."
+
+#: src/interface/ShopBar.tsx
+#: src/interface/ShopFilters.tsx
+msgid "Voice room"
+msgstr "Ses odası"
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Voice room outfit"
+msgstr "Ses odası kıyafeti"
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Your character wears it in 3D voice rooms."
+msgstr "Karakterin bunu 3D ses odalarında giyer."
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Put it on in the shop, or under Outfit in a voice room."
+msgstr "Mağazada ya da ses odasındaki Kıyafet bölümünde giyebilirsin."
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Use as profile picture"
+msgstr "Profil resmi yap"
+
+#: components/app/interface/settings/user/profile/CharacterPicture.tsx
+msgid "Couldn't change your profile picture. Try again."
+msgstr "Profil resmin değiştirilemedi. Tekrar dene."
+
+#: components/app/interface/settings/user/profile/CharacterPicture.tsx
+msgid "Candy"
+msgstr "Şeker"
+
+#: components/app/interface/settings/user/profile/CharacterPicture.tsx
+msgid "Berry"
+msgstr "Böğürtlen"
+
+#: components/app/interface/settings/user/profile/CharacterPicture.tsx
+msgid "Peach"
+msgstr "Şeftali"
+
+#: components/app/interface/settings/user/profile/CharacterPicture.tsx
+msgid "Lime"
+msgstr "Limon"
+
+#: components/app/interface/settings/user/profile/CharacterPicture.tsx
+msgid "Ocean"
+msgstr "Okyanus"
+
+#: components/app/interface/settings/user/profile/CharacterPicture.tsx
+msgid "Night"
+msgstr "Gece"
+
+#: components/app/interface/settings/user/profile/CharacterPicture.tsx
+msgid "Cream"
+msgstr "Krem"
+
+#: components/app/interface/settings/user/profile/CharacterPicture.tsx
+msgid "Your character. Use the arrow keys to turn it"
+msgstr "Karakterin. Çevirmek için ok tuşlarını kullan"
+
+#: components/app/interface/settings/user/profile/CharacterPicture.tsx
+msgid "Background"
+msgstr "Arka plan"
+
+#: components/app/interface/settings/user/profile/CharacterPicture.tsx
+msgid "Your character as a picture"
+msgstr "Karakterin profil resminde"
+
+#: components/app/interface/settings/user/profile/CharacterPicture.tsx
+msgid "Your character couldn't load. Turn on hardware acceleration in your browser settings and try again."
+msgstr "Karakterin yüklenemedi. Tarayıcı ayarlarından donanım hızlandırmayı aç ve tekrar dene."
+
+#: components/app/interface/settings/user/profile/CharacterPicture.tsx
+msgid "Drag to turn"
+msgstr "Çevirmek için sürükle"
+
+#: components/app/interface/settings/user/profile/CharacterPicture.tsx
+msgid "Change look"
+msgstr "Görünümü değiştir"
+
+#: components/app/interface/settings/user/profile/CharacterPicture.tsx
+msgid "Use picture"
+msgstr "Resmi kullan"
+
+#: components/app/interface/settings/user/profile/UserProfileEditor.tsx
+msgid "Use your character"
+msgstr "Karakterini kullan"
+
+#: components/app/interface/channels/text/DraftMessage.tsx
+msgid "Waiting for connection..."
+msgstr "Bağlantı bekleniyor..."

@@ -32,7 +32,9 @@ import {
 } from "three";
 
 import { toon } from "./character";
+import { clubRoom } from "./club";
 import { glbRoom } from "./glbroom";
+import type { LightId } from "./lights";
 import type { Bounds, Obstacle, RoomTheme, Seat } from "./types";
 
 /** Everything the engine needs from a room */
@@ -56,6 +58,16 @@ export interface RoomBuild {
   walls?: { mesh: Object3D; kind: "wall" | "ceil"; normal: [number, number, number] }[];
   /** Floor height here (stepped cinema rows, stages); 0 when missing */
   heightAt?(x: number, z: number): number;
+  /** Lights people can switch, where they hang and how close a click must be */
+  switches?: { id: LightId; x: number; y: number; z: number; r: number }[];
+  /** Turn these off and everything else on */
+  setLights?(off: LightId[]): void;
+  /** How bright the room is right now, 0 to 1 */
+  brightness?: number;
+  /** The middle of the 8-ball table's cloth */
+  pool?: { x: number; y: number; z: number };
+  /** Leave out everything but the table; the engine hides what isn't part of the room */
+  showTable?(on: boolean): void;
   /** GLB rooms load in the background; seats, screen and sign fill in then */
   ready?: Promise<void>;
   /** Ambient animation: fire, lights, fireflies */
@@ -74,22 +86,18 @@ export function buildRoom(theme: RoomTheme): RoomBuild {
     case "cinema":
       return glbRoom("cinema", {
         background: "#08060c",
+        bright: 1.9,
         hemi: ["#b8a8ff", "#2a1418", 0.9],
         key: { color: "#ffe2c0", intensity: 1.4, from: [3, 9, 6] },
       });
     case "lounge":
-      return glbRoom("lounge", {
-        background: "#0b0c1a",
-        hemi: ["#a9b4ff", "#3a2618", 1.0],
-        key: { color: "#ffd9b0", intensity: 1.6, from: [4, 9, 5] },
-        sky: "city",
-      });
+      return clubRoom();
     default:
       return lounge();
   }
 }
 
-/** The hand-built lounge, if the baked one can't load */
+/** The hand-built lounge, if a modelled room can't load */
 export const fallbackRoom = () => lounge();
 
 // ---------- helpers ----------
@@ -170,6 +178,17 @@ function toonWithMap(color: string, map: CanvasTexture) {
   m.map = map;
   return m;
 }
+
+/** A soft round dot; bare points are drawn as squares */
+const spark = () =>
+  canvasTexture(32, 32, (c) => {
+    const g = c.createRadialGradient(16, 16, 1, 16, 16, 16);
+    g.addColorStop(0, "#fff");
+    g.addColorStop(0.35, "rgba(255,255,255,.7)");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    c.fillStyle = g;
+    c.fillRect(0, 0, 32, 32);
+  });
 
 function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void, repeat = 1) {
   const c = document.createElement("canvas");
@@ -592,9 +611,9 @@ function rooftop(): RoomBuild {
   g.add(moon);
   stars(kit, 500, 90, 0.15);
 
-  g.add(new HemisphereLight("#8a7dff", "#1f1d2b", 0.9));
-  g.add(new AmbientLight("#3a3270", 0.5));
-  sun(g, "#b9c4ff", 0.9, -8, 12, -6, 10);
+  g.add(new HemisphereLight("#cfc8ff", "#4a4168", 2.1));
+  g.add(new AmbientLight("#7d72c4", 0.9));
+  sun(g, "#d3daff", 1.3, 5, 12, 8, 10);
   const warm = new PointLight("#ffcf80", 8, 14, 1.6);
   warm.position.set(0, 2.8, 0);
   g.add(warm);
@@ -768,7 +787,7 @@ function campfire(): RoomBuild {
   }
   const flyGeo = kit.track(new BufferGeometry());
   flyGeo.setAttribute("position", new Float32BufferAttribute(flyPos, 3));
-  const flies = new Points(flyGeo, kit.track(new PointsMaterial({ color: "#d9ff7a", size: 0.12, transparent: true, opacity: 0.9, blending: AdditiveBlending, depthWrite: false })));
+  const flies = new Points(flyGeo, kit.track(new PointsMaterial({ color: "#d9ff7a", size: 0.16, map: kit.track(spark()), transparent: true, opacity: 0.9, blending: AdditiveBlending, depthWrite: false })));
   g.add(flies);
   const base = Float32Array.from(flyPos);
 
@@ -777,9 +796,9 @@ function campfire(): RoomBuild {
   moon.position.set(35, 40, -50);
   g.add(moon);
 
-  g.add(new HemisphereLight("#6d6ab8", "#2b3b22", 0.7));
-  g.add(new AmbientLight("#2a2850", 0.4));
-  sun(g, "#9fb0ff", 0.55, 10, 14, -8, 12);
+  g.add(new HemisphereLight("#b9b6f2", "#4c6340", 1.7));
+  g.add(new AmbientLight("#66629e", 0.8));
+  sun(g, "#c3cdff", 0.9, 8, 14, 8, 12);
 
   return {
     group: g,

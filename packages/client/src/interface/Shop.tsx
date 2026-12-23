@@ -57,12 +57,15 @@ import { FilterBar, NO_FILTERS, type Filters, type ShopColor, filtering, fold, k
 import { SceneArt, ShopHero } from "./ShopHero";
 import { BundlePage, BundleSection, BundleTile, ProfileShowcase, bundleItems, bundlePrice } from "./ShopBundles";
 import { HelmetBand } from "./ShopHelmets";
+import { RoomBand, RoomItemArt, roomSlot } from "./ShopRoomItems";
 import { CountryBand, PlatePreview } from "./ShopNameplates";
 import { VibeEmojis, VibeText } from "@revolt/app/interface/vibes/VibeEmojis";
+import { roomOutfits, saveRoomOutfit } from "@revolt/common/lib/gangio";
+import { cleanOutfit, pieceOf, starterOutfit } from "@revolt/rtc/room/outfit";
 import { fetchMyVibe, rememberVibe, saveVibe } from "@revolt/common/lib/vibes";
 
-export type Tab = "all" | "bundles" | "frames" | "plates" | "names" | "vibes" | "quests" | "challenges" | "earn";
-const TABS: Tab[] = ["all", "bundles", "frames", "plates", "names", "vibes", "quests", "challenges", "earn"];
+export type Tab = "all" | "bundles" | "frames" | "plates" | "names" | "vibes" | "room" | "quests" | "challenges" | "earn";
+const TABS: Tab[] = ["all", "bundles", "frames", "plates", "names", "vibes", "room", "quests", "challenges", "earn"];
 
 
 /**
@@ -552,6 +555,34 @@ export function Shop() {
     );
   }
 
+  // what our character in the voice rooms has on; asked for once something of it is owned
+  const [outfit, { mutate: setOutfit }] = createResource(
+    () => !!profile()?.owned.some((id) => id.startsWith("room-")) && client().user?.id,
+    async (me) => cleanOutfit((await roomOutfits(token(), [me]))[me], starterOutfit(me)),
+  );
+  const wearing = (item: ShopItem) => {
+    const piece = pieceOf(item.id);
+    return !!piece && !outfit.error && outfit()?.[piece.slot] === piece.id;
+  };
+  async function wear(item: ShopItem, on: boolean) {
+    const piece = pieceOf(item.id);
+    const now = outfit.error ? undefined : outfit();
+    if (!piece) return;
+    if (!now) return say(t`Couldn't load your outfit. Try again in a moment.`, true);
+    setBusy(item.id);
+    try {
+      const next = { ...now, [piece.slot]: on ? piece.id : piece.slot === "top" ? "hoodie" : "none" };
+      await saveRoomOutfit(token(), next);
+      setOutfit(next);
+      say(on ? equippedText(item.name) : t`Removed`);
+    } catch (e) {
+      say((e as Error).message, true);
+    } finally {
+      setBusy(undefined);
+    }
+  }
+  const roomItems = (p: ShopProfile, slot?: string) => ofType(p, "room_item").filter((i) => !slot || roomSlot(i) === slot);
+
   /** Preview and actions for any item, so the All tab can mix types */
   function AnyCard(props: { p: ShopProfile; item: ShopItem; index: number; wide?: boolean }) {
     const item = props.item;
@@ -592,6 +623,8 @@ export function Shop() {
               <ProfileShowcase effect={profileEffectOf(item)} scale={0.66} />
             </span>
           );
+        case "room_item":
+          return <RoomItemArt item={item} />;
         case "vibe":
           return (
             <span style={{ display: "flex", "flex-direction": "column", "align-items": "center", gap: "10px" }}>
@@ -628,13 +661,19 @@ export function Shop() {
                   ? props.p.equipped_profile_frame === item.id
                   : item.type === "profile_effect"
                     ? props.p.equipped_profile_effect === item.id
-                    : false;
+                    : item.type === "room_item"
+                      ? wearing(item)
+                      : false;
     const equip = () =>
-      item.type === "vibe"
+      item.type === "room_item"
+        ? void wear(item, true)
+        : item.type === "vibe"
         ? void useVibePack(item)
         : run(item.id, () => shopEquip(token(), item.id), () => equippedText(item.name));
     const remove = () =>
-      item.type === "vibe"
+      item.type === "room_item"
+        ? void wear(item, false)
+        : item.type === "vibe"
         ? void useVibePack(null)
         : run(
             item.id,
@@ -846,6 +885,12 @@ export function Shop() {
                           )}
                         </For>
 
+                        <Show when={roomItems(p()).length}>
+                          <RoomBand items={roomItems(p())} owned={p().owned} onSeeAll={() => selectTab("room")}>
+                            {(item, i) => <AnyCard p={p()} item={item} index={i} />}
+                          </RoomBand>
+                        </Show>
+
                         <Show when={p().items.some((i) => i.collection === "countries")}>
                           <CountryBand
                             items={p().items.filter((i) => i.collection === "countries")}
@@ -998,6 +1043,34 @@ export function Shop() {
                     <h3><Trans>Profile effects</Trans></h3>
                     <Grid><For each={ofType(p(), "profile_effect")}>{(item,i) => <AnyCard p={p()} item={item} index={i()} />}</For></Grid>
                   </Show>
+                </Show>
+
+                {/* outfits for the 3D voice rooms */}
+                <Show when={tab() === "room"}>
+                  <Footnote>
+                    <Trans>Your character wears these in 3D voice rooms. Things you hold are put away while you play 8-ball.</Trans>
+                  </Footnote>
+                  <For
+                    each={
+                      [
+                        ["top", t`Costumes`],
+                        ["hat", t`Hats`],
+                        ["eyewear", t`Glasses`],
+                        ["hand", t`In your hand`],
+                      ] as const
+                    }
+                  >
+                    {([slot, title]) => (
+                      <Show when={roomItems(p(), slot).length}>
+                        <SectionHead>
+                          <h2>{title}</h2>
+                        </SectionHead>
+                        <Grid>
+                          <For each={roomItems(p(), slot)}>{(item, i) => <AnyCard p={p()} item={item} index={i()} />}</For>
+                        </Grid>
+                      </Show>
+                    )}
+                  </For>
                 </Show>
 
                 {/* Nameplates */}

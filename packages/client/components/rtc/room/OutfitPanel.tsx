@@ -1,46 +1,113 @@
-import { For, Show, createSignal, onCleanup, onMount } from "solid-js";
+import { For, Show, Suspense, createEffect, createResource, createSignal, lazy, onCleanup, onMount } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
-import {
-  ACESFilmicToneMapping,
-  DirectionalLight,
-  HemisphereLight,
-  PerspectiveCamera,
-  Scene,
-  SRGBColorSpace,
-  WebGLRenderer,
-} from "three";
+import { DirectionalLight, HemisphereLight, PerspectiveCamera, SRGBColorSpace, Scene, WebGLRenderer } from "three";
 import { styled } from "styled-system/jsx";
 
-import { Symbol } from "@revolt/ui/components/utils/Symbol";
+import { GangCoin } from "@revolt/app/interface/GangCoin";
+import { useClient } from "@revolt/client";
+import { CONFIGURATION } from "@revolt/common";
+import { emailConfirmed } from "@revolt/common/lib/emailConfirm";
+import { fetchShop } from "@revolt/common/lib/gangio";
+import { useModals } from "@revolt/modal";
+import { useNavigate } from "@revolt/routing";
+import { useState } from "@revolt/state";
 
 import { type RoomCharacter, makeCharacter } from "./chibi";
+import { RoomIcon, type RoomIconName } from "./icons";
 import {
+  BOTTOMS,
   CLOTH_COLORS,
+  COSTUMES,
   EXTRAS,
+  EYEWEAR,
+  EYE_COLORS,
   FACES,
   HAIRS,
   HAIR_COLORS,
+  HANDS,
   HATS,
   SHOES,
   SKINS,
   TOPS,
+  shopItemFor,
 } from "./outfit";
+import { Thumbs } from "./thumbs";
 import type { Outfit } from "./types";
+import { Card, Puff } from "./ui";
 
-type Tab = "body" | "hair" | "clothes" | "hat" | "face" | "extra";
+/** It opens this panel too, so it comes in when it is asked for */
+const CharacterPicture = lazy(() =>
+  import("@revolt/app/interface/settings/user/profile/CharacterPicture").then((m) => ({ default: m.CharacterPicture })),
+);
+
+type Tab = "face" | "hair" | "clothes" | "hat" | "eyewear" | "hand" | "extra";
+const TABS: [Tab, RoomIconName][] = [
+  ["face", "face"],
+  ["hair", "hair"],
+  ["clothes", "outfit"],
+  ["hat", "hat"],
+  ["eyewear", "glasses"],
+  ["hand", "hand"],
+  ["extra", "extra"],
+];
 
 /**
- * Dress your character: a turning preview and a choice per part. Nothing is
- * saved until you press Save.
+ * Dress your character: a turning preview and a picture of every piece on you.
+ * Pieces from the Gang Shop can be tried on; saving needs them bought. Nothing
+ * is saved until you press Save.
  */
-export function OutfitPanel(props: { outfit: Outfit; onClose: () => void; onSave: (o: Outfit) => Promise<void> }) {
+export function OutfitPanel(props: {
+  outfit: Outfit;
+  onClose: () => void;
+  onSave: (o: Outfit) => Promise<void>;
+  /** Offer to make a profile picture of the character */
+  picture?: boolean;
+}) {
   const { t } = useLingui();
+  const state = useState();
+  const navigate = useNavigate();
+  const { openModal } = useModals();
+  const client = useClient();
+  const [picture, setPicture] = createSignal<Outfit>();
+  const token = () => state.auth.getSession()?.token;
   const [draft, setDraft] = createSignal<Outfit>({ ...props.outfit });
-  const [tab, setTab] = createSignal<Tab>("body");
+  const [tab, setTab] = createSignal<Tab>("face");
   const [busy, setBusy] = createSignal(false);
+  const [error, setError] = createSignal("");
+  const [shop, { mutate }] = createResource(() => fetchShop(token()).catch(() => undefined));
+  const thumbs = new Thumbs();
+  onCleanup(() => thumbs.dispose());
   let preview!: HTMLDivElement;
   let char: RoomCharacter | undefined;
+  /** Set while the hand items are shown, so the arm is seen carrying */
+  let cheer = 0;
+
+  /** The shop item behind a piece, and whether it still has to be bought */
+  const locked = (k: string, v: string) => {
+    const id = shopItemFor(k, v);
+    if (!id || shop()?.owned.includes(id)) return undefined;
+    return { id, item: shop()?.items.find((i) => i.id === id) };
+  };
+  const price = (n: number) => Math.round(n * (1 - (shop()?.genesis_discount ?? 0)));
+  const missing = () =>
+    (["top", "hat", "eyewear", "hand"] as const).map((k) => ({ k, v: draft()[k], lock: locked(k, draft()[k]) })).filter((x) => x.lock);
+
+  function buy() {
+    const m = missing()[0];
+    const item = m?.lock?.item;
+    const s = shop();
+    if (!item || !s) return;
+    if (price(item.price) > s.balance) return navigate("/gang-coins/buy");
+    openModal({ type: "shop_checkout", item: { ...item, price: price(item.price) }, balance: s.balance, onDone: (next) => mutate(next) });
+  }
+
+  /** What they have on, with what isn't theirs yet swapped for what they had */
+  const mine = () => missing().reduce((o, m) => ({ ...o, [m.k]: props.outfit[m.k] }), { ...draft() });
+  async function usePicture(file: File) {
+    const avatar = await client().uploadFile("avatars", file, CONFIGURATION.DEFAULT_MEDIA_URL);
+    await client().user!.edit({ avatar });
+  }
 
   onMount(() => {
     let renderer: WebGLRenderer;
@@ -51,14 +118,13 @@ export function OutfitPanel(props: { outfit: Outfit; onClose: () => void; onSave
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = SRGBColorSpace;
-    renderer.toneMapping = ACESFilmicToneMapping;
     const scene = new Scene();
-    const camera = new PerspectiveCamera(30, 1, 0.1, 50);
-    camera.position.set(0, 1.05, 4.2);
-    camera.lookAt(0, 0.72, 0);
-    scene.add(new HemisphereLight("#d8ceff", "#3a2b55", 1.6));
-    const key = new DirectionalLight("#ffffff", 1.6);
-    key.position.set(2, 4, 3);
+    const camera = new PerspectiveCamera(28, 1, 0.1, 50);
+    camera.position.set(0, 1.0, 3.75);
+    camera.lookAt(0, 0.76, 0);
+    scene.add(new HemisphereLight("#ffffff", "#e6c9ee", 2.1));
+    const key = new DirectionalLight("#fff1e2", 1.9);
+    key.position.set(-2, 4, 5);
     scene.add(key);
     char = makeCharacter(draft());
     scene.add(char.root);
@@ -76,7 +142,8 @@ export function OutfitPanel(props: { outfit: Outfit; onClose: () => void; onSave
     ro.observe(preview);
     fit();
 
-    let spin = 0.5;
+    let spin = 0.35;
+    let idle = 0;
     let dragX: number | undefined;
     preview.onpointerdown = (e) => {
       dragX = e.clientX;
@@ -96,9 +163,12 @@ export function OutfitPanel(props: { outfit: Outfit; onClose: () => void; onSave
       const now = performance.now();
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      if (dragX === undefined) spin += dt * 0.5;
-      char!.root.rotation.y = spin;
-      char!.update(dt, "idle", 0);
+      // sways a little, so the face stays in view
+      idle += dt;
+      if (dragX !== undefined) idle = 0;
+      char!.root.rotation.y = spin + Math.sin(idle * 0.7) * 0.35;
+      cheer = Math.max(0, cheer - dt);
+      char!.update(dt, cheer ? "cheer" : "idle", 0);
       renderer.render(scene, camera);
     };
     loop();
@@ -110,34 +180,63 @@ export function OutfitPanel(props: { outfit: Outfit; onClose: () => void; onSave
     });
   });
 
-  const set = <K extends keyof Outfit>(k: K, v: Outfit[K]) => {
-    const next = { ...draft(), [k]: v };
+  const set = <K extends keyof Outfit>(k: K, v: Outfit[K]) => put({ ...draft(), [k]: v });
+  const put = (next: Outfit) => {
     setDraft(next);
+    setError("");
     char?.setOutfit(next);
   };
 
   async function save() {
     setBusy(true);
+    setError("");
     try {
       await props.onSave(draft());
       props.onClose();
+    } catch (e) {
+      setError((e as Error).message || t`Couldn't save your outfit`);
     } finally {
       setBusy(false);
     }
   }
 
+  /** A surprise from what you may wear */
+  function shuffle() {
+    const any = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)];
+    const free = <T extends string>(k: string, list: readonly T[]) => any(list.filter((v) => !locked(k, v)));
+    put({
+      ...draft(),
+      hair: any(HAIRS.slice(1)),
+      hairColor: any(HAIR_COLORS),
+      face: any(FACES),
+      eyeColor: any(EYE_COLORS),
+      top: free("top", TOPS),
+      topColor: any(CLOTH_COLORS),
+      bottom: any(BOTTOMS),
+      bottomColor: any(CLOTH_COLORS),
+      shoes: any(SHOES),
+      hat: Math.random() < 0.5 ? "none" : free("hat", HATS),
+      eyewear: Math.random() < 0.6 ? "none" : free("eyewear", EYEWEAR),
+      hand: Math.random() < 0.5 ? "none" : free("hand", HANDS),
+      extra: Math.random() < 0.6 ? "none" : any(EXTRAS),
+    });
+    cheer = 1.1;
+  }
+
   function tabLabel(x: Tab) {
     switch (x) {
-      case "body":
-        return t`Body`;
+      case "face":
+        return t`Face`;
       case "hair":
         return t`Hair`;
       case "clothes":
         return t`Clothes`;
       case "hat":
         return t`Hats`;
-      case "face":
-        return t`Face`;
+      case "eyewear":
+        return t`Glasses`;
+      case "hand":
+        return t`In your hand`;
       default:
         return t`Extras`;
     }
@@ -178,7 +277,7 @@ export function OutfitPanel(props: { outfit: Outfit; onClose: () => void; onSave
       case "boots":
         return t`Boots`;
       case "slides":
-        return t`Slides`;
+        return t`Loafers`;
       case "cap":
         return t`Cap`;
       case "beanie":
@@ -217,35 +316,118 @@ export function OutfitPanel(props: { outfit: Outfit; onClose: () => void; onSave
         return t`Wings`;
       case "cape":
         return t`Cape`;
+      case "twin":
+        return t`Pigtails`;
+      case "sailor":
+        return t`Sailor uniform`;
+      case "bunny":
+        return t`Bunny`;
+      case "frog":
+        return t`Frog`;
+      case "witch":
+        return t`Witch`;
+      case "astro":
+        return t`Astronaut`;
+      case "knight":
+        return t`Knight`;
+      case "pants":
+        return t`Trousers`;
+      case "shorts":
+        return t`Shorts`;
+      case "skirt":
+        return t`Skirt`;
+      case "joy":
+        return t`Joyful`;
+      case "sweet":
+        return t`Sweet`;
+      case "fang":
+        return t`Cheeky`;
+      case "bandage":
+        return t`Plaster`;
+      case "heartglasses":
+        return t`Heart glasses`;
+      case "starglasses":
+        return t`Star glasses`;
+      case "pixelshades":
+        return t`Pixel shades`;
+      case "eyepatch":
+        return t`Eye patch`;
+      case "monocle":
+        return t`Monocle`;
+      case "lollipop":
+        return t`Lollipop`;
+      case "boba":
+        return t`Boba tea`;
+      case "balloon":
+        return t`Balloon`;
+      case "icecream":
+        return t`Ice cream`;
+      case "finger":
+        return t`Foam finger`;
+      case "wand":
+        return t`Star wand`;
+      case "glowstick":
+        return t`Light stick`;
+      case "teddy":
+        return t`Teddy`;
+      case "tulips":
+        return t`Tulips`;
+      case "paw":
+        return t`Cat paw`;
       default:
         return v;
     }
   }
 
-  const Chips = (p: { list: readonly string[]; k: keyof Outfit }) => (
-    <div class="chips">
-      <For each={p.list}>
-        {(v) => (
-          <button type="button" data-on={draft()[p.k] === v ? "" : undefined} onClick={() => set(p.k, v)}>
-            {optionLabel(v)}
-          </button>
-        )}
-      </For>
+  const Tile = (p: { k: keyof Outfit; v: string }) => {
+    const [src, setSrc] = createSignal<string>();
+    // the piece on you, without the things that would hide it
+    createEffect(() => {
+      const d = draft();
+      const o: Outfit = { ...d, hand: "none", [p.k]: p.v };
+      if (p.k === "hair") o.hat = "none";
+      if (p.k === "face") o.eyewear = "none";
+      if ((p.k === "bottom" || p.k === "shoes") && COSTUMES.includes(d.top)) o.top = "tee";
+      let live = true;
+      onCleanup(() => (live = false));
+      const wait = setTimeout(() => void thumbs.get(o, p.k).then((u) => live && u && setSrc(u)), 60);
+      onCleanup(() => clearTimeout(wait));
+    });
+    const lock = () => locked(p.k, p.v);
+    return (
+      <button type="button" class="tile" data-on={draft()[p.k] === p.v ? "" : undefined} aria-label={optionLabel(p.v)} onClick={() => set(p.k, p.v)}>
+        <span class="pic">
+          <Show when={p.v === "none"} fallback={<Show when={src()}>{(u) => <img src={u()} alt="" draggable={false} />}</Show>}>
+            <RoomIcon name="close" size={26} />
+          </Show>
+        </span>
+        <span class="nm">{optionLabel(p.v)}</span>
+        <Show when={lock()}>
+          {(l) => (
+            <span class="price">
+              <Show when={l().item} fallback={<RoomIcon name="lock" size={14} />}>
+                {(i) => (
+                  <>
+                    <GangCoin size={13} />
+                    {price(i().price)}
+                  </>
+                )}
+              </Show>
+            </span>
+          )}
+        </Show>
+      </button>
+    );
+  };
+  const Tiles = (p: { k: keyof Outfit; list: readonly string[] }) => (
+    <div class="tiles">
+      <For each={p.list}>{(v) => <Tile k={p.k} v={v} />}</For>
     </div>
   );
-
-  const Swatches = (p: { list: readonly string[]; k: keyof Outfit }) => (
-    <div class="swatches">
+  const Swatches = (p: { list: readonly string[]; k: keyof Outfit; label: string }) => (
+    <div class="swatches" role="group" aria-label={p.label}>
       <For each={p.list}>
-        {(c) => (
-          <button
-            type="button"
-            aria-label={c}
-            data-on={draft()[p.k] === c ? "" : undefined}
-            style={{ background: c }}
-            onClick={() => set(p.k, c)}
-          />
-        )}
+        {(c) => <button type="button" aria-label={c} data-on={draft()[p.k] === c ? "" : undefined} style={{ background: c }} onClick={() => set(p.k, c)} />}
       </For>
     </div>
   );
@@ -253,163 +435,211 @@ export function OutfitPanel(props: { outfit: Outfit; onClose: () => void; onSave
   return (
     <Panel>
       <header>
-        <strong>
+        <h3>
           <Trans>Your character</Trans>
-        </strong>
-        <button type="button" class="x" aria-label={t`Close`} onClick={props.onClose}>
-          <Symbol size={20}>close</Symbol>
-        </button>
+        </h3>
+        <span class="tools">
+          <Show when={props.picture && emailConfirmed()}>
+            <Puff
+              type="button"
+              aria-label={t`Use as profile picture`}
+              use:floating={{ tooltip: { placement: "bottom", content: t`Use as profile picture` } }}
+              onClick={() => setPicture(mine())}
+            >
+              <RoomIcon name="photo" />
+            </Puff>
+          </Show>
+          <Puff type="button" aria-label={t`Surprise me`} use:floating={{ tooltip: { placement: "bottom", content: t`Surprise me` } }} onClick={shuffle}>
+            <RoomIcon name="dice" />
+          </Puff>
+          <Puff type="button" aria-label={t`Close`} onClick={() => props.onClose()}>
+            <RoomIcon name="close" size={20} />
+          </Puff>
+        </span>
       </header>
       <div class="preview" ref={preview} />
       <nav>
-        <For each={["body", "hair", "clothes", "hat", "face", "extra"] as Tab[]}>
-          {(x) => (
-            <button type="button" data-on={tab() === x ? "" : undefined} onClick={() => setTab(x)}>
-              {tabLabel(x)}
-            </button>
+        <For each={TABS}>
+          {([x, icon]) => (
+            <Puff
+              type="button"
+              aria-label={tabLabel(x)}
+              data-on={tab() === x ? "" : undefined}
+              use:floating={{ tooltip: { placement: "top", content: tabLabel(x) } }}
+              onClick={() => setTab(x)}
+            >
+              <RoomIcon name={icon} size={25} />
+            </Puff>
           )}
         </For>
       </nav>
       <div class="body">
-        <Show when={tab() === "body"}>
+        <Show when={tab() === "face"}>
           <span class="label">
             <Trans>Skin</Trans>
           </span>
-          <Swatches list={SKINS} k="skin" />
+          <Swatches list={SKINS} k="skin" label={t`Skin`} />
+          <span class="label">
+            <Trans>Eyes</Trans>
+          </span>
+          <Swatches list={EYE_COLORS} k="eyeColor" label={t`Eyes`} />
+          <Tiles k="face" list={FACES} />
         </Show>
         <Show when={tab() === "hair"}>
-          <span class="label">
-            <Trans>Style</Trans>
-          </span>
-          <Chips list={HAIRS} k="hair" />
-          <span class="label">
-            <Trans>Colour</Trans>
-          </span>
-          <Swatches list={HAIR_COLORS} k="hairColor" />
+          <Swatches list={HAIR_COLORS} k="hairColor" label={t`Colour`} />
+          <Tiles k="hair" list={HAIRS} />
         </Show>
         <Show when={tab() === "clothes"}>
           <span class="label">
             <Trans>Top</Trans>
           </span>
-          <Chips list={TOPS} k="top" />
-          <Swatches list={CLOTH_COLORS} k="topColor" />
-          <span class="label">
-            <Trans>Trousers</Trans>
-          </span>
-          <Swatches list={CLOTH_COLORS} k="bottomColor" />
-          <span class="label">
-            <Trans>Shoes</Trans>
-          </span>
-          <Chips list={SHOES} k="shoes" />
+          <Show when={!COSTUMES.includes(draft().top)}>
+            <Swatches list={CLOTH_COLORS} k="topColor" label={t`Top`} />
+          </Show>
+          <Tiles k="top" list={TOPS} />
+          <Show when={!COSTUMES.includes(draft().top)}>
+            <span class="label">
+              <Trans>Bottoms</Trans>
+            </span>
+            <Swatches list={CLOTH_COLORS} k="bottomColor" label={t`Bottoms`} />
+            <Tiles k="bottom" list={BOTTOMS} />
+            <span class="label">
+              <Trans>Shoes</Trans>
+            </span>
+            <Tiles k="shoes" list={SHOES} />
+          </Show>
         </Show>
         <Show when={tab() === "hat"}>
-          <Chips list={HATS} k="hat" />
+          <Tiles k="hat" list={HATS} />
         </Show>
-        <Show when={tab() === "face"}>
-          <Chips list={FACES} k="face" />
+        <Show when={tab() === "eyewear"}>
+          <Tiles k="eyewear" list={EYEWEAR} />
+        </Show>
+        <Show when={tab() === "hand"}>
+          <span class="hint">
+            <Trans>You put it away while you play 8-ball.</Trans>
+          </span>
+          <Tiles k="hand" list={HANDS} />
         </Show>
         <Show when={tab() === "extra"}>
-          <Chips list={EXTRAS} k="extra" />
+          <Tiles k="extra" list={EXTRAS} />
         </Show>
       </div>
       <footer>
-        <button type="button" class="ghost" onClick={props.onClose}>
-          <Trans>Cancel</Trans>
-        </button>
-        <button type="button" class="save" disabled={busy()} onClick={save}>
-          <Trans>Save</Trans>
-        </button>
+        <Show when={error()}>
+          <span class="error">{error()}</span>
+        </Show>
+        <Show
+          when={missing()[0]}
+          fallback={
+            <Puff kind="main" type="button" class="wide" disabled={busy()} onClick={save}>
+              <Trans>Save</Trans>
+            </Puff>
+          }
+        >
+          {(m) => (
+            <Show
+              when={m().lock!.item}
+              fallback={
+                <span class="hint">
+                  <Trans>{optionLabel(m().v)} comes to the Gang Shop soon. You can try it on until then.</Trans>
+                </span>
+              }
+            >
+              {(item) => (
+                <Puff kind="main" type="button" class="wide" onClick={buy}>
+                  <Trans>Get {item().name}</Trans>
+                  <GangCoin size={18} />
+                  <span class="num">{price(item().price)}</span>
+                </Puff>
+              )}
+            </Show>
+          )}
+        </Show>
       </footer>
+      <Show when={picture()}>
+        {(o) => (
+          <Suspense>
+            <CharacterPicture outfit={o()} onClose={() => setPicture(undefined)} onApply={usePicture} />
+          </Suspense>
+        )}
+      </Show>
     </Panel>
   );
 }
 
-const Panel = styled("div", {
+const Panel = styled(Card, {
   base: {
     position: "absolute",
     top: "12px",
     right: "12px",
-    bottom: "64px",
-    width: "min(320px, calc(100% - 24px))",
-    display: "flex",
-    flexDirection: "column",
-    borderRadius: "18px",
+    bottom: "16px",
+    width: "min(352px, calc(100% - 24px))",
     overflow: "hidden",
-    color: "#fff",
-    background: "rgba(16, 14, 26, 0.92)",
-    backdropFilter: "blur(14px)",
-    boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.07), 0 20px 40px -20px rgba(0,0,0,0.6)",
-    animation: "gangioPopIn 0.25s cubic-bezier(.34,1.56,.64,1)",
-    zIndex: 2,
-    "& header": { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 12px 0 16px", fontSize: "15px" },
-    "& .x": {
-      display: "grid",
-      placeItems: "center",
-      width: "32px",
-      height: "32px",
+    zIndex: 3,
+    "& header": { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 10px 0 20px" },
+    "& .tools": { display: "flex", gap: "2px" },
+    "& .preview": { flexShrink: 0, height: "min(230px, 32%)", margin: "4px 14px 0", borderRadius: "22px", cursor: "grab", touchAction: "none", background: "#e4d5fa" },
+    "& nav": { display: "flex", justifyContent: "space-between", gap: "2px", padding: "10px 12px 8px" },
+    "& nav button": { minWidth: "40px", flex: 1, padding: 0 },
+    "& .body": { flex: 1, minHeight: 0, overflowY: "auto", scrollbarWidth: "thin", scrollbarColor: "#d9c8f2 transparent", display: "flex", flexDirection: "column", gap: "10px", padding: "4px 14px 14px" },
+    "& .label": { paddingTop: "4px", fontSize: "13px", fontWeight: 900 },
+    "& .hint": { fontSize: "12.5px", fontWeight: 700, lineHeight: 1.4, color: "#7d6b9b" },
+    "& .tiles": { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "9px" },
+    "& .tile": {
+      position: "relative",
+      display: "flex",
+      flexDirection: "column",
+      minWidth: 0,
+      padding: "4px 4px 7px",
       border: "none",
-      borderRadius: "10px",
+      borderRadius: "18px",
       cursor: "pointer",
-      color: "rgba(255,255,255,0.7)",
-      background: "transparent",
-      _hover: { background: "rgba(255,255,255,0.1)", color: "#fff" },
+      font: "inherit",
+      color: "#3b2a5c",
+      background: "#f4eafb",
+      transition: "transform 0.2s cubic-bezier(.34,1.56,.64,1), background 0.15s",
+      _hover: { background: "#ecdefa", transform: "translateY(-2px)" },
+      "&:active": { transform: "scale(0.96)" },
+      "&[data-on]": { color: "#fff", background: "#7c5cff" },
+      "&:focus-visible": { outline: "3px solid #7c5cff", outlineOffset: "2px" },
     },
-    "& .preview": { flexShrink: 0, height: "190px", cursor: "grab" },
-    "& nav": { display: "flex", gap: "2px", padding: "0 10px", flexWrap: "wrap" },
-    "& nav button": {
-      padding: "7px 10px",
-      border: "none",
+    "& .pic": { display: "grid", placeItems: "center", aspectRatio: "1", borderRadius: "15px", overflow: "hidden", background: "#fff8f1" },
+    "& .pic img": { width: "100%", height: "100%", animation: "gangioPopIn 0.2s ease-out" },
+    "& .nm": { padding: "5px 3px 0", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: "12px", fontWeight: 800, textAlign: "center" },
+    "& .price": {
+      position: "absolute",
+      left: "50%",
+      bottom: "27px",
+      transform: "translateX(-50%)",
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "3px",
+      padding: "2px 7px 2px 5px",
       borderRadius: "9px",
-      cursor: "pointer",
-      font: "inherit",
-      fontSize: "12.5px",
-      fontWeight: 700,
-      color: "rgba(255,255,255,0.65)",
-      background: "transparent",
-      _hover: { color: "#fff", background: "rgba(255,255,255,0.08)" },
+      fontFamily: "var(--fonts-monospace, ui-monospace, monospace)",
+      fontSize: "11px",
+      fontWeight: 800,
+      color: "#3b2a5c",
+      background: "#fff",
+      boxShadow: "0 2px 0 #dccbea",
     },
-    "& nav button[data-on]": { color: "#fff", background: "rgba(255,255,255,0.14)" },
-    "& .body": { flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", gap: "10px", padding: "12px 14px" },
-    "& .label": { fontSize: "11px", fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", color: "rgba(255,255,255,0.5)" },
-    "& .chips": { display: "flex", flexWrap: "wrap", gap: "6px" },
-    "& .chips button": {
-      padding: "7px 11px",
-      border: "none",
-      borderRadius: "10px",
-      cursor: "pointer",
-      font: "inherit",
-      fontSize: "12.5px",
-      fontWeight: 700,
-      color: "#fff",
-      background: "rgba(255,255,255,0.08)",
-      transition: "background 0.15s, transform 0.15s cubic-bezier(.34,1.56,.64,1)",
-      _hover: { background: "rgba(255,255,255,0.14)", transform: "translateY(-1px)" },
-    },
-    "& .chips button[data-on]": { background: "var(--md-sys-color-primary)" },
-    "& .swatches": { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(28px, 1fr))", gap: "7px" },
+    "& .swatches": { display: "flex", flexWrap: "wrap", gap: "8px", padding: "2px" },
     "& .swatches button": {
-      aspectRatio: "1",
+      width: "30px",
+      height: "30px",
       border: "none",
       borderRadius: "50%",
       cursor: "pointer",
-      boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.15)",
-      transition: "transform 0.15s cubic-bezier(.34,1.56,.64,1), box-shadow 0.15s",
-      _hover: { transform: "scale(1.1)" },
+      boxShadow: "inset 0 -4px 0 rgba(59,42,92,0.14), inset 0 0 0 1px rgba(59,42,92,0.08)",
+      transition: "transform 0.2s cubic-bezier(.34,1.56,.64,1)",
+      _hover: { transform: "scale(1.12)" },
     },
-    "& .swatches button[data-on]": { boxShadow: "0 0 0 2px rgba(16,14,26,1), 0 0 0 4px #fff" },
-    "& footer": { display: "flex", justifyContent: "flex-end", gap: "8px", padding: "10px 14px 14px" },
-    "& footer button": {
-      height: "36px",
-      padding: "0 16px",
-      border: "none",
-      borderRadius: "11px",
-      cursor: "pointer",
-      font: "inherit",
-      fontSize: "13.5px",
-      fontWeight: 800,
-    },
-    "& .ghost": { color: "rgba(255,255,255,0.8)", background: "rgba(255,255,255,0.08)" },
-    "& .save": { color: "#fff", background: "var(--md-sys-color-primary)" },
-    "& .save:disabled": { opacity: 0.6, cursor: "default" },
+    "& .swatches button[data-on]": { boxShadow: "inset 0 -4px 0 rgba(59,42,92,0.14), 0 0 0 3px #fff8f1, 0 0 0 6px #7c5cff" },
+    "& footer": { display: "flex", flexDirection: "column", gap: "8px", padding: "10px 14px 18px", boxShadow: "0 -2px 0 #f0e4f8" },
+    "& .wide": { width: "100%", height: "46px", fontSize: "15px" },
+    "& .num": { fontFamily: "var(--fonts-monospace, ui-monospace, monospace)" },
+    "& .error": { fontSize: "13px", fontWeight: 700, color: "#e5484d" },
+    "@media (max-height: 520px)": { "& .preview": { display: "none" } },
   },
 });

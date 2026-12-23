@@ -13,14 +13,20 @@ import { useState } from "@revolt/state";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { useVoice } from "../state";
+import { LightsMenu } from "./LightsMenu";
 import { OutfitPanel } from "./OutfitPanel";
+import { PoolHud } from "./PoolHud";
 import { loadChibi } from "./chibi";
 import { type RoomHint, type RoomView, RoomEngine } from "./engine";
 import { clearRoomGains, setRoomGains } from "./gains";
+import { RoomIcon } from "./icons";
+import type { LightId } from "./lights";
 import { RoomNet } from "./net";
 import { cleanOutfit, starterOutfit } from "./outfit";
+import type { PoolView } from "./pool/table";
 import { DEFAULT_ROOM, isRoomTheme } from "./themes";
 import type { Anim, Outfit, RoomTheme } from "./types";
+import { Card, Puff, Tray } from "./ui";
 
 /**
  * The voice room: everyone in the call as a character in a small 3D room.
@@ -58,6 +64,11 @@ export default function VoiceRoom(props: {
   const [loading, setLoading] = createSignal(false);
   const [newcomer, setNewcomer] = createSignal(localStorage.getItem(MOVED_KEY) !== "1");
   const [bubbles, setBubbles] = createSignal<Record<string, { text: string; key: number }>>({});
+  const [pool, setPool] = createSignal<PoolView>();
+  const [lightsOff, setLightsOff] = createSignal<LightId[]>([]);
+  const [lighting, setLighting] = createSignal(false);
+  // when the lights were last switched: the latest change wins for everyone
+  let lightsAt = 0;
   let net: RoomNet | undefined;
 
   const inCall = () => voice.channel()?.id === props.channel.id && voice.state() === "CONNECTED";
@@ -106,6 +117,17 @@ export default function VoiceRoom(props: {
     ),
   );
 
+  const applyLights = (off: LightId[], at: number) => {
+    lightsAt = at;
+    setLightsOff(off);
+    engine()?.setLights(off);
+  };
+  /** Switch lights for everyone in the call */
+  const switchLights = (off: LightId[]) => {
+    applyLights(off, Math.max(Date.now(), lightsAt + 1));
+    net?.lights(off, lightsAt);
+  };
+
   // the character model loads once; people appear after it (or the simple ones if it fails)
   const [modelReady, setModelReady] = createSignal(false);
   void loadChibi().then(() => setModelReady(true));
@@ -128,6 +150,9 @@ export default function VoiceRoom(props: {
               setLocked(engine()?.lookLocked ?? false);
             },
             loading: setLoading,
+            pool: (v) => setPool(v && { ...v }),
+            sendPool: (m, fast) => net?.pool(m, fast),
+            light: (id) => switchLights(lightsOff().includes(id) ? lightsOff().filter((x) => x !== id) : [...lightsOff(), id]),
             pick: (id) => {
               const user = client().users.get(id);
               if (user) openModal({ type: "user_profile", user });
@@ -145,9 +170,18 @@ export default function VoiceRoom(props: {
           theme: () => void 0,
           left: (id) => e.remove(id),
           joined: (id) => sayHello([id]),
+          lights: (_id, off, at) => at > lightsAt && at < Date.now() + 86_400_000 && applyLights(off, at),
+          pool: (id, m) => e.receivePool(id, m),
+          // someone walked in: one of us tells them about the lights and the game
+          hello: (id) => {
+            if (!e.answers(id)) return;
+            if (lightsAt) net?.lights(lightsOff(), lightsAt, [id]);
+            e.pool?.hello((m) => net?.pool(m, false, [id]));
+          },
         });
         const sayHello = (to?: string[]) => net?.hello(outfitOf(selfId()), e.currentPose(), to);
         setEngine(e);
+        e.setLights(lightsOff());
         props.onScreen?.(e.screenSlot);
         sayHello();
         // poll whether we're sitting, for the dock button
@@ -155,6 +189,7 @@ export default function VoiceRoom(props: {
           const anim = e.currentPose().anim;
           setSitting(anim === "sit");
           setOnStage(e.onStage);
+          setNear(e.watchingPool);
           if (newcomer() && anim !== "idle") {
             localStorage.setItem(MOVED_KEY, "1");
             setNewcomer(false);
@@ -164,9 +199,10 @@ export default function VoiceRoom(props: {
         onCleanup(() => {
           props.onScreen?.(undefined);
           clearInterval(sitTimer);
+          e.dispose();
           net?.dispose();
           net = undefined;
-          e.dispose();
+          setPool(undefined);
           setEngine(undefined);
           clearRoomGains();
         });
@@ -259,6 +295,11 @@ export default function VoiceRoom(props: {
     if (e) net?.hello(o, e.currentPose());
   }
 
+  // the model has to be there before it can be asked about its lights
+  const hasLights = () => !loading() && !!engine()?.switches.length;
+  /** Close enough to the table to follow the game */
+  const [near, setNear] = createSignal(false);
+
   const name = (id: string) => {
     const member = props.channel.server ? client().serverMembers.getByKey({ server: props.channel.server.id, user: id }) : undefined;
     const user = client().users.get(id);
@@ -306,7 +347,7 @@ export default function VoiceRoom(props: {
                 </Show>
                 <span class="name">
                   <Show when={props.channel.voiceParticipants.get(id)?.isPublishing() === false}>
-                    <Symbol size={13}>mic_off</Symbol>
+                    <RoomIcon name="muted" size={15} />
                   </Show>
                   {name(id)}
                 </span>
@@ -320,7 +361,7 @@ export default function VoiceRoom(props: {
         </Show>
         <Show when={onStage()}>
           <StageBadge>
-            <Symbol size={18}>mic</Symbol>
+            <RoomIcon name="mic" size={20} />
             <Trans>You're on stage. Everyone in the room hears you.</Trans>
           </StageBadge>
         </Show>
@@ -331,98 +372,134 @@ export default function VoiceRoom(props: {
           </Loading>
         </Show>
 
-        <Bottom data-room-overlay="">
-          <Prompt>
-            <Switch>
-              <Match when={hint() === "sit"}>
-                <button type="button" class="pill" onClick={() => engine()?.toggleSit()}>
-                  <Keys id="room_sit" />
-                  <Trans>Sit</Trans>
-                </button>
-              </Match>
-              <Match when={hint() === "stand"}>
-                <button type="button" class="pill" onClick={() => engine()?.toggleSit()}>
-                  <Keys id="room_sit" />
-                  <Trans>Stand up</Trans>
-                </button>
-              </Match>
-              <Match when={view() === "first" && !locked()}>
-                <div class="pill quiet">
-                  <Trans>Click to look around</Trans>
-                  <span class="dot" />
-                  <Trans>Esc frees the mouse</Trans>
-                </div>
-              </Match>
-              <Match when={newcomer()}>
-                <div class="pill quiet">
-                  <Keys id="room_forward" />
-                  <Keys id="room_left" />
-                  <Keys id="room_back" />
-                  <Keys id="room_right" />
-                  <Trans>walk</Trans>
-                  <span class="dot" />
-                  <Trans>drag to look, click the floor to go there</Trans>
-                </div>
-              </Match>
-            </Switch>
-          </Prompt>
-          <Dock data-room-tools="" role="group" aria-label={t`Room controls`}>
-            <div class="group">
-              <button type="button" use:floating={tip(t`Wave`, "room_wave")} onClick={() => emote("wave")}>
-                <span class="emoji">👋</span>
-              </button>
-              <button type="button" use:floating={tip(t`Clap`, "room_clap")} onClick={() => emote("clap")}>
-                <span class="emoji">👏</span>
-              </button>
-              <button type="button" use:floating={tip(t`Cheer`, "room_cheer")} onClick={() => emote("cheer")}>
-                <span class="emoji">🙌</span>
-              </button>
-              <button type="button" use:floating={tip(t`Dance`, "room_dance")} onClick={() => emote("dance")}>
-                <span class="emoji">💃</span>
-              </button>
-            </div>
-            <div class="group">
-              <button
-                type="button"
-                data-on={sitting() ? "" : undefined}
-                use:floating={tip(sitting() ? t`Stand up` : t`Sit on the closest seat`, "room_sit")}
-                onClick={() => engine()?.toggleSit()}
-              >
-                <Symbol size={20}>{sitting() ? "directions_walk" : "chair"}</Symbol>
-              </button>
-              <button
-                type="button"
-                data-on={view() === "first" ? "" : undefined}
-                use:floating={tip(view() === "first" ? t`Switch to third person` : t`Switch to first person`, "room_view")}
-                onClick={() => engine()?.toggleView()}
-              >
-                <Symbol size={20}>{view() === "first" ? "visibility" : "person_pin_circle"}</Symbol>
-              </button>
-              <button
-                type="button"
-                data-on={dressing() ? "" : undefined}
-                use:floating={tip(t`Outfit`)}
-                onClick={() => setDressing(!dressing())}
-              >
-                <Symbol size={20}>checkroom</Symbol>
-              </button>
-              <button
-                type="button"
-                data-on={help() ? "" : undefined}
-                use:floating={tip(t`Controls`)}
-                onClick={() => setHelp(!help())}
-              >
-                <Symbol size={20}>keyboard</Symbol>
-              </button>
-            </div>
-          </Dock>
-        </Bottom>
+        <Show when={pool() && (pool()!.me !== undefined || (pool()!.state.players.some(Boolean) && near()))}>
+          <PoolHud view={pool()!} table={engine()!.pool!} name={name} onLeave={() => engine()?.togglePool()} />
+        </Show>
+
+        <Show when={pool()?.me === undefined}>
+          <Bottom data-room-overlay="">
+            <Prompt>
+              <Switch>
+                <Match when={hint() === "pool"}>
+                  <Puff kind="main" type="button" onClick={() => engine()?.togglePool()}>
+                    <Keys id="room_sit" />
+                    <RoomIcon name="pool" />
+                    <Show when={pool()?.state.players.some(Boolean)} fallback={<Trans>Play 8-ball</Trans>}>
+                      <Trans>Join the game</Trans>
+                    </Show>
+                  </Puff>
+                </Match>
+                <Match when={hint() === "sit"}>
+                  <Puff kind="cream" type="button" onClick={() => engine()?.toggleSit()}>
+                    <Keys id="room_sit" />
+                    <Trans>Sit</Trans>
+                  </Puff>
+                </Match>
+                <Match when={hint() === "stand"}>
+                  <Puff kind="cream" type="button" onClick={() => engine()?.toggleSit()}>
+                    <Keys id="room_sit" />
+                    <Trans>Stand up</Trans>
+                  </Puff>
+                </Match>
+                <Match when={view() === "first" && !locked()}>
+                  <span class="note">
+                    <Trans>Click to look around</Trans>
+                    <i />
+                    <Trans>Esc frees the mouse</Trans>
+                  </span>
+                </Match>
+                <Match when={newcomer()}>
+                  <span class="note">
+                    <Keys id="room_forward" />
+                    <Keys id="room_left" />
+                    <Keys id="room_back" />
+                    <Keys id="room_right" />
+                    <Trans>walk</Trans>
+                    <i />
+                    <Trans>drag to look, click the floor to go there</Trans>
+                  </span>
+                </Match>
+              </Switch>
+            </Prompt>
+            <Dock data-room-tools="" role="group" aria-label={t`Room controls`}>
+              <Tray>
+                <Puff type="button" aria-label={t`Wave`} use:floating={tip(t`Wave`, "room_wave")} onClick={() => emote("wave")}>
+                  <RoomIcon name="wave" size={26} />
+                </Puff>
+                <Puff type="button" aria-label={t`Clap`} use:floating={tip(t`Clap`, "room_clap")} onClick={() => emote("clap")}>
+                  <RoomIcon name="clap" size={26} />
+                </Puff>
+                <Puff type="button" aria-label={t`Cheer`} use:floating={tip(t`Cheer`, "room_cheer")} onClick={() => emote("cheer")}>
+                  <RoomIcon name="cheer" size={26} />
+                </Puff>
+                <Puff type="button" aria-label={t`Dance`} use:floating={tip(t`Dance`, "room_dance")} onClick={() => emote("dance")}>
+                  <RoomIcon name="dance" size={26} />
+                </Puff>
+              </Tray>
+              <Tray>
+                <Puff
+                  type="button"
+                  aria-label={sitting() ? t`Stand up` : t`Sit on the closest seat`}
+                  data-on={sitting() ? "" : undefined}
+                  use:floating={tip(sitting() ? t`Stand up` : t`Sit on the closest seat`, "room_sit")}
+                  onClick={() => engine()?.toggleSit()}
+                >
+                  <RoomIcon name={sitting() ? "stand" : "sit"} size={26} />
+                </Puff>
+                <Show when={hasLights()}>
+                  <span class="menu">
+                    <Puff
+                      type="button"
+                      data-lights-button=""
+                      aria-label={t`Lights`}
+                      data-on={lighting() ? "" : undefined}
+                      use:floating={tip(t`Lights`)}
+                      onClick={() => setLighting(!lighting())}
+                    >
+                      <RoomIcon name={lightsOff().includes("room") ? "dark" : "lights"} size={26} />
+                    </Puff>
+                    <Show when={lighting()}>
+                      <LightsMenu has={engine()!.switches} off={lightsOff()} onChange={switchLights} onClose={() => setLighting(false)} />
+                    </Show>
+                  </span>
+                </Show>
+                <Puff
+                  type="button"
+                  aria-label={view() === "first" ? t`Switch to third person` : t`Switch to first person`}
+                  data-on={view() === "first" ? "" : undefined}
+                  use:floating={tip(view() === "first" ? t`Switch to third person` : t`Switch to first person`, "room_view")}
+                  onClick={() => engine()?.toggleView()}
+                >
+                  <RoomIcon name={view() === "first" ? "first" : "third"} size={26} />
+                </Puff>
+                <Puff
+                  type="button"
+                  aria-label={t`Outfit`}
+                  data-on={dressing() ? "" : undefined}
+                  use:floating={tip(t`Outfit`)}
+                  onClick={() => setDressing(!dressing())}
+                >
+                  <RoomIcon name="outfit" size={26} />
+                </Puff>
+                <Puff
+                  type="button"
+                  aria-label={t`Controls`}
+                  data-on={help() ? "" : undefined}
+                  use:floating={tip(t`Controls`)}
+                  onClick={() => setHelp(!help())}
+                >
+                  <RoomIcon name="keys" size={26} />
+                </Puff>
+              </Tray>
+            </Dock>
+          </Bottom>
+        </Show>
 
         <Show when={help()}>
           <Help data-room-help="">
-            <strong>
+            <h3>
               <Trans>Controls</Trans>
-            </strong>
+            </h3>
             <span>
               <Keys id="room_forward" />
               <Keys id="room_left" />
@@ -448,17 +525,22 @@ export default function VoiceRoom(props: {
               <Keys id="room_turn_left" />
               <Keys id="room_turn_right" /> <Trans>or drag to turn the camera, scroll to zoom</Trans>
             </span>
-            <span class="muted">
-              <Trans>Change these in Settings, Keybinds.</Trans>
-            </span>
+            <Show when={hasLights()}>
+              <span>
+                <Trans>Click a lamp to switch it on or off.</Trans>
+              </span>
+            </Show>
             <span>
               <Trans>The closer you are to someone, the louder they are.</Trans>
+            </span>
+            <span class="muted">
+              <Trans>Change these in Settings, Keybinds.</Trans>
             </span>
           </Help>
         </Show>
 
         <Show when={dressing()}>
-          <OutfitPanel outfit={outfitOf(selfId())} onClose={() => setDressing(false)} onSave={saveOutfit} />
+          <OutfitPanel picture outfit={outfitOf(selfId())} onClose={() => setDressing(false)} onSave={saveOutfit} />
         </Show>
       </Show>
     </Stage>
@@ -484,7 +566,7 @@ const Stage = styled("div", {
     inset: 0,
     overflow: "hidden",
     borderRadius: "16px",
-    background: "#17131f",
+    background: "#e4d5fa",
     userSelect: "none",
     "& canvas": { cursor: "pointer" },
     // kept on screen (under the canvas) so the share is sent at full quality
@@ -511,6 +593,8 @@ const Empty = styled("div", {
 
 const Labels = styled("div", {
   base: {
+    // its own layer, so tags sort among themselves and stay under the panels
+    isolation: "isolate",
     position: "absolute",
     inset: 0,
     pointerEvents: "none",
@@ -531,31 +615,30 @@ const Labels = styled("div", {
       alignItems: "center",
       gap: "3px",
       maxWidth: "160px",
-      padding: "3px 9px",
-      borderRadius: "999px",
+      padding: "3px 10px",
+      borderRadius: "12px",
       fontSize: "12px",
-      fontWeight: 800,
+      fontWeight: 900,
       whiteSpace: "nowrap",
       overflow: "hidden",
       textOverflow: "ellipsis",
-      color: "#fff",
-      background: "rgba(14, 12, 22, 0.72)",
-      backdropFilter: "blur(6px)",
-      boxShadow: "0 0 0 1.5px transparent",
+      color: "#3b2a5c",
+      background: "#fff8f1",
+      boxShadow: "0 2px 0 #dccbea",
       transition: "box-shadow 0.15s",
     },
-    "& .tag[data-self] .name": { background: "rgba(124, 92, 255, 0.85)" },
-    "& .tag[data-talking] .name": { boxShadow: "0 0 0 2px #10b981" },
+    "& .tag[data-self] .name": { color: "#fff", background: "#7c5cff", boxShadow: "0 2px 0 #5a3cd6" },
+    "& .tag[data-talking] .name": { boxShadow: "0 0 0 3px #10b981" },
     "& .bubble": {
       maxWidth: "220px",
-      padding: "7px 11px",
-      borderRadius: "14px 14px 14px 4px",
+      padding: "8px 13px",
+      borderRadius: "18px 18px 18px 6px",
       fontSize: "13px",
-      fontWeight: 600,
+      fontWeight: 700,
       lineHeight: 1.35,
-      color: "#1d1b22",
+      color: "#3b2a5c",
       background: "#fff",
-      boxShadow: "0 6px 18px -8px rgba(0,0,0,0.5)",
+      boxShadow: "0 3px 0 #dccbea",
       wordBreak: "break-word",
       animation: "gangioPopIn 0.25s cubic-bezier(.34,1.56,.64,1)",
     },
@@ -582,43 +665,20 @@ const Dock = styled("div", {
   base: {
     display: "flex",
     alignItems: "center",
-    gap: "8px",
-    maxWidth: "100%",
-    flexWrap: "nowrap",
     justifyContent: "center",
+    gap: "10px",
+    maxWidth: "100%",
+    paddingBottom: "4px",
     animation: "gangioRise 0.35s cubic-bezier(.2,.8,.2,1)",
-    "& .group": {
-      display: "flex",
-      gap: "2px",
-      padding: "4px",
-      borderRadius: "14px",
-      background: "rgba(14, 12, 22, 0.78)",
-      backdropFilter: "blur(10px)",
-      boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.06)",
-    },
-    "& button": {
-      display: "inline-flex",
-      alignItems: "center",
+    "& .menu": { position: "relative", display: "inline-flex" },
+    "@media (max-width: 560px)": {
       gap: "6px",
-      height: "36px",
-      minWidth: "36px",
-      justifyContent: "center",
-      padding: "0 10px",
-      border: "none",
-      borderRadius: "10px",
-      cursor: "pointer",
-      font: "inherit",
-      fontSize: "13px",
-      fontWeight: 700,
-      color: "rgba(255,255,255,0.86)",
-      background: "transparent",
-      transition: "background 0.15s, transform 0.15s cubic-bezier(.34,1.56,.64,1)",
-      _hover: { background: "rgba(255,255,255,0.1)", transform: "translateY(-1px)" },
-      "&:active": { transform: "scale(0.94)" },
+      "& button": { minWidth: "34px", height: "38px", padding: "0 3px" },
+      "& > div": { padding: "4px", gap: 0 },
+      // the lights menu stays inside the screen
+      "& .menu": { position: "static" },
+      "& .menu > div": { bottom: "72px" },
     },
-    "& button[data-on]": { color: "#fff", background: "var(--md-sys-color-primary)" },
-    "& .emoji": { fontSize: "18px", lineHeight: 1 },
-    "& button:focus-visible": { outline: "2px solid white" },
   },
 });
 
@@ -649,17 +709,15 @@ const StageBadge = styled("div", {
     display: "inline-flex",
     alignItems: "center",
     gap: "8px",
-    padding: "7px 14px 7px 10px",
-    borderRadius: "999px",
+    padding: "7px 15px 7px 11px",
+    borderRadius: "17px",
     fontSize: "13px",
-    fontWeight: 700,
-    color: "#fff",
-    background: "rgba(14, 12, 22, 0.86)",
-    backdropFilter: "blur(10px)",
-    boxShadow: "inset 0 0 0 1px rgba(16,185,129,0.55)",
+    fontWeight: 800,
+    color: "#3b2a5c",
+    background: "#fff8f1",
+    boxShadow: "0 3px 0 #dccbea",
     pointerEvents: "none",
     animation: "gangioPopIn 0.18s ease-out",
-    "& span:first-child": { color: "#10b981" },
   },
 });
 
@@ -672,17 +730,17 @@ const Loading = styled("div", {
     placeContent: "center",
     justifyItems: "center",
     gap: "12px",
-    fontSize: "13px",
-    fontWeight: 600,
-    color: "rgba(255,255,255,0.8)",
-    background: "rgba(8, 7, 14, 0.82)",
+    fontSize: "14px",
+    fontWeight: 900,
+    color: "#3b2a5c",
+    background: "#e4d5fa",
     pointerEvents: "none",
     "& .spin": {
       width: "28px",
       height: "28px",
       borderRadius: "50%",
-      border: "3px solid rgba(255,255,255,0.15)",
-      borderTopColor: "var(--md-sys-color-primary)",
+      border: "5px solid #fff8f1",
+      borderTopColor: "#7c5cff",
       animation: "vibeSpin 0.8s linear infinite",
     },
   },
@@ -692,88 +750,57 @@ const Loading = styled("div", {
 const Prompt = styled("div", {
   base: {
     display: "flex",
-    minHeight: "36px",
+    minHeight: "46px",
     alignItems: "center",
     justifyContent: "center",
     maxWidth: "calc(100% - 24px)",
     pointerEvents: "none",
-    "& .pill": {
-      pointerEvents: "auto",
+    "& > *": { pointerEvents: "auto", animation: "gangioPopIn 0.2s cubic-bezier(.34,1.56,.64,1)" },
+    "& > button": { paddingLeft: "10px", paddingRight: "16px" },
+    "& .note": {
       display: "inline-flex",
       alignItems: "center",
-      gap: "8px",
-      padding: "6px 14px 6px 8px",
-      border: "none",
-      borderRadius: "999px",
-      font: "inherit",
-      fontSize: "14px",
-      fontWeight: 700,
-      color: "#fff",
-      background: "rgba(14, 12, 22, 0.86)",
-      backdropFilter: "blur(10px)",
-      boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.1), 0 8px 24px rgba(0,0,0,0.35)",
-      cursor: "pointer",
-      whiteSpace: "nowrap",
-      animation: "gangioPopIn 0.18s ease-out",
-      transition: "transform 0.15s cubic-bezier(.34,1.56,.64,1)",
-      _hover: { transform: "translateY(-1px)" },
-      "&:active": { transform: "scale(0.96)" },
+      gap: "7px",
+      padding: "8px 15px",
+      borderRadius: "17px",
+      fontSize: "13px",
+      fontWeight: 800,
+      color: "#3b2a5c",
+      background: "#fff8f1",
+      boxShadow: "0 3px 0 #dccbea",
+      "& i": { width: "4px", height: "4px", borderRadius: "50%", background: "#c9b6dc" },
     },
-    "& .pill.quiet": {
-      cursor: "default",
-      padding: "6px 14px",
-      fontSize: "12.5px",
-      fontWeight: 600,
-      color: "rgba(255,255,255,0.8)",
-      _hover: { transform: "none" },
-    },
-    "& .dot": { width: "3px", height: "3px", borderRadius: "50%", background: "rgba(255,255,255,0.4)" },
     "& kbd": {
       display: "inline-grid",
       placeItems: "center",
       minWidth: "24px",
       height: "24px",
       padding: "0 6px",
-      borderRadius: "6px",
-      border: "1px solid rgba(255,255,255,0.35)",
-      borderBottomWidth: "3px",
+      borderRadius: "8px",
       fontFamily: "inherit",
       fontSize: "12px",
-      fontWeight: 800,
+      fontWeight: 900,
+      color: "#3b2a5c",
+      background: "#fff",
+      boxShadow: "inset 0 0 0 1.5px #dccbea, inset 0 -3px 0 #e8dcf3",
     },
-    "& .quiet kbd": { minWidth: "20px", height: "20px", fontSize: "11px", padding: "0 4px" },
-    "@media (hover: none)": { "& .quiet": { display: "none" } },
+    "@media (hover: none)": { "& .note, & kbd": { display: "none" } },
   },
 });
 
-const Help = styled("div", {
+const Help = styled(Card, {
   base: {
     position: "absolute",
     left: "12px",
     top: "12px",
-    display: "flex",
-    flexDirection: "column",
-    gap: "6px",
-    padding: "12px 14px",
-    borderRadius: "14px",
-    fontSize: "12.5px",
-    color: "rgba(255,255,255,0.85)",
-    background: "rgba(14, 12, 22, 0.82)",
-    backdropFilter: "blur(10px)",
-    animation: "gangioPopIn 0.2s ease-out",
-    "& strong": { fontSize: "13px", color: "#fff" },
-    "& .muted": { color: "rgba(255,255,255,0.55)" },
-    "& kbd": {
-      display: "inline-block",
-      minWidth: "20px",
-      padding: "1px 5px",
-      marginRight: "2px",
-      borderRadius: "5px",
-      fontFamily: "inherit",
-      fontSize: "11px",
-      fontWeight: 800,
-      textAlign: "center",
-      background: "rgba(255,255,255,0.14)",
-    },
+    maxWidth: "min(340px, calc(100% - 24px))",
+    gap: "8px",
+    padding: "16px 18px 18px",
+    fontSize: "13px",
+    fontWeight: 700,
+    lineHeight: 1.5,
+    zIndex: 2,
+    "& .muted": { color: "#8c7aa8" },
+    "& kbd": { marginRight: "3px" },
   },
 });

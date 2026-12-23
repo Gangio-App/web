@@ -1,6 +1,8 @@
 import Folder from "@material-design-icons/svg/outlined/folder.svg?component-solid";
-import Bell from "@material-design-icons/svg/outlined/notifications_active.svg?component-solid";
-import Settings from "@material-design-icons/svg/outlined/settings.svg?component-solid";
+import Read from "@material-design-icons/svg/outlined/mark_chat_read.svg?component-solid";
+import Bell from "@material-design-icons/svg/outlined/notifications.svg?component-solid";
+import Mute from "@material-design-icons/svg/outlined/notifications_off.svg?component-solid";
+import Shield from "@material-design-icons/svg/outlined/verified_user.svg?component-solid";
 import Eye from "@material-design-icons/svg/outlined/visibility_off.svg?component-solid";
 import { useClient } from "@revolt/client";
 import { countLabel, serverCount } from "@revolt/client/unread";
@@ -341,7 +343,7 @@ export function FolderRail(props: {
     const menu = () => (
       <ContextMenu>
         <Item
-          icon={Eye}
+          icon={Read}
           onClick={() =>
             Promise.all(servers().map((s) => s.ack())).catch(showError)
           }
@@ -349,7 +351,7 @@ export function FolderRail(props: {
           Mark folder as read
         </Item>
         <ContextMenuDivider />
-        <Sub symbol={Bell} buttonContent="Mute servers">
+        <Sub symbol={Mute} buttonContent="Mute servers">
           <For
             each={
               [
@@ -363,7 +365,6 @@ export function FolderRail(props: {
           >
             {([minutes, title]) => (
               <Item
-                icon={Bell}
                 onClick={() =>
                   servers().forEach((s) =>
                     n.setServerMute(
@@ -386,7 +387,6 @@ export function FolderRail(props: {
           <For each={["all", "mention", "none"] as const}>
             {(level) => (
               <Item
-                icon={Bell}
                 onClick={() => servers().forEach((s) => n.setServer(s, level))}
               >
                 {
@@ -400,13 +400,12 @@ export function FolderRail(props: {
             )}
           </For>
         </Sub>
-        <Sub symbol={Settings} buttonContent="Privacy">
+        <Sub symbol={Shield} buttonContent="Privacy">
           <For each={["member", "bot"]}>
             {(kind) => (
               <For each={[true, false]}>
                 {(yes) => (
                   <Item
-                    icon={Settings}
                     onClick={() => void privacy(kind + "_dm_", yes)}
                   >
                     {yes ? "Allow" : "Block"} {kind} DMs

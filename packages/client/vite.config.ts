@@ -47,7 +47,7 @@ export default defineConfig({
       name: "gangio-solid-icons",
       enforce: "pre",
       resolveId(id) {
-        const icon = /^@material-design-icons\/svg\/[a-z-]+\/([a-z_0-9]+)\.svg(\?.*)?$/.exec(id);
+        const icon = /^@material-(?:design-icons\/svg|symbols\/svg-400)\/[a-z-]+\/([a-z_0-9]+)(?:-fill)?\.svg(\?.*)?$/.exec(id);
         if (!icon) return;
         const file = resolve(__dirname, "components/ui/assets/solid", icon[1] + ".svg");
         if (existsSync(file)) return file.replace(/\\/g, "/") + (icon[2] ?? "");
@@ -59,6 +59,11 @@ export default defineConfig({
     babelMacrosPlugin(),
     solidSvg({
       defaultAsComponent: false,
+      // without its viewBox an icon is cut off at any size but its own
+      svgo: {
+        enabled: true,
+        svgoConfig: { plugins: [{ name: "preset-default", params: { overrides: { removeViewBox: false } } }] },
+      },
     }),
     linguiSolidPlugin(),
     solidPlugin(),

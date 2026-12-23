@@ -1,7 +1,7 @@
 import { EmailGate } from "@revolt/app/interface/EmailConfirm";
 import { emailConfirmed } from "@revolt/common/lib/emailConfirm";
 import { createFormControl, createFormGroup } from "solid-forms";
-import { Show, createEffect, createMemo, createSignal, on, onCleanup } from "solid-js";
+import { Show, Suspense, createEffect, createMemo, createSignal, lazy, on, onCleanup } from "solid-js";
 import { createStore } from "solid-js/store";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
@@ -12,12 +12,15 @@ import { styled } from "styled-system/jsx";
 import { useClient } from "@revolt/client";
 import { CONFIGURATION } from "@revolt/common";
 import { frameFor } from "@revolt/common/lib/gangio";
-import { Avatar, CircularProgress, Form2 } from "@revolt/ui";
+import { Avatar, Button, CircularProgress, Form2 } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { useSettingsNavigation } from "../../Settings";
 import { SaveBar } from "../../SaveBar";
 import { type CropRect, ImageCropModal } from "./ImageCropModal";
+
+/** Brings the 3D characters with it, so only when it is asked for */
+const CharacterPicture = lazy(() => import("./CharacterPicture").then((m) => ({ default: m.CharacterPicture })));
 
 type ImageValue = string | File[] | null;
 
@@ -214,6 +217,7 @@ export function UserProfileEditor(props: { user: User }) {
     setCrop(undefined);
   };
   onCleanup(() => { const c = crop(); if (c) URL.revokeObjectURL(c.url); });
+  const [character, setCharacter] = createSignal(false);
   const [cropError, setCropError] = createSignal(false);
   let request = 0;
   onCleanup(() => request++);
@@ -305,6 +309,11 @@ export function UserProfileEditor(props: { user: User }) {
         onApply={applyCrop}
       />
     }</Show>
+    <Show when={character()}>
+      <Suspense>
+        <CharacterPicture onClose={() => setCharacter(false)} onApply={(file) => set(form.controls.avatar, [file])} />
+      </Suspense>
+    </Show>
     <form onSubmit={submit}>
       <Card>
         <Banner
@@ -329,6 +338,7 @@ export function UserProfileEditor(props: { user: User }) {
         </Show>
 
         <Body>
+          <AvatarRow>
           <AvatarWrap>
           <AvatarButton
           type="button"
@@ -355,6 +365,13 @@ export function UserProfileEditor(props: { user: User }) {
           </RemoveAvatar>
         </Show>
           </AvatarWrap>
+          <Show when={props.user.self && !locked()}>
+            <Button type="button" variant="tonal" size="small" onPress={() => setCharacter(true)}>
+              <Symbol size={18}>face</Symbol>
+              <Trans>Use your character</Trans>
+            </Button>
+          </Show>
+          </AvatarRow>
           <NameInput
             value={form.controls.displayName.value ?? ""}
             placeholder={props.user.username}
@@ -481,6 +498,10 @@ const RemoveBanner = styled("button", {
   color: "#fff",
   background: "rgba(0,0,0,0.6)",
   "&:hover": { background: "#e5484d" }, top: "12px", right: "12px", width: "30px", height: "30px" },
+});
+
+const AvatarRow = styled("div", {
+  base: { display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: "12px", "& > button": { gap: "6px", marginBottom: "14px" } },
 });
 
 const AvatarWrap = styled("div", {

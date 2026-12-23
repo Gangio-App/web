@@ -109,6 +109,8 @@ export function useShopWords() {
           return t`Profile effects`;
         case "names":
           return t`Name styles`;
+        case "room_item":
+          return t`Voice room`;
         default:
           return t`Typing Vibes`;
       }
@@ -148,7 +150,7 @@ export function useShopWords() {
   };
 }
 
-const KINDS = ["bundle", "frame", "profile_frame", "nameplate", "profile_effect", "names", "vibe"];
+const KINDS = ["bundle", "frame", "profile_frame", "nameplate", "profile_effect", "names", "vibe", "room_item"];
 const RARITIES: ShopItem["rarity"][] = ["common", "rare", "epic", "legendary", "mythic"];
 const SORTS: Sort[] = ["featured", "low", "high", "rarity"];
 

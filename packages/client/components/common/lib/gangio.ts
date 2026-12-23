@@ -116,7 +116,7 @@ export const GENNIE_ID = "01M9WWT7CGJCYDVE3KT4ZEVSHK";
 export interface ShopItem {
   id: string;
   name: string;
-  type: "frame" | "name_effect" | "name_font" | "name_color" | "vibe" | "nameplate" | "profile_frame" | "profile_effect";
+  type: "frame" | "name_effect" | "name_font" | "name_color" | "vibe" | "nameplate" | "profile_frame" | "profile_effect" | "room_item";
   image: string | null;
   style: string | null;
   /** Vibe packs: the emojis and text the pack sets */

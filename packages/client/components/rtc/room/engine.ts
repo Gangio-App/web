@@ -1,9 +1,12 @@
 import {
   ACESFilmicToneMapping,
+  type CanvasTexture,
   Clock,
+  type Light,
   Mesh,
+  type Object3D,
   MeshBasicMaterial,
-  PCFSoftShadowMap,
+  PCFShadowMap,
   PerspectiveCamera,
   Plane,
   Raycaster,
@@ -23,8 +26,13 @@ import { CSS3DObject, CSS3DRenderer } from "three/examples/jsm/renderers/CSS3DRe
 
 import { type KeybindId, isKeybindKey } from "@revolt/common/lib/keybinds";
 
-import { type RoomCharacter, makeCharacter } from "./chibi";
+import { type Clip, HOPS, type RoomCharacter, makeCharacter } from "./chibi";
 import { outfitKey, starterOutfit } from "./outfit";
+import { idleScreen } from "./idleScreen";
+import { LIGHTS, type LightId } from "./lights";
+import { PoolTable, type PoolView } from "./pool/table";
+import type { Hit } from "./pool/physics";
+import type { PoolPacket } from "./pool/rules";
 import { PositionBuffer, SEND_HZ, STALE_MS, gainForDistance } from "./positions";
 import { type RoomBuild, buildRoom, fallbackRoom } from "./rooms";
 import type { Anim, Outfit, Pose, RoomTheme, Seat } from "./types";
@@ -43,6 +51,11 @@ interface Avatar {
   emote?: { anim: Anim; until: number };
   /** In the call but not looking at the room: stands still on a spot */
   parked?: boolean;
+  /** On the way up to a seat or down from it; x and z are the floor end */
+  hop?: { kind: "jump_sit" | "hop_off"; t: number; x: number; z: number; seat: Seat };
+  /** The seat they were on a moment ago */
+  was?: Seat;
+  seen?: boolean;
 }
 
 export interface EngineEvents {
@@ -58,6 +71,12 @@ export interface EngineEvents {
   hint?(h: RoomHint): void;
   /** Camera switched between first and third person */
   view?(v: RoomView): void;
+  /** Something about the 8-ball game changed; undefined in rooms without a table */
+  pool?(v: PoolView | undefined): void;
+  /** An 8-ball packet for everyone; `fast` ones may get lost */
+  sendPool?(m: PoolPacket, fast?: boolean): void;
+  /** Someone clicked a lamp */
+  light?(id: LightId): void;
   /** The room's model is downloading (GLB rooms), then done */
   loading?(on: boolean): void;
 }
@@ -65,12 +84,18 @@ export interface EngineEvents {
 /** Third person orbits behind you; first person looks out of your eyes */
 export type RoomView = "third" | "first";
 
-/** The interaction prompt under the room: sit on a close free seat, or get up */
-export type RoomHint = "sit" | "stand" | null;
+/** The interaction prompt under the room: sit on a close free seat, get up, or play 8-ball */
+export type RoomHint = "sit" | "stand" | "pool" | null;
 
 /** How close a free seat must be for the "E Sit" prompt (metres) */
 export const SIT_HINT_DISTANCE = 1.6;
-
+/** What stays in view while we play 8-ball */
+const TABLE_LAYER = 1;
+const TABLE_BACK = new Color("#bdaaf7");
+/** And how close the pool table's rail */
+const POOL_HINT_DISTANCE = 1.0;
+/** Where people stand to hop onto a seat, in front of it */
+const HOP = 0.62;
 
 /**
  * The 3D voice room: draws the room and everyone in it, moves your own
@@ -117,6 +142,11 @@ export class RoomEngine {
   private tvMode: "off" | "video" | "page" = "off";
 
   // camera orbit
+  private table?: PoolTable;
+  /** The view eases in when we step up to the table: 0 to 1 */
+  private atTable = 0;
+  private pull?: { x: number; y: number };
+  private lightsOff: LightId[] = [];
   private yaw = Math.PI * 0.18;
   private pitch = 0.62;
   private distance = 9;
@@ -133,7 +163,8 @@ export class RoomEngine {
     this.renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = PCFSoftShadowMap;
+    // the "soft" kind ignores the lights' blur radius; this one uses it
+    this.renderer.shadowMap.type = PCFShadowMap;
     this.renderer.outputColorSpace = SRGBColorSpace;
     this.renderer.toneMapping = ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
@@ -170,6 +201,7 @@ export class RoomEngine {
 
   setTheme(theme: RoomTheme) {
     if (this.room) {
+      this.dropTable();
       this.scene.remove(this.room.group);
       this.room.dispose();
       this.seatRings.forEach((r) => (r.material as MeshBasicMaterial).dispose());
@@ -183,6 +215,7 @@ export class RoomEngine {
     this.scene.fog = this.room.fog ?? null;
     this.scene.add(this.room.group, this.marker, this.me.char.root);
     for (const a of this.others.values()) this.scene.add(a.char.root);
+    this.room.setLights?.(this.lightsOff);
     this.placeRoom();
     this.events.loading?.(!!room.ready);
     room.ready?.then(
@@ -216,7 +249,7 @@ export class RoomEngine {
         new MeshBasicMaterial({ color: "#b9a7ff", transparent: true, opacity: 0.5, depthWrite: false, side: DoubleSide }),
       );
       ring.rotation.x = -Math.PI / 2;
-      ring.position.set(seat.x, this.floorY(seat.x, seat.z) + seat.y + 0.04, seat.z);
+      ring.position.set(seat.x, this.floorY(seat.x, seat.z) + seat.y + 0.018, seat.z);
       ring.renderOrder = 2;
       this.room.group.add(ring);
       this.seatRings.set(seat.id, ring);
@@ -229,8 +262,126 @@ export class RoomEngine {
     this.target = undefined;
     this.camFocus.set(this.me.pose.x, 1, this.me.pose.z);
     this.lastSentPose = "";
+    this.me.hop = this.me.was = undefined;
     this.buildTv();
+    this.dropTable();
+    if (this.room.pool) {
+      this.table = new PoolTable(this.room.pool, this.selfId, {
+        send: (m, fast) => this.events.sendPool?.(m, fast),
+        changed: (v) => this.events.pool?.(v),
+        sound: (h) => poolSound(h, this.table ? Math.hypot(this.me.pose.x - this.table.at.x, this.me.pose.z - this.table.at.z) : 9),
+      });
+      this.scene.add(this.table.group);
+      this.events.pool?.(this.table.view());
+    }
   }
+
+  private dropTable() {
+    if (!this.table) return;
+    if (this.table.playing) this.table.leave();
+    this.table.dispose();
+    this.table = undefined;
+    this.events.pool?.(undefined);
+  }
+
+  // ---------- lights ----------
+
+  /** Which lights can be switched here; empty in rooms without switches */
+  get switches(): LightId[] {
+    return this.room.switches?.length ? [...LIGHTS] : [];
+  }
+  setLights(off: LightId[]) {
+    this.lightsOff = off;
+    this.room.setLights?.(off);
+  }
+
+  // ---------- 8-ball ----------
+
+  get pool() {
+    return this.table;
+  }
+  /** Close enough to the table to follow a game */
+  get watchingPool() {
+    const t = this.table;
+    return !!t && Math.hypot(this.me.pose.x - t.at.x, this.me.pose.z - t.at.z) < 3.6;
+  }
+  receivePool(id: string, m: PoolPacket) {
+    this.table?.receive(id, m);
+  }
+  /** Step up to the table, or leave it */
+  togglePool() {
+    const t = this.table;
+    if (!t) return;
+    if (t.playing) return t.leave();
+    if (this.view === "first") this.setView("third");
+    this.target = undefined;
+    this.marker.visible = false;
+    this.localEmote = undefined;
+    if (this.me.pose.anim === "sit") this.standUp();
+    if (t.join()) this.atTable = 0;
+  }
+  private tableOnly = false;
+  /**
+   * The table and what is on it sit on a layer of their own as well, so the
+   * camera can leave out everything else
+   */
+  private showOnlyTable(on: boolean) {
+    this.tableOnly = on;
+    const all = (o: Object3D) => o.traverse((x) => x.layers.enable(TABLE_LAYER));
+    if (on) {
+      all(this.table!.group);
+      this.scene.traverse((o) => (o as Light).isLight && o.layers.enable(TABLE_LAYER));
+    }
+    this.camera.layers.set(on ? TABLE_LAYER : 0);
+    this.camera.up.set(0, 1, 0);
+    this.room.showTable?.(on);
+    this.scene.background = on ? TABLE_BACK : this.room.background;
+    this.css.domElement.style.visibility = on ? "hidden" : "";
+  }
+  /** Straight down on the table, as large as fits between the score and the buttons */
+  private lookAtTable(dt: number) {
+    const t = this.table!;
+    this.atTable = Math.min(1, this.atTable + dt * 2.6);
+    const w = this.host.clientWidth;
+    const h = this.host.clientHeight;
+    const tall = h > w * 1.05;
+    const [tw, th] = tall ? [1.56, 2.6] : [2.6, 1.56];
+    const top = 112;
+    const bottom = 84;
+    const scale = Math.max(40, Math.min((w - (tall ? 124 : 176)) / tw, (h - top - bottom) / th));
+    const ease = 1 + 0.35 * (1 - this.atTable) ** 3;
+    const d = (h / scale / (2 * Math.tan((this.camera.fov * Math.PI) / 360))) * ease;
+    // the free space isn't quite in the middle of the screen
+    const off = (top - bottom) / 2 / scale;
+    const x = t.at.x - (tall ? off : 0);
+    const z = t.at.z - (tall ? 0 : off);
+    this.camera.up.set(tall ? -1 : 0, 0, tall ? 0 : -1);
+    this.camera.position.set(x, t.at.y + d, z);
+    this.camera.lookAt(x, t.at.y, z);
+  }
+  private nearTable() {
+    const t = this.table;
+    if (!t) return false;
+    const dx = Math.max(0, Math.abs(this.me.pose.x - t.at.x) - 1.05);
+    const dz = Math.max(0, Math.abs(this.me.pose.z - t.at.z) - 0.55);
+    return Math.hypot(dx, dz) < POOL_HINT_DISTANCE;
+  }
+
+  /** Both players' places while they play: at the cue, or waiting beside the table */
+  private poolSpot(id: string): { x: number; z: number; yaw: number; anim: Anim } | undefined {
+    const t = this.table!;
+    const seat = t.state.players[0] === id ? 0 : t.state.players[1] === id ? 1 : undefined;
+    if (seat === undefined) return;
+    const since = (performance.now() - t.shotAt) / 1000;
+    if (t.shooter === id && (t.state.phase === "aim" || t.busy)) {
+      const s = this.stood && t.busy ? this.stood : t.stand();
+      if (!t.busy) this.stood = s;
+      return { ...s, anim: t.busy ? (since < 0.6 ? "shoot" : "idle") : "aim" };
+    }
+    // on the far side, so their heads don't cover the table
+    return { x: t.at.x + (seat ? 0.62 : -0.62), z: t.at.z - 1.2, yaw: 0, anim: t.state.phase === "over" && t.state.winner === seat ? "cheer" : "idle" };
+  }
+  private stood?: { x: number; z: number; yaw: number };
 
   /** Switch between first and third person */
   setView(v: RoomView) {
@@ -277,7 +428,7 @@ export class RoomEngine {
   /** Free seat closest to me within the prompt distance */
   private closeSeat() {
     const p = this.me.pose;
-    if (p.anim === "sit") return undefined;
+    if (p.anim === "sit" || this.table?.playing) return undefined;
     return this.nearestSeat(p.x, p.z, SIT_HINT_DISTANCE);
   }
 
@@ -288,7 +439,7 @@ export class RoomEngine {
     for (const seat of this.room.seats) {
       const ring = this.seatRings.get(seat.id);
       if (!ring) continue;
-      ring.visible = !sitting && !this.taken(seat);
+      ring.visible = !sitting && !this.table?.playing && !this.taken(seat);
       if (!ring.visible) continue;
       const hot = close?.id === seat.id;
       const mat = ring.material as MeshBasicMaterial;
@@ -297,7 +448,9 @@ export class RoomEngine {
     }
     if (now - this.lastHintCheck < 150) return;
     this.lastHintCheck = now;
-    const hint: RoomHint = sitting ? "stand" : close ? "sit" : null;
+    const t = this.table;
+    const free = !!t && t.state.players.includes(null);
+    const hint: RoomHint = t?.playing ? null : sitting ? "stand" : free && this.nearTable() ? "pool" : close ? "sit" : null;
     if (hint !== this.hintNow) {
       this.hintNow = hint;
       this.events.hint?.(hint);
@@ -355,6 +508,7 @@ export class RoomEngine {
     this.applyTv();
   }
   private tvPage = false;
+  private nap?: CanvasTexture;
 
   private applyTv() {
     const tv = this.tv;
@@ -371,7 +525,7 @@ export class RoomEngine {
       tv.mesh.material = new MeshBasicMaterial({ color: new Color(0, 0, 0), opacity: 0, blending: NoBlending, side: DoubleSide });
     } else {
       this.tvMode = "off";
-      tv.mesh.material = new MeshBasicMaterial({ color: "#07060b" });
+      tv.mesh.material = new MeshBasicMaterial({ map: (this.nap ??= idleScreen(this.room.screen!.w / this.room.screen!.h)), toneMapped: false });
     }
     old.dispose();
     tv.slot.style.visibility = this.tvMode === "page" ? "visible" : "hidden";
@@ -445,10 +599,17 @@ export class RoomEngine {
     if (!a) return;
     a.char.dispose();
     this.others.delete(id);
+    this.table?.drop(id);
   }
 
   has(id: string) {
     return this.others.has(id);
+  }
+
+  /** Do we answer for the room when someone new comes in? One of us is enough */
+  answers(to: string) {
+    const here = [this.selfId, ...[...this.others].filter(([, a]) => !a.parked).map(([id]) => id)].filter((id) => id !== to);
+    return here.sort()[0] === this.selfId;
   }
 
   /** Everyone drawn besides us */
@@ -465,6 +626,7 @@ export class RoomEngine {
 
   /** Play an emote ourselves */
   playEmote(anim: Anim) {
+    if (this.table?.playing || this.me.hop) return;
     if (this.me.pose.anim === "sit" && anim !== "wave" && anim !== "clap") this.standUp();
     this.target = undefined;
     this.localEmote = { anim, until: performance.now() + (SHORT_EMOTES[anim] ?? 600) * 1000 };
@@ -473,10 +635,11 @@ export class RoomEngine {
 
   /** Sit on the nearest free seat, or stand up */
   toggleSit() {
+    if (this.table?.playing || this.me.hop) return;
     if (this.me.pose.anim === "sit") return this.standUp();
     const seat = this.nearestSeat(this.me.pose.x, this.me.pose.z, 6);
     if (!seat) return;
-    this.target = { x: seat.x, z: seat.z, seat };
+    this.target = this.frontOf(seat);
     this.marker.position.set(seat.x, 0.02, seat.z);
     this.marker.visible = true;
   }
@@ -487,15 +650,19 @@ export class RoomEngine {
 
   // ---------- internals ----------
 
+  /** The spot on the floor someone hops up from */
+  private frontOf(seat: Seat) {
+    return { x: seat.x + Math.sin(seat.yaw) * HOP, z: seat.z + Math.cos(seat.yaw) * HOP, seat };
+  }
+
   private standUp() {
-    const s = this.room.seats.find((x) => x.id === this.me.pose.seat);
-    this.me.pose.anim = "idle";
-    this.me.pose.seat = undefined;
-    if (s) {
-      this.me.pose.x = s.x + Math.sin(s.yaw) * 0.7;
-      this.me.pose.z = s.z + Math.cos(s.yaw) * 0.7;
-    }
-    this.collide(this.me.pose);
+    const p = this.me.pose;
+    const s = this.room.seats.find((x) => x.id === p.seat);
+    p.anim = "idle";
+    p.seat = undefined;
+    if (s) Object.assign(p, { x: this.frontOf(s).x, z: this.frontOf(s).z });
+    this.collide(p);
+    if (s) this.me.hop = { kind: "hop_off", t: 0, x: p.x, z: p.z, seat: s };
     this.sendNow();
   }
 
@@ -568,7 +735,11 @@ export class RoomEngine {
           if (id !== "room_run") e.preventDefault();
         }
       if (document.activeElement !== canvas || e.repeat) return;
-      if (isKeybindKey(e, "room_sit")) this.toggleSit();
+      if (isKeybindKey(e, "room_sit")) {
+        if (this.hintNow === "pool") this.togglePool();
+        else this.toggleSit();
+      }
+      if (this.table?.playing) return;
       if (isKeybindKey(e, "room_view")) this.toggleView();
       if (isKeybindKey(e, "room_turn_left")) this.yaw += 0.35;
       if (isKeybindKey(e, "room_turn_right")) this.yaw -= 0.35;
@@ -587,6 +758,17 @@ export class RoomEngine {
 
     const pointerDown = (e: PointerEvent) => {
       canvas.focus();
+      const t = this.table;
+      if (t?.playing) {
+        this.drag = { x: e.clientX, y: e.clientY, moved: false, button: e.button };
+        canvas.setPointerCapture(e.pointerId);
+        if (e.button === 0) {
+          // a finger only aims; it shoots with the slider on the side
+          if (e.pointerType !== "touch" && t.ready) this.pull = { x: e.clientX, y: e.clientY };
+          else this.aimAt(e);
+        }
+        return;
+      }
       if (this.view === "first") {
         if (document.pointerLockElement !== canvas) {
           void canvas.requestPointerLock?.();
@@ -600,6 +782,14 @@ export class RoomEngine {
       canvas.setPointerCapture(e.pointerId);
     };
     const pointerMove = (e: PointerEvent) => {
+      const t = this.table;
+      if (t?.playing) {
+        if (this.pull) {
+          // pull away from the ball: the further, the harder
+          t.setPower((Math.hypot(e.clientX - this.pull.x, e.clientY - this.pull.y) - 6) / 190);
+        } else if (e.pointerType !== "touch" || this.drag) this.aimAt(e);
+        return;
+      }
       if (!this.drag) return;
       const dx = e.clientX - this.drag.x;
       const dy = e.clientY - this.drag.y;
@@ -613,6 +803,15 @@ export class RoomEngine {
     const pointerUp = (e: PointerEvent) => {
       const d = this.drag;
       this.drag = undefined;
+      const t = this.table;
+      if (t?.playing) {
+        if (this.pull) {
+          this.pull = undefined;
+          if (t.power > 0.03) t.shoot();
+          else t.setPower(0);
+        } else if (d?.button === 0) t.place();
+        return;
+      }
       if (!d || d.moved || d.button !== 0) return;
       this.click(e);
     };
@@ -626,7 +825,7 @@ export class RoomEngine {
     document.addEventListener("pointerlockchange", lockChange);
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
-      if (this.view === "first") return;
+      if (this.view === "first" || this.table?.playing) return;
       this.distance = Math.min(18, Math.max(3.5, this.distance * (1 + Math.sign(e.deltaY) * 0.1)));
     };
     canvas.addEventListener("pointerdown", pointerDown);
@@ -646,6 +845,15 @@ export class RoomEngine {
   }
   private unbind = () => {};
 
+  /** Aim at (or hold the cue ball over) the spot under the pointer */
+  private aimAt(e: PointerEvent) {
+    const t = this.table!;
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    this.raycaster.setFromCamera(new Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1), this.camera);
+    const p = new Vector3();
+    if (this.raycaster.ray.intersectPlane(new Plane(new Vector3(0, 1, 0), -t.at.y - 0.042), p)) t.pointAt(p.x, p.z);
+  }
+
   /** Open the profile of whoever is under this point of the view */
   private pickAt(ndc: Vector2) {
     this.raycaster.setFromCamera(ndc, this.camera);
@@ -663,6 +871,8 @@ export class RoomEngine {
     const rect = this.renderer.domElement.getBoundingClientRect();
     const ndc = new Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
     if (this.pickAt(ndc)) return;
+    const lamp = this.lampAt();
+    if (lamp && this.events.light) return this.events.light(lamp.id);
 
     const p = new Vector3();
     if (!this.raycaster.ray.intersectPlane(this.floorPlane, p)) return;
@@ -670,11 +880,25 @@ export class RoomEngine {
     const seat = this.nearestSeat(p.x, p.z, 0.7);
     if (this.me.pose.anim === "sit") this.standUp();
     this.localEmote = undefined;
-    const t = seat ? { x: seat.x, z: seat.z, seat } : { x: p.x, z: p.z };
+    const t = seat ? this.frontOf(seat) : { x: p.x, z: p.z };
     if (!seat) this.collide(t);
     this.target = t;
-    this.marker.position.set(t.x, 0.02, t.z);
+    this.marker.position.set(t.x, 0.03, t.z);
     this.marker.visible = true;
+  }
+
+  /** A lamp under the pointer: switch it */
+  private lampAt() {
+    const ray = this.raycaster.ray;
+    let best: { id: LightId; d: number } | undefined;
+    for (const s of this.room.switches ?? []) {
+      if (!s.r) continue;
+      const at = new Vector3(s.x, s.y, s.z);
+      if (ray.distanceToPoint(at) > s.r) continue;
+      const d = at.distanceTo(this.camera.position);
+      if (!best || d < best.d) best = { id: s.id, d };
+    }
+    return best;
   }
 
   private sendNow() {
@@ -685,6 +909,21 @@ export class RoomEngine {
   private moveLocal(dt: number) {
     const p = this.me.pose;
     const k = this.keys;
+    if (this.me.hop) return;
+    if (this.table?.playing) {
+      // at the table: the arrows and A, D nudge the aim
+      const fine = k.has("room_run") ? 0.12 : 0.5;
+      this.table.turn(((k.has("room_right") ? 1 : 0) - (k.has("room_left") ? 1 : 0)) * fine * dt);
+      const s = this.poolSpot(this.selfId)!;
+      const d = Math.hypot(s.x - p.x, s.z - p.z);
+      const step = Math.min(1, (dt * 7 * Math.max(0.35, d)) / Math.max(d, 0.001));
+      p.x += (s.x - p.x) * step;
+      p.z += (s.z - p.z) * step;
+      p.yaw = turnTo(p.yaw, s.yaw, dt * 10);
+      p.anim = d > 0.5 ? "run" : s.anim;
+      return;
+    }
+    if (p.anim === "aim" || p.anim === "shoot" || p.anim === "cheer") p.anim = "idle";
     let mx = (k.has("room_right") ? 1 : 0) - (k.has("room_left") ? 1 : 0);
     let mz = (k.has("room_back") ? 1 : 0) - (k.has("room_forward") ? 1 : 0);
     const run = k.has("room_run");
@@ -714,11 +953,12 @@ export class RoomEngine {
       const dx = this.target.x - p.x;
       const dz = this.target.z - p.z;
       const d = Math.hypot(dx, dz);
-      if (d < 0.08 || (this.target.seat && d < 0.3)) {
+      if (d < 0.08) {
         const seat = this.target.seat;
         this.target = undefined;
         this.marker.visible = false;
         if (seat && !this.taken(seat)) {
+          this.me.hop = { kind: "jump_sit", t: 0, x: p.x, z: p.z, seat };
           Object.assign(p, { x: seat.x, z: seat.z, yaw: seat.yaw, anim: "sit", seat: seat.id });
           // first person: look out from the seat
           if (this.view === "first") {
@@ -739,7 +979,7 @@ export class RoomEngine {
       p.yaw = turnTo(p.yaw, Math.atan2(dx, dz), dt * 12);
       p.anim = "walk";
       // stuck against something: give up
-      if (Math.hypot(p.x - before.x, p.z - before.z) < step * 0.15) {
+      if (!this.target.seat && Math.hypot(p.x - before.x, p.z - before.z) < step * 0.15) {
         this.target = undefined;
         this.marker.visible = false;
         p.anim = "idle";
@@ -766,10 +1006,8 @@ export class RoomEngine {
       if (now > this.localEmote.until || p.anim === "walk" || p.anim === "run") this.localEmote = undefined;
       else anim = this.localEmote.anim;
     }
-    const mySeat = p.seat ? this.room.seats.find((s) => s.id === p.seat) : undefined;
-    this.me.char.root.position.set(p.x, this.easeY(this.me.char.root.position.y, p.x, p.z, dt), p.z);
-    this.me.char.root.rotation.y = p.yaw;
-    this.me.char.update(dt, anim, this.events.level(this.selfId), mySeat?.y);
+    this.me.char.handsFree?.(!!this.table?.playing || anim === "clap");
+    this.show(this.me, dt, p.x, p.z, p.yaw, anim, this.events.level(this.selfId), this.room.seats.find((s) => s.id === p.seat));
 
     // send our pose: 10/s while it changes, once a second otherwise
     const sent = { ...p, anim };
@@ -792,25 +1030,43 @@ export class RoomEngine {
         else anim = a.emote.anim;
       }
       const seat = s.seat ? this.room.seats.find((x) => x.id === s.seat) : undefined;
+      const pos = a.char.root.position;
+      // they sat down or got up: play the hop here too, if they were close by
+      if (!a.parked && !a.hop) {
+        if (seat && !a.was && a.seen && Math.hypot(seat.x - pos.x, seat.z - pos.z) < 2.5) a.hop = { kind: "jump_sit", t: 0, ...this.frontOf(seat) };
+        else if (!seat && a.was) a.hop = { kind: "hop_off", t: 0, ...this.frontOf(a.was) };
+      }
+      a.was = seat;
+      a.seen = true;
+      const playing = !!this.table && this.table.state.players.includes(id);
+      a.char.handsFree?.(playing || anim === "clap");
       // follow the sample with a little damping: corrections glide instead of
       // snapping, and a big jump (a seat, a new room) is taken at once
-      const pos = a.char.root.position;
-      const far = Math.hypot(s.x - pos.x, s.z - pos.z) > 2.5 || s.anim === "sit";
+      const far = Math.hypot(s.x - pos.x, s.z - pos.z) > 2.5 || s.anim === "sit" || !!a.hop;
       const f = far ? 1 : 1 - Math.exp(-dt * 18);
-      pos.set(pos.x + (s.x - pos.x) * f, 0, pos.z + (s.z - pos.z) * f);
-      pos.y = this.easeY(far ? this.floorY(pos.x, pos.z) : pos.y, pos.x, pos.z, dt);
-      a.char.root.rotation.y = far ? s.yaw : turnTo(a.char.root.rotation.y, s.yaw, f);
       a.char.root.visible = a.parked || now - a.buffer.lastAt < STALE_MS * 4;
-      a.char.update(dt, anim, this.events.level(id), seat?.y);
+      this.show(a, dt, pos.x + (s.x - pos.x) * f, pos.z + (s.z - pos.z) * f, far ? s.yaw : turnTo(a.char.root.rotation.y, s.yaw, f), anim, this.events.level(id), seat);
     }
 
+    const t = this.table;
+    if (t) {
+      const shooter = t.shooter === this.selfId ? this.me : t.shooter ? this.others.get(t.shooter) : undefined;
+      t.setLight(0.12 + 0.1 * (t.playing ? 1 : (this.room.brightness ?? 1)));
+      t.update(now, shooter?.char.hand?.(this.hand));
+    }
+
+    // while we play there is only the table: no room, no people
+    const playing = !!t?.playing;
+    if (playing !== this.tableOnly) this.showOnlyTable(playing);
+
     // camera follows us
-    this.camFocus.lerp(new Vector3(p.x, this.me.char.root.position.y + 0.9, p.z), Math.min(1, dt * 6));
+    const root = this.me.char.root.position;
+    this.camFocus.lerp(new Vector3(root.x, root.y + 0.75, root.z), Math.min(1, dt * 6));
     if (this.view === "first") {
-      const eye = this.me.char.root.position.y + this.me.char.headTop - 0.14;
+      const eye = root.y + (this.me.char.eye ?? this.me.char.headTop - 0.14);
       const fx = -Math.sin(this.yaw);
       const fz = -Math.cos(this.yaw);
-      this.camera.position.set(p.x + fx * 0.1, eye, p.z + fz * 0.1);
+      this.camera.position.set(root.x + fx * 0.1, eye, root.z + fz * 0.1);
       const cp = Math.cos(this.fpPitch);
       this.camera.lookAt(
         this.camera.position.x + fx * cp,
@@ -826,6 +1082,7 @@ export class RoomEngine {
       );
       this.camera.lookAt(this.camFocus);
     }
+    if (playing) this.lookAtTable(dt);
     this.cutaway();
 
     this.room.update(dt, this.time);
@@ -842,7 +1099,7 @@ export class RoomEngine {
       const label = this.labels.get(id);
       if (!label) return;
       v.set(a.char.root.position.x, a.char.root.position.y + a.char.headTop, a.char.root.position.z).project(this.camera);
-      const visible = v.z < 1 && Math.abs(v.x) < 1.2 && Math.abs(v.y) < 1.2 && a.char.root.visible;
+      const visible = v.z < 1 && Math.abs(v.x) < 1.2 && Math.abs(v.y) < 1.2 && a.char.root.visible && !playing;
       label.style.opacity = visible ? "1" : "0";
       label.style.transform = `translate(-50%, -100%) translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px)`;
       label.style.zIndex = String(Math.round((1 - v.z) * 10000));
@@ -866,6 +1123,40 @@ export class RoomEngine {
       this.events.gains(g);
     }
   };
+
+  private hand = new Vector3();
+
+  /** Draw someone here, hopping between the floor and their seat if they are on the way */
+  private show(a: Avatar, dt: number, x: number, z: number, yaw: number, anim: Anim, level: number, seat?: Seat) {
+    const root = a.char.root;
+    let clip: Clip = anim;
+    let lift = 1;
+    let seatY = seat?.y;
+    if (a.hop) {
+      const h = a.hop;
+      h.t += dt;
+      const { s, from, to } = HOPS[h.kind];
+      const k = Math.min(1, Math.max(0, (h.t - from) / (to - from)));
+      const e = k * k * (3 - 2 * k);
+      const up = h.kind === "jump_sit" ? e : 1 - e;
+      // a jump ends on the seat, a hop off where they stand now
+      if (h.kind === "jump_sit") {
+        x = h.x + (h.seat.x - h.x) * e;
+        z = h.z + (h.seat.z - h.z) * e;
+      } else {
+        x = h.seat.x + (x - h.seat.x) * e;
+        z = h.seat.z + (z - h.seat.z) * e;
+        yaw = turnTo(h.seat.yaw, yaw, e);
+      }
+      clip = h.kind;
+      lift = up;
+      seatY = h.seat.y;
+      if (h.t >= s || (h.kind === "jump_sit" && !seat)) a.hop = undefined;
+    }
+    root.position.set(x, this.easeY(root.position.y, x, z, dt), z);
+    root.rotation.y = a.hop?.kind === "jump_sit" ? turnTo(root.rotation.y, yaw, dt * 14) : yaw;
+    a.char.update(dt, clip, level, seatY, lift);
+  }
 
   /** Floor height under a point (cinema steps, stages) */
   private floorY(x: number, z: number) {
@@ -894,11 +1185,11 @@ export class RoomEngine {
         m.geometry.computeBoundingBox();
         return m.geometry.boundingBox!.getCenter(new Vector3()).applyMatrix4(m.matrixWorld);
       })()) as Vector3;
-      if (w.kind === "ceil") w.mesh.visible = c.y < centre.y - 0.05;
+      if (w.kind === "ceil") w.mesh.visible = c.y < centre.y - 0.05 && !this.table?.playing;
       else {
         const [nx, , nz] = w.normal;
-        // outside the wall's plane, looking in: hide it
-        w.mesh.visible = c.x * nx + c.z * nz < centre.x * nx + centre.z * nz - 0.05;
+        // outside the wall's plane, or so close to it that it fills the view: hide it
+        w.mesh.visible = c.x * nx + c.z * nz < centre.x * nx + centre.z * nz - 0.9;
       }
     }
   }
@@ -908,16 +1199,41 @@ export class RoomEngine {
     cancelAnimationFrame(this.frame);
     this.unbind();
     this.resize.disconnect();
+    this.dropTable();
     this.me.char.dispose();
     this.others.forEach((a) => a.char.dispose());
     this.room.dispose();
     this.seatRings.forEach((r) => (r.material as MeshBasicMaterial).dispose());
     this.ringGeo.dispose();
     this.tvVideo?.tex.dispose();
+    this.nap?.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();
     this.css.domElement.remove();
   }
+}
+
+let audio: AudioContext | undefined;
+let lastClick = 0;
+/** Soft clicks and knocks, made here so there's nothing to download */
+function poolSound(h: Hit, distance: number) {
+  const now = performance.now();
+  if (now - lastClick < 18 || h.v < 0.06) return;
+  lastClick = now;
+  audio ??= new AudioContext();
+  if (audio.state !== "running") void audio.resume().catch(() => void 0);
+  const t = audio.currentTime;
+  const o = audio.createOscillator();
+  const g = audio.createGain();
+  const [f0, f1, len, loud] = h.k === "ball" ? [2100, 900, 0.05, 0.16] : h.k === "rail" ? [240, 120, 0.09, 0.14] : [330, 90, 0.28, 0.22];
+  o.type = h.k === "ball" ? "triangle" : "sine";
+  o.frequency.setValueAtTime(f0, t);
+  o.frequency.exponentialRampToValueAtTime(f1, t + len);
+  g.gain.setValueAtTime(loud * Math.min(1, 0.15 + h.v / 3) * Math.max(0.15, 1 - distance / 9), t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  o.connect(g).connect(audio.destination);
+  o.start(t);
+  o.stop(t + len + 0.02);
 }
 
 function turnTo(from: number, to: number, f: number) {

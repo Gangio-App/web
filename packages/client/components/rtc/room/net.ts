@@ -1,11 +1,13 @@
 import { type Participant, type Room, RoomEvent } from "livekit-client";
 
+import { type LightId, isLight } from "./lights";
 import { cleanOutfit } from "./outfit";
+import { type PoolPacket, cleanPool } from "./pool/rules";
 import { isRoomTheme } from "./themes";
 import type { Anim, Outfit, Pose, RoomPacket, RoomTheme } from "./types";
 
 const TOPIC = "gangio.room";
-const ANIMS: Anim[] = ["idle", "walk", "run", "sit", "wave", "dance", "clap", "cheer"];
+const ANIMS: Anim[] = ["idle", "walk", "run", "sit", "wave", "dance", "clap", "cheer", "aim", "shoot"];
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 
@@ -14,6 +16,11 @@ export interface NetHandlers {
   pose(id: string, pose: Pose, outfit?: Outfit, ts?: number): void;
   emote(id: string, anim: Anim): void;
   theme(id: string, theme: RoomTheme): void;
+  /** Someone switched lights; `at` says when, by their clock */
+  lights(id: string, off: LightId[], at: number): void;
+  pool(id: string, m: PoolPacket): void;
+  /** Someone opened the room: they need to know what's going on in it */
+  hello(id: string): void;
   left(id: string): void;
   /** Someone joined the call: introduce ourselves */
   joined(id: string): void;
@@ -60,6 +67,7 @@ export class RoomNet {
         case "hello": {
           const p = cleanPose(msg.p);
           if (p) h.pose(id, p, cleanOutfit(msg.outfit));
+          h.hello(id);
           break;
         }
         case "emote":
@@ -68,6 +76,14 @@ export class RoomNet {
         case "theme":
           if (isRoomTheme(msg.theme)) h.theme(id, msg.theme);
           break;
+        case "lights":
+          if (Array.isArray(msg.off) && typeof msg.at === "number") h.lights(id, msg.off.filter(isLight), msg.at);
+          break;
+        case "pool": {
+          const m = cleanPool(msg.m);
+          if (m) h.pool(id, m);
+          break;
+        }
       }
     };
     const onJoin = (p: Participant) => h.joined(p.identity);
@@ -104,6 +120,14 @@ export class RoomNet {
 
   theme(theme: RoomTheme) {
     this.send({ t: "theme", theme }, true);
+  }
+
+  lights(off: LightId[], at: number, to?: string[]) {
+    this.send({ t: "lights", off, at }, true, to);
+  }
+
+  pool(m: PoolPacket, fast = false, to?: string[]) {
+    this.send({ t: "pool", m }, !fast, to);
   }
 
   /** Voice level of a participant, 0..1 */

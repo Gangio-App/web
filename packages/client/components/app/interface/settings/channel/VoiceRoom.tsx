@@ -55,7 +55,7 @@ export default function VoiceRoomSettings(props: ChannelSettingsProps) {
       case "campfire":
         return { name: t`Campfire`, text: t`Logs around a fire in a quiet forest clearing`, icon: "local_fire_department" };
       default:
-        return { name: t`Lounge`, text: t`A penthouse living room: big TV, deep sofas, a bar, an arcade corner and the city at night`, icon: "weekend" };
+        return { name: t`Clubhouse`, text: t`Lava lamps, a cloud sofa, a dance floor and an 8-ball table for two. You can switch the lights.`, icon: "chair" };
     }
   }
 
@@ -80,7 +80,7 @@ export default function VoiceRoomSettings(props: ChannelSettingsProps) {
               onClick={() => pick(th)}
             >
               <span class="preview" data-room={th}>
-                <img src={`/assets/rooms/${th}.webp`} alt="" loading="lazy" onError={(e) => e.currentTarget.remove()} />
+                <img src={`/rooms/view-${th}.webp`} alt="" loading="lazy" onError={(e) => e.currentTarget.remove()} />
                 <Symbol size={32}>{info(th).icon}</Symbol>
               </span>
               <span class="text">

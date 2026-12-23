@@ -5,7 +5,8 @@ import { styled } from "styled-system/jsx";
 
 import { type ServerTag as Tag, tagFor, tagIconURL } from "@revolt/common/lib/gangio";
 import { Tooltip } from "@revolt/ui";
-import { Symbol } from "@revolt/ui/components/utils/Symbol";
+
+import { TagIcon } from "./TagIcon";
 
 /**
  * Which tag card is open, and where to put it.
@@ -89,7 +90,7 @@ export function TagPill(props: {
         </Match>
         <Match when={badge().startsWith("sym:")}>
           <span class="sym">
-            <Symbol fill>{badge().slice(4)}</Symbol>
+            <TagIcon name={badge().slice(4)} size={props.size === "md" ? 19 : 14} />
           </span>
         </Match>
       </Switch>
@@ -133,9 +134,6 @@ const Pill = styled("span", {
     "& .sym": {
       display: "grid",
       placeItems: "center",
-      width: "13px",
-      height: "13px",
-      fontSize: "13px",
       color: "var(--tag)",
     },
     "&[data-size=md]": {
@@ -144,7 +142,7 @@ const Pill = styled("span", {
       padding: "0 9px 0 5px",
       borderRadius: "8px",
       fontSize: "14px",
-      "& img, & .dot, & .sym": { width: "18px", height: "18px", fontSize: "18px" },
+      "& img, & .dot": { width: "18px", height: "18px" },
     },
   },
 });

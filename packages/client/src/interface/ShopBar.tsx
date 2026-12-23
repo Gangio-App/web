@@ -52,6 +52,7 @@ function Buttons(props: { active?: Tab; claimable?: boolean; onTab: (tab: Tab) =
     ["plates", t`Nameplates`],
     ["names", t`Name styles`],
     ["vibes", t`Typing Vibes`],
+    ["room", t`Voice room`],
     ["quests", t`Earn coins`],
   ];
   return (

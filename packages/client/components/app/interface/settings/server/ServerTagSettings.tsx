@@ -4,6 +4,7 @@ import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
 import { TagPill } from "@revolt/app/interface/ServerTag";
+import { TagIcon } from "@revolt/app/interface/TagIcon";
 import { useClient } from "@revolt/client";
 import {
   TAG_COLORS,
@@ -230,7 +231,7 @@ export function ServerTagSettings(props: ServerSettingsProps) {
                       style={{ color: current().color ?? "var(--md-sys-color-primary)" }}
                       onClick={() => edit({ badge: `sym:${name}` })}
                     >
-                      <Symbol size={24} fill>{name}</Symbol>
+                      <TagIcon name={name} size={28} />
                     </Tile>
                   )}
                 </For>
@@ -275,7 +276,7 @@ export function ServerTagSettings(props: ServerSettingsProps) {
                       onClick={() => edit({ color: c })}
                     >
                       <Show when={current().badge.startsWith("sym:")} fallback={<i />}>
-                        <Symbol size={20} fill>{current().badge.slice(4)}</Symbol>
+                        <TagIcon name={current().badge.slice(4)} size={24} />
                       </Show>
                     </Swatch>
                   )}

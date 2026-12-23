@@ -30,6 +30,8 @@ import type { RoomBuild } from "./rooms";
  * SEAT_*, COL_*, BOUNDS, SPAWN, SCREEN, SIGN, STAGE.
  */
 export interface GlbRoomLook {
+  /** Lifts a dark bake; 1 leaves it as it is */
+  bright?: number;
   background: string;
   fog?: { color: string; near: number; far: number };
   /** Live lights for the characters */
@@ -87,6 +89,7 @@ export function glbRoom(file: string, look: GlbRoomLook): RoomBuild {
     atlas.anisotropy = 8;
     track(atlas);
     const baked = track(new MeshBasicMaterial({ map: atlas, toneMapped: false }));
+    baked.color.setScalar(look.bright ?? 1);
     const skyTex = look.sky === "city" ? track(cityTexture()) : undefined;
 
     const markers: Object3D[] = [];

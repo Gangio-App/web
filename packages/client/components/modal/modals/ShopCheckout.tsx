@@ -18,6 +18,7 @@ import { VibeEmojis, VibeText } from "@revolt/app/interface/vibes/VibeEmojis";
 import { effectPoster, profileEffectOf, profileFrameOf } from "@revolt/common/lib/gangio";
 import { ProfileEffectOverlay } from "@revolt/app/interface/ProfileEffect";
 import { ProfileFrameOverlay } from "@revolt/app/interface/ProfileFrame";
+import { RoomItemArt } from "../../../src/interface/ShopRoomItems";
 
 const RARITY: Record<string, string> = {
   common: "148, 163, 184",
@@ -31,6 +32,7 @@ const RARITY: Record<string, string> = {
 function ItemArt(props: { item: ShopItem; size: number; nameSize?: number }) {
   const client = useClient();
   const me = () => client().user;
+  if (props.item.type === "room_item") return <RoomItemArt item={props.item} size={Math.max(props.size, 56)} />;
   if (props.item.type === "profile_effect") {
     const poster = effectPoster(profileEffectOf(props.item));
     return poster ? (
@@ -266,6 +268,8 @@ function useLabels() {
           return t`Profile frame`;
         case "profile_effect":
           return t`Profile effect`;
+        case "room_item":
+          return t`Voice room outfit`;
       }
     },
     blurb: (item: ShopItem) => {
@@ -280,6 +284,8 @@ function useLabels() {
           return t`Wraps your whole profile card, for everyone who opens it.`;
         case "profile_effect":
           return t`An animation that plays over your profile card whenever someone opens it.`;
+        case "room_item":
+          return t`Your character wears it in 3D voice rooms.`;
         default:
           return t`Make your name stand out.`;
       }
@@ -401,7 +407,7 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
               </Show>
             </div>
             <div class="name">
-              <Show when={props.item.type !== "frame" && props.item.type !== "vibe" && props.item.type !== "profile_frame" && props.item.type !== "profile_effect"} fallback={me()?.displayName}>
+              <Show when={props.item.type !== "frame" && props.item.type !== "vibe" && props.item.type !== "profile_frame" && props.item.type !== "profile_effect" && props.item.type !== "room_item"} fallback={me()?.displayName}>
                 <ItemArt item={props.item} size={0} nameSize={20} />
               </Show>
             </div>
@@ -417,7 +423,7 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
               </Show>
               <div>
                 <div class="who">
-                  <Show when={props.item.type !== "frame" && props.item.type !== "vibe" && props.item.type !== "profile_frame" && props.item.type !== "profile_effect"} fallback={<strong>{me()?.displayName}</strong>}>
+                  <Show when={props.item.type !== "frame" && props.item.type !== "vibe" && props.item.type !== "profile_frame" && props.item.type !== "profile_effect" && props.item.type !== "room_item"} fallback={<strong>{me()?.displayName}</strong>}>
                     <ItemArt item={props.item} size={0} nameSize={15} />
                   </Show>
                   <time>
@@ -551,6 +557,9 @@ export function ShopCheckoutModal(props: DialogProps & Modals & { type: "shop_ch
                   </Match>
                   <Match when={props.item.type === "profile_effect"}>
                     <Trans>It plays on your profile now.</Trans>
+                  </Match>
+                  <Match when={props.item.type === "room_item"}>
+                    <Trans>Put it on in the shop, or under Outfit in a voice room.</Trans>
                   </Match>
                   <Match when={props.item.type === "nameplate"}>
                     <Trans>Wear it from Decorations or the shop.</Trans>

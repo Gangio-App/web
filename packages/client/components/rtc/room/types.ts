@@ -1,9 +1,11 @@
+import type { PoolPacket } from "./pool/rules";
+
 /**
  * Voice rooms: everyone in a voice channel walks around a small 3D room as a
  * character. Shared types for the engine, the network and the UI.
  */
 
-export type Anim = "idle" | "walk" | "run" | "sit" | "wave" | "dance" | "clap" | "cheer";
+export type Anim = "idle" | "walk" | "run" | "sit" | "wave" | "dance" | "clap" | "cheer" | "aim" | "shoot";
 
 /** Where a character is and what it's doing (metres, radians) */
 export interface Pose {
@@ -28,6 +30,12 @@ export interface Outfit {
   hat: string;
   face: string;
   extra: string;
+  bottom: string;
+  eyeColor: string;
+  /** Glasses and other things worn on the face */
+  eyewear: string;
+  /** Something to carry; put away while playing */
+  hand: string;
 }
 
 export type RoomTheme = "lounge" | "cinema" | "rooftop" | "campfire";
@@ -63,4 +71,8 @@ export type RoomPacket =
   | { t: "hello"; outfit: Outfit; p: Pose; theme?: RoomTheme }
   | { t: "emote"; e: Anim }
   | { t: "bubble"; text: string }
-  | { t: "theme"; theme: RoomTheme };
+  | { t: "theme"; theme: RoomTheme }
+  /** Which lights are off, and when that was decided (latest wins) */
+  | { t: "lights"; off: string[]; at: number }
+  /** 8-ball, see `pool/` */
+  | { t: "pool"; m: PoolPacket };
