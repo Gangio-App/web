@@ -30,6 +30,8 @@ import MdWorkspacePremium from "@material-design-icons/svg/outlined/workspace_pr
 
 import pkg from "../../../../../../package.json";
 
+import { genesisTierIcon } from "@revolt/app/interface/GenesisIcon";
+
 import { SettingsConfiguration } from ".";
 import { MyAccount } from "./user/Account";
 import { ContentSocial } from "./user/ContentSocial";
@@ -47,6 +49,7 @@ import { AccountCard } from "./user/_AccountCard";
 import { AppearanceMenu, AppearanceMenuClassic } from "./user/appearance";
 import { useClassicSettings } from "./_layout/Sidebar";
 import { MyBots, ViewBot } from "./user/bots";
+import { GenesisSettings } from "./user/genesis";
 import { Integrations } from "./user/Integrations";
 import { EditProfile } from "./user/profile";
 import { Decorations } from "./user/profile/Decorations";
@@ -111,6 +114,8 @@ const Config: SettingsConfiguration<{ server: Server }> = {
         return <LanguageSettings />;
       case "feedback":
         return <Feedback />;
+      case "genesis":
+        return <GenesisSettings />;
       case "referrals":
         return <Referrals />;
       case "subscribe":
@@ -262,6 +267,12 @@ const Config: SettingsConfiguration<{ server: Server }> = {
         {
           title: "Gangio",
           entries: [
+            {
+              id: "genesis",
+              icon: <img src={genesisTierIcon(1)} width={20} height={20} alt="" />,
+              title: "Genesis",
+              keywords: t`subscription plan billing payment invoice card cancel renew membership`,
+            },
             {
               id: "bots",
               icon: <MdSmartToy {...iconSize(20)} />,

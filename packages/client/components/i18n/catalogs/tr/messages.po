@@ -15697,3 +15697,155 @@ msgstr "Güvenli ödeme açılıyor…"
 #: src/interface/Home.tsx
 msgid "Hide"
 msgstr "Gizle"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Gift or code"
+msgstr "Hediye veya kod"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "{price} every 3 months"
+msgstr "3 ayda bir {price}"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "{price} a year"
+msgstr "Yılda {price}"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Nothing to pay, it doesn't renew"
+msgstr "Ödeme yok, yenilenmez"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Your last payment didn't go through. Update your card to keep Genesis."
+msgstr "Son ödemen gerçekleşmedi. Genesis'in devam etmesi için kartını güncelle."
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "You keep everything until {date} and won't be charged again."
+msgstr "{date} tarihine kadar her şey sende kalır, tekrar ücret alınmaz."
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Free until {date}, then {price} is charged."
+msgstr "{date} tarihine kadar ücretsiz, sonra {price} alınır."
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Renews on {date} for {price}."
+msgstr "{date} tarihinde {price} ile yenilenir."
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Payment failed"
+msgstr "Ödeme başarısız"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Cancelled"
+msgstr "İptal edildi"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "You have the highest mark."
+msgstr "En yüksek işarete sahipsin."
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "{name} in about a month"
+msgstr "Yaklaşık bir ay sonra {name}"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "{name} in about {count} months"
+msgstr "Yaklaşık {count} ay sonra {name}"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "{amount} coins a month, starting with your first payment"
+msgstr "İlk ödemenle başlayarak ayda {amount} coin"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Next {amount} coins on {date}"
+msgstr "Sonraki {amount} coin: {date}"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "{amount} coins a month"
+msgstr "Ayda {amount} coin"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Genesis · 3 months"
+msgstr "Genesis · 3 ay"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Your plan couldn't be loaded"
+msgstr "Planın yüklenemedi"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "An animated profile set, 4K streams, 400 MB uploads, 2 server boosts and coins every month."
+msgstr "Animasyonlu profil seti, 4K yayın, 400 MB yükleme, 2 sunucu takviyesi ve her ay coin."
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Keep Genesis"
+msgstr "Genesis'i sürdür"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Update card"
+msgstr "Kartı güncelle"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Your plan"
+msgstr "Planın"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Ends on"
+msgstr "Bitiş tarihi"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Next payment"
+msgstr "Sonraki ödeme"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Monthly coins"
+msgstr "Aylık coinler"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Member since"
+msgstr "Üyelik başlangıcı"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Your next mark"
+msgstr "Sonraki işaretin"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "These open on the secure page of Polar, our payment partner."
+msgstr "Bunlar ödeme ortağımız Polar'ın güvenli sayfasında açılır."
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Change the card you pay with"
+msgstr "Ödeme yaptığın kartı değiştir"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Invoices"
+msgstr "Faturalar"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Download an invoice or fix your billing details"
+msgstr "Fatura indir veya fatura bilgilerini düzelt"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Cancel Genesis"
+msgstr "Genesis'i iptal et"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "You keep everything until the end of the time you have"
+msgstr "Mevcut sürenin sonuna kadar her şey sende kalır"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Payments"
+msgstr "Ödemeler"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "No payments yet"
+msgstr "Henüz ödeme yok"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Gifts and codes"
+msgstr "Hediyeler ve kodlar"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Gift Genesis to a friend, or redeem a code you got"
+msgstr "Bir arkadaşına Genesis hediye et veya aldığın kodu kullan"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "subscription plan billing payment invoice card cancel renew membership"
+msgstr "abonelik plan fatura ödeme kart iptal yenileme üyelik genesis"

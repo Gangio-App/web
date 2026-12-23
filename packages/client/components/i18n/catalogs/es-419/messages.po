@@ -14403,3 +14403,155 @@ msgstr ""
 #: src/interface/Home.tsx
 msgid "Hide"
 msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Gift or code"
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "{price} every 3 months"
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "{price} a year"
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Nothing to pay, it doesn't renew"
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Your last payment didn't go through. Update your card to keep Genesis."
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "You keep everything until {date} and won't be charged again."
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Free until {date}, then {price} is charged."
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Renews on {date} for {price}."
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Payment failed"
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Cancelled"
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "You have the highest mark."
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "{name} in about a month"
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "{name} in about {count} months"
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "{amount} coins a month, starting with your first payment"
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Next {amount} coins on {date}"
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "{amount} coins a month"
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Genesis · 3 months"
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Your plan couldn't be loaded"
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "An animated profile set, 4K streams, 400 MB uploads, 2 server boosts and coins every month."
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Keep Genesis"
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Update card"
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Your plan"
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Ends on"
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Next payment"
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Monthly coins"
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Member since"
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Your next mark"
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "These open on the secure page of Polar, our payment partner."
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Change the card you pay with"
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Invoices"
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Download an invoice or fix your billing details"
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Cancel Genesis"
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "You keep everything until the end of the time you have"
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Payments"
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "No payments yet"
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Gifts and codes"
+msgstr ""
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Gift Genesis to a friend, or redeem a code you got"
+msgstr ""
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "subscription plan billing payment invoice card cancel renew membership"
+msgstr ""

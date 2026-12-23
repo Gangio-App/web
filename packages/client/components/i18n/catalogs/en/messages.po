@@ -15815,3 +15815,155 @@ msgstr "Opening secure payment…"
 #: src/interface/Home.tsx
 msgid "Hide"
 msgstr "Hide"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Gift or code"
+msgstr "Gift or code"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "{price} every 3 months"
+msgstr "{price} every 3 months"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "{price} a year"
+msgstr "{price} a year"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Nothing to pay, it doesn't renew"
+msgstr "Nothing to pay, it doesn't renew"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Your last payment didn't go through. Update your card to keep Genesis."
+msgstr "Your last payment didn't go through. Update your card to keep Genesis."
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "You keep everything until {date} and won't be charged again."
+msgstr "You keep everything until {date} and won't be charged again."
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Free until {date}, then {price} is charged."
+msgstr "Free until {date}, then {price} is charged."
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Renews on {date} for {price}."
+msgstr "Renews on {date} for {price}."
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Payment failed"
+msgstr "Payment failed"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Cancelled"
+msgstr "Cancelled"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "You have the highest mark."
+msgstr "You have the highest mark."
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "{name} in about a month"
+msgstr "{name} in about a month"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "{name} in about {count} months"
+msgstr "{name} in about {count} months"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "{amount} coins a month, starting with your first payment"
+msgstr "{amount} coins a month, starting with your first payment"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Next {amount} coins on {date}"
+msgstr "Next {amount} coins on {date}"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "{amount} coins a month"
+msgstr "{amount} coins a month"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Genesis · 3 months"
+msgstr "Genesis · 3 months"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Your plan couldn't be loaded"
+msgstr "Your plan couldn't be loaded"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "An animated profile set, 4K streams, 400 MB uploads, 2 server boosts and coins every month."
+msgstr "An animated profile set, 4K streams, 400 MB uploads, 2 server boosts and coins every month."
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Keep Genesis"
+msgstr "Keep Genesis"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Update card"
+msgstr "Update card"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Your plan"
+msgstr "Your plan"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Ends on"
+msgstr "Ends on"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Next payment"
+msgstr "Next payment"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Monthly coins"
+msgstr "Monthly coins"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Member since"
+msgstr "Member since"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Your next mark"
+msgstr "Your next mark"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "These open on the secure page of Polar, our payment partner."
+msgstr "These open on the secure page of Polar, our payment partner."
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Change the card you pay with"
+msgstr "Change the card you pay with"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Invoices"
+msgstr "Invoices"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Download an invoice or fix your billing details"
+msgstr "Download an invoice or fix your billing details"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Cancel Genesis"
+msgstr "Cancel Genesis"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "You keep everything until the end of the time you have"
+msgstr "You keep everything until the end of the time you have"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Payments"
+msgstr "Payments"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "No payments yet"
+msgstr "No payments yet"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Gifts and codes"
+msgstr "Gifts and codes"
+
+#: components/app/interface/settings/user/genesis/index.tsx
+msgid "Gift Genesis to a friend, or redeem a code you got"
+msgstr "Gift Genesis to a friend, or redeem a code you got"
+
+#: components/app/interface/settings/UserSettings.tsx
+msgid "subscription plan billing payment invoice card cancel renew membership"
+msgstr "subscription plan billing payment invoice card cancel renew membership"

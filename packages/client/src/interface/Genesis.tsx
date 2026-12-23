@@ -283,6 +283,16 @@ export function Genesis() {
     waitForGenesis(false);
   }
 
+  // settings link to the gifts and codes at the bottom
+  if (location.hash === "#genesis-gifts") {
+    let done = false;
+    createEffect(() => {
+      if (done || !catalog() || me.loading) return;
+      done = true;
+      requestAnimationFrame(() => document.getElementById("genesis-gifts")?.scrollIntoView({ block: "center" }));
+    });
+  }
+
   // deep links from the Genesis card: ?plan=genesis_3m opens that plan, ?gift=1 the gift code
   {
     const q = new URLSearchParams(location.search);
@@ -316,18 +326,7 @@ export function Genesis() {
     }
   }
 
-  async function manage() {
-    setError(undefined);
-    setBusy("portal");
-    try {
-      const { url } = await call<{ url: string }>("portal", token());
-      window.open(url, "_blank", "noopener");
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(undefined);
-    }
-  }
+  const manage = () => openModal({ type: "settings", config: "user", context: { page: "genesis" } });
 
   async function redeem(e: Event) {
     e.preventDefault();
@@ -477,11 +476,9 @@ export function Genesis() {
                   </Show>
                 </span>
               </div>
-              <Show when={me()!.plan && me()!.plan !== "code"}>
-                <button class="ghost" disabled={busy() === "portal"} onClick={manage}>
-                  <Trans>Manage plan</Trans>
-                </button>
-              </Show>
+              <button class="ghost" onClick={manage}>
+                <Trans>Manage plan</Trans>
+              </button>
             </Card>
 
             <Section id="genesis-boosts">

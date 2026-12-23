@@ -69,6 +69,7 @@ function GenesisMembership() {
   const tierOf = useGenesisTier();
   const tierName = useGenesisTierName();
   const tier = () => tierOf(client().user?.id);
+  const settings = useSettingsNavigation();
   const { closeAll } = useModals();
 
   return (
@@ -97,6 +98,7 @@ function GenesisMembership() {
         control={
           <RowButton
             onClick={() => {
+              if (tier()) return settings.navigate("genesis");
               closeAll();
               navigate("/genesis");
             }}
