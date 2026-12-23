@@ -289,3 +289,7 @@ body .gangio-trial.gangio-trial[data-big]:hover > span {transform:translateX(3px
 @media(prefers-reduced-motion:reduce){
  [data-auth-space] .auth-shell,[data-auth-space] .auth-shell *{animation:none!important;transition:none!important}
 }
+
+/* direct calls: rings around the avatar, and the card coming in */
+@keyframes gangio-ring {0% {transform:scale(1);opacity:.45} 100% {transform:scale(1.6);opacity:0}}
+@keyframes gangio-ring-in {from {opacity:0;transform:translate(-50%,-50%) scale(.94)}}

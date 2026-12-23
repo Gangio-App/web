@@ -1,6 +1,6 @@
 import { lingui as linguiSolidPlugin } from "@lingui-solid/vite-plugin";
 import devtools from "@solid-devtools/transform";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig } from "vite";
 import babelMacrosPlugin from "vite-plugin-babel-macros";
@@ -40,6 +40,17 @@ export default defineConfig({
           fileName: "version.json",
           source: JSON.stringify({ version: appVersion, build: buildId, number: buildNumber }),
         });
+      },
+    },
+    {
+      // draw Material icon files with our filled set where it has the icon
+      name: "gangio-solid-icons",
+      enforce: "pre",
+      resolveId(id) {
+        const icon = /^@material-design-icons\/svg\/[a-z-]+\/([a-z_0-9]+)\.svg(\?.*)?$/.exec(id);
+        if (!icon) return;
+        const file = resolve(__dirname, "components/ui/assets/solid", icon[1] + ".svg");
+        if (existsSync(file)) return file.replace(/\\/g, "/") + (icon[2] ?? "");
       },
     },
     Inspect(),

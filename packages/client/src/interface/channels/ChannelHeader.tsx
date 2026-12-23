@@ -39,6 +39,7 @@ import {
 import { SolidIcon } from "@revolt/ui/components/utils/SolidIcon";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import { useVoice } from "@revolt/rtc";
+import { isRedialing } from "@revolt/rtc/ringing";
 
 import { HeaderIcon } from "../common/CommonHeader";
 import { MobileMenu } from "../navigation/MobileMenu";
@@ -376,6 +377,7 @@ export function ChannelHeader(props: Props) {
                   let hasConnected = target.voiceParticipants.size > 0;
                   const checkInterval = setInterval(() => {
                     const currentParticipants = target.voiceParticipants.size;
+                    if (isRedialing()) return;
                     if (!hasConnected && currentParticipants > 0) {
                       hasConnected = true;
                     } else if ((hasConnected || Date.now() - startTime > 60000) && currentParticipants === 0) {

@@ -1289,7 +1289,7 @@ msgstr ""
 #: components/modal/modals/IncomingCall.tsx
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Accept"
-msgstr ""
+msgstr "接聽"
 
 #: components/rtc/chess/ChessStage.tsx
 msgid "Accept draw"
@@ -3856,7 +3856,7 @@ msgstr ""
 #: components/modal/modals/IncomingCall.tsx
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Decline"
-msgstr ""
+msgstr "拒絕"
 
 #: components/app/interface/settings/UserSettings.tsx
 #: components/app/interface/settings/UserSettings.tsx
@@ -6320,7 +6320,7 @@ msgstr ""
 #: src/Interface.tsx
 #: components/modal/modals/IncomingCall.tsx
 msgid "Incoming Call"
-msgstr ""
+msgstr "來電"
 
 #. placeholder {0}: caller?.username || "Unknown"
 #: src/Interface.tsx
@@ -9931,7 +9931,7 @@ msgstr ""
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardStatus.tsx
 msgid "Ringing..."
-msgstr ""
+msgstr "正在響鈴..."
 
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "RNNoise, best for loud rooms"
@@ -14799,3 +14799,16 @@ msgstr ""
 #: src/interface/channels/media/MediaChannel.tsx
 msgid "Previous"
 msgstr ""
+
+#: components/ui/components/features/voice/callCard/CallingStage.tsx
+msgid "No answer"
+msgstr "無人接聽"
+
+#: components/ui/components/features/voice/callCard/CallingStage.tsx
+msgid "Ring again"
+msgstr "再次撥打"
+
+#: components/modal/modals/IncomingCall.tsx
+#. placeholder {0}: name()
+msgid "{0} is calling you"
+msgstr "{0} 正在打給你"

@@ -32,6 +32,7 @@ import { styled } from "styled-system/jsx";
 
 import { StreamContextMenu, UserContextMenu } from "@revolt/app";
 import { frameFor } from "@revolt/common/lib/gangio";
+import { outgoing } from "@revolt/rtc/ringing";
 import { useClient } from "@revolt/client";
 import { chessLive } from "@revolt/rtc/chess/live";
 import { useState } from "@revolt/state";
@@ -50,6 +51,7 @@ import { WatchTogether } from "../WatchTogether";
 
 import { VoiceCallCardActions } from "./VoiceCallCardActions";
 import { VoiceCallCardStatus } from "./VoiceCallCardStatus";
+import { CallingStage } from "./CallingStage";
 import type { StageChat } from "./VoiceCallCard";
 
 import { Channel, Message as MessageInterface } from "stoat.js";
@@ -61,6 +63,9 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
   const voice = useVoice();
   const { t } = useLingui();
   const channel = () => props.channel ?? voice.channel();
+  // nobody picked up yet: show who you're calling, unless you're showing something yourself
+  const calling = () =>
+    !!outgoing() && outgoing()?.channelId === channel()?.id && !voice.video() && !voice.screenshare();
   const [watchOpen, setWatchOpen] = createSignal(false);
   const [chessOpen, setChessOpen] = createSignal(false);
   const [watching, setWatching] = createSignal(false);
@@ -162,7 +167,12 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
           when={roomView() && channel()?.server && channel()}
           fallback={
             <InRoom>
-              <Participants />
+              <Show
+                when={calling() ? channel() : undefined}
+                fallback={<Participants />}
+              >
+                {(c) => <CallingStage channel={c()} />}
+              </Show>
             </InRoom>
           }
         >

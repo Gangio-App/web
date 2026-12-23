@@ -1293,7 +1293,7 @@ msgstr ""
 #: components/modal/modals/IncomingCall.tsx
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Accept"
-msgstr ""
+msgstr "Akcepti"
 
 #: components/rtc/chess/ChessStage.tsx
 msgid "Accept draw"
@@ -3868,7 +3868,7 @@ msgstr ""
 #: components/modal/modals/IncomingCall.tsx
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Decline"
-msgstr ""
+msgstr "Rifuzi"
 
 #: components/app/interface/settings/UserSettings.tsx
 #: components/app/interface/settings/UserSettings.tsx
@@ -6341,7 +6341,7 @@ msgstr ""
 #: src/Interface.tsx
 #: components/modal/modals/IncomingCall.tsx
 msgid "Incoming Call"
-msgstr ""
+msgstr "Envenanta voko"
 
 #. placeholder {0}: caller?.username || "Unknown"
 #: src/Interface.tsx
@@ -9956,7 +9956,7 @@ msgstr ""
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardStatus.tsx
 msgid "Ringing..."
-msgstr ""
+msgstr "Sonoras..."
 
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "RNNoise, best for loud rooms"
@@ -14848,3 +14848,16 @@ msgstr ""
 #: src/interface/channels/media/MediaChannel.tsx
 msgid "Previous"
 msgstr ""
+
+#: components/ui/components/features/voice/callCard/CallingStage.tsx
+msgid "No answer"
+msgstr "Neniu respondo"
+
+#: components/ui/components/features/voice/callCard/CallingStage.tsx
+msgid "Ring again"
+msgstr "Voki denove"
+
+#: components/modal/modals/IncomingCall.tsx
+#. placeholder {0}: name()
+msgid "{0} is calling you"
+msgstr "{0} vokas vin"

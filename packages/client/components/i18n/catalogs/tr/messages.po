@@ -10832,7 +10832,7 @@ msgstr "Sağdan sola düzen"
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardStatus.tsx
 msgid "Ringing..."
-msgstr "Aranıyor..."
+msgstr "Çalıyor..."
 
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "RNNoise, best for loud rooms"
@@ -16093,3 +16093,16 @@ msgstr "Dosya ekle"
 #: src/interface/channels/media/MediaChannel.tsx
 msgid "Previous"
 msgstr "Önceki"
+
+#: components/ui/components/features/voice/callCard/CallingStage.tsx
+msgid "No answer"
+msgstr "Cevap yok"
+
+#: components/ui/components/features/voice/callCard/CallingStage.tsx
+msgid "Ring again"
+msgstr "Tekrar ara"
+
+#: components/modal/modals/IncomingCall.tsx
+#. placeholder {0}: name()
+msgid "{0} is calling you"
+msgstr "{0} seni arıyor"

@@ -34,6 +34,7 @@ import { Sidebar } from "./interface/Sidebar";
 import "./interface/navigation/mobileMenu.css";
 import { QuickSwitcher } from "./interface/QuickSwitcher";
 import { DesktopBridge } from "./interface/DesktopBridge";
+import { OutgoingRing } from "./interface/OutgoingRing";
 import { Shortcuts } from "./interface/Shortcuts";
 import { decodeTime } from "ulid";
 
@@ -224,7 +225,7 @@ const Interface = (props: { children: JSX.Element }) => {
       const caller = cl.users.get(userId);
       if (!caller || caller.relationship === "Blocked" || caller.relationship === "BlockedOther" ||
           me.status?.presence === "Busy" || me.status?.presence === "Focus") return;
-      if (Date.now() - (lastRing.get(channel.id) ?? 0) < 5000) return;
+      if (Date.now() - (lastRing.get(channel.id) ?? 0) < 1500) return;
       lastRing.set(channel.id, Date.now());
       openModal({type: "incoming_call", channel, caller});
     };
@@ -342,6 +343,7 @@ const Interface = (props: { children: JSX.Element }) => {
         <NotificationsWorker />
         <Shortcuts />
         <DesktopBridge />
+        <OutgoingRing />
         <QuickSwitcher />
       </div>
     </MessageCache>

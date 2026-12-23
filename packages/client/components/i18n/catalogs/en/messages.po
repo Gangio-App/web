@@ -16211,3 +16211,16 @@ msgstr "Add files"
 #: src/interface/channels/media/MediaChannel.tsx
 msgid "Previous"
 msgstr "Previous"
+
+#: components/ui/components/features/voice/callCard/CallingStage.tsx
+msgid "No answer"
+msgstr "No answer"
+
+#: components/ui/components/features/voice/callCard/CallingStage.tsx
+msgid "Ring again"
+msgstr "Ring again"
+
+#: components/modal/modals/IncomingCall.tsx
+#. placeholder {0}: name()
+msgid "{0} is calling you"
+msgstr "{0} is calling you"

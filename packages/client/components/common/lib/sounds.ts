@@ -5,7 +5,9 @@ type SoundId =
   | "user_leave_voice"
   | "user_deafen"
   | "user_undeafen"
-  | "user_mute_unmute";
+  | "user_mute_unmute"
+  | "incoming_call"
+  | "outgoing_call";
 
 const SOUND_FILES: Record<SoundId, string> = {
   message_received: "/assets/web/sounds/new_message.mp3",
@@ -15,6 +17,8 @@ const SOUND_FILES: Record<SoundId, string> = {
   user_deafen: "/assets/web/sounds/user_deafen_voicechat.wav",
   user_undeafen: "/assets/web/sounds/user_undeafen_voicechat.wav",
   user_mute_unmute: "/assets/web/sounds/mute_unmute.mp3",
+  incoming_call: "/assets/web/sounds/call/ringtone.mp3",
+  outgoing_call: "/assets/web/sounds/call/ringback.mp3",
 };
 
 const DEFAULT_GLOBAL_VOLUME = 0.5;

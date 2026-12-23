@@ -67,6 +67,8 @@ export default function Notifications() {
 
   const sounds = [
     { id: "message_received", icon: "chat", title: () => t`Message received` },
+    { id: "incoming_call", icon: "call", title: () => t`Incoming Call` },
+    { id: "outgoing_call", icon: "wifi_tethering", title: () => t`Calling...` },
     { id: "message_sent", icon: "send", title: () => t`Message sent` },
     { id: "user_join_voice", icon: "person_add", title: () => t`Someone joins your call` },
     { id: "user_leave_voice", icon: "person_remove", title: () => t`Someone leaves your call` },

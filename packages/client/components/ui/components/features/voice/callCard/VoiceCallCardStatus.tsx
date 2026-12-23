@@ -4,10 +4,9 @@ import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
 import { Channel } from "stoat.js";
-import { useTracks } from "solid-livekit-components";
-import { Track } from "livekit-client";
 
 import { useVoice } from "@revolt/rtc";
+import { outgoing } from "@revolt/rtc/ringing";
 import { Tooltip } from "@revolt/ui/components/floating/Tooltip";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
@@ -19,15 +18,8 @@ export function VoiceCallCardStatus(props: { channel?: Channel }) {
     const code = voice.encryption()?.safetyCode() ?? "";
     return t`End-to-end encrypted. Safety code: ${code}`;
   };
-  const tracks = useTracks(
-    [{ source: Track.Source.Microphone, withPlaceholder: false }],
-    { onlySubscribed: false }
-  );
-
-  const isRinging = () => 
-    voice.state() === "CONNECTED" && 
-    props.channel?.type === "DirectMessage" && 
-    tracks().length <= 1;
+  const isRinging = () =>
+    outgoing()?.state === "ringing" && outgoing()?.channelId === (props.channel ?? voice.channel())?.id;
 
   return (
     <Status status={voice.state()}>

@@ -1293,7 +1293,7 @@ msgstr ""
 #: components/modal/modals/IncomingCall.tsx
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Accept"
-msgstr ""
+msgstr "Прийняти"
 
 #: components/rtc/chess/ChessStage.tsx
 msgid "Accept draw"
@@ -3868,7 +3868,7 @@ msgstr ""
 #: components/modal/modals/IncomingCall.tsx
 #: components/app/interface/settings/user/FamilyCenter.tsx
 msgid "Decline"
-msgstr ""
+msgstr "Відхилити"
 
 #: components/app/interface/settings/UserSettings.tsx
 #: components/app/interface/settings/UserSettings.tsx
@@ -6341,7 +6341,7 @@ msgstr ""
 #: src/Interface.tsx
 #: components/modal/modals/IncomingCall.tsx
 msgid "Incoming Call"
-msgstr ""
+msgstr "Вхідний дзвінок"
 
 #. placeholder {0}: caller?.username || "Unknown"
 #: src/Interface.tsx
@@ -9956,7 +9956,7 @@ msgstr ""
 
 #: components/ui/components/features/voice/callCard/VoiceCallCardStatus.tsx
 msgid "Ringing..."
-msgstr ""
+msgstr "Виклик..."
 
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "RNNoise, best for loud rooms"
@@ -14848,3 +14848,16 @@ msgstr "Додати файли"
 #: src/interface/channels/media/MediaChannel.tsx
 msgid "Previous"
 msgstr "Назад"
+
+#: components/ui/components/features/voice/callCard/CallingStage.tsx
+msgid "No answer"
+msgstr "Немає відповіді"
+
+#: components/ui/components/features/voice/callCard/CallingStage.tsx
+msgid "Ring again"
+msgstr "Зателефонувати знову"
+
+#: components/modal/modals/IncomingCall.tsx
+#. placeholder {0}: name()
+msgid "{0} is calling you"
+msgstr "{0} телефонує вам"
