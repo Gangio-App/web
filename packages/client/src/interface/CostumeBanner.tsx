@@ -9,7 +9,7 @@ import type { ShopItem } from "@revolt/common/lib/gangio";
 import { boltPaths, drawBolt } from "./lightning";
 
 /** Costumes with a banner of their own. Art comes from art/characters/v5 (banner.py, ink.py, brush.py) */
-export const COSTUME_BANNERS = ["room-top-samurai", "room-top-viking", "room-top-ottoman"] as const;
+export const COSTUME_BANNERS = ["room-top-samurai", "room-top-viking"] as const;
 type Look = "samurai" | "viking" | "ottoman";
 
 /** Colour around a strike: red over the ink, blue over the sea, gold over the palace */
