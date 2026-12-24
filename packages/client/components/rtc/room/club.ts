@@ -1,5 +1,4 @@
 import {
-  BoxGeometry,
   LinearFilter,
   BufferAttribute,
   BufferGeometry,
@@ -13,7 +12,6 @@ import {
   type Material,
   Mesh,
   MeshBasicMaterial,
-  MeshStandardMaterial,
   NoColorSpace,
   PlaneGeometry,
   PointLight,
@@ -21,7 +19,6 @@ import {
   ShadowMaterial,
   Shape,
   ShapeGeometry,
-  SphereGeometry,
   SRGBColorSpace,
   type Texture,
   TextureLoader,
@@ -281,39 +278,6 @@ void main() {
       catcher.position.y = 0.036; // above the dance floor's tiles and the rug
       catcher.receiveShadow = true;
       group.add(catcher);
-
-      // Boost-gated Game Room door on the front-left wall
-      const doorG = new Group();
-      doorG.position.set(-4.4, 0, 4.45);
-      const dFrame = new Mesh(keep(new BoxGeometry(1.18, 2.08, 0.16)), keep(new MeshStandardMaterial({ color: "#4b2e26", roughness: 0.6 })));
-      dFrame.position.y = 1.04;
-      const dLeaf = new Mesh(keep(new BoxGeometry(0.96, 1.92, 0.1)), keep(new MeshStandardMaterial({ color: "#683c82", roughness: 0.5, emissive: "#7c5cff", emissiveIntensity: 0.18 })));
-      dLeaf.position.y = 0.96;
-      const dKnob = new Mesh(keep(new SphereGeometry(0.06, 10, 10)), keep(new MeshStandardMaterial({ color: "#ffd23f", roughness: 0.25, metalness: 0.85 })));
-      dKnob.position.set(0.32, 0.94, -0.08);
-      const dCan = document.createElement("canvas");
-      dCan.width = 256;
-      dCan.height = 64;
-      const dCtx = dCan.getContext("2d")!;
-      dCtx.fillStyle = "#191228";
-      dCtx.fillRect(0, 0, 256, 64);
-      dCtx.strokeStyle = "#ffd23f";
-      dCtx.lineWidth = 4;
-      dCtx.strokeRect(4, 4, 248, 56);
-      dCtx.fillStyle = "#ffd23f";
-      dCtx.font = "bold 24px system-ui, sans-serif";
-      dCtx.textAlign = "center";
-      dCtx.textBaseline = "middle";
-      dCtx.fillText("GAME ROOM", 128, 33);
-      const dTex = keep(new CanvasTexture(dCan));
-      dTex.colorSpace = SRGBColorSpace;
-      const dSign = new Mesh(keep(new PlaneGeometry(0.94, 0.24)), keep(new MeshBasicMaterial({ map: dTex, side: DoubleSide })));
-      dSign.position.set(0, 2.26, -0.08);
-      dSign.rotation.y = Math.PI;
-      doorG.add(dFrame, dLeaf, dKnob, dSign);
-      group.add(doorG);
-      build.door = { x: -4.4, z: 3.85, to: "gameroom" };
-
       build.setLights!([...off] as LightId[]);
       now.set(goal);
     },

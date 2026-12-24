@@ -43,7 +43,7 @@ export interface Outfit {
   neck: string;
 }
 
-export type RoomTheme = "lounge" | "cinema" | "gameroom" | "rooftop" | "campfire";
+export type RoomTheme = "lounge" | "cinema" | "rooftop" | "campfire";
 
 /** A place to sit */
 export interface Seat {

@@ -80,10 +80,6 @@ export interface EngineEvents {
   sendPool?(m: PoolPacket, fast?: boolean): void;
   /** Someone clicked a lamp */
   light?(id: LightId): void;
-  /** Someone activated the Lounge <-> Game Room door */
-  door?(): void;
-  /** Someone activated a Game Room station */
-  station?(s: "chess" | "okey" | "pingpong"): void;
   /** The room's model is downloading (GLB rooms), then done */
   loading?(on: boolean): void;
 }
@@ -91,8 +87,8 @@ export interface EngineEvents {
 /** Third person orbits behind you; first person looks out of your eyes */
 export type RoomView = "third" | "first";
 
-/** The interaction prompt under the room */
-export type RoomHint = "sit" | "stand" | "pool" | "popcorn" | "refund" | "door" | "chess" | "okey" | "pingpong" | null;
+/** The interaction prompt under the room: sit on a close free seat, get up, or play 8-ball */
+export type RoomHint = "sit" | "stand" | "pool" | "popcorn" | "refund" | null;
 
 /** How close a free seat must be for the "E Sit" prompt (metres) */
 export const SIT_HINT_DISTANCE = 1.6;
@@ -483,46 +479,11 @@ export class RoomEngine {
     this.lastHintCheck = now;
     const t = this.table;
     const free = !!t && t.state.players.includes(null);
-    const st = this.nearStation();
-    const hint: RoomHint = t?.playing
-      ? null
-      : sitting
-        ? "stand"
-        : this.nearDoor()
-          ? "door"
-          : st
-            ? st
-            : this.nearPopcorn()
-              ? (this.me.pose.pop ? "refund" : "popcorn")
-              : free && this.nearTable()
-                ? "pool"
-                : close
-                  ? "sit"
-                  : null;
+    const hint: RoomHint = t?.playing ? null : sitting ? "stand" : this.nearPopcorn() ? (this.me.pose.pop ? "refund" : "popcorn") : free && this.nearTable() ? "pool" : close ? "sit" : null;
     if (hint !== this.hintNow) {
       this.hintNow = hint;
       this.events.hint?.(hint);
     }
-  }
-
-  private nearDoor() {
-    const d = this.room.door;
-    if (!d) return false;
-    return Math.hypot(this.me.pose.x - d.x, this.me.pose.z - d.z) < 1.35;
-  }
-
-  private nearStation(): "chess" | "okey" | "pingpong" | null {
-    const s = this.room.stations;
-    if (!s) return null;
-    for (const k of ["chess", "okey", "pingpong"] as const) {
-      const pt = s[k];
-      if (pt && Math.hypot(this.me.pose.x - pt.x, this.me.pose.z - pt.z) < pt.r) return k;
-    }
-    return null;
-  }
-
-  setPingPong(active: boolean, bx: number, by: number, bz: number, pxN: number, pxS: number) {
-    this.room.setPingPong?.(active, bx, by, bz, pxN, pxS);
   }
 
   // ---------- TV ----------
@@ -806,9 +767,7 @@ export class RoomEngine {
         }
       if (document.activeElement !== canvas || e.repeat) return;
       if (isKeybindKey(e, "room_sit")) {
-        if (this.hintNow === "door") this.events.door?.();
-        else if (this.hintNow === "chess" || this.hintNow === "okey" || this.hintNow === "pingpong") this.events.station?.(this.hintNow);
-        else if (this.hintNow === "pool") this.togglePool();
+        if (this.hintNow === "pool") this.togglePool();
         else if (this.hintNow === "popcorn" || this.hintNow === "refund") this.togglePopcorn();
         else this.toggleSit();
       }
