@@ -73,8 +73,8 @@ export class EmoteFx {
     };
 
     const holder = new Group();
-    // Placed in front of the character (-Z in model space, matching facing)
-    holder.position.set(0, 0, -0.52);
+    // Placed in front of the character (+Z in Three.js model space, matching facing)
+    holder.position.set(0, 0, 0.52);
 
     this.bottom = makeSeg(0.56, true, false);
     this.top = makeSeg(0.52, false, true);
@@ -94,8 +94,8 @@ export class EmoteFx {
       }),
     );
     this.slash = new Mesh(arcGeo, arcMat);
-    this.slash.position.set(0, 0.58, -0.36);
-    this.slash.rotation.set(0.35, 0.2, -0.55);
+    this.slash.position.set(0, 0.58, 0.36);
+    this.slash.rotation.set(-0.35, 0.2, -0.55);
     this.root.add(this.slash);
   }
 

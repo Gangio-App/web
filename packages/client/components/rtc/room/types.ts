@@ -5,7 +5,7 @@ import type { PoolPacket } from "./pool/rules";
  * character. Shared types for the engine, the network and the UI.
  */
 
-export type Anim = "idle" | "walk" | "run" | "sit" | "wave" | "dance" | "clap" | "cheer" | "aim" | "shoot" | "samurai_slash" | "ninja_vanish";
+export type Anim = "idle" | "walk" | "run" | "sit" | "wave" | "dance" | "clap" | "cheer" | "aim" | "shoot" | "samurai_slash" | "ninja_vanish" | "ottoman_salute";
 
 /** Where a character is and what it's doing (metres, radians) */
 export interface Pose {

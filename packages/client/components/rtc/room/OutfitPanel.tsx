@@ -348,6 +348,14 @@ export function OutfitPanel(props: {
         return t`Mafia boss`;
       case "viking":
         return t`Viking`;
+      case "ottoman":
+        return t`Ottoman`;
+      case "fez":
+        return t`Fez`;
+      case "turkish_tea":
+        return t`Turkish tea`;
+      case "simit":
+        return t`Simit`;
       case "smirk":
         return t`Smirk`;
       case "firm":
@@ -376,8 +384,9 @@ export function OutfitPanel(props: {
   }
 
   const specialEmote = (k: keyof Outfit, v: string) => {
-    if ((k === "top" && v === "samurai") || (k === "hand" && v === "katana")) return t`Special emote: Bamboo slash`;
+    if (k === "top" && v === "samurai") return t`Special emote: Bamboo slash`;
     if (k === "top" && v === "ninja") return t`Special emote: Smoke vanish`;
+    if (k === "top" && v === "ottoman") return t`Special emote: Ottoman salute`;
     return undefined;
   };
 

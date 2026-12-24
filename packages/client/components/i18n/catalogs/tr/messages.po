@@ -16884,3 +16884,31 @@ msgstr "Özel ifade: Dumanla kaybol"
 #: src/interface/Shop.tsx
 msgid "Special emote"
 msgstr "Özel ifade"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Ottoman"
+msgstr "Osmanlı"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Fez"
+msgstr "Fes"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Turkish tea"
+msgstr "Türk çayı"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Simit"
+msgstr "Simit"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Special emote: Ottoman salute"
+msgstr "Özel ifade: Osmanlı selamı"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Ottoman salute"
+msgstr "Osmanlı selamı"
+
+#: src/interface/CostumeBanner.tsx
+msgid "Crimson velvet, gold clasps and an emerald sash fit for the palace."
+msgstr "Saraya yakışan bordo kadife, altın tokalar ve zümrüt kuşak."

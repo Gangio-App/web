@@ -281,7 +281,7 @@ class ChibiCharacter implements RoomCharacter {
     this.mixer = new AnimationMixer(this.model);
     for (const clip of clips) {
       const a = this.mixer.clipAction(clip);
-      if (clip.name in HOPS || clip.name === "shoot" || clip.name === "samurai_slash" || clip.name === "ninja_vanish") {
+      if (clip.name in HOPS || clip.name === "shoot" || clip.name === "samurai_slash" || clip.name === "ninja_vanish" || clip.name === "ottoman_salute") {
         a.setLoop(LoopOnce, 1);
         a.clampWhenFinished = true;
       } else a.setLoop(LoopRepeat, Infinity);

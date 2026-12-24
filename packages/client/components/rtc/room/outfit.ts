@@ -12,18 +12,18 @@ export const CLOTH_COLORS = ["#7c5cff", "#3b82f6", "#10b981", "#ffd23f", "#ff7a3
 
 export const HAIRS = ["none", "short", "spiky", "bob", "long", "bun", "twin", "mohawk", "curly", "fade", "slick", "manbun", "dreads"] as const;
 export const BEARDS = ["none", "stubble", "moustache", "full", "goatee", "braid"] as const;
-export const TOPS = ["tee", "hoodie", "jacket", "tank", "sweater", "suit", "sailor", "bunny", "frog", "witch", "astro", "knight", "samurai", "racer", "ninja", "mafia", "viking"] as const;
+export const TOPS = ["tee", "hoodie", "jacket", "tank", "sweater", "suit", "sailor", "bunny", "frog", "witch", "astro", "knight", "samurai", "racer", "ninja", "mafia", "viking", "ottoman"] as const;
 export const BOTTOMS = ["pants", "shorts", "skirt"] as const;
 export const SHOES = ["sneakers", "boots", "slides"] as const;
-export const HATS = ["none", "cap", "beanie", "crown", "headphones", "cat_ears", "halo", "party", "bunny", "frog", "witch", "astro", "samurai", "racer", "ninja", "mafia", "viking"] as const;
+export const HATS = ["none", "cap", "beanie", "crown", "headphones", "cat_ears", "halo", "party", "bunny", "frog", "witch", "astro", "samurai", "racer", "ninja", "mafia", "viking", "fez"] as const;
 export const FACES = ["happy", "chill", "wink", "cool", "surprised", "sleepy", "joy", "sweet", "fang", "smirk", "firm", "grin"] as const;
 export const EXTRAS = ["none", "scarf", "backpack", "wings", "cape"] as const;
 export const EYEWEAR = ["none", "glasses", "sunglasses", "bandage", "heartglasses", "starglasses", "pixelshades", "eyepatch", "monocle"] as const;
-export const HANDS = ["none", "lollipop", "boba", "balloon", "icecream", "finger", "wand", "glowstick", "teddy", "tulips", "paw", "katana", "energy", "dumbbell", "controller", "football", "guitar"] as const;
+export const HANDS = ["none", "lollipop", "boba", "balloon", "icecream", "finger", "wand", "glowstick", "teddy", "tulips", "paw", "katana", "energy", "dumbbell", "controller", "football", "guitar", "turkish_tea", "simit"] as const;
 export const NECKS = ["none", "goldchain", "dogtags"] as const;
 
 /** Tops that are a whole outfit: they bring their own trousers and shoes */
-export const COSTUMES = ["sailor", "bunny", "frog", "witch", "astro", "knight", "samurai", "racer", "ninja", "mafia", "viking"];
+export const COSTUMES = ["sailor", "bunny", "frog", "witch", "astro", "knight", "samurai", "racer", "ninja", "mafia", "viking", "ottoman"];
 
 /** Costumes sold together with their hat: owning `room-top-<id>` is owning both */
 const WITH_HAT = ["samurai", "racer", "ninja", "mafia", "viking"];
@@ -35,7 +35,7 @@ export type Slot = (typeof SLOTS)[number];
 /** What comes from the Gang Shop: `<slot>.<id>`; the shop item's id is `room-<slot>-<id>` */
 const SOLD = new Set([
   ...COSTUMES.map((x) => `top.${x}`),
-  ...["bunny", "frog", "witch", "astro"].map((x) => `hat.${x}`),
+  ...["bunny", "frog", "witch", "astro", "fez"].map((x) => `hat.${x}`),
   ...EYEWEAR.slice(4).map((x) => `eyewear.${x}`),
   ...HANDS.slice(2).map((x) => `hand.${x}`),
   ...BEARDS.slice(3).map((x) => `beard.${x}`),
@@ -51,7 +51,7 @@ export function pieceOf(item: string): { slot: Slot; id: string } | undefined {
 }
 
 /** Costumes with no room for a chain around the neck */
-const NO_CHAIN = ["astro", "knight", "samurai", "racer", "ninja", "mafia", "viking"];
+const NO_CHAIN = ["astro", "knight", "samurai", "racer", "ninja", "mafia", "viking", "ottoman"];
 /** Costumes that cover the face */
 const MASKED = ["racer", "ninja"];
 

@@ -461,7 +461,7 @@ export function Shop() {
     wide?: boolean;
   }) {
     const owned = () => props.p.owned.includes(props.item.id);
-    const hasEmote = () => ["room-top-samurai", "room-top-ninja", "room-hand-katana"].includes(props.item.id);
+    const hasEmote = () => ["room-top-samurai", "room-top-ninja", "room-top-ottoman"].includes(props.item.id);
     const missing = () => priceOf(props.item) - props.p.balance;
     const discounted = () => priceOf(props.item) < props.item.price;
     return (

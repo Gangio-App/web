@@ -17008,3 +17008,31 @@ msgstr "Special emote: Smoke vanish"
 #: src/interface/Shop.tsx
 msgid "Special emote"
 msgstr "Special emote"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Ottoman"
+msgstr "Ottoman"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Fez"
+msgstr "Fez"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Turkish tea"
+msgstr "Turkish tea"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Simit"
+msgstr "Simit"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Special emote: Ottoman salute"
+msgstr "Special emote: Ottoman salute"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Ottoman salute"
+msgstr "Ottoman salute"
+
+#: src/interface/CostumeBanner.tsx
+msgid "Crimson velvet, gold clasps and an emerald sash fit for the palace."
+msgstr "Crimson velvet, gold clasps and an emerald sash fit for the palace."

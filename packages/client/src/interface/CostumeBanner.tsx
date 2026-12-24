@@ -9,11 +9,11 @@ import type { ShopItem } from "@revolt/common/lib/gangio";
 import { boltPaths, drawBolt } from "./lightning";
 
 /** Costumes with a banner of their own. Art comes from art/characters/v5 (banner.py, ink.py, brush.py) */
-export const COSTUME_BANNERS = ["room-top-samurai", "room-top-viking"] as const;
-type Look = "samurai" | "viking";
+export const COSTUME_BANNERS = ["room-top-samurai", "room-top-viking", "room-top-ottoman"] as const;
+type Look = "samurai" | "viking" | "ottoman";
 
-/** Colour around a strike: red over the ink, blue over the sea */
-const STRIKE: Record<Look, string> = { samurai: "255, 70, 48", viking: "90, 200, 255" };
+/** Colour around a strike: red over the ink, blue over the sea, gold over the palace */
+const STRIKE: Record<Look, string> = { samurai: "255, 70, 48", viking: "90, 200, 255", ottoman: "255, 202, 86" };
 
 /**
  * A whole little world for one costume. Its layers slide with the pointer,
@@ -137,6 +137,9 @@ export function CostumeBanner(props: {
         <Match when={look() === "viking"}>
           <img class="layer front" src={art("front")} alt="" loading="lazy" draggable={false} />
         </Match>
+        <Match when={look() === "ottoman"}>
+          <img class="layer front" src={art("front")} alt="" loading="lazy" draggable={false} />
+        </Match>
       </Switch>
       <Bits kind={look()} />
       <span class="shade" />
@@ -153,6 +156,9 @@ export function CostumeBanner(props: {
             </Match>
             <Match when={look() === "viking"}>
               <Trans>Fur, leather and iron, with a round shield on your back.</Trans>
+            </Match>
+            <Match when={look() === "ottoman"}>
+              <Trans>Crimson velvet, gold clasps and an emerald sash fit for the palace.</Trans>
             </Match>
           </Switch>
         </p>
@@ -219,6 +225,7 @@ const World = styled("section", {
     color: "#fff",
     background: "#120f11",
     "&[data-look=viking]": { background: "#0a1740" },
+    "&[data-look=ottoman]": { background: "#230910" },
     // every layer is a bit bigger than the banner, so there is room to slide
     "& .layer": {
       position: "absolute",

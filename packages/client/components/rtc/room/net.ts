@@ -7,7 +7,7 @@ import { isRoomTheme } from "./themes";
 import type { Anim, Outfit, Pose, RoomPacket, RoomTheme } from "./types";
 
 const TOPIC = "gangio.room";
-const ANIMS: Anim[] = ["idle", "walk", "run", "sit", "wave", "dance", "clap", "cheer", "aim", "shoot", "samurai_slash", "ninja_vanish"];
+const ANIMS: Anim[] = ["idle", "walk", "run", "sit", "wave", "dance", "clap", "cheer", "aim", "shoot", "samurai_slash", "ninja_vanish", "ottoman_salute"];
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 
