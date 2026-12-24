@@ -28,6 +28,7 @@ import { Character, G, shadowMaterial } from "./character";
 import { FACE_BOX, faceTexture } from "./face";
 import { COSTUMES } from "./outfit";
 import { type Pack, loadPack } from "./pack";
+import { Popcorn } from "./popcorn";
 import type { Anim, Outfit } from "./types";
 
 /**
@@ -49,6 +50,8 @@ export interface RoomCharacter {
   update(dt: number, anim: Clip, speaking: number, seatY?: number, lift?: number): void;
   /** Put away what they carry (while playing) */
   handsFree?(on: boolean): void;
+  /** Carry a bucket of popcorn, and eat from it */
+  snack?(on: boolean): void;
   readonly headTop: number;
   /** The face is drawn a moment after the rest */
   readonly ready?: Promise<unknown>;
@@ -242,6 +245,7 @@ class ChibiCharacter implements RoomCharacter {
   private blink = 2 + Math.random() * 3;
   private carry = 0;
   private free = false;
+  private popcorn?: Popcorn;
   private hatTop = 0;
   outfit!: Outfit;
 
@@ -305,6 +309,11 @@ class ChibiCharacter implements RoomCharacter {
     if (on === this.free) return;
     this.free = on;
     if (this.outfit.hand !== "none") this.build();
+  }
+
+  snack(on: boolean) {
+    if (on && !this.popcorn) this.popcorn = new Popcorn(Object.fromEntries(this.bones.map((b) => [b.name, b])), this.model);
+    else if (!on) this.popcorn?.drop();
   }
 
   /** Put the chosen parts together */
@@ -458,10 +467,20 @@ class ChibiCharacter implements RoomCharacter {
         if (q) b.quaternion.slerp(q, this.carry);
       }
 
+    const corn = this.popcorn;
+    if (corn) {
+      const calm = ["idle", "walk", "run", "sit", "jump_sit", "hop_off"].includes(anim);
+      corn.update(dt, calm, calm && anim !== "run" && !(anim in HOPS));
+      if (corn.gone) {
+        corn.dispose();
+        this.popcorn = undefined;
+      }
+    }
+
     this.uniforms.uTime.value += dt * (anim === "run" ? 2 : anim === "walk" ? 1.4 : 1);
     // lips move while they talk, a few times a second
     this.talk += dt * (speaking > 0.05 ? 1 : 0);
-    this.uniforms.uTalk.value = speaking > 0.05 && Math.sin(this.talk * 21) + Math.sin(this.talk * 13) > -0.2 ? 1 : 0;
+    this.uniforms.uTalk.value = speaking > 0.05 && Math.sin(this.talk * 21) + Math.sin(this.talk * 13) > -0.2 ? 1 : (corn?.mouth ?? 0);
     this.blink -= dt;
     this.uniforms.uBlink.value = this.blink < 0.12 ? 1 : 0;
     if (this.blink < 0) this.blink = 2.5 + Math.random() * 3.5;
@@ -501,6 +520,7 @@ class ChibiCharacter implements RoomCharacter {
   }
 
   dispose() {
+    this.popcorn?.dispose();
     this.mixer.stopAllAction();
     this.root.removeFromParent();
     this.drop();

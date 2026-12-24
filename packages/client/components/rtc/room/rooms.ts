@@ -29,11 +29,12 @@ import {
   Vector3,
   AdditiveBlending,
   DoubleSide,
+  type Texture,
 } from "three";
 
 import { toon } from "./character";
+import { cinemaRoom } from "./cinema";
 import { clubRoom } from "./club";
-import { glbRoom } from "./glbroom";
 import type { LightId } from "./lights";
 import type { Bounds, Obstacle, RoomTheme, Seat } from "./types";
 
@@ -53,13 +54,25 @@ export interface RoomBuild {
   /** Where the sign hangs (GLB rooms) */
   sign?: { x: number; y: number; z: number; w: number; h: number; yaw: number };
   /** Stand inside and everyone in the room hears you at full volume */
-  stage?: { x: number; z: number; r: number };
+  stage?: { x: number; z: number; r: number; on?(x: number, z: number): boolean };
   /** Walls and ceiling the third-person camera may look through */
   walls?: { mesh: Object3D; kind: "wall" | "ceil"; normal: [number, number, number] }[];
   /** Floor height here (stepped cinema rows, stages); 0 when missing */
   heightAt?(x: number, z: number): number;
   /** Lights people can switch, where they hang and how close a click must be */
   switches?: { id: LightId; x: number; y: number; z: number; r: number }[];
+  /** What the lights menu offers here, if it isn't the clubhouse */
+  lights?: LightId[];
+  /** Heights of the floors, for clicks on them */
+  levels?: number[];
+  /** Where the camera starts */
+  look?: { yaw: number; pitch: number; distance: number };
+  /** What the screen shows with nothing on */
+  idle?: Texture;
+  /** Tell the room what its screen is showing */
+  setScreen?(mode: "off" | "video" | "page", tex?: Texture): void;
+  /** A bucket of popcorn to take, and where to stand for it */
+  popcorn?: { x: number; y: number; z: number; at: { x: number; z: number } };
   /** Turn these off and everything else on */
   setLights?(off: LightId[]): void;
   /** How bright the room is right now, 0 to 1 */
@@ -84,12 +97,7 @@ export function buildRoom(theme: RoomTheme): RoomBuild {
     case "campfire":
       return campfire();
     case "cinema":
-      return glbRoom("cinema", {
-        background: "#08060c",
-        bright: 1.9,
-        hemi: ["#b8a8ff", "#2a1418", 0.9],
-        key: { color: "#ffe2c0", intensity: 1.4, from: [3, 9, 6] },
-      });
+      return cinemaRoom();
     case "lounge":
       return clubRoom();
     default:

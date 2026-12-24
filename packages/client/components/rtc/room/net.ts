@@ -37,6 +37,7 @@ function cleanPose(p: unknown): Pose | undefined {
     yaw: num(o.yaw, 10),
     anim: ANIMS.includes(o.anim as Anim) ? (o.anim as Anim) : "idle",
     seat: typeof o.seat === "string" ? o.seat.slice(0, 32) : undefined,
+    pop: o.pop === true || undefined,
   };
 }
 

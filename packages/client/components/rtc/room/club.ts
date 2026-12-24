@@ -34,15 +34,17 @@ import type { RoomBuild } from "./rooms";
  * baked on its own, so any of them can be switched in the app: the shader adds
  * up whatever is on. "night" is the moonlight that is always left.
  */
-interface Meta {
+export interface Meta {
   groups: string[];
   colour: Record<string, string>;
+  /** What each layer was divided by to use its whole range */
+  gain?: Record<string, number>;
   pieces: { n: string; i: [number, number] }[];
   marks: ({ n: string; at: [number, number, number] } & Record<string, number | string>)[];
   unit: number;
 }
 
-const COMMON = /* glsl */ `
+export const COMMON = /* glsl */ `
 vec3 film(vec3 x) {
   x = x * (1.0 + x / 9.0) / (1.0 + x) * 1.55;
   return mix(x * 12.92, 1.055 * pow(max(x, vec3(1e-5)), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, x));

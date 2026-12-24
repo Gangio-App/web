@@ -29,6 +29,7 @@ import { type KeybindId, isKeybindKey } from "@revolt/common/lib/keybinds";
 import { type Clip, HOPS, type RoomCharacter, makeCharacter } from "./chibi";
 import { outfitKey, starterOutfit } from "./outfit";
 import { idleScreen } from "./idleScreen";
+import { popSound } from "./popcorn";
 import { LIGHTS, type LightId } from "./lights";
 import { PoolTable, type PoolView } from "./pool/table";
 import type { Hit } from "./pool/physics";
@@ -87,7 +88,7 @@ export interface EngineEvents {
 export type RoomView = "third" | "first";
 
 /** The interaction prompt under the room: sit on a close free seat, get up, or play 8-ball */
-export type RoomHint = "sit" | "stand" | "pool" | null;
+export type RoomHint = "sit" | "stand" | "pool" | "popcorn" | "refund" | null;
 
 /** How close a free seat must be for the "E Sit" prompt (metres) */
 export const SIT_HINT_DISTANCE = 1.6;
@@ -113,7 +114,7 @@ export class RoomEngine {
   private me: Avatar;
   private others = new Map<string, Avatar>();
   private keys = new Set<string>();
-  private target?: { x: number; z: number; seat?: Seat };
+  private target?: { x: number; z: number; seat?: Seat; pop?: boolean };
   private marker: Mesh;
   private raycaster = new Raycaster();
   private floorPlane = new Plane(new Vector3(0, 1, 0), 0);
@@ -259,10 +260,14 @@ export class RoomEngine {
     // a free spot near the door
     const { x, z } = this.room.spawn;
     const spread = () => (Math.random() - 0.5) * 2;
-    Object.assign(this.me.pose, { x: x + spread(), z: z + spread(), anim: "idle", seat: undefined });
+    Object.assign(this.me.pose, { x: x + spread(), z: z + spread(), anim: "idle", seat: undefined, pop: undefined });
     this.collide(this.me.pose);
     this.target = undefined;
-    this.camFocus.set(this.me.pose.x, 1, this.me.pose.z);
+    this.camFocus.set(this.me.pose.x, 1 + this.floorY(this.me.pose.x, this.me.pose.z), this.me.pose.z);
+    if (this.room.look && this.looked !== this.room) {
+      Object.assign(this, this.room.look);
+      this.looked = this.room;
+    }
     this.lastSentPose = "";
     this.me.hop = this.me.was = undefined;
     this.buildTv();
@@ -290,7 +295,7 @@ export class RoomEngine {
 
   /** Which lights can be switched here; empty in rooms without switches */
   get switches(): LightId[] {
-    return this.room.switches?.length ? [...LIGHTS] : [];
+    return this.room.lights ?? (this.room.switches?.length ? [...LIGHTS] : []);
   }
   setLights(off: LightId[]) {
     this.lightsOff = off;
@@ -361,6 +366,28 @@ export class RoomEngine {
     this.camera.position.set(x, t.at.y + d, z);
     this.camera.lookAt(x, t.at.y, z);
   }
+  // ---------- popcorn ----------
+
+  private nearPopcorn() {
+    const c = this.room.popcorn;
+    return !!c && Math.hypot(this.me.pose.x - c.at.x, this.me.pose.z - c.at.z) < 1.15;
+  }
+
+  /** Take a bucket from the snack bar, or give it back */
+  togglePopcorn() {
+    const c = this.room.popcorn;
+    const p = this.me.pose;
+    if (!c || this.me.hop) return;
+    if (p.anim === "sit") this.standUp();
+    this.target = undefined;
+    this.marker.visible = false;
+    this.localEmote = undefined;
+    p.yaw = Math.atan2(c.x - p.x, c.z - p.z);
+    p.pop = p.pop ? undefined : true;
+    if (p.pop) popSound();
+    this.sendNow();
+  }
+
   private nearTable() {
     const t = this.table;
     if (!t) return false;
@@ -418,7 +445,7 @@ export class RoomEngine {
   /** Standing on the room's stage: everyone hears you at full volume */
   get onStage() {
     const st = this.room.stage;
-    return !!st && Math.hypot(this.me.pose.x - st.x, this.me.pose.z - st.z) < st.r;
+    return !!st && onTheStage(st, this.me.pose);
   }
 
   /** The text on the room's sign: the channel name */
@@ -452,7 +479,7 @@ export class RoomEngine {
     this.lastHintCheck = now;
     const t = this.table;
     const free = !!t && t.state.players.includes(null);
-    const hint: RoomHint = t?.playing ? null : sitting ? "stand" : free && this.nearTable() ? "pool" : close ? "sit" : null;
+    const hint: RoomHint = t?.playing ? null : sitting ? "stand" : this.nearPopcorn() ? (this.me.pose.pop ? "refund" : "popcorn") : free && this.nearTable() ? "pool" : close ? "sit" : null;
     if (hint !== this.hintNow) {
       this.hintNow = hint;
       this.events.hint?.(hint);
@@ -510,6 +537,7 @@ export class RoomEngine {
     this.applyTv();
   }
   private tvPage = false;
+  private looked?: RoomBuild;
   private nap?: CanvasTexture;
 
   private applyTv() {
@@ -527,9 +555,10 @@ export class RoomEngine {
       tv.mesh.material = new MeshBasicMaterial({ color: new Color(0, 0, 0), opacity: 0, blending: NoBlending, side: DoubleSide });
     } else {
       this.tvMode = "off";
-      tv.mesh.material = new MeshBasicMaterial({ map: (this.nap ??= idleScreen(this.room.screen!.w / this.room.screen!.h)), toneMapped: false });
+      tv.mesh.material = new MeshBasicMaterial({ map: this.room.idle ?? (this.nap ??= idleScreen(this.room.screen!.w / this.room.screen!.h)), toneMapped: false });
     }
     old.dispose();
+    this.room.setScreen?.(this.tvMode, this.tvVideo?.tex);
     tv.slot.style.visibility = this.tvMode === "page" ? "visible" : "hidden";
   }
 
@@ -642,7 +671,7 @@ export class RoomEngine {
     const seat = this.nearestSeat(this.me.pose.x, this.me.pose.z, 6);
     if (!seat) return;
     this.target = this.frontOf(seat);
-    this.marker.position.set(seat.x, 0.02, seat.z);
+    this.marker.position.set(seat.x, this.floorY(seat.x, seat.z) + 0.02, seat.z);
     this.marker.visible = true;
   }
 
@@ -739,6 +768,7 @@ export class RoomEngine {
       if (document.activeElement !== canvas || e.repeat) return;
       if (isKeybindKey(e, "room_sit")) {
         if (this.hintNow === "pool") this.togglePool();
+        else if (this.hintNow === "popcorn" || this.hintNow === "refund") this.togglePopcorn();
         else this.toggleSit();
       }
       if (this.table?.playing) return;
@@ -874,7 +904,7 @@ export class RoomEngine {
     this.raycaster.setFromCamera(ndc, this.camera);
     let hit: { id: string; d: number } | undefined;
     for (const [id, a] of this.others) {
-      const head = new Vector3(a.char.root.position.x, 0.8, a.char.root.position.z);
+      const head = new Vector3(a.char.root.position.x, a.char.root.position.y + 0.8, a.char.root.position.z);
       const d = this.raycaster.ray.distanceToPoint(head);
       if (d < 0.55 && (!hit || d < hit.d)) hit = { id, d };
     }
@@ -893,8 +923,18 @@ export class RoomEngine {
     const lamp = this.lampAt();
     if (lamp && this.events.light) return this.events.light(lamp.id);
 
-    const p = new Vector3();
-    if (!this.raycaster.ray.intersectPlane(this.floorPlane, p)) return;
+    // the snack bar: walk up and take one
+    const c = this.room.popcorn;
+    if (c && this.raycaster.ray.distanceToPoint(new Vector3(c.x, c.y, c.z)) < 0.4) {
+      if (this.me.pose.anim === "sit") this.standUp();
+      this.localEmote = undefined;
+      this.target = { ...c.at, pop: true };
+      this.marker.position.set(c.at.x, this.floorY(c.at.x, c.at.z) + 0.03, c.at.z);
+      this.marker.visible = true;
+      return;
+    }
+    const p = this.floorAt();
+    if (!p) return;
     // clicked near a seat: go sit there
     const seat = this.nearestSeat(p.x, p.z, 0.7);
     if (this.me.pose.anim === "sit") this.standUp();
@@ -902,8 +942,20 @@ export class RoomEngine {
     const t = seat ? this.frontOf(seat) : { x: p.x, z: p.z };
     if (!seat) this.collide(t);
     this.target = t;
-    this.marker.position.set(t.x, 0.03, t.z);
+    this.marker.position.set(t.x, this.floorY(t.x, t.z) + 0.03, t.z);
     this.marker.visible = true;
+  }
+
+  /** The spot on the floor under the pointer; higher steps are in front of lower ones */
+  private floorAt() {
+    const p = new Vector3();
+    for (const y of [...(this.room.levels ?? [0])].sort((a, b) => b - a)) {
+      this.floorPlane.constant = -y;
+      if (this.raycaster.ray.intersectPlane(this.floorPlane, p) && (!this.room.levels || Math.abs(this.floorY(p.x, p.z) - y) < 0.01)) return p;
+    }
+    // the front of a step
+    this.floorPlane.constant = 0;
+    return this.raycaster.ray.intersectPlane(this.floorPlane, p) ? p : undefined;
   }
 
   /** A lamp under the pointer: switch it */
@@ -973,7 +1025,7 @@ export class RoomEngine {
       const dz = this.target.z - p.z;
       const d = Math.hypot(dx, dz);
       if (d < 0.08) {
-        const seat = this.target.seat;
+        const { seat, pop } = this.target;
         this.target = undefined;
         this.marker.visible = false;
         if (seat && !this.taken(seat)) {
@@ -988,6 +1040,7 @@ export class RoomEngine {
           return;
         }
         p.anim = "idle";
+        if (pop && !p.pop) this.togglePopcorn();
         return;
       }
       const step = Math.min(d, WALK_SPEED * 1.1 * dt);
@@ -1025,12 +1078,13 @@ export class RoomEngine {
       if (now > this.localEmote.until || p.anim === "walk" || p.anim === "run") this.localEmote = undefined;
       else anim = this.localEmote.anim;
     }
-    this.me.char.handsFree?.(!!this.table?.playing || anim === "clap");
+    this.me.char.handsFree?.(!!this.table?.playing || anim === "clap" || !!p.pop);
+    this.me.char.snack?.(!!p.pop);
     this.show(this.me, dt, p.x, p.z, p.yaw, anim, this.events.level(this.selfId), this.room.seats.find((s) => s.id === p.seat));
 
     // send our pose: 10/s while it changes, once a second otherwise
     const sent = { ...p, anim };
-    const key = `${p.x.toFixed(2)},${p.z.toFixed(2)},${p.yaw.toFixed(2)},${anim},${p.seat ?? ""}`;
+    const key = `${p.x.toFixed(2)},${p.z.toFixed(2)},${p.yaw.toFixed(2)},${anim},${p.seat ?? ""},${p.pop ? 1 : 0}`;
     const due = key !== this.lastSentPose ? 1000 / SEND_HZ : 1000;
     if (now - this.lastSent >= due) {
       this.lastSent = now;
@@ -1058,7 +1112,8 @@ export class RoomEngine {
       a.was = seat;
       a.seen = true;
       const playing = !!this.table && this.table.state.players.includes(id);
-      a.char.handsFree?.(playing || anim === "clap");
+      a.char.handsFree?.(playing || anim === "clap" || !!s.pop);
+      a.char.snack?.(!!s.pop);
       // follow the sample with a little damping: corrections glide instead of
       // snapping, and a big jump (a seat, a new room) is taken at once
       const far = Math.hypot(s.x - pos.x, s.z - pos.z) > 2.5 || s.anim === "sit" || !!a.hop;
@@ -1136,7 +1191,7 @@ export class RoomEngine {
       const st = this.room.stage;
       for (const [id, a] of this.others) {
         // whoever stands on the stage is heard everywhere
-        const onStage = st && Math.hypot(a.pose.x - st.x, a.pose.z - st.z) < st.r;
+        const onStage = st && onTheStage(st, a.pose);
         g.set(id, onStage ? 1 : gainForDistance(Math.hypot(a.pose.x - p.x, a.pose.z - p.z)));
       }
       this.events.gains(g);
@@ -1231,6 +1286,8 @@ export class RoomEngine {
     this.css.domElement.remove();
   }
 }
+
+const onTheStage = (st: NonNullable<RoomBuild["stage"]>, p: { x: number; z: number }) => (st.on ? st.on(p.x, p.z) : Math.hypot(p.x - st.x, p.z - st.z) < st.r);
 
 let audio: AudioContext | undefined;
 let lastClick = 0;

@@ -1,7 +1,7 @@
 import { For, Match, Show, Switch, createEffect, createMemo, createSignal, on, onCleanup, onMount } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
-import { RoomEvent, Track } from "livekit-client";
+import { RemoteTrackPublication, RoomEvent, Track } from "livekit-client";
 import { Channel, Message } from "stoat.js";
 import { styled } from "styled-system/jsx";
 
@@ -271,10 +271,12 @@ export default function VoiceRoom(props: {
     const scan = () => {
       const list: { id: string; track: Track }[] = [];
       const all = [lk.localParticipant, ...lk.remoteParticipants.values()];
-      for (const p of all)
-        for (const pub of p.trackPublications.values())
-          if (pub.source === Track.Source.ScreenShare && pub.track && !pub.isMuted)
-            list.push({ id: p.identity, track: pub.track });
+      const pubs = all.flatMap((p) => [...p.trackPublications.values()].filter((x) => x.source === Track.Source.ScreenShare && !x.isMuted).map((pub) => ({ id: p.identity, pub })));
+      // tracks only arrive when asked for, and with the room open there is no
+      // tile to do it; TrackSubscribed brings us back here with the picture
+      const first = pubs[0]?.pub;
+      if (first instanceof RemoteTrackPublication && !first.isDesired) first.setSubscribed(true);
+      for (const { id, pub } of pubs) if (pub.track) list.push({ id, track: pub.track });
       setShares(list);
     };
     const events = [
@@ -438,6 +440,19 @@ export default function VoiceRoom(props: {
                     <Show when={pool()?.state.players.some(Boolean)} fallback={<Trans>Play 8-ball</Trans>}>
                       <Trans>Join the game</Trans>
                     </Show>
+                  </Puff>
+                </Match>
+                <Match when={hint() === "popcorn"}>
+                  <Puff kind="main" type="button" onClick={() => engine()?.togglePopcorn()}>
+                    <Keys id="room_sit" />
+                    <RoomIcon name="popcorn" />
+                    <Trans>Grab some popcorn</Trans>
+                  </Puff>
+                </Match>
+                <Match when={hint() === "refund"}>
+                  <Puff kind="cream" type="button" onClick={() => engine()?.togglePopcorn()}>
+                    <Keys id="room_sit" />
+                    <Trans>Put the popcorn back</Trans>
                   </Puff>
                 </Match>
                 <Match when={hint() === "sit"}>

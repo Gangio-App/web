@@ -16,6 +16,8 @@ export interface Pose {
   anim: Anim;
   /** Seat id while sitting */
   seat?: string;
+  /** Carrying a bucket of popcorn */
+  pop?: boolean;
 }
 
 /** What a character wears. Every field is a short id from `outfit.ts` */

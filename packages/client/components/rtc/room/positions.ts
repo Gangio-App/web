@@ -27,6 +27,7 @@ function blend(a: Pose, b: Pose, f: number): Pose {
     yaw: a.yaw + turn * f,
     anim: moving(b) ? b.anim : f < 0.5 ? a.anim : b.anim,
     seat: f < 0.5 ? a.seat : b.seat,
+    pop: b.pop,
   };
 }
 

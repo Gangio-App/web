@@ -49,7 +49,7 @@ export default function VoiceRoomSettings(props: ChannelSettingsProps) {
   function info(th: RoomTheme) {
     switch (th) {
       case "cinema":
-        return { name: t`Cinema`, text: t`A screening room with tiered seats and a stage. Whoever stands on the stage is heard by everyone.`, icon: "theaters" };
+        return { name: t`Cinema`, text: t`Recliners on steps, a stage, a snack bar and lights you can switch. When someone shares their screen, the film lights up the room. Whoever stands on the stage is heard by everyone.`, icon: "theaters" };
       case "rooftop":
         return { name: t`Rooftop`, text: t`String lights and benches under the open sky`, icon: "location_city" };
       case "campfire":

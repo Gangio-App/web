@@ -4,7 +4,7 @@ import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
 import { RoomIcon, type RoomIconName } from "./icons";
-import { LAMPS, type LightId } from "./lights";
+import { HUES, LAMPS, type LightId, isHue } from "./lights";
 import { Card, Knob, Puff } from "./ui";
 
 const LAVA: Partial<Record<LightId, string>> = { berry: "#ff5fa8", lime: "#5fd98a", ocean: "#3fa7f5", peach: "#ff9440", mini: "#8a5cff" };
@@ -22,13 +22,52 @@ export function LightsMenu(props: { has: LightId[]; off: LightId[]; onChange: (o
 
   const lit = (id: LightId) => !props.off.includes(id);
   const flip = (id: LightId) => props.onChange(lit(id) ? [...props.off, id] : props.off.filter((x) => x !== id));
-  const big = () => (["room", "strings", "pool", "dance", "signs"] as LightId[]).filter((x) => props.has.includes(x));
+  const big = () => props.has.filter((x) => !LAMPS.includes(x));
+  // the cinema: whole moods at once, and a colour for the lines on the walls
+  const cinema = () => props.has.includes("cove");
+  const hue = () => props.off.find(isHue) ?? "";
+  const paint = (id: LightId | "") => props.onChange([...props.off.filter((x) => !isHue(x) && x !== "cove"), ...(id ? [id] : [])]);
+  const MOODS: { id: "house" | "trailers" | "movie" | "party"; icon: RoomIconName; off: LightId[] }[] = [
+    { id: "house", icon: "house", off: [] },
+    { id: "trailers", icon: "trailer", off: ["room"] },
+    { id: "movie", icon: "film", off: ["room", "cove", "sconces", "stage", "signs", "bar", "posters"] },
+    { id: "party", icon: "disco", off: ["room", "sconces", "hue_party"] },
+  ];
+  const same = (a: LightId[], b: LightId[]) => a.length === b.length && a.every((x) => b.includes(x));
+  // a chosen colour stays when the mood changes, except for the party's
+  const kept = (off: LightId[]) => (off.includes("hue_party") ? off : [...off, ...props.off.filter((x) => isHue(x) && x !== "hue_party")]);
+  function mood(id: string) {
+    switch (id) {
+      case "house":
+        return t`House lights`;
+      case "trailers":
+        return t`Trailers`;
+      case "movie":
+        return t`Movie`;
+      default:
+        return t`Party`;
+    }
+  }
   const lamps = () => LAMPS.filter((x) => props.has.includes(x));
 
   function label(id: LightId): { name: string; icon: RoomIconName } {
     switch (id) {
       case "room":
-        return { name: t`Room light`, icon: lit(id) ? "lights" : "dark" };
+        return cinema() ? { name: t`House lights`, icon: "house" } : { name: t`Room light`, icon: lit(id) ? "lights" : "dark" };
+      case "cove":
+        return { name: t`Colour lights`, icon: "neon" };
+      case "stars":
+        return { name: t`Starry ceiling`, icon: "stars" };
+      case "sconces":
+        return { name: t`Wall lamps`, icon: "sconce" };
+      case "aisle":
+        return { name: t`Step lights`, icon: "steps" };
+      case "stage":
+        return { name: t`Stage lights`, icon: "stage" };
+      case "bar":
+        return { name: t`Snack bar`, icon: "popcorn" };
+      case "posters":
+        return { name: t`Posters`, icon: "poster" };
       case "strings":
         return { name: t`String lights`, icon: "strings" };
       case "pool":
@@ -36,7 +75,7 @@ export function LightsMenu(props: { has: LightId[]; off: LightId[]; onChange: (o
       case "dance":
         return { name: t`Dance floor`, icon: "floor" };
       case "signs":
-        return { name: t`Signs`, icon: "sign" };
+        return cinema() ? { name: t`Marquee`, icon: "sign" } : { name: t`Signs`, icon: "sign" };
       case "berry":
         return { name: t`Berry lava lamp`, icon: "lava" };
       case "lime":
@@ -50,11 +89,54 @@ export function LightsMenu(props: { has: LightId[]; off: LightId[]; onChange: (o
     }
   }
 
+  function hueName(id: string) {
+    switch (id) {
+      case "hue_pink":
+        return t`Pink`;
+      case "hue_blue":
+        return t`Blue`;
+      case "hue_mint":
+        return t`Mint`;
+      case "hue_gold":
+        return t`Gold`;
+      default:
+        return t`Violet`;
+    }
+  }
+
   return (
     <Menu ref={card} role="group" aria-label={t`Lights`}>
       <h3>
         <Trans>Lights</Trans>
       </h3>
+      <Show when={cinema()}>
+        <div class="moods">
+          <For each={MOODS}>
+            {(m) => (
+              <button type="button" class="mood" aria-pressed={same(kept(m.off), props.off)} data-on={same(kept(m.off), props.off) ? "" : undefined} onClick={() => props.onChange(kept(m.off))}>
+                <RoomIcon name={m.icon} size={30} />
+                <span>{mood(m.id)}</span>
+              </button>
+            )}
+          </For>
+        </div>
+        <div class="hues" role="group" aria-label={t`Colour lights`}>
+          <For each={HUES}>
+            {(h) => (
+              <button
+                type="button"
+                class="hue"
+                aria-label={hueName(h.id)}
+                aria-pressed={hue() === h.id}
+                data-on={hue() === h.id ? "" : undefined}
+                style={{ "--c": h.colour }}
+                use:floating={{ tooltip: { placement: "top", content: hueName(h.id) } }}
+                onClick={() => paint(h.id)}
+              />
+            )}
+          </For>
+        </div>
+      </Show>
       <For each={big()}>
         {(id) => (
           <button type="button" class="row" role="switch" aria-checked={lit(id)} onClick={() => flip(id)}>
@@ -89,13 +171,15 @@ export function LightsMenu(props: { has: LightId[]; off: LightId[]; onChange: (o
         </div>
       </Show>
       <div class="all">
-        <Puff kind="soft" type="button" onClick={() => props.onChange([...props.has].filter((x) => !LAMPS.includes(x) && x !== "strings"))}>
-          <Trans>Cosy</Trans>
-        </Puff>
-        <Puff kind="soft" type="button" onClick={() => props.onChange([...props.has])}>
+        <Show when={!cinema()}>
+          <Puff kind="soft" type="button" onClick={() => props.onChange([...props.has].filter((x) => !LAMPS.includes(x) && x !== "strings"))}>
+            <Trans>Cosy</Trans>
+          </Puff>
+        </Show>
+        <Puff kind="soft" type="button" onClick={() => props.onChange(kept([...props.has]))}>
           <Trans>All off</Trans>
         </Puff>
-        <Puff kind="main" type="button" onClick={() => props.onChange([])}>
+        <Puff kind="main" type="button" onClick={() => props.onChange(kept([]))}>
           <Trans>All on</Trans>
         </Puff>
       </div>
@@ -119,6 +203,41 @@ const Menu = styled(Card, {
     padding: "16px 12px 18px",
     transformOrigin: "50% 100%",
     "& h3": { padding: "0 8px 8px" },
+    // the cinema's moods, two by two
+    "& .moods": { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", padding: "0 6px" },
+    "& .mood": {
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      gap: "3px",
+      padding: "9px 6px 8px",
+      border: "2.5px solid transparent",
+      borderRadius: "18px",
+      cursor: "pointer",
+      font: "inherit",
+      fontSize: "13px",
+      fontWeight: 900,
+      color: "inherit",
+      background: "#f3e8fb",
+      transition: "transform 0.2s cubic-bezier(.34,1.56,.64,1)",
+      _hover: { transform: "translateY(-2px)" },
+      "&:focus-visible": { outline: "3px solid #7c5cff" },
+      "&[data-on]": { borderColor: "#7c5cff", background: "#e6dcff" },
+    },
+    "& .hues": { display: "flex", justifyContent: "center", gap: "10px", padding: "13px 0 9px" },
+    "& .hue": {
+      width: "28px",
+      height: "28px",
+      border: "3px solid #fff",
+      borderRadius: "50%",
+      cursor: "pointer",
+      background: "var(--c)",
+      boxShadow: "0 0 0 2px #e2d3f3",
+      transition: "transform 0.2s cubic-bezier(.34,1.56,.64,1)",
+      _hover: { transform: "scale(1.12)" },
+      "&[data-on]": { boxShadow: "0 0 0 3px #3b2a5c" },
+      "&:focus-visible": { outline: "3px solid #7c5cff", outlineOffset: "3px" },
+    },
     "& .row": {
       display: "flex",
       alignItems: "center",
