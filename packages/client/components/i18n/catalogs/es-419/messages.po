@@ -15291,3 +15291,163 @@ msgstr ""
 #: components/modal/modals/ImageViewer.tsx
 msgid "Open in browser"
 msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Fade"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Slicked back"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Man bun"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Dreadlocks"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Stubble"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Moustache"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Full beard"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Goatee"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Viking braid"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Samurai"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Street racer"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Ninja"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Mafia boss"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Viking"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Smirk"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Serious"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Big grin"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Katana"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Energy drink"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Dumbbell"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Game controller"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Football"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Electric guitar"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Gold chain"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Dog tags"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Beard"
+msgstr ""
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Around your neck"
+msgstr ""
+
+#: src/interface/CostumeBanner.tsx
+msgid "See {0}"
+msgstr ""
+
+#: src/interface/CostumeBanner.tsx
+msgid "Lacquered armor, a horned helmet and a katana on your back."
+msgstr ""
+
+#: src/interface/CostumeBanner.tsx
+msgid "Fur, leather and iron, with a round shield on your back."
+msgstr ""
+
+#: src/interface/CostumeBanner.tsx
+msgid "Get the costume"
+msgstr ""
+
+#: src/interface/CostumeBanner.tsx
+msgid "Wear it"
+msgstr ""
+
+#: src/interface/CostumeBanner.tsx
+msgid "Take it off"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Pages"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Previous page"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Next page"
+msgstr ""
+
+#: src/interface/Shop.tsx
+msgid "Nothing matches your filters"
+msgstr ""
+
+#: src/interface/ShopFilters.tsx
+msgid "Beards"
+msgstr ""
+
+#: src/interface/ShopFilters.tsx
+msgid "Around the neck"
+msgstr ""
+
+#: src/interface/ShopFilters.tsx
+msgid "Type"
+msgstr ""

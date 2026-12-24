@@ -106,7 +106,8 @@ export function ProfileShowcase(props: {
         <div class="who">
           <strong>{me()?.displayName ?? "gangio"}</strong>
           <span>{me()?.username}</span>
-          <Show when={props.plate}>
+          {/* the message lies over this corner, so with one the nameplate goes on top of it instead */}
+          <Show when={props.plate && !props.message}>
             <div class="plate">
               <PlatePreview src={props.plate} name={me()?.displayName ?? "gangio"} />
             </div>
@@ -114,7 +115,12 @@ export function ProfileShowcase(props: {
         </div>
       </div>
       <Show when={props.message}>
-        <div class="msg">
+        <div class="msg" data-plate={props.plate ? "" : undefined}>
+          <Show when={props.plate}>
+            <div class="row">
+              <PlatePreview src={props.plate} name={me()?.displayName ?? "gangio"} />
+            </div>
+          </Show>
           <Avatar size={Math.round(38 * (props.scale ?? 1))} src={me()?.animatedAvatarURL} fallback={me()?.displayName} frame={props.avatarFrame} />
           <div class="txt">
             <span>
@@ -123,11 +129,13 @@ export function ProfileShowcase(props: {
             </span>
             <p>{t`Look at my new set!`}</p>
           </div>
-          <div class="fake">
-            <Symbol size={18}>add_circle</Symbol>
-            <span class="grow" />
-            <Symbol size={18}>mood</Symbol>
-          </div>
+          <Show when={!props.plate}>
+            <div class="fake">
+              <Symbol size={18}>add_circle</Symbol>
+              <span class="grow" />
+              <Symbol size={18}>mood</Symbol>
+            </div>
+          </Show>
         </div>
       </Show>
     </Show_>
@@ -183,6 +191,9 @@ const Show_ = styled("div", {
       background: "var(--md-sys-color-surface-container)",
       boxShadow: "0 20px 44px -16px rgba(0, 0, 0, 0.75), inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent)",
       zIndex: 6,
+      "&[data-plate]": { width: "calc(330px * var(--s))", padding: "calc(10px * var(--s)) calc(10px * var(--s)) calc(14px * var(--s))" },
+      "& .row": { gridColumn: "1 / -1", "& > div": { width: "100%", maxWidth: "none", height: "calc(58px * var(--s))" } },
+      "&[data-plate] > :nth-child(2)": { marginLeft: "calc(6px * var(--s))" },
       "& .txt span": { display: "flex", alignItems: "baseline", gap: "8px" },
       "& .txt b": { fontSize: "calc(14.5px * var(--s))", color: "var(--md-sys-color-on-surface)" },
       "& .txt small": { fontSize: "calc(12px * var(--s))", color: "var(--md-sys-color-on-surface-variant)" },

@@ -36,6 +36,9 @@ export interface Outfit {
   eyewear: string;
   /** Something to carry; put away while playing */
   hand: string;
+  beard: string;
+  /** Chains and such */
+  neck: string;
 }
 
 export type RoomTheme = "lounge" | "cinema" | "rooftop" | "campfire";

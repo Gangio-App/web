@@ -10423,6 +10423,30 @@ msgid "Reject friend request"
 msgstr "İsteği reddet"
 
 #: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "GangioDFVR: only your voice gets through"
+msgstr "GangioDFVR: yalnızca sesin geçer"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Say something and watch the bar move, then stop to hear how you sound."
+msgstr "Bir şey söyle ve çubuğu izle, sonra durdurup sesini dinle."
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Listen back"
+msgstr "Kaydı dinle"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "What others hear, and what your microphone picked up."
+msgstr "Başkalarının duyduğu ve mikrofonunun aldığı ses."
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Others hear"
+msgstr "Duyulan"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Original"
+msgstr "Orijinal"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
 msgid "Release delay"
 msgstr "Bırakma gecikmesi"
 
@@ -16582,26 +16606,162 @@ msgstr "İndir"
 msgid "Open in browser"
 msgstr "Tarayıcıda aç"
 
-#: components/app/interface/settings/user/voice/VoiceSettings.tsx
-msgid "GangioDFVR: only your voice gets through"
-msgstr "GangioDFVR: yalnızca sesin geçer"
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Fade"
+msgstr "Fade kesim"
 
-#: components/app/interface/settings/user/voice/VoiceSettings.tsx
-msgid "Say something and watch the bar move, then stop to hear how you sound."
-msgstr "Bir şey söyle ve çubuğu izle, sonra durdurup sesini dinle."
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Slicked back"
+msgstr "Geriye yatık"
 
-#: components/app/interface/settings/user/voice/VoiceSettings.tsx
-msgid "Listen back"
-msgstr "Kaydı dinle"
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Man bun"
+msgstr "Topuz"
 
-#: components/app/interface/settings/user/voice/VoiceSettings.tsx
-msgid "What others hear, and what your microphone picked up."
-msgstr "Başkalarının duyduğu ve mikrofonunun aldığı ses."
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Dreadlocks"
+msgstr "Rasta"
 
-#: components/app/interface/settings/user/voice/VoiceSettings.tsx
-msgid "Others hear"
-msgstr "Duyulan"
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Stubble"
+msgstr "Kirli sakal"
 
-#: components/app/interface/settings/user/voice/VoiceSettings.tsx
-msgid "Original"
-msgstr "Orijinal"
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Moustache"
+msgstr "Bıyık"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Full beard"
+msgstr "Gür sakal"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Goatee"
+msgstr "Keçi sakalı"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Viking braid"
+msgstr "Viking örgüsü"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Samurai"
+msgstr "Samuray"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Street racer"
+msgstr "Sokak yarışçısı"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Ninja"
+msgstr "Ninja"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Mafia boss"
+msgstr "Mafya babası"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Viking"
+msgstr "Viking"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Smirk"
+msgstr "Çapkın gülüş"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Serious"
+msgstr "Ciddi"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Big grin"
+msgstr "Sırıtış"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Katana"
+msgstr "Katana"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Energy drink"
+msgstr "Enerji içeceği"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Dumbbell"
+msgstr "Dambıl"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Game controller"
+msgstr "Oyun kolu"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Football"
+msgstr "Futbol topu"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Electric guitar"
+msgstr "Elektro gitar"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Gold chain"
+msgstr "Altın zincir"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Dog tags"
+msgstr "Künye"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Beard"
+msgstr "Sakal"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Around your neck"
+msgstr "Boynunda"
+
+#: src/interface/CostumeBanner.tsx
+msgid "See {0}"
+msgstr "{0} ürününe bak"
+
+#: src/interface/CostumeBanner.tsx
+msgid "Lacquered armor, a horned helmet and a katana on your back."
+msgstr "Cilalı zırh, boynuzlu miğfer ve sırtında bir katana."
+
+#: src/interface/CostumeBanner.tsx
+msgid "Fur, leather and iron, with a round shield on your back."
+msgstr "Kürk, deri ve demir, sırtında da yuvarlak bir kalkan."
+
+#: src/interface/CostumeBanner.tsx
+msgid "Get the costume"
+msgstr "Kostümü al"
+
+#: src/interface/CostumeBanner.tsx
+msgid "Wear it"
+msgstr "Giy"
+
+#: src/interface/CostumeBanner.tsx
+msgid "Take it off"
+msgstr "Çıkar"
+
+#: src/interface/Shop.tsx
+msgid "Pages"
+msgstr "Sayfalar"
+
+#: src/interface/Shop.tsx
+msgid "Previous page"
+msgstr "Önceki sayfa"
+
+#: src/interface/Shop.tsx
+msgid "Next page"
+msgstr "Sonraki sayfa"
+
+#: src/interface/Shop.tsx
+msgid "Nothing matches your filters"
+msgstr "Filtrelerine uyan bir şey yok"
+
+#: src/interface/ShopFilters.tsx
+msgid "Beards"
+msgstr "Sakallar"
+
+#: src/interface/ShopFilters.tsx
+msgid "Around the neck"
+msgstr "Boyunda"
+
+#: src/interface/ShopFilters.tsx
+msgid "Type"
+msgstr "Tür"

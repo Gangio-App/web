@@ -163,7 +163,7 @@ export function CharacterPicture(props: {
         if (!o) return;
         let live = true;
         onCleanup(() => (live = false));
-        void thumbs.get({ ...o, face: p.face, eyewear: "none", hand: "none" }, "face", "close").then((u) => live && u && setPic(u));
+        void thumbs.get({ ...o, face: p.face, eyewear: "none", beard: "none", hand: "none" }, "face", "close").then((u) => live && u && setPic(u));
       }),
     );
     return (

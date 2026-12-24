@@ -4,7 +4,7 @@ import { LONG, type RoomCharacter, makeCharacter } from "./chibi";
 import type { Anim, Outfit } from "./types";
 
 /** Hats that stand far above the head */
-const TALL = ["bunny", "witch", "party", "astro", "halo", "crown"];
+const TALL = ["bunny", "witch", "party", "astro", "halo", "crown", "samurai", "viking"];
 /** Where the camera looks and how far it stands back, so all of it fits */
 const NORMAL = { y: 0.76, z: 3.75 };
 const ROOMY = { y: 0.88, z: 4.5 };

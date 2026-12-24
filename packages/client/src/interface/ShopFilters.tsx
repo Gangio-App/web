@@ -33,6 +33,8 @@ const PRICES: Record<string, [number, number]> = {
 export type Sort = "featured" | "low" | "high" | "rarity";
 export type Filters = {
   kind?: string;
+  /** What a voice room item is for: a hat, glasses, … */
+  part?: string;
   colors: ShopColor[];
   rarity?: ShopItem["rarity"];
   price?: string;
@@ -40,7 +42,7 @@ export type Filters = {
   sort: Sort;
 };
 export const NO_FILTERS: Filters = { colors: [], sort: "featured" };
-export const filtering = (f: Filters) => !!(f.kind || f.colors.length || f.rarity || f.price || f.owned !== undefined);
+export const filtering = (f: Filters) => !!(f.kind || f.part || f.colors.length || f.rarity || f.price || f.owned !== undefined);
 
 /** Name fonts, effects and colors are one category to people */
 export const kindOf = (item: ShopItem) => (item.type.startsWith("name_") ? "names" : item.type);
@@ -51,6 +53,7 @@ export const fold = (text: string) =>
 
 export function passes(item: ShopItem, f: Filters, price: number, owned: boolean, balance: number) {
   if (f.kind && kindOf(item) !== f.kind) return false;
+  if (f.part && (item.type !== "room_item" || item.id.split("-")[1] !== f.part)) return false;
   if (f.rarity && item.rarity !== f.rarity) return false;
   if (f.owned !== undefined && owned !== f.owned) return false;
   if (f.colors.length && !f.colors.some((c) => item.colors?.includes(c))) return false;
@@ -115,6 +118,22 @@ export function useShopWords() {
           return t`Typing Vibes`;
       }
     },
+    part(p: string) {
+      switch (p) {
+        case "top":
+          return t`Costumes`;
+        case "hat":
+          return t`Hats`;
+        case "eyewear":
+          return t`Glasses`;
+        case "beard":
+          return t`Beards`;
+        case "neck":
+          return t`Around the neck`;
+        default:
+          return t`In your hand`;
+      }
+    },
     rarity(r: ShopItem["rarity"]) {
       switch (r) {
         case "common":
@@ -151,11 +170,12 @@ export function useShopWords() {
 }
 
 const KINDS = ["bundle", "frame", "profile_frame", "nameplate", "profile_effect", "names", "vibe", "room_item"];
+export const PARTS = ["top", "hat", "eyewear", "beard", "neck", "hand"] as const;
 const RARITIES: ShopItem["rarity"][] = ["common", "rare", "epic", "legendary", "mythic"];
 const SORTS: Sort[] = ["featured", "low", "high", "rarity"];
 
-/** Filters above the shop's items; `kinds` adds the category, which the shop's own tabs already pick */
-export function FilterBar(props: { value: Filters; kinds?: boolean; onChange: (next: Filters) => void }) {
+/** Filters above the shop's items; `kinds` adds the category, which the shop's own tabs already pick, and `parts` what a voice room item is for */
+export function FilterBar(props: { value: Filters; kinds?: boolean; parts?: boolean; onChange: (next: Filters) => void }) {
   const { t } = useLingui();
   const words = useShopWords();
   const [open, setOpen] = createSignal<string>();
@@ -252,7 +272,10 @@ export function FilterBar(props: { value: Filters; kinds?: boolean; onChange: (n
         </For>
       </div>
       <Show when={props.kinds}>
-        <Pick id="kind" label={t`Category`} value={props.value.kind} options={KINDS} name={words.kind} onPick={(kind) => set({ kind })} />
+        <Pick id="kind" label={t`Category`} value={props.value.kind} options={KINDS} name={words.kind} onPick={(kind) => set({ kind, part: undefined })} />
+      </Show>
+      <Show when={props.parts || props.value.kind === "room_item" || props.value.part}>
+        <Pick id="part" label={t`Type`} value={props.value.part} options={[...PARTS]} name={words.part} onPick={(part) => set({ part })} />
       </Show>
       <Pick
         id="price"

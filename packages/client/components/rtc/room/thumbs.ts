@@ -15,9 +15,13 @@ const VIEWS: Partial<Record<keyof Outfit, [y: number, distance: number, yaw: num
   shoes: [0.14, 1.15, 0.5],
   extra: [0.66, 3.0, 2.6],
   hand: [0.6, 1.95, 0.25, -0.3],
+  beard: [0.82, 2.1, 0.3],
+  neck: [0.62, 1.6, 0.15],
 };
 /** Balloons, wands and such reach far above the hand */
 const LONG_VIEW: [number, number, number, number] = [0.72, 2.7, 0.25, -0.25];
+/** The whole body with horns on top */
+const TALL_VIEW: [number, number, number] = [0.86, 4.0, 0.3];
 /** Only the eyes and the mouth, for a tiny picture */
 const CLOSE_VIEW: [number, number, number] = [0.87, 1.6, 0];
 
@@ -66,7 +70,7 @@ export class Thumbs {
       if (this.dead) return;
       for (let i = 0; i < 12; i++) c.update(0.1, "idle", 0);
       const far = part === "hand" && LONG.includes(outfit.hand as string);
-      const [y, d, yaw, x = 0] = (whole === "close" ? CLOSE_VIEW : whole ? undefined : far ? LONG_VIEW : VIEWS[part]) ?? [0.72, 3.4, 0.3];
+      const [y, d, yaw, x = 0] = (whole === "close" ? CLOSE_VIEW : whole ? undefined : far ? LONG_VIEW : VIEWS[part]) ?? (["samurai", "viking"].includes(outfit.hat) ? TALL_VIEW : [0.72, 3.4, 0.3]);
       c.root.rotation.y = yaw;
       this.camera.position.set(x, y + 0.06, d);
       this.camera.lookAt(x, y, 0);

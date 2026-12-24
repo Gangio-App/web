@@ -8,8 +8,8 @@ import { type ShopItem, roomOutfits } from "@revolt/common/lib/gangio";
 import { loadChibi } from "@revolt/rtc/room/chibi";
 import { RoomIcon } from "@revolt/rtc/room/icons";
 import { Mirror } from "@revolt/rtc/room/mirror";
-import { cleanOutfit, pieceOf, starterOutfit } from "@revolt/rtc/room/outfit";
-import type { Anim, Outfit } from "@revolt/rtc/room/types";
+import { cleanOutfit, dress, starterOutfit } from "@revolt/rtc/room/outfit";
+import type { Anim } from "@revolt/rtc/room/types";
 import { Puff, Tray } from "@revolt/rtc/room/ui";
 import { useState } from "@revolt/state";
 import { CircularProgress } from "@revolt/ui";
@@ -52,12 +52,7 @@ export default function RoomItemStage(props: {
   const look = () => {
     const base = mine();
     if (!base) return;
-    const wearing: Outfit = { ...base };
-    for (const id of [...props.also, props.item.id]) {
-      const piece = pieceOf(id);
-      if (piece) Object.assign(wearing, { [piece.slot]: piece.id });
-    }
-    return wearing;
+    return [...props.also, props.item.id].reduce(dress, base);
   };
 
   createEffect(

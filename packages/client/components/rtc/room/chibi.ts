@@ -20,6 +20,7 @@ import {
   SkinnedMesh,
   type Texture,
   Vector3,
+  Vector4,
   VectorKeyframeTrack,
 } from "three";
 
@@ -78,7 +79,7 @@ let pack: Pack<Meta> | undefined;
 let clips: AnimationClip[] = [];
 const HELD = new Map<string, Quaternion>();
 /** These are long, so the arm leans them away from the hair */
-export const LONG = ["balloon", "wand", "glowstick", "lollipop"];
+export const LONG = ["balloon", "wand", "glowstick", "lollipop", "katana", "guitar"];
 let loading: Promise<void> | undefined;
 
 /** Load the model once; rooms wait for this before placing people */
@@ -126,10 +127,21 @@ const SHOULDER = [0.096, 0.374];
 const ARM = [0.16, -0.112];
 const ARM2 = ARM[0] ** 2 + ARM[1] ** 2;
 
+/** Costumes with gloves: no skin on the arms at all */
+const GLOVES = ["astro", "knight", "samurai", "racer", "ninja"];
+/** Costumes with something on the back already */
+const BACK = ["samurai", "ninja", "viking"];
+/** Hats that cover the whole head: no hair or beard comes out, some bring a little of their own */
+export const FULL = ["racer", "ninja"];
+/** Hair that is only on top. A fedora would hide all but a stray patch of it, so neatly combed hair shows instead */
+const TOP_HAIR = ["short", "fade", "slick", "manbun", "mohawk"];
+/** How far a chain moves out to lie on this top; on other costumes there is no room for one */
+export const NECK: Record<string, number> = { tee: 0, tank: -0.004, sweater: 0.003, hoodie: 0.008, jacket: 0.021, suit: 0.007, sailor: 0.016, bunny: 0.004, frog: 0.007, witch: 0.026 };
+
 /** Skin under the clothes. Sleeve and leg lengths follow the models */
 function covered(o: Outfit): Test {
   const costume = COSTUMES.includes(o.top);
-  const sleeve = o.top === "tank" ? -1 : o.top === "tee" ? 0.42 : o.top === "bunny" ? 0.42 : o.top === "astro" || o.top === "knight" ? 9 : 0.8;
+  const sleeve = o.top === "tank" ? -1 : ["tee", "bunny", "viking"].includes(o.top) ? 0.42 : GLOVES.includes(o.top) ? 9 : 0.8;
   const bare = costume ? ["sailor", "bunny", "witch"].includes(o.top) : o.bottom === "skirt";
   const cuff = costume ? 0.09 : o.bottom === "shorts" ? 0.155 : 0.1;
   return (x, y) => {
@@ -146,24 +158,41 @@ function covered(o: Outfit): Test {
 function underHat(hat: string): { test: Test; any: boolean } | undefined {
   if (hat === "cap" || hat === "beanie") return { test: (_x, y, z) => y - 0.8 + (0.22 - z) * 0.32 > 0.005, any: false };
   if (hat === "witch") return { test: (_x, y) => y > 0.885, any: false };
-  if (hat === "frog" || hat === "astro") {
-    const g = 0.05;
-    return { test: (x, y, z) => (x / (0.282 + g)) ** 2 + (z / (0.246 + g)) ** 2 + ((y - 0.655) / (0.25 + g)) ** 2 > 1 && y > 0.45, any: true };
-  }
+  /** Further than g from the head */
+  const out = (g: number, x: number, y: number, z: number) => (x / (0.282 + g)) ** 2 + (z / (0.246 + g)) ** 2 + ((y - 0.655) / (0.25 + g)) ** 2 > 1;
+  if (hat === "frog" || hat === "astro") return { test: (x, y, z) => out(0.05, x, y, z) && y > 0.45, any: true };
+  if (hat === "samurai") return { test: (x, y, z) => y > 0.8 || (y > (z < 0.1 ? 0.54 : 0.74) && out(0.045, x, y, z)), any: true };
+  if (hat === "viking") return { test: (x, y, z) => y > 0.8 || (y > 0.765 && out(0.055, x, y, z)), any: true };
+  if (hat === "mafia") return { test: (x, y) => y > 0.785 - x * 0.12, any: true };
+  if (FULL.includes(hat)) return { test: () => true, any: true };
   return undefined;
 }
 
 // ---------- the character ----------
 
-/** Adds per-vertex roughness and glow, and the drawn face */
+/** Adds per-vertex roughness and glow, the drawn face with its stubble, and cloth that waves */
+const NOISE = `float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = smoothstep(0.0, 1.0, fract(p));
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}`;
+
 function surface(mat: MeshStandardMaterial, u: Record<string, { value: unknown }>, face: boolean) {
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader
-      .replace("#include <common>", "#include <common>\nattribute vec3 surf;\nvarying vec3 vSurf;\nvarying vec3 vRest;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvSurf = surf;\nvRest = position;");
+      .replace("#include <common>", "#include <common>\nattribute vec3 surf;\nvarying vec3 vSurf;\nvarying vec3 vRest;\nuniform float uTime;")
+      .replace("#include <begin_vertex>", `#include <begin_vertex>
+vSurf = surf;
+vRest = position;
+${
+  face
+    ? `float flow = max(0.0, -surf.z);
+transformed += flow * vec3(0.0, sin(uTime * 5.2 - position.x * 13.0) * 0.042, cos(uTime * 4.1 - position.x * 10.0) * 0.034);`
+    : ""
+}`);
     s.fragmentShader = s.fragmentShader
-      .replace("#include <common>", `#include <common>\nvarying vec3 vSurf;\nvarying vec3 vRest;\n${face ? "uniform sampler2D uFace;\nuniform float uBlink;\nuniform float uTalk;" : ""}`)
+      .replace("#include <common>", `#include <common>\nvarying vec3 vSurf;\nvarying vec3 vRest;\n${face ? "uniform sampler2D uFace;\nuniform float uBlink;\nuniform float uTalk;\nuniform vec4 uStubble;\n" + NOISE : ""}`)
       .replace(
         "#include <color_fragment>",
         `#include <color_fragment>
@@ -175,6 +204,16 @@ ${
   if (c.x > 0.0 && c.x < 1.0 && c.y > 0.003 && c.y < 0.997) {
     float row = px.y > 1368.0 && abs(px.x - 1024.0) < 120.0 ? 2.0 * step(0.5, uTalk) : uBlink;
     diffuseColor.rgb = texture2D(uFace, vec2(c.x, (row + c.y) / 3.0)).rgb;
+  }
+  if (uStubble.a > 0.0) {
+    float ax = abs(vRest.x);
+    float line = 0.541 + 0.124 * pow(clamp((ax - 0.15) / 0.15, 0.0, 1.0), 1.7);
+    float a = smoothstep(0.0, 0.03, line - vRest.y);
+    a *= smoothstep(0.75, 1.35, length(vec2(vRest.x / 0.05, (vRest.y - 0.548) / 0.018)));
+    a = max(a, 0.9 * smoothstep(1.35, 0.35, length(vec2(vRest.x / 0.062, (vRest.y - 0.5685 + ax * 0.12) / 0.0085))));
+    // dots up close, an even shade from further away
+    float dots = smoothstep(0.38, 0.68, mix(noise(vRest.xy * 640.0), 0.5, clamp(fwidth(vRest.y) * 700.0, 0.0, 1.0)));
+    diffuseColor.rgb = mix(diffuseColor.rgb, uStubble.rgb, a * smoothstep(-0.02, 0.07, vRest.z) * uStubble.a * (0.24 + 0.36 * dots));
   }
 }`
     : ""
@@ -195,7 +234,7 @@ class ChibiCharacter implements RoomCharacter {
   private actions = new Map<string, AnimationAction>();
   private current?: AnimationAction;
   private currentName = "";
-  private uniforms = { uFace: { value: undefined as unknown as Texture }, uBlink: { value: 0 }, uTalk: { value: 0 } };
+  private uniforms = { uFace: { value: undefined as unknown as Texture }, uBlink: { value: 0 }, uTalk: { value: 0 }, uTime: { value: 0 }, uStubble: { value: new Vector4() } };
   private skin = new MeshStandardMaterial({ vertexColors: true });
   private glass = new MeshPhysicalMaterial({ vertexColors: true, transparent: true, depthWrite: false });
   private meshes: SkinnedMesh[] = [];
@@ -254,6 +293,8 @@ class ChibiCharacter implements RoomCharacter {
     this.build();
     this.uniforms.uFace.value?.dispose();
     this.uniforms.uFace.value = faceTexture(o);
+    const { r, g, b } = new Color(o.hairColor).lerp(new Color("#241815"), 0.65);
+    this.uniforms.uStubble.value.set(r, g, b, o.beard === "stubble" ? 1 : 0);
   }
 
   get ready() {
@@ -270,18 +311,26 @@ class ChibiCharacter implements RoomCharacter {
   private build() {
     const o = this.outfit;
     const costume = COSTUMES.includes(o.top);
+    const combed = o.hat === "mafia" && TOP_HAIR.includes(o.hair);
+    const onHead = [
+      "head",
+      !combed && `hair_${o.hair}`,
+      `hat_${o.hat}`,
+      `tails_${o.hat}`,
+      `eyes_${o.eyewear}`,
+      (combed || (o.hat !== "mafia" && o.hair !== "none")) && `under_${o.hat}`,
+      !FULL.includes(o.hat) && `beard_${o.beard}`,
+    ];
     const want = this.headOnly
-      ? ["head", `hair_${o.hair}`, `hat_${o.hat}`, `eyes_${o.eyewear}`]
+      ? onHead
       : [
-          "head",
+          ...onHead,
           "body",
-          `hair_${o.hair}`,
           `top_${o.top}`,
           !costume && `bottom_${o.bottom}`,
           !costume && `shoes_${o.shoes}`,
-          `hat_${o.hat}`,
-          `extra_${o.extra}`,
-          `eyes_${o.eyewear}`,
+          !(BACK.includes(o.top) && o.extra !== "scarf") && `extra_${o.extra}`,
+          o.top in NECK && `neck_${o.neck}`,
           !this.free && `hand_${o.hand}`,
         ];
     const { parts, unit } = pack!.meta;
@@ -309,6 +358,14 @@ class ChibiCharacter implements RoomCharacter {
     for (const p of chosen) {
       const [v0, n] = p.v;
       for (let i = 0; i < n * 3; i++) pos[at * 3 + i] = P[v0 * 3 + i] * unit;
+      const push = p.n.startsWith("neck_") ? NECK[o.top] : 0;
+      if (push)
+        for (let v = at; v < at + n; v++) {
+          const [x, z] = [pos[v * 3], pos[v * 3 + 2] + 0.004];
+          const r = Math.hypot(x, z) || 1;
+          pos[v * 3] += (x / r) * push;
+          pos[v * 3 + 2] += (z / r) * push;
+        }
       nor.set(N.subarray(v0 * 3, (v0 + n) * 3) as Int8Array, at * 3);
       bone.set(A.array("skin").subarray(v0 * 4, (v0 + n) * 4) as Uint8Array, at * 4);
       wei.set(A.array("weight").subarray(v0 * 4, (v0 + n) * 4) as Uint8Array, at * 4);
@@ -317,9 +374,11 @@ class ChibiCharacter implements RoomCharacter {
         c.set(tinted ? tint[tinted] : hex);
         if (bright) c.multiplyScalar(bright);
         const face = p.n === "head" && gi === 0 ? 1 : 0;
+        const waves = p.n.startsWith("tails_");
         for (let v = at + first; v < at + first + count; v++) {
           col.set([c.r, c.g, c.b], v * 3);
-          surf.set([rough, glow, face], v * 3);
+          // below zero: how much it waves, more towards the end
+          surf.set([rough, glow, waves ? -Math.min(1, Math.max(0, (pos[v * 3] - 0.12) / 0.36)) : face], v * 3);
         }
         if (opacity < 1) {
           alpha = opacity;
@@ -399,6 +458,7 @@ class ChibiCharacter implements RoomCharacter {
         if (q) b.quaternion.slerp(q, this.carry);
       }
 
+    this.uniforms.uTime.value += dt * (anim === "run" ? 2 : anim === "walk" ? 1.4 : 1);
     // lips move while they talk, a few times a second
     this.talk += dt * (speaking > 0.05 ? 1 : 0);
     this.uniforms.uTalk.value = speaking > 0.05 && Math.sin(this.talk * 21) + Math.sin(this.talk * 13) > -0.2 ? 1 : 0;

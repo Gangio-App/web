@@ -13,8 +13,10 @@ import { useNavigate } from "@revolt/routing";
 import { useState } from "@revolt/state";
 
 import { RoomIcon, type RoomIconName } from "./icons";
+import { FULL, NECK } from "./chibi";
 import { Mirror } from "./mirror";
 import {
+  BEARDS,
   BOTTOMS,
   CLOTH_COLORS,
   COSTUMES,
@@ -26,10 +28,13 @@ import {
   HAIR_COLORS,
   HANDS,
   HATS,
+  NECKS,
   SHOES,
   SKINS,
+  SLOTS,
   TOPS,
   shopItemFor,
+  wearTop,
 } from "./outfit";
 import { Thumbs } from "./thumbs";
 import type { Outfit } from "./types";
@@ -88,7 +93,7 @@ export function OutfitPanel(props: {
   };
   const price = (n: number) => Math.round(n * (1 - (shop()?.genesis_discount ?? 0)));
   const missing = () =>
-    (["top", "hat", "eyewear", "hand"] as const).map((k) => ({ k, v: draft()[k], lock: locked(k, draft()[k]) })).filter((x) => x.lock);
+    SLOTS.map((k) => ({ k, v: draft()[k], lock: locked(k, draft()[k]) })).filter((x) => x.lock);
 
   function buy() {
     const m = missing()[0];
@@ -115,7 +120,9 @@ export function OutfitPanel(props: {
     onCleanup(() => mirror?.dispose());
   });
 
-  const set = <K extends keyof Outfit>(k: K, v: Outfit[K]) => put({ ...draft(), [k]: v });
+  /** What they would look like with this on */
+  const wearing = (k: keyof Outfit, v: string) => (k === "top" ? wearTop(draft(), v as Outfit["top"]) : ({ ...draft(), [k]: v } as Outfit));
+  const set = <K extends keyof Outfit>(k: K, v: Outfit[K]) => put(wearing(k, v as string));
   const put = (next: Outfit) => {
     setDraft(next);
     setError("");
@@ -154,6 +161,8 @@ export function OutfitPanel(props: {
       eyewear: Math.random() < 0.6 ? "none" : free("eyewear", EYEWEAR),
       hand: Math.random() < 0.5 ? "none" : free("hand", HANDS),
       extra: Math.random() < 0.6 ? "none" : any(EXTRAS),
+      beard: Math.random() < 0.7 ? "none" : free("beard", BEARDS),
+      neck: Math.random() < 0.7 ? "none" : free("neck", NECKS),
     });
     mirror?.play("cheer", 1.1);
   }
@@ -309,6 +318,56 @@ export function OutfitPanel(props: {
         return t`Tulips`;
       case "paw":
         return t`Cat paw`;
+      case "fade":
+        return t`Fade`;
+      case "slick":
+        return t`Slicked back`;
+      case "manbun":
+        return t`Man bun`;
+      case "dreads":
+        return t`Dreadlocks`;
+      case "stubble":
+        return t`Stubble`;
+      case "moustache":
+        return t`Moustache`;
+      case "full":
+        return t`Full beard`;
+      case "goatee":
+        return t`Goatee`;
+      case "braid":
+        return t`Viking braid`;
+      case "samurai":
+        return t`Samurai`;
+      case "racer":
+        return t`Street racer`;
+      case "ninja":
+        return t`Ninja`;
+      case "mafia":
+        return t`Mafia boss`;
+      case "viking":
+        return t`Viking`;
+      case "smirk":
+        return t`Smirk`;
+      case "firm":
+        return t`Serious`;
+      case "grin":
+        return t`Big grin`;
+      case "katana":
+        return t`Katana`;
+      case "energy":
+        return t`Energy drink`;
+      case "dumbbell":
+        return t`Dumbbell`;
+      case "controller":
+        return t`Game controller`;
+      case "football":
+        return t`Football`;
+      case "guitar":
+        return t`Electric guitar`;
+      case "goldchain":
+        return t`Gold chain`;
+      case "dogtags":
+        return t`Dog tags`;
       default:
         return v;
     }
@@ -319,13 +378,15 @@ export function OutfitPanel(props: {
     // the piece on you, without the things that would hide it
     createEffect(() => {
       const d = draft();
-      const o: Outfit = { ...d, hand: "none", [p.k]: p.v };
+      const o: Outfit = { ...wearing(p.k, p.v), ...(p.k !== "hand" && { hand: "none" }) };
       if (p.k === "hair") o.hat = "none";
-      if (p.k === "face") o.eyewear = "none";
+      if (p.k === "face") o.eyewear = o.beard = "none";
+      if ((p.k === "face" || p.k === "beard") && FULL.includes(o.hat)) o.hat = "none";
+      if (p.k === "neck" && !(o.top in NECK)) o.top = "tee";
       if ((p.k === "bottom" || p.k === "shoes") && COSTUMES.includes(d.top)) o.top = "tee";
       let live = true;
       onCleanup(() => (live = false));
-      const wait = setTimeout(() => void thumbs.get(o, p.k).then((u) => live && u && setSrc(u)), 60);
+      const wait = setTimeout(() => void thumbs.get(o, p.k, p.k === "top" && COSTUMES.includes(p.v)).then((u) => live && u && setSrc(u)), 60);
       onCleanup(() => clearTimeout(wait));
     });
     const lock = () => locked(p.k, p.v);
@@ -423,6 +484,10 @@ export function OutfitPanel(props: {
         <Show when={tab() === "hair"}>
           <Swatches list={HAIR_COLORS} k="hairColor" label={t`Colour`} />
           <Tiles k="hair" list={HAIRS} />
+          <span class="label">
+            <Trans>Beard</Trans>
+          </span>
+          <Tiles k="beard" list={BEARDS} />
         </Show>
         <Show when={tab() === "clothes"}>
           <span class="label">
@@ -458,6 +523,10 @@ export function OutfitPanel(props: {
         </Show>
         <Show when={tab() === "extra"}>
           <Tiles k="extra" list={EXTRAS} />
+          <span class="label">
+            <Trans>Around your neck</Trans>
+          </span>
+          <Tiles k="neck" list={NECKS} />
         </Show>
       </div>
       <footer>

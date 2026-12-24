@@ -19,6 +19,7 @@ import { effectPoster, profileEffectOf, profileFrameOf } from "@revolt/common/li
 import { ProfileEffectOverlay } from "@revolt/app/interface/ProfileEffect";
 import { ProfileFrameOverlay } from "@revolt/app/interface/ProfileFrame";
 import { RoomItemArt, roomSlot } from "../../../src/interface/ShopRoomItems";
+import { showTogether } from "../../rtc/room/outfit";
 
 /** It brings the 3D code, so it comes in when a room item is opened */
 const RoomItemStage = lazy(() => import("./RoomItemStage"));
@@ -336,11 +337,15 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
       (i.tags ?? []).filter((x) => props.item.tags?.includes(x)).length;
     const best = new Map<string, ShopItem>();
     for (const i of props.profile.items) {
-      if (i.type !== "room_item" || roomSlot(i) === roomSlot(props.item)) continue;
+      if (i.type !== "room_item" || !showTogether(i.id, props.item.id)) continue;
       const now = best.get(roomSlot(i));
       if (!now || kin(i) > kin(now)) best.set(roomSlot(i), i);
     }
-    return [...best.values()].sort((a, b) => kin(b) - kin(a));
+    // all of them can be tried on at once, so they have to go with each other too
+    const picks: ShopItem[] = [];
+    for (const i of [...best.values()].sort((a, b) => kin(b) - kin(a)))
+      if (picks.length < 3 && picks.every((p) => showTogether(p.id, i.id))) picks.push(i);
+    return picks;
   };
 
   const message = () =>

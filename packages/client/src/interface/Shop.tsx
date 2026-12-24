@@ -53,15 +53,16 @@ import { useNavigate, useParams, useSearchParams } from "@revolt/routing";
 import { tilt } from "./GenesisShowcase";
 import { DailyCoins, EarnCoins, EarnHero, type EarnActions, useEarnText } from "./EarnCoins";
 import { ShopBar, ShopTabs } from "./ShopBar";
-import { FilterBar, NO_FILTERS, type Filters, type ShopColor, filtering, fold, kindOf, passes, sorted, useShopWords } from "./ShopFilters";
+import { FilterBar, NO_FILTERS, PARTS, type Filters, type ShopColor, filtering, fold, kindOf, passes, sorted, useShopWords } from "./ShopFilters";
 import { SceneArt, ShopHero } from "./ShopHero";
 import { BundlePage, BundleSection, BundleTile, ProfileShowcase, bundleItems, bundlePrice } from "./ShopBundles";
+import { COSTUME_BANNERS, CostumeBanner } from "./CostumeBanner";
 import { HelmetBand } from "./ShopHelmets";
 import { RoomBand, RoomItemArt, roomSlot } from "./ShopRoomItems";
 import { CountryBand, PlatePreview } from "./ShopNameplates";
 import { VibeEmojis, VibeText } from "@revolt/app/interface/vibes/VibeEmojis";
 import { roomOutfits, saveRoomOutfit } from "@revolt/common/lib/gangio";
-import { cleanOutfit, pieceOf, starterOutfit } from "@revolt/rtc/room/outfit";
+import { cleanOutfit, dress, pieceOf, starterOutfit, undress } from "@revolt/rtc/room/outfit";
 import { fetchMyVibe, rememberVibe, saveVibe } from "@revolt/common/lib/vibes";
 
 export type Tab = "all" | "bundles" | "frames" | "plates" | "names" | "vibes" | "room" | "quests" | "challenges" | "earn";
@@ -309,6 +310,21 @@ export function Shop() {
     items.filter((i) => passes(i, filters(), priceOf(i), p.owned.includes(i.id), p.balance));
   const ofType = (p: ShopProfile, type: ShopItem["type"]) =>
     sorted(passing(p, p.items.filter((i) => i.type === type)), filters().sort);
+  /** Featured is cut into pages: every bundle is a tall section with animated art */
+  const SETS = 3;
+  const [turned, setTurned] = createSignal(0);
+  const pages = () => Math.max(1, Math.ceil((profile()?.bundles?.length ?? 0) / SETS));
+  const page = () => Math.min(turned(), pages() - 1);
+  const pageSets = createMemo(() => (profile()?.bundles ?? []).slice(page() * SETS, (page() + 1) * SETS));
+  /** Collections sit on a page of their own, or the last one when there are fewer pages */
+  const onPage = (n: number) => page() === Math.min(n, pages() - 1);
+  /** The characters come right after Dragon Hoard */
+  const roomBandAfter = () => Math.max(0, pageSets().findIndex((b) => b.id === "dragon-hoard"));
+  let pageTop: HTMLSpanElement | undefined;
+  const turnTo = (n: number) => {
+    setTurned(n);
+    pageTop?.scrollIntoView({ block: "start" });
+  };
   const helmets = (p: ShopProfile) => p.items.filter((i) => i.collection === "helmets");
   /** Four frames sold on their own for the nth gap between bundles, cheapest first */
   let ownedAtOpen: Set<string> | undefined;
@@ -571,7 +587,7 @@ export function Shop() {
     if (!now) return say(t`Couldn't load your outfit. Try again in a moment.`, true);
     setBusy(item.id);
     try {
-      const next = { ...now, [piece.slot]: on ? piece.id : piece.slot === "top" ? "hoodie" : "none" };
+      const next = (on ? dress : undress)(now, item.id);
       await saveRoomOutfit(token(), next);
       setOutfit(next);
       say(on ? equippedText(item.name) : t`Removed`);
@@ -848,50 +864,29 @@ export function Shop() {
                       <>
 
 
-                        <For each={p().bundles ?? []}>
+                        <span ref={pageTop} style={{ "scroll-margin-top": "72px", "margin-bottom": "-20px" }} />
+                        <For each={pageSets()}>
                           {(b, n) => (
                             <>
                               <BundleSection p={p()} bundle={b} onOpen={() => navigate(`/shop/${b.id}`)} onBuy={() => buyBundle(b)} onGift={() => giftBundle(b)}>
                                 <For each={bundleItems(p(), b)}>{(item, i) => <AnyCard p={p()} item={item} index={i()} />}</For>
                               </BundleSection>
-                              {/* the helmets, right after the first set */}
-                              <Show when={n() === 0 && helmets(p()).length}>
-                                <HelmetBand
-                                  items={helmets(p())}
-                                  owned={p().owned}
-                                  onSeeAll={() => setQuery("helmet")}
-                                >
+                              <Show when={page() === 0 && n() === roomBandAfter() && roomItems(p()).length}>
+                                <RoomBand items={roomItems(p())} owned={p().owned} onSeeAll={() => selectTab("room")}>
                                   {(item, i) => <AnyCard p={p()} item={item} index={i} />}
-                                </HelmetBand>
-                              </Show>
-                              {/* a row of single frames after every second set */}
-                              <Show when={n() % 2 === 1 && framesBetween(p(), (n() - 1) / 2).length}>
-                                <section>
-                                  <SectionHead>
-                                    <h2>{t`Avatar frames`}</h2>
-                                    <button onClick={() => setTab("frames")}>
-                                      <Trans>See all</Trans>
-                                      <Symbol size={18}>chevron_right</Symbol>
-                                    </button>
-                                  </SectionHead>
-                                  <Grid data-row="">
-                                    <For each={framesBetween(p(), (n() - 1) / 2)}>
-                                      {(item, i) => <AnyCard p={p()} item={item} index={i()} />}
-                                    </For>
-                                  </Grid>
-                                </section>
+                                </RoomBand>
                               </Show>
                             </>
                           )}
                         </For>
 
-                        <Show when={roomItems(p()).length}>
-                          <RoomBand items={roomItems(p())} owned={p().owned} onSeeAll={() => selectTab("room")}>
+                        {/* one collection to a page, so no page gets long */}
+                        <Show when={onPage(1) && helmets(p()).length}>
+                          <HelmetBand items={helmets(p())} owned={p().owned} onSeeAll={() => setQuery("helmet")}>
                             {(item, i) => <AnyCard p={p()} item={item} index={i} />}
-                          </RoomBand>
+                          </HelmetBand>
                         </Show>
-
-                        <Show when={p().items.some((i) => i.collection === "countries")}>
+                        <Show when={onPage(2) && p().items.some((i) => i.collection === "countries")}>
                           <CountryBand
                             items={p().items.filter((i) => i.collection === "countries")}
                             owned={p().owned}
@@ -900,87 +895,125 @@ export function Shop() {
                             {(item, i) => <AnyCard p={p()} item={item} index={i} />}
                           </CountryBand>
                         </Show>
-
-                        <Show
-                          when={p().genesis_discount}
-                          fallback={
-                          <GenesisStrip>
-                            <div class="art">
-                              <img src="/assets/badges/genesis-tier-1.svg" alt="" />
-                            </div>
-                            <div class="txt">
-                              <h3>Genesis</h3>
-                              <p>
-                                <Trans>
-                                  10% off everything here, 1,000 Gang Coins every month, 2 server boosts and a badge. First
-                                  month free.
-                                </Trans>
-                              </p>
-                            </div>
-                            <div class="cta">
-                              <strong>
-                                <Trans>$3.99 / month</Trans>
-                              </strong>
-                              <div class="btns">
-                                <button class="buy" onClick={() => navigate("/genesis")}>
-                                  <Trans>Get Genesis</Trans>
-                                </button>
-                                <button class="gift" onClick={() => navigate("/genesis")}>
-                                  <Symbol size={17}>redeem</Symbol>
-                                  <Trans>Gift</Trans>
-                                </button>
-                              </div>
-                            </div>
-                          </GenesisStrip>
-                          }
-                        >
-                          <GenesisStrip data-member="">
-                            <div class="art">
-                              <img src="/assets/badges/genesis-tier-1.svg" alt="" />
-                            </div>
-                            <div class="txt">
-                              <h3>
-                                <Trans>Genesis is on</Trans>
-                              </h3>
-                              <p>
-                                <Trans>
-                                  10% off is already taken off every price in the shop, and your monthly coins keep
-                                  coming.
-                                </Trans>
-                              </p>
-                            </div>
-                            <div class="cta">
-                              <span class="on">
-                                <i />
-                                <Trans>10% off applied</Trans>
-                              </span>
-                              <div class="btns">
-                                <button class="gift" onClick={() => navigate("/genesis")}>
-                                  <Trans>Your membership</Trans>
-                                </button>
-                              </div>
-                            </div>
-                          </GenesisStrip>
+                        <Show when={page() < pages() - 1 && framesBetween(p(), page()).length}>
+                          <section>
+                            <SectionHead>
+                              <h2>{t`Avatar frames`}</h2>
+                              <button onClick={() => setTab("frames")}>
+                                <Trans>See all</Trans>
+                                <Symbol size={18}>chevron_right</Symbol>
+                              </button>
+                            </SectionHead>
+                            <Grid data-row="">
+                              <For each={framesBetween(p(), page())}>
+                                {(item, i) => <AnyCard p={p()} item={item} index={i()} />}
+                              </For>
+                            </Grid>
+                          </section>
                         </Show>
 
-                        <For each={sections()}>
-                          {(sec) => (
-                            <section>
-                              <SectionHead>
-                                <h2>{sec.title}</h2>
-                                <button onClick={() => setTab(sec.tab)}>
-                                  <Trans>See all</Trans>
-                                  <Symbol size={18}>chevron_right</Symbol>
+                        <Show when={page() === 0}>
+                          <Show
+                            when={p().genesis_discount}
+                            fallback={
+                            <GenesisStrip>
+                              <div class="art">
+                                <img src="/assets/badges/genesis-tier-1.svg" alt="" />
+                              </div>
+                              <div class="txt">
+                                <h3>Genesis</h3>
+                                <p>
+                                  <Trans>
+                                    10% off everything here, 1,000 Gang Coins every month, 2 server boosts and a badge. First
+                                    month free.
+                                  </Trans>
+                                </p>
+                              </div>
+                              <div class="cta">
+                                <strong>
+                                  <Trans>$3.99 / month</Trans>
+                                </strong>
+                                <div class="btns">
+                                  <button class="buy" onClick={() => navigate("/genesis")}>
+                                    <Trans>Get Genesis</Trans>
+                                  </button>
+                                  <button class="gift" onClick={() => navigate("/genesis")}>
+                                    <Symbol size={17}>redeem</Symbol>
+                                    <Trans>Gift</Trans>
+                                  </button>
+                                </div>
+                              </div>
+                            </GenesisStrip>
+                            }
+                          >
+                            <GenesisStrip data-member="">
+                              <div class="art">
+                                <img src="/assets/badges/genesis-tier-1.svg" alt="" />
+                              </div>
+                              <div class="txt">
+                                <h3>
+                                  <Trans>Genesis is on</Trans>
+                                </h3>
+                                <p>
+                                  <Trans>
+                                    10% off is already taken off every price in the shop, and your monthly coins keep
+                                    coming.
+                                  </Trans>
+                                </p>
+                              </div>
+                              <div class="cta">
+                                <span class="on">
+                                  <i />
+                                  <Trans>10% off applied</Trans>
+                                </span>
+                                <div class="btns">
+                                  <button class="gift" onClick={() => navigate("/genesis")}>
+                                    <Trans>Your membership</Trans>
+                                  </button>
+                                </div>
+                              </div>
+                            </GenesisStrip>
+                          </Show>
+                        </Show>
+
+                        <Show when={page() === pages() - 1}>
+                          <For each={sections()}>
+                            {(sec) => (
+                              <section>
+                                <SectionHead>
+                                  <h2>{sec.title}</h2>
+                                  <button onClick={() => setTab(sec.tab)}>
+                                    <Trans>See all</Trans>
+                                    <Symbol size={18}>chevron_right</Symbol>
+                                  </button>
+                                </SectionHead>
+                                <Grid data-row="">
+                                  <For each={sec.items.slice(0, 8)}>
+                                    {(item, i) => <AnyCard p={p()} item={item} index={i()} />}
+                                  </For>
+                                </Grid>
+                              </section>
+                            )}
+                          </For>
+                        </Show>
+
+                        <Show when={pages() > 1}>
+                          <Pager aria-label={t`Pages`}>
+                            <button type="button" class="step" disabled={page() === 0} aria-label={t`Previous page`} onClick={() => turnTo(page() - 1)}>
+                              <Symbol size={20}>chevron_left</Symbol>
+                            </button>
+                            <For each={Array.from({ length: pages() }, (_, i) => i)}>
+                              {(i) => (
+                                <button type="button" aria-current={page() === i ? "page" : undefined} onClick={() => turnTo(i)}>
+                                  {i + 1}
                                 </button>
-                              </SectionHead>
-                              <Grid data-row="">
-                                <For each={sec.items.slice(0, 8)}>
-                                  {(item, i) => <AnyCard p={p()} item={item} index={i()} />}
-                                </For>
-                              </Grid>
-                            </section>
-                          )}
-                        </For>
+                              )}
+                            </For>
+                            <button type="button" class="step" disabled={page() === pages() - 1} aria-label={t`Next page`} onClick={() => turnTo(page() + 1)}>
+                              <Symbol size={20}>chevron_right</Symbol>
+                            </button>
+                          </Pager>
+                        </Show>
                       </>
                     );
                   })()}
@@ -1050,25 +1083,41 @@ export function Shop() {
                   <Footnote>
                     <Trans>Your character wears these in 3D voice rooms. Things you hold are put away while you play 8-ball.</Trans>
                   </Footnote>
-                  <For
-                    each={
-                      [
-                        ["top", t`Costumes`],
-                        ["hat", t`Hats`],
-                        ["eyewear", t`Glasses`],
-                        ["hand", t`In your hand`],
-                      ] as const
-                    }
-                  >
-                    {([slot, title]) => (
+                  <FilterBar value={filters()} parts onChange={setFilters} />
+                  <Show when={!roomItems(p()).length}>
+                    <Nothing>
+                      <img src="/assets/web/shop/mascot.webp" alt="" />
+                      <strong><Trans>Nothing matches your filters</Trans></strong>
+                      <Action data-kind="equip" onClick={() => setFilters(NO_FILTERS)}><Trans>Clear filters</Trans></Action>
+                    </Nothing>
+                  </Show>
+                  <For each={PARTS}>
+                    {(slot, i) => (
+                      <>
+                      {/* Samurai opens the page, the next banner comes after the costumes; never two in a row */}
+                      <Show when={!filtering(filters()) && roomItems(p()).find((x) => x.id === COSTUME_BANNERS[i()])}>
+                        {(item) => (
+                          <CostumeBanner
+                            item={item()}
+                            price={priceOf(item())}
+                            owned={p().owned.includes(item().id)}
+                            wearing={wearing(item())}
+                            busy={busy() === item().id}
+                            onBuy={() => checkout(item())}
+                            onWear={(on) => void wear(item(), on)}
+                            onDetails={() => details(item())}
+                          />
+                        )}
+                      </Show>
                       <Show when={roomItems(p(), slot).length}>
                         <SectionHead>
-                          <h2>{title}</h2>
+                          <h2>{words.part(slot)}</h2>
                         </SectionHead>
                         <Grid>
                           <For each={roomItems(p(), slot)}>{(item, i) => <AnyCard p={p()} item={item} index={i()} />}</For>
                         </Grid>
                       </Show>
+                      </>
                     )}
                   </For>
                 </Show>
@@ -1761,6 +1810,37 @@ const Sets = styled("div", {
     display: "grid",
     gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 480px), 1fr))",
     gap: "20px",
+  },
+});
+
+/** Page numbers under the featured bundles */
+const Pager = styled("nav", {
+  base: {
+    display: "flex",
+    justifyContent: "center",
+    flexWrap: "wrap",
+    gap: "6px",
+    padding: "10px 0 4px",
+    "& button": {
+      display: "grid",
+      placeItems: "center",
+      minWidth: "40px",
+      height: "40px",
+      padding: 0,
+      border: "none",
+      borderRadius: "11px",
+      cursor: "pointer",
+      fontFamily: "var(--fonts-monospace, ui-monospace, monospace)",
+      fontSize: "14px",
+      fontWeight: 700,
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "var(--md-sys-color-surface-container-low)",
+      transition: "background 0.15s, color 0.15s",
+      _hover: { color: "var(--md-sys-color-on-surface)", background: "var(--md-sys-color-surface-container-high)" },
+      _focusVisible: { outline: "2px solid #7C5CFF", outlineOffset: "2px" },
+      _disabled: { opacity: 0.35, cursor: "default", pointerEvents: "none" },
+      "&[aria-current=page]": { color: "#fff", background: "#7C5CFF" },
+    },
   },
 });
 

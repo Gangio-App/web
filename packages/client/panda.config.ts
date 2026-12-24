@@ -253,6 +253,31 @@ export default defineConfig({
           "100%": { opacity: 1, transform: "translateX(-50%) translateY(0) scale(1)" },
         },
         // the next picture in the viewer, from the side you are going to
+        gangioHeroBreathe: {
+          "0%, 100%": { transform: "scale(1, 1)" },
+          "50%": { transform: "scale(1.008, 0.988)" },
+        },
+        gangioEmberRise: {
+          "0%": { transform: "translate3d(0, 0, 0)", opacity: 0 },
+          "12%": { opacity: 1 },
+          "55%": { transform: "translate3d(34px, -210px, 0)", opacity: 0.9 },
+          "100%": { transform: "translate3d(-22px, -430px, 0)", opacity: 0 },
+        },
+        gangioTurn: { to: { transform: "rotate(360deg)" } },
+        gangioDrift: { to: { transform: "translate3d(-50%, 0, 0)" } },
+        gangioRuneGlow: { "0%, 100%": { opacity: 0.65 }, "50%": { opacity: 1 } },
+        gangioRavenFlap: { to: { backgroundPosition: "calc(800% / 7) 0" } },
+        gangioRavenFly: {
+          "0%": { transform: "translate3d(104%, 0, 0)" },
+          "35%": { transform: "translate3d(66%, 26px, 0)" },
+          "70%": { transform: "translate3d(24%, -14px, 0)" },
+          "100%": { transform: "translate3d(-12%, 12px, 0)" },
+        },
+        gangioSnowFall: {
+          "0%": { transform: "translate3d(0, 0, 0)" },
+          "50%": { transform: "translate3d(-46px, 260px, 0)" },
+          "100%": { transform: "translate3d(-30px, 540px, 0)" },
+        },
         gangioPictureIn: {
           from: { opacity: 0, translate: "var(--from) 0" },
           to: { opacity: 1, translate: "0 0" },

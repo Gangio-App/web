@@ -5,6 +5,7 @@ import { styled } from "styled-system/jsx";
 
 import { GangCoin } from "@revolt/app/interface/GangCoin";
 import type { ShopItem } from "@revolt/common/lib/gangio";
+import { SLOTS } from "@revolt/rtc/room/outfit";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 /** Which part of the character an item is for: room-hat-frog → hat */
@@ -21,7 +22,7 @@ export function RoomBand(props: {
   const count = () => props.items.length;
   // some of everything, not just the first costumes
   const some = () => {
-    const by = ["top", "hat", "eyewear", "hand"].map((s) => props.items.filter((i) => roomSlot(i) === s));
+    const by = SLOTS.map((s) => props.items.filter((i) => roomSlot(i) === s));
     return [0, 1].flatMap((n) => by.map((l) => l[n])).filter(Boolean).slice(0, 8);
   };
   return (
