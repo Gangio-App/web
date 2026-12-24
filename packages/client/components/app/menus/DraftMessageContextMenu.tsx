@@ -6,10 +6,7 @@ import { Channel } from "stoat.js";
 import { useClient } from "@revolt/client";
 import { useState } from "@revolt/state";
 import { UnsentMessage } from "@revolt/state/stores/Draft";
-
-import MdClose from "@material-design-icons/svg/outlined/close.svg?component-solid";
-import MdDelete from "@material-design-icons/svg/outlined/delete.svg?component-solid";
-import MdRefresh from "@material-design-icons/svg/outlined/refresh.svg?component-solid";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { ContextMenu, ContextMenuButton } from "./ContextMenu";
 
@@ -44,15 +41,26 @@ export function DraftMessageContextMenu(props: Props) {
       <Show
         when={props.draft.status !== "sending"}
         fallback={
-          <ContextMenuButton icon={MdClose} onClick={deleteMessage} destructive>
+          <ContextMenuButton
+            icon={<Symbol size={16}>close</Symbol>}
+            onClick={deleteMessage}
+            destructive
+          >
             <Trans>Cancel</Trans>
           </ContextMenuButton>
         }
       >
-        <ContextMenuButton icon={MdRefresh} onClick={retrySend}>
+        <ContextMenuButton
+          icon={<Symbol size={16}>refresh</Symbol>}
+          onClick={retrySend}
+        >
           <Trans>Retry sending</Trans>
         </ContextMenuButton>
-        <ContextMenuButton icon={MdDelete} onClick={deleteMessage} destructive>
+        <ContextMenuButton
+          icon={<Symbol size={16}>delete</Symbol>}
+          onClick={deleteMessage}
+          destructive
+        >
           <Trans>Delete message</Trans>
         </ContextMenuButton>
       </Show>

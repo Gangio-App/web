@@ -4,8 +4,6 @@ import { Trans } from "@lingui-solid/solid/macro";
 import type { Channel } from "stoat.js";
 import { styled } from "styled-system/jsx";
 
-import MdClose from "@material-design-icons/svg/outlined/close.svg?component-solid";
-
 import { useClient, useUser } from "@revolt/client";
 import { Markdown } from "@revolt/markdown";
 import { userInformation } from "@revolt/markdown/users";
@@ -18,8 +16,8 @@ import {
   SizedContent,
   Text,
   Username,
-  iconSize,
 } from "@revolt/ui";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { DraftMessageContextMenu } from "../../../menus/DraftMessageContextMenu";
 
@@ -99,7 +97,7 @@ export function DraftMessage(props: Props) {
                       )
                     }
                   >
-                    <MdClose {...iconSize(14)} />
+                    <Symbol size={14}>close</Symbol>
                     <Trans>Cancel</Trans>
                   </CancelUpload>
                 </Show>
