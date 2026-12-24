@@ -1,4 +1,4 @@
-import { For, Show, createSignal, onCleanup } from "solid-js";
+import { For, Show, createEffect, createSignal, onCleanup } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
@@ -8,12 +8,14 @@ import {
   type KeybindGroup,
   type KeybindId,
   comboFromEvent,
+  isClick,
   isDefaultKeybind,
   keybind,
   keybindConflicts,
   keybindParts,
   resetKeybinds,
   setKeybind,
+  setRecordingMouse,
 } from "@revolt/common/lib/keybinds";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
@@ -23,7 +25,7 @@ import { SettingsSection } from "../_layout/Section";
 const IDS = Object.keys(KEYBINDS) as KeybindId[];
 
 /**
- * Settings > Keybinds: every shortcut, rebindable by pressing the new keys
+ * Settings > Keybinds: every shortcut, rebindable by pressing the new keys or mouse button
  */
 export default function KeybindSettings() {
   const { t } = useLingui();
@@ -44,11 +46,16 @@ export default function KeybindSettings() {
     if (!combo) return; // just a modifier so far
     // room keys are single keys; modifiers would never match while walking
     if (KEYBINDS[id].group === "room") combo = combo.split("+").pop()!;
+    if (isClick(combo)) return;
     setKeybind(id, combo);
     setRecording(undefined);
   };
   window.addEventListener("keydown", onKey, true);
-  onCleanup(() => window.removeEventListener("keydown", onKey, true));
+  createEffect(() => setRecordingMouse(!!recording()));
+  onCleanup(() => {
+    window.removeEventListener("keydown", onKey, true);
+    setRecordingMouse(false);
+  });
 
   function label(id: KeybindId) {
     switch (id) {
@@ -132,12 +139,12 @@ export default function KeybindSettings() {
         <button
           type="button"
           class="combo"
-          title={t`Click, then press the new keys`}
+          title={t`Click, then press the new keys or a mouse button`}
           onClick={() => setRecording(recording() === p.id ? undefined : p.id)}
         >
           <Show
             when={recording() !== p.id}
-            fallback={<span class="hint">{t`Press keys… (Esc cancels, Backspace clears)`}</span>}
+            fallback={<span class="hint">{t`Press keys or a mouse button… (Esc cancels, Backspace clears)`}</span>}
           >
             <Show when={keybind(p.id)} fallback={<span class="hint">{t`Not set`}</span>}>
               <For each={keybindParts(keybind(p.id))}>{(k) => <kbd>{k}</kbd>}</For>

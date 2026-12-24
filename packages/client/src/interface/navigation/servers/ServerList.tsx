@@ -5,6 +5,7 @@ import { Channel, Server, User } from "stoat.js";
 import { cva } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
+import { keybind, keybindParts } from "@revolt/common/lib/keybinds";
 import { unreadOfficialMessages } from "@revolt/common/lib/gangio";
 import { useClient } from "@revolt/client";
 import { channelCount, countLabel, inboxCount, serverCount } from "@revolt/client/unread";
@@ -25,7 +26,6 @@ import { frameFor } from "@revolt/common/lib/gangio";
 import { SolidIcon } from "@revolt/ui/components/utils/SolidIcon";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
-const MOD_KEY = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
 
 interface Props {
   /**
@@ -316,7 +316,7 @@ export const ServerList = (props: Props) => {
       <Shadow>
         <div />
       </Shadow>
-      <Tooltip placement="right" content={t`Inbox`} keys={[MOD_KEY, "I"]}>
+      <Tooltip placement="right" content={t`Inbox`} keys={keybindParts(keybind("open_inbox"))}>
         <a
           class={entryContainer({
             indicator: inboxState().unread ? "alert" : undefined,

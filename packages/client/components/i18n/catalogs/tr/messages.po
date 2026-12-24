@@ -3162,8 +3162,8 @@ msgid "Click to show spoiler"
 msgstr "Spoiler'ı göstermek için tıklayın"
 
 #: components/app/interface/settings/user/Keybinds.tsx
-msgid "Click, then press the new keys"
-msgstr "Tıkla, sonra yeni tuşlara bas"
+msgid "Click, then press the new keys or a mouse button"
+msgstr "Tıkla, sonra yeni tuşlara veya bir fare düğmesine bas"
 
 #: components/app/interface/settings/UserSettings.tsx
 #~ msgid "Client Settings"
@@ -9957,8 +9957,8 @@ msgid "Preset"
 msgstr "Hazır ayar"
 
 #: components/app/interface/settings/user/Keybinds.tsx
-msgid "Press keys… (Esc cancels, Backspace clears)"
-msgstr "Tuşlara bas… (Esc iptal eder, Backspace temizler)"
+msgid "Press keys or a mouse button… (Esc cancels, Backspace clears)"
+msgstr "Tuşlara veya bir fare düğmesine bas… (Esc iptal eder, Backspace temizler)"
 
 #: components/modal/modals/ServerIdentity.tsx
 #: components/modal/modals/CreateCategory.tsx
@@ -16581,3 +16581,27 @@ msgstr "İndir"
 #: components/modal/modals/ImageViewer.tsx
 msgid "Open in browser"
 msgstr "Tarayıcıda aç"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "GangioDFVR: only your voice gets through"
+msgstr "GangioDFVR: yalnızca sesin geçer"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Say something and watch the bar move, then stop to hear how you sound."
+msgstr "Bir şey söyle ve çubuğu izle, sonra durdurup sesini dinle."
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Listen back"
+msgstr "Kaydı dinle"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "What others hear, and what your microphone picked up."
+msgstr "Başkalarının duyduğu ve mikrofonunun aldığı ses."
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Others hear"
+msgstr "Duyulan"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Original"
+msgstr "Orijinal"

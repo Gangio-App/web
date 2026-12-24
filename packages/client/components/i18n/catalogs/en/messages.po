@@ -3200,8 +3200,8 @@ msgid "Click to show spoiler"
 msgstr "Click to show spoiler"
 
 #: components/app/interface/settings/user/Keybinds.tsx
-msgid "Click, then press the new keys"
-msgstr "Click, then press the new keys"
+msgid "Click, then press the new keys or a mouse button"
+msgstr "Click, then press the new keys or a mouse button"
 
 #: components/app/interface/settings/UserSettings.tsx
 #~ msgid "Client Settings"
@@ -10082,8 +10082,8 @@ msgid "Preset"
 msgstr "Preset"
 
 #: components/app/interface/settings/user/Keybinds.tsx
-msgid "Press keys… (Esc cancels, Backspace clears)"
-msgstr "Press keys… (Esc cancels, Backspace clears)"
+msgid "Press keys or a mouse button… (Esc cancels, Backspace clears)"
+msgstr "Press keys or a mouse button… (Esc cancels, Backspace clears)"
 
 #: components/modal/modals/ServerIdentity.tsx
 #: components/modal/modals/CreateCategory.tsx
@@ -16703,3 +16703,27 @@ msgstr "Download"
 #: components/modal/modals/ImageViewer.tsx
 msgid "Open in browser"
 msgstr "Open in browser"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "GangioDFVR: only your voice gets through"
+msgstr "GangioDFVR: only your voice gets through"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Say something and watch the bar move, then stop to hear how you sound."
+msgstr "Say something and watch the bar move, then stop to hear how you sound."
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Listen back"
+msgstr "Listen back"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "What others hear, and what your microphone picked up."
+msgstr "What others hear, and what your microphone picked up."
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Others hear"
+msgstr "Others hear"
+
+#: components/app/interface/settings/user/voice/VoiceSettings.tsx
+msgid "Original"
+msgstr "Original"

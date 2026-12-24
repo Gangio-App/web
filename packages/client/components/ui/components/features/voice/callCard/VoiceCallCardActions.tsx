@@ -5,6 +5,7 @@ import { useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
 import { CONFIGURATION } from "@revolt/common";
+import { keybind, keybindParts } from "@revolt/common/lib/keybinds";
 import {
   useVoice,
   ScreenShareResolution,
@@ -17,8 +18,6 @@ import { Button, IconButton } from "@revolt/ui/components/design";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import { ContextMenu, ContextMenuButton } from "../../../../../app/menus/ContextMenu";
 import { useMediaDeviceSelect } from "solid-livekit-components";
-
-const MOD_KEY = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
 
 /**
  * Small chevron on a control's corner; opens the same menu as right-clicking it
@@ -64,7 +63,7 @@ export function VoiceCallCardActions(props: { size: "xs" | "sm"; /** More button
               ? {
                   placement: "top",
                   content: voice.microphone() ? t`Mute` : t`Unmute`,
-                  keys: [MOD_KEY, "Shift", "M"],
+                  keys: keybindParts(keybind("toggle_mute")),
                 }
               : {
                   placement: "top",
@@ -91,7 +90,7 @@ export function VoiceCallCardActions(props: { size: "xs" | "sm"; /** More button
               ? {
                   placement: "top",
                   content: voice.deafen() ? t`Undeafen` : t`Deafen`,
-                  keys: [MOD_KEY, "Shift", "D"],
+                  keys: keybindParts(keybind("toggle_deafen")),
                 }
               : {
                   placement: "top",

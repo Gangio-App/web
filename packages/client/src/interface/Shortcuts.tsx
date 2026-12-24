@@ -4,7 +4,8 @@ import { useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
 import { useModals } from "@revolt/modal";
-import { globalBound, isKeybindKey, keybind, matchesKeybind } from "@revolt/common/lib/keybinds";
+import type { KeybindId } from "@revolt/common/lib/keybinds";
+import { globalBound, isKeybindKey, keybind, keybindParts, listenToMouse, matchesKeybind } from "@revolt/common/lib/keybinds";
 import { pttIsHeld, pttPress, pttRelease } from "@revolt/common/lib/ptt";
 import { useVoice } from "@revolt/rtc";
 import { Dialog } from "@revolt/ui";
@@ -132,6 +133,8 @@ export function Shortcuts() {
     window.removeEventListener("blur", onBlur);
   });
 
+  onMount(() => onCleanup(listenToMouse()));
+
   onMount(() => window.addEventListener("keydown", onKey));
   onCleanup(() => window.removeEventListener("keydown", onKey));
 
@@ -157,6 +160,17 @@ function Keys(props: { keys: string[] }) {
   );
 }
 
+/** The keys bound to an action right now */
+const bound = (id: KeybindId) => keybindParts(keybind(id));
+
+/** Two related actions in one row: "Alt ↑ ↓" when only the last key differs */
+function boundPair(a: KeybindId, b: KeybindId) {
+  const [x, y] = [bound(a), bound(b)];
+  const same = x.length && x.length === y.length && x.slice(0, -1).every((key, i) => key === y[i]);
+  if (same) return [...x.slice(0, -1), `${x.at(-1)} ${y.at(-1)}`];
+  return [x, y].filter((keys) => keys.length).map((keys) => keys.join(" "));
+}
+
 function Sheet(props: { progress: number; onClose: () => void }) {
   const { t } = useLingui();
 
@@ -164,13 +178,13 @@ function Sheet(props: { progress: number; onClose: () => void }) {
     {
       title: t`Navigation`,
       items: [
-        { label: t`Find a channel, person or server`, keys: [MOD, "K"] },
-        { label: t`Previous / next channel`, keys: ["Alt", "↑ ↓"] },
-        { label: t`Previous / next unread channel`, keys: ["Alt", "Shift", "↑ ↓"] },
+        { label: t`Find a channel, person or server`, keys: bound("quick_switcher") },
+        { label: t`Previous / next channel`, keys: boundPair("channel_prev", "channel_next") },
+        { label: t`Previous / next unread channel`, keys: boundPair("unread_prev", "unread_next") },
         { label: t`Previous / next server`, keys: [MOD, "Alt", "↑ ↓"] },
-        { label: t`Open inbox`, keys: [MOD, "I"] },
-        { label: t`Open settings`, keys: [MOD, ","] },
-        { label: t`Keyboard shortcuts`, keys: [MOD, "/"] },
+        { label: t`Open inbox`, keys: bound("open_inbox") },
+        { label: t`Open settings`, keys: bound("open_settings") },
+        { label: t`Keyboard shortcuts`, keys: bound("shortcuts_sheet") },
         { label: t`Close popup or window`, keys: ["Esc"] },
       ],
     },
@@ -182,14 +196,14 @@ function Sheet(props: { progress: number; onClose: () => void }) {
         { label: t`Start typing anywhere`, keys: ["A–Z"] },
         { label: t`Edit your last message`, keys: ["↑"] },
         { label: t`New line`, keys: ["Shift", "Enter"] },
-        { label: t`Upload a file`, keys: [MOD, "Shift", "U"] },
+        { label: t`Upload a file`, keys: bound("upload_file") },
       ],
     },
     {
       title: t`Voice`,
       items: [
-        { label: t`Mute / unmute`, keys: [MOD, "Shift", "M"] },
-        { label: t`Deafen / undeafen`, keys: [MOD, "Shift", "D"] },
+        { label: t`Mute / unmute`, keys: bound("toggle_mute") },
+        { label: t`Deafen / undeafen`, keys: bound("toggle_deafen") },
       ],
     },
   ];
@@ -202,7 +216,7 @@ function Sheet(props: { progress: number; onClose: () => void }) {
         <header>
           <div>
             <h2>
-              {t`Keyboard shortcuts`} <Keys keys={[MOD, "/"]} />
+              {t`Keyboard shortcuts`} <Keys keys={bound("shortcuts_sheet")} />
             </h2>
             <p>{t`Move around Gangio without touching the mouse.`}</p>
           </div>
@@ -232,7 +246,9 @@ function Sheet(props: { progress: number; onClose: () => void }) {
                     {(item) => (
                       <div class="item">
                         <span>{item.label}</span>
-                        <Keys keys={item.keys} />
+                        <Show when={item.keys.length} fallback={<span>{t`Not set`}</span>}>
+                          <Keys keys={item.keys} />
+                        </Show>
                       </div>
                     )}
                   </For>

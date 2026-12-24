@@ -1,4 +1,4 @@
-import { Show, createSignal, onCleanup } from "solid-js";
+import { Show, createEffect, createSignal, on, onCleanup } from "solid-js";
 import { useMediaDeviceSelect } from "solid-livekit-components";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
@@ -17,7 +17,8 @@ import { Dropdown } from "../../_layout/Dropdown";
 import { Range } from "../../_layout/Range";
 import { Choice, RowButton, SettingsCard, SettingsRow, Toggle } from "../../_layout/Rows";
 import { SettingsSection } from "../../_layout/Section";
-import { NoiseGate, dbToMeter, rmsDb } from "@revolt/rtc/micProcessor";
+import type { MicLevel } from "@revolt/rtc/micProcessor";
+import { MicProcessor, dbToMeter, micCapture, micSettings } from "@revolt/rtc/micProcessor";
 
 /**
  * Voice: devices, volume and processing; every change applies straight away
@@ -131,7 +132,7 @@ export function VoiceSettings() {
                 options={[
                   { value: "disabled", label: t`Off`, icon: "block" },
                   { value: "browser", label: t`Standard`, icon: "tune", hint: t`Built into your browser` },
-                  { value: "enhanced", label: t`Enhanced`, icon: "auto_awesome", hint: t`RNNoise, best for loud rooms` },
+                  { value: "enhanced", label: t`Enhanced`, icon: "auto_awesome", hint: t`GangioDFVR: only your voice gets through` },
                 ]}
               />
             }
@@ -403,87 +404,183 @@ function ScreenShareSettings() {
   );
 }
 
+/** How much of the mic test is kept for listening back */
+const TEST_SECONDS = 15;
+
+type Take = "clean" | "original";
+
 /**
- * Listen to the chosen microphone and show how loud it is
+ * Try the chosen microphone through the same chain a call uses: watch the
+ * level, then listen back with and without the clean-up
  */
 function MicTest(props: { deviceId?: string }) {
   const state = useState();
-  const [level, setLevel] = createSignal(0);
-  const [marker, setMarker] = createSignal(0);
-  const [passing, setPassing] = createSignal(false);
-  const [on, setOn] = createSignal(false);
+  const [live, setLive] = createSignal<MicLevel | null>(null);
+  const [testing, setTesting] = createSignal(false);
+  const [starting, setStarting] = createSignal(false);
   const [failed, setFailed] = createSignal(false);
-  let stop: (() => void) | undefined;
+  const [takes, setTakes] = createSignal<Record<Take, string>>();
+  const [playing, setPlaying] = createSignal<Take>();
+  const player = new Audio();
+  let stop: (() => Promise<void>) | undefined;
+  let gone = false;
+
+  function hush() {
+    player.pause();
+    setPlaying(undefined);
+  }
+
+  function forget() {
+    hush();
+    const old = takes();
+    if (old) Object.values(old).forEach((url) => URL.revokeObjectURL(url));
+    setTakes(undefined);
+  }
+
+  function play(take: Take) {
+    const same = playing() === take;
+    hush();
+    if (same) return;
+    player.src = takes()![take];
+    setPlaying(take);
+    void player.play().catch(hush);
+  }
+  player.onended = () => setPlaying(undefined);
+
+  /** Record a track; the result is an address the player can use */
+  function record(track: MediaStreamTrack) {
+    const recorder = new MediaRecorder(new MediaStream([track]));
+    const parts: Blob[] = [];
+    recorder.ondataavailable = (e) => parts.push(e.data);
+    const done = new Promise<string>((resolve) => {
+      recorder.onstop = () => resolve(URL.createObjectURL(new Blob(parts, { type: recorder.mimeType })));
+    });
+    recorder.start();
+    return () => {
+      if (recorder.state !== "inactive") recorder.stop();
+      return done;
+    };
+  }
 
   async function start() {
+    if (starting() || testing()) return;
     setFailed(false);
+    setStarting(true);
+    forget();
+    let stream: MediaStream | undefined;
+    let ctx: AudioContext | undefined;
+    let chain: MicProcessor | undefined;
+    const close = async () => {
+      await chain?.destroy();
+      stream?.getTracks().forEach((track) => track.stop());
+      if (ctx && ctx.state !== "closed") await ctx.close();
+      setLive(null);
+    };
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: props.deviceId && props.deviceId !== "default" ? { deviceId: props.deviceId } : true,
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          ...micCapture(state.voice),
+          ...(props.deviceId && props.deviceId !== "default" ? { deviceId: props.deviceId } : {}),
+        },
       });
-      const ctx = new AudioContext();
-      const analyser = ctx.createAnalyser();
-      analyser.fftSize = 1024;
-      ctx.createMediaStreamSource(stream).connect(analyser);
-      const data = new Float32Array(analyser.fftSize);
-      const gate = new NoiseGate();
-      let frame = 0;
-      const tick = () => {
-        analyser.getFloatTimeDomainData(data);
-        // the test hears your mic with the input volume you set
-        const db = rmsDb(data) + 20 * Math.log10(Math.max(0.001, state.voice.inputVolume));
-        const open = gate.step(db, performance.now(), {
-          sensitivityAuto: state.voice.sensitivityAuto,
-          sensitivity: state.voice.sensitivity,
-        });
-        setLevel(dbToMeter(db));
-        setMarker(dbToMeter(gate.threshold));
-        setPassing(!state.voice.gateEnabled || open);
-        frame = requestAnimationFrame(tick);
-      };
-      tick();
-      stop = () => {
-        cancelAnimationFrame(frame);
-        stream.getTracks().forEach((track) => track.stop());
-        void ctx.close();
-        setLevel(0);
-        setPassing(false);
-        setOn(false);
+      const track = stream.getAudioTracks()[0];
+      ctx = new AudioContext();
+      chain = new MicProcessor(() => micSettings(state.voice), state.voice.noiseSupression === "enhanced", setLive);
+      await chain.init({ kind: "audio", track, audioContext: ctx } as never);
+      if (gone) return void (await close());
+
+      const clean = record(chain.processedTrack!);
+      const original = record(track);
+      const timer = setTimeout(() => void stop?.(), TEST_SECONDS * 1000);
+      stop = async () => {
         stop = undefined;
+        clearTimeout(timer);
+        const [a, b] = await Promise.all([clean(), original()]);
+        await close();
+        setTesting(false);
+        if (gone) [a, b].forEach((url) => URL.revokeObjectURL(url));
+        else setTakes({ clean: a, original: b });
       };
-      setOn(true);
-    } catch {
+      setTesting(true);
+    } catch (e) {
+      console.warn("[mic] test", e);
+      await close();
       setFailed(true);
+    } finally {
+      setStarting(false);
     }
   }
 
-  onCleanup(() => stop?.());
+  // how the mic is opened depends on these, so a change starts the test over
+  createEffect(
+    on(
+      () => [props.deviceId, state.voice.noiseSupression, state.voice.echoCancellation, state.voice.autoGainControl],
+      () => {
+        if (stop) void stop().then(start);
+      },
+      { defer: true },
+    ),
+  );
+
+  onCleanup(() => {
+    gone = true;
+    void stop?.();
+    forget();
+  });
 
   return (
-    <SettingsRow
-      icon="settings_voice"
-      title={<Trans>Mic test</Trans>}
-      description={
-        <Show when={!failed()} fallback={<Trans>Couldn't open your microphone. Check the browser permission.</Trans>}>
-          <Trans>Say something and watch the bar move.</Trans>
-        </Show>
-      }
-      control={
-        <RowButton type="button" data-kind={on() ? undefined : "primary"} onClick={() => (on() ? stop?.() : start())}>
-          <Show when={on()} fallback={<Trans>Let's check</Trans>}>
-            <Trans>Stop</Trans>
+    <>
+      <SettingsRow
+        icon="settings_voice"
+        title={<Trans>Mic test</Trans>}
+        description={
+          <Show when={!failed()} fallback={<Trans>Couldn't open your microphone. Check the browser permission.</Trans>}>
+            <Trans>Say something and watch the bar move, then stop to hear how you sound.</Trans>
           </Show>
-        </RowButton>
-      }
-      below={
-        <Meter data-passing={passing() ? "" : undefined}>
-          <i style={{ width: `${level() * 100}%` }} />
-          <Show when={on() && state.voice.gateEnabled}>
-            <span class="marker" style={{ left: `${marker() * 100}%` }} />
-          </Show>
-        </Meter>
-      }
-    />
+        }
+        control={
+          <RowButton
+            type="button"
+            data-kind={testing() ? undefined : "primary"}
+            disabled={starting()}
+            onClick={() => (testing() ? stop?.() : start())}
+          >
+            <Show when={testing()} fallback={<Trans>Let's check</Trans>}>
+              <Trans>Stop</Trans>
+            </Show>
+          </RowButton>
+        }
+        below={
+          <Meter data-passing={live()?.open ? "" : undefined}>
+            <i style={{ width: `${dbToMeter(live()?.db ?? -90) * 100}%` }} />
+            <Show when={live() && state.voice.gateEnabled}>
+              <span class="marker" style={{ left: `${dbToMeter(live()!.threshold) * 100}%` }} />
+            </Show>
+          </Meter>
+        }
+      />
+      <Show when={takes()}>
+        <SettingsRow
+          icon="graphic_eq"
+          title={<Trans>Listen back</Trans>}
+          description={<Trans>What others hear, and what your microphone picked up.</Trans>}
+          control={
+            <div style={{ display: "flex", gap: "8px" }}>
+              <RowButton type="button" onClick={() => play("clean")}>
+                <Show when={playing() === "clean"} fallback={<Trans>Others hear</Trans>}>
+                  <Trans>Stop</Trans>
+                </Show>
+              </RowButton>
+              <RowButton type="button" onClick={() => play("original")}>
+                <Show when={playing() === "original"} fallback={<Trans>Original</Trans>}>
+                  <Trans>Stop</Trans>
+                </Show>
+              </RowButton>
+            </div>
+          }
+        />
+      </Show>
+    </>
   );
 }
 

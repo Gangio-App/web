@@ -3,7 +3,8 @@ import { createSignal } from "solid-js";
 /**
  * Rebindable keyboard shortcuts. A combo is written like "Mod+Shift+M":
  * modifiers first (Mod is Ctrl, or ⌘ on a Mac), then the key as the browser
- * names it, single letters in upper case. An empty string means unbound.
+ * names it, single letters in upper case, or a mouse button ("Mouse4").
+ * An empty string means unbound.
  */
 export type KeybindGroup = "app" | "voice" | "room";
 
@@ -108,6 +109,8 @@ export function comboFromEvent(e: KeyboardEvent): string {
   const key = e.key;
   if (["Control", "Meta", "Alt", "AltGraph", "OS"].includes(key)) return "";
   if (key === "Shift") return parts.length ? "" : "Shift";
+  // plain left and right clicks have to stay clicks
+  if (isClick(key) && !parts.length) return "";
   if (e.shiftKey) parts.push("Shift");
   // Shift changes "1" into "!" and so on; use the physical key for digits
   const named = /^Digit\d$/.test(e.code) ? e.code.slice(5) : keyName(key);
@@ -157,9 +160,104 @@ export function keybindParts(combo: string): string[] {
       case "Escape":
         return "Esc";
       default:
-        return p;
+        return p.replace(/^Mouse(?=\d)/, "Mouse ");
     }
   });
+}
+
+/** Left and right: only usable together with Ctrl or Alt */
+export const isClick = (key: string) => key === "Mouse1" || key === "Mouse2";
+
+/** Numbered the way games do it: left, right, middle, then the side buttons */
+const mouseKey = (button: number) => `Mouse${[1, 3, 2][button] ?? button + 1}`;
+
+let recordingMouse = false;
+/** While a shortcut is being recorded, every mouse button counts */
+export const setRecordingMouse = (on: boolean) => void (recordingMouse = on);
+
+function mouseBound(e: KeyboardEvent) {
+  if (recordingMouse) return !!comboFromEvent(e);
+  const combo = comboFromEvent(e);
+  return (Object.keys(KEYBINDS) as KeybindId[]).some((id) => {
+    const bound = keybind(id);
+    if (KEYBINDS[id].group === "room" && document.activeElement?.tagName !== "CANVAS") return false;
+    if (bound && bound === combo) return true;
+    // held keys work whatever modifiers are down, like on the keyboard
+    const held = id === "push_to_talk" || KEYBINDS[id].group === "room";
+    return held && !isClick(e.key) && isKeybindKey(e, id);
+  });
+}
+
+/**
+ * Lets mouse buttons work as shortcuts: a bound one becomes the key press it
+ * stands for, so whatever listens for keys needs to know nothing about mice.
+ * Returns a function that stops it.
+ */
+export function listenToMouse() {
+  /** Buttons that are down as a shortcut, by the browser's number */
+  const held = new Map<number, string>();
+  /** Still to come after letting go: the click and the menu */
+  const ending = new Set<number>();
+  const send = (type: "keydown" | "keyup", key: string, e?: MouseEvent) => {
+    const event = new KeyboardEvent(type, {
+      key,
+      ctrlKey: e?.ctrlKey,
+      altKey: e?.altKey,
+      shiftKey: e?.shiftKey,
+      metaKey: e?.metaKey,
+      bubbles: true,
+      cancelable: true,
+    });
+    if (type === "keydown" && !mouseBound(event)) return false;
+    // not on what is under the pointer: a press over the message box isn't typing
+    document.body.dispatchEvent(event);
+    return true;
+  };
+  const swallow = (e: MouseEvent) => {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  };
+
+  const down = (e: MouseEvent) => {
+    ending.delete(e.button);
+    const key = mouseKey(e.button);
+    if (!send("keydown", key, e)) return;
+    held.set(e.button, key);
+    swallow(e);
+  };
+  const up = (e: MouseEvent) => {
+    const key = held.get(e.button);
+    if (!key) return;
+    held.delete(e.button);
+    ending.add(e.button);
+    setTimeout(() => ending.delete(e.button), 50);
+    send("keyup", key, e);
+    // also what keeps the side buttons from going back and forward
+    swallow(e);
+  };
+  const after = (e: MouseEvent) => {
+    const button = e.type === "contextmenu" ? 2 : e.button;
+    if (held.has(button) || ending.has(button)) swallow(e);
+  };
+  // letting go outside the window isn't always reported: never leave the mic open
+  const release = () => {
+    for (const key of held.values()) send("keyup", key);
+    held.clear();
+  };
+
+  const listeners: [string, (e: never) => void][] = [
+    ["mousedown", down],
+    ["mouseup", up],
+    ["click", after],
+    ["auxclick", after],
+    ["contextmenu", after],
+    ["blur", release],
+  ];
+  for (const [type, fn] of listeners) window.addEventListener(type, fn as EventListener, type !== "blur");
+  return () => {
+    release();
+    for (const [type, fn] of listeners) window.removeEventListener(type, fn as EventListener, type !== "blur");
+  };
 }
 
 export const KEYBIND_MODIFIERS = MODS;

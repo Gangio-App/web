@@ -1,5 +1,6 @@
 import { For, Show, createEffect, createResource, createSignal, onCleanup, onMount } from "solid-js";
 
+import { keybind, keybindParts } from "@revolt/common/lib/keybinds";
 import { FeatureCallout, FeatureNews } from "@revolt/app/interface/FeatureCallout";
 import { openDecorationsOn } from "@revolt/app/interface/settings/user/profile/Decorations";
 import { Portal } from "solid-js/web";
@@ -29,7 +30,6 @@ import { VoiceConnected } from "./VoiceConnected";
 import { ProfileEffectOverlay } from "@revolt/app/interface/ProfileEffect";
 import { ProfileFrameOverlay } from "@revolt/app/interface/ProfileFrame";
 
-const MOD_KEY = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
 
 type Presence = (API.DataEditUser["status"] & {})["presence"];
 
@@ -123,7 +123,7 @@ export function UserPanel() {
                 class="tool"
                 data-off={micOff() ? "" : undefined}
                 onClick={() => voice.toggleMute()}
-                use:floating={{ tooltip: { placement: "top", content: micOff() ? t`Unmute` : t`Mute`, keys: [MOD_KEY, "Shift", "M"] } }}
+                use:floating={{ tooltip: { placement: "top", content: micOff() ? t`Unmute` : t`Mute`, keys: keybindParts(keybind("toggle_mute")) } }}
               >
                 <Symbol size={20} fill>{micOff() ? "mic_off" : "mic"}</Symbol>
               </button>
@@ -132,7 +132,7 @@ export function UserPanel() {
                 data-off={voice.deafen() ? "" : undefined}
                 onClick={() => voice.toggleDeafen()}
                 use:floating={{
-                  tooltip: { placement: "top", content: voice.deafen() ? t`Undeafen` : t`Deafen`, keys: [MOD_KEY, "Shift", "D"] },
+                  tooltip: { placement: "top", content: voice.deafen() ? t`Undeafen` : t`Deafen`, keys: keybindParts(keybind("toggle_deafen")) },
                 }}
               >
                 <Symbol size={20} fill>{voice.deafen() ? "headset_off" : "headphones"}</Symbol>
@@ -140,7 +140,7 @@ export function UserPanel() {
               <button
                 class="tool gear"
                 onClick={() => openModal({ type: "settings", config: "user" })}
-                use:floating={{ tooltip: { placement: "top", content: t`User Settings`, keys: [MOD_KEY, ","] } }}
+                use:floating={{ tooltip: { placement: "top", content: t`User Settings`, keys: keybindParts(keybind("open_settings")) } }}
               >
                 <Symbol size={20} fill>settings</Symbol>
               </button>

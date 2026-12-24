@@ -1,7 +1,7 @@
 import { createEffect, onCleanup, onMount } from "solid-js";
 
 import { activityFor, setMyActivity } from "@revolt/common/lib/gangio";
-import { keybind, setGlobalBound } from "@revolt/common/lib/keybinds";
+import { isClick, keybind, setGlobalBound } from "@revolt/common/lib/keybinds";
 import { pttPress, pttRelease, setPttReleaseDelay } from "@revolt/common/lib/ptt";
 import { shareGameEnabled as share, shareRobloxEnabled as shareRoblox } from "@revolt/common/lib/shareGame";
 import { useClient } from "@revolt/client";
@@ -136,9 +136,10 @@ export function DesktopBridge() {
     if (!ptt?.supported) return;
     const stop = ptt.onChange((held) => (held ? pttPress(voice) : pttRelease(voice)));
     createEffect(() => {
-      const combo = keybind("push_to_talk");
+      const key = keybind("push_to_talk").split("+").pop();
       // listen only while it can matter: bound, and in a call
-      ptt.set(combo && voice.state() === "CONNECTED" ? combo.split("+").pop() || null : null);
+      // (only the key is sent, and a plain click must never open the mic)
+      ptt.set(key && !isClick(key) && voice.state() === "CONNECTED" ? key : null);
     });
     onCleanup(() => {
       stop();

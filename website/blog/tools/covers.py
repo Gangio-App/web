@@ -2,7 +2,7 @@
 import sys
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 W, H, P = 1600, 900, 5
 here = Path(__file__).parent; site = here.parent.parent / "site"; out = here.parent / "public/blog/covers"
 hexa = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
@@ -50,5 +50,12 @@ def scale():
     im = ground("#141138", "#4b36c9", "#8dffdf", .5, .5, .9)
     for i, (x, y, w, t) in enumerate(((330, 260, 210, 10), (1270, 250, 210, -10), (300, 660, 230, -8), (1310, 660, 230, 8), (800, 460, 460, 0))): put(im, toy(0 if i == 4 else i % 3), x, y, w, t)
     return im
+def silence():
+    """someone eats popcorn, and the crunching is gone before it reaches the cat"""
+    im = ground("#0c1a3d", "#2b5bd7", "#8fb8ff", .5, .52, .85); bars = Image.new("RGBA", im.size); d = ImageDraw.Draw(bars); n = 25
+    for i in range(n):
+        k = i / (n - 1); loud = max(0, 1 - k / .56) ** .7; h = 9 + loud * (70 + 165 * abs(np.sin(i * 2.4) * np.cos(i * 1.1 + .6))); x = 560 + i * 23
+        c = (hexa("#ffb24a") * loud + hexa("#eaf2ff") * (1 - loud)).astype(int); d.rounded_rectangle((x - 7, 470 - h, x + 7, 470 + h), 7, fill=(*c, 255))
+    im.alpha_composite(bars); put(im, toy(3), 330, 470, 470, -5); put(im, face(2), 1320, 470, 400, 4); return im
 if __name__ == "__main__":
-    for n in sys.argv[1:] or ("patch", "build", "goal", "versus", "coins", "server", "voice", "scale"): globals()[n]().convert("RGB").save(out / f"{n}.webp", quality=84); print(n)
+    for n in sys.argv[1:] or ("patch", "build", "goal", "versus", "coins", "server", "voice", "scale", "silence"): globals()[n]().convert("RGB").save(out / f"{n}.webp", quality=84); print(n)

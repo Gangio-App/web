@@ -24,7 +24,7 @@ import { useState } from "@revolt/state";
 import { Voice as VoiceSettings } from "@revolt/state/stores/Voice";
 import { VoiceCallCardContext } from "@revolt/ui/components/features/voice/callCard/VoiceCallCard";
 
-import { MicProcessor } from "./micProcessor";
+import { MicProcessor, micCapture, micSettings } from "./micProcessor";
 import { InRoom } from "./components/InRoom";
 import { RoomAudioManager } from "./components/RoomAudioManager";
 import { VoiceNoticeHost, showVoiceNotice } from "./components/VoiceNotice";
@@ -481,7 +481,7 @@ class Voice {
     const room = new Room({
       audioCaptureDefaults: {
         deviceId: this.#settings.preferredAudioInputDevice,
-        ...this.#micCapture(),
+        ...micCapture(this.#settings),
       },
       audioOutput: {
         deviceId: this.#settings.preferredAudioOutputDevice,
@@ -646,17 +646,6 @@ class Voice {
     if (channel && this.state() === "CONNECTED") this.onDeafen?.(channel, next);
   }
 
-  /** How the browser itself should clean up the microphone */
-  #micCapture(noiseSuppression = this.#settings.noiseSupression === "browser") {
-    return {
-      echoCancellation: this.#settings.echoCancellation,
-      noiseSuppression,
-      autoGainControl: this.#settings.autoGainControl,
-      channelCount: 1,
-      sampleRate: 48000,
-    };
-  }
-
   #micProcessor?: MicProcessor;
   #micQueue: Promise<unknown> = Promise.resolve();
 
@@ -691,8 +680,8 @@ class Voice {
         const want = enhanced || s.inputVolume !== 1 || s.gateEnabled || s.levelerEnabled;
         const current = track.getProcessor();
         const keep = !!current && current === this.#micProcessor && this.#micProcessor.enhanced === enhanced;
-        // when RNNoise couldn't start, the browser's filter stands in for it
-        await capture(this.#micCapture(s.noiseSupression === "browser" || (enhanced && keep && !this.#micProcessor!.filtering)));
+        // when no filter of ours could start, the browser's stands in for it
+        await capture(micCapture(s, s.noiseSupression === "browser" || (enhanced && keep && !this.#micProcessor!.filtering)));
         if (!want) {
           if (current) await track.stopProcessor();
           this.#micProcessor = undefined;
@@ -700,22 +689,16 @@ class Voice {
         }
         if (keep) return;
         const proc = new MicProcessor(
-          () => ({
-            inputVolume: s.inputVolume,
-            gateEnabled: s.gateEnabled,
-            sensitivityAuto: s.sensitivityAuto,
-            sensitivity: s.sensitivity,
-            levelerEnabled: s.levelerEnabled,
-            levelerTarget: s.levelerTarget,
-            levelerMaxBoost: s.levelerMaxBoost,
-          }),
+          () => micSettings(s),
           enhanced,
+          undefined,
+          () => this.applyMicProcessing(),
         );
         this.#micProcessor = proc;
         try {
           await track.setProcessor(proc);
         } finally {
-          if (enhanced && !proc.filtering) await capture(this.#micCapture(true));
+          if (enhanced && !proc.filtering) await capture(micCapture(s, true));
         }
       })
       .catch((e) => console.warn("[mic] processing", e));
