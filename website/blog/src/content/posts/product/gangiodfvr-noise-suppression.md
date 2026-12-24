@@ -38,6 +38,12 @@ Two more things in this update:
 
 We tested with real recordings of people eating, typing and talking from FSD50K, a public sound library.
 
+![Sound waves before and after GangioDFVR. Someone eating becomes silence, someone typing becomes almost silent, and when someone talks while another person eats, the voice stays](/blog/img/gangiodfvr-before-after.webp)
+
+These are real sounds from our test, run through GangioDFVR. On the left is what went in, on the right is what came out. Not every recording ends up this quiet, so here are the averages:
+
+![Benchmark: chewing gets 28 dB quieter and typing 20 dB quieter. 97% of a normal voice, 97% of a quiet mic and 94% of a voice while someone chews gets through](/blog/img/gangiodfvr-benchmark.webp)
+
 | Test | Result |
 | --- | --- |
 | Chewing | 28 dB quieter |
