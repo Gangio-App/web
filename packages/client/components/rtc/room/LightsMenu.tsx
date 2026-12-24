@@ -138,10 +138,13 @@ export function LightsMenu(props: { has: LightId[]; off: LightId[]; onChange: (o
         </div>
       </Show>
       <For each={big()}>
-        {(id) => (
+        {(id, i) => (
           <button type="button" class="row" role="switch" aria-checked={lit(id)} onClick={() => flip(id)}>
             <RoomIcon name={label(id).icon} size={26} />
             <span>{label(id).name}</span>
+            <Show when={i() < 9}>
+              <kbd class="key">{`Alt+${i() + 1}`}</kbd>
+            </Show>
             <Knob data-on={lit(id) ? "" : undefined} />
           </button>
         )}
@@ -203,6 +206,16 @@ const Menu = styled(Card, {
     padding: "16px 12px 18px",
     transformOrigin: "50% 100%",
     "& h3": { padding: "0 8px 8px" },
+    "& .row .key": {
+      padding: "2px 5px",
+      borderRadius: "6px",
+      fontSize: "10px",
+      fontWeight: 700,
+      fontFamily: "inherit",
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "var(--md-sys-color-surface-container-highest)",
+      opacity: 0.75,
+    },
     // the cinema's moods, two by two
     "& .moods": { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", padding: "0 6px" },
     "& .mood": {

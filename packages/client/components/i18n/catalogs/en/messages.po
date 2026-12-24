@@ -16916,3 +16916,79 @@ msgstr "Copy image link"
 #: components/app/menus/PictureContextMenu.tsx
 msgid "Copy message link"
 msgstr "Copy message link"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "House lights"
+msgstr "House lights"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Trailers"
+msgstr "Trailers"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Movie"
+msgstr "Movie"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Party"
+msgstr "Party"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Colour lights"
+msgstr "Colour lights"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Starry ceiling"
+msgstr "Starry ceiling"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Wall lamps"
+msgstr "Wall lamps"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Step lights"
+msgstr "Step lights"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Stage lights"
+msgstr "Stage lights"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Snack bar"
+msgstr "Snack bar"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Posters"
+msgstr "Posters"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Marquee"
+msgstr "Marquee"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Mint"
+msgstr "Mint"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Violet"
+msgstr "Violet"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Grab some popcorn"
+msgstr "Grab some popcorn"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Put the popcorn back"
+msgstr "Put the popcorn back"
+
+#: components/app/interface/settings/channel/VoiceRoom.tsx
+msgid "Recliners on steps, a stage, a snack bar and lights you can switch. When someone shares their screen, the film lights up the room. Whoever stands on the stage is heard by everyone."
+msgstr "Recliners on steps, a stage, a snack bar and lights you can switch. When someone shares their screen, the film lights up the room. Whoever stands on the stage is heard by everyone."
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Bamboo slash"
+msgstr "Bamboo slash"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Smoke vanish"
+msgstr "Smoke vanish"

@@ -8,7 +8,7 @@ import { styled } from "styled-system/jsx";
 import { UserContextMenu } from "@revolt/app/menus/UserContextMenu";
 import { useClient } from "@revolt/client";
 import { roomOutfits, roomTheme, saveRoomOutfit } from "@revolt/common/lib/gangio";
-import { type KeybindId, keybind, keybindParts } from "@revolt/common/lib/keybinds";
+import { type KeybindId, isKeybindKey, keybind, keybindParts } from "@revolt/common/lib/keybinds";
 import { useModals } from "@revolt/modal";
 import { useState } from "@revolt/state";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
@@ -22,7 +22,7 @@ import { loadChibi } from "./chibi";
 import { type RoomHint, type RoomView, RoomEngine } from "./engine";
 import { clearRoomGains, setRoomGains } from "./gains";
 import { RoomIcon } from "./icons";
-import type { LightId } from "./lights";
+import { LAMPS, type LightId } from "./lights";
 import { RoomNet } from "./net";
 import { cleanOutfit, starterOutfit } from "./outfit";
 import type { PoolView } from "./pool/table";
@@ -335,6 +335,32 @@ export default function VoiceRoom(props: {
 
   // the model has to be there before it can be asked about its lights
   const hasLights = () => !loading() && !!engine()?.switches.length;
+
+  onMount(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.repeat) return;
+      const el = e.target as HTMLElement | null;
+      if (el?.closest("input, textarea, [contenteditable]")) return;
+      if (isKeybindKey(e, "room_outfit")) {
+        e.preventDefault();
+        setDressing((d) => !d);
+        return;
+      }
+      if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && hasLights()) {
+        const m = /^Digit([1-9])$/.exec(e.code);
+        if (!m) return;
+        const sw = engine()!.switches;
+        const order = [...sw.filter((x) => !LAMPS.includes(x)), ...LAMPS.filter((x) => sw.includes(x))];
+        const id = order[Number(m[1]) - 1];
+        if (!id) return;
+        e.preventDefault();
+        const off = lightsOff();
+        switchLights(off.includes(id) ? off.filter((x) => x !== id) : [...off, id]);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    onCleanup(() => window.removeEventListener("keydown", onKey));
+  });
   /** Close enough to the table to follow the game */
   const [near, setNear] = createSignal(false);
 
@@ -552,7 +578,7 @@ export default function VoiceRoom(props: {
                   type="button"
                   aria-label={t`Outfit`}
                   data-on={dressing() ? "" : undefined}
-                  use:floating={tip(t`Outfit`)}
+                  use:floating={tip(t`Outfit`, "room_outfit")}
                   onClick={() => setDressing(!dressing())}
                 >
                   <RoomIcon name="outfit" size={26} />
@@ -598,12 +624,15 @@ export default function VoiceRoom(props: {
               <Keys id="room_view" /> <Trans>first or third person; in first person the mouse looks around</Trans>
             </span>
             <span>
+              <Keys id="room_outfit" /> <Trans>Outfit</Trans>
+            </span>
+            <span>
               <Keys id="room_turn_left" />
               <Keys id="room_turn_right" /> <Trans>or drag to turn the camera, scroll to zoom</Trans>
             </span>
             <Show when={hasLights()}>
               <span>
-                <Trans>Click a lamp to switch it on or off.</Trans>
+                <Trans>Click a lamp to switch it on or off.</Trans> (<kbd>Alt+1–9</kbd>)
               </span>
             </Show>
             <span>

@@ -31,6 +31,7 @@ export const KEYBINDS = {
   room_run: { group: "room", combo: "Shift" },
   room_sit: { group: "room", combo: "E" },
   room_view: { group: "room", combo: "V" },
+  room_outfit: { group: "room", combo: "O" },
   room_turn_left: { group: "room", combo: "Q" },
   room_turn_right: { group: "room", combo: "R" },
   room_wave: { group: "room", combo: "1" },

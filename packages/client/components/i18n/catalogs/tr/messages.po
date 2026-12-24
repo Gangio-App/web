@@ -16792,3 +16792,79 @@ msgstr "Mesaj bağlantısını kopyala"
 #: components/app/menus/PictureContextMenu.tsx
 msgid "Download image"
 msgstr "Görseli indir"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "House lights"
+msgstr "Salon ışıkları"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Trailers"
+msgstr "Fragman"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Movie"
+msgstr "Film"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Party"
+msgstr "Parti"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Colour lights"
+msgstr "Renkli ışıklar"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Starry ceiling"
+msgstr "Yıldızlı tavan"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Wall lamps"
+msgstr "Duvar lambaları"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Step lights"
+msgstr "Basamak ışıkları"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Stage lights"
+msgstr "Sahne ışıkları"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Snack bar"
+msgstr "Büfe"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Posters"
+msgstr "Afişler"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Marquee"
+msgstr "Işıklı tabela"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Mint"
+msgstr "Nane"
+
+#: components/rtc/room/LightsMenu.tsx
+msgid "Violet"
+msgstr "Mor"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Grab some popcorn"
+msgstr "Patlamış mısır al"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Put the popcorn back"
+msgstr "Mısırı geri bırak"
+
+#: components/app/interface/settings/channel/VoiceRoom.tsx
+msgid "Recliners on steps, a stage, a snack bar and lights you can switch. When someone shares their screen, the film lights up the room. Whoever stands on the stage is heard by everyone."
+msgstr "Basamaklı rahat koltuklar, sahne, büfe ve açıp kapatabildiğin ışıklar. Biri ekranını paylaşınca film odayı aydınlatır. Sahnede duran kişiyi herkes duyar."
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Bamboo slash"
+msgstr "Bambu kes"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Smoke vanish"
+msgstr "Dumanla kaybol"

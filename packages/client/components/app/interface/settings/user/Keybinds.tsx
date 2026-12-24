@@ -97,6 +97,8 @@ export default function KeybindSettings() {
         return t`Sit or stand up`;
       case "room_view":
         return t`First-person or third-person view`;
+      case "room_outfit":
+        return t`Outfit`;
       case "room_turn_left":
         return t`Turn the camera left`;
       case "room_turn_right":
