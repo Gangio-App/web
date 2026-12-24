@@ -527,12 +527,12 @@ export default function VoiceRoom(props: {
                 <Puff type="button" aria-label={t`Dance`} use:floating={tip(t`Dance`, "room_dance")} onClick={() => emote("dance")}>
                   <RoomIcon name="dance" size={26} />
                 </Puff>
-                <Show when={props.outfit?.top === "samurai"}>
+                <Show when={outfitOf(selfId()).top === "samurai" || outfitOf(selfId()).hand === "katana"}>
                   <Puff type="button" aria-label={t`Bamboo slash`} use:floating={{ tooltip: { placement: "top", content: t`Bamboo slash` } }} onClick={() => emote("samurai_slash")}>
                     <RoomIcon name="samurai_slash" size={26} />
                   </Puff>
                 </Show>
-                <Show when={props.outfit?.top === "ninja"}>
+                <Show when={outfitOf(selfId()).top === "ninja"}>
                   <Puff type="button" aria-label={t`Smoke vanish`} use:floating={{ tooltip: { placement: "top", content: t`Smoke vanish` } }} onClick={() => emote("ninja_vanish")}>
                     <RoomIcon name="ninja_vanish" size={26} />
                   </Puff>
