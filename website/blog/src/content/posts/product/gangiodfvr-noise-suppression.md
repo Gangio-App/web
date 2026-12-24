@@ -59,6 +59,17 @@ Every 10 dB sounds roughly half as loud, so 28 dB is the difference between a cr
 - Speech came out of the filter a few decibels quieter in our test. Automatic gain, which is on by default, turns it back up.
 - It needs more processor than before. With heavy programs open, that same laptop couldn't keep up, which is why the lighter filter takes over when that happens.
 
+## Who we have to thank
+
+GangioDFVR is built on other people's open source work:
+
+- **[DeepFilterNet3](https://github.com/Rikorose/DeepFilterNet)** by Hendrik Schröter, Tobias Rosenkranz, Alberto N. Escalante-B. and Andreas Maier. It does the noise removal itself.
+- **[RNNoise](https://gitlab.xiph.org/xiph/rnnoise)** by Jean-Marc Valin, Mozilla and Xiph.Org, through Joe Neeman's **[nnnoiseless](https://github.com/jneem/nnnoiseless)**. It tells our voice check whether someone is speaking.
+- **[tract](https://github.com/sonos/tract)** by Mathieu Poumeyrol, Sonos and contributors. It runs the model on your device.
+- **[FSD50K](https://zenodo.org/records/4060432)** and the people of [Freesound](https://freesound.org), whose recordings we tested with.
+
+We added the voice check, the level matching and the speed check. The code is open too: [GangioDFVR on GitHub](https://github.com/Gangio-App/GangioDFVR), with every license listed.
+
 ## How to turn it on
 
 1. Open **User Settings**, then **Voice**.
