@@ -16,8 +16,10 @@ import { useClient, useUser } from "@revolt/client";
 import { SUPER_COST, superReact } from "@revolt/common/lib/gangio";
 import { CustomEmoji, UnicodeEmoji } from "@revolt/markdown/emoji";
 import { useModals } from "@revolt/modal";
+import { canRemovePreviews, removePreviews } from "@revolt/common/lib/previews";
 import { setSpotlight } from "@revolt/common/lib/spotlight";
 import { useState } from "@revolt/state";
+import type { Picture } from "@revolt/ui/components/features/messaging/elements/pictures";
 
 import MdBadge from "@material-design-icons/svg/outlined/badge.svg?component-solid";
 import MdContentCopy from "@material-design-icons/svg/outlined/content_copy.svg?component-solid";
@@ -26,6 +28,7 @@ import MdDeleteSweep from "@material-design-icons/svg/outlined/delete_sweep.svg?
 import MdDownload from "@material-design-icons/svg/outlined/download.svg?component-solid";
 import MdEdit from "@material-design-icons/svg/outlined/edit.svg?component-solid";
 import MdLink from "@material-design-icons/svg/outlined/link.svg?component-solid";
+import MdLinkOff from "@material-design-icons/svg/outlined/link_off.svg?component-solid";
 import MdMarkChatUnread from "@material-design-icons/svg/outlined/mark_chat_unread.svg?component-solid";
 import MdOpenInNew from "@material-design-icons/svg/outlined/open_in_new.svg?component-solid";
 import MdPin from "@material-design-icons/svg/outlined/pin_invoke.svg?component-solid";
@@ -49,11 +52,12 @@ import {
   ContextMenuDivider,
   ContextMenuSubMenu,
 } from "./ContextMenu";
+import { PictureActions } from "./PictureContextMenu";
 
 /**
  * Context menu for messages
  */
-export function MessageContextMenu(props: { message?: Message; file?: File; onReply?: () => void; onEdit?: () => void; postUrl?: string }) {
+export function MessageContextMenu(props: { message?: Message; file?: File; picture?: Picture; onReply?: () => void; onEdit?: () => void; postUrl?: string }) {
   const user = useUser();
   const state = useState();
   const client = useClient();
@@ -66,6 +70,9 @@ export function MessageContextMenu(props: { message?: Message; file?: File; onRe
    */
   const selected = window.getSelection()?.toString().trim().slice(0, 1000);
   const readable = () => props.message?.channel?.havePermission("ViewChannel", "ReadMessageHistory") && !props.message?.systemMessage;
+  /** The picture this menu is about, uploaded or from a link */
+  const picture = (): Picture | undefined =>
+    props.picture ?? (props.file?.metadata?.type === "Image" && props.file.originalUrl ? { file: props.file } : undefined);
   function reply() {
     if (props.onReply) return props.onReply();
     state.draft.addReply(props.message!, user()!.id);
@@ -177,7 +184,11 @@ export function MessageContextMenu(props: { message?: Message; file?: File; onRe
 
   return (
     <ContextMenu>
-      <Show when={props.file && (!props.message || readable())}>
+      <Show when={picture() && (!props.message || readable())}>
+        <PictureActions picture={picture()!} />
+        <ContextMenuDivider />
+      </Show>
+      <Show when={props.file && !picture() && (!props.message || readable())}>
         <ContextMenuButton icon={MdContentCopy} onClick={() => navigator.clipboard.writeText(props.file!.id)}>
           <Trans>Copy attachment ID</Trans>
         </ContextMenuButton>
@@ -252,18 +263,12 @@ export function MessageContextMenu(props: { message?: Message; file?: File; onRe
             <Trans>Search Google for selected text</Trans>
           </ContextMenuButton>
         </Show>
-        <Show when={readable() && props.message!.channel?.type === "TextChannel" && props.message!.server &&
-            props.message!.channel.havePermission("SendMessage") && props.message!.authorId === user()?.id && props.message!.embeds?.length}>
-          <ContextMenuButton icon={MdLink} onClick={async () => {
-            if (!confirm(t`Remove link previews for everyone?`)) return;
-            try {
-              const res = await fetch("/api/social/public/thread/suppress", {
-                method: "POST", headers: {"Content-Type":"application/json"},
-                body: JSON.stringify({ token: state.auth.getSession()?.token, channel: props.message!.channelId, message: props.message!.id })
-              });
-              if (!res.ok) throw new Error(t`Could not remove previews.`);
-            } catch (e) { showError(e); }
-          }}><Trans>Suppress embeds</Trans></ContextMenuButton>
+        <Show when={readable() && canRemovePreviews(props.message!)}>
+          <ContextMenuButton icon={MdLinkOff} onClick={async () => {
+            if (!(await removePreviews(state.auth.getSession()?.token, props.message!))) showError(new Error(t`Could not remove previews.`));
+          }}>
+            <Trans>Remove link previews</Trans>
+          </ContextMenuButton>
         </Show>
         <Show when={readable() && props.message!.channel?.type === "TextChannel" && !isThread(props.message!.channel) &&
           props.message!.authorId === user()?.id && props.message!.server?.channels.some(c =>

@@ -1,9 +1,10 @@
 import { Match, Show, Switch } from "solid-js";
 
-import { TextEmbed as TextEmbedClass, WebsiteEmbed } from "stoat.js";
+import { ImageEmbed, Message, TextEmbed as TextEmbedClass, WebsiteEmbed } from "stoat.js";
 import { css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
+import { MessageContextMenu } from "@revolt/app";
 import { Markdown } from "@revolt/markdown";
 import { RenderAnchor } from "@revolt/markdown/plugins/anchors";
 import { useModals } from "@revolt/modal";
@@ -97,7 +98,7 @@ const hideBroken = (event: Event) => {
 /**
  * Text Embed
  */
-export function TextEmbed(props: { embed: TextEmbedClass | WebsiteEmbed }) {
+export function TextEmbed(props: { embed: TextEmbedClass | WebsiteEmbed; message?: Message }) {
   const { openModal } = useModals();
 
   /**
@@ -198,8 +199,10 @@ export function TextEmbed(props: { embed: TextEmbedClass | WebsiteEmbed }) {
                     openModal({
                       type: "image_viewer",
                       embed: (props.embed as WebsiteEmbed).image!,
+                      message: props.message,
                     })
                   }
+                  use:floating={{ contextMenu: props.message ? () => <MessageContextMenu message={props.message} picture={{ embed: (props.embed as WebsiteEmbed).image as ImageEmbed }} /> : undefined }}
                 />
               </SizedContent>
             </Match>

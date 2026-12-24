@@ -42,6 +42,9 @@ export function FloatingManager() {
 
   onMount(() => document.addEventListener("mousemove", onMouseMove));
   onCleanup(() => document.removeEventListener("mousemove", onMouseMove));
+  // a long press on a touch screen opens a menu without the mouse ever moving there
+  onMount(() => document.addEventListener("contextmenu", onMouseMove, true));
+  onCleanup(() => document.removeEventListener("contextmenu", onMouseMove, true));
 
   /**
    * Whether a floating element is visible

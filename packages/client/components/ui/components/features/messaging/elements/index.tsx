@@ -8,6 +8,7 @@ export { MessageDivider } from "./MessageDivider";
 export { MessageReply } from "./MessageReply";
 export { MessageToolbar } from "./MessageToolbar";
 export { Reactions } from "./Reactions";
+export { RemovablePreview } from "./RemovablePreview";
 export { SpecialEmbed } from "./SpecialEmbed";
 export { SystemMessage } from "./SystemMessage";
 export { SystemMessageIcon } from "./SystemMessageIcon";

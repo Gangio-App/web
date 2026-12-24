@@ -61,6 +61,7 @@ export function Attachment(props: { file: File; message?: Message; pictures?: Pi
                 type: "image_viewer",
                 file: props.file,
                 pictures: props.pictures,
+                message: props.message,
               })
             }
             loading="lazy"

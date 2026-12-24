@@ -4683,8 +4683,6 @@ msgstr "Windows için İndir"
 msgid "Download Gangio Desktop"
 msgstr "Gangio Masaüstünü İndir"
 
-#~ msgid "Download image"
-#~ msgstr "Görseli indir"
 
 #: src/interface/DownloadBar.tsx
 #: src/interface/navigation/servers/ServerList.tsx
@@ -16765,3 +16763,32 @@ msgstr "Boyunda"
 #: src/interface/ShopFilters.tsx
 msgid "Type"
 msgstr "Tür"
+
+#: components/ui/components/features/messaging/elements/RemovablePreview.tsx
+msgid "Remove preview"
+msgstr "Önizlemeyi kaldır"
+
+#: components/app/menus/MessageContextMenu.tsx
+msgid "Remove link previews"
+msgstr "Bağlantı önizlemelerini kaldır"
+
+#: components/app/menus/MessageContextMenu.tsx
+#: components/app/menus/PictureContextMenu.tsx
+msgid "Copy image"
+msgstr "Görseli kopyala"
+
+#: components/app/menus/PictureContextMenu.tsx
+msgid "Couldn't copy the image. Try downloading it instead."
+msgstr "Görsel kopyalanamadı. Bunun yerine indirmeyi dene."
+
+#: components/app/menus/PictureContextMenu.tsx
+msgid "Copy image link"
+msgstr "Görsel bağlantısını kopyala"
+
+#: components/app/menus/PictureContextMenu.tsx
+msgid "Copy message link"
+msgstr "Mesaj bağlantısını kopyala"
+
+#: components/app/menus/PictureContextMenu.tsx
+msgid "Download image"
+msgstr "Görseli indir"

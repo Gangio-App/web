@@ -2,6 +2,7 @@ import { Match, Show, Switch } from "solid-js";
 
 import {
   ImageEmbed,
+  Message,
   MessageEmbed,
   TextEmbed as TextEmbedClass,
   VideoEmbed,
@@ -9,6 +10,7 @@ import {
 } from "stoat.js";
 import { css } from "styled-system/css";
 
+import { MessageContextMenu } from "@revolt/app";
 import { useModals } from "@revolt/modal";
 import { SizedContent } from "@revolt/ui/components/utils";
 
@@ -19,7 +21,7 @@ import type { Picture } from "./pictures";
 /**
  * Render a given embed
  */
-export function Embed(props: { embed: MessageEmbed; pictures?: Picture[] }) {
+export function Embed(props: { embed: MessageEmbed; pictures?: Picture[]; message?: Message }) {
   const { openModal } = useModals();
 
   /**
@@ -62,8 +64,10 @@ export function Embed(props: { embed: MessageEmbed; pictures?: Picture[] }) {
                 type: "image_viewer",
                 embed: image(),
                 pictures: props.pictures,
+                message: props.message,
               })
             }
+            use:floating={{ contextMenu: props.message ? () => <MessageContextMenu message={props.message} picture={{ embed: image() as ImageEmbed }} /> : undefined }}
           />
         </SizedContent>
       </Match>
@@ -88,8 +92,10 @@ export function Embed(props: { embed: MessageEmbed; pictures?: Picture[] }) {
                 type: "image_viewer",
                 gif: video(),
                 pictures: props.pictures,
+                message: props.message,
               })
             }
+            use:floating={{ contextMenu: props.message && isGIF() ? () => <MessageContextMenu message={props.message} picture={{ gif: video() as VideoEmbed }} /> : undefined }}
           />
           </Show>
         </SizedContent>
@@ -97,7 +103,7 @@ export function Embed(props: { embed: MessageEmbed; pictures?: Picture[] }) {
       <Match
         when={props.embed.type === "Website" || props.embed.type === "Text"}
       >
-        <TextEmbed embed={props.embed as WebsiteEmbed | TextEmbedClass} />
+        <TextEmbed embed={props.embed as WebsiteEmbed | TextEmbedClass} message={props.message} />
       </Match>
       <Match when={props.embed.type === "None"}> </Match>
     </Switch>

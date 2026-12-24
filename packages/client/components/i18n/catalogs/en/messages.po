@@ -16887,3 +16887,32 @@ msgstr "Around the neck"
 #: src/interface/ShopFilters.tsx
 msgid "Type"
 msgstr "Type"
+
+#: components/ui/components/features/messaging/elements/RemovablePreview.tsx
+msgid "Remove preview"
+msgstr "Remove preview"
+
+#: components/app/menus/MessageContextMenu.tsx
+msgid "Remove link previews"
+msgstr "Remove link previews"
+
+#: components/app/menus/MessageContextMenu.tsx
+#: components/app/menus/PictureContextMenu.tsx
+msgid "Copy image"
+msgstr "Copy image"
+
+#: components/app/menus/PictureContextMenu.tsx
+msgid "Couldn't copy the image. Try downloading it instead."
+msgstr "Couldn't copy the image. Try downloading it instead."
+
+#: components/app/menus/PictureContextMenu.tsx
+msgid "Download image"
+msgstr "Download image"
+
+#: components/app/menus/PictureContextMenu.tsx
+msgid "Copy image link"
+msgstr "Copy image link"
+
+#: components/app/menus/PictureContextMenu.tsx
+msgid "Copy message link"
+msgstr "Copy message link"

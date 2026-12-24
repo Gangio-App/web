@@ -10,6 +10,7 @@ import { useNavigate } from "@revolt/routing";
 import { useClient } from "@revolt/client";
 import { FORWARD_MESSAGE, GENESIS_GIFT_MESSAGE, GIFT_MESSAGE, OFFICIAL_ACCOUNT_ID, POLL_MESSAGE, frameFor, superBurst, superReact, supersFor } from "@revolt/common/lib/gangio";
 import { OfficialTag } from "@revolt/app/interface/OfficialTag";
+import { StaffBadge } from "@revolt/app/interface/StaffBadge";
 import { ServerTag } from "@revolt/app/interface/ServerTag";
 import { RoleIcon } from "@revolt/app/interface/RoleIcon";
 import { GenesisIcon } from "@revolt/app/interface/GenesisIcon";
@@ -24,6 +25,7 @@ import {
   Avatar,
   Button,
   Embed,
+  RemovablePreview,
   MessageContainer,
   MessageReply,
   Reactions,
@@ -255,9 +257,7 @@ export function Message(props: Props) {
             <OfficialTag />
           </Match>
           <Match when={props.message.author?.privileged}>
-            <Tooltip content={t`Official Communication`} placement="top">
-              <Symbol size={16}>brightness_alert</Symbol>
-            </Tooltip>
+            <StaffBadge />
           </Match>
           <Match when={props.message.author?.bot}>
             <BotTag userId={props.message.authorId} />
@@ -389,7 +389,11 @@ export function Message(props: Props) {
       </Show>
       <Show when={props.message.embeds}>
         <For each={props.message.embeds?.filter((e) => !isInviteEmbed(e))}>
-          {(embed) => <Embed embed={embed} pictures={picturesOf(props.message.attachments, props.message.embeds)} />}
+          {(embed) => (
+            <RemovablePreview message={props.message} embed={embed}>
+              <Embed embed={embed} message={props.message} pictures={picturesOf(props.message.attachments, props.message.embeds)} />
+            </RemovablePreview>
+          )}
         </For>
       </Show>
       <Reactions

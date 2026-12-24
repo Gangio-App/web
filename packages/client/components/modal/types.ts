@@ -185,6 +185,8 @@ export type Modals =
       file?: File;
       /** Everything the arrows go through, the opened one included */
       pictures?: import("@revolt/ui/components/features/messaging/elements/pictures").Picture[];
+      /** Message they were posted in, for replying, forwarding and so on */
+      message?: Message;
     }
   | {
       type: "inbox";

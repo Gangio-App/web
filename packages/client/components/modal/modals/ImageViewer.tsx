@@ -6,10 +6,12 @@ import { useLingui } from "@lingui-solid/solid/macro";
 import { css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
+import { PictureContextMenu } from "@revolt/app/menus/PictureContextMenu";
 import { previewAt } from "@revolt/common/lib/previewAt";
 import { Dialog, DialogProps } from "@revolt/ui";
 import { type Picture, samePicture } from "@revolt/ui/components/features/messaging/elements/pictures";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
+import { floatingElements } from "@revolt/ui/directives";
 
 import { Modals } from "../types";
 
@@ -52,11 +54,19 @@ export function ImageViewerModal(props: DialogProps & Modals & { type: "image_vi
   let frame: HTMLElement | undefined;
   let direction = 0;
 
+  /** Closes the right click menu; true if there was one */
+  function closeMenu() {
+    const menus = floatingElements().filter((x) => x.show()?.contextMenu);
+    menus.forEach((x) => x.hide());
+    return menus.length > 0;
+  }
+
   function go(by: number) {
     if (many) show((at() + by + pictures.length) % pictures.length, by);
   }
   function show(index: number, by = index - at()) {
     if (index === at()) return;
+    closeMenu();
     direction = Math.sign(by);
     setPull({ x: 0, y: 0 });
     setView(FIT);
@@ -109,6 +119,8 @@ export function ImageViewerModal(props: DialogProps & Modals & { type: "image_vi
 
   function down(e: PointerEvent) {
     if (e.button !== 0) return;
+    // a click next to the menu only closes the menu
+    if (closeMenu()) return;
     const inside = !!frame?.contains(e.target as Node);
     stage.setPointerCapture(e.pointerId);
     fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -186,7 +198,7 @@ export function ImageViewerModal(props: DialogProps & Modals & { type: "image_vi
         zoomTo(1);
         break;
       case "Escape":
-        props.onClose();
+        if (!closeMenu()) props.onClose();
         break;
       default:
         return;
@@ -202,7 +214,8 @@ export function ImageViewerModal(props: DialogProps & Modals & { type: "image_vi
     window.addEventListener("keydown", key, true);
     onCleanup(() => {
       window.removeEventListener("keydown", key, true);
-      if (before?.isConnected) before.focus?.({ preventScroll: true });
+      // unless a dialog opened from the menu is being typed in
+      if (before?.isConnected && !document.activeElement?.matches("input, textarea, [contenteditable]")) before.focus?.({ preventScroll: true });
     });
   });
 
@@ -264,7 +277,17 @@ export function ImageViewerModal(props: DialogProps & Modals & { type: "image_vi
                 <div class="room">
                   <Show when={current()} keyed>
                     {(p) => (
-                      <div class="frame" ref={(el) => (frame = el)} data-slide={direction ? "" : undefined} style={{ ...box(p), "--from": `${direction * 36}px` }}>
+                      <div
+                        class="frame"
+                        ref={(el) => (frame = el)}
+                        use:floating={{
+                          contextMenu: () => (
+                            <PictureContextMenu picture={p} message={props.message} zoomed={view().s > 1} onZoom={() => zoomTo(view().s > 1 ? 1 : CLOSE_UP)} onClose={props.onClose} />
+                          ),
+                        }}
+                        data-slide={direction ? "" : undefined}
+                        style={{ ...box(p), "--from": `${direction * 36}px` }}
+                      >
                         <Switch>
                           <Match when={p.gif}>
                             <video class="picture" loop muted autoplay playsinline src={p.gif!.url} style={placed()} />

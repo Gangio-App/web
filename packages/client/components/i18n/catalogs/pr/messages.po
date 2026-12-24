@@ -15487,3 +15487,32 @@ msgstr ""
 #: src/interface/ShopFilters.tsx
 msgid "Type"
 msgstr ""
+
+#: components/ui/components/features/messaging/elements/RemovablePreview.tsx
+msgid "Remove preview"
+msgstr ""
+
+#: components/app/menus/MessageContextMenu.tsx
+msgid "Remove link previews"
+msgstr ""
+
+#: components/app/menus/MessageContextMenu.tsx
+#: components/app/menus/PictureContextMenu.tsx
+msgid "Copy image"
+msgstr ""
+
+#: components/app/menus/PictureContextMenu.tsx
+msgid "Couldn't copy the image. Try downloading it instead."
+msgstr ""
+
+#: components/app/menus/PictureContextMenu.tsx
+msgid "Download image"
+msgstr ""
+
+#: components/app/menus/PictureContextMenu.tsx
+msgid "Copy image link"
+msgstr ""
+
+#: components/app/menus/PictureContextMenu.tsx
+msgid "Copy message link"
+msgstr ""
