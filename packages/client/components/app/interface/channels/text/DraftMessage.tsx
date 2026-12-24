@@ -1,8 +1,10 @@
-import { For, Match, Switch } from "solid-js";
+import { For, Match, Show, Switch } from "solid-js";
 
 import { Trans } from "@lingui-solid/solid/macro";
 import type { Channel } from "stoat.js";
 import { styled } from "styled-system/jsx";
+
+import MdClose from "@material-design-icons/svg/outlined/close.svg?component-solid";
 
 import { useClient, useUser } from "@revolt/client";
 import { Markdown } from "@revolt/markdown";
@@ -16,6 +18,7 @@ import {
   SizedContent,
   Text,
   Username,
+  iconSize,
 } from "@revolt/ui";
 
 import { DraftMessageContextMenu } from "../../../menus/DraftMessageContextMenu";
@@ -76,10 +79,31 @@ export function DraftMessage(props: Props) {
 
           return (
             <>
-              <Text class="label">
-                Uploading file `{file.file.name}`...{" "}
-                {(file.uploadProgress[0]() * 100).toFixed()}%
-              </Text>
+              <UploadRow>
+                <Text class="label">
+                  Uploading file `{file.file.name}`...{" "}
+                  {(file.uploadProgress[0]() * 100).toFixed()}%
+                </Text>
+                <Show
+                  when={
+                    props.draft.status === "sending" ||
+                    props.draft.status === "waiting"
+                  }
+                >
+                  <CancelUpload
+                    type="button"
+                    onClick={() =>
+                      state.draft.cancelSend(
+                        props.channel,
+                        props.draft.idempotencyKey,
+                      )
+                    }
+                  >
+                    <MdClose {...iconSize(14)} />
+                    <Trans>Cancel</Trans>
+                  </CancelUpload>
+                </Show>
+              </UploadRow>
               <Switch>
                 <Match when={file.dimensions}>
                   <SizedContent
@@ -109,6 +133,37 @@ const BreakText = styled("div", {
       overflowX: "auto",
       overflowY: "hidden",
       maxHeight: "100vh",
+    },
+  },
+});
+
+const UploadRow = styled("div", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "8px",
+    flexWrap: "wrap",
+  },
+});
+
+const CancelUpload = styled("button", {
+  base: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "4px",
+    padding: "2px 8px",
+    borderRadius: "6px",
+    border: "none",
+    cursor: "pointer",
+    font: "inherit",
+    fontSize: "12px",
+    fontWeight: 600,
+    color: "var(--md-sys-color-error)",
+    fill: "var(--md-sys-color-error)",
+    background: "color-mix(in srgb, var(--md-sys-color-error) 14%, transparent)",
+    transition: "background 0.15s ease",
+    "&:hover": {
+      background: "color-mix(in srgb, var(--md-sys-color-error) 24%, transparent)",
     },
   },
 });

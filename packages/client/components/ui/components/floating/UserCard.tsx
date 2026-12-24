@@ -20,7 +20,7 @@ import { NameGlow, Profile } from "../features";
 import { ColouredText } from "../utils/ColouredText";
 import { Symbol } from "../utils/Symbol";
 import { ProfileFrameOverlay } from "@revolt/app/interface/ProfileFrame";
-import { floating as attachFloating } from "@revolt/ui/directives";
+import { floating as attachFloating, floatingElements } from "@revolt/ui/directives";
 
 /**
  * User Card
@@ -113,6 +113,12 @@ export function UserCard(
         if (!target.closest("input, textarea, [contenteditable=true]")) {
           e.preventDefault();
         }
+        // close any open context menu (e.g. the 3-dots menu) when clicking elsewhere on the card
+        if (!target.closest("[data-user-card-more]")) {
+          for (const el of floatingElements()) {
+            if (el.show()?.contextMenu) el.hide();
+          }
+        }
         e.stopImmediatePropagation();
       }}
     >
@@ -182,6 +188,7 @@ export function UserCard(
 
           <button
             class={pill}
+            data-user-card-more=""
             aria-label={t`More`}
             use:floating={{
               contextMenu: () => <UserContextMenu user={props.user} member={props.member} />,
@@ -198,6 +205,7 @@ export function UserCard(
         <AvatarRing
           data-fx-anchor=""
           onMouseDown={(e: MouseEvent) => e.stopPropagation()}
+          onClick={openFull}
           ref={(el: HTMLElement) => attachFloating(el, () => ({ tooltip: { placement: "top", content: presenceLabel() } }))}
         >
           <Avatar
@@ -467,6 +475,7 @@ const AvatarRing = styled("div", {
     padding: "5px",
     borderRadius: "50%",
     background: CARD_BG,
+    cursor: "pointer",
   },
 });
 

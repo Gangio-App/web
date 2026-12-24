@@ -40,26 +40,22 @@ export function DraftMessageContextMenu(props: Props) {
   }
 
   return (
-    <Show when={props.draft.status !== "sending"}>
-      <ContextMenu>
-        <Show when={false}>
+    <ContextMenu>
+      <Show
+        when={props.draft.status !== "sending"}
+        fallback={
           <ContextMenuButton icon={MdClose} onClick={deleteMessage} destructive>
-            <Trans>Cancel message</Trans>
+            <Trans>Cancel</Trans>
           </ContextMenuButton>
-        </Show>
-        <Show when={props.draft.status !== "sending"}>
-          <ContextMenuButton icon={MdRefresh} onClick={retrySend}>
-            <Trans>Retry sending</Trans>
-          </ContextMenuButton>
-          <ContextMenuButton
-            icon={MdDelete}
-            onClick={deleteMessage}
-            destructive
-          >
-            <Trans>Delete message</Trans>
-          </ContextMenuButton>
-        </Show>
-      </ContextMenu>
-    </Show>
+        }
+      >
+        <ContextMenuButton icon={MdRefresh} onClick={retrySend}>
+          <Trans>Retry sending</Trans>
+        </ContextMenuButton>
+        <ContextMenuButton icon={MdDelete} onClick={deleteMessage} destructive>
+          <Trans>Delete message</Trans>
+        </ContextMenuButton>
+      </Show>
+    </ContextMenu>
   );
 }

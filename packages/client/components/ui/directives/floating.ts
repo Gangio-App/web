@@ -50,6 +50,7 @@ export function registerFloatingElement(element: FloatingElement) {
   // signal back right after these clean ups. Removing the element here at once
   // was undone, so every page ever opened stayed in memory: wait for the end.
   onCleanup(() => {
+    element.hide();
     if (untrack(floatingElements).includes(element)) queueMicrotask(remove);
   });
 }

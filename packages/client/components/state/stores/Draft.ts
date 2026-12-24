@@ -352,6 +352,11 @@ export class Draft extends AbstractStore<"draft", TypeDraft> {
   }
 
   /**
+   * Abort controllers for in-flight message uploads, keyed by idempotencyKey
+   */
+  private activeUploads = new Map<string, AbortController>();
+
+  /**
    * Try to send a message that's in the outbox
    */
   private async trySend(
@@ -359,15 +364,24 @@ export class Draft extends AbstractStore<"draft", TypeDraft> {
     channel: Channel,
     { content, replies, files, idempotencyKey }: UnsentMessage,
   ) {
+    const controller = new AbortController();
+    this.activeUploads.set(idempotencyKey, controller);
+
     try {
-      const attachments = files?.length ? await this.upload(client, files) : [];
+      const attachments = files?.length
+        ? await this.upload(client, files, controller.signal)
+        : [];
+      if (controller.signal.aborted) return;
       await channel.sendMessage(
         // the server doesn't take an empty list of attachments
         { content, replies, ...(attachments.length ? { attachments } : {}) },
         idempotencyKey,
       );
     } catch (error) {
+      if (controller.signal.aborted) return;
       return this.settle(client, channel, idempotencyKey, error);
+    } finally {
+      this.activeUploads.delete(idempotencyKey);
     }
     this.retries = 0;
     this.arrived(channel, idempotencyKey);
@@ -377,11 +391,15 @@ export class Draft extends AbstractStore<"draft", TypeDraft> {
    * Upload files that aren't uploaded yet
    * @returns Attachment IDs
    */
-  private async upload(client: Client, files: string[]) {
+  private async upload(client: Client, files: string[], signal?: AbortSignal) {
     const attachments: string[] = [];
 
     // TODO: allow individual files to be cancelled
     for (const fileId of files) {
+      if (signal?.aborted) {
+        throw new DOMException("Aborted", "AbortError");
+      }
+
       const { file, autumnId, uploadProgress } = this.getFile(fileId);
 
       // Use ID if already uploaded
@@ -398,6 +416,9 @@ export class Draft extends AbstractStore<"draft", TypeDraft> {
       const xhr = new XMLHttpRequest();
 
       const id = await new Promise<string>((resolve, reject) => {
+        const onAbort = () => xhr.abort();
+        signal?.addEventListener("abort", onAbort, { once: true });
+
         xhr.upload.addEventListener("progress", (event) => {
           if (event.lengthComputable) {
             uploadProgress[1](event.loaded / event.total);
@@ -405,6 +426,11 @@ export class Draft extends AbstractStore<"draft", TypeDraft> {
         });
 
         xhr.addEventListener("loadend", () => {
+          signal?.removeEventListener("abort", onAbort);
+          if (signal?.aborted) {
+            uploadProgress[1](0);
+            return reject(new DOMException("Aborted", "AbortError"));
+          }
           if (xhr.status === 200 && xhr.response?.id) {
             uploadProgress[1](1);
             return resolve(xhr.response.id);
@@ -429,7 +455,9 @@ export class Draft extends AbstractStore<"draft", TypeDraft> {
       });
 
       attachments.push(id);
-      this.fileCache[fileId].autumnId = id;
+      if (this.fileCache[fileId]) {
+        this.fileCache[fileId].autumnId = id;
+      }
     }
 
     return attachments;
@@ -537,6 +565,8 @@ export class Draft extends AbstractStore<"draft", TypeDraft> {
    */
   clearOutbox() {
     clearTimeout(this.retryTimer);
+    for (const controller of this.activeUploads.values()) controller.abort();
+    this.activeUploads.clear();
     for (const channelId of Object.keys(this.get().outbox))
       this.set("outbox", channelId, []);
   }
@@ -604,13 +634,19 @@ export class Draft extends AbstractStore<"draft", TypeDraft> {
    * @param idempotencyKey Idempotency key
    */
   cancelSend(channel: Channel, idempotencyKey: string) {
+    this.activeUploads.get(idempotencyKey)?.abort();
+    this.activeUploads.delete(idempotencyKey);
+
+    const pending = this.getPendingMessages(channel.id);
+    const target = pending.find(
+      (entry) => entry.idempotencyKey === idempotencyKey,
+    );
     this.set(
       "outbox",
       channel.id,
-      this.getPendingMessages(channel.id).filter(
-        (entry) => entry.idempotencyKey !== idempotencyKey,
-      ),
+      pending.filter((entry) => entry.idempotencyKey !== idempotencyKey),
     );
+    for (const file of target?.files ?? []) this.deleteFile(file);
   }
 
   /**
