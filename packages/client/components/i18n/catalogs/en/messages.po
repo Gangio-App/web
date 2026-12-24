@@ -17036,3 +17036,85 @@ msgstr "Ottoman salute"
 #: src/interface/CostumeBanner.tsx
 msgid "Crimson velvet, gold clasps and an emerald sash fit for the palace."
 msgstr "Crimson velvet, gold clasps and an emerald sash fit for the palace."
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Boost server to Level 1 to open the door"
+msgstr "Boost server to Level 1 to open the door"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Enter Game Room"
+msgstr "Enter Game Room"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Back to Lounge"
+msgstr "Back to Lounge"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Play Chess"
+msgstr "Play Chess"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Play Okey"
+msgstr "Play Okey"
+
+#: components/rtc/room/VoiceRoom.tsx
+msgid "Play Table Tennis"
+msgstr "Play Table Tennis"
+
+#: components/rtc/room/VoiceRoom.tsx
+#: components/rtc/room/OkeyHud.tsx
+#: components/rtc/room/PingPongHud.tsx
+msgid "Leave table"
+msgstr "Leave table"
+
+#: components/rtc/room/OkeyHud.tsx
+msgid "Sort"
+msgstr "Sort"
+
+#: components/rtc/room/OkeyHud.tsx
+msgid "New round"
+msgstr "New round"
+
+#: components/rtc/room/OkeyHud.tsx
+msgid "Indicator"
+msgstr "Indicator"
+
+#: components/rtc/room/OkeyHud.tsx
+msgid "Draw"
+msgstr "Draw"
+
+#: components/rtc/room/OkeyHud.tsx
+msgid "Discard"
+msgstr "Discard"
+
+#: components/rtc/room/OkeyHud.tsx
+msgid "Click two tiles to swap them, or select one and press Discard."
+msgstr "Click two tiles to swap them, or select one and press Discard."
+
+#: components/rtc/room/OkeyHud.tsx
+msgid "Your turn: discard a tile to start"
+msgstr "Your turn: discard a tile to start"
+
+#: components/rtc/room/OkeyHud.tsx
+msgid "Deck is empty! Starting a new round."
+msgstr "Deck is empty! Starting a new round."
+
+#: components/rtc/room/OkeyHud.tsx
+msgid "Pick a tile to discard"
+msgstr "Pick a tile to discard"
+
+#: components/rtc/room/OkeyHud.tsx
+msgid "Okey! You won the round!"
+msgstr "Okey! You won the round!"
+
+#: components/rtc/room/OkeyHud.tsx
+msgid "Other players are taking their turns…"
+msgstr "Other players are taking their turns…"
+
+#: components/rtc/room/OkeyHud.tsx
+msgid "Your turn: draw from the stack or discard pile"
+msgstr "Your turn: draw from the stack or discard pile"
+
+#: components/rtc/room/PingPongHud.tsx
+msgid "Move your mouse or A / D to hit the ball"
+msgstr "Move your mouse or A / D to hit the ball"

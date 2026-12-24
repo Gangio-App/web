@@ -35,6 +35,7 @@ import {
 import { toon } from "./character";
 import { cinemaRoom } from "./cinema";
 import { clubRoom } from "./club";
+import { gameRoom } from "./gameroom";
 import type { LightId } from "./lights";
 import type { Bounds, Obstacle, RoomTheme, Seat } from "./types";
 
@@ -73,6 +74,16 @@ export interface RoomBuild {
   setScreen?(mode: "off" | "video" | "page", tex?: Texture): void;
   /** A bucket of popcorn to take, and where to stand for it */
   popcorn?: { x: number; y: number; z: number; at: { x: number; z: number } };
+  /** Portal door between rooms (e.g. Lounge <-> Game Room) */
+  door?: { x: number; z: number; to: "gameroom" | "lounge" };
+  /** Interactive game tables in the Game Room */
+  stations?: {
+    chess?: { x: number; z: number; r: number };
+    okey?: { x: number; z: number; r: number };
+    pingpong?: { x: number; z: number; r: number };
+  };
+  /** Update the 3D ping-pong table animation */
+  setPingPong?(active: boolean, bx: number, by: number, bz: number, pxN: number, pxS: number): void;
   /** Turn these off and everything else on */
   setLights?(off: LightId[]): void;
   /** How bright the room is right now, 0 to 1 */
@@ -98,6 +109,8 @@ export function buildRoom(theme: RoomTheme): RoomBuild {
       return campfire();
     case "cinema":
       return cinemaRoom();
+    case "gameroom":
+      return gameRoom();
     case "lounge":
       return clubRoom();
     default:
