@@ -1,4 +1,4 @@
-import { For, Match, Show, Switch, createEffect, createMemo, createSignal, on, onCleanup, onMount } from "solid-js";
+import { For, Match, Show, Suspense, Switch, createEffect, createMemo, createSignal, on, onCleanup, onMount } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { RemoteTrackPublication, RoomEvent, Track } from "livekit-client";
@@ -646,7 +646,9 @@ export default function VoiceRoom(props: {
 
         {/* wait for the saved outfit, or saving here would replace it with the starter one */}
         <Show when={dressing() && saved()}>
-          <OutfitPanel picture outfit={outfitOf(selfId())} onClose={() => setDressing(false)} onSave={saveOutfit} />
+          <Suspense>
+            <OutfitPanel picture outfit={outfitOf(selfId())} onClose={() => setDressing(false)} onSave={saveOutfit} />
+          </Suspense>
         </Show>
       </Show>
     </Stage>
