@@ -13,6 +13,7 @@ import { useNavigate } from "@revolt/routing";
 import { useState } from "@revolt/state";
 
 import { RoomIcon, type RoomIconName } from "./icons";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import { FULL, NECK } from "./chibi";
 import { Mirror } from "./mirror";
 import {
@@ -79,6 +80,7 @@ export function OutfitPanel(props: {
   const [tab, setTab] = createSignal<Tab>("face");
   const [busy, setBusy] = createSignal(false);
   const [error, setError] = createSignal("");
+  const [ownedOnly, setOwnedOnly] = createSignal(false);
   const [shop, { mutate }] = createResource(() => fetchShop(token()).catch(() => undefined));
   const thumbs = new Thumbs();
   onCleanup(() => thumbs.dispose());
@@ -373,6 +375,12 @@ export function OutfitPanel(props: {
     }
   }
 
+  const specialEmote = (k: keyof Outfit, v: string) => {
+    if ((k === "top" && v === "samurai") || (k === "hand" && v === "katana")) return t`Special emote: Bamboo slash`;
+    if (k === "top" && v === "ninja") return t`Special emote: Smoke vanish`;
+    return undefined;
+  };
+
   const Tile = (p: { k: keyof Outfit; v: string }) => {
     const [src, setSrc] = createSignal<string>();
     // the piece on you, without the things that would hide it
@@ -390,6 +398,7 @@ export function OutfitPanel(props: {
       onCleanup(() => clearTimeout(wait));
     });
     const lock = () => locked(p.k, p.v);
+    const emoteTip = () => specialEmote(p.k, p.v);
     return (
       <button type="button" class="tile" data-on={draft()[p.k] === p.v ? "" : undefined} aria-label={optionLabel(p.v)} onClick={() => set(p.k, p.v)}>
         <span class="pic">
@@ -397,6 +406,13 @@ export function OutfitPanel(props: {
             <RoomIcon name="close" size={26} />
           </Show>
         </span>
+        <Show when={emoteTip()}>
+          {(tip) => (
+            <span class="emote-badge" use:floating={{ tooltip: { placement: "top", content: tip() } }}>
+              <Symbol size={12} fill>auto_awesome</Symbol>
+            </span>
+          )}
+        </Show>
         <span class="nm">{optionLabel(p.v)}</span>
         <Show when={lock()}>
           {(l) => (
@@ -417,7 +433,7 @@ export function OutfitPanel(props: {
   };
   const Tiles = (p: { k: keyof Outfit; list: readonly string[] }) => (
     <div class="tiles">
-      <For each={p.list}>{(v) => <Tile k={p.k} v={v} />}</For>
+      <For each={ownedOnly() ? p.list.filter((v) => !locked(p.k, v)) : p.list}>{(v) => <Tile k={p.k} v={v} />}</For>
     </div>
   );
   const Swatches = (p: { list: readonly string[]; k: keyof Outfit; label: string }) => (
@@ -469,6 +485,12 @@ export function OutfitPanel(props: {
           )}
         </For>
       </nav>
+      <label class="owned-filter">
+        <input type="checkbox" checked={ownedOnly()} onChange={(e) => setOwnedOnly(e.currentTarget.checked)} />
+        <span>
+          <Trans>Owned only</Trans>
+        </span>
+      </label>
       <div class="body">
         <Show when={tab() === "face"}>
           <span class="label">
@@ -586,6 +608,19 @@ const Panel = styled(Card, {
     "& .preview": { flexShrink: 0, height: "min(230px, 32%)", margin: "4px 14px 0", borderRadius: "22px", cursor: "grab", touchAction: "none", background: "#e4d5fa" },
     "& nav": { display: "flex", justifyContent: "space-between", gap: "2px", padding: "10px 12px 8px" },
     "& nav button": { minWidth: "40px", flex: 1, padding: 0 },
+    "& .owned-filter": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "7px",
+      alignSelf: "flex-start",
+      margin: "0 16px 6px",
+      cursor: "pointer",
+      fontSize: "12.5px",
+      fontWeight: 700,
+      color: "#5f4c82",
+      userSelect: "none",
+      "& input": { accentColor: "#7c5cff", width: "15px", height: "15px", cursor: "pointer" },
+    },
     "& .body": { flex: 1, minHeight: 0, overflowY: "auto", scrollbarWidth: "thin", scrollbarColor: "#d9c8f2 transparent", display: "flex", flexDirection: "column", gap: "10px", padding: "4px 14px 14px" },
     "& .label": { paddingTop: "4px", fontSize: "13px", fontWeight: 900 },
     "& .hint": { fontSize: "12.5px", fontWeight: 700, lineHeight: 1.4, color: "#7d6b9b" },
@@ -610,6 +645,19 @@ const Panel = styled(Card, {
     },
     "& .pic": { display: "grid", placeItems: "center", aspectRatio: "1", borderRadius: "15px", overflow: "hidden", background: "#fff8f1" },
     "& .pic img": { width: "100%", height: "100%", animation: "gangioPopIn 0.2s ease-out" },
+    "& .emote-badge": {
+      position: "absolute",
+      top: "7px",
+      right: "7px",
+      display: "grid",
+      placeItems: "center",
+      width: "20px",
+      height: "20px",
+      borderRadius: "999px",
+      color: "#fff",
+      background: "#7c5cff",
+      boxShadow: "0 2px 6px rgba(59,42,92,0.28)",
+    },
     "& .nm": { padding: "5px 3px 0", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: "12px", fontWeight: 800, textAlign: "center" },
     "& .price": {
       position: "absolute",

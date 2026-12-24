@@ -16992,3 +16992,19 @@ msgstr "Bamboo slash"
 #: components/rtc/room/VoiceRoom.tsx
 msgid "Smoke vanish"
 msgstr "Smoke vanish"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Owned only"
+msgstr "Owned only"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Special emote: Bamboo slash"
+msgstr "Special emote: Bamboo slash"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Special emote: Smoke vanish"
+msgstr "Special emote: Smoke vanish"
+
+#: src/interface/Shop.tsx
+msgid "Special emote"
+msgstr "Special emote"

@@ -16868,3 +16868,19 @@ msgstr "Bambu kes"
 #: components/rtc/room/VoiceRoom.tsx
 msgid "Smoke vanish"
 msgstr "Dumanla kaybol"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Owned only"
+msgstr "Sadece sahip olduklarım"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Special emote: Bamboo slash"
+msgstr "Özel ifade: Bambu kes"
+
+#: components/rtc/room/OutfitPanel.tsx
+msgid "Special emote: Smoke vanish"
+msgstr "Özel ifade: Dumanla kaybol"
+
+#: src/interface/Shop.tsx
+msgid "Special emote"
+msgstr "Özel ifade"

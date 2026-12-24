@@ -461,6 +461,7 @@ export function Shop() {
     wide?: boolean;
   }) {
     const owned = () => props.p.owned.includes(props.item.id);
+    const hasEmote = () => ["room-top-samurai", "room-top-ninja", "room-hand-katana"].includes(props.item.id);
     const missing = () => priceOf(props.item) - props.p.balance;
     const discounted = () => priceOf(props.item) < props.item.price;
     return (
@@ -476,6 +477,12 @@ export function Shop() {
       >
         <button class="stage" onClick={() => details(props.item)} aria-label={props.item.name}>
           <span class="art">{props.preview}</span>
+          <Show when={hasEmote()}>
+            <span class="chip emote-chip">
+              <Symbol size={12} fill>auto_awesome</Symbol>
+              <Trans>Special emote</Trans>
+            </span>
+          </Show>
           <Show when={owned()}>
             <span class="chip">
               <Show when={props.equipped} fallback={<Trans>Owned</Trans>}>
@@ -1940,6 +1947,7 @@ const Card = styled("div", {
       background: "var(--md-sys-color-on-surface)",
     },
     "&[data-equipped] .chip": { color: "#fff", background: ACCENT },
+    "& .chip.emote-chip": { left: "auto", right: "12px", color: "#fff", background: "#7c5cff" },
     "& .body": { position: "relative", display: "flex", flexDirection: "column", gap: "2px", padding: "4px 16px 16px" },
     "& .name": {
       fontSize: "18px",
