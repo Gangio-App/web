@@ -25,6 +25,7 @@ import {
 } from "three";
 
 import { Character, G, shadowMaterial } from "./character";
+import { EmoteFx } from "./emotes";
 import { FACE_BOX, faceTexture } from "./face";
 import { COSTUMES } from "./outfit";
 import { type Pack, loadPack } from "./pack";
@@ -246,6 +247,7 @@ class ChibiCharacter implements RoomCharacter {
   private carry = 0;
   private free = false;
   private popcorn?: Popcorn;
+  private emoteFx?: EmoteFx;
   private hatTop = 0;
   outfit!: Outfit;
 
@@ -279,7 +281,7 @@ class ChibiCharacter implements RoomCharacter {
     this.mixer = new AnimationMixer(this.model);
     for (const clip of clips) {
       const a = this.mixer.clipAction(clip);
-      if (clip.name in HOPS || clip.name === "shoot") {
+      if (clip.name in HOPS || clip.name === "shoot" || clip.name === "samurai_slash" || clip.name === "ninja_vanish") {
         a.setLoop(LoopOnce, 1);
         a.clampWhenFinished = true;
       } else a.setLoop(LoopRepeat, Infinity);
@@ -477,6 +479,21 @@ class ChibiCharacter implements RoomCharacter {
       }
     }
 
+    const isFx = anim === "samurai_slash" || anim === "ninja_vanish";
+    if (isFx) {
+      if (!this.emoteFx || this.emoteFx.kind !== anim) {
+        this.emoteFx?.dispose();
+        this.emoteFx = new EmoteFx(anim, this.root, this.model);
+      }
+      if (!this.emoteFx.update(dt)) {
+        this.emoteFx.dispose();
+        this.emoteFx = undefined;
+      }
+    } else if (this.emoteFx) {
+      this.emoteFx.dispose();
+      this.emoteFx = undefined;
+    }
+
     this.uniforms.uTime.value += dt * (anim === "run" ? 2 : anim === "walk" ? 1.4 : 1);
     // lips move while they talk, a few times a second
     this.talk += dt * (speaking > 0.05 ? 1 : 0);
@@ -521,6 +538,7 @@ class ChibiCharacter implements RoomCharacter {
 
   dispose() {
     this.popcorn?.dispose();
+    this.emoteFx?.dispose();
     this.mixer.stopAllAction();
     this.root.removeFromParent();
     this.drop();

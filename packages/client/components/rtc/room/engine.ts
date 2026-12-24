@@ -42,7 +42,7 @@ const WALK_SPEED = 2.6; // m/s
 const RUN_SPEED = 4.6;
 const BODY_R = 0.28; // collision radius
 /** Emotes that end by themselves (dance keeps going until you move) */
-const SHORT_EMOTES: Partial<Record<Anim, number>> = { wave: 2.4, clap: 2.6, cheer: 2.2 };
+const SHORT_EMOTES: Partial<Record<Anim, number>> = { wave: 2.4, clap: 2.6, cheer: 2.2, samurai_slash: 1.6, ninja_vanish: 1.5 };
 
 interface Avatar {
   char: RoomCharacter;
