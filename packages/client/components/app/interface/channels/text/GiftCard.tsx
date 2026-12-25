@@ -12,10 +12,12 @@ import {
   refreshFrames,
   refreshNames,
   triggerGenesisGiftPopup,
+  triggerShopGiftPopup,
 } from "@revolt/common/lib/gangio";
 import { markGenesis } from "@revolt/app/interface/GenesisIcon";
+import { RARITY_RGB, ShopItemPreview } from "@revolt/app/interface/ShopItemPreview";
 import { useState } from "@revolt/state";
-import { Avatar, StyledName } from "@revolt/ui";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { GangCoin } from "../../GangCoin";
 
@@ -36,13 +38,17 @@ export function GiftCard(props: { id: string }) {
   const [error, setError] = createSignal<string>();
 
   async function claim() {
+    const g = info();
+    if (!g || busy()) return;
     setBusy(true);
     setError();
     try {
       await claimGift(token(), props.id);
-      mutate((g) => (g ? { ...g, status: "claimed" } : g));
+      const claimed = { ...g, status: "claimed" as const };
+      mutate(() => claimed);
       refreshFrames();
       refreshNames();
+      triggerShopGiftPopup(claimed);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -72,96 +78,102 @@ export function GiftCard(props: { id: string }) {
         </Card>
       }
     >
-      {(g) => (
-        <Card data-claimed={g().status !== "pending" ? "" : undefined}>
-          <Art>
+      {(g) => {
+        const rc = () => RARITY_RGB[g().item?.rarity ?? "epic"] ?? RARITY_RGB.epic;
+        return (
+          <Card
+            style={{ "--rc": rc() }}
+            data-claimed={g().status !== "pending" ? "" : undefined}
+            data-mine={g().mine && g().status === "pending" ? "" : undefined}
+          >
+            <Art>
+              <Switch>
+                <Match when={g().coins}>
+                  <GangCoin size={44} />
+                </Match>
+                <Match when={g().item}>
+                  {(item) => (
+                    <ShopItemPreview
+                      item={item()}
+                      user={{
+                        animatedAvatarURL: client().user?.animatedAvatarURL,
+                        displayName: client().user?.displayName,
+                      }}
+                      size="sm"
+                    />
+                  )}
+                </Match>
+              </Switch>
+              <Show when={g().status === "pending"}>
+                <span class="ribbon" aria-hidden="true">
+                  <Symbol size={12} fill>redeem</Symbol>
+                </span>
+              </Show>
+            </Art>
+
+            <Body>
+              <Eyebrow>
+                {g().mine ? fromText() : <Trans>You sent a gift</Trans>}
+              </Eyebrow>
+              <Title>
+                {g().coins ? coinsText(g().coins!) : (g().bundle?.name ?? g().item?.name)}
+              </Title>
+              <Show when={error()}>
+                <ErrorText>{error()}</ErrorText>
+              </Show>
+            </Body>
+
             <Switch>
-              <Match when={g().coins}>
-                <GangCoin size={44} />
+              <Match when={g().status === "claimed"}>
+                <Status>
+                  ✓ <Trans>Claimed</Trans>
+                </Status>
               </Match>
-              <Match when={g().item?.type === "frame"}>
-                <Avatar
-                  size={52}
-                  src={client().user?.animatedAvatarURL}
-                  fallback={client().user?.displayName}
-                  frame={g().item!.image ?? undefined}
-                />
+              <Match when={g().status === "refunded"}>
+                <Status>
+                  <Trans>Expired</Trans>
+                </Status>
               </Match>
-              <Match when={g().item}>
-                <NameArt>
-                  <StyledName
-                    style={
-                      g().item!.type === "name_effect"
-                        ? { effect: g().item!.style as never }
-                        : g().item!.type === "name_font"
-                          ? { font: g().item!.style as never }
-                          : { color: "#a78bfa" }
-                    }
-                  >
-                    Aa
-                  </StyledName>
-                </NameArt>
+              <Match when={g().mine}>
+                <ClaimButton disabled={busy()} onClick={claim}>
+                  <Trans>Claim</Trans>
+                </ClaimButton>
+              </Match>
+              <Match when={!g().mine}>
+                <Status>
+                  <Trans>Waiting</Trans>
+                </Status>
               </Match>
             </Switch>
-          </Art>
-
-          <Body>
-            <Eyebrow>
-              {g().mine ? fromText() : <Trans>You sent a gift</Trans>}
-            </Eyebrow>
-            <Title>
-              {g().coins ? coinsText(g().coins!) : g().item?.name}
-            </Title>
-            <Show when={error()}>
-              <ErrorText>{error()}</ErrorText>
-            </Show>
-          </Body>
-
-          <Switch>
-            <Match when={g().status === "claimed"}>
-              <Status>
-                ✓ <Trans>Claimed</Trans>
-              </Status>
-            </Match>
-            <Match when={g().status === "refunded"}>
-              <Status>
-                <Trans>Expired</Trans>
-              </Status>
-            </Match>
-            <Match when={g().mine}>
-              <ClaimButton disabled={busy()} onClick={claim}>
-                <Trans>Claim</Trans>
-              </ClaimButton>
-            </Match>
-            <Match when={!g().mine}>
-              <Status>
-                <Trans>Waiting</Trans>
-              </Status>
-            </Match>
-          </Switch>
-        </Card>
-      )}
+          </Card>
+        );
+      }}
     </Show>
   );
 }
 
 const Card = styled("div", {
   base: {
+    "--rc": "124, 92, 255",
+    position: "relative",
     display: "flex",
     alignItems: "center",
     gap: "14px",
-    width: "min(380px, 100%)",
+    width: "min(410px, 100%)",
     marginBlock: "4px",
     padding: "12px 14px 12px 12px",
     borderRadius: "18px",
     color: "var(--md-sys-color-on-surface)",
     background:
-      "color-mix(in srgb, var(--md-sys-color-primary) 8%, var(--md-sys-color-surface-container-high))",
-    boxShadow:
-      "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-primary) 22%, transparent)",
+      "radial-gradient(circle at 0% 50%, rgba(var(--rc), 0.16), transparent 60%), var(--md-sys-color-surface-container-high)",
+    boxShadow: "inset 0 0 0 1px rgba(var(--rc), 0.34)",
+    "&[data-mine]": {
+      boxShadow:
+        "inset 0 0 0 1.5px rgba(var(--rc), 0.55), 0 8px 24px rgba(var(--rc), 0.18)",
+    },
     "&[data-claimed]": {
       background: "var(--md-sys-color-surface-container)",
-      boxShadow: "none",
+      boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.06)",
     },
     "&[data-dim]": {
       background: "var(--md-sys-color-surface-container)",
@@ -173,18 +185,30 @@ const Card = styled("div", {
 
 const Art = styled("div", {
   base: {
+    position: "relative",
     flexShrink: 0,
-    width: "64px",
+    width: "70px",
     height: "64px",
     borderRadius: "14px",
     display: "grid",
     placeItems: "center",
-    background: "rgba(0, 0, 0, 0.22)",
+    overflow: "hidden",
+    background: "rgba(0, 0, 0, 0.28)",
+    boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.07)",
+    "& .ribbon": {
+      position: "absolute",
+      top: "4px",
+      right: "4px",
+      width: "20px",
+      height: "20px",
+      borderRadius: "50%",
+      display: "grid",
+      placeItems: "center",
+      color: "#fff",
+      background: "rgb(var(--rc))",
+      boxShadow: "0 2px 6px rgba(0,0,0,0.4)",
+    },
   },
-});
-
-const NameArt = styled("div", {
-  base: { fontSize: "24px", lineHeight: 1.2 },
 });
 
 const Body = styled("div", {

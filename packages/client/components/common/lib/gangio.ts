@@ -510,6 +510,12 @@ export function triggerGenesisGiftPopup(gift: GenesisGiftPending) {
   setActiveGenesisGift(gift);
 }
 
+const [activeShopGift, setActiveShopGift] = createSignal<GiftInfo>();
+export { activeShopGift, setActiveShopGift };
+export function triggerShopGiftPopup(gift: GiftInfo) {
+  setActiveShopGift(gift);
+}
+
 export interface GenesisGiftInfo {
   id: string;
   from: string;

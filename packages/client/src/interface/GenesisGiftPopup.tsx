@@ -23,7 +23,7 @@ const CONFETTI = ["#ff2fb3", "#a855f7", "#7c3aed", "#10b981", "#ffffff", "#f472b
 
 const [dismissedIds, setDismissedIds] = createSignal<string[]>([]);
 
-function GiftConfetti() {
+export function GiftConfetti() {
   let canvas!: HTMLCanvasElement;
   let frame = 0;
 
