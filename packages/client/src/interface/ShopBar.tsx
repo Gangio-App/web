@@ -1,6 +1,6 @@
 import { For, JSX, Show, createEffect, createSignal, on, onCleanup, onMount } from "solid-js";
 
-import { Trans, useLingui } from "@lingui-solid/solid/macro";
+import { useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
 import { GangCoin as Coin } from "@revolt/app/interface/GangCoin";
@@ -65,10 +65,7 @@ function Buttons(props: { active?: Tab; claimable?: boolean; newTabs?: Partial<R
           onClick={() => props.onTab(id)}
         >
           <span>{label}</span>
-          <Show when={props.newTabs?.[id]}>
-            <span class="new"><Trans>New</Trans></span>
-          </Show>
-          <Show when={id === "quests" && props.claimable}>
+          <Show when={(id === "quests" && props.claimable) || props.newTabs?.[id]}>
             <i class="dot" />
           </Show>
         </button>
@@ -250,17 +247,6 @@ const HeaderBar = styled("div", {
       transition: "color 0.15s",
       _hover: { color: "var(--md-sys-color-on-surface)" },
       "&[data-active]": { color: "var(--md-sys-color-on-surface)" },
-    },
-    "& .new": {
-      padding: "1px 6px",
-      borderRadius: "999px",
-      fontSize: "10px",
-      fontWeight: 800,
-      lineHeight: "15px",
-      letterSpacing: "0.04em",
-      textTransform: "uppercase",
-      color: "#fff",
-      background: "#7C5CFF",
     },
     "& .ind": {
       position: "absolute",

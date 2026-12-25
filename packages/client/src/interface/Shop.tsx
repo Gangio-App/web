@@ -109,6 +109,16 @@ export function Shop() {
   );
   // the user menu links here with ?tab=, also while the shop is already open
   createEffect(on(() => params.tab, (next) => TABS.includes(next as Tab) && setTab(next as Tab), { defer: true }));
+  const SEEN_NEW_KEY = "gangio:shop_seen_new";
+  const loadSeenNew = (): Set<string> => {
+    try {
+      const raw = localStorage.getItem(SEEN_NEW_KEY);
+      return new Set(raw ? (JSON.parse(raw) as string[]) : []);
+    } catch {
+      return new Set();
+    }
+  };
+  const [seenNew, setSeenNew] = createSignal<Set<string>>(loadSeenNew());
   const [busy, setBusy] = createSignal<string>();
   const [flash, setFlash] = createSignal<string>();
   const [toast, setToast] = createSignal<{ text: string; error?: boolean; key: number }>();
@@ -485,6 +495,9 @@ export function Shop() {
           </Show>
           <Show when={!owned() && props.item.is_new}>
             <span class="chip new-chip">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2L14.6 8.9L21.5 11.5L14.6 14.1L12 21L9.4 14.1L2.5 11.5L9.4 8.9L12 2Z" />
+              </svg>
               <Trans>New</Trans>
             </span>
           </Show>
@@ -763,16 +776,44 @@ export function Shop() {
     );
   }
 
+  const tabMatchesItem = (t: Tab, i: ShopItem) =>
+    (t === "frames" && i.type === "frame") ||
+    (t === "plates" && i.type === "nameplate") ||
+    (t === "names" && (i.type === "name_effect" || i.type === "name_font" || i.type === "name_color")) ||
+    (t === "vibes" && i.type === "vibe") ||
+    (t === "room" && i.type === "room_item");
+
+  createEffect(() => {
+    const p = profile();
+    const cur = tab();
+    if (!p || cur === "all" || cur === "quests" || cur === "challenges" || cur === "earn") return;
+    const ids =
+      cur === "bundles"
+        ? (p.bundles ?? []).flatMap((b) => bundleItems(p, b).filter((i) => i.is_new).map((i) => i.id))
+        : p.items.filter((i) => i.is_new && tabMatchesItem(cur, i)).map((i) => i.id);
+    const prev = seenNew();
+    if (!ids.some((id) => !prev.has(id))) return;
+    const next = new Set(prev);
+    for (const id of ids) next.add(id);
+    setSeenNew(next);
+    try {
+      localStorage.setItem(SEEN_NEW_KEY, JSON.stringify([...next]));
+    } catch {
+      // ignore storage quota errors
+    }
+  });
+
   const newTabs = (p?: ShopProfile): Partial<Record<Tab, boolean>> => {
     if (!p) return {};
-    const has = (fn: (i: ShopItem) => boolean) => p.items.some((i) => i.is_new && fn(i));
+    const seen = seenNew();
+    const has = (fn: (i: ShopItem) => boolean) => p.items.some((i) => i.is_new && !seen.has(i.id) && fn(i));
     return {
       frames: has((i) => i.type === "frame"),
       plates: has((i) => i.type === "nameplate"),
       names: has((i) => i.type === "name_effect" || i.type === "name_font" || i.type === "name_color"),
       vibes: has((i) => i.type === "vibe"),
       room: has((i) => i.type === "room_item"),
-      bundles: !!p.bundles?.some((b) => bundleItems(p, b).some((i) => i.is_new)),
+      bundles: !!p.bundles?.some((b) => bundleItems(p, b).some((i) => i.is_new && !seen.has(i.id))),
     };
   };
 
@@ -1966,7 +2007,15 @@ const Card = styled("div", {
       background: "var(--md-sys-color-on-surface)",
     },
     "&[data-equipped] .chip": { color: "#fff", background: ACCENT },
-    "& .chip.new-chip": { color: "#fff", background: "#10b981" },
+    "& .chip.new-chip": {
+      height: "24px",
+      padding: "0 10px 0 8px",
+      color: "#fff",
+      background: "linear-gradient(135deg, #ff7eb6 0%, #ff9a5a 100%)",
+      border: "1.5px solid rgba(255, 255, 255, 0.55)",
+      boxShadow: "0 3px 0 rgba(190, 62, 108, 0.38), 0 4px 10px rgba(255, 110, 165, 0.35)",
+      letterSpacing: "0.02em",
+    },
     "& .chip.emote-chip": { left: "auto", right: "12px", color: "#fff", background: "#7c5cff" },
     "& .body": { position: "relative", display: "flex", flexDirection: "column", gap: "2px", padding: "4px 16px 16px" },
     "& .name": {
