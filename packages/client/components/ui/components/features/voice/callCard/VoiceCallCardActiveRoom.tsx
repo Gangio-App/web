@@ -19,13 +19,14 @@ import {
   useEnsureParticipant,
   useIsMuted,
   useIsSpeaking,
+  useMaybeRoomContext,
   useMaybeTrackRefContext,
   useTrackRefContext,
   useTracks,
   VideoTrack,
 } from "solid-livekit-components";
 
-import { Track } from "livekit-client";
+import { type Participant, type RemoteTrackPublication, RoomEvent, Track } from "livekit-client";
 import { isLocal, type TrackReferenceOrPlaceholder } from "@livekit/components-core";
 import { css, cva } from "styled-system/css";
 import { styled } from "styled-system/jsx";
@@ -40,7 +41,7 @@ import { useUser } from "@revolt/markdown/users";
 import { InRoom, useVoice } from "@revolt/rtc";
 import { roomView, setRoomView } from "@revolt/rtc/room/view";
 import { activityFor, setMyActivity } from "@revolt/common/lib/gangio";
-import { Avatar, IconButton, TypingIndicator } from "@revolt/ui/components/design";
+import { Avatar, IconButton, Tooltip, TypingIndicator } from "@revolt/ui/components/design";
 import { OverflowingText } from "@revolt/ui/components/utils";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
@@ -60,6 +61,69 @@ const MessageComposition = lazy(() =>
     default: m.MessageComposition,
   })),
 );
+
+const WATCH_TOPIC = "gangio.watch";
+const watchEnc = new TextEncoder();
+const watchDec = new TextDecoder();
+
+const [stoppedStreams, setStoppedStreams] = createSignal<Record<string, boolean>>({});
+const [streamWatchers, setStreamWatchers] = createSignal<Record<string, string[]>>({});
+
+function setStreamWatcherState(streamer: string, watcher: string, watching: boolean) {
+  setStreamWatchers((prev) => {
+    const cur = prev[streamer] ?? [];
+    const has = cur.includes(watcher);
+    if (watching && has) return prev;
+    if (!watching && !has) return prev;
+    const nextList = watching ? [...cur, watcher] : cur.filter((id) => id !== watcher);
+    return { ...prev, [streamer]: nextList };
+  });
+}
+
+function removeWatcherEverywhere(watcher: string) {
+  setStreamWatchers((prev) => {
+    let changed = false;
+    const next: Record<string, string[]> = {};
+    for (const [streamer, list] of Object.entries(prev)) {
+      if (list.includes(watcher)) {
+        next[streamer] = list.filter((id) => id !== watcher);
+        changed = true;
+      } else {
+        next[streamer] = list;
+      }
+    }
+    return changed ? next : prev;
+  });
+}
+
+function clearStreamState(streamer: string) {
+  setStreamWatchers((prev) => {
+    if (!(streamer in prev)) return prev;
+    const next = { ...prev };
+    delete next[streamer];
+    return next;
+  });
+  setStoppedStreams((prev) => {
+    if (!(streamer in prev)) return prev;
+    const next = { ...prev };
+    delete next[streamer];
+    return next;
+  });
+}
+
+function publishWatchPacket(
+  room: { localParticipant: { publishData: (d: Uint8Array, o: { reliable: boolean; topic: string }) => Promise<void> } } | undefined,
+  packet: { streamer?: string; watching?: boolean; hello?: boolean },
+) {
+  if (!room) return;
+  try {
+    void room.localParticipant
+      .publishData(watchEnc.encode(JSON.stringify(packet)), { reliable: true, topic: WATCH_TOPIC })
+      .catch(() => {});
+  } catch {
+    // ignore while disconnected
+  }
+}
 
 /**
  * Call stage with a shared bottom bar for chat, controls and room view.
@@ -1125,6 +1189,8 @@ const AvatarOnly = styled("div", {
 function ScreenshareTile() {
   const participant = useEnsureParticipant();
   const track = useMaybeTrackRefContext();
+  const room = useMaybeRoomContext();
+  const client = useClient();
   const user = useUser(participant.identity);
   const voice = useVoice();
   const { t } = useLingui();
@@ -1135,6 +1201,110 @@ function ScreenshareTile() {
   });
 
   const isOwnShare = () => isLocal(participant);
+  const stopped = () => !isOwnShare() && !!stoppedStreams()[participant.identity];
+
+  // Track remote watchers and reply to hellos so everyone sees an accurate count
+  createEffect(() => {
+    const lk = room?.();
+    if (!lk) return;
+    const onData = (payload: Uint8Array, p?: Participant, _kind?: unknown, topic?: string) => {
+      if (topic !== WATCH_TOPIC || !p || p.isLocal) return;
+      try {
+        const msg = JSON.parse(watchDec.decode(payload)) as {
+          streamer?: string;
+          watching?: boolean;
+          hello?: boolean;
+        };
+        if (msg.hello) {
+          if (!isOwnShare()) {
+            publishWatchPacket(lk, { streamer: participant.identity, watching: !stopped() });
+          }
+          return;
+        }
+        if (typeof msg.streamer === "string" && typeof msg.watching === "boolean") {
+          setStreamWatcherState(msg.streamer, p.identity, msg.watching);
+        }
+      } catch {
+        // ignore malformed packets
+      }
+    };
+    const onLeave = (p: Participant) => {
+      removeWatcherEverywhere(p.identity);
+    };
+    const onUnpub = (pub: { source?: Track.Source }, p: Participant) => {
+      if (pub.source === Track.Source.ScreenShare) clearStreamState(p.identity);
+    };
+    lk.on(RoomEvent.DataReceived, onData);
+    lk.on(RoomEvent.ParticipantDisconnected, onLeave);
+    lk.on(RoomEvent.TrackUnpublished, onUnpub);
+    publishWatchPacket(lk, { hello: true });
+    if (!isOwnShare()) {
+      publishWatchPacket(lk, { streamer: participant.identity, watching: !stopped() });
+    }
+    onCleanup(() => {
+      lk.off(RoomEvent.DataReceived, onData);
+      lk.off(RoomEvent.ParticipantDisconnected, onLeave);
+      lk.off(RoomEvent.TrackUnpublished, onUnpub);
+      if (!isOwnShare()) {
+        publishWatchPacket(lk, { streamer: participant.identity, watching: false });
+      }
+    });
+  });
+
+  const toggleWatch = (e?: Event) => {
+    e?.stopPropagation();
+    if (isOwnShare()) return;
+    const nextStopped = !stopped();
+    setStoppedStreams((prev) => ({ ...prev, [participant.identity]: nextStopped }));
+    const pub = track?.publication as RemoteTrackPublication | undefined;
+    if (pub && typeof pub.setSubscribed === "function") {
+      try {
+        pub.setSubscribed(!nextStopped);
+      } catch {
+        // ignore
+      }
+    }
+    const audioPub = participant.getTrackPublication(Track.Source.ScreenShareAudio) as
+      | RemoteTrackPublication
+      | undefined;
+    if (audioPub && typeof audioPub.setSubscribed === "function") {
+      try {
+        audioPub.setSubscribed(!nextStopped);
+      } catch {
+        // ignore
+      }
+    }
+    if (nextStopped && document.fullscreenElement === videoRef) {
+      void document.exitFullscreen();
+    }
+    publishWatchPacket(room?.(), { streamer: participant.identity, watching: !nextStopped });
+  };
+
+  const watchers = () => {
+    const lk = room?.();
+    const remotes = (streamWatchers()[participant.identity] ?? []).filter(
+      (id) => id !== participant.identity && (!lk || lk.remoteParticipants.has(id)),
+    );
+    const list = [...remotes];
+    if (!isOwnShare() && !stopped()) {
+      const me = lk?.localParticipant.identity ?? client().user?.id;
+      if (me && !list.includes(me)) list.unshift(me);
+    }
+    return list;
+  };
+
+  const watchTooltip = () => {
+    const list = watchers();
+    if (!list.length) return "No one watching";
+    const nameOf = (id: string) => {
+      const u = client().users.get(id);
+      return u?.displayName || u?.username || "Someone";
+    };
+    const names = list.map(nameOf);
+    if (names.length === 1) return `${names[0]} watching.`;
+    if (names.length === 2) return `${names[0]}, ${names[1]} watching.`;
+    return `${names[0]}, ${names[1]} +${names.length - 2} watching.`;
+  };
 
   // your own preview pauses when you ask, or while Gangio isn't focused (if you chose that)
   const [away, setAway] = createSignal(typeof document !== "undefined" && !document.hasFocus());
@@ -1232,6 +1402,8 @@ function ScreenshareTile() {
             user={user().user!}
             tile={() => videoRef}
             local={isOwnShare()}
+            stopped={stopped()}
+            onToggleWatch={toggleWatch}
             onFocus={track ? () => toggleFocus(trackKey(track)) : undefined}
           />
         ),
@@ -1255,44 +1427,72 @@ function ScreenshareTile() {
             position: "absolute",
             top: "var(--gap-md)",
             left: "var(--gap-md)",
-            background: "var(--md-sys-color-error)",
-            color: "var(--md-sys-color-on-error)",
-            padding: "2px 6px",
-            borderRadius: "4px",
-            fontSize: "10px",
-            fontWeight: "bold",
             zIndex: 15,
             display: "flex",
             alignItems: "center",
-            gap: "4px",
-            textTransform: "uppercase",
-            boxShadow: "0 2px 4px rgba(0,0,0,0.3)",
-            opacity: isFullscreen() ? (showOverlay() ? 1 : 0) : 1,
+            gap: "6px",
             transition: "opacity 0.3s ease",
           })}
+          style={{
+            opacity: isFullscreen() ? (showOverlay() ? 1 : 0) : 1,
+            "pointer-events": isFullscreen() && !showOverlay() ? "none" : "auto",
+          }}
         >
           <div
             class={css({
-              width: "6px",
-              height: "6px",
-              borderRadius: "50%",
-              background: "currentColor",
-              animation: "pulse 1.5s infinite",
+              background: "var(--md-sys-color-error)",
+              color: "var(--md-sys-color-on-error)",
+              padding: "2px 6px",
+              borderRadius: "4px",
+              fontSize: "10px",
+              fontWeight: "bold",
+              display: "flex",
+              alignItems: "center",
+              gap: "4px",
+              textTransform: "uppercase",
+              boxShadow: "0 2px 4px rgba(0,0,0,0.3)",
             })}
-          />
-          {t`LIVE`}
-        </div>
-        <Show when={quality()}>
-          {(q) => (
+          >
             <div
               class={css({
-                position: "absolute",
-                top: "var(--gap-md)",
-                left: "calc(var(--gap-md) + 52px)",
-                zIndex: 15,
-                display: "flex",
+                width: "6px",
+                height: "6px",
+                borderRadius: "50%",
+                background: "currentColor",
+                animation: "pulse 1.5s infinite",
+              })}
+            />
+            {t`LIVE`}
+          </div>
+          <Show when={quality()}>
+            {(q) => (
+              <div
+                class={css({
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "5px",
+                  padding: "2px 7px",
+                  borderRadius: "4px",
+                  fontSize: "10px",
+                  fontWeight: 700,
+                  color: "#fff",
+                  background: "rgba(0, 0, 0, 0.6)",
+                  fontVariantNumeric: "tabular-nums",
+                })}
+              >
+                <b style={{ color: "#a996ff" }}>{q().tag}</b>
+                {q().text}
+              </div>
+            )}
+          </Show>
+          <Tooltip content={() => watchTooltip()} placement="bottom" aria={watchTooltip()}>
+            <div
+              onClick={(e) => e.stopPropagation()}
+              onDblClick={(e) => e.stopPropagation()}
+              class={css({
+                display: "inline-flex",
                 alignItems: "center",
-                gap: "5px",
+                gap: "4px",
                 padding: "2px 7px",
                 borderRadius: "4px",
                 fontSize: "10px",
@@ -1300,29 +1500,44 @@ function ScreenshareTile() {
                 color: "#fff",
                 background: "rgba(0, 0, 0, 0.6)",
                 fontVariantNumeric: "tabular-nums",
-                transition: "opacity 0.3s ease",
+                cursor: "default",
               })}
-              style={{ opacity: isFullscreen() ? (showOverlay() ? 1 : 0) : 1 }}
             >
-              <b style={{ color: "#a996ff" }}>{q().tag}</b>
-              {q().text}
+              <Symbol size={13}>visibility</Symbol>
+              <span>{watchers().length}</span>
             </div>
-          )}
-        </Show>
+          </Tooltip>
+        </div>
 
         <Show when={!isOwnShare()}>
-          {/* Remote user's screenshare: render live */}
-          <VideoTrack
-            style={{
-              "grid-area": "1/1",
-              "object-fit": "contain",
-              width: "100%",
-              height: "100%",
-              "will-change": "auto",
-            }}
-            trackRef={track as TrackReference}
-            manageSubscription={true}
-          />
+          <Show
+            when={!stopped()}
+            fallback={
+              <PausedOverlay onClick={(e) => e.stopPropagation()}>
+                <PausedIcon>
+                  <Symbol size={44}>visibility_off</Symbol>
+                </PausedIcon>
+                <PausedText>Stream paused</PausedText>
+                <WatchAgainBtn type="button" onClick={toggleWatch}>
+                  <Symbol size={16}>visibility</Symbol>
+                  <span>{t`Watch stream`}</span>
+                </WatchAgainBtn>
+              </PausedOverlay>
+            }
+          >
+            {/* Remote user's screenshare: render live */}
+            <VideoTrack
+              style={{
+                "grid-area": "1/1",
+                "object-fit": "contain",
+                width: "100%",
+                height: "100%",
+                "will-change": "auto",
+              }}
+              trackRef={track as TrackReference}
+              manageSubscription={true}
+            />
+          </Show>
         </Show>
 
         <Show when={isOwnShare()}>
@@ -1366,7 +1581,12 @@ function ScreenshareTile() {
             <Show when={isMuted()}>
               <Symbol size={18}>no_sound</Symbol>
             </Show>
-            <Show when={!isOwnShare()}>
+            <Show when={!isOwnShare() && !stopped()}>
+              <Tooltip content={() => "Stop watching"} placement="top" aria="Stop watching">
+                <FullscreenButtonIcon onClick={toggleWatch}>
+                  <Symbol size={20}>visibility_off</Symbol>
+                </FullscreenButtonIcon>
+              </Tooltip>
               <FullscreenButtonIcon onClick={toggleFullscreen}>
                 <Symbol size={22}>{isFullscreen() ? "fullscreen_exit" : "fullscreen"}</Symbol>
               </FullscreenButtonIcon>
@@ -1594,5 +1814,26 @@ const PausedSubtext = styled("div", {
     opacity: 0.7,
     marginTop: "2px",
     textShadow: "0 1px 2px rgba(0,0,0,0.5)",
+  }
+});
+
+const WatchAgainBtn = styled("button", {
+  base: {
+    marginTop: "10px",
+    height: "36px",
+    padding: "0 16px",
+    borderRadius: "999px",
+    border: "none",
+    cursor: "pointer",
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "6px",
+    fontSize: "13px",
+    fontWeight: 700,
+    color: "#fff",
+    background: "#7c5cff",
+    boxShadow: "0 6px 16px rgba(124, 92, 255, 0.35)",
+    transition: "filter 0.15s, transform 0.15s",
+    _hover: { filter: "brightness(1.1)", transform: "translateY(-1px)" },
   }
 });

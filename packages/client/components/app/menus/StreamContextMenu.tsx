@@ -30,6 +30,9 @@ export function StreamContextMenu(props: {
   /** focus (enlarge) or unfocus this stream in the call */
   onFocus?: () => void;
   focused?: boolean;
+  /** stop or resume watching this remote stream */
+  stopped?: boolean;
+  onToggleWatch?: () => void;
   /** the stream is yours: no volume to set */
   local?: boolean;
 }) {
@@ -112,6 +115,14 @@ export function StreamContextMenu(props: {
       <ContextMenuButton icon={icon("photo_camera")} onClick={copyFrame}>
         <Trans>Copy screenshot</Trans>
       </ContextMenuButton>
+      <Show when={!props.local && props.onToggleWatch}>
+        <ContextMenuButton
+          icon={icon(props.stopped ? "visibility" : "visibility_off")}
+          onClick={() => props.onToggleWatch?.()}
+        >
+          {props.stopped ? <Trans>Watch stream</Trans> : "Stop watching"}
+        </ContextMenuButton>
+      </Show>
       <ContextMenuDivider />
       <ContextMenuButton icon={icon("person")} onClick={() => openModal({ type: "user_profile", user: props.user })}>
         <Trans>View profile</Trans>
