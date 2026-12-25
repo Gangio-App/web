@@ -498,7 +498,6 @@ const Side = styled("aside", {
     flexShrink: 0,
     padding: "16px",
     overflowY: "auto",
-    scrollbarWidth: "none",
     borderLeft: "1px solid var(--md-sys-color-outline-variant)",
     "@media (max-width: 1100px)": { display: "none" },
   },
