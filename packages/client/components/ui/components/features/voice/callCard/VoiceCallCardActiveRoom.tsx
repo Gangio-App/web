@@ -41,7 +41,9 @@ import { useUser } from "@revolt/markdown/users";
 import { InRoom, useVoice } from "@revolt/rtc";
 import { roomView, setRoomView } from "@revolt/rtc/room/view";
 import { activityFor, setMyActivity } from "@revolt/common/lib/gangio";
-import { Avatar, IconButton, Tooltip, TypingIndicator } from "@revolt/ui/components/design";
+import { Avatar, IconButton } from "@revolt/ui/components/design";
+import { Tooltip } from "../../../floating/Tooltip";
+import { TypingIndicator } from "../../messaging/composition/TypingIndicator";
 import { OverflowingText } from "@revolt/ui/components/utils";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
