@@ -22,6 +22,12 @@ const MOVES: { anim: Anim; icon: "wave" | "cheer" | "dance"; seconds: number }[]
   { anim: "dance", icon: "dance", seconds: 7 },
 ];
 
+const SPECIAL_MOVES: Record<string, { anim: Anim; icon: "samurai_slash" | "ninja_vanish" | "ottoman_salute"; seconds: number }> = {
+  "room-top-samurai": { anim: "samurai_slash", icon: "samurai_slash", seconds: 1.6 },
+  "room-top-ninja": { anim: "ninja_vanish", icon: "ninja_vanish", seconds: 1.5 },
+  "room-top-ottoman": { anim: "ottoman_salute", icon: "ottoman_salute", seconds: 1.6 },
+};
+
 /**
  * Your own voice room character wearing something from the shop. Loaded on
  * demand: it brings the 3D code with it.
@@ -79,10 +85,21 @@ export default function RoomItemStage(props: {
         return t`Wave`;
       case "cheer":
         return t`Cheer`;
+      case "samurai_slash":
+        return t`Bamboo slash`;
+      case "ninja_vanish":
+        return t`Smoke vanish`;
+      case "ottoman_salute":
+        return t`Ottoman salute`;
       default:
         return t`Dance`;
     }
   }
+
+  const moves = () => {
+    const special = SPECIAL_MOVES[props.item.id];
+    return special ? [...MOVES, special] : MOVES;
+  };
 
   return (
     <Stage>
@@ -103,7 +120,7 @@ export default function RoomItemStage(props: {
         <Show when={ready()} fallback={<CircularProgress />}>
           <div class="moves">
             <Tray>
-              <For each={MOVES}>
+              <For each={moves()}>
                 {(m) => (
                   <span use:floating={{ tooltip: { placement: "top", content: moveName(m.anim) } }}>
                     <Puff type="button" aria-label={moveName(m.anim)} onClick={() => mirror?.play(m.anim, m.seconds)}>

@@ -43,7 +43,7 @@ function CountUp(props: { value: number }) {
 /** Quests, challenges and earning share the last tab */
 const shown = (tab?: Tab) => (tab === "challenges" || tab === "earn" ? "quests" : tab);
 
-function Buttons(props: { active?: Tab; claimable?: boolean; onTab: (tab: Tab) => void; refs?: Partial<Record<Tab, HTMLButtonElement>> }) {
+function Buttons(props: { active?: Tab; claimable?: boolean; newTabs?: Partial<Record<Tab, boolean>>; onTab: (tab: Tab) => void; refs?: Partial<Record<Tab, HTMLButtonElement>> }) {
   const { t } = useLingui();
   const tabs = (): [Tab, string][] => [
     ["all", t`Featured`],
@@ -64,7 +64,10 @@ function Buttons(props: { active?: Tab; claimable?: boolean; onTab: (tab: Tab) =
           data-active={shown(props.active) === id ? "" : undefined}
           onClick={() => props.onTab(id)}
         >
-          {label}
+          <span>{label}</span>
+          <Show when={props.newTabs?.[id]}>
+            <span class="new"><Trans>New</Trans></span>
+          </Show>
           <Show when={id === "quests" && props.claimable}>
             <i class="dot" />
           </Show>
@@ -75,10 +78,10 @@ function Buttons(props: { active?: Tab; claimable?: boolean; onTab: (tab: Tab) =
 }
 
 /** The shop's tabs as a row of buttons, where the header has no room for them */
-export function ShopTabs(props: { active?: Tab; claimable?: boolean; onTab: (tab: Tab) => void }) {
+export function ShopTabs(props: { active?: Tab; claimable?: boolean; newTabs?: Partial<Record<Tab, boolean>>; onTab: (tab: Tab) => void }) {
   return (
     <MobileTabs>
-      <Buttons active={props.active} claimable={props.claimable} onTab={props.onTab} />
+      <Buttons active={props.active} claimable={props.claimable} newTabs={props.newTabs} onTab={props.onTab} />
     </MobileTabs>
   );
 }
@@ -101,6 +104,7 @@ export function ShopBar(props: {
   cart: number;
   onCart: () => void;
   claimable?: boolean;
+  newTabs?: Partial<Record<Tab, boolean>>;
 }) {
   const { t } = useLingui();
   const navigate = useNavigate();
@@ -126,7 +130,7 @@ export function ShopBar(props: {
       <HeaderBar data-query={props.query ? "" : undefined}>
         <nav class="tabs">
           <span class="ind" style={{ left: `${line().left}px`, width: `${line().width}px` }} />
-          <Buttons active={props.active} claimable={props.claimable} onTab={props.onTab} refs={refs} />
+          <Buttons active={props.active} claimable={props.claimable} newTabs={props.newTabs} onTab={props.onTab} refs={refs} />
         </nav>
         <label class="search">
           <Symbol size={18}>search</Symbol>
@@ -231,6 +235,9 @@ const HeaderBar = styled("div", {
     },
     "& .tabs button": {
       position: "relative",
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "6px",
       flexShrink: 0,
       whiteSpace: "nowrap",
       padding: "10px 9px",
@@ -243,6 +250,17 @@ const HeaderBar = styled("div", {
       transition: "color 0.15s",
       _hover: { color: "var(--md-sys-color-on-surface)" },
       "&[data-active]": { color: "var(--md-sys-color-on-surface)" },
+    },
+    "& .new": {
+      padding: "1px 6px",
+      borderRadius: "999px",
+      fontSize: "10px",
+      fontWeight: 800,
+      lineHeight: "15px",
+      letterSpacing: "0.04em",
+      textTransform: "uppercase",
+      color: "#fff",
+      background: "#7C5CFF",
     },
     "& .ind": {
       position: "absolute",

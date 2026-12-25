@@ -128,6 +128,7 @@ export interface ShopItem {
   /** For the shop's search and color filter; set in the admin panel */
   colors?: string[];
   tags?: string[];
+  is_new?: boolean;
 }
 
 /** A set of items sold together for less; full_price is what they cost one by one */

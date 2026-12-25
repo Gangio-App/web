@@ -483,6 +483,11 @@ export function Shop() {
               <Trans>Special emote</Trans>
             </span>
           </Show>
+          <Show when={!owned() && props.item.is_new}>
+            <span class="chip new-chip">
+              <Trans>New</Trans>
+            </span>
+          </Show>
           <Show when={owned()}>
             <span class="chip">
               <Show when={props.equipped} fallback={<Trans>Owned</Trans>}>
@@ -758,6 +763,19 @@ export function Shop() {
     );
   }
 
+  const newTabs = (p?: ShopProfile): Partial<Record<Tab, boolean>> => {
+    if (!p) return {};
+    const has = (fn: (i: ShopItem) => boolean) => p.items.some((i) => i.is_new && fn(i));
+    return {
+      frames: has((i) => i.type === "frame"),
+      plates: has((i) => i.type === "nameplate"),
+      names: has((i) => i.type === "name_effect" || i.type === "name_font" || i.type === "name_color"),
+      vibes: has((i) => i.type === "vibe"),
+      room: has((i) => i.type === "room_item"),
+      bundles: !!p.bundles?.some((b) => bundleItems(p, b).some((i) => i.is_new)),
+    };
+  };
+
   return (
     <Base>
       <ShopBar
@@ -779,6 +797,7 @@ export function Shop() {
           setCartOpen(true);
         }}
         claimable={!!quests()?.some((q) => q.done && !q.claimed)}
+        newTabs={newTabs(profile())}
       />
 
       <main class={main()}>
@@ -810,7 +829,7 @@ export function Shop() {
               <Show when={!openBundle() && !searching() && earning()}>
                 <div class="edge"><EarnHero p={p()} do={earnActions(p())} /></div>
               </Show>
-              <ShopTabs active={!openBundle() && !searching() ? tab() : undefined} onTab={selectTab} claimable={!!quests()?.some((q) => q.done && !q.claimed)} />
+              <ShopTabs active={!openBundle() && !searching() ? tab() : undefined} onTab={selectTab} claimable={!!quests()?.some((q) => q.done && !q.claimed)} newTabs={newTabs(p())} />
               <Inner>
               <Show
                 when={openBundle()}
@@ -1947,6 +1966,7 @@ const Card = styled("div", {
       background: "var(--md-sys-color-on-surface)",
     },
     "&[data-equipped] .chip": { color: "#fff", background: ACCENT },
+    "& .chip.new-chip": { color: "#fff", background: "#10b981" },
     "& .chip.emote-chip": { left: "auto", right: "12px", color: "#fff", background: "#7c5cff" },
     "& .body": { position: "relative", display: "flex", flexDirection: "column", gap: "2px", padding: "4px 16px 16px" },
     "& .name": {
