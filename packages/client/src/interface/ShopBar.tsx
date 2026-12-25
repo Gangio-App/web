@@ -1,9 +1,11 @@
 import { For, JSX, Show, createEffect, createSignal, on, onCleanup, onMount } from "solid-js";
+import { Portal } from "solid-js/web";
 
 import { useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
 import { GangCoin as Coin } from "@revolt/app/interface/GangCoin";
+import { SHOP_HERO } from "@revolt/app/interface/ShopArt";
 import { useClient } from "@revolt/client";
 import { useNavigate } from "@revolt/routing";
 import { Header, Tooltip } from "@revolt/ui";
@@ -42,6 +44,9 @@ function CountUp(props: { value: number }) {
 
 /** Quests, challenges and earning share the last tab */
 const shown = (tab?: Tab) => (tab === "challenges" || tab === "earn" ? "quests" : tab);
+
+const BROWSE_TABS: Tab[] = ["bundles", "frames", "plates", "names", "vibes", "room"];
+const isBrowseTab = (tab?: Tab) => !!tab && BROWSE_TABS.includes(tab);
 
 function Buttons(props: { active?: Tab; claimable?: boolean; newTabs?: Partial<Record<Tab, boolean>>; onTab: (tab: Tab) => void; refs?: Partial<Record<Tab, HTMLButtonElement>> }) {
   const { t } = useLingui();
@@ -105,12 +110,69 @@ export function ShopBar(props: {
 }) {
   const { t } = useLingui();
   const navigate = useNavigate();
-  const refs: Partial<Record<Tab, HTMLButtonElement>> = {};
+  const refs: Partial<Record<"all" | "browse" | "quests", HTMLButtonElement>> = {};
   const [line, setLine] = createSignal({ left: 0, width: 0 });
+  const [megaOpen, setMegaOpen] = createSignal(false);
+  const [megaPos, setMegaPos] = createSignal({ top: 58, left: 24 });
+  let menuEl: HTMLDivElement | undefined;
   let input!: HTMLInputElement;
 
+  const browseHasNew = () => BROWSE_TABS.some((id) => props.newTabs?.[id]);
+
+  const browseItems = (): { id: Tab; label: string; kind: string }[] => [
+    { id: "bundles", label: t`Bundles`, kind: "bundles" },
+    { id: "frames", label: t`Frames`, kind: "frames" },
+    { id: "plates", label: t`Nameplates`, kind: "plates" },
+    { id: "names", label: t`Name styles`, kind: "names" },
+    { id: "vibes", label: t`Typing Vibes`, kind: "vibes" },
+    { id: "room", label: t`Voice room`, kind: "room" },
+  ];
+
+  const activeTopKey = (): "all" | "browse" | "quests" | undefined => {
+    const s = shown(props.active);
+    if (!s) return undefined;
+    if (s === "all") return "all";
+    if (s === "quests") return "quests";
+    return "browse";
+  };
+
+  function toggleMega() {
+    if (megaOpen()) {
+      setMegaOpen(false);
+      return;
+    }
+    const btn = refs.browse;
+    if (btn) {
+      const r = btn.getBoundingClientRect();
+      setMegaPos({
+        top: Math.round(r.bottom + 10),
+        left: Math.max(16, Math.min(Math.round(r.left - 24), window.innerWidth - 576)),
+      });
+    }
+    setMegaOpen(true);
+  }
+
   createEffect(() => {
-    const el = props.active && refs[shown(props.active)!];
+    if (!megaOpen()) return;
+    const onDown = (e: MouseEvent) => {
+      const target = e.target as Node | null;
+      if (menuEl?.contains(target) || refs.browse?.contains(target)) return;
+      setMegaOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMegaOpen(false);
+    };
+    window.addEventListener("mousedown", onDown);
+    window.addEventListener("keydown", onKey);
+    onCleanup(() => {
+      window.removeEventListener("mousedown", onDown);
+      window.removeEventListener("keydown", onKey);
+    });
+  });
+
+  createEffect(() => {
+    const key = activeTopKey();
+    const el = key && refs[key];
     setLine((old) => (el ? { left: el.offsetLeft, width: el.offsetWidth } : { left: old.left, width: 0 }));
   });
   onMount(() => {
@@ -127,8 +189,137 @@ export function ShopBar(props: {
       <HeaderBar data-query={props.query ? "" : undefined}>
         <nav class="tabs">
           <span class="ind" style={{ left: `${line().left}px`, width: `${line().width}px` }} />
-          <Buttons active={props.active} claimable={props.claimable} newTabs={props.newTabs} onTab={props.onTab} refs={refs} />
+          <button
+            type="button"
+            ref={(el) => (refs.all = el)}
+            data-active={shown(props.active) === "all" ? "" : undefined}
+            onClick={() => {
+              setMegaOpen(false);
+              props.onTab("all");
+            }}
+          >
+            <span>{t`Featured`}</span>
+            <Show when={props.newTabs?.all}>
+              <i class="dot" />
+            </Show>
+          </button>
+          <button
+            type="button"
+            class="browse-btn"
+            ref={(el) => (refs.browse = el)}
+            data-active={isBrowseTab(props.active) ? "" : undefined}
+            data-open={megaOpen() ? "" : undefined}
+            aria-expanded={megaOpen()}
+            onClick={toggleMega}
+          >
+            <span>{t`Browse`}</span>
+            <Symbol size={17} class="chev">expand_more</Symbol>
+            <Show when={browseHasNew()}>
+              <i class="dot" />
+            </Show>
+          </button>
+          <button
+            type="button"
+            ref={(el) => (refs.quests = el)}
+            data-active={shown(props.active) === "quests" ? "" : undefined}
+            onClick={() => {
+              setMegaOpen(false);
+              props.onTab("quests");
+            }}
+          >
+            <span>{t`Earn coins`}</span>
+            <Show when={props.claimable || props.newTabs?.quests}>
+              <i class="dot" />
+            </Show>
+          </button>
         </nav>
+        <Show when={megaOpen()}>
+          <Portal>
+            <MegaMenu
+              ref={menuEl}
+              style={{ top: `${megaPos().top}px`, left: `${megaPos().left}px` }}
+              role="menu"
+            >
+              <div class="hero" style={{ "background-image": `url('${SHOP_HERO}')` }}>
+                <div class="hero-left">
+                  <span class="eyebrow">
+                    <Symbol size={13} fill>auto_awesome</Symbol>
+                    {t`Gang Shop`}
+                  </span>
+                  <strong>{t`Browse`}</strong>
+                </div>
+                <button
+                  type="button"
+                  class="all-btn"
+                  onClick={() => {
+                    setMegaOpen(false);
+                    props.onTab("all");
+                  }}
+                >
+                  <span>{t`Featured`}</span>
+                  <Symbol size={15}>arrow_forward</Symbol>
+                </button>
+              </div>
+              <div class="grid">
+                <For each={browseItems()}>
+                  {(item) => (
+                    <button
+                      type="button"
+                      class="cat-card"
+                      data-kind={item.kind}
+                      data-active={shown(props.active) === item.id ? "" : undefined}
+                      onClick={() => {
+                        setMegaOpen(false);
+                        props.onTab(item.id);
+                      }}
+                    >
+                      <span class="art" aria-hidden="true">
+                        <Show when={item.kind === "bundles"}>
+                          <span class="g-bundles">
+                            <i class="card back" />
+                            <i class="card front">
+                              <Symbol size={18} fill>redeem</Symbol>
+                            </i>
+                          </span>
+                        </Show>
+                        <Show when={item.kind === "frames"}>
+                          <span class="g-frames">
+                            <i class="ring" />
+                            <i class="core" />
+                          </span>
+                        </Show>
+                        <Show when={item.kind === "plates"}>
+                          <span class="g-plates">
+                            <i class="av" />
+                            <i class="bar" />
+                          </span>
+                        </Show>
+                        <Show when={item.kind === "names"}>
+                          <span class="g-names">Aa</span>
+                        </Show>
+                        <Show when={item.kind === "vibes"}>
+                          <span class="g-vibes">
+                            <Symbol size={18} fill>auto_awesome</Symbol>
+                            <i class="spark" />
+                          </span>
+                        </Show>
+                        <Show when={item.kind === "room"}>
+                          <span class="g-room">
+                            <Symbol size={19} fill>weekend</Symbol>
+                          </span>
+                        </Show>
+                      </span>
+                      <span class="label">{item.label}</span>
+                      <Show when={props.newTabs?.[item.id]}>
+                        <i class="cat-dot" />
+                      </Show>
+                    </button>
+                  )}
+                </For>
+              </div>
+            </MegaMenu>
+          </Portal>
+        </Show>
         <label class="search">
           <Symbol size={18}>search</Symbol>
           <input
@@ -234,10 +425,10 @@ const HeaderBar = styled("div", {
       position: "relative",
       display: "inline-flex",
       alignItems: "center",
-      gap: "6px",
+      gap: "5px",
       flexShrink: 0,
       whiteSpace: "nowrap",
-      padding: "10px 9px",
+      padding: "10px 10px",
       border: "none",
       cursor: "pointer",
       fontSize: "14.5px",
@@ -246,7 +437,14 @@ const HeaderBar = styled("div", {
       background: "transparent",
       transition: "color 0.15s",
       _hover: { color: "var(--md-sys-color-on-surface)" },
-      "&[data-active]": { color: "var(--md-sys-color-on-surface)" },
+      "&[data-active], &[data-open]": { color: "var(--md-sys-color-on-surface)" },
+      "& .chev": {
+        transition: "transform 0.2s cubic-bezier(.22,1,.36,1)",
+        marginRight: "-2px",
+      },
+      "&[data-open] .chev": {
+        transform: "rotate(180deg)",
+      },
     },
     "& .ind": {
       position: "absolute",
@@ -403,3 +601,231 @@ export function ShopTabsLinks() {
 }
 
 const Beside = styled("div", { base: { position: "relative", padding: "0 24px", "@media (max-width: 1360px)": { marginBottom: "14px" } } });
+
+const MegaMenu = styled("div", {
+  base: {
+    position: "fixed",
+    zIndex: 9990,
+    width: "min(560px, calc(100vw - 32px))",
+    borderRadius: "20px",
+    overflow: "hidden",
+    background: "rgba(20, 21, 32, 0.96)",
+    backdropFilter: "blur(18px)",
+    boxShadow: "0 24px 60px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.1)",
+    color: "var(--md-sys-color-on-surface)",
+    "& .hero": {
+      position: "relative",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      padding: "16px 18px",
+      backgroundSize: "cover",
+      backgroundPosition: "center",
+      "&::before": {
+        content: '""',
+        position: "absolute",
+        inset: 0,
+        background: "linear-gradient(90deg, rgba(16, 17, 28, 0.92) 0%, rgba(16, 17, 28, 0.62) 100%)",
+      },
+      "& > *": { position: "relative", zIndex: 1 },
+    },
+    "& .hero-left": {
+      display: "flex",
+      flexDirection: "column",
+      gap: "2px",
+      "& .eyebrow": {
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "5px",
+        fontSize: "11px",
+        fontWeight: 800,
+        letterSpacing: "0.06em",
+        textTransform: "uppercase",
+        color: "#c4b5fd",
+      },
+      "& strong": {
+        fontSize: "18px",
+        fontWeight: 900,
+        letterSpacing: "-0.02em",
+        color: "#fff",
+      },
+    },
+    "& .all-btn": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "5px",
+      height: "32px",
+      padding: "0 12px",
+      borderRadius: "999px",
+      border: "none",
+      cursor: "pointer",
+      fontSize: "12.5px",
+      fontWeight: 800,
+      color: "#fff",
+      background: "rgba(255, 255, 255, 0.14)",
+      backdropFilter: "blur(6px)",
+      transition: "background 0.15s",
+      _hover: { background: "rgba(124, 92, 255, 0.85)" },
+    },
+    "& .grid": {
+      display: "grid",
+      gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+      gap: "8px",
+      padding: "12px",
+    },
+    "& .cat-card": {
+      position: "relative",
+      display: "flex",
+      alignItems: "center",
+      gap: "12px",
+      padding: "10px 12px",
+      borderRadius: "14px",
+      border: "none",
+      cursor: "pointer",
+      textAlign: "left",
+      color: "var(--md-sys-color-on-surface)",
+      background: "rgba(255, 255, 255, 0.04)",
+      boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.06)",
+      transition: "background 0.15s, box-shadow 0.15s, transform 0.15s",
+      _hover: {
+        background: "rgba(124, 92, 255, 0.12)",
+        boxShadow: "inset 0 0 0 1px rgba(124, 92, 255, 0.4)",
+        transform: "translateY(-1px)",
+      },
+      "&[data-active]": {
+        background: "rgba(124, 92, 255, 0.18)",
+        boxShadow: "inset 0 0 0 1.5px #7c5cff",
+      },
+    },
+    "& .label": {
+      fontSize: "14px",
+      fontWeight: 800,
+      letterSpacing: "-0.01em",
+      minWidth: 0,
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap",
+    },
+    "& .cat-dot": {
+      marginLeft: "auto",
+      flexShrink: 0,
+      width: "7px",
+      height: "7px",
+      borderRadius: "50%",
+      background: "#10b981",
+      boxShadow: "0 0 8px rgba(16, 185, 129, 0.7)",
+    },
+    "& .art": {
+      flexShrink: 0,
+      width: "44px",
+      height: "44px",
+      borderRadius: "12px",
+      display: "grid",
+      placeItems: "center",
+      background: "rgba(0, 0, 0, 0.34)",
+      boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.08)",
+      overflow: "hidden",
+    },
+    "& .g-bundles": {
+      position: "relative",
+      width: "30px",
+      height: "30px",
+      "& .card": {
+        position: "absolute",
+        inset: 0,
+        borderRadius: "8px",
+      },
+      "& .back": {
+        transform: "rotate(-10deg) translate(-2px, 1px)",
+        background: "linear-gradient(135deg, #f59e0b, #ec4899)",
+        opacity: 0.7,
+      },
+      "& .front": {
+        display: "grid",
+        placeItems: "center",
+        color: "#fff",
+        background: "linear-gradient(135deg, #7c5cff, #a855f7)",
+        boxShadow: "0 3px 10px rgba(124, 92, 255, 0.45)",
+      },
+    },
+    "& .g-frames": {
+      position: "relative",
+      width: "30px",
+      height: "30px",
+      display: "grid",
+      placeItems: "center",
+      "& .ring": {
+        position: "absolute",
+        inset: 0,
+        borderRadius: "50%",
+        background: "conic-gradient(from 0deg, #7c5cff, #ff68d2, #38bdf8, #7c5cff)",
+      },
+      "& .core": {
+        position: "relative",
+        width: "22px",
+        height: "22px",
+        borderRadius: "50%",
+        background: "#191b28",
+      },
+    },
+    "& .g-plates": {
+      width: "34px",
+      height: "20px",
+      borderRadius: "6px",
+      padding: "0 4px",
+      display: "flex",
+      alignItems: "center",
+      gap: "4px",
+      background: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
+      "& .av": {
+        width: "11px",
+        height: "11px",
+        borderRadius: "50%",
+        background: "#fff",
+        flexShrink: 0,
+      },
+      "& .bar": {
+        flex: 1,
+        height: "4px",
+        borderRadius: "999px",
+        background: "rgba(255, 255, 255, 0.85)",
+      },
+    },
+    "& .g-names": {
+      fontSize: "19px",
+      fontWeight: 900,
+      letterSpacing: "-0.02em",
+      background: "linear-gradient(135deg, #c084fc 0%, #f472b6 55%, #fbbf24 100%)",
+      backgroundClip: "text",
+      color: "transparent",
+    },
+    "& .g-vibes": {
+      position: "relative",
+      width: "30px",
+      height: "30px",
+      borderRadius: "10px",
+      display: "grid",
+      placeItems: "center",
+      color: "#fff",
+      background: "linear-gradient(135deg, #ec4899, #f97316)",
+      "& .spark": {
+        position: "absolute",
+        top: "3px",
+        right: "3px",
+        width: "5px",
+        height: "5px",
+        borderRadius: "50%",
+        background: "#fef08a",
+      },
+    },
+    "& .g-room": {
+      width: "30px",
+      height: "30px",
+      borderRadius: "10px",
+      display: "grid",
+      placeItems: "center",
+      color: "#fff",
+      background: "linear-gradient(135deg, #10b981, #06b6d4)",
+    },
+  },
+});
