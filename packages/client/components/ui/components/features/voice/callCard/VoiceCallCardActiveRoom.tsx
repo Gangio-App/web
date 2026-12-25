@@ -30,18 +30,17 @@ import { isLocal, type TrackReferenceOrPlaceholder } from "@livekit/components-c
 import { css, cva } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
-import { StreamContextMenu, UserContextMenu } from "@revolt/app";
+import { DraftMessages, Messages, StreamContextMenu, UserContextMenu } from "@revolt/app";
 import { frameFor } from "@revolt/common/lib/gangio";
 import { outgoing } from "@revolt/rtc/ringing";
 import { useClient } from "@revolt/client";
 import { chessLive } from "@revolt/rtc/chess/live";
 import { useState } from "@revolt/state";
-import { Markdown } from "@revolt/markdown";
 import { useUser } from "@revolt/markdown/users";
 import { InRoom, useVoice } from "@revolt/rtc";
 import { roomView, setRoomView } from "@revolt/rtc/room/view";
 import { activityFor, setMyActivity } from "@revolt/common/lib/gangio";
-import { Avatar, IconButton } from "@revolt/ui/components/design";
+import { Avatar, IconButton, TypingIndicator } from "@revolt/ui/components/design";
 import { OverflowingText } from "@revolt/ui/components/utils";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
@@ -54,7 +53,13 @@ import { VoiceCallCardStatus } from "./VoiceCallCardStatus";
 import { CallingStage } from "./CallingStage";
 import type { StageChat } from "./VoiceCallCard";
 
-import { Channel, Message as MessageInterface } from "stoat.js";
+import { Channel } from "stoat.js";
+
+const MessageComposition = lazy(() =>
+  import("../../../../../../src/interface/channels/text/Composition").then((m) => ({
+    default: m.MessageComposition,
+  })),
+);
 
 /**
  * Call stage with a shared bottom bar for chat, controls and room view.
@@ -726,158 +731,135 @@ function useFullscreenAutoHide(containerRef: () => HTMLDivElement | undefined) {
 }
 
 /**
- * Lightweight chat panel for fullscreen mode
+ * Normal channel chat panel for fullscreen mode
  */
-function FullscreenChat(props: { channel: Channel }) {
+function FullscreenChat(props: { channel: Channel; onClose: () => void }) {
   const client = useClient();
-  const [messages, setMessages] = createSignal<MessageInterface[]>([]);
-  const [content, setContent] = createSignal("");
-  let listRef: HTMLDivElement | undefined;
-
-  createEffect(() => {
-    // Fetch initial messages
-    props.channel.fetchMessagesWithUsers({ limit: 50 }).then((res: { messages: MessageInterface[] }) => {
-      setMessages(res.messages.reverse());
-      setTimeout(() => listRef?.scrollTo({ top: listRef.scrollHeight, behavior: "instant" }));
-    });
-
-    // Listen for new messages
-    const onMessage = (msg: MessageInterface) => {
-      if (msg.channelId === props.channel.id) {
-        setMessages((prev: MessageInterface[]) => [...prev, msg]);
-        setTimeout(() => listRef?.scrollTo({ top: listRef.scrollHeight, behavior: "smooth" }));
-      }
-    };
-
-    client().addListener("messageCreate", onMessage);
-    onCleanup(() => client().removeListener("messageCreate", onMessage));
-  });
-
-  const send = (e: SubmitEvent) => {
-    e.preventDefault();
-    if (!content().trim()) return;
-    props.channel.sendMessage(content().trim());
-    setContent("");
-  };
+  const { t } = useLingui();
+  let jumpToBottomRef: ((nearby?: string) => void) | undefined;
 
   return (
-    <ChatContainer onClick={(e: MouseEvent) => e.stopPropagation()}>
+    <ChatContainer
+      onClick={(e: MouseEvent) => e.stopPropagation()}
+      onDblClick={(e: MouseEvent) => e.stopPropagation()}
+      onKeyDown={(e: KeyboardEvent) => e.stopPropagation()}
+    >
       <ChatHeader>
-        <Symbol size={20}>chat</Symbol>
-        <ChatTitle>{props.channel.name || "Channel Chat"}</ChatTitle>
+        <Symbol size={18}>chat</Symbol>
+        <ChatTitle>{props.channel.name || t`Chat`}</ChatTitle>
+        <button
+          type="button"
+          class="close-btn"
+          aria-label={t`Close chat`}
+          onClick={props.onClose}
+        >
+          <Symbol size={18}>close</Symbol>
+        </button>
       </ChatHeader>
-      <MessageList ref={listRef}>
-        <For each={messages()}>
-          {(msg: MessageInterface) => (
-            <MessageItem>
-              <MessageAuthor>{msg.author?.username}: </MessageAuthor>
-              <MessageContent>
-                <Markdown content={msg.content || ""} />
-              </MessageContent>
-            </MessageItem>
+      <ChatMessages>
+        <Messages
+          channel={props.channel}
+          lastReadId={() => undefined}
+          highlightedMessageId={() => undefined}
+          clearHighlightedMessage={() => {}}
+          jumpToBottomRef={(fn) => (jumpToBottomRef = fn)}
+          pendingMessages={(pendingProps) => (
+            <DraftMessages
+              channel={props.channel}
+              tail={pendingProps.tail}
+              sentIds={pendingProps.ids}
+            />
           )}
-        </For>
-      </MessageList>
-      <ChatInputForm onSubmit={send}>
-        <ChatInput
-          placeholder="Send a message..."
-          value={content()}
-          onInput={(e: InputEvent & { currentTarget: HTMLInputElement }) => setContent(e.currentTarget.value)}
+          typingIndicator={
+            <TypingIndicator
+              users={props.channel.typing}
+              ownId={client().user!.id}
+            />
+          }
         />
-        <IconButton type="submit" variant="standard" size="sm">
-          <Symbol>send</Symbol>
-        </IconButton>
-      </ChatInputForm>
+      </ChatMessages>
+      <ChatComposer>
+        <Suspense>
+          <MessageComposition
+            channel={props.channel}
+            onMessageSend={() => jumpToBottomRef?.()}
+          />
+        </Suspense>
+      </ChatComposer>
     </ChatContainer>
   );
 }
 
 const ChatContainer = styled("div", {
   base: {
-    width: "320px",
+    width: "360px",
+    maxWidth: "42vw",
     height: "100%",
-    background: "rgba(0, 0, 0, 0.8)",
-    borderLeft: "1px solid rgba(255, 255, 255, 0.1)",
+    flexShrink: 0,
+    background: "var(--gangio-chat, #16181f)",
+    borderLeft: "1px solid rgba(255, 255, 255, 0.08)",
     display: "flex",
     flexDirection: "column",
     zIndex: 30,
-    backdropFilter: "blur(10px)",
+    color: "var(--md-sys-color-on-surface)",
   },
 });
 
 const ChatHeader = styled("div", {
   base: {
-    padding: "var(--gap-md)",
-    borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
+    flexShrink: 0,
+    height: "48px",
+    padding: "0 14px",
+    borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
     display: "flex",
     alignItems: "center",
-    gap: "var(--gap-sm)",
-    color: "rgba(255, 255, 255, 0.9)",
+    gap: "8px",
+    color: "var(--md-sys-color-on-surface)",
+    "& .close-btn": {
+      marginLeft: "auto",
+      width: "28px",
+      height: "28px",
+      borderRadius: "8px",
+      border: "none",
+      display: "grid",
+      placeItems: "center",
+      cursor: "pointer",
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "transparent",
+      _hover: {
+        color: "var(--md-sys-color-on-surface)",
+        background: "rgba(255, 255, 255, 0.08)",
+      },
+    },
   },
 });
 
 const ChatTitle = styled("div", {
   base: {
-    fontWeight: 600,
+    fontWeight: 700,
     fontSize: "14px",
+    minWidth: 0,
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
   },
 });
 
-const MessageList = styled("div", {
+const ChatMessages = styled("div", {
   base: {
-    flexGrow: 1,
-    overflowY: "auto",
-    padding: "var(--gap-md)",
+    position: "relative",
+    flex: 1,
+    minHeight: 0,
     display: "flex",
     flexDirection: "column",
-    gap: "var(--gap-sm)",
-    paddingBottom: "80px",
+    overflow: "hidden",
   },
 });
 
-const MessageItem = styled("div", {
+const ChatComposer = styled("div", {
   base: {
-    fontSize: "13px",
-    lineHeight: "1.4",
-  },
-});
-
-const MessageAuthor = styled("span", {
-  base: {
-    fontWeight: "bold",
-    color: "var(--md-sys-color-primary)",
-  },
-});
-
-const MessageContent = styled("span", {
-  base: {
-    color: "#eee",
-    "& p": { display: "inline" },
-  },
-});
-
-const ChatInputForm = styled("form", {
-  base: {
-    padding: "var(--gap-md)",
-    borderTop: "1px solid rgba(255, 255, 255, 0.1)",
-    display: "flex",
-    gap: "var(--gap-sm)",
-  },
-});
-
-const ChatInput = styled("input", {
-  base: {
-    flexGrow: 1,
-    background: "rgba(255, 255, 255, 0.05)",
-    border: "none",
-    borderRadius: "var(--borderRadius-md)",
-    padding: "8px 12px",
-    color: "#fff",
-    fontSize: "13px",
-    outline: "none",
-    "&:focus": {
-      background: "rgba(255, 255, 255, 0.1)",
-    },
+    flexShrink: 0,
+    paddingTop: "4px",
   },
 });
 
@@ -1052,35 +1034,40 @@ function UserTile() {
         </Overlay>
 
         <Show when={isFullscreen()}>
-          <div 
+          <div
             class="top-controls"
+            data-dock=""
             style={{
               position: "absolute",
               bottom: "16px",
               left: "16px",
+              display: "flex",
               "pointer-events": showOverlay() ? "auto" : "none",
               "z-index": 40,
               opacity: showOverlay() ? 1 : 0,
               transition: "opacity 0.3s ease",
             }}
           >
-            <IconButton 
-              variant="standard" 
-              size="sm" 
-              onPress={() => setIsChatOpen(!isChatOpen())}
-              aria-label={isChatOpen() ? "Close chat" : "Open chat"}
+            <PillButton
+              type="button"
+              data-on={isChatOpen() ? "" : undefined}
+              onClick={() => setIsChatOpen(!isChatOpen())}
+              aria-label={isChatOpen() ? t`Hide chat` : t`Show chat`}
+              title={isChatOpen() ? t`Hide chat` : t`Show chat`}
             >
-              <Symbol>{isChatOpen() ? "chat_bubble" : "chat"}</Symbol>
-            </IconButton>
+              <Symbol size={18}>{isChatOpen() ? "right_panel_close" : "chat"}</Symbol>
+            </PillButton>
           </div>
-          
+
           <div
             class="controls-container"
+            data-dock=""
             style={{
               position: "absolute",
               bottom: "16px",
               left: "50%",
               transform: "translateX(-50%)",
+              display: "flex",
               "z-index": 20,
               opacity: showOverlay() ? 1 : 0,
               transition: "opacity 0.3s ease",
@@ -1093,7 +1080,7 @@ function UserTile() {
       </div>
 
       <Show when={isFullscreen() && isChatOpen() && voice.channel()}>
-        <FullscreenChat channel={voice.channel()!} />
+        <FullscreenChat channel={voice.channel()!} onClose={() => setIsChatOpen(false)} />
       </Show>
     </div>
   );
@@ -1388,35 +1375,40 @@ function ScreenshareTile() {
         </Overlay>
 
         <Show when={isFullscreen()}>
-          <div 
+          <div
             class="top-controls"
+            data-dock=""
             style={{
               position: "absolute",
               bottom: "16px",
               left: "16px",
+              display: "flex",
               "pointer-events": showOverlay() ? "auto" : "none",
               "z-index": 40,
               opacity: showOverlay() ? 1 : 0,
               transition: "opacity 0.3s ease",
             }}
           >
-            <IconButton 
-              variant="standard" 
-              size="sm" 
-              onPress={() => setIsChatOpen(!isChatOpen())}
-              aria-label={isChatOpen() ? "Close chat" : "Open chat"}
+            <PillButton
+              type="button"
+              data-on={isChatOpen() ? "" : undefined}
+              onClick={() => setIsChatOpen(!isChatOpen())}
+              aria-label={isChatOpen() ? t`Hide chat` : t`Show chat`}
+              title={isChatOpen() ? t`Hide chat` : t`Show chat`}
             >
-              <Symbol>{isChatOpen() ? "chat_bubble" : "chat"}</Symbol>
-            </IconButton>
+              <Symbol size={18}>{isChatOpen() ? "right_panel_close" : "chat"}</Symbol>
+            </PillButton>
           </div>
 
           <div
             class="controls-container"
+            data-dock=""
             style={{
               position: "absolute",
               bottom: "16px",
               left: "50%",
               transform: "translateX(-50%)",
+              display: "flex",
               "z-index": 20,
               opacity: showOverlay() ? 1 : 0,
               transition: "opacity 0.3s ease",
@@ -1429,7 +1421,7 @@ function ScreenshareTile() {
       </div>
 
       <Show when={isFullscreen() && isChatOpen() && voice.channel()}>
-        <FullscreenChat channel={voice.channel()!} />
+        <FullscreenChat channel={voice.channel()!} onClose={() => setIsChatOpen(false)} />
       </Show>
     </div>
   );
