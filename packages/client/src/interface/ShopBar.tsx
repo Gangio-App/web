@@ -5,7 +5,6 @@ import { useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
 import { GangCoin as Coin } from "@revolt/app/interface/GangCoin";
-import { SHOP_HERO } from "@revolt/app/interface/ShopArt";
 import { useClient } from "@revolt/client";
 import { useNavigate } from "@revolt/routing";
 import { Header, Tooltip } from "@revolt/ui";
@@ -119,13 +118,13 @@ export function ShopBar(props: {
 
   const browseHasNew = () => BROWSE_TABS.some((id) => props.newTabs?.[id]);
 
-  const browseItems = (): { id: Tab; label: string; kind: string }[] => [
-    { id: "bundles", label: t`Bundles`, kind: "bundles" },
-    { id: "frames", label: t`Frames`, kind: "frames" },
-    { id: "plates", label: t`Nameplates`, kind: "plates" },
-    { id: "names", label: t`Name styles`, kind: "names" },
-    { id: "vibes", label: t`Typing Vibes`, kind: "vibes" },
-    { id: "room", label: t`Voice room`, kind: "room" },
+  const browseItems = (): { id: Tab; label: string; icon: string }[] => [
+    { id: "bundles", label: t`Bundles`, icon: "inventory_2" },
+    { id: "frames", label: t`Frames`, icon: "account_circle" },
+    { id: "plates", label: t`Nameplates`, icon: "badge" },
+    { id: "names", label: t`Name styles`, icon: "palette" },
+    { id: "vibes", label: t`Typing Vibes`, icon: "mood" },
+    { id: "room", label: t`Voice room`, icon: "weekend" },
   ];
 
   const activeTopKey = (): "all" | "browse" | "quests" | undefined => {
@@ -212,7 +211,7 @@ export function ShopBar(props: {
             aria-expanded={megaOpen()}
             onClick={toggleMega}
           >
-            <span>{t`Browse`}</span>
+            <span>{t`Discover`}</span>
             <Symbol size={17} class="chev">expand_more</Symbol>
             <Show when={browseHasNew()}>
               <i class="dot" />
@@ -240,13 +239,13 @@ export function ShopBar(props: {
               style={{ top: `${megaPos().top}px`, left: `${megaPos().left}px` }}
               role="menu"
             >
-              <div class="hero" style={{ "background-image": `url('${SHOP_HERO}')` }}>
+              <div class="hero">
                 <div class="hero-left">
                   <span class="eyebrow">
                     <Symbol size={13} fill>auto_awesome</Symbol>
                     {t`Gang Shop`}
                   </span>
-                  <strong>{t`Browse`}</strong>
+                  <strong>{t`Discover`}</strong>
                 </div>
                 <button
                   type="button"
@@ -266,7 +265,6 @@ export function ShopBar(props: {
                     <button
                       type="button"
                       class="cat-card"
-                      data-kind={item.kind}
                       data-active={shown(props.active) === item.id ? "" : undefined}
                       onClick={() => {
                         setMegaOpen(false);
@@ -274,40 +272,7 @@ export function ShopBar(props: {
                       }}
                     >
                       <span class="art" aria-hidden="true">
-                        <Show when={item.kind === "bundles"}>
-                          <span class="g-bundles">
-                            <i class="card back" />
-                            <i class="card front">
-                              <Symbol size={18} fill>redeem</Symbol>
-                            </i>
-                          </span>
-                        </Show>
-                        <Show when={item.kind === "frames"}>
-                          <span class="g-frames">
-                            <i class="ring" />
-                            <i class="core" />
-                          </span>
-                        </Show>
-                        <Show when={item.kind === "plates"}>
-                          <span class="g-plates">
-                            <i class="av" />
-                            <i class="bar" />
-                          </span>
-                        </Show>
-                        <Show when={item.kind === "names"}>
-                          <span class="g-names">Aa</span>
-                        </Show>
-                        <Show when={item.kind === "vibes"}>
-                          <span class="g-vibes">
-                            <Symbol size={18} fill>auto_awesome</Symbol>
-                            <i class="spark" />
-                          </span>
-                        </Show>
-                        <Show when={item.kind === "room"}>
-                          <span class="g-room">
-                            <Symbol size={19} fill>weekend</Symbol>
-                          </span>
-                        </Show>
+                        <Symbol size={20}>{item.icon}</Symbol>
                       </span>
                       <span class="label">{item.label}</span>
                       <Show when={props.newTabs?.[item.id]}>
@@ -619,13 +584,13 @@ const MegaMenu = styled("div", {
       alignItems: "center",
       justifyContent: "space-between",
       padding: "16px 18px",
-      backgroundSize: "cover",
-      backgroundPosition: "center",
+      background:
+        "url('/assets/web/shop/chest.webp') right 16% top 44% / auto 145% no-repeat, url('/assets/web/shop/stars.svg') center / cover no-repeat, linear-gradient(100deg, #2a1670 20%, #6b48e8 100%)",
       "&::before": {
         content: '""',
         position: "absolute",
         inset: 0,
-        background: "linear-gradient(90deg, rgba(16, 17, 28, 0.92) 0%, rgba(16, 17, 28, 0.62) 100%)",
+        background: "linear-gradient(90deg, rgba(24, 14, 58, 0.78) 0%, rgba(42, 22, 112, 0.35) 55%, rgba(24, 14, 58, 0.55) 100%)",
       },
       "& > *": { position: "relative", zIndex: 1 },
     },
@@ -717,115 +682,19 @@ const MegaMenu = styled("div", {
     },
     "& .art": {
       flexShrink: 0,
-      width: "44px",
-      height: "44px",
-      borderRadius: "12px",
+      width: "40px",
+      height: "40px",
+      borderRadius: "11px",
       display: "grid",
       placeItems: "center",
-      background: "rgba(0, 0, 0, 0.34)",
-      boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.08)",
-      overflow: "hidden",
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "rgba(124, 92, 255, 0.12)",
+      boxShadow: "inset 0 0 0 1px rgba(124, 92, 255, 0.2)",
+      transition: "color 0.15s, background 0.15s",
     },
-    "& .g-bundles": {
-      position: "relative",
-      width: "30px",
-      height: "30px",
-      "& .card": {
-        position: "absolute",
-        inset: 0,
-        borderRadius: "8px",
-      },
-      "& .back": {
-        transform: "rotate(-10deg) translate(-2px, 1px)",
-        background: "linear-gradient(135deg, #f59e0b, #ec4899)",
-        opacity: 0.7,
-      },
-      "& .front": {
-        display: "grid",
-        placeItems: "center",
-        color: "#fff",
-        background: "linear-gradient(135deg, #7c5cff, #a855f7)",
-        boxShadow: "0 3px 10px rgba(124, 92, 255, 0.45)",
-      },
-    },
-    "& .g-frames": {
-      position: "relative",
-      width: "30px",
-      height: "30px",
-      display: "grid",
-      placeItems: "center",
-      "& .ring": {
-        position: "absolute",
-        inset: 0,
-        borderRadius: "50%",
-        background: "conic-gradient(from 0deg, #7c5cff, #ff68d2, #38bdf8, #7c5cff)",
-      },
-      "& .core": {
-        position: "relative",
-        width: "22px",
-        height: "22px",
-        borderRadius: "50%",
-        background: "#191b28",
-      },
-    },
-    "& .g-plates": {
-      width: "34px",
-      height: "20px",
-      borderRadius: "6px",
-      padding: "0 4px",
-      display: "flex",
-      alignItems: "center",
-      gap: "4px",
-      background: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
-      "& .av": {
-        width: "11px",
-        height: "11px",
-        borderRadius: "50%",
-        background: "#fff",
-        flexShrink: 0,
-      },
-      "& .bar": {
-        flex: 1,
-        height: "4px",
-        borderRadius: "999px",
-        background: "rgba(255, 255, 255, 0.85)",
-      },
-    },
-    "& .g-names": {
-      fontSize: "19px",
-      fontWeight: 900,
-      letterSpacing: "-0.02em",
-      background: "linear-gradient(135deg, #c084fc 0%, #f472b6 55%, #fbbf24 100%)",
-      backgroundClip: "text",
-      color: "transparent",
-    },
-    "& .g-vibes": {
-      position: "relative",
-      width: "30px",
-      height: "30px",
-      borderRadius: "10px",
-      display: "grid",
-      placeItems: "center",
-      color: "#fff",
-      background: "linear-gradient(135deg, #ec4899, #f97316)",
-      "& .spark": {
-        position: "absolute",
-        top: "3px",
-        right: "3px",
-        width: "5px",
-        height: "5px",
-        borderRadius: "50%",
-        background: "#fef08a",
-      },
-    },
-    "& .g-room": {
-      width: "30px",
-      height: "30px",
-      borderRadius: "10px",
-      display: "grid",
-      placeItems: "center",
-      color: "#fff",
-      background: "linear-gradient(135deg, #10b981, #06b6d4)",
+    "& .cat-card:hover .art, & .cat-card[data-active] .art": {
+      color: "#c4b5fd",
+      background: "rgba(124, 92, 255, 0.22)",
     },
   },
 });
