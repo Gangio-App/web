@@ -202,7 +202,7 @@ export function buildScreenShareOptions(
 
   const captureOptions = {
     audio: includeAudio
-      ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 2 }
+      ? ({ echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 2, restrictOwnAudio: true } as any)
       : false,
     selfBrowserSurface: "include" as const,
     systemAudio: "include" as const,
@@ -1093,6 +1093,7 @@ export function VoiceContext(props: { children: JSX.Element }) {
     if ((window as any).native?.getDesktopSources) {
       // Monkey-patch to use our own Electron Screenshare picker since Chromium's is missing
       if (!navigator.mediaDevices.getDisplayMedia.toString().includes("desktop_screenshare")) {
+        const nativeGetDisplayMedia = navigator.mediaDevices.getDisplayMedia?.bind(navigator.mediaDevices);
         navigator.mediaDevices.getDisplayMedia = async () => {
           return new Promise((resolve, reject) => {
             modals.openModal({
@@ -1104,14 +1105,38 @@ export function VoiceContext(props: { children: JSX.Element }) {
                 }
 
                 const isScreen = sourceId.startsWith("screen");
+                const includeAudio = isScreen && voice.screenshareAudio();
 
                 // Use the current quality settings from voice state
                 const dims = SCREEN_SHARE_DIMENSIONS[voice.screenshareResolution()];
                 const fps = voice.screenshareFrameRate();
 
+                // Prefer getDisplayMedia + restrictOwnAudio so Gangio's own voice audio is excluded from system loopback
+                const prepare = (window as any).native?.prepareDisplayMedia;
+                if (prepare && nativeGetDisplayMedia) {
+                  try {
+                    await prepare(sourceId, includeAudio);
+                    const stream = await nativeGetDisplayMedia({
+                      video: {
+                        width: { max: dims.width },
+                        height: { max: dims.height },
+                        frameRate: { max: fps },
+                      },
+                      audio: includeAudio
+                        ? ({ restrictOwnAudio: true, suppressLocalAudioPlayback: true } as any)
+                        : false,
+                    });
+                    if (stream && stream.getTracks().length > 0) {
+                      return resolve(stream);
+                    }
+                  } catch (displayErr) {
+                    console.warn("getDisplayMedia with restrictOwnAudio failed, falling back", displayErr);
+                  }
+                }
+
                 try {
                   const stream = await navigator.mediaDevices.getUserMedia({
-                    audio: isScreen && voice.screenshareAudio() ? {
+                    audio: includeAudio ? {
                       mandatory: {
                         chromeMediaSource: "desktop",
                         chromeMediaSourceId: sourceId,
