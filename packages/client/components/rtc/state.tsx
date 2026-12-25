@@ -1105,24 +1105,25 @@ export function VoiceContext(props: { children: JSX.Element }) {
                 }
 
                 const isScreen = sourceId.startsWith("screen");
-                const includeAudio = isScreen && voice.screenshareAudio();
+                const wantsAudio = voice.screenshareAudio();
 
                 // Use the current quality settings from voice state
                 const dims = SCREEN_SHARE_DIMENSIONS[voice.screenshareResolution()];
                 const fps = voice.screenshareFrameRate();
 
                 // Prefer getDisplayMedia + restrictOwnAudio so Gangio's own voice audio is excluded from system loopback
+                // (works for both window and screen sources via Electron's setDisplayMediaRequestHandler)
                 const prepare = (window as any).native?.prepareDisplayMedia;
                 if (prepare && nativeGetDisplayMedia) {
                   try {
-                    await prepare(sourceId, includeAudio);
+                    await prepare(sourceId, wantsAudio);
                     const stream = await nativeGetDisplayMedia({
                       video: {
                         width: { max: dims.width },
                         height: { max: dims.height },
                         frameRate: { max: fps },
                       },
-                      audio: includeAudio
+                      audio: wantsAudio
                         ? ({ restrictOwnAudio: true, suppressLocalAudioPlayback: true } as any)
                         : false,
                     });
@@ -1136,7 +1137,7 @@ export function VoiceContext(props: { children: JSX.Element }) {
 
                 try {
                   const stream = await navigator.mediaDevices.getUserMedia({
-                    audio: includeAudio ? {
+                    audio: isScreen && wantsAudio ? {
                       mandatory: {
                         chromeMediaSource: "desktop",
                         chromeMediaSourceId: sourceId,
