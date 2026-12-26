@@ -46,7 +46,6 @@ import { InRoom, useVoice } from "@revolt/rtc";
 import { roomView, setRoomView } from "@revolt/rtc/room/view";
 import { activityFor, setMyActivity } from "@revolt/common/lib/gangio";
 import { Avatar, IconButton } from "@revolt/ui/components/design";
-import { Tooltip } from "../../../floating/Tooltip";
 import { OverflowingText } from "@revolt/ui/components/utils";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
@@ -1353,28 +1352,29 @@ function ScreenshareTile() {
               </div>
             )}
           </Show>
-          <Tooltip content={() => watchTooltip()} placement="bottom" aria={watchTooltip()}>
-            <div
-              onClick={(e) => e.stopPropagation()}
-              onDblClick={(e) => e.stopPropagation()}
-              class={css({
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "4px",
-                padding: "2px 7px",
-                borderRadius: "4px",
-                fontSize: "10px",
-                fontWeight: 700,
-                color: "#fff",
-                background: "rgba(0, 0, 0, 0.6)",
-                fontVariantNumeric: "tabular-nums",
-                cursor: "default",
-              })}
-            >
-              <Symbol size={13}>visibility</Symbol>
-              <span>{watchers().length}</span>
-            </div>
-          </Tooltip>
+          <div
+            onClick={(e) => e.stopPropagation()}
+            onDblClick={(e) => e.stopPropagation()}
+            use:floating={{
+              tooltip: { placement: "bottom", content: watchTooltip() },
+            }}
+            class={css({
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "4px",
+              padding: "2px 7px",
+              borderRadius: "4px",
+              fontSize: "10px",
+              fontWeight: 700,
+              color: "#fff",
+              background: "rgba(0, 0, 0, 0.6)",
+              fontVariantNumeric: "tabular-nums",
+              cursor: "default",
+            })}
+          >
+            <Symbol size={13}>visibility</Symbol>
+            <span>{watchers().length}</span>
+          </div>
         </div>
 
         <Show when={!isOwnShare()}>
@@ -1450,11 +1450,14 @@ function ScreenshareTile() {
               <Symbol size={18}>no_sound</Symbol>
             </Show>
             <Show when={!isOwnShare() && !stopped()}>
-              <Tooltip content={() => "Stop watching"} placement="top" aria="Stop watching">
-                <FullscreenButtonIcon onClick={toggleWatch}>
-                  <Symbol size={20}>visibility_off</Symbol>
-                </FullscreenButtonIcon>
-              </Tooltip>
+              <FullscreenButtonIcon
+                onClick={toggleWatch}
+                use:floating={{
+                  tooltip: { placement: "top", content: "Stop watching" },
+                }}
+              >
+                <Symbol size={20}>visibility_off</Symbol>
+              </FullscreenButtonIcon>
               <FullscreenButtonIcon onClick={toggleFullscreen}>
                 <Symbol size={22}>{isFullscreen() ? "fullscreen_exit" : "fullscreen"}</Symbol>
               </FullscreenButtonIcon>
