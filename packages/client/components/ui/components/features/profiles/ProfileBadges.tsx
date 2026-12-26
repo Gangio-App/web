@@ -1,5 +1,5 @@
 import {streamSeconds} from "@revolt/common/lib/streamTime";
-import {streamTier,streamArt,tiers} from "@revolt/common/lib/StreamBadge";
+import {streamTier,streamArt,tiers,streamDuration,streamText} from "@revolt/common/lib/StreamBadge";
 import { useTime } from "@revolt/i18n";
 import { BiSolidShield } from "solid-icons/bi";
 import { Index, Show, createEffect, createMemo, createResource, createSignal } from "solid-js";
@@ -92,7 +92,8 @@ export function buildBadgeItems(user: User, ctx: BadgeBuildContext): BadgeInfo[]
   const level = streamTier(seconds);
   if (level >= 0) list.push({
     key:"streaming", ...streamArt(level), name:t`Streaming`, label:tiers[level][0],
-    about:t`Share your screen with at least one viewer to level up this badge.`,
+    tip:tiers[level][0]+" · "+streamDuration(seconds,ctx.locale),
+    about:streamText(ctx.locale)[0],
     streamSeconds:seconds,
   });
   const b = boosterFor(user.id);
@@ -268,7 +269,7 @@ export function ProfileBadges(props: { user: User; compact?: boolean; onOpen?: (
           <button
             type="button"
             class={item().key === "booster" ? "booster" : undefined}
-            aria-label={item().name}
+            aria-label={item().streamSeconds ? item().name+" · "+item().tip : item().name}
             onClick={() => open(item().key)}
             use:floating={{
               tooltip: {

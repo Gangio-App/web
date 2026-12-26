@@ -83,7 +83,7 @@ export function BadgesModal(props: DialogProps & Modals & { type: "badges" }) {
   );
 
   return (
-    <Dialog show={props.show} onClose={props.onClose} padding={0} minWidth={760}>
+    <Dialog show={props.show} onClose={props.onClose} padding={0} minWidth={0}>
       <Sheet style={{ "--rc": tint() }}>
         <Show when={badge()}>
           {(b) => (
@@ -103,8 +103,7 @@ export function BadgesModal(props: DialogProps & Modals & { type: "badges" }) {
                       </Symbol>
                       <Trans>Badge</Trans>
                     </span>
-                    <Show when={b().streamSeconds}><StreamProgress seconds={b().streamSeconds!} /></Show>
-                <Show when={step() >= 0}>
+                    <Show when={step() >= 0}>
                       <span class="chip">
                         <i />
                         {tierLabel(BOOSTER_STEPS[step()])}
@@ -153,6 +152,7 @@ export function BadgesModal(props: DialogProps & Modals & { type: "badges" }) {
                   </h3>
                   <p>{b().about}</p>
                 </section>
+                <Show when={b().streamSeconds}><StreamProgress seconds={b().streamSeconds!} /></Show>
 
                 <Show when={step() >= 0}>
                   <section>
@@ -455,6 +455,8 @@ const Sheet = styled("div", {
       flexDirection: "column",
       height: "auto",
       maxHeight: "90vh",
+      overflowY: "auto",
+      "& .main": { flex: "none", overflowY: "visible", padding: "18px" },
       "& .side": { flex: "none" },
       "& .art": { minHeight: "120px" },
     },
