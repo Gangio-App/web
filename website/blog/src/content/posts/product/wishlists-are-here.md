@@ -1,7 +1,7 @@
 ---
 title: "Wishlists are here"
 description: "Save what you want from the Gang Shop, show it on your profile, and let friends gift pieces straight off your list."
-date: 2026-12-26T04:30:00Z
+date: 2026-12-26T03:30:00Z
 cover: /blog/covers/wishlist.webp
 coverAlt: "The Gangio ghost mascot, a chest of Gang Coins, a smiling handheld console and a pink heart badge on a purple dithered background"
 tags: ["shop"]
