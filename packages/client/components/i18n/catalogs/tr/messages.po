@@ -16916,3 +16916,9 @@ msgstr "Saraya yakışan bordo kadife, altın tokalar ve zümrüt kuşak."
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Gift to {name}"
 msgstr "Hediye et · {name}"
+
+msgid "Remove this message from pinned messages?"
+msgstr "Bu mesaj sabitlenen mesajlardan kaldırılsın mı?"
+
+msgid "Bot documentation"
+msgstr "Bot belgeleri"

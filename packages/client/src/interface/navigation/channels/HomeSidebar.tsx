@@ -1,3 +1,4 @@
+import { channelCount } from "@revolt/client/unread";
 import { For, Match, Show, Switch, createMemo, splitProps } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
@@ -437,7 +438,7 @@ function Entry(
         alert={
           !local.active &&
           local.channel.unread &&
-          (local.channel.mentions?.size || true)
+          (channelCount(client(), local.channel) || 1)
         }
         attention={
           local.active

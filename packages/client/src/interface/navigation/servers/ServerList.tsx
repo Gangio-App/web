@@ -13,7 +13,7 @@ import { KeybindAction, createKeybind } from "@revolt/keybinds";
 import { useModals } from "@revolt/modal";
 import { useNavigate } from "@revolt/routing";
 import { useState } from "@revolt/state";
-import { Avatar, Column, Text, Time, Unreads, UserStatus } from "@revolt/ui";
+import { Avatar, Column, Text, Time, UserStatus } from "@revolt/ui";
 import { CountPill } from "@revolt/ui/components/design/Unreads";
 
 
@@ -192,21 +192,14 @@ export const ServerList = (props: Props) => {
               >
                 <Avatar
                   size={42}
-                  // TODO: fix this
                   src={conversation.iconURL}
-                  holepunch={conversation.unread && !channelCount(client(), conversation) ? "top-right" : "none"}
-                  overlay={
-                    <Show when={conversation.unread && !channelCount(client(), conversation)}>
-                      <Unreads.Graphic count={0} unread />
-                    </Show>
-                  }
                   fallback={
                     conversation.name ?? conversation.recipient?.username
                   }
                   interactive
                 />
-                <Show when={channelCount(client(), conversation)}>
-                  {(count) => <CountPill corner>{countLabel(count())}</CountPill>}
+                <Show when={conversation.unread && (channelCount(client(), conversation) || 1)}>
+                  {(count) => <CountPill corner style={{top:"auto",bottom:"3px",right:"2px","border-radius":"12px","font-size":"11px","min-width":"17px",height:"17px"}}>{countLabel(count())}</CountPill>}
                 </Show>
               </a>
             </Tooltip>

@@ -1,8 +1,9 @@
+import { usePinAction } from "@revolt/app/menus/MessageActions";
 import { For, Match, Show, Switch, onMount, onCleanup } from "solid-js";
 
 import { useLingui } from "@lingui-solid/solid/macro";
 import { Trans } from "@lingui-solid/solid/macro";
-import { useQuery, useQueryClient } from "@tanstack/solid-query";
+import { useQuery } from "@tanstack/solid-query";
 import { Channel } from "stoat.js";
 import { css } from "styled-system/css";
 
@@ -46,6 +47,7 @@ export function PinnedSidebar(props: { channel: Channel; anchor: HTMLElement; on
       popup.style.top = Math.max(10, Math.min(innerHeight - popup.offsetHeight - 10, r.bottom + 8)) + "px";
     };
     const outside = (e: PointerEvent) => {
+      if ((e.target as Element)?.closest?.(".gangio-message-prompt")) return;
       if (!popup.contains(e.target as Node) && !props.anchor.contains(e.target as Node)) props.onClose();
     };
     const escape = (e: KeyboardEvent) => {
@@ -66,7 +68,7 @@ export function PinnedSidebar(props: { channel: Channel; anchor: HTMLElement; on
       window.removeEventListener("resize", place);
     });
   });
-  const client = useQueryClient();
+  const changePin = usePinAction();
 
   const key = () => ["search", props.channel.id, { pinned: true }, "pins"];
 
@@ -87,10 +89,6 @@ export function PinnedSidebar(props: { channel: Channel; anchor: HTMLElement; on
 
   const canUnpin = () => props.channel.type === "DirectMessage" || props.channel.havePermission("ManageMessages");
 
-  async function unpin(message: { unpin: () => Promise<unknown> }) {
-    await message.unpin();
-    client.invalidateQueries({ queryKey: key() });
-  }
 
   return (
     <div class="gangio-pins" style={{visibility:"hidden"}} ref={popup} tabIndex={-1} role="dialog" aria-label={t`Pinned messages`}>
@@ -151,7 +149,7 @@ export function PinnedSidebar(props: { channel: Channel; anchor: HTMLElement; on
                       <Trans>Jump</Trans>
                     </ActionButton>
                     <Show when={canUnpin()}>
-                      <ActionButton data-danger onClick={() => unpin(message).catch(showError)}>
+                      <ActionButton data-danger onClick={(event) => changePin(message, false, event.shiftKey, showError)}>
                         <Symbol size={16}>keep_off</Symbol>
                         <Trans>Unpin</Trans>
                       </ActionButton>

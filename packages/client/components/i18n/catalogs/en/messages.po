@@ -17040,3 +17040,9 @@ msgstr "Crimson velvet, gold clasps and an emerald sash fit for the palace."
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Gift to {name}"
 msgstr "Gift to {name}"
+
+msgid "Remove this message from pinned messages?"
+msgstr "Remove this message from pinned messages?"
+
+msgid "Bot documentation"
+msgstr "Bot documentation"

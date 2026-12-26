@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your first reply · Gangio Developers</title><meta name="description" content="Run a small Node.js bot that replies to !ping in one Gangio channel.">
+<link rel="canonical" href="https://gangio.chromemt2.fun/developers/quickstart"><meta property="og:url" content="https://gangio.chromemt2.fun/developers/quickstart"><meta property="og:title" content="Your first reply · Gangio Developers"><meta property="og:description" content="Run a small Node.js bot that replies to !ping in one Gangio channel."><meta property="og:image" content="https://gangio.chromemt2.fun/site/cover.jpg">
+<link rel="icon" href="/site/favicon.ico"><link rel="stylesheet" href="/site/developers.css"></head>
+<body><header><a href="/"><img src="/site/logo.svg" alt="Gangio"></a><b>Developers</b><a href="/settings/bots" class="cta">My Bots</a></header>
+<main><nav aria-label="Bot documentation"><a href="/developers">Overview</a><a href="/developers/quickstart" aria-current="page">Quickstart</a><a href="/developers/api">API reference</a></nav><article>
+<small>Quickstart · Node.js</small><h1>Your first reply</h1>
+<p>Run this example with Node.js 22.4 or newer. It uses built-in WebSocket and fetch support. No packages to install.</p>
+<h2>1. Choose a channel</h2><p><a href="/developers">Create and invite your bot</a>. Open the test channel and copy the channel ID from the last part of the channel URL. The example ignores messages in other channels.</p>
+<h2>2. Set two local variables</h2><p>Save a file named <code>.env</code> beside the script. Replace both values and add <code>.env</code> to your <code>.gitignore</code>. Use the token from My Bots → Keys.</p>
+<pre><code>GANGIO_BOT_TOKEN=replace_with_bot_token
+GANGIO_CHANNEL_ID=replace_with_channel_id</code></pre>
+<h2>3. Start the bot</h2><p><a class="cta" href="/developers/ping-bot.mjs" download>Download ping-bot.mjs</a></p>
+<pre><code>node --env-file=.env ping-bot.mjs</code></pre>
+<p>When the terminal prints <strong>Ready</strong>, send <code>!ping</code> in the chosen channel. The bot replies <strong>Pong! 🏓</strong> at most once every two seconds. Press Ctrl+C to stop it.</p>
+<details><summary>Read the complete example</summary><pre><code>// Gangio • Node.js 22.4+ • Run on your machine, never in a browser.
+const token = process.env.GANGIO_BOT_TOKEN;
+const channel = process.env.GANGIO_CHANNEL_ID;
+if (!token || !channel) throw Error("Set GANGIO_BOT_TOKEN and GANGIO_CHANNEL_ID");
+const base = "https://gangio.chromemt2.fun";
+const headers = { "X-Bot-Token": token, "Content-Type": "application/json" };
+const me = await fetch(base + "/api/users/@me", { headers });
+if (!me.ok) throw Error("Bot login failed (HTTP " + me.status + ")");
+const self = (await me.json())._id;
+const socket = new WebSocket(base.replace("https:", "wss:") + "/ws?format=json");
+const send = data =&gt; socket.send(JSON.stringify(data));
+let timer, nextReply = 0;
+socket.onopen = () =&gt; send({ type: "Authenticate", token });
+async function handle(event) {
+  if (event.type === "Bulk") {
+    for (const item of event.v) await handle(item);
+  } else if (event.type === "Ready") {
+    console.log("Ready. Type !ping in the selected channel.");
+    clearInterval(timer);
+    timer = setInterval(() =&gt; send({ type: "Ping", data: Date.now() }), 20000);
+  } else if (event.type === "Error") {
+    console.error("Gateway rejected the request. Check the token.");
+    socket.close();
+  } else if (event.type === "Message" &amp;&amp; event.channel === channel &amp;&amp;
+             event.author !== self &amp;&amp; !event.webhook &amp;&amp; event.content === "!ping" &amp;&amp;
+             Date.now() &gt;= nextReply) {
+    nextReply = Date.now() + 2000;
+    const res = await fetch(base + "/api/channels/" + encodeURIComponent(channel) + "/messages", {
+      method: "POST", headers, body: JSON.stringify({ content: "Pong! 🏓" })
+    });
+    if (res.status === 429) {
+      const body = await res.json();
+      nextReply = Date.now() + Math.max(2000, Number(body.retry_after) || 5000);
+    }
+    if (!res.ok) console.error("Message failed (HTTP " + res.status + ")");
+  }
+}
+socket.onmessage = ({ data }) =&gt; handle(JSON.parse(data)).catch(e =&gt; console.error(e.message));
+socket.onclose = () =&gt; {
+  clearInterval(timer);
+  console.log("Disconnected. Restart to reconnect.");
+};
+</code></pre></details>
+<h2>If the bot stays quiet</h2><p>Check that the bot is online, the channel ID matches, and the bot can see and write in the channel. Restart after a disconnect. For a service that stays online, reconnect with increasing delays and stop retrying if authentication fails.</p><a href="/developers/api">Read the API reference →</a></article></main>
+<footer>© 2026 Gangio · XCENT, LLC<a href="/contact">Support</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></footer></body></html>

@@ -81,10 +81,10 @@ function PWARedirect() {
 /**
  * Open settings and redirect to last active path
  */
-function SettingsRedirect() {
+function SettingsRedirect(props: { bots?: boolean } = {}) {
   const { openModal } = useModals();
 
-  onMount(() => openModal({ type: "settings", config: "user" }));
+  onMount(() => openModal({ type: "settings", config: "user", ...(props.bots ? { context: { page: "bots" } } : {}) }));
   return <PWARedirect />;
 }
 
@@ -203,7 +203,8 @@ render(
           <Route path="/pwa" component={PWARedirect} />
           <Route path="/dev" component={DevelopmentPage} />
           <Route path="/discover/*" component={Discover} />
-          <Route path="/settings" component={SettingsRedirect} />
+          <Route path="/settings" component={() => <SettingsRedirect />} />
+          <Route path="/settings/bots" component={() => <SettingsRedirect bots />} />
           <Route path="/invite/:code" component={InviteRedirect} />
           <Route path="/bot/:code" component={BotRedirect} />
           <Route path="/friends" component={Friends} />

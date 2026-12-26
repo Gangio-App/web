@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bot API · Gangio Developers</title><meta name="description" content="Gangio bot authentication, message endpoints, gateway events and common errors.">
+<link rel="canonical" href="https://gangio.chromemt2.fun/developers/api"><meta property="og:url" content="https://gangio.chromemt2.fun/developers/api"><meta property="og:title" content="Bot API · Gangio Developers"><meta property="og:description" content="Gangio bot authentication, message endpoints, gateway events and common errors."><meta property="og:image" content="https://gangio.chromemt2.fun/site/cover.jpg">
+<link rel="icon" href="/site/favicon.ico"><link rel="stylesheet" href="/site/developers.css"></head>
+<body><header><a href="/"><img src="/site/logo.svg" alt="Gangio"></a><b>Developers</b><a href="/settings/bots" class="cta">My Bots</a></header>
+<main><nav aria-label="Bot documentation"><a href="/developers">Overview</a><a href="/developers/quickstart">Quickstart</a><a href="/developers/api" aria-current="page">API reference</a></nav><article>
+<small>API reference</small><h1>Bot API</h1>
+<p>Use HTTPS to send messages and the WebSocket gateway to receive events. Keep your token on the server.</p>
+<h2>HTTP requests</h2><pre><code>https://gangio.chromemt2.fun/api
+X-Bot-Token: YOUR_BOT_TOKEN
+Content-Type: application/json</code></pre>
+<p><code>GET /users/@me</code> returns the authenticated bot. Its <code>_id</code> lets you ignore your own messages.</p>
+<p><code>GET /channels/{channel_id}</code> returns a channel the bot can see. Replace braces and their contents with the actual ID.</p>
+<p><code>POST /channels/{channel_id}/messages</code> sends a message with the following JSON body.</p>
+<pre><code>{"content":"Game night starts in ten minutes!"}</code></pre>
+<p><code>DELETE /channels/{channel_id}/messages/{message_id}</code> removes a message. Removing another member’s message requires Manage Messages.</p>
+<h2>Gateway</h2><pre><code>wss://gangio.chromemt2.fun/ws?format=json</code></pre>
+<p>After opening the socket, send the following frame. Keep the token out of URLs and logs.</p><pre><code>{"type":"Authenticate","token":"YOUR_BOT_TOKEN"}</code></pre>
+<p>Wait for <code>Authenticated</code> and then <code>Ready</code>. Send a heartbeat every 20 seconds using the current Unix time in milliseconds as <code>data</code>. Expect a <code>Pong</code>.</p>
+<pre><code>{"type":"Ping","data":1700000000000}</code></pre>
+<h2>Incoming messages</h2><pre><code>{"type":"Message","_id":"MESSAGE_ID",
+ "channel":"CHANNEL_ID","author":"USER_ID",
+ "content":"!ping"}</code></pre>
+<p>Some events arrive in a <code>Bulk</code> envelope. Process the events in its <code>v</code> array in order. Message content may be absent on attachment-only messages. Ignore webhook messages and your own bot ID to avoid reply loops.</p>
+<h2>Common errors</h2><ul><li><strong>401</strong> Check the bot token and header.</li><li><strong>403</strong> Check the bot’s role and channel permissions.</li><li><strong>404</strong> Check the ID and whether the bot still has access.</li><li><strong>429</strong> Pause requests according to the response’s retry delay.</li></ul>
+<a href="/developers/quickstart">See the working example →</a></article></main>
+<footer>© 2026 Gangio · XCENT, LLC<a href="/contact">Support</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></footer></body></html>

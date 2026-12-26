@@ -15533,3 +15533,9 @@ msgstr ""
 #: components/modal/modals/ShopCheckout.tsx
 msgid "Gift to {name}"
 msgstr "An {name} verschenken"
+
+msgid "Remove this message from pinned messages?"
+msgstr "Diese Nachricht von den angehefteten Nachrichten entfernen?"
+
+msgid "Bot documentation"
+msgstr "Bot-Dokumentation"

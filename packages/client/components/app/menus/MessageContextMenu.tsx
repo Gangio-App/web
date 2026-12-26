@@ -1,5 +1,5 @@
 import { NEW_THREAD_EVENT, isThread } from "@revolt/common/lib/threads";
-import { useMessagePrompt } from "./MessageActions";
+import { useMessagePrompt, usePinAction } from "./MessageActions";
 import MdForum from "@material-design-icons/svg/outlined/forum.svg?component-solid";
 import MdBookmark from "@material-design-icons/svg/outlined/bookmark_border.svg?component-solid";
 import MdSpeak from "@material-design-icons/svg/outlined/volume_up.svg?component-solid";
@@ -63,6 +63,7 @@ export function MessageContextMenu(props: { message?: Message; file?: File; pict
   const client = useClient();
   const { openModal, showError } = useModals();
   const { t } = useLingui();
+  const changePin = usePinAction();
   const messagePrompt = useMessagePrompt();
 
   /**
@@ -367,10 +368,7 @@ export function MessageContextMenu(props: { message?: Message; file?: File; pict
             icon={MdPin}
             onClick={(event) => {
               const message = props.message!;
-              if (message.pinned) return void message.unpin().catch(showError);
-              const pin = () => void message.pin().catch(showError);
-              if (event.shiftKey) pin();
-              else messagePrompt(message, "pin", pin);
+              changePin(message, !message.pinned, event.shiftKey, showError);
             }}
           >
             <Switch fallback={<Trans>Pin message</Trans>}>

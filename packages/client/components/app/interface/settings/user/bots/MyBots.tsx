@@ -42,6 +42,7 @@ export function MyBots() {
           <Trans>
             Bots can moderate, play music, run games and more. Your bot is subject to the Acceptable Usage Policy.
           </Trans>
+          <p><a href="/developers" target="_blank" rel="noopener noreferrer"><Trans>Bot documentation</Trans> ↗</a></p>
         </div>
       </Callout>
 
