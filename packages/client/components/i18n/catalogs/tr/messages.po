@@ -17296,3 +17296,12 @@ msgstr "Gangio Güvenlik"
 
 msgid "Screen sharing"
 msgstr "Ekran paylaşımı"
+
+msgid "What's New"
+msgstr "Yenilikler"
+
+msgid "All updates"
+msgstr "Tüm güncellemeler"
+
+msgid "Could not load updates."
+msgstr "Güncellemeler yüklenemedi."

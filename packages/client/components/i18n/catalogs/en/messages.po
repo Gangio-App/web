@@ -17427,3 +17427,11 @@ msgstr "Warning"
 msgid "Your account has a platform restriction."
 msgstr "Your account has a platform restriction."
 
+msgid "What's New"
+msgstr "What's New"
+
+msgid "All updates"
+msgstr "All updates"
+
+msgid "Could not load updates."
+msgstr "Could not load updates."

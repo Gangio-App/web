@@ -188,7 +188,7 @@ function formatSections(text: string) {
  */
 function RenderLog(props: { post: ChangelogPost }) {
   return (
-    <Column>
+    <Column gap="sm">
       <h2>{props.post.title}</h2>
       <For each={props.post.content}>
         {(entry) => (
@@ -233,10 +233,10 @@ const scrollArea = css({
   "& :is(h1,h2,h3,h4,h5,h6)": {
     display: "flex", alignItems: "center", gap: "12px",
     fontSize: "16px", fontWeight: 800, lineHeight: "1.35",
-    color: "var(--md-sys-color-primary)", marginBlock: "14px 6px",
+    color: "var(--md-sys-color-primary)", marginBlock: "10px 4px",
     "&::after": { content: '""', height: "1px", flex: 1, minWidth: "20px", background: "currentColor", opacity: 0.35 },
   },
-  "& p": { marginBlock: "6px 12px" },
+  "& p": { marginBlock: "4px 8px" },
   maxHeight: "min(60vh, 520px)",
   overflowY: "auto",
   overscrollBehavior: "contain",
