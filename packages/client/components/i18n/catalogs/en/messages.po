@@ -17291,3 +17291,139 @@ msgstr "Online status and activity"
 #: components/common/lib/botScopes.ts
 msgid "Can see who is online and what they are playing or listening to."
 msgstr "Can see who is online and what they are playing or listening to."
+
+msgid "Account health"
+msgstr "Account health"
+
+msgid "Account standing"
+msgstr "Account standing"
+
+msgid "Adult (18+)"
+msgstr "Adult (18+)"
+
+msgid "Age group"
+msgstr "Age group"
+
+msgid "All good"
+msgstr "All good"
+
+msgid "Appeal accepted"
+msgstr "Appeal accepted"
+
+msgid "Appeal pending"
+msgstr "Appeal pending"
+
+msgid "Appeal rejected"
+msgstr "Appeal rejected"
+
+msgid "Appeal this decision"
+msgstr "Appeal this decision"
+
+msgid "At risk"
+msgstr "At risk"
+
+msgid "Banned"
+msgstr "Banned"
+
+msgid "Based on your birthday. Only you can see your age group here."
+msgstr "Based on your birthday. Only you can see your age group here."
+
+msgid "Case history"
+msgstr "Case history"
+
+msgid "Community Guidelines"
+msgstr "Community Guidelines"
+
+msgid "Could not submit appeal. Try again."
+msgstr "Could not submit appeal. Try again."
+
+msgid "Creating invites"
+msgstr "Creating invites"
+
+msgid "Creating servers"
+msgstr "Creating servers"
+
+msgid "Deleted"
+msgstr "Deleted"
+
+msgid "Ends"
+msgstr "Ends"
+
+msgid "Gangio Safety"
+msgstr "Gangio Safety"
+
+msgid "Harassment"
+msgstr "Harassment"
+
+msgid "Jump back in"
+msgstr "Jump back in"
+
+msgid "Lifted"
+msgstr "Lifted"
+
+msgid "Limited"
+msgstr "Limited"
+
+msgid "No active platform restrictions."
+msgstr "No active platform restrictions."
+
+msgid "No cases on record."
+msgstr "No cases on record."
+
+msgid "Non-friend DMs"
+msgstr "Non-friend DMs"
+
+msgid "Official server"
+msgstr "Official server"
+
+msgid "Restricted actions"
+msgstr "Restricted actions"
+
+msgid "Screen sharing"
+msgstr "Screen sharing"
+
+msgid "Sending messages"
+msgstr "Sending messages"
+
+msgid "Submit appeal"
+msgstr "Submit appeal"
+
+msgid "Suspended"
+msgstr "Suspended"
+
+msgid "Teen (13–17)"
+msgstr "Teen (13–17)"
+
+msgid "Tell us why we should review this decision."
+msgstr "Tell us why we should review this decision."
+
+msgid "This account has been deleted."
+msgstr "This account has been deleted."
+
+msgid "This account is banned from Gangio."
+msgstr "This account is banned from Gangio."
+
+msgid "This account is suspended."
+msgstr "This account is suspended."
+
+msgid "This reflects your Gangio account. Individual server bans and timeouts are separate."
+msgstr "This reflects your Gangio account. Individual server bans and timeouts are separate."
+
+msgid "Unavailable"
+msgstr "Unavailable"
+
+msgid "Under 13"
+msgstr "Under 13"
+
+msgid "Until lifted"
+msgstr "Until lifted"
+
+msgid "Very limited"
+msgstr "Very limited"
+
+msgid "Warning"
+msgstr "Warning"
+
+msgid "Your account has a platform restriction."
+msgstr "Your account has a platform restriction."
+

@@ -15539,3 +15539,958 @@ msgstr "Diese Nachricht von den angehefteten Nachrichten entfernen?"
 
 msgid "Bot documentation"
 msgstr "Bot-Dokumentation"
+
+msgid "1 person in voice"
+msgstr "1 person in voice"
+
+msgid "1 sharing"
+msgstr "1 sharing"
+
+msgid "7 days"
+msgstr "7 days"
+
+msgid "A higher boost also lifts background noise a little."
+msgstr "A higher boost also lifts background noise a little."
+
+msgid "Account health"
+msgstr "Account health"
+
+msgid "Account standing"
+msgstr "Account standing"
+
+msgid "Active invite links for this channel."
+msgstr "Active invite links for this channel."
+
+msgid "Add a role"
+msgstr "Add a role"
+
+msgid "Add reactions"
+msgstr "Add reactions"
+
+msgid "Adding a bot gives it no permissions. A server admin must give it a role."
+msgstr "Adding a bot gives it no permissions. A server admin must give it a role."
+
+msgid "Adjust your avatar"
+msgstr "Adjust your avatar"
+
+msgid "Adjust your banner"
+msgstr "Adjust your banner"
+
+msgid "Adult (18+)"
+msgstr "Adult (18+)"
+
+msgid "Age group"
+msgstr "Age group"
+
+msgid "All direct messages"
+msgstr "All direct messages"
+
+msgid "All good"
+msgstr "All good"
+
+msgid "All servers"
+msgstr "All servers"
+
+msgid "An animated avatar frame, profile frame and nameplate. Included with every active Genesis membership."
+msgstr "An animated avatar frame, profile frame and nameplate. Included with every active Genesis membership."
+
+msgid "An animation that plays over your profile card whenever someone opens it."
+msgstr "An animation that plays over your profile card whenever someone opens it."
+
+msgid "Appeal accepted"
+msgstr "Appeal accepted"
+
+msgid "Appeal pending"
+msgstr "Appeal pending"
+
+msgid "Appeal rejected"
+msgstr "Appeal rejected"
+
+msgid "Appeal this decision"
+msgstr "Appeal this decision"
+
+msgid "Applications"
+msgstr "Applications"
+
+msgid "Apply crop"
+msgstr "Apply crop"
+
+msgid "Approval is still pending. Open the link in your email, then try again."
+msgstr "Approval is still pending. Open the link in your email, then try again."
+
+msgid "Archive inactive threads"
+msgstr "Archive inactive threads"
+
+msgid "Assign roles"
+msgstr "Assign roles"
+
+msgid "At risk"
+msgstr "At risk"
+
+msgid "Attachment"
+msgstr "Attachment"
+
+msgid "Audit log"
+msgstr "Audit log"
+
+msgid "Automatic microphone gain"
+msgstr "Automatic microphone gain"
+
+msgid "Automatically find the level"
+msgstr "Automatically find the level"
+
+msgid "Avatar 1:1 · 4 MB (Genesis 10 MB). Banner 3:1 · 6 MB (Genesis 20 MB). Adjust JPEG or PNG images before saving."
+msgstr "Avatar 1:1 · 4 MB (Genesis 10 MB). Banner 3:1 · 6 MB (Genesis 20 MB). Adjust JPEG or PNG images before saving."
+
+msgid "Back to grid"
+msgstr "Back to grid"
+
+msgid "Back to the grid"
+msgstr "Back to the grid"
+
+msgid "Balances your microphone volume automatically."
+msgstr "Balances your microphone volume automatically."
+
+msgid "Bamboo slash"
+msgstr "Bamboo slash"
+
+msgid "Ban members"
+msgstr "Ban members"
+
+msgid "Banned"
+msgstr "Banned"
+
+msgid "Based on your birthday. Only you can see your age group here."
+msgstr "Based on your birthday. Only you can see your age group here."
+
+msgid "Bookmark message"
+msgstr "Bookmark message"
+
+msgid "Bots are not verified by Gangio."
+msgstr "Bots are not verified by Gangio."
+
+msgid "Buy Gang Coins"
+msgstr "Buy Gang Coins"
+
+msgid "Call started around {time}"
+msgstr "Call started around {time}"
+
+msgid "Can read what is written in the channels it can see."
+msgstr "Can read what is written in the channels it can see."
+
+msgid "Can see everyone in the community, not only who is online."
+msgstr "Can see everyone in the community, not only who is online."
+
+msgid "Can see who is online and what they are playing or listening to."
+msgstr "Can see who is online and what they are playing or listening to."
+
+msgid "Case history"
+msgstr "Case history"
+
+msgid "Channel or category"
+msgstr "Channel or category"
+
+msgid "Choose a more specific username or use a user ID."
+msgstr "Choose a more specific username or use a user ID."
+
+msgid "Click, then press the new keys or a mouse button"
+msgstr "Click, then press the new keys or a mouse button"
+
+msgid "Close chess"
+msgstr "Close chess"
+
+msgid "Close picture in picture"
+msgstr "Close picture in picture"
+
+msgid "Coin packs are unavailable right now."
+msgstr "Coin packs are unavailable right now."
+
+msgid "Color only: it goes on the channel's own icon. Pick an icon below to add one."
+msgstr "Color only: it goes on the channel's own icon. Pick an icon below to add one."
+
+msgid "Colour lights"
+msgstr "Colour lights"
+
+msgid "Community Guidelines"
+msgstr "Community Guidelines"
+
+msgid "Copy GitHub URL"
+msgstr "Copy GitHub URL"
+
+msgid "Copy attachment ID"
+msgstr "Copy attachment ID"
+
+msgid "Copy screenshot"
+msgstr "Copy screenshot"
+
+msgid "Could not process this image."
+msgstr "Could not process this image."
+
+msgid "Could not remove previews."
+msgstr "Could not remove previews."
+
+msgid "Could not save channel options. Check the tags and permissions."
+msgstr "Could not save channel options. Check the tags and permissions."
+
+msgid "Could not sign in. Check your connection and try again."
+msgstr "Could not sign in. Check your connection and try again."
+
+msgid "Could not submit appeal. Try again."
+msgstr "Could not submit appeal. Try again."
+
+msgid "Couldn't load the directory."
+msgstr "Couldn't load the directory."
+
+msgid "Create and edit server emoji"
+msgstr "Create and edit server emoji"
+
+msgid "Create invites for other people to use"
+msgstr "Create invites for other people to use"
+
+msgid "Create, edit and delete server roles"
+msgstr "Create, edit and delete server roles"
+
+msgid "Creating invites"
+msgstr "Creating invites"
+
+msgid "Creating servers"
+msgstr "Creating servers"
+
+msgid "Crimson velvet, gold clasps and an emerald sash fit for the palace."
+msgstr "Crimson velvet, gold clasps and an emerald sash fit for the palace."
+
+msgid "Crosspost to channels"
+msgstr "Crosspost to channels"
+
+msgid "Data access"
+msgstr "Data access"
+
+msgid "Deafen lower-ranking members in voice calls"
+msgstr "Deafen lower-ranking members in voice calls"
+
+msgid "Deafen members"
+msgstr "Deafen members"
+
+msgid "Deleted"
+msgstr "Deleted"
+
+msgid "Detects games running on this computer, such as VALORANT or League of Legends, and shows them as your activity."
+msgstr "Detects games running on this computer, such as VALORANT or League of Legends, and shows them as your activity."
+
+msgid "Device is offline"
+msgstr "Device is offline"
+
+msgid "Do not disturb"
+msgstr "Do not disturb"
+
+msgid "Drag to move. Scroll or pinch to zoom."
+msgstr "Drag to move. Scroll or pinch to zoom."
+
+msgid "Edit the server's name, icon and other settings"
+msgstr "Edit the server's name, icon and other settings"
+
+msgid "Ends"
+msgstr "Ends"
+
+msgid "Enter 3D Room"
+msgstr "Enter 3D Room"
+
+msgid "Entire Screen"
+msgstr "Entire Screen"
+
+msgid "Evens out how loud you are, so quiet moments aren't lost and shouting doesn't blast people."
+msgstr "Evens out how loud you are, so quiet moments aren't lost and shouting doesn't blast people."
+
+msgid "Exclude a word"
+msgstr "Exclude a word"
+
+msgid "Fez"
+msgstr "Fez"
+
+msgid "Find your community"
+msgstr "Find your community"
+
+msgid "Focus this stream"
+msgstr "Focus this stream"
+
+msgid "Follows the noise in your room."
+msgstr "Follows the noise in your room."
+
+msgid "Frames, effects, nameplates, name styles, server tags and typing vibes, with a live preview."
+msgstr "Frames, effects, nameplates, name styles, server tags and typing vibes, with a live preview."
+
+msgid "Fullscreen"
+msgstr "Fullscreen"
+
+msgid "Further right lets less through. Your voice should light the bar past the marker."
+msgstr "Further right lets less through. Your voice should light the bar past the marker."
+
+msgid "Game missing or black when you click away? Switch it to Borderless Fullscreen. Audio sharing works in the Gangio desktop app."
+msgstr "Game missing or black when you click away? Switch it to Borderless Fullscreen. Audio sharing works in the Gangio desktop app."
+
+msgid "Games on your computer"
+msgstr "Games on your computer"
+
+msgid "Gangio Safety"
+msgstr "Gangio Safety"
+
+msgid "GangioDFVR: only your voice gets through"
+msgstr "GangioDFVR: only your voice gets through"
+
+msgid "GitHub URL"
+msgstr "GitHub URL"
+
+msgid "Give lower-ranked roles to other members"
+msgstr "Give lower-ranked roles to other members"
+
+msgid "Grab some popcorn"
+msgstr "Grab some popcorn"
+
+msgid "Harassment"
+msgstr "Harassment"
+
+msgid "Hide media download buttons"
+msgstr "Hide media download buttons"
+
+msgid "House lights"
+msgstr "House lights"
+
+msgid "I approved it, check now"
+msgstr "I approved it, check now"
+
+msgid "In-game voice overlay"
+msgstr "In-game voice overlay"
+
+msgid "Includes {0} bonus coins"
+msgstr "Includes {0} bonus coins"
+
+msgid "Incorrect email or password. Please try again."
+msgstr "Incorrect email or password. Please try again."
+
+msgid "Inherit"
+msgstr "Inherit"
+
+msgid "Input sensitivity"
+msgstr "Input sensitivity"
+
+msgid "Invite others"
+msgstr "Invite others"
+
+msgid "It plays on your profile now."
+msgstr "It plays on your profile now."
+
+msgid "Its developer has not shared a privacy policy."
+msgstr "Its developer has not shared a privacy policy."
+
+msgid "Join the call"
+msgstr "Join the call"
+
+msgid "Join voice channels"
+msgstr "Join voice channels"
+
+msgid "Join {0} in {1}"
+msgstr "Join {0} in {1}"
+
+msgid "Joined at {time}"
+msgstr "Joined at {time}"
+
+msgid "Kick members"
+msgstr "Kick members"
+
+msgid "Let members choose roles for themselves, like game or region. Roles with moderation powers can't be offered."
+msgstr "Let members choose roles for themselves, like game or region. Roles with moderation powers can't be offered."
+
+msgid "Level my voice automatically"
+msgstr "Level my voice automatically"
+
+msgid "Lifted"
+msgstr "Lifted"
+
+msgid "Limited"
+msgstr "Limited"
+
+msgid "Link channel"
+msgstr "Link channel"
+
+msgid "Link domain"
+msgstr "Link domain"
+
+msgid "Listen back"
+msgstr "Listen back"
+
+msgid "Load older posts and replies"
+msgstr "Load older posts and replies"
+
+msgid "Loading sources…"
+msgstr "Loading sources…"
+
+msgid "Loadingâ€¦"
+msgstr "Loadingâ€¦"
+
+msgid "Manage customisation"
+msgstr "Manage customisation"
+
+msgid "Manage messages"
+msgstr "Manage messages"
+
+msgid "Manage nicknames"
+msgstr "Manage nicknames"
+
+msgid "Manage permissions"
+msgstr "Manage permissions"
+
+msgid "Manage roles"
+msgstr "Manage roles"
+
+msgid "Manage server"
+msgstr "Manage server"
+
+msgid "Manage webhooks"
+msgstr "Manage webhooks"
+
+msgid "Marquee"
+msgstr "Marquee"
+
+msgid "Media channel"
+msgstr "Media channel"
+
+msgid "Member list"
+msgstr "Member list"
+
+msgid "Mention everyone"
+msgstr "Mention everyone"
+
+msgid "Mention everyone and online members in the server"
+msgstr "Mention everyone and online members in the server"
+
+msgid "Mention the author when replying"
+msgstr "Mention the author when replying"
+
+msgid "Message text"
+msgstr "Message text"
+
+msgid "Mint"
+msgstr "Mint"
+
+msgid "Moderation"
+msgstr "Moderation"
+
+msgid "Most it may boost"
+msgstr "Most it may boost"
+
+msgid "Most members"
+msgstr "Most members"
+
+msgid "Move members"
+msgstr "Move members"
+
+msgid "Movie"
+msgstr "Movie"
+
+msgid "Mute lower-ranking members in voice calls"
+msgstr "Mute lower-ranking members in voice calls"
+
+msgid "Mute members"
+msgstr "Mute members"
+
+msgid "Mute stream"
+msgstr "Mute stream"
+
+msgid "Never"
+msgstr "Never"
+
+msgid "No"
+msgstr "No"
+
+msgid "No accessible conversations in this scope."
+msgstr "No accessible conversations in this scope."
+
+msgid "No active platform restrictions."
+msgstr "No active platform restrictions."
+
+msgid "No cases on record."
+msgstr "No cases on record."
+
+msgid "Non-friend DMs"
+msgstr "Non-friend DMs"
+
+msgid "Nothing to share here yet."
+msgstr "Nothing to share here yet."
+
+msgid "Once added, this bot can also read:"
+msgstr "Once added, this bot can also read:"
+
+msgid "Online status and activity"
+msgstr "Online status and activity"
+
+msgid "Only send sound above a level"
+msgstr "Only send sound above a level"
+
+msgid "Only the desktop app detects the games you run. Choose what it shows there, or turn off \"Share my activity\" to hide it everywhere."
+msgstr "Only the desktop app detects the games you run. Choose what it shows there, or turn off \"Share my activity\" to hide it everywhere."
+
+msgid "Only the owner and selected roles can view this channel."
+msgstr "Only the owner and selected roles can view this channel."
+
+msgid "Open Decorations"
+msgstr "Open Decorations"
+
+msgid "Open bookmarked message"
+msgstr "Open bookmarked message"
+
+msgid "Open direct messages"
+msgstr "Open direct messages"
+
+msgid "Open profile customization"
+msgstr "Open profile customization"
+
+msgid "Open the selected service in a new tab and share this text with it."
+msgstr "Open the selected service in a new tab and share this text with it."
+
+msgid "Original"
+msgstr "Original"
+
+msgid "Others hear"
+msgstr "Others hear"
+
+msgid "Ottoman"
+msgstr "Ottoman"
+
+msgid "Ottoman salute"
+msgstr "Ottoman salute"
+
+msgid "Owned only"
+msgstr "Owned only"
+
+msgid "Party"
+msgstr "Party"
+
+msgid "Pause preview"
+msgstr "Pause preview"
+
+msgid "Pick your roles"
+msgstr "Pick your roles"
+
+msgid "Picture in picture"
+msgstr "Picture in picture"
+
+msgid "Pin"
+msgstr "Pin"
+
+msgid "Pin this message for everyone in the channel?"
+msgstr "Pin this message for everyone in the channel?"
+
+msgid "Playing now"
+msgstr "Playing now"
+
+msgid "Post tags (comma-separated, up to 20 single words)"
+msgstr "Post tags (comma-separated, up to 20 single words)"
+
+msgid "Posters"
+msgstr "Posters"
+
+msgid "Press keys or a mouse button… (Esc cancels, Backspace clears)"
+msgstr "Press keys or a mouse button… (Esc cancels, Backspace clears)"
+
+msgid "Privacy and notifications"
+msgstr "Privacy and notifications"
+
+msgid "Privacy policy"
+msgstr "Privacy policy"
+
+msgid "Privacy policy link"
+msgstr "Privacy policy link"
+
+msgid "Profile customization"
+msgstr "Profile customization"
+
+msgid "Profile effect"
+msgstr "Profile effect"
+
+msgid "Public bots that add music, moderation, games and more to your server."
+msgstr "Public bots that add music, moderation, games and more to your server."
+
+msgid "Public servers to hang out, play and build things together."
+msgstr "Public servers to hang out, play and build things together."
+
+msgid "Push to talk"
+msgstr "Push to talk"
+
+msgid "Put the popcorn back"
+msgstr "Put the popcorn back"
+
+msgid "Read message history"
+msgstr "Read message history"
+
+msgid "Recent searches"
+msgstr "Recent searches"
+
+msgid "Recliners on steps, a stage, a snack bar and lights you can switch. When someone shares their screen, the film lights up the room. Whoever stands on the stage is heard by everyone."
+msgstr "Recliners on steps, a stage, a snack bar and lights you can switch. When someone shares their screen, the film lights up the room. Whoever stands on the stage is heard by everyone."
+
+msgid "Release delay"
+msgstr "Release delay"
+
+msgid "Remove link previews for everyone?"
+msgstr "Remove link previews for everyone?"
+
+msgid "Remove lower-ranking members from the server"
+msgstr "Remove lower-ranking members from the server"
+
+msgid "Requested permissions"
+msgstr "Requested permissions"
+
+msgid "Requested scopes"
+msgstr "Requested scopes"
+
+msgid "Restricted actions"
+msgstr "Restricted actions"
+
+msgid "Retry"
+msgstr "Retry"
+
+msgid "Retry loading posts"
+msgstr "Retry loading posts"
+
+msgid "Revoke this invite? The link will stop working immediately."
+msgstr "Revoke this invite? The link will stop working immediately."
+
+msgid "Room controls"
+msgstr "Room controls"
+
+msgid "Save channel options"
+msgstr "Save channel options"
+
+msgid "Say something and watch the bar move, then stop to hear how you sound."
+msgstr "Say something and watch the bar move, then stop to hear how you sound."
+
+msgid "Screen sharing"
+msgstr "Screen sharing"
+
+msgid "Search Google for selected text"
+msgstr "Search Google for selected text"
+
+msgid "Search Saved Notes for Bookmark, the author or channel. The link needs access to the original message."
+msgstr "Search Saved Notes for Bookmark, the author or channel. The link needs access to the original message."
+
+msgid "Search bots"
+msgstr "Search bots"
+
+msgid "Search failed"
+msgstr "Search failed"
+
+msgid "Search in"
+msgstr "Search in"
+
+msgid "Search more conversations"
+msgstr "Search more conversations"
+
+msgid "Search servers"
+msgstr "Search servers"
+
+msgid "See channels on the server"
+msgstr "See channels on the server"
+
+msgid "Select a channel or category"
+msgstr "Select a channel or category"
+
+msgid "Select a search scope"
+msgstr "Select a search scope"
+
+msgid "Send attachments and media in chat"
+msgstr "Send attachments and media in chat"
+
+msgid "Send embedded content such as link previews"
+msgstr "Send embedded content such as link previews"
+
+msgid "Send embeds"
+msgstr "Send embeds"
+
+msgid "Send messages"
+msgstr "Send messages"
+
+msgid "Sending messages"
+msgstr "Sending messages"
+
+msgid "Sensitivity"
+msgstr "Sensitivity"
+
+msgid "Servers and all DMs"
+msgstr "Servers and all DMs"
+
+msgid "Servers and open DMs"
+msgstr "Servers and open DMs"
+
+msgid "Set the key under Keybinds. The mic can stay open a moment after you let go, so word endings aren't cut."
+msgstr "Set the key under Keybinds. The mic can stay open a moment after you let go, so word endings aren't cut."
+
+msgid "Share camera or screen in voice calls"
+msgstr "Share camera or screen in voice calls"
+
+msgid "Share video"
+msgstr "Share video"
+
+msgid "Show the game I'm playing"
+msgstr "Show the game I'm playing"
+
+msgid "Show which Roblox game I'm in"
+msgstr "Show which Roblox game I'm in"
+
+msgid "Show who is talking over your game during a call. Appears while Steam reports you in a game; hide it with Ctrl+Shift+O or ⌘+Shift+O on Mac."
+msgstr "Show who is talking over your game during a call. Appears while Steam reports you in a game; hide it with Ctrl+Shift+O or ⌘+Shift+O on Mac."
+
+msgid "Shown on the invite screen. Leave it empty if you do not have one."
+msgstr "Shown on the invite screen. Leave it empty if you do not have one."
+
+msgid "Shows games running on this computer as your activity."
+msgstr "Shows games running on this computer as your activity."
+
+msgid "Shows the name, like \"Roblox: Adopt Me!\". It's read from Roblox's log on this computer, no Roblox account needed. Off shows only \"Roblox\"."
+msgstr "Shows the name, like \"Roblox: Adopt Me!\". It's read from Roblox's log on this computer, no Roblox account needed. Off shows only \"Roblox\"."
+
+msgid "Sign-in is blocked. Contact support for help."
+msgstr "Sign-in is blocked. Contact support for help."
+
+msgid "Simit"
+msgstr "Simit"
+
+msgid "Smoke vanish"
+msgstr "Smoke vanish"
+
+msgid "Snack bar"
+msgstr "Snack bar"
+
+msgid "Sort loaded servers"
+msgstr "Sort loaded servers"
+
+msgid "Speak in voice calls"
+msgstr "Speak in voice calls"
+
+msgid "Speak message"
+msgstr "Speak message"
+
+msgid "Special emote"
+msgstr "Special emote"
+
+msgid "Special emote: Bamboo slash"
+msgstr "Special emote: Bamboo slash"
+
+msgid "Special emote: Ottoman salute"
+msgstr "Special emote: Ottoman salute"
+
+msgid "Special emote: Smoke vanish"
+msgstr "Special emote: Smoke vanish"
+
+msgid "Stage lights"
+msgstr "Stage lights"
+
+msgid "Starry ceiling"
+msgstr "Starry ceiling"
+
+msgid "Start sharing"
+msgstr "Start sharing"
+
+msgid "Step lights"
+msgstr "Step lights"
+
+msgid "Stop lower-ranking members from speaking for a time"
+msgstr "Stop lower-ranking members from speaking for a time"
+
+msgid "Stop speaking"
+msgstr "Stop speaking"
+
+msgid "Stream volume"
+msgstr "Stream volume"
+
+msgid "Submit appeal"
+msgstr "Submit appeal"
+
+msgid "Suppress embeds"
+msgstr "Suppress embeds"
+
+msgid "Suspended"
+msgstr "Suspended"
+
+msgid "Target loudness"
+msgstr "Target loudness"
+
+msgid "Teen (13–17)"
+msgstr "Teen (13–17)"
+
+msgid "Tell us why we should review this decision."
+msgstr "Tell us why we should review this decision."
+
+msgid "Terms of service link"
+msgstr "Terms of service link"
+
+msgid "Text channel"
+msgstr "Text channel"
+
+msgid "The original may have been deleted, access changed, or the connection failed."
+msgstr "The original may have been deleted, access changed, or the connection failed."
+
+msgid "This account has been deleted."
+msgstr "This account has been deleted."
+
+msgid "This account is banned from Gangio."
+msgstr "This account is banned from Gangio."
+
+msgid "This account is banned. Contact support if you think this is a mistake."
+msgstr "This account is banned. Contact support if you think this is a mistake."
+
+msgid "This account is disabled. Contact support for help."
+msgstr "This account is disabled. Contact support for help."
+
+msgid "This account is suspended."
+msgstr "This account is suspended."
+
+msgid "This conversation"
+msgstr "This conversation"
+
+msgid "This image appears on your invite page and in shared link previews. Choose a wide image for a 16:9 crop."
+msgstr "This image appears on your invite page and in shared link previews. Choose a wide image for a 16:9 crop."
+
+msgid "This reflects your Gangio account. Individual server bans and timeouts are separate."
+msgstr "This reflects your Gangio account. Individual server bans and timeouts are separate."
+
+msgid "Timeout members"
+msgstr "Timeout members"
+
+msgid "Too many login attempts. Wait a few minutes and try again."
+msgstr "Too many login attempts. Wait a few minutes and try again."
+
+msgid "Trailers"
+msgstr "Trailers"
+
+msgid "Translate"
+msgstr "Translate"
+
+msgid "Translate message"
+msgstr "Translate message"
+
+msgid "Translation service"
+msgstr "Translation service"
+
+msgid "Try a different word, or clear the search."
+msgstr "Try a different word, or clear the search."
+
+msgid "Turkish tea"
+msgstr "Turkish tea"
+
+msgid "Unavailable"
+msgstr "Unavailable"
+
+msgid "Under 13"
+msgstr "Under 13"
+
+msgid "Unlock 1080p and 60 FPS"
+msgstr "Unlock 1080p and 60 FPS"
+
+msgid "Unlock 1440p, 4K and 60 FPS"
+msgstr "Unlock 1440p, 4K and 60 FPS"
+
+msgid "Until lifted"
+msgstr "Until lifted"
+
+msgid "Upload files"
+msgstr "Upload files"
+
+msgid "Use a link that starts with http:// or https://"
+msgstr "Use a link that starts with http:// or https://"
+
+msgid "Use account setting"
+msgstr "Use account setting"
+
+msgid "Use original"
+msgstr "Use original"
+
+msgid "Use the mic test below to see where your voice sits."
+msgstr "Use the mic test below to see where your voice sits."
+
+msgid "Use this URL in GitHub webhooks. In GitHub, set Content type to application/json."
+msgstr "Use this URL in GitHub webhooks. In GitHub, set Content type to application/json."
+
+msgid "Verify your email first. Use Resend verification if you need a new email."
+msgstr "Verify your email first. Use Resend verification if you need a new email."
+
+msgid "Very limited"
+msgstr "Very limited"
+
+msgid "View channels"
+msgstr "View channels"
+
+msgid "View set"
+msgstr "View set"
+
+msgid "Violet"
+msgstr "Violet"
+
+msgid "Voice channel"
+msgstr "Voice channel"
+
+msgid "Volume leveling"
+msgstr "Volume leveling"
+
+msgid "Waiting for you to approve it. You'll be signed in automatically."
+msgstr "Waiting for you to approve it. You'll be signed in automatically."
+
+msgid "Wall lamps"
+msgstr "Wall lamps"
+
+msgid "Warning"
+msgstr "Warning"
+
+msgid "What is this role for?"
+msgstr "What is this role for?"
+
+msgid "What others hear, and what your microphone picked up."
+msgstr "What others hear, and what your microphone picked up."
+
+msgid "What people see before they add your bot."
+msgstr "What people see before they add your bot."
+
+msgid "Yes"
+msgstr "Yes"
+
+msgid "Your account has a platform restriction."
+msgstr "Your account has a platform restriction."
+
+msgid "Your login expired. Enter your email and password again."
+msgstr "Your login expired. Enter your email and password again."
+
+msgid "Your mic stays quiet until you speak, so keyboards, fans and breathing don't get through."
+msgstr "Your mic stays quiet until you speak, so keyboards, fans and breathing don't get through."
+
+msgid "Your new animated profile set is ready. Wear it with Genesis."
+msgstr "Your new animated profile set is ready. Wear it with Genesis."
+
+msgid "a channel name or ID"
+msgstr "a channel name or ID"
+
+msgid "a username or user ID"
+msgstr "a username or user ID"
+
+msgid "bots"
+msgstr "bots"
+
+msgid "image, video, sound, file, link or embed"
+msgstr "image, video, sound, file, link or embed"
+
+msgid "members"
+msgstr "members"
+
+msgid "part of an attachment name"
+msgstr "part of an attachment name"
+
+msgid "servers"
+msgstr "servers"
+
+msgid "{0} people in voice"
+msgstr "{0} people in voice"
+
+msgid "{0} sharing"
+msgstr "{0} sharing"
+
+msgid "{count} messages"
+msgstr "{count} messages"
+
