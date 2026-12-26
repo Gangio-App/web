@@ -88,7 +88,7 @@ export function ChangelogModal(
   const [remote] = createResource(async () =>
     props.posts ?? (await fetchChangelogPosts()).map(toChangelogPost),
   );
-  const ChangelogPosts = () => remote() ?? [];
+  const ChangelogPosts = () => remote.error ? [] : remote() ?? [];
 
   /**
    * Get the currently selected log
@@ -109,16 +109,12 @@ export function ChangelogModal(
     }
     actionList.push({ text: <Trans>Close</Trans> });
 
-    // if (currentLog()) {
-    //   actionList.push({
-    //     text: <Trans>View older updates</Trans>,
-    //     onClick: () => {
-    //       setLog(undefined);
-    //       return false;
-    //     },
-    //   });
-    // }
-
+    if (currentLog() && ChangelogPosts().length > 1) {
+      actionList.unshift({
+        text: <Trans>All updates</Trans>,
+        onClick() { setLog(undefined); return false; },
+      });
+    }
     return actionList;
   };
 
@@ -127,9 +123,12 @@ export function ChangelogModal(
       show={props.show}
       onClose={props.onClose}
       title={
-        <Switch fallback={<Trans>Changelog</Trans>}>
-          <Match when={currentLog()}>{currentLog()!.title}</Match>
-        </Switch>
+        <div>
+          <Trans>What's New</Trans>
+          <Show when={currentLog()}>{post => (
+            <div class={dateStyle}>{post().date.toLocaleDateString(undefined, { dateStyle: "long" })}</div>
+          )}</Show>
+        </div>
       }
       actions={actions()}
     >
@@ -137,6 +136,8 @@ export function ChangelogModal(
       <Switch
         fallback={
           <Column>
+            <Show when={remote.loading}><Trans>Loading…</Trans></Show>
+            <Show when={!!remote.error}><Trans>Could not load updates.</Trans></Show>
             <Show when={remote.state === "ready" && ChangelogPosts().length === 0}>
               <Trans>No updates yet.</Trans>
             </Show>
@@ -152,7 +153,7 @@ export function ChangelogModal(
                     icon={<Symbol>{entry.icon}</Symbol>}
                     onClick={onClick}
                   >
-                    {entry.title}
+                    {entry.title} · {entry.date.toLocaleDateString()}
                   </CategoryButton>
                 );
               }}
@@ -169,17 +170,31 @@ export function ChangelogModal(
   );
 }
 
+// Older posts sometimes use a bold line or an uppercase label instead of a heading.
+function formatSections(text: string) {
+  let fenced = false;
+  return text.split("\n").map(line => {
+    if (/^\s*(?:`{3}|~~~)/.test(line)) fenced = !fenced;
+    if (fenced) return line;
+    const bold = /^\*\*([^*]{1,100})\*\*\s*$/.exec(line);
+    if (bold) return "### " + bold[1];
+    if (/^\p{Lu}[\p{Lu}\d ’'!?-]{4,80}$/u.test(line)) return "### " + line;
+    return line;
+  }).join("\n");
+}
+
 /**
  * Render a single changelog post
  */
 function RenderLog(props: { post: ChangelogPost }) {
   return (
     <Column>
+      <h2>{props.post.title}</h2>
       <For each={props.post.content}>
         {(entry) => (
           <Switch>
             <Match when={typeof entry === "string"}>
-              <Markdown content={entry as string} />
+              <Markdown content={formatSections(entry as string)} />
             </Match>
             <Match when={typeof entry === "object" && entry.type === "image"}>
               <Image src={(entry as { src: string }).src} loading="lazy" />
@@ -205,7 +220,23 @@ const Image = styled("img", {
 /**
  * Scrollable body that stays inside the dialog (never scrolls the page)
  */
+const dateStyle = css({
+  fontSize: "14px", fontWeight: 500, marginTop: "4px",
+  color: "var(--md-sys-color-on-surface-variant)",
+});
+
 const scrollArea = css({
+  width: "min(510px, 72vw)",
+  paddingBlock: "14px",
+  borderBlock: "1px solid var(--gangio-divider)",
+  lineHeight: "1.55",
+  "& :is(h1,h2,h3,h4,h5,h6)": {
+    display: "flex", alignItems: "center", gap: "12px",
+    fontSize: "16px", fontWeight: 800, lineHeight: "1.35",
+    color: "var(--md-sys-color-primary)", marginBlock: "14px 6px",
+    "&::after": { content: '""', height: "1px", flex: 1, minWidth: "20px", background: "currentColor", opacity: 0.35 },
+  },
+  "& p": { marginBlock: "6px 12px" },
   maxHeight: "min(60vh, 520px)",
   overflowY: "auto",
   overscrollBehavior: "contain",

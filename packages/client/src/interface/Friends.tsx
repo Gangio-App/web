@@ -17,8 +17,8 @@ import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import { ActiveNow } from "./ActivityFeed";
 import { HeaderIcon } from "./common/CommonHeader";
 
-type Tab = "online" | "all" | "pending" | "blocked" | "add";
-const TABS: Tab[] = ["online", "all", "pending", "blocked", "add"];
+type Tab = "online" | "all" | "pending" | "suggestions" | "blocked" | "add";
+const TABS: Tab[] = ["online", "all", "pending", "suggestions", "blocked", "add"];
 
 /**
  * Friends hub: your people, requests, adding friends and who's active now
@@ -29,6 +29,35 @@ export function Friends() {
   const [params] = useSearchParams();
   const [tab, setTab] = createSignal<Tab>(TABS.includes(params.tab as Tab) ? (params.tab as Tab) : "online");
   const [query, setQuery] = createSignal("");
+
+  const dismissalKey = () => "gangio:suggestions:" + client().user?.id;
+  const [dismissed, setDismissed] = createSignal(new Set<string>());
+  try {
+    const ids = JSON.parse(localStorage.getItem(dismissalKey()) ?? "[]");
+    if (Array.isArray(ids)) setDismissed(new Set<string>(ids));
+  } catch { /* Storage may be disabled. */ }
+
+  function dismiss(id: string) {
+    const ids = new Set(dismissed()).add(id);
+    setDismissed(ids);
+    try { localStorage.setItem(dismissalKey(), JSON.stringify([...ids])); } catch { /* Session only. */ }
+  }
+
+  // Use only known members of joined servers. Never fetch an entire roster.
+  const sharedServers = createMemo(() => {
+    const shared = new Map<string, number>();
+    for (const member of client().serverMembers.filter(m => !!client().servers.get(m.id.server))) {
+      const id = member.id.user;
+      shared.set(id, (shared.get(id) ?? 0) + 1);
+    }
+    return shared;
+  });
+  const suggestions = createMemo(() => {
+    const shared = sharedServers();
+    return client().users.toList()
+      .filter(u => shared.has(u.id) && !u.self && !u.bot && u.relationship === "None" && !dismissed().has(u.id))
+      .sort((a, b) => shared.get(b.id)! - shared.get(a.id)! || a.displayName.localeCompare(b.displayName));
+  });
 
   const lists = createMemo(() => {
     const all = client().users.toList();
@@ -58,6 +87,8 @@ export function Friends() {
           { title: t`Incoming`, users: l.incoming.filter(match) },
           { title: t`Sent`, users: l.outgoing.filter(match) },
         ];
+      case "suggestions":
+        return [{ title: t`Friend suggestions`, users: suggestions().filter(match) }];
       case "blocked":
         return [{ title: t`Blocked`, users: l.blocked.filter(match) }];
       default:
@@ -69,6 +100,7 @@ export function Friends() {
     { id: "online" as const, label: t`Online`, count: 0 },
     { id: "all" as const, label: t`All`, count: 0 },
     { id: "pending" as const, label: t`Pending`, count: lists().incoming.length },
+    { id: "suggestions" as const, label: t`Suggestions`, count: suggestions().length },
     { id: "blocked" as const, label: t`Blocked`, count: 0 },
   ];
 
@@ -86,7 +118,7 @@ export function Friends() {
             <i class="sep" />
             <For each={tabs()}>
               {(item) => (
-                <button type="button" data-on={tab() === item.id ? "" : undefined} onClick={() => setTab(item.id)}>
+                <button type="button" data-on={tab() === item.id ? "" : undefined} onClick={() => { setTab(item.id); setQuery(""); }}>
                   {item.label}
                   <Show when={item.count}>
                     <b>{item.count}</b>
@@ -124,7 +156,7 @@ export function Friends() {
                         fallback={<Empty tab={tab()} onAdd={() => setTab("add")} searching={!!query()} />}
                       >
                         <div class="list">
-                          <For each={group.users}>{(user) => <Person user={user} />}</For>
+                          <For each={group.users}>{(user) => <Person user={user} dismiss={tab() === "suggestions" ? () => dismiss(user.id) : undefined} />}</For>
                         </div>
                       </Show>
                     </Show>
@@ -144,7 +176,7 @@ export function Friends() {
 }
 
 /** Row for one person, with actions that fit their relationship */
-function Person(props: { user: User }) {
+function Person(props: { user: User; dismiss?: () => void }) {
   const { t } = useLingui();
   const client = useClient();
   const voice = useVoice();
@@ -219,6 +251,14 @@ function Person(props: { user: User }) {
       </div>
       <div class="actions" onClick={(e) => e.stopPropagation()}>
         <Switch>
+          <Match when={props.dismiss && props.user.relationship === "None"}>
+            <IconAction data-tone="green" aria-label={t`Add friend`} title={t`Add friend`} onClick={run(() => props.user.addFriend())}>
+              <Symbol size={20}>person_add</Symbol>
+            </IconAction>
+            <IconAction aria-label={t`Dismiss`} title={t`Dismiss`} onClick={() => props.dismiss?.()}>
+              <Symbol size={20}>close</Symbol>
+            </IconAction>
+          </Match>
           <Match when={props.user.relationship === "Friend"}>
             <IconAction title={t`Message`} onClick={run(message)}>
               <Symbol size={20}>chat_bubble</Symbol>
@@ -385,6 +425,9 @@ function Empty(props: { tab: Tab; searching: boolean; onAdd: () => void }) {
           </Match>
           <Match when={props.tab === "pending"}>
             <Trans>No pending requests.</Trans>
+          </Match>
+          <Match when={props.tab === "suggestions"}>
+            <Trans>No friend suggestions right now.</Trans>
           </Match>
           <Match when={props.tab === "blocked"}>
             <Trans>You haven't blocked anyone.</Trans>

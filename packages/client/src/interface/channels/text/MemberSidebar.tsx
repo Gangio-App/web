@@ -102,6 +102,8 @@ export function DirectMessageSidebar(props: Props) {
 
 const DMSidebarContainer = styled("div", {
   base: {
+    height: "100%",
+    boxSizing: "border-box",
     padding: "var(--gap-md)",
     paddingLeft: 0,
     width: "100%",

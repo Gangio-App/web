@@ -151,7 +151,7 @@ export const HomeSidebar = (props: Props) => {
           <div style={{ height: "3px" }} />
 
           {/* paid things stand out a little: a faint violet wash behind the row */}
-          <a href="/genesis" class={highlight} data-shine="">
+          <a href="/genesis" class={genesisLink}>
             <MenuButton
               size="normal"
               icon={<span class="hl-icon"><img src="/assets/web/genesis-icon.svg" alt="" width={20} height={20} /></span>}
@@ -163,10 +163,10 @@ export const HomeSidebar = (props: Props) => {
 
           <div style={{ height: "3px" }} />
 
-          <a href="/shop" class={highlight}>
+          <a href="/shop">
             <MenuButton
               size="normal"
-              icon={<span class="hl-icon"><GangCoin size={20} /></span>}
+              icon={<GangCoin size={22} />}
               attention={location.pathname === "/shop" ? "selected" : "normal"}
             >
               <ButtonTitle>
@@ -579,44 +579,16 @@ const List = styled("div", {
   },
 });
 
-/**
- * Genesis and the shop stand out a little, like micup: a faint violet wash on
- * the row and the icon in a violet chip. The selected row keeps the normal
- * selected look. Genesis also gets a soft light sweeping across on hover.
- */
-const highlight = css({
-  position: "relative",
-  display: "block",
-  borderRadius: "10px",
-  overflow: "hidden",
-  background: "color-mix(in srgb, #7C5CFF 8%, transparent)",
-  transition: "background 0.15s",
-  "&:hover": { background: "color-mix(in srgb, #7C5CFF 13%, transparent)" },
+const genesisLink = css({
   "& .hl-icon": {
     display: "grid",
     placeItems: "center",
-    width: "28px",
-    height: "28px",
-    borderRadius: "9px",
-    background: "color-mix(in srgb, #7C5CFF 22%, transparent)",
-    transition: "transform 0.3s cubic-bezier(.34, 1.56, .64, 1)",
+    width: "26px",
+    height: "26px",
+    borderRadius: "8px",
+    background: "color-mix(in srgb, #7C5CFF 25%, transparent)",
   },
-  "& .hl-icon img, & .hl-icon > *": { width: "20px !important", height: "20px !important" },
-  "&:hover .hl-icon": { transform: "scale(1.08) rotate(-6deg)" },
-  "&[data-shine]::after": {
-    content: '""',
-    position: "absolute",
-    top: 0,
-    bottom: 0,
-    left: "-60%",
-    width: "45%",
-    zIndex: 1,
-    background: "linear-gradient(100deg, transparent, rgba(200, 185, 255, 0.18), transparent)",
-    transform: "skewX(-20deg)",
-    opacity: 0,
-    pointerEvents: "none",
-  },
-  "&[data-shine]:hover::after": { animation: "gangioSweep 0.85s cubic-bezier(.4, 0, .2, 1)" },
+  "& .hl-icon img": { width: "19px", height: "19px" },
 });
 
 /** DM rows can carry the other person's nameplate behind them */

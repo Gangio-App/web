@@ -1,4 +1,5 @@
-import { Match, Show, Switch } from "solid-js";
+import { AccountNotice } from "@revolt/ui/components/floating/AccountNotice";
+import { createEffect, createSignal, onCleanup, Match, Show, Switch } from "solid-js";
 
 import { useLingui } from "@lingui-solid/solid/macro";
 import { useQuery } from "@tanstack/solid-query";
@@ -30,12 +31,21 @@ export function DMProfilePanel(props: { user: User }) {
     staleTime: 5 * 60_000,
   }));
 
+  const [delayed, setDelayed] = createSignal(false);
+  createEffect(() => {
+    setDelayed(false);
+    if (!query.isLoading) return;
+    const timer = setTimeout(() => setDelayed(true), 220);
+    onCleanup(() => clearTimeout(timer));
+  });
+
   const banner = () => query.data?.animatedBannerURL;
   const openFull = () => openModal({ type: "user_profile", user: props.user });
 
   return (
     <Panel>
       <ProfileEffectOverlay userId={props.user.id} />
+      <div class="profile-scroll" aria-busy={query.isLoading}>
       <div class="banner-wrap">
         <div
           class="banner"
@@ -123,12 +133,14 @@ export function DMProfilePanel(props: { user: User }) {
           <GenesisIcon userId={props.user.id} size={14} />
           <ServerTag userId={props.user.id} />
         </div>
+        <AccountNotice flags={props.user.flags} />
         <div class="badges">
           <Profile.Badges user={props.user} compact />
         </div>
       </div>
 
       <div class="body">
+        <Show when={delayed() && !query.data}><div class="placeholder" aria-hidden="true" /></Show>
         <Show when={query.data?.content}>
           <section>
             <h4>{t`About me`}</h4>
@@ -144,7 +156,8 @@ export function DMProfilePanel(props: { user: User }) {
         <Profile.Mutuals user={props.user} />
       </div>
 
-      <button class="full" onClick={openFull}>
+      </div>
+      <button type="button" class="full" onClick={openFull}>
         {t`View full profile`}
         <Symbol size={16}>arrow_forward</Symbol>
       </button>
@@ -200,6 +213,10 @@ const Panel = styled("div", {
     overflow: "hidden",
     background: BG,
     color: "var(--md-sys-color-on-surface)",
+    height: "100%",
+    minHeight: 0,
+    "& .profile-scroll": { flex: 1, minHeight: 0, overflowY: "auto", scrollbarWidth: "thin" },
+    "& .placeholder": { height: "10px", width: "72%", marginBottom: "20px", borderRadius: "6px", background: "var(--gangio-divider)", boxShadow: "0 17px var(--gangio-divider)" },
     "& .banner-wrap": { position: "relative" },
     "& .banner": {
       height: "120px",
@@ -290,20 +307,23 @@ const Panel = styled("div", {
     "& .mutuals": { display: "flex", flexDirection: "column", gap: "8px", padding: "12px 12px 0" },
     "& .mutuals:empty": { display: "none" },
     "& .full": {
-      alignSelf: "flex-start",
+      alignSelf: "stretch",
+      flexShrink: 0,
+      justifyContent: "center",
       display: "inline-flex",
       alignItems: "center",
       gap: "4px",
       margin: "10px 14px 16px",
-      padding: "2px 4px",
+      padding: "11px",
       border: "none",
-      background: "none",
+      borderRadius: "12px",
+      background: "var(--md-sys-color-surface-container-high)",
       cursor: "pointer",
       font: "inherit",
       fontSize: "13px",
       fontWeight: 700,
       color: "var(--md-sys-color-primary)",
-      _hover: { textDecoration: "underline" },
+      _hover: { background: "var(--md-sys-color-surface-container-highest)" },
     },
   },
 });

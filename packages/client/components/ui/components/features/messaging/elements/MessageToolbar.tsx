@@ -24,6 +24,7 @@ import MdEmojiEmotions from "@material-design-icons/svg/outlined/emoji_emotions.
 import MdMoreVert from "@material-design-icons/svg/outlined/more_horiz.svg?component-solid";
 import MdReply from "@material-design-icons/svg/outlined/reply.svg?component-solid";
 
+import { UnicodeEmoji } from "@revolt/markdown/emoji";
 import { startsWithPackPUA } from "@revolt/markdown/emoji/UnicodeEmoji";
 import { CompositionMediaPicker } from "../composition";
 
@@ -100,18 +101,18 @@ export function MessageToolbar(props: { message?: Message }) {
         <Show when={props.message?.channel?.havePermission("React")}>
           <For each={["❤️", "👍", "✅"]}>{emoji => {
             const active = () => !!props.message!.reactions.get(emoji)?.has(user()!.id);
-            return <button type="button" class={tool()} aria-label={emoji} aria-pressed={active()}
+            return <button type="button" class={tool()} aria-label={emoji} use:floating={{ tooltip: { placement: "top", content: t`Add reaction` } }} aria-pressed={active()}
               style={{ "font-size": "19px" }}
-              onClick={() => (active() ? props.message!.unreact(emoji) : props.message!.react(emoji)).catch(showError)}>{emoji}</button>;
+              onClick={() => (active() ? props.message!.unreact(emoji) : props.message!.react(emoji)).catch(showError)}><UnicodeEmoji emoji={emoji} /></button>;
           }}</For>
           <span style={{ width:"1px", height:"20px", background:"var(--gangio-divider)", margin:"auto 3px" }} />
         </Show>
       }>
-        <button type="button" class={tool()} title={t`Copy link`} onClick={() => navigator.clipboard.writeText(location.origin + props.message!.path).catch(showError)}><MdLink {...iconSize(20)} /></button>
+        <button type="button" class={tool()} aria-label={t`Copy link`} use:floating={{ tooltip: { placement: "top", content: t`Copy link` } }} onClick={() => navigator.clipboard.writeText(location.origin + props.message!.path).catch(showError)}><MdLink {...iconSize(20)} /></button>
         <Show when={props.message?.content}>
-          <button type="button" class={tool()} title={t`Copy text`} onClick={() => navigator.clipboard.writeText(props.message!.content!).catch(showError)}><MdContentCopy {...iconSize(20)} /></button>
+          <button type="button" class={tool()} aria-label={t`Copy text`} use:floating={{ tooltip: { placement: "top", content: t`Copy text` } }} onClick={() => navigator.clipboard.writeText(props.message!.content!).catch(showError)}><MdContentCopy {...iconSize(20)} /></button>
         </Show>
-        <button type="button" class={tool()} title={t`Bookmark message`} onClick={() => {
+        <button type="button" class={tool()} aria-label={t`Bookmark message`} use:floating={{ tooltip: { placement: "top", content: t`Bookmark message` } }} onClick={() => {
           const message = props.message!;
             messagePrompt(message, "bookmark", () => {
               const label = [message.author?.username, message.channel?.name].filter(Boolean).join(" · ").replace(/[^\p{L}\p{N} ._-]/gu, "").slice(0, 100);
@@ -120,18 +121,10 @@ export function MessageToolbar(props: { message?: Message }) {
 
         }}><MdBookmark {...iconSize(20)} /></button>
         <Show when={props.message?.channel?.type === "DirectMessage" || props.message?.channel?.havePermission("ManageMessages")}>
-          <button type="button" class={tool()} title={props.message?.pinned ? t`Unpin message` : t`Pin message`} onClick={() => changePin(props.message!, !props.message!.pinned, false, showError)}><MdPin {...iconSize(20)} /></button>
+          <button type="button" class={tool()} aria-label={props.message?.pinned ? t`Unpin message` : t`Pin message`} use:floating={{ tooltip: { placement: "top", content: props.message?.pinned ? t`Unpin message` : t`Pin message` } }} onClick={() => changePin(props.message!, !props.message!.pinned, false, showError)}><MdPin {...iconSize(20)} /></button>
         </Show>
-        <button type="button" class={tool()} title={t`Mark as unread`} onClick={() => props.message!.ack(true, false, true)}><MdMarkChatUnread {...iconSize(20)} /></button>
-        <Show when={props.message?.channel?.havePermission("SendMessage")}>
-        <div
-          class={tool()}
-          onClick={() => state.draft.addReply(props.message!, user()!.id)}
-          use:floating={{ tooltip: { placement: "top", content: t`Reply` } }}
-        >
-          <MdReply {...iconSize(20)} />
-        </div>
-      </Show>
+        <button type="button" class={tool()} aria-label={t`Mark as unread`} use:floating={{ tooltip: { placement: "top", content: t`Mark as unread` } }} onClick={() => props.message!.ack(true, false, true)}><MdMarkChatUnread {...iconSize(20)} /></button>
+
       </Show>
       <Show when={props.message?.channel?.havePermission("React")}>
         <CompositionMediaPicker
@@ -173,7 +166,19 @@ export function MessageToolbar(props: { message?: Message }) {
           <MdEdit {...iconSize(20)} />
         </div>
       </Show>
-      <button type="button" class={tool()} title={t`Forward`} onClick={() => openModal({ type: "forward_message", message: props.message! })}><MdShortcut {...iconSize(20)} /></button>
+      <Show when={shift()} fallback={
+        <Show when={props.message?.channel?.havePermission("SendMessage")}>
+        <button type="button" aria-label={t`Reply`}
+          class={tool()}
+          onClick={() => state.draft.addReply(props.message!, user()!.id)}
+          use:floating={{ tooltip: { placement: "top", content: t`Reply` } }}
+        >
+          <MdReply {...iconSize(20)} />
+        </button>
+      </Show>
+      }>
+        <button type="button" class={tool()} aria-label={t`Forward`} use:floating={{ tooltip: { placement: "top", content: t`Forward` } }} onClick={() => openModal({ type: "forward_message", message: props.message! })}><MdShortcut {...iconSize(20)} /></button>
+      </Show>
       <Show when={shift()}>
       <Show
         when={
@@ -228,6 +233,7 @@ const Base = styled("div", {
 const tool = cva({
   base: {
     background: "transparent", border: "none", padding: "0", fill: "inherit",
+    "& img.emoji": { width: "19px", height: "19px", pointerEvents: "none" },
     "&[aria-pressed=true]": { background: "var(--gangio-row-selected)" },
     cursor: "pointer",
     display: "grid",
