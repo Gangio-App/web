@@ -197,7 +197,12 @@ function RenderLog(props: { post: ChangelogPost }) {
               <Markdown content={formatSections(entry as string)} />
             </Match>
             <Match when={typeof entry === "object" && entry.type === "image"}>
-              <Image src={(entry as { src: string }).src} loading="lazy" />
+              <Show
+                when={/\.(webm|mp4)(\?|$)/i.test((entry as { src: string }).src)}
+                fallback={<Image src={(entry as { src: string }).src} loading="lazy" />}
+              >
+                <Video src={(entry as { src: string }).src} autoplay loop muted playsinline />
+              </Show>
             </Match>
           </Switch>
         )}
@@ -210,6 +215,14 @@ function RenderLog(props: { post: ChangelogPost }) {
  * Image wrapper
  */
 const Image = styled("img", {
+  base: {
+    display: "block",
+    width: "100%",
+    borderRadius: "var(--borderRadius-md)",
+  },
+});
+
+const Video = styled("video", {
   base: {
     display: "block",
     width: "100%",
