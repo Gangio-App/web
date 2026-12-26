@@ -18,7 +18,7 @@ all('.react').forEach(btn=>btn.onclick=()=>{const pressed=btn.getAttribute('aria
 all('[data-room]').forEach(btn=>btn.onclick=()=>{
  const root=btn.closest('.preview-room'),pic=root.querySelector('img');
  root.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===btn));
- pic.src='/site/'+btn.dataset.room+'.webp';pic.alt='Gangio · '+btn.textContent;
+ pic.src='/site/'+btn.dataset.room+'.webp';pic.alt='Gangio · '+(btn.querySelector('img')?.alt || btn.textContent);
  if(!reduced.matches)pic.animate([{opacity:.55,scale:.98},{opacity:1,scale:1}],{duration:280});
 });
 const observer=new IntersectionObserver(entries=>entries.forEach(({target:t,isIntersecting:visible})=>{

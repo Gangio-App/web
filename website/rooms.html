@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3D rooms and Watch Together | Gangio</title>
-<meta name="description" content="Explore Gangio’s lounge and cinema in a voice channel. Grab a seat for movie night or challenge a friend to chess.">
+<title>3D rooms and screen sharing | Gangio</title>
+<meta name="description" content="Join a voice channel and select 3D Room. Meet your friends in the Club lounge or take a seat in the Cinema. Your call stays connected as you move around.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://gangio.chromemt2.fun/features/rooms">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Gangio">
-<meta property="og:title" content="3D rooms and Watch Together | Gangio">
-<meta property="og:description" content="Explore Gangio’s lounge and cinema in a voice channel. Grab a seat for movie night or challenge a friend to chess.">
+<meta property="og:title" content="3D rooms and screen sharing | Gangio">
+<meta property="og:description" content="Join a voice channel and select 3D Room. Meet your friends in the Club lounge or take a seat in the Cinema. Your call stays connected as you move around.">
 <meta property="og:url" content="https://gangio.chromemt2.fun/features/rooms">
-<meta property="og:image" content="https://gangio.chromemt2.fun/site/cover.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:image" content="https://gangio.chromemt2.fun/site/cover.jpg">
-<meta property="og:image:alt" content="Friends gaming together with Gangio on desktop and phone">
+<meta property="og:image" content="https://gangio.chromemt2.fun/site/club-wide.webp">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="900">
+<meta name="twitter:image" content="https://gangio.chromemt2.fun/site/club-wide.webp">
+<meta property="og:image:alt" content="Lounge in Gangio">
 <link rel="icon" href="/site/favicon.ico">
 <link rel="apple-touch-icon" href="/site/app.png?v=purple">
 <meta name="twitter:card" content="summary_large_image">
@@ -40,16 +40,25 @@
  root.lang=supported.includes(lang)?lang:preferred.find(code=>supported.includes(code))||'en';
 })();
 </script>
-<script defer src="/site/tr.js?v=75"></script>
-<script defer src="/site/de.js?v=75"></script>
-<script defer src="/site/pl.js?v=75"></script>
-<script defer src="/site/ru.js?v=75"></script>
+<script defer src="/site/tr.js?v=140r"></script>
+<script defer src="/site/de.js?v=140r"></script>
+<script defer src="/site/pl.js?v=140r"></script>
+<script defer src="/site/ru.js?v=140r"></script>
 <script defer src="/site/language.js?v=72"></script>
-<script defer src="/site/launch.js?v=075b">
+<script defer src="/site/launch.js?v=140r">
 </script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"3D rooms and Watch Together | Gangio","url":"https://gangio.chromemt2.fun/features/rooms","description":"Explore Gangio’s lounge and cinema in a voice channel. Grab a seat for movie night or challenge a friend to chess.","isPartOf":{"@type":"WebSite","name":"Gangio","url":"https://gangio.chromemt2.fun","publisher":{"@type":"Organization","name":"XCENT, LLC"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"3D rooms and screen sharing | Gangio","url":"https://gangio.chromemt2.fun/features/rooms","description":"Join a voice channel and select 3D Room. Meet your friends in the Club lounge or take a seat in the Cinema. Your call stays connected as you move around.","isPartOf":{"@type":"WebSite","name":"Gangio","url":"https://gangio.chromemt2.fun","publisher":{"@type":"Organization","name":"XCENT, LLC"}}}</script>
 <link rel="stylesheet" href="/site/night.css?v=075b">
-</head>
+<style>
+.duo.club-hero{height:auto;border-radius:clamp(16px,2vw,36px);transform:rotate(2deg);box-shadow:0 0 0 5px #ffffff38,0 30px 60px #16064765}
+#cinema{scroll-margin-top:100px}
+#cinema .cinema-tour{box-shadow:none;background:transparent;overflow:hidden;width:100%;padding:5px}
+#cinema .cinema-tour>img{display:block;height:auto;max-width:100%;border-radius:18px;aspect-ratio:16/9}
+#cinema .cinema-tour>div{position:static;translate:none;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px;background:none;padding:0}
+#cinema .cinema-tour button{padding:0;background:none;overflow:hidden;border-radius:10px;opacity:.72}
+#cinema .cinema-tour button:is(:hover,:focus-visible,[aria-pressed=true]){opacity:1;outline:3px solid #acffe0;outline-offset:2px}
+#cinema .cinema-tour button img{width:100%;display:block;cursor:pointer}
+</style></head>
 <body id="top" class="rooms">
 <header class="wrap">
 <a href="/">
@@ -78,13 +87,13 @@
 <h1>Take a<br>
 <em>seat.</em>
 </h1>
-<p>Explore Gangio’s lounge and cinema in a voice channel. Grab a seat for movie night or challenge a friend to chess.</p>
+<p>Join a voice channel and select 3D Room. Meet your friends in the Club lounge or take a seat in the Cinema. Your call stays connected as you move around.</p>
 <div class="actions">
 <a class="btn white horn" href="/download">Get Gangio</a>
 <a class="btn dark" href="/app">Open in browser</a>
 </div>
 </div>
-<img class="duo" decoding="async" src="/site/squad.webp" alt="Friends gaming together">
+<img class="duo club-hero" fetchpriority="high" width="1600" height="900" src="/site/club-wide.webp" alt="Lounge in Gangio">
 </div>
 </div>
 <main>
@@ -95,54 +104,38 @@
 <div class="story">
 <strong>3D rooms & activities</strong>
 <h2>Call dibs on<br>the sofa.</h2>
-<p>Walk into the lounge or pick a seat in the cinema. Start a chess match in voice, or paste a YouTube link into Watch Together to keep everyone in sync.</p>
-<a href="/features/rooms">Explore 3D rooms →</a>
+<p>Bring your chibi over to the pool table, find a spot on the sofa or head to the arcade machine. Switch back to Grid any time without leaving voice.</p>
+<a href="#cinema"><span>Cinema</span> ↓</a>
 </div>
 <div class="demo">
 <div class="preview-room">
-<img class="" loading="lazy" decoding="async" src="/site/lounge.webp" alt="Lounge in Gangio">
+<img class="" loading="lazy" decoding="async" src="/site/club-pool.webp" alt="Pool table">
 <div>
-<button aria-pressed="true" data-room="lounge">Lounge</button>
-<button aria-pressed="false" data-room="cinema">Cinema</button>
+<button aria-pressed="true" data-room="club-pool">Pool table</button>
+<button aria-pressed="false" data-room="club-wide">Lounge</button>
 </div>
 </div>
-<small>Drag to look around or switch rooms.</small>
+
 </div>
 </article>
-<article class="feature f1" style="--step:1">
+<article id="cinema" class="feature f1" style="--step:1">
 <span aria-hidden="true" class="toy t1">
 </span>
 <div class="story">
 <strong>Screen sharing</strong>
-<h2>Let them see<br>the clutch.</h2>
-<p>Share a tab, a game or your whole screen. Stream at up to 1080p and 30 fps for free, or go up to 4K and 60 fps with Genesis.</p>
+<h2>One screen for everyone.</h2>
+<p>In the call controls, choose Share Screen and pick a game, window or tab. Everyone in the Cinema sees the same stream on the big screen. Stay in voice for the live commentary.</p>
 <a href="/features/voice">Explore voice & video →</a>
 </div>
 <div class="demo">
-<div class="broadcast">
-<div class="bar">
-<svg class="symbol" aria-hidden="true">
-<use href="/site/icons.svg#SolidVolumeHigh"/>
-</svg> Game night <strong>4K · 60 FPS</strong>
-<small>LIVE</small>
+<div class="preview-room cinema-tour">
+<img loading="lazy" decoding="async" width="1600" height="900" src="/site/cinema-dark.webp" alt="Lights down">
+<div><button type="button" aria-pressed="true" data-room="cinema-dark"><img loading="lazy" src="/site/cinema-dark.webp" alt="Lights down"></button>
+<button type="button" aria-pressed="false" data-room="cinema-stage"><img loading="lazy" src="/site/cinema-stage.webp" alt="Movie night"></button>
+<button type="button" aria-pressed="false" data-room="cinema-friends"><img loading="lazy" src="/site/cinema-friends.webp" alt="Front row"></button>
+<button type="button" aria-pressed="false" data-room="cinema-seats"><img loading="lazy" src="/site/cinema-seats.webp" alt="Cinema seats"></button>
+<button type="button" aria-pressed="false" data-room="cinema-snacks"><img loading="lazy" src="/site/cinema-snacks.webp" alt="Snack bar"></button></div>
 </div>
-<video loop muted playsinline preload="none" poster="/site/lounge.webp" data-src="/site/stream.mp4" aria-label="Gameplay shared in a Gangio voice channel">
-</video>
-<div class="speakers">
-<span>
-<i aria-hidden="true" class="face Jules">
-</i>Jules</span>
-<span>
-<i aria-hidden="true" class="face Mina">
-</i>Mina</span>
-<span>
-<i aria-hidden="true" class="face Lou">
-</i>Lou</span>
-</div>
-</div>
-
-<small>
-</small>
 </div>
 </article>
 </div>
@@ -155,7 +148,7 @@
 <div class="overlap">
 <span aria-hidden="true" class="toy t2">
 </span>
-<div class="workstation"><div class="display"><img class="desk" loading="lazy" decoding="async" src="/site/chat-2026.png" alt="Gangio desktop app"></div><div class="notebook"><div class="lid"><img src="/site/lounge.webp" loading="lazy" alt="Gangio voice lounge on a laptop"><span>● &nbsp; Lounge</span></div></div></div>
+<div class="workstation"><div class="display"><img class="desk" loading="lazy" decoding="async" src="/site/chat-2026.png" alt="Gangio desktop app"></div><div class="notebook"><div class="lid"><img src="/site/club-wide.webp" loading="lazy" alt="Gangio voice lounge on a laptop"><span>● &nbsp; Lounge</span></div></div></div>
 <div class="phone">
 <img class="" decoding="async" src="/site/ios.webp" alt="Gangio on iPhone">
 </div>
