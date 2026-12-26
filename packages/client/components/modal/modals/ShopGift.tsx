@@ -38,7 +38,7 @@ export function ShopGiftModal(props: DialogProps & Modals & { type: "shop_gift" 
   const token = () => state.auth.getSession()?.token;
 
   const [query, setQuery] = createSignal("");
-  const [to, setTo] = createSignal<User>();
+  const [to, setTo] = createSignal<User | undefined>(props.recipient);
   const [sending, setSending] = createSignal(false);
   const [error, setError] = createSignal<string>();
   const [sentChannel, setSentChannel] = createSignal<string>();

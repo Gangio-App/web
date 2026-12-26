@@ -21,7 +21,7 @@ import { useModals } from "..";
 import { Modals } from "../types";
 import { BotTag } from "@revolt/app/interface/BotTag";
 import { ShopItemPreview } from "@revolt/app/interface/ShopItemPreview";
-import { activityFor, fetchWishlist, frameFor, privateProfileFor, liveFetch, watchActivity } from "@revolt/common/lib/gangio";
+import { type ShopItem, activityFor, fetchShop, fetchWishlist, frameFor, privateProfileFor, liveFetch, watchActivity } from "@revolt/common/lib/gangio";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 // --- Activity types ---
@@ -108,6 +108,22 @@ export function UserProfileModal(
     staleTime: 0,
     enabled: !props.user.bot,
   }));
+
+  async function openWishlistItem(e: MouseEvent, item: ShopItem) {
+    e.stopPropagation();
+    try {
+      const profile = await fetchShop(token());
+      openModal({
+        type: "shop_item",
+        item,
+        profile,
+        onBought: () => void wishlistQuery.refetch(),
+        onGifted: () => void wishlistQuery.refetch(),
+      });
+    } catch {
+      openModal({ type: "wishlist", user: props.user });
+    }
+  }
   const activityItems = (): ActivityItem[] => {
     const items: ActivityItem[] = activityQuery.data ?? [];
     const a = activityFor(props.user.id, client().user?.id);
@@ -554,12 +570,19 @@ export function UserProfileModal(
 
             <Show when={props.user.self || (wishlistQuery.data && wishlistQuery.data.items.length > 0)}>
               <WishlistGroup
-                type="button"
+                role="button"
+                tabIndex={0}
                 onClick={() => openModal({ type: "wishlist", user: props.user })}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    openModal({ type: "wishlist", user: props.user });
+                  }
+                }}
               >
                 <div class="head">
                   <span class="title">
-                    <Symbol size={14} fill>favorite</Symbol>
+                    <Symbol size={14}>favorite</Symbol>
                     <span>Wishlist</span>
                     <Show when={(wishlistQuery.data?.items.length ?? 0) > 0}>
                       <span class="cnt">{wishlistQuery.data!.items.length}</span>
@@ -576,7 +599,12 @@ export function UserProfileModal(
                   <div class="thumbs">
                     <For each={wishlistQuery.data!.items.slice(0, 4)}>
                       {(item) => (
-                        <div class="thumb">
+                        <button
+                          type="button"
+                          class="thumb"
+                          title={item.name}
+                          onClick={(e) => void openWishlistItem(e, item)}
+                        >
                           <ShopItemPreview
                             item={item}
                             user={{
@@ -585,7 +613,7 @@ export function UserProfileModal(
                             }}
                             size="sm"
                           />
-                        </div>
+                        </button>
                       )}
                     </For>
                     <Show when={wishlistQuery.data!.items.length > 4}>
@@ -1487,25 +1515,23 @@ const ServerIconWrap = styled("div", {
   },
 });
 
-const WishlistGroup = styled("button", {
+const WishlistGroup = styled("div", {
   base: {
     display: "flex",
     flexDirection: "column",
     gap: "10px",
     width: "100%",
     padding: "12px",
-    borderRadius: "14px",
-    border: "none",
+    borderRadius: "12px",
     cursor: "pointer",
     textAlign: "left",
     color: "var(--md-sys-color-on-surface)",
-    background: "color-mix(in srgb, var(--md-sys-color-on-surface) 4%, var(--md-sys-color-surface-container))",
+    background: "var(--md-sys-color-surface-container)",
     boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent)",
-    transition: "background 0.15s, box-shadow 0.15s, transform 0.15s",
+    transition: "background 0.15s, box-shadow 0.15s",
     _hover: {
-      background: "color-mix(in srgb, #f472b6 9%, var(--md-sys-color-surface-container))",
-      boxShadow: "inset 0 0 0 1px rgba(244, 114, 182, 0.35)",
-      transform: "translateY(-1px)",
+      background: "var(--md-sys-color-surface-container-high)",
+      boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-primary) 35%, transparent)",
     },
     "& .head": {
       display: "flex",
@@ -1518,17 +1544,17 @@ const WishlistGroup = styled("button", {
       display: "inline-flex",
       alignItems: "center",
       gap: "6px",
-      fontSize: "12px",
+      fontSize: "11.5px",
       fontWeight: 800,
-      letterSpacing: "0.04em",
+      letterSpacing: "0.05em",
       textTransform: "uppercase",
-      color: "#f472b6",
+      color: "var(--md-sys-color-on-surface-variant)",
     },
     "& .cnt": {
       minWidth: "18px",
       height: "18px",
       padding: "0 6px",
-      borderRadius: "999px",
+      borderRadius: "6px",
       display: "inline-flex",
       alignItems: "center",
       justifyContent: "center",
@@ -1547,12 +1573,20 @@ const WishlistGroup = styled("button", {
       flexShrink: 0,
       width: "56px",
       height: "56px",
+      padding: 0,
+      border: "none",
+      cursor: "pointer",
       borderRadius: "10px",
       display: "grid",
       placeItems: "center",
       overflow: "hidden",
       background: "rgba(0, 0, 0, 0.24)",
       boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.07)",
+      transition: "box-shadow 0.14s, transform 0.14s",
+      _hover: {
+        boxShadow: "inset 0 0 0 1.5px var(--md-sys-color-primary)",
+        transform: "translateY(-1px)",
+      },
     },
     "& .more": {
       flexShrink: 0,

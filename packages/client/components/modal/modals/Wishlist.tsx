@@ -8,6 +8,7 @@ import { RARITY_RGB, ShopItemPreview } from "@revolt/app/interface/ShopItemPrevi
 import { useClient } from "@revolt/client";
 import {
   type ShopItem,
+  fetchShop,
   fetchWishlist,
   toggleWishlistItem,
 } from "@revolt/common/lib/gangio";
@@ -21,7 +22,7 @@ import type { Modals } from "../types";
 
 /**
  * Full Wishlist modal opened from a user's full profile modal.
- * Friends can gift items directly; owners can remove saved items.
+ * Clicking an item opens its Shop buy modal; Gift pre-selects the profile user.
  */
 export function WishlistModal(
   props: DialogProps & Modals & { type: "wishlist" },
@@ -63,8 +64,24 @@ export function WishlistModal(
       type: "shop_gift",
       item,
       balance: data()?.balance ?? 0,
+      recipient: isMe() ? undefined : props.user,
       onSent: () => void refetch(),
     });
+  }
+
+  async function openShopItem(item: ShopItem) {
+    try {
+      const profile = await fetchShop(token());
+      openModal({
+        type: "shop_item",
+        item,
+        profile,
+        onBought: () => void refetch(),
+        onGifted: () => void refetch(),
+      });
+    } catch {
+      // ignore
+    }
   }
 
   const displayName = () => props.user.displayName || props.user.username;
@@ -136,23 +153,29 @@ export function WishlistModal(
                     const owned = () => !!data()?.owned.includes(item.id);
                     return (
                       <Tile style={{ "--rc": rc }}>
-                        <div class="stage">
-                          <ShopItemPreview
-                            item={item}
-                            user={{
-                              animatedAvatarURL: props.user.animatedAvatarURL,
-                              displayName: displayName(),
-                            }}
-                            size="md"
-                          />
-                        </div>
-                        <div class="info">
-                          <span class="name">{item.name}</span>
-                          <span class="price">
-                            <GangCoin size={13} />
-                            {item.price.toLocaleString()}
-                          </span>
-                        </div>
+                        <button
+                          type="button"
+                          class="open-item"
+                          onClick={() => void openShopItem(item)}
+                        >
+                          <div class="stage">
+                            <ShopItemPreview
+                              item={item}
+                              user={{
+                                animatedAvatarURL: props.user.animatedAvatarURL,
+                                displayName: displayName(),
+                              }}
+                              size="md"
+                            />
+                          </div>
+                          <div class="info">
+                            <span class="name">{item.name}</span>
+                            <span class="price">
+                              <GangCoin size={13} />
+                              {item.price.toLocaleString()}
+                            </span>
+                          </div>
+                        </button>
                         <div class="actions">
                           <Show
                             when={isMe()}
@@ -183,7 +206,7 @@ export function WishlistModal(
                               aria-label={t`Remove`}
                               onClick={() => removeItem(item.id)}
                             >
-                              <Symbol size={17} fill>favorite</Symbol>
+                              <Symbol size={17}>delete</Symbol>
                             </button>
                           </Show>
                         </div>
@@ -205,9 +228,9 @@ const Wrap = styled("div", {
     display: "flex",
     flexDirection: "column",
     overflow: "hidden",
-    borderRadius: "22px",
+    borderRadius: "18px",
     color: "var(--md-sys-color-on-surface)",
-    background: "var(--md-sys-color-surface-container)",
+    background: "var(--md-sys-color-surface-container-low)",
   },
 });
 
@@ -218,7 +241,7 @@ const Hero = styled("div", {
     alignItems: "center",
     justifyContent: "space-between",
     gap: "12px",
-    padding: "22px 24px 18px",
+    padding: "20px 22px 18px",
     background:
       "url('/assets/web/shop/chest.webp') right 10% top 44% / auto 138% no-repeat, url('/assets/web/shop/stars.svg') center / cover no-repeat, linear-gradient(110deg, #2a1670 15%, #6b48e8 100%)",
     "&::before": {
@@ -235,7 +258,7 @@ const Hero = styled("div", {
       right: "12px",
       width: "30px",
       height: "30px",
-      borderRadius: "50%",
+      borderRadius: "10px",
       border: "none",
       display: "grid",
       placeItems: "center",
@@ -264,7 +287,7 @@ const Hero = styled("div", {
       fontWeight: 800,
       letterSpacing: "0.06em",
       textTransform: "uppercase",
-      color: "#f9a8d4",
+      color: "#c4b5fd",
     },
     "& h2": {
       margin: 0,
@@ -277,15 +300,15 @@ const Hero = styled("div", {
       textOverflow: "ellipsis",
     },
     "& .count": {
-      marginRight: "32px",
-      minWidth: "28px",
-      height: "28px",
-      padding: "0 10px",
-      borderRadius: "999px",
+      marginRight: "34px",
+      minWidth: "26px",
+      height: "26px",
+      padding: "0 8px",
+      borderRadius: "8px",
       display: "inline-flex",
       alignItems: "center",
       justifyContent: "center",
-      fontSize: "13px",
+      fontSize: "12.5px",
       fontWeight: 800,
       color: "#fff",
       background: "rgba(0, 0, 0, 0.36)",
@@ -317,17 +340,33 @@ const Tile = styled("div", {
   base: {
     display: "flex",
     alignItems: "center",
-    gap: "12px",
-    padding: "10px 12px",
-    borderRadius: "16px",
+    gap: "10px",
+    padding: "8px 10px 8px 8px",
+    borderRadius: "14px",
     background:
-      "radial-gradient(circle at 0% 50%, rgba(var(--rc), 0.16), transparent 60%), var(--md-sys-color-surface-container-high)",
+      "radial-gradient(circle at 0% 50%, rgba(var(--rc), 0.14), transparent 60%), var(--md-sys-color-surface-container-high)",
     boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.06)",
+    "& .open-item": {
+      flex: 1,
+      minWidth: 0,
+      display: "flex",
+      alignItems: "center",
+      gap: "10px",
+      padding: 0,
+      border: "none",
+      background: "transparent",
+      color: "inherit",
+      textAlign: "left",
+      cursor: "pointer",
+      borderRadius: "10px",
+      transition: "opacity 0.14s",
+      _hover: { opacity: 0.88 },
+    },
     "& .stage": {
       flexShrink: 0,
-      width: "64px",
-      height: "64px",
-      borderRadius: "12px",
+      width: "62px",
+      height: "62px",
+      borderRadius: "10px",
       display: "grid",
       placeItems: "center",
       overflow: "hidden",
@@ -363,7 +402,7 @@ const Tile = styled("div", {
     "& .gift-btn": {
       height: "34px",
       padding: "0 12px",
-      borderRadius: "999px",
+      borderRadius: "10px",
       border: "none",
       cursor: "pointer",
       display: "inline-flex",
@@ -371,32 +410,34 @@ const Tile = styled("div", {
       gap: "5px",
       fontSize: "12.5px",
       fontWeight: 800,
-      color: "#fff",
-      background: "linear-gradient(135deg, #7c5cff 0%, #a855f7 100%)",
-      boxShadow: "0 4px 12px rgba(124, 92, 255, 0.34)",
-      transition: "transform 0.14s, filter 0.14s",
+      color: "var(--md-sys-color-on-primary)",
+      background: "var(--md-sys-color-primary)",
+      transition: "filter 0.14s, transform 0.14s",
       _hover: { transform: "translateY(-1px)", filter: "brightness(1.08)" },
     },
     "& .owned": {
-      padding: "4px 10px",
-      borderRadius: "999px",
+      padding: "5px 10px",
+      borderRadius: "8px",
       fontSize: "11.5px",
-      fontWeight: 800,
+      fontWeight: 700,
       color: "var(--md-sys-color-outline)",
       background: "rgba(255,255,255,0.06)",
     },
     "& .rm-btn": {
       width: "34px",
       height: "34px",
-      borderRadius: "50%",
+      borderRadius: "10px",
       border: "none",
       display: "grid",
       placeItems: "center",
       cursor: "pointer",
-      color: "#f472b6",
-      background: "rgba(244, 114, 182, 0.14)",
-      transition: "background 0.14s, transform 0.14s",
-      _hover: { background: "rgba(244, 114, 182, 0.26)", transform: "scale(1.05)" },
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "rgba(255, 255, 255, 0.06)",
+      transition: "background 0.14s, color 0.14s",
+      _hover: {
+        color: "var(--md-sys-color-error)",
+        background: "color-mix(in srgb, var(--md-sys-color-error) 16%, transparent)",
+      },
       _disabled: { opacity: 0.5, cursor: "default" },
     },
   },
@@ -412,14 +453,14 @@ const Empty = styled("div", {
     color: "var(--md-sys-color-outline)",
     "& .shop-btn": {
       height: "36px",
-      padding: "0 18px",
-      borderRadius: "999px",
+      padding: "0 16px",
+      borderRadius: "10px",
       border: "none",
       cursor: "pointer",
       fontSize: "13px",
       fontWeight: 800,
-      color: "#fff",
-      background: "#7c5cff",
+      color: "var(--md-sys-color-on-primary)",
+      background: "var(--md-sys-color-primary)",
     },
   },
 });
