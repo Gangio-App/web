@@ -17401,3 +17401,6 @@ msgstr "Arkadaşlarınla 3D masalarda Okey, 101 Okey veya satranç oyna."
 
 msgid "Requires Server Level 1"
 msgstr "Sunucu seviyesi 1 olmalı"
+
+msgid "Discard tile"
+msgstr "Taş at"

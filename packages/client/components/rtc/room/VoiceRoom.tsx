@@ -60,6 +60,29 @@ export default function VoiceRoom(props: {
   const [okey3d, setOkey3d] = createSignal<OkeyView>();
 
   let host!: HTMLDivElement;
+  // Reserve the actual call controls height, including wrapped mobile rows.
+  onMount(() => {
+    const call = host.closest("[data-call-room]");
+    if (!call) return;
+    const measure = () => {
+      const footer = call.querySelector<HTMLElement>("[data-call-footer]");
+      if (footer) host.style.setProperty("--room-foot", (footer.offsetHeight + 6) + "px");
+    };
+    const observer = new ResizeObserver(measure);
+    let footer: Element | null = null;
+    const watch = () => {
+      const next = call.querySelector("[data-call-footer]");
+      if (footer === next) return;
+      if (footer) observer.unobserve(footer);
+      footer = next;
+      if (footer) observer.observe(footer);
+      measure();
+    };
+    const changes = new MutationObserver(watch);
+    changes.observe(call, { childList: true, subtree: true });
+    watch();
+    onCleanup(() => { observer.disconnect(); changes.disconnect(); });
+  });
   const [engine, setEngine] = createSignal<RoomEngine>();
   const [theme, setTheme] = createSignal<RoomTheme>(DEFAULT_ROOM);
   const [outfits, setOutfits] = createSignal<Record<string, Outfit>>({});
@@ -483,6 +506,16 @@ export default function VoiceRoom(props: {
           </Loading>
         </Show>
 
+        <Show when={hasLights() && (chess3d()?.me !== undefined || okey3d()?.me !== undefined)}>
+          <div class="table-lights">
+            <Puff type="button" kind="cream" data-lights-button="" aria-label={t`Lights`} onClick={()=>setLighting(!lighting())}>
+              <RoomIcon name={lightsOff().includes("room") ? "dark" : "lights"} size={22} />
+            </Puff>
+            <Show when={lighting()}>
+              <LightsMenu has={engine()!.switches} off={lightsOff()} onChange={switchLights} onClose={()=>setLighting(false)} />
+            </Show>
+          </div>
+        </Show>
         <Show when={chess3d()?.me !== undefined}>
           <Chess3dHud view={chess3d()!} table={engine()!.chess!} name={name} onLeave={() => engine()?.toggleChess()} />
         </Show>

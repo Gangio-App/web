@@ -1,5 +1,6 @@
 import {Color, DirectionalLight, Group, HemisphereLight, Mesh} from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { HUES } from "./lights";
 import type {RoomBuild} from "./rooms";
 
 // Coordinate system of art/rooms/starcade_web.py. No demo characters or static hands.
@@ -11,7 +12,11 @@ export function gameRoom(): RoomBuild {
   Object.assign(key.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:.1,far:28});
   key.shadow.camera.updateProjectionMatrix();
   key.shadow.mapSize.set(1024,1024);key.shadow.normalBias=.018;
-  group.add(key,new HemisphereLight(0xfff6ff,0xd5afff,2));
+  const fill = new HemisphereLight(0xfff6ff,0xd5afff,2);
+  const rim = new DirectionalLight(0xa77bff,1.05);
+  rim.position.set(-5,3,-4);
+  group.add(key,fill,rim);
+  let party = false;
   let dead=false;
   const release=(root:Group)=>root.traverse(o=>{
     if(o instanceof Mesh){
@@ -46,7 +51,17 @@ export function gameRoom(): RoomBuild {
       scene.traverse(o=>{if(o instanceof Mesh)o.castShadow=o.receiveShadow=true});
       group.add(scene);
     })(),
-    update(){},
+    lights:["room","cove"],
+    setLights(off){
+      const dim = off.includes("room");
+      key.intensity = dim ? .45 : 2.1;
+      fill.intensity = dim ? .85 : 2;
+      rim.visible = !off.includes("cove");
+      rim.intensity = dim ? 1.65 : .9;
+      party = off.includes("hue_party");
+      rim.color.set(HUES.find(h=>h.id && off.includes(h.id))?.colour ?? "#a77bff");
+    },
+    update(_dt,time){if(party)rim.color.setHSL((time*.07)%1,.76,.62)},
     dispose(){dead=true;release(group);key.shadow.dispose();group.clear()},
   };
 }

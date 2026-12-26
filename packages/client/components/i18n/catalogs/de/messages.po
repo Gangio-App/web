@@ -16598,3 +16598,6 @@ msgstr "Spiele mit Freunden Okey, 101 Okey oder Schach an den 3D-Tischen."
 
 msgid "Requires Server Level 1"
 msgstr "Server-Level 1 erforderlich"
+
+msgid "Discard tile"
+msgstr "Stein ablegen"

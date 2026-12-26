@@ -29,7 +29,7 @@ export function Okey3dHud(props:{view:OkeyView;table:OkeyTable3D;name:(id:string
       if(s().players[i])return s().discards[i].at(-1);
     }
   };
-  const sets = createMemo(()=>arrange(hand(),s().gosterge,false,true,true));
+  const sets = createMemo(()=>arrange(props.view.hundred?hand():[],s().gosterge,false,true,true));
   const pairs = createMemo(()=>arrange(hand(),s().gosterge,true,true,true).groups.length);
   const opened = () => s().opened[me()];
   const status = () => {
@@ -41,10 +41,69 @@ export function Okey3dHud(props:{view:OkeyView;table:OkeyTable3D;name:(id:string
   function discard(i:number){
     if(canPlay()&&i>=0){props.table.discardTile(i);pick(undefined)}
   }
-  let drag:{i:number;x:number;y:number}|undefined;
-  function select(i:number){
-    if(index()<0)pick(hand()[i].id);
-    else { if(i!==index())props.table.swapTiles(index(),i);pick(undefined) }
+  const [layout,setLayout] = createSignal<number[]>([]);
+  let lastLayout:number[]|undefined;
+  const slots = createMemo<number[]>((prior) => {
+    const ids = new Set(hand().map(t=>t.id));
+    const order=layout()===lastLayout && prior ? prior : layout();
+    lastLayout=layout();
+    const next = Array.from({length:30},(_,i)=>ids.has(order[i])?order[i]:0);
+    for(const id of ids) if(!next.includes(id))next[next.indexOf(0)]=id;
+    return next;
+  });
+  const tileAt = (slot:number) => hand().find(t=>t.id===slots()[slot]);
+  const [drag,setDrag] = createSignal<{id:number;x:number;y:number}>();
+  let origin:{id:number;x:number;y:number;pointer:number}|undefined;
+  let rack!:HTMLDivElement;
+  function arrangeRack(pairMode:boolean){
+    props.table.sortHand(pairMode);
+    const groups = arrange(hand(),s().gosterge,pairMode,props.view.hundred).groups;
+    const ids = new Set(groups.flat().map(t=>t.id));
+    const order:number[]=[];
+    for(const group of groups){
+      const offset=order.length%15;
+      if(offset && offset+group.length>15)while(order.length%15)order.push(0);
+      order.push(...group.map(t=>t.id));
+      if(order.length%15)order.push(0);
+    }
+    order.push(...hand().filter(t=>!ids.has(t.id)).map(t=>t.id));
+    setLayout(order.length<=30?order:hand().map(t=>t.id));
+    pick(undefined);
+  }
+  function move(id:number,to:number){
+    const order=slots().slice(),from=order.indexOf(id);
+    if(from<0||to<0||to>=30)return;
+    [order[from],order[to]]=[order[to],order[from]];
+    setLayout(order);
+    pick(undefined);
+  }
+  function tap(i:number){
+    if(index()>=0 && picked()!==slots()[i])move(picked()!,i);
+    else pick(picked()===slots()[i]?undefined:slots()[i]||undefined);
+  }
+  function begin(e:PointerEvent,i:number){
+    if(e.button!==0||!e.isPrimary)return;
+    e.stopPropagation();
+    origin={id:slots()[i],x:e.clientX,y:e.clientY,pointer:e.pointerId};
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  }
+  function track(e:PointerEvent){
+    if(!origin?.id||origin.pointer!==e.pointerId)return;
+    if(!drag()&&Math.hypot(e.clientX-origin.x,e.clientY-origin.y)<5)return;
+    const box=rack.parentElement!.closest(".ok-game")!.getBoundingClientRect();
+    setDrag({id:origin.id,x:e.clientX-box.left,y:e.clientY-box.top});
+  }
+  function end(e:PointerEvent,i:number){
+    if(!origin||origin.pointer!==e.pointerId)return;
+    const {id}=origin;
+    origin=undefined;
+    if(!drag())return tap(i);
+    setDrag(undefined);
+    const target=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>("[data-slot]");
+    if(target&&rack.contains(target))return move(id,Number(target.dataset.slot));
+    const rect=rack.getBoundingClientRect();
+    if(e.clientY<rect.top-18 && canPlay())discard(hand().findIndex(tile=>tile.id===id));
+    else pick(id);
   }
   return <div class="ok-game" data-room-overlay="">
     <div class="ok-top">
@@ -60,14 +119,34 @@ export function Okey3dHud(props:{view:OkeyView;table:OkeyTable3D;name:(id:string
       <Show when={playing()}><div class="ok-count">{t`Indicator`} <b style={{color:inks[s().gosterge.colour]}}>{label(s().gosterge)}</b></div></Show>
     </div>
     <Show when={!playing() && host()}>
-      <button class="ok-start primary" onClick={()=>{pick(undefined);props.table.startRound()}}>{s().started?t`New round`:t`Start round`}</button>
+      <button class="ok-start primary" onClick={()=>{pick(undefined);setLayout([]);props.table.startRound()}}>{s().started?t`New round`:t`Start round`}</button>
     </Show>
     <Show when={playing()}>
+      <div class="ok-piles">
+        <For each={[0,1,2,3]}>{offset=>{
+          const seat=()=> (me()+offset)%4;
+          const pile=()=>s().discards[seat()];
+          const top=()=>pile().at(-1);
+          const take=()=>!!top()&&canDraw()&&prev()?.id===top()?.id;
+          return <Show when={s().players[seat()]}>
+            <button type="button" classList={{take:take()}} disabled={!take()} onClick={()=>props.table.drawFromDiscard()}>
+              <span>{props.name(s().players[seat()]!)}</span>
+              <Show when={top()} keyed fallback={<i>–</i>}>{v=><i style={{color:inks[v.colour]}}>{label(v)}</i>}</Show>
+            </button>
+          </Show>;
+        }}</For>
+      </div>
+      <Show when={drag()}>{d=>
+        <Show when={hand().find(tile=>tile.id===d().id)}>{v=>
+          <div class="ok-float" style={{left:d().x+"px",top:d().y+"px",color:inks[v().colour]}}>{label(v())}</div>
+        }</Show>
+      }</Show>
+      <Show when={drag() && canPlay()}><div class="ok-drop">{t`Discard tile`}</div></Show>
       <div class="ok-bottom">
         <div class="ok-tools">
-          <button disabled={!canDraw()} class="primary" onClick={()=>props.table.drawFromDeck()}>{t`Draw tile`} · {s().left}</button>
+          <button type="button" disabled={!canDraw()} class="primary" onClick={()=>props.table.drawFromDeck()}>{t`Draw tile`} · {s().left}</button>
           <button disabled={!canDraw()||!prev()} onClick={()=>props.table.drawFromDiscard()}>{t`Take discard`} <Show when={prev()}>{tile=><b style={{color:inks[tile().colour]}}>{label(tile())}</b>}</Show></button>
-          <button disabled={!canPlay()||index()<0} class="primary" onClick={()=>discard(index())}>{t`Discard`}</button>
+          <button type="button" disabled={!canPlay()||index()<0} class="primary" onClick={()=>discard(index())}>{t`Discard tile`}</button>
         </div>
         <div class="ok-layout">
           <Show when={props.view.hundred}>
@@ -76,25 +155,23 @@ export function Okey3dHud(props:{view:OkeyView;table:OkeyTable3D;name:(id:string
               <button disabled={!canPlay()||pairs()<(opened()?1:5)} onClick={()=>{pick(undefined);props.table.open(true)}}>{t`Open pairs`} · {pairs()}{!opened()&&"/5"}</button>
             </div>
           </Show>
-          <div class="ok-rack">
-            <For each={hand()}>{(tile,i)=>
-              <button data-slot={i()} aria-pressed={picked()===tile.id} classList={{wild:isOkeyTile(tile,nextOkey(s().gosterge))}}
-                style={{color:inks[tile.colour]}}
-                onPointerDown={e=>{drag={i:i(),x:e.clientX,y:e.clientY}; e.currentTarget.setPointerCapture(e.pointerId)}}
-                onPointerCancel={()=>drag=undefined}
-                onPointerUp={e=>{
-                  const d=drag;drag=undefined;if(!d)return;
-                  if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<8)return select(d.i);
-                  const dest=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>("[data-slot]");
-                  if(dest){props.table.swapTiles(d.i,Number(dest.dataset.slot));pick(undefined)}
-                  else if(e.clientY<e.currentTarget.closest(".ok-rack")!.getBoundingClientRect().top-28)discard(d.i);
-                }}
-                onClick={e=>{if(e.detail===0)select(i())}}>{label(tile)}</button>
-            }</For>
+          <div class="ok-rack" ref={rack}>
+            <For each={Array.from({length:30},(_,i)=>i)}>{i=>{
+              const tile=()=>tileAt(i);
+              return <button data-slot={i} aria-pressed={!!tile() && picked()===tile()?.id}
+                classList={{empty:!tile(),moving:!!drag() && drag()?.id===tile()?.id,wild:!!tile()&&isOkeyTile(tile()!,nextOkey(s().gosterge))}}
+                style={{color:tile()?inks[tile()!.colour]:undefined}}
+                onPointerDown={e=>begin(e,i)} onPointerMove={track}
+                onPointerCancel={()=>{origin=undefined;setDrag(undefined)}}
+                onPointerUp={e=>end(e,i)}
+                onClick={e=>{if(e.detail===0)tap(i)}}>
+                <Show when={tile()} keyed>{v=><span>{label(v)}</span>}</Show>
+              </button>;
+            }}</For>
           </div>
           <div class="ok-tools">
-            <button onClick={()=>{props.table.sortHand();pick(undefined)}}>{t`Auto arrange`}</button>
-            <button onClick={()=>{props.table.sortHand(true);pick(undefined)}}>{t`Sort pairs`}</button>
+            <button onClick={()=>{arrangeRack(false)}}>{t`Auto arrange`}</button>
+            <button onClick={()=>{arrangeRack(true)}}>{t`Sort pairs`}</button>
           </div>
         </div>
       </div>

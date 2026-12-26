@@ -24,7 +24,7 @@ export function LightsMenu(props: { has: LightId[]; off: LightId[]; onChange: (o
   const flip = (id: LightId) => props.onChange(lit(id) ? [...props.off, id] : props.off.filter((x) => x !== id));
   const big = () => props.has.filter((x) => !LAMPS.includes(x));
   // the cinema: whole moods at once, and a colour for the lines on the walls
-  const cinema = () => props.has.includes("cove");
+  const cinema = () => props.has.includes("stage");
   const hue = () => props.off.find(isHue) ?? "";
   const paint = (id: LightId | "") => props.onChange([...props.off.filter((x) => !isHue(x) && x !== "cove"), ...(id ? [id] : [])]);
   const MOODS: { id: "house" | "trailers" | "movie" | "party"; icon: RoomIconName; off: LightId[] }[] = [
@@ -120,6 +120,8 @@ export function LightsMenu(props: { has: LightId[]; off: LightId[]; onChange: (o
             )}
           </For>
         </div>
+      </Show>
+      <Show when={props.has.includes("cove")}>
         <div class="hues" role="group" aria-label={t`Colour lights`}>
           <For each={HUES}>
             {(h) => (

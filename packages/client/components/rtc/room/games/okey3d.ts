@@ -1,5 +1,5 @@
 import {Group} from "three";
-import {type OkeyTile,isWinningHand,makeDeck,nextOkey} from "../okey";
+import {type OkeyTile,makeDeck} from "../okey";
 import {type Meld,Melds} from "./melds";
 import {arrange} from "./sets";
 
@@ -111,13 +111,17 @@ export class OkeyTable3D {
     const next=(d:number)=>{let j=i;do{j=(j+d+4)%4}while(!s.players[j]);return j};
     if(s.phase==="draw"){
       if(m.t!=="take"&&m.t!=="draw")return;
+      if(m.t==="take" && next(-1)===i)return;
       const t=(m.t==="take"?s.discards[next(-1)]:this.deck).pop();
       if(!t)return;
       hand.push(t);s.phase="discard";
     }else if(m.t==="discard"){
       const j=hand.findIndex(t=>t.id===m.id);if(j<0)return;
       s.discards[i].push(hand.splice(j,1)[0]);
-      if(this.hundred?!hand.length:isWinningHand(hand,nextOkey(s.gosterge))){
+      const won = this.hundred ? !hand.length :
+        arrange(hand,s.gosterge,false,false).groups.flat().length===14 ||
+        arrange(hand,s.gosterge,true,false).groups.length===7;
+      if(won){
         s.phase="over";s.winner=i;
       }else if(!this.deck.length)s.phase="over";
       else{s.turn=next(1);s.phase="draw"}

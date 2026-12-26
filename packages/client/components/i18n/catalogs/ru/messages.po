@@ -16598,3 +16598,6 @@ msgstr "Играйте с друзьями в Окей, 101 Окей или ша
 
 msgid "Requires Server Level 1"
 msgstr "Требуется 1-й уровень сервера"
+
+msgid "Discard tile"
+msgstr "Сбросить фишку"
