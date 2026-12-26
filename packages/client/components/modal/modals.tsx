@@ -72,6 +72,7 @@ import { UserProfileMutualFriendsModal } from "./modals/UserProfileMutualFriends
 import { UserProfileMutualGroupsModal } from "./modals/UserProfileMutualGroups";
 import { UserProfileRolesModal } from "./modals/UserProfileRoles";
 import { IncomingCallModal } from "./modals/IncomingCall";
+import { RedeemCodeModal } from "./modals/RedeemCode";
 import VoiceRoomModal from "./modals/VoiceRoom";
 
 /**
@@ -233,6 +234,8 @@ export function RenderModal(props: ActiveModal & { onClose: () => void }) {
       return <VoiceRoomModal {...modalProps} />;
     case "incoming_call":
       return <IncomingCallModal {...modalProps} />;
+    case "redeem_code":
+      return <RedeemCodeModal {...modalProps} />;
 
     default:
       console.error(

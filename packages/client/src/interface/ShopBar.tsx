@@ -6,6 +6,7 @@ import { styled } from "styled-system/jsx";
 
 import { GangCoin as Coin } from "@revolt/app/interface/GangCoin";
 import { useClient } from "@revolt/client";
+import { useModals } from "@revolt/modal";
 import { useNavigate } from "@revolt/routing";
 import { Header, Tooltip } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
@@ -106,9 +107,11 @@ export function ShopBar(props: {
   onCart: () => void;
   claimable?: boolean;
   newTabs?: Partial<Record<Tab, boolean>>;
+  onRedeemed?: () => void;
 }) {
   const { t } = useLingui();
   const navigate = useNavigate();
+  const { openModal } = useModals();
   const refs: Partial<Record<"all" | "browse" | "quests", HTMLButtonElement>> = {};
   const [line, setLine] = createSignal({ left: 0, width: 0 });
   const [megaOpen, setMegaOpen] = createSignal(false);
@@ -324,7 +327,12 @@ export function ShopBar(props: {
             </button>
           </Tip>
           <Tip text={t`Redeem a code`}>
-            <button class="ghost" type="button" aria-label={t`Redeem a code`} onClick={() => navigate("/genesis")}>
+            <button
+              class="ghost"
+              type="button"
+              aria-label={t`Redeem a code`}
+              onClick={() => openModal({ type: "redeem_code", onRedeemed: props.onRedeemed })}
+            >
               <Symbol size={18}>confirmation_number</Symbol>
             </button>
           </Tip>

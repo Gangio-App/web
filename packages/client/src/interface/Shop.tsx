@@ -839,6 +839,7 @@ export function Shop() {
         }}
         claimable={!!quests()?.some((q) => q.done && !q.claimed)}
         newTabs={newTabs(profile())}
+        onRedeemed={() => refetch()}
       />
 
       <main class={main()}>
@@ -1088,13 +1089,39 @@ export function Shop() {
 
                 {/* every set, two to a row */}
                 <Show when={tab() === "bundles"}>
-                  <Sets>
-                    <For each={p().bundles ?? []}>
-                      {(b) => (
-                        <BundleTile p={p()} bundle={b} onOpen={() => navigate(`/shop/${b.id}`)} onBuy={() => buyBundle(b)} onGift={() => giftBundle(b)} />
-                      )}
-                    </For>
-                  </Sets>
+                  {(() => {
+                    const RANK: Record<ShopItem["rarity"], number> = { common: 0, rare: 1, epic: 2, legendary: 3, mythic: 4 };
+                    const shownBundles = () => {
+                      const f = filters();
+                      const list = (p().bundles ?? []).filter((b) => {
+                        const items = bundleItems(p(), b);
+                        if (!items.length) return false;
+                        const best = items.reduce((a, x) => (RANK[x.rarity] > RANK[a.rarity] ? x : a), items[0]);
+                        const one = { ...best, type: "frame" as const, colors: items.flatMap((i) => i.colors ?? []) };
+                        return passes(one, { ...f, kind: undefined, part: undefined }, bundlePrice(p(), b), b.items.every((id) => p().owned.includes(id)), p().balance);
+                      });
+                      if (f.sort === "low") return list.sort((a, b) => bundlePrice(p(), a) - bundlePrice(p(), b));
+                      if (f.sort === "high") return list.sort((a, b) => bundlePrice(p(), b) - bundlePrice(p(), a));
+                      if (f.sort === "rarity") {
+                        const rankOf = (b: ShopBundle) =>
+                          Math.max(0, ...bundleItems(p(), b).map((i) => RANK[i.rarity]));
+                        return list.sort((a, b) => rankOf(b) - rankOf(a) || bundlePrice(p(), b) - bundlePrice(p(), a));
+                      }
+                      return list;
+                    };
+                    return (
+                      <>
+                        <FilterBar value={filters()} onChange={setFilters} />
+                        <Sets>
+                          <For each={shownBundles()}>
+                            {(b) => (
+                              <BundleTile p={p()} bundle={b} onOpen={() => navigate(`/shop/${b.id}`)} onBuy={() => buyBundle(b)} onGift={() => giftBundle(b)} />
+                            )}
+                          </For>
+                        </Sets>
+                      </>
+                    );
+                  })()}
                 </Show>
 
                 {/* filter and sort for the item tabs */}

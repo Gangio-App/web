@@ -408,4 +408,8 @@ export type Modals =
       type: "incoming_call";
       channel: Channel;
       caller?: User;
+    }
+  | {
+      type: "redeem_code";
+      onRedeemed?: () => void;
     };
