@@ -115,6 +115,7 @@ export function UserProfileModal(
       const profile = await fetchShop(token());
       openModal({
         type: "shop_item",
+        recipient: props.user.id === client().user?.id ? undefined : props.user,
         item,
         profile,
         onBought: () => void wishlistQuery.refetch(),

@@ -16912,3 +16912,7 @@ msgstr "Osmanlı selamı"
 #: src/interface/CostumeBanner.tsx
 msgid "Crimson velvet, gold clasps and an emerald sash fit for the palace."
 msgstr "Saraya yakışan bordo kadife, altın tokalar ve zümrüt kuşak."
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Gift to {name}"
+msgstr "Hediye et · {name}"

@@ -219,6 +219,7 @@ export type Modals =
     }
   | {
       type: "shop_item";
+      recipient?: User;
       item: ShopItem;
       profile: ShopProfile;
       onBought?: (next: ShopProfile, item: ShopItem) => void;

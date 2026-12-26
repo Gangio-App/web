@@ -15529,3 +15529,7 @@ msgstr ""
 #: components/app/menus/PictureContextMenu.tsx
 msgid "Copy message link"
 msgstr ""
+
+#: components/modal/modals/ShopCheckout.tsx
+msgid "Gift to {name}"
+msgstr "Подарить пользователю {name}"

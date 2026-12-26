@@ -1,6 +1,7 @@
 import { For, Match, Show, Suspense, Switch, createSignal, lazy } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
+import type { User } from "stoat.js";
 import { styled } from "styled-system/jsx";
 
 import { GangCoin } from "@revolt/app/interface/GangCoin";
@@ -33,9 +34,9 @@ const RARITY: Record<string, string> = {
 };
 
 /** The item drawn on you: a frame on your avatar, or a style on your name */
-function ItemArt(props: { item: ShopItem; size: number; nameSize?: number }) {
+function ItemArt(props: { recipient?: User; item: ShopItem; size: number; nameSize?: number }) {
   const client = useClient();
-  const me = () => client().user;
+  const me = () => props.recipient ?? client().user;
   if (props.item.type === "room_item") return <RoomItemArt item={props.item} size={Math.max(props.size, 56)} />;
   if (props.item.type === "profile_effect") {
     const poster = effectPoster(profileEffectOf(props.item));
@@ -105,9 +106,9 @@ function ItemArt(props: { item: ShopItem; size: number; nameSize?: number }) {
  * Nameplate preview: a member list where you stand out with the plate, and
  * your user bar wearing it
  */
-function PlateScene(props: { item: ShopItem }) {
+function PlateScene(props: { recipient?: User; item: ShopItem }) {
   const client = useClient();
-  const me = () => client().user;
+  const me = () => props.recipient ?? client().user;
   const others = [
     { n: "nova", c: "#f59e0b" },
     { n: "pixel", c: "#22d3ee" },
@@ -319,9 +320,23 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
   const client = useClient();
   const labels = useLabels();
   const { openModal } = useModals();
-  const me = () => client().user;
+  const me = () => props.recipient ?? client().user;
   const navigate = useNavigate();
-  const cost = () => priceOf(props.item);
+  const cost = () => props.recipient ? props.item.price : priceOf(props.item);
+  const giftLabel = () => {
+    const name = props.recipient?.displayName || props.recipient?.username;
+    return t`Gift to ${name}`;
+  };
+  function gift() {
+    props.onClose();
+    openModal({
+      type: "shop_gift",
+      item: props.item,
+      balance: props.profile.balance,
+      recipient: props.recipient,
+      onSent: props.onGifted,
+    });
+  }
   const owned = () => props.profile.owned.includes(props.item.id);
   const priceOf = (item: ShopItem) => Math.round(item.price * (1 - (props.profile.genesis_discount ?? 0)));
   const short = () => Math.max(0, cost() - props.profile.balance);
@@ -362,7 +377,7 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
           {/* room items are worn by your character in the scene */}
           <Show when={!room()}>
             <div class="art">
-              <ItemArt item={props.item} size={132} nameSize={30} />
+              <ItemArt recipient={props.recipient} item={props.item} size={132} nameSize={30} />
             </div>
           </Show>
           <div class="info">
@@ -381,7 +396,7 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
               </p>
             </Show>
           </div>
-          <Show when={room() && matches().length}>
+          <Show when={!props.recipient && room() && matches().length}>
             <div class="with">
               <span>
                 <Trans>Try it with</Trans>
@@ -422,42 +437,46 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
                 </Show>
               </strong>
             </div>
-            <Show when={!owned() && short()}>
+            <Show when={!props.recipient && !owned() && short()}>
               <span class="need">
                 <Trans>You need {short().toLocaleString()} more</Trans>
               </span>
             </Show>
             <div class="row">
-              <Show
-                when={!owned()}
-                fallback={
-                  <button class="main owned" disabled>
-                    <Symbol size={18} fill>check_circle</Symbol>
-                    <Trans>You own this</Trans>
+              <Show when={props.recipient} fallback={
+                <>
+                  <Show
+                    when={!owned()}
+                    fallback={
+                      <button class="main owned" disabled>
+                        <Symbol size={18} fill>check_circle</Symbol>
+                        <Trans>You own this</Trans>
+                      </button>
+                    }
+                  >
+                    <button
+                      class="main"
+                      onClick={() => {
+                        props.onClose();
+                        if (cost() > props.profile.balance) return navigate("/gang-coins/buy");
+                        openModal({ type: "shop_checkout", item: { ...props.item, price: cost() }, balance: props.profile.balance, onDone: props.onBought });
+                      }}
+                    >
+                      <Show when={cost() <= props.profile.balance} fallback={<Trans>Buy Gang Coins</Trans>}><Trans>Buy</Trans> <GangCoin size={16} /> {cost().toLocaleString()}</Show>
+                    </button>
+                  </Show>
+                  <button class="gift" aria-label={t`Send as a gift`} onClick={gift}>
+                    <Symbol size={20} fill>redeem</Symbol>
                   </button>
-                }
-              >
-                <button
-                  class="main"
-                  onClick={() => {
-                    props.onClose();
-                    if (cost() > props.profile.balance) return navigate("/gang-coins/buy");
-                    openModal({ type: "shop_checkout", item: { ...props.item, price: cost() }, balance: props.profile.balance, onDone: props.onBought });
-                  }}
-                >
-                  <Show when={cost() <= props.profile.balance} fallback={<Trans>Buy Gang Coins</Trans>}><Trans>Buy</Trans> <GangCoin size={16} /> {cost().toLocaleString()}</Show>
+                </>
+              }>
+                <button class="main" type="button" onClick={gift} title={giftLabel()} style={{ "min-width": "0" }}>
+                  <Symbol size={20} fill>redeem</Symbol>
+                  <span style={{ overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap" }}>
+                    {giftLabel()}
+                  </span>
                 </button>
               </Show>
-              <button
-                class="gift"
-                aria-label={t`Send as a gift`}
-                onClick={() => {
-                  props.onClose();
-                  openModal({ type: "shop_gift", item: props.item, balance: props.profile.balance, onSent: props.onGifted });
-                }}
-              >
-                <Symbol size={20} fill>redeem</Symbol>
-              </button>
             </div>
           </div>
         </div>
@@ -486,12 +505,12 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
                 when={props.item.type === "frame"}
                 fallback={<Avatar size={72} src={me()?.animatedAvatarURL} fallback={me()?.displayName} />}
               >
-                <ItemArt item={props.item} size={72} />
+                <ItemArt recipient={props.recipient} item={props.item} size={72} />
               </Show>
             </div>
             <div class="name">
               <Show when={props.item.type !== "frame" && props.item.type !== "vibe" && props.item.type !== "profile_frame" && props.item.type !== "profile_effect"} fallback={me()?.displayName}>
-                <ItemArt item={props.item} size={0} nameSize={20} />
+                <ItemArt recipient={props.recipient} item={props.item} size={0} nameSize={20} />
               </Show>
             </div>
             <div class="handle">{me()?.username}</div>
@@ -502,12 +521,12 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
                 when={props.item.type === "frame"}
                 fallback={<Avatar size={38} src={me()?.animatedAvatarURL} fallback={me()?.displayName} />}
               >
-                <ItemArt item={props.item} size={38} />
+                <ItemArt recipient={props.recipient} item={props.item} size={38} />
               </Show>
               <div>
                 <div class="who">
                   <Show when={props.item.type !== "frame" && props.item.type !== "vibe" && props.item.type !== "profile_frame" && props.item.type !== "profile_effect"} fallback={<strong>{me()?.displayName}</strong>}>
-                    <ItemArt item={props.item} size={0} nameSize={15} />
+                    <ItemArt recipient={props.recipient} item={props.item} size={0} nameSize={15} />
                   </Show>
                   <time>
                     <Trans>Today</Trans>
@@ -530,7 +549,7 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
             </div>
           </div>
           </>}>
-            <PlateScene item={props.item} />
+            <PlateScene recipient={props.recipient} item={props.item} />
           </Show>
           </Show>
         </div>
