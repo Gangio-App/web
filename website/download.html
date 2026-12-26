@@ -128,7 +128,7 @@
 </svg>Windows</h3>
 <p>Run the installer, then set a global push-to-talk key in Voice settings.</p>
 </div>
-<a class="btn ink" href="https://github.com/Gangio-App/desktop/releases/download/v1.4.0/gangio-desktop-setup.exe">Download for Windows</a>
+<a class="btn ink" href="https://github.com/Gangio-App/desktop/releases/latest/download/gangio-desktop-setup.exe">Download for Windows</a>
 </section>
 <section id="mac">
 <div>
@@ -139,7 +139,7 @@
 </svg>macOS</h3>
 <p>Unzip the archive and drag Gangio into Applications. For Intel Macs, use the browser version.</p>
 </div>
-<a class="btn ink" href="https://github.com/Gangio-App/desktop/releases/download/v1.4.0/Gangio-darwin-arm64-1.4.0.zip">Download for Mac</a>
+<a class="btn ink" href="https://github.com/Gangio-App/desktop/releases/download/v1.7.10/Gangio-darwin-arm64-1.7.10.zip">Download for Mac</a>
 </section>
 <section id="linux">
 <div>
@@ -294,6 +294,15 @@
  $('.picker').id='devices';
  select(Object.hasOwn(choices,location.hash.slice(1))?location.hash.slice(1):id);
  window.addEventListener('hashchange',()=>{const key=location.hash.slice(1);if(Object.hasOwn(choices,key)){select(key);$('#'+key).scrollIntoView()}});
+ fetch('https://api.github.com/repos/Gangio-App/desktop/releases/latest').then(r=>r.ok?r.json():null).then(rel=>{
+   if(!rel||!Array.isArray(rel.assets))return;
+   const win=rel.assets.find(a=>/gangio-desktop-setup\.exe$/i.test(a.name));
+   const mac=rel.assets.find(a=>/darwin-arm64.*\.zip$/i.test(a.name));
+   if(win)$('#windows a.btn').href=win.browser_download_url;
+   if(mac)$('#mac a.btn').href=mac.browser_download_url;
+   const cur=document.body.dataset.device;
+   if(cur==='windows'||cur==='mac')primary.href=$('#'+cur+' a.btn').href;
+ }).catch(()=>{});
 })();
 </script>
 </body>
