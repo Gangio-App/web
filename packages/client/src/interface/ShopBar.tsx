@@ -105,6 +105,8 @@ export function ShopBar(props: {
   onCoins: () => void;
   cart: number;
   onCart: () => void;
+  wishlist?: number;
+  onWishlist?: () => void;
   claimable?: boolean;
   newTabs?: Partial<Record<Tab, boolean>>;
   onRedeemed?: () => void;
@@ -323,6 +325,20 @@ export function ShopBar(props: {
               <Symbol size={18}>shopping_cart</Symbol>
               <Show when={props.cart > 0}>
                 <i class="badge">{props.cart}</i>
+              </Show>
+            </button>
+          </Tip>
+          <Tip text="Wishlist">
+            <button
+              class="ghost"
+              type="button"
+              data-on={props.active === "wishlist" ? "" : undefined}
+              aria-label="Wishlist"
+              onClick={() => (props.onWishlist ? props.onWishlist() : navigate("/shop?tab=wishlist"))}
+            >
+              <Symbol size={18} fill={props.active === "wishlist" || (props.wishlist ?? 0) > 0}>favorite</Symbol>
+              <Show when={(props.wishlist ?? 0) > 0}>
+                <i class="badge">{props.wishlist}</i>
               </Show>
             </button>
           </Tip>

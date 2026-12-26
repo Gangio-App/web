@@ -68,8 +68,8 @@ import { roomOutfits, saveRoomOutfit } from "@revolt/common/lib/gangio";
 import { cleanOutfit, dress, pieceOf, starterOutfit, undress } from "@revolt/rtc/room/outfit";
 import { fetchMyVibe, rememberVibe, saveVibe } from "@revolt/common/lib/vibes";
 
-export type Tab = "all" | "bundles" | "frames" | "plates" | "names" | "vibes" | "room" | "quests" | "challenges" | "earn";
-const TABS: Tab[] = ["all", "bundles", "frames", "plates", "names", "vibes", "room", "quests", "challenges", "earn"];
+export type Tab = "all" | "bundles" | "frames" | "plates" | "names" | "vibes" | "room" | "wishlist" | "quests" | "challenges" | "earn";
+const TABS: Tab[] = ["all", "bundles", "frames", "plates", "names", "vibes", "room", "wishlist", "quests", "challenges", "earn"];
 
 
 /**
@@ -864,6 +864,8 @@ export function Shop() {
           setCartDone(false);
           setCartOpen(true);
         }}
+        wishlist={myWishlist().length}
+        onWishlist={() => selectTab("wishlist")}
         claimable={!!quests()?.some((q) => q.done && !q.claimed)}
         newTabs={newTabs(profile())}
         onRedeemed={() => refetch()}
@@ -1386,6 +1388,43 @@ export function Shop() {
                       </>
                     )}
                   </Show>
+                </Show>
+
+                {/* Wishlist */}
+                <Show when={tab() === "wishlist"}>
+                  {(() => {
+                    const saved = () => p().items.filter((i) => myWishlist().includes(i.id));
+                    return (
+                      <>
+                        <SectionHead>
+                          <h2>
+                            <span style={{ display: "inline-flex", "align-items": "center", gap: "8px" }}>
+                              <Symbol size={22} fill>favorite</Symbol>
+                              <span>Wishlist</span>
+                            </span>
+                          </h2>
+                        </SectionHead>
+                        <Show
+                          when={saved().length}
+                          fallback={
+                            <Nothing>
+                              <img src="/assets/web/shop/mascot.webp" alt="" />
+                              <strong>Your wishlist is empty</strong>
+                              <Action data-kind="equip" onClick={() => selectTab("all")}>
+                                <Trans>Featured</Trans>
+                              </Action>
+                            </Nothing>
+                          }
+                        >
+                          <Grid>
+                            <For each={saved()}>
+                              {(item, i) => <AnyCard p={p()} item={item} index={i()} />}
+                            </For>
+                          </Grid>
+                        </Show>
+                      </>
+                    );
+                  })()}
                 </Show>
 
                 {/* Quests */}

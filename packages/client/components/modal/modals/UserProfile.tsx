@@ -105,7 +105,7 @@ export function UserProfileModal(
   const wishlistQuery = useQuery(() => ({
     queryKey: ["wishlist", props.user.id],
     queryFn: () => fetchWishlist(token(), props.user.id).catch(() => null),
-    staleTime: 30_000,
+    staleTime: 0,
     enabled: !props.user.bot,
   }));
   const activityItems = (): ActivityItem[] => {
@@ -552,22 +552,29 @@ export function UserProfileModal(
               </BioText>
             </InfoBlock>
 
-            <Show when={wishlistQuery.data && wishlistQuery.data.items.length > 0}>
-              {(wl) => (
-                <WishlistGroup
-                  type="button"
-                  onClick={() => openModal({ type: "wishlist", user: props.user })}
+            <Show when={props.user.self || (wishlistQuery.data && wishlistQuery.data.items.length > 0)}>
+              <WishlistGroup
+                type="button"
+                onClick={() => openModal({ type: "wishlist", user: props.user })}
+              >
+                <div class="head">
+                  <span class="title">
+                    <Symbol size={14} fill>favorite</Symbol>
+                    <span>Wishlist</span>
+                    <Show when={(wishlistQuery.data?.items.length ?? 0) > 0}>
+                      <span class="cnt">{wishlistQuery.data!.items.length}</span>
+                    </Show>
+                  </span>
+                  <Symbol size={16}>chevron_right</Symbol>
+                </div>
+                <Show
+                  when={wishlistQuery.data && wishlistQuery.data.items.length > 0}
+                  fallback={
+                    <div class="empty-hint">Add items from the Gang Shop</div>
+                  }
                 >
-                  <div class="head">
-                    <span class="title">
-                      <Symbol size={14} fill>favorite</Symbol>
-                      <span>Wishlist</span>
-                      <span class="cnt">{wl().items.length}</span>
-                    </span>
-                    <Symbol size={16}>chevron_right</Symbol>
-                  </div>
                   <div class="thumbs">
-                    <For each={wl().items.slice(0, 4)}>
+                    <For each={wishlistQuery.data!.items.slice(0, 4)}>
                       {(item) => (
                         <div class="thumb">
                           <ShopItemPreview
@@ -581,12 +588,12 @@ export function UserProfileModal(
                         </div>
                       )}
                     </For>
-                    <Show when={wl().items.length > 4}>
-                      <div class="more">+{wl().items.length - 4}</div>
+                    <Show when={wishlistQuery.data!.items.length > 4}>
+                      <div class="more">+{wishlistQuery.data!.items.length - 4}</div>
                     </Show>
                   </div>
-                </WishlistGroup>
-              )}
+                </Show>
+              </WishlistGroup>
             </Show>
 
             <Show when={!props.user.self}>
@@ -1558,6 +1565,11 @@ const WishlistGroup = styled("button", {
       fontWeight: 800,
       color: "var(--md-sys-color-on-surface-variant)",
       background: "rgba(255, 255, 255, 0.06)",
+    },
+    "& .empty-hint": {
+      fontSize: "12.5px",
+      fontWeight: 600,
+      color: "var(--md-sys-color-on-surface-variant)",
     },
   },
 });
