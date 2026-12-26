@@ -9,16 +9,25 @@ export type HydratedBot = {
   public: boolean;
   analytics: boolean;
   discoverable: boolean;
+  permissions: string[];
+  dataAccess: string[];
   interactionsUrl?: string;
   termsOfServiceUrl?: string;
   privacyPolicyUrl?: string;
   flags: BotFlags;
 };
 
-export const botHydration: Hydrate<APIBot, HydratedBot> = {
+/** Bot object including the scope fields this server returns */
+export type APIBotWithScopes = APIBot & {
+  permissions?: string[];
+  data_access?: string[];
+};
+
+export const botHydration: Hydrate<APIBotWithScopes, HydratedBot> = {
   keyMapping: {
     _id: "id",
     owner: "ownerId",
+    data_access: "dataAccess",
     interactions_url: "interactionsUrl",
     terms_of_service_url: "termsOfServiceUrl",
     privacy_policy_url: "privacyPolicyUrl",
@@ -30,6 +39,8 @@ export const botHydration: Hydrate<APIBot, HydratedBot> = {
     public: (bot) => bot.public,
     analytics: (bot) => bot.analytics!,
     discoverable: (bot) => bot.discoverable!,
+    permissions: (bot) => bot.permissions ?? [],
+    dataAccess: (bot) => bot.data_access ?? [],
     interactionsUrl: (bot) => bot.interactions_url!,
     termsOfServiceUrl: (bot) => bot.terms_of_service_url!,
     privacyPolicyUrl: (bot) => bot.privacy_policy_url!,

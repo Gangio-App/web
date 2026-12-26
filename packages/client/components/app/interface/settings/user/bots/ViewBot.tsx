@@ -1,13 +1,17 @@
-import { createSignal } from "solid-js";
+import { For, createSignal } from "solid-js";
 
-import { Trans } from "@lingui-solid/solid/macro";
+import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { Bot } from "stoat.js";
 
 import { createProfileResource } from "@revolt/client/resources";
+import {
+  BOT_DATA_ACCESS_SCOPES,
+  BOT_PERMISSION_SCOPES,
+} from "@revolt/common/lib/botScopes";
 import { useModals } from "@revolt/modal";
-import { Column } from "@revolt/ui";
+import { Column, TextField } from "@revolt/ui";
 
-import { RowButton, SettingsCard, SettingsRow } from "../../_layout/Rows";
+import { RowButton, SettingsCard, SettingsRow, Toggle } from "../../_layout/Rows";
 import { SettingsSection } from "../../_layout/Section";
 import { UserSummary } from "../account/index";
 import { UserProfileEditor } from "../profile/UserProfileEditor";
@@ -16,12 +20,16 @@ import { UserProfileEditor } from "../profile/UserProfileEditor";
  * View a specific bot
  */
 export function ViewBot(props: { bot: Bot }) {
+  const { t } = useLingui();
   // `bot` will never change, so we don't care about reactivity here
   // eslint-disable-next-line solid/reactivity
   const profile = createProfileResource(props.bot.user!);
   const { openModal, showError } = useModals();
   const [submitting, setSubmitting] = createSignal(false);
+  const [savingScopes, setSavingScopes] = createSignal(false);
   const [copied, setCopied] = createSignal<string>();
+  const [privacyUrl, setPrivacyUrl] = createSignal(props.bot.privacyPolicyUrl ?? "");
+  const [termsUrl, setTermsUrl] = createSignal(props.bot.termsOfServiceUrl ?? "");
 
   async function submitToDiscover() {
     if (props.bot.discoverable || submitting()) return;
@@ -33,6 +41,52 @@ export function ViewBot(props: { bot: Bot }) {
       showError(err);
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  /**
+   * Turn one requested scope on or off and save it on the bot
+   */
+  async function toggleScope(field: "permissions" | "data_access", key: string) {
+    if (savingScopes()) return;
+
+    const current = field === "permissions" ? props.bot.permissions : props.bot.dataAccess;
+    const next = current.includes(key)
+      ? current.filter((item) => item !== key)
+      : [...current, key];
+
+    setSavingScopes(true);
+    try {
+      await props.bot.edit({ [field]: next });
+    } catch (err) {
+      showError(err);
+    } finally {
+      setSavingScopes(false);
+    }
+  }
+
+  /**
+   * Save a policy link on the bot. An empty value removes the link.
+   */
+  async function saveLink(field: "privacy_policy_url" | "terms_of_service_url") {
+    const isPrivacy = field === "privacy_policy_url";
+    const value = (isPrivacy ? privacyUrl() : termsUrl()).trim();
+    const current = (isPrivacy ? props.bot.privacyPolicyUrl : props.bot.termsOfServiceUrl) ?? "";
+    if (value === current || savingScopes()) return;
+
+    if (value && !/^https?:\/\/\S+$/i.test(value)) {
+      showError(new Error(t`Use a link that starts with http:// or https://`));
+      return;
+    }
+
+    setSavingScopes(true);
+    try {
+      await props.bot.edit({ [field]: value });
+    } catch (err) {
+      (isPrivacy ? setPrivacyUrl : setTermsUrl)(current);
+      showError(err);
+    } finally {
+      setSavingScopes(false);
     }
   }
 
@@ -90,6 +144,98 @@ export function ViewBot(props: { bot: Bot }) {
               >
                 <Trans>Submit</Trans>
               </RowButton>
+            }
+          />
+        </SettingsCard>
+      </SettingsSection>
+
+      <SettingsSection
+        id="scopes"
+        title={<Trans>Requested scopes</Trans>}
+        description={<Trans>What people see before they add your bot.</Trans>}
+      >
+        <SettingsCard>
+          <For each={BOT_DATA_ACCESS_SCOPES}>
+            {(scope) => (
+              <SettingsRow
+                icon={scope.icon}
+                tone="purple"
+                title={scope.title}
+                description={scope.description}
+                control={
+                  <Toggle
+                    label={scope.title}
+                    checked={props.bot.dataAccess.includes(scope.key)}
+                    disabled={savingScopes()}
+                    onChange={() => void toggleScope("data_access", scope.key)}
+                  />
+                }
+              />
+            )}
+          </For>
+        </SettingsCard>
+        <SettingsCard>
+          <For each={BOT_PERMISSION_SCOPES}>
+            {(scope) => (
+              <SettingsRow
+                title={scope.title}
+                description={scope.description}
+                control={
+                  <Toggle
+                    label={scope.title}
+                    checked={props.bot.permissions.includes(scope.key)}
+                    disabled={savingScopes()}
+                    onChange={() => void toggleScope("permissions", scope.key)}
+                  />
+                }
+              />
+            )}
+          </For>
+        </SettingsCard>
+      </SettingsSection>
+
+      <SettingsSection
+        id="policy"
+        title={<Trans>Privacy policy</Trans>}
+        description={<Trans>Shown on the invite screen. Leave it empty if you do not have one.</Trans>}
+      >
+        <SettingsCard>
+          <SettingsRow
+            icon="policy"
+            tone="blue"
+            title={<Trans>Privacy policy link</Trans>}
+            below={
+              <div style={{ display: "flex", gap: "8px", "align-items": "center" }}>
+                <TextField
+                  style={{ flex: 1 }}
+                  value={privacyUrl()}
+                  placeholder="https://example.com/privacy"
+                  onInput={(e) => setPrivacyUrl(e.currentTarget.value)}
+                  onKeyUp={(e) => e.key === "Enter" && void saveLink("privacy_policy_url")}
+                />
+                <RowButton type="button" onClick={() => void saveLink("privacy_policy_url")}>
+                  <Trans>Save</Trans>
+                </RowButton>
+              </div>
+            }
+          />
+          <SettingsRow
+            icon="gavel"
+            tone="blue"
+            title={<Trans>Terms of service link</Trans>}
+            below={
+              <div style={{ display: "flex", gap: "8px", "align-items": "center" }}>
+                <TextField
+                  style={{ flex: 1 }}
+                  value={termsUrl()}
+                  placeholder="https://example.com/terms"
+                  onInput={(e) => setTermsUrl(e.currentTarget.value)}
+                  onKeyUp={(e) => e.key === "Enter" && void saveLink("terms_of_service_url")}
+                />
+                <RowButton type="button" onClick={() => void saveLink("terms_of_service_url")}>
+                  <Trans>Save</Trans>
+                </RowButton>
+              </div>
             }
           />
         </SettingsCard>

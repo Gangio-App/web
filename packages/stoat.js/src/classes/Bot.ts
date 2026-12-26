@@ -1,8 +1,13 @@
-import type { DataEditBot } from "stoat-api";
+import type {
+  Bot as APIBot,
+  DataEditBot,
+  PublicBot as APIPublicBot,
+} from "stoat-api";
 import { decodeTime } from "ulid";
 
 import type { BotCollection } from "../collections/BotCollection.js";
 import type { BotFlags } from "../hydration/bot.js";
+import { hydrate } from "../hydration/index.js";
 
 import { PublicBot } from "./PublicBot.js";
 import type { User } from "./User.js";
@@ -96,6 +101,20 @@ export class Bot {
   }
 
   /**
+   * Permissions this bot asks for when it is invited
+   */
+  get permissions(): string[] {
+    return this.#collection.getUnderlyingObject(this.id).permissions;
+  }
+
+  /**
+   * Data this bot asks to read when it is invited
+   */
+  get dataAccess(): string[] {
+    return this.#collection.getUnderlyingObject(this.id).dataAccess;
+  }
+
+  /**
    * Interactions URL
    */
   get interactionsUrl(): string | undefined {
@@ -127,19 +146,42 @@ export class Bot {
    * Instantiate `PublicBot` class from this bot
    */
   get publicBot(): PublicBot {
+    const bot = this.#collection.getUnderlyingObject(this.id);
+
     return new PublicBot(this.#collection.client, {
       _id: this.id,
       username: this.user?.username ?? "",
       avatar: this.user?.avatar?.id,
-    });
+      description: this.user?.profile?.content,
+      permissions: bot.permissions,
+      data_access: bot.dataAccess,
+      terms_of_service_url: bot.termsOfServiceUrl,
+      privacy_policy_url: bot.privacyPolicyUrl,
+    } as unknown as APIPublicBot);
   }
 
   /**
    * Edit a bot
    * @param data Changes
    */
-  async edit(data: DataEditBot): Promise<void> {
-    await this.#collection.client.api.patch(`/bots/${this.id as ""}`, data);
+  async edit(
+    data: DataEditBot & {
+      discoverable?: boolean;
+      permissions?: string[];
+      data_access?: string[];
+      terms_of_service_url?: string;
+      privacy_policy_url?: string;
+    },
+  ): Promise<void> {
+    const bot = await this.#collection.client.api.patch(
+      `/bots/${this.id as ""}`,
+      data,
+    );
+
+    this.#collection.updateUnderlyingObject(
+      this.id,
+      hydrate("bot", bot as unknown as APIBot, this.#collection.client, false),
+    );
   }
 
   /**

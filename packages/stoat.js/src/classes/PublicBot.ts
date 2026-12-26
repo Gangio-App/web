@@ -16,6 +16,14 @@ export class PublicBot {
   readonly username: string;
   readonly avatar?: File;
   readonly description?: string;
+  /** Permissions the bot asks for when it is invited */
+  readonly permissions: string[];
+  /** Data the bot asks to read when it is invited */
+  readonly dataAccess: string[];
+  /** Link to the bot's terms of service */
+  readonly termsOfServiceUrl?: string;
+  /** Link to the bot's privacy policy */
+  readonly privacyPolicyUrl?: string;
 
   /**
    * Construct Public Bot
@@ -23,16 +31,28 @@ export class PublicBot {
    * @param data Data
    */
   constructor(client: Client, data: APIPublicBot) {
+    const bot = data as APIPublicBot & {
+      permissions?: string[];
+      data_access?: string[];
+      terms_of_service_url?: string;
+      privacy_policy_url?: string;
+      description?: string;
+    };
+
     this.#client = client;
-    this.id = data._id;
-    this.username = data.username;
-    this.avatar = data.avatar
+    this.id = bot._id;
+    this.username = bot.username;
+    this.avatar = bot.avatar
       ? new File(client, {
-          _id: data.avatar,
+          _id: bot.avatar,
           tag: "avatars",
         } as APIFile)
       : undefined;
-    this.description = data.description!;
+    this.description = bot.description;
+    this.permissions = bot.permissions ?? [];
+    this.dataAccess = bot.data_access ?? [];
+    this.termsOfServiceUrl = bot.terms_of_service_url;
+    this.privacyPolicyUrl = bot.privacy_policy_url;
   }
 
   /**

@@ -1,6 +1,11 @@
 import { createFormControl, createFormGroup } from "solid-forms";
+import {
+  BOT_DATA_ACCESS_SCOPES,
+  findBotDataAccess,
+  findBotPermission,
+} from "@revolt/common/lib/botScopes";
 import { isThread } from "@revolt/common/lib/threads";
-import { Show, createMemo, createSignal } from "solid-js";
+import { For, Show, createMemo, createSignal } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { Server } from "stoat.js";
@@ -21,6 +26,7 @@ import {
   TextField,
   Time,
 } from "@revolt/ui";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { useModals } from "..";
 import { Modals } from "../types";
@@ -36,6 +42,20 @@ export function AddBotModal(props: DialogProps & Modals & { type: "add_bot" }) {
   const [filter, setFilter] = createSignal("");
 
   const filterLowercase = createMemo(() => filter().toLowerCase());
+
+  /** Permissions the bot asks for, in catalog order */
+  const requestedPermissions = createMemo(() =>
+    props.invite.permissions
+      .map((key) => findBotPermission(key))
+      .filter((scope) => scope !== undefined),
+  );
+
+  /** Data the bot asks to read, in catalog order */
+  const requestedData = createMemo(() =>
+    props.invite.dataAccess
+      .map((key) => findBotDataAccess(key))
+      .filter((scope) => scope !== undefined),
+  );
 
   const availableGroups = createMemo(() => {
     const instance = client();
@@ -129,6 +149,60 @@ export function AddBotModal(props: DialogProps & Modals & { type: "add_bot" }) {
             </div>
           </Show>
 
+          <Show when={requestedPermissions().length}>
+            <ScopeCard>
+              <Text class="title">
+                <Trans>Requested permissions</Trans>
+              </Text>
+              <div class="permissions">
+                <For each={requestedPermissions()}>
+                  {(scope) => (
+                    <span class="permission">
+                      <Symbol size={16}>check</Symbol>
+                      {scope.title}
+                    </span>
+                  )}
+                </For>
+              </div>
+            </ScopeCard>
+          </Show>
+
+          <ScopeCard>
+            <Text class="title">
+              <Trans>Data access</Trans>
+            </Text>
+            <Text class="label" size="small">
+              <Trans>Once added, this bot can also read:</Trans>
+            </Text>
+            <For each={requestedData().length ? requestedData() : BOT_DATA_ACCESS_SCOPES}>
+              {(scope) => (
+                <div class="access">
+                  <span class="icon">
+                    <Symbol size={20}>{scope.icon}</Symbol>
+                  </span>
+                  <div class="text">
+                    <strong>{scope.title}</strong>
+                    <span>{scope.description}</span>
+                  </div>
+                </div>
+              )}
+            </For>
+            <Text class="label" size="small">
+              <Show
+                when={props.invite.privacyPolicyUrl}
+                fallback={<Trans>Its developer has not shared a privacy policy.</Trans>}
+              >
+                <a
+                  href={props.invite.privacyPolicyUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Trans>Privacy policy</Trans>
+                </a>
+              </Show>
+            </Text>
+          </ScopeCard>
+
           <TextField
             value={filter()}
             variant="filled"
@@ -157,10 +231,12 @@ export function AddBotModal(props: DialogProps & Modals & { type: "add_bot" }) {
 
           <Column gap="sm" align>
             <Text class="label" size="small">
-              Bots are not verified by Stoat.
+              <Trans>Bots are not verified by Gangio.</Trans>
             </Text>
             <Text class="label" size="small">
-              The bot will not be granted any permissions.
+              <Trans>
+                Adding a bot gives it no permissions. A server admin must give it a role.
+              </Trans>
             </Text>
           </Column>
         </Column>
@@ -185,6 +261,72 @@ const ProvidedBy = styled("div", {
     bottom: 0,
     position: "sticky",
     background: "var(--md-sys-color-secondary-container)",
+  },
+});
+
+const ScopeCard = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "10px",
+    padding: "14px 16px",
+    borderRadius: "16px",
+    background: "var(--md-sys-color-surface-container)",
+    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
+    "& .title": {
+      color: "var(--md-sys-color-on-surface)",
+      fontSize: "14px",
+      fontWeight: 700,
+    },
+    "& .permissions": {
+      display: "grid",
+      gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
+      gap: "8px 12px",
+    },
+    "& .permission": {
+      display: "flex",
+      alignItems: "center",
+      gap: "6px",
+      fontSize: "13px",
+      color: "var(--md-sys-color-on-surface)",
+    },
+    "& .permission svg": {
+      flexShrink: 0,
+      color: "var(--md-sys-color-primary)",
+    },
+    "& .access": {
+      display: "flex",
+      alignItems: "center",
+      gap: "10px",
+    },
+    "& .access .icon": {
+      flexShrink: 0,
+      display: "grid",
+      placeItems: "center",
+      width: "36px",
+      height: "36px",
+      borderRadius: "50%",
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "var(--md-sys-color-surface-container-high)",
+    },
+    "& .access .text": {
+      display: "flex",
+      flexDirection: "column",
+      gap: "2px",
+    },
+    "& .access .text strong": {
+      fontSize: "13px",
+      color: "var(--md-sys-color-on-surface)",
+    },
+    "& .access .text span": {
+      fontSize: "12px",
+      color: "var(--md-sys-color-on-surface-variant)",
+    },
+    "& a": {
+      color: "var(--md-sys-color-primary)",
+      fontWeight: 700,
+      textDecoration: "none",
+    },
   },
 });
 
