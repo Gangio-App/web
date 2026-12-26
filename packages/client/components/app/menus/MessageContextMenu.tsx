@@ -41,7 +41,7 @@ import MdSentimentContent from "@material-symbols/svg-400/outlined/sentiment_con
 import MdAutoAwesome from "@material-design-icons/svg/outlined/auto_awesome.svg?component-solid";
 
 /** One-click reactions across the top of the menu */
-const QUICK_REACTIONS = ["👍", "❤️", "😂", "🔥"];
+const QUICK_REACTIONS = ["❤️", "👍", "✅"];
 
 /** Emojis offered for super reactions, after the ones already on the message */
 const SUPER_EMOJIS = ["🔥", "❤️", "😂", "🎉", "👑", "💯", "😮", "🙏"];

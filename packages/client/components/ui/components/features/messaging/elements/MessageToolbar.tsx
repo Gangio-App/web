@@ -1,4 +1,4 @@
-import { Show, createSignal, onCleanup } from "solid-js";
+import { For, Show, createSignal, onCleanup } from "solid-js";
 
 import { Message } from "stoat.js";
 import { cva } from "styled-system/css";
@@ -11,22 +11,46 @@ import { useState } from "@revolt/state";
 import { useLingui } from "@lingui-solid/solid/macro";
 import { iconSize } from "@revolt/ui/components/utils";
 
-import { NEW_THREAD_EVENT, isThread } from "@revolt/common/lib/threads";
-import MdForum from "@material-design-icons/svg/outlined/forum.svg?component-solid";
+import { useMessagePrompt, usePinAction } from "@revolt/app/menus/MessageActions";
+import MdBookmark from "@material-design-icons/svg/outlined/bookmark_border.svg?component-solid";
+import MdContentCopy from "@material-design-icons/svg/outlined/content_copy.svg?component-solid";
+import MdLink from "@material-design-icons/svg/outlined/link.svg?component-solid";
+import MdMarkChatUnread from "@material-design-icons/svg/outlined/mark_chat_unread.svg?component-solid";
+import MdPin from "@material-design-icons/svg/outlined/pin_invoke.svg?component-solid";
+import MdShortcut from "@material-design-icons/svg/outlined/shortcut.svg?component-solid";
 import MdDelete from "@material-design-icons/svg/outlined/delete.svg?component-solid";
 import MdEdit from "@material-design-icons/svg/outlined/edit.svg?component-solid";
 import MdEmojiEmotions from "@material-design-icons/svg/outlined/emoji_emotions.svg?component-solid";
-import MdMoreVert from "@material-design-icons/svg/outlined/more_vert.svg?component-solid";
+import MdMoreVert from "@material-design-icons/svg/outlined/more_horiz.svg?component-solid";
 import MdReply from "@material-design-icons/svg/outlined/reply.svg?component-solid";
 
 import { startsWithPackPUA } from "@revolt/markdown/emoji/UnicodeEmoji";
 import { CompositionMediaPicker } from "../composition";
 
+const [shift, setShift] = createSignal(false);
+const syncShift = (e: KeyboardEvent | MouseEvent) => setShift(e.shiftKey);
+const clearShift = () => setShift(false);
+let mounted = 0;
+
 export function MessageToolbar(props: { message?: Message }) {
   const user = useUser();
   const { t } = useLingui();
   const state = useState();
-  const { openModal } = useModals();
+  const { openModal, showError } = useModals();
+  const changePin = usePinAction();
+  const messagePrompt = useMessagePrompt();
+  if (++mounted === 1) {
+    window.addEventListener("keydown", syncShift, true);
+    window.addEventListener("keyup", syncShift, true);
+    window.addEventListener("blur", clearShift);
+  }
+  onCleanup(() => {
+    if (--mounted) return;
+    window.removeEventListener("keydown", syncShift, true);
+    window.removeEventListener("keyup", syncShift, true);
+    window.removeEventListener("blur", clearShift);
+    clearShift();
+  });
 
   // keep the toolbar showing while its menu is open, so the menu stays put
   const [menuOpen, setMenuOpen] = createSignal(false);
@@ -61,10 +85,8 @@ export function MessageToolbar(props: { message?: Message }) {
   /**
    * Delete the message
    */
-  function deleteMessage(ev: MouseEvent) {
-    if (ev.shiftKey) {
-      props.message?.delete();
-    } else if (props.message) {
+  function deleteMessage() {
+    if (props.message) {
       openModal({
         type: "delete_message",
         message: props.message,
@@ -73,8 +95,35 @@ export function MessageToolbar(props: { message?: Message }) {
   }
 
   return (
-    <Base class="Toolbar" data-open={menuOpen() ? "" : undefined}>
-      <Show when={props.message?.channel?.havePermission("SendMessage")}>
+    <Base onMouseEnter={syncShift} class="Toolbar" data-open={menuOpen() ? "" : undefined}>
+      <Show when={shift()} fallback={
+        <Show when={props.message?.channel?.havePermission("React")}>
+          <For each={["❤️", "👍", "✅"]}>{emoji => {
+            const active = () => !!props.message!.reactions.get(emoji)?.has(user()!.id);
+            return <button type="button" class={tool()} aria-label={emoji} aria-pressed={active()}
+              style={{ "font-size": "19px" }}
+              onClick={() => (active() ? props.message!.unreact(emoji) : props.message!.react(emoji)).catch(showError)}>{emoji}</button>;
+          }}</For>
+          <span style={{ width:"1px", height:"20px", background:"var(--gangio-divider)", margin:"auto 3px" }} />
+        </Show>
+      }>
+        <button type="button" class={tool()} title={t`Copy link`} onClick={() => navigator.clipboard.writeText(location.origin + props.message!.path).catch(showError)}><MdLink {...iconSize(20)} /></button>
+        <Show when={props.message?.content}>
+          <button type="button" class={tool()} title={t`Copy text`} onClick={() => navigator.clipboard.writeText(props.message!.content!).catch(showError)}><MdContentCopy {...iconSize(20)} /></button>
+        </Show>
+        <button type="button" class={tool()} title={t`Bookmark message`} onClick={() => {
+          const message = props.message!;
+            messagePrompt(message, "bookmark", () => {
+              const label = [message.author?.username, message.channel?.name].filter(Boolean).join(" · ").replace(/[^\p{L}\p{N} ._-]/gu, "").slice(0, 100);
+              void user()!.openDM().then(notes => notes.sendMessage("Bookmark · " + label + "\n" + (location.origin + message.path))).catch(showError);
+            });
+
+        }}><MdBookmark {...iconSize(20)} /></button>
+        <Show when={props.message?.channel?.type === "DirectMessage" || props.message?.channel?.havePermission("ManageMessages")}>
+          <button type="button" class={tool()} title={props.message?.pinned ? t`Unpin message` : t`Pin message`} onClick={() => changePin(props.message!, !props.message!.pinned, false, showError)}><MdPin {...iconSize(20)} /></button>
+        </Show>
+        <button type="button" class={tool()} title={t`Mark as unread`} onClick={() => props.message!.ack(true, false, true)}><MdMarkChatUnread {...iconSize(20)} /></button>
+        <Show when={props.message?.channel?.havePermission("SendMessage")}>
         <div
           class={tool()}
           onClick={() => state.draft.addReply(props.message!, user()!.id)}
@@ -82,6 +131,7 @@ export function MessageToolbar(props: { message?: Message }) {
         >
           <MdReply {...iconSize(20)} />
         </div>
+      </Show>
       </Show>
       <Show when={props.message?.channel?.havePermission("React")}>
         <CompositionMediaPicker
@@ -113,17 +163,7 @@ export function MessageToolbar(props: { message?: Message }) {
           )}
         </CompositionMediaPicker>
       </Show>
-      <Show when={props.message?.channel?.type === "TextChannel" && !isThread(props.message?.channel)}>
-        <button type="button" class={tool()} aria-label={t`Create thread`}
-          style={{ background: "transparent", border: "none", padding: "0" }}
-          onClick={() => window.dispatchEvent(new CustomEvent(NEW_THREAD_EVENT, {
-            detail: { channelId: props.message!.channelId, link: location.origin + props.message!.path },
-          }))}
-          use:floating={{ tooltip: { placement: "top", content: t`Create thread` } }}
-        >
-          <MdForum {...iconSize(19)} />
-        </button>
-      </Show>
+
       <Show when={props.message?.author?.self}>
         <div
           class={tool()}
@@ -133,6 +173,8 @@ export function MessageToolbar(props: { message?: Message }) {
           <MdEdit {...iconSize(20)} />
         </div>
       </Show>
+      <button type="button" class={tool()} title={t`Forward`} onClick={() => openModal({ type: "forward_message", message: props.message! })}><MdShortcut {...iconSize(20)} /></button>
+      <Show when={shift()}>
       <Show
         when={
           props.message?.author?.self ||
@@ -144,6 +186,8 @@ export function MessageToolbar(props: { message?: Message }) {
           <MdDelete {...iconSize(20)} />
         </div>
       </Show>
+      </Show>
+      <Show when={!shift() || menuOpen()}>
       <div
         class={tool()}
         onClick={keepOpen}
@@ -155,6 +199,7 @@ export function MessageToolbar(props: { message?: Message }) {
       >
         <MdMoreVert {...iconSize(20)} />
       </div>
+      </Show>
     </Base>
   );
 }
@@ -182,10 +227,12 @@ const Base = styled("div", {
 
 const tool = cva({
   base: {
+    background: "transparent", border: "none", padding: "0", fill: "inherit",
+    "&[aria-pressed=true]": { background: "var(--gangio-row-selected)" },
     cursor: "pointer",
     display: "grid",
     placeItems: "center",
-    width: "32px",
+    width: "min(32px, 8.3vw)",
     height: "32px",
     borderRadius: "6px",
     transition: "background 0.12s, fill 0.12s",

@@ -1,3 +1,5 @@
+import {StreamProgress} from "@revolt/common/lib/StreamBadge";
+import {streamSeconds,reportStream} from "@revolt/common/lib/streamTime";
 import { For, Show, createEffect, createMemo, createSignal, onMount } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
@@ -53,6 +55,7 @@ export function BadgeSettings() {
 
   const token = () => state.auth.getSession()?.token;
   const me = () => client().user!;
+  onMount(() => { void reportStream(me().id,token(),0); });
 
   const [hidden, setHidden] = createSignal<string[]>([]);
   const [order, setOrder] = createSignal<string[]>([]);
@@ -244,6 +247,7 @@ export function BadgeSettings() {
           </small>
         </div>
 
+        <StreamProgress seconds={streamSeconds(me().id)} />
         <Show
           when={allItems().length > 0}
           fallback={

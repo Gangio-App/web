@@ -1,3 +1,5 @@
+import {streamSeconds} from "@revolt/common/lib/streamTime";
+import {streamTier,streamArt,tiers} from "@revolt/common/lib/StreamBadge";
 import { useTime } from "@revolt/i18n";
 import { BiSolidShield } from "solid-icons/bi";
 import { Index, Show, createEffect, createMemo, createResource, createSignal } from "solid-js";
@@ -86,6 +88,13 @@ export function buildBadgeItems(user: User, ctx: BadgeBuildContext): BadgeInfo[]
     const locale = ctx.locale ?? "";
     return badge.translations?.[locale] || badge.name;
   };
+  const seconds = streamSeconds(user.id);
+  const level = streamTier(seconds);
+  if (level >= 0) list.push({
+    key:"streaming", ...streamArt(level), name:t`Streaming`, label:tiers[level][0],
+    about:t`Share your screen with at least one viewer to level up this badge.`,
+    streamSeconds:seconds,
+  });
   const b = boosterFor(user.id);
   if (b) {
     const since = dayjs(b.since).format("MMM D, YYYY");

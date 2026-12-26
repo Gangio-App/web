@@ -1,3 +1,4 @@
+import { trackStream } from "../common/lib/streamTime";
 import {
   Accessor,
   JSX,
@@ -1027,6 +1028,12 @@ export function VoiceContext(props: { children: JSX.Element }) {
 
   // While sharing, upload a small preview frame for the voice list hover card
   let thumbTimer: ReturnType<typeof setInterval> | undefined;
+  createEffect(() => {
+    const room = voice.room();
+    if (room && voice.screenshare()) {
+      onCleanup(trackStream(room, room.localParticipant.identity, state.auth.getSession()?.token));
+    }
+  });
   let questTimer: ReturnType<typeof setInterval> | undefined;
   let sentThumb = false;
   createEffect(

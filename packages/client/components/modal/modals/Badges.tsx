@@ -1,3 +1,4 @@
+import {StreamProgress} from "@revolt/common/lib/StreamBadge";
 import { For, Show, createSignal } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
@@ -30,6 +31,7 @@ export type BadgeInfo = {
   tip?: string;
   about: string;
   /** Server booster: months boosted, for the tier ladder */
+  streamSeconds?: number;
   months?: number;
   /** Genesis: the tier held, 1 to 5 */
   genesisTier?: number;
@@ -101,7 +103,8 @@ export function BadgesModal(props: DialogProps & Modals & { type: "badges" }) {
                       </Symbol>
                       <Trans>Badge</Trans>
                     </span>
-                    <Show when={step() >= 0}>
+                    <Show when={b().streamSeconds}><StreamProgress seconds={b().streamSeconds!} /></Show>
+                <Show when={step() >= 0}>
                       <span class="chip">
                         <i />
                         {tierLabel(BOOSTER_STEPS[step()])}
