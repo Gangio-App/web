@@ -104,14 +104,14 @@ export class Bot {
    * Permissions this bot asks for when it is invited
    */
   get permissions(): string[] {
-    return this.#collection.getUnderlyingObject(this.id).permissions;
+    return this.#collection.getUnderlyingObject(this.id).permissions ?? [];
   }
 
   /**
    * Data this bot asks to read when it is invited
    */
   get dataAccess(): string[] {
-    return this.#collection.getUnderlyingObject(this.id).dataAccess;
+    return this.#collection.getUnderlyingObject(this.id).dataAccess ?? [];
   }
 
   /**

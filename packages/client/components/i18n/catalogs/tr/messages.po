@@ -16922,3 +16922,68 @@ msgstr "Bu mesaj sabitlenen mesajlardan kaldırılsın mı?"
 
 msgid "Bot documentation"
 msgstr "Bot belgeleri"
+
+#: components/app/interface/settings/channel/webhooks/ViewWebhook.tsx
+msgid "GitHub URL"
+msgstr "GitHub URL'si"
+
+#: components/app/interface/settings/channel/webhooks/ViewWebhook.tsx
+msgid "Use this URL in GitHub webhooks. In GitHub, set Content type to application/json."
+msgstr "Bu URL'yi GitHub webhook'larında kullan. GitHub'da Content type alanını application/json olarak ayarla."
+
+#: components/app/interface/settings/channel/webhooks/ViewWebhook.tsx
+msgid "Copy GitHub URL"
+msgstr "GitHub URL'sini kopyala"
+
+#: components/modal/modals/AddBot.tsx
+msgid "Requested permissions"
+msgstr "İstenen izinler"
+
+#: components/modal/modals/AddBot.tsx
+msgid "Data access"
+msgstr "Veri erişimi"
+
+#: components/modal/modals/AddBot.tsx
+msgid "Once added, this bot can also read:"
+msgstr "Eklendikten sonra bu bot şunları da okuyabilir:"
+
+#: components/modal/modals/AddBot.tsx
+msgid "Its developer has not shared a privacy policy."
+msgstr "Geliştiricisi bir gizlilik politikası paylaşmadı."
+
+#: components/modal/modals/AddBot.tsx
+#: components/app/interface/settings/user/bots/ViewBot.tsx
+msgid "Privacy policy"
+msgstr "Gizlilik politikası"
+
+#: components/app/interface/settings/user/bots/ViewBot.tsx
+msgid "Requested scopes"
+msgstr "İstenen kapsamlar"
+
+#: components/app/interface/settings/user/bots/ViewBot.tsx
+msgid "What people see before they add your bot."
+msgstr "İnsanlar botunu eklemeden önce bunları görür."
+
+#: components/app/interface/settings/user/bots/ViewBot.tsx
+msgid "Shown on the invite screen. Leave it empty if you do not have one."
+msgstr "Davet ekranında gösterilir. Yoksa boş bırak."
+
+#: components/app/interface/settings/user/bots/ViewBot.tsx
+msgid "Privacy policy link"
+msgstr "Gizlilik politikası bağlantısı"
+
+#: components/app/interface/settings/user/bots/ViewBot.tsx
+msgid "Terms of service link"
+msgstr "Kullanım şartları bağlantısı"
+
+#: components/app/interface/settings/user/bots/ViewBot.tsx
+msgid "Use a link that starts with http:// or https://"
+msgstr "http:// veya https:// ile başlayan bir bağlantı kullan"
+
+#: components/modal/modals/AddBot.tsx
+msgid "Bots are not verified by Gangio."
+msgstr "Botlar Gangio tarafından doğrulanmaz."
+
+#: components/modal/modals/AddBot.tsx
+msgid "Adding a bot gives it no permissions. A server admin must give it a role."
+msgstr "Bir bot eklemek ona izin vermez. Bir sunucu yöneticisi ona rol vermelidir."

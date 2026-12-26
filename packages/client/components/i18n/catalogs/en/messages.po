@@ -17046,3 +17046,68 @@ msgstr "Remove this message from pinned messages?"
 
 msgid "Bot documentation"
 msgstr "Bot documentation"
+
+#: components/app/interface/settings/channel/webhooks/ViewWebhook.tsx
+msgid "GitHub URL"
+msgstr "GitHub URL"
+
+#: components/app/interface/settings/channel/webhooks/ViewWebhook.tsx
+msgid "Use this URL in GitHub webhooks. In GitHub, set Content type to application/json."
+msgstr "Use this URL in GitHub webhooks. In GitHub, set Content type to application/json."
+
+#: components/app/interface/settings/channel/webhooks/ViewWebhook.tsx
+msgid "Copy GitHub URL"
+msgstr "Copy GitHub URL"
+
+#: components/modal/modals/AddBot.tsx
+msgid "Requested permissions"
+msgstr "Requested permissions"
+
+#: components/modal/modals/AddBot.tsx
+msgid "Data access"
+msgstr "Data access"
+
+#: components/modal/modals/AddBot.tsx
+msgid "Once added, this bot can also read:"
+msgstr "Once added, this bot can also read:"
+
+#: components/modal/modals/AddBot.tsx
+msgid "Its developer has not shared a privacy policy."
+msgstr "Its developer has not shared a privacy policy."
+
+#: components/modal/modals/AddBot.tsx
+#: components/app/interface/settings/user/bots/ViewBot.tsx
+msgid "Privacy policy"
+msgstr "Privacy policy"
+
+#: components/app/interface/settings/user/bots/ViewBot.tsx
+msgid "Requested scopes"
+msgstr "Requested scopes"
+
+#: components/app/interface/settings/user/bots/ViewBot.tsx
+msgid "What people see before they add your bot."
+msgstr "What people see before they add your bot."
+
+#: components/app/interface/settings/user/bots/ViewBot.tsx
+msgid "Shown on the invite screen. Leave it empty if you do not have one."
+msgstr "Shown on the invite screen. Leave it empty if you do not have one."
+
+#: components/app/interface/settings/user/bots/ViewBot.tsx
+msgid "Privacy policy link"
+msgstr "Privacy policy link"
+
+#: components/app/interface/settings/user/bots/ViewBot.tsx
+msgid "Terms of service link"
+msgstr "Terms of service link"
+
+#: components/app/interface/settings/user/bots/ViewBot.tsx
+msgid "Use a link that starts with http:// or https://"
+msgstr "Use a link that starts with http:// or https://"
+
+#: components/modal/modals/AddBot.tsx
+msgid "Bots are not verified by Gangio."
+msgstr "Bots are not verified by Gangio."
+
+#: components/modal/modals/AddBot.tsx
+msgid "Adding a bot gives it no permissions. A server admin must give it a role."
+msgstr "Adding a bot gives it no permissions. A server admin must give it a role."
