@@ -17392,3 +17392,12 @@ msgstr "Siyah oynar"
 
 msgid "New game"
 msgstr "Yeni oyun"
+
+msgid "Game Room"
+msgstr "Oyun Odası"
+
+msgid "Play Okey, 101 Okey or chess at the 3D tables with your friends."
+msgstr "Arkadaşlarınla 3D masalarda Okey, 101 Okey veya satranç oyna."
+
+msgid "Requires Server Level 1"
+msgstr "Sunucu seviyesi 1 olmalı"

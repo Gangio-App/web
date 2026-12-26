@@ -16589,3 +16589,12 @@ msgstr "Ruch czarnych"
 
 msgid "New game"
 msgstr "Nowa gra"
+
+msgid "Game Room"
+msgstr "Pokój gier"
+
+msgid "Play Okey, 101 Okey or chess at the 3D tables with your friends."
+msgstr "Zagraj ze znajomymi w Okey, 101 Okey lub szachy przy stołach 3D."
+
+msgid "Requires Server Level 1"
+msgstr "Wymagany poziom 1 serwera"

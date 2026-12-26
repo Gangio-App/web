@@ -3,7 +3,7 @@ import { For, Show, createSignal, onMount } from "solid-js";
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
 
-import { roomTheme, setRoomTheme } from "@revolt/common/lib/gangio";
+import { roomTheme, setRoomTheme, serverBoostLevel } from "@revolt/common/lib/gangio";
 import { DEFAULT_ROOM, ROOM_THEMES, isRoomTheme } from "@revolt/rtc/room/themes";
 import type { RoomTheme } from "@revolt/rtc/room/types";
 import { useState } from "@revolt/state";
@@ -24,6 +24,7 @@ export default function VoiceRoomSettings(props: ChannelSettingsProps) {
   const [current, setCurrent] = createSignal<RoomTheme>(DEFAULT_ROOM);
   const [saving, setSaving] = createSignal<RoomTheme>();
   const [error, setError] = createSignal("");
+  const locked = (th: RoomTheme) => th === "gameroom" && serverBoostLevel(props.channel.serverId) < 1;
   const canPick = () => !!props.channel.server?.havePermission("ManageServer");
 
   onMount(() => {
@@ -33,7 +34,7 @@ export default function VoiceRoomSettings(props: ChannelSettingsProps) {
   });
 
   async function pick(th: RoomTheme) {
-    if (th === current() || !canPick()) return;
+    if (th === current() || !canPick() || locked(th)) return;
     setSaving(th);
     setError("");
     try {
@@ -48,6 +49,8 @@ export default function VoiceRoomSettings(props: ChannelSettingsProps) {
 
   function info(th: RoomTheme) {
     switch (th) {
+      case "gameroom":
+        return { name: t`Game Room`, text: t`Play Okey, 101 Okey or chess at the 3D tables with your friends.`, icon: "sports_esports" };
       case "cinema":
         return { name: t`Cinema`, text: t`Recliners on steps, a stage, a snack bar and lights you can switch. When someone shares their screen, the film lights up the room. Whoever stands on the stage is heard by everyone.`, icon: "theaters" };
       case "rooftop":
@@ -76,16 +79,17 @@ export default function VoiceRoomSettings(props: ChannelSettingsProps) {
               type="button"
               class="room"
               data-on={current() === th ? "" : undefined}
-              disabled={!canPick() || !!saving()}
+              disabled={!canPick() || !!saving() || locked(th)}
               onClick={() => pick(th)}
             >
               <span class="preview" data-room={th}>
-                <img src={`/rooms/view-${th}.webp`} alt="" loading="lazy" onError={(e) => e.currentTarget.remove()} />
+                <img src={th === "gameroom" ? "/rooms/view-gameroom.png" : `/rooms/view-${th}.webp`} alt="" loading="lazy" onError={(e) => e.currentTarget.remove()} />
                 <Symbol size={32}>{info(th).icon}</Symbol>
               </span>
               <span class="text">
                 <strong>{info(th).name}</strong>
                 <span>{info(th).text}</span>
+                <Show when={locked(th)}><strong><Trans>Requires Server Level 1</Trans></strong></Show>
               </span>
               <Show when={current() === th}>
                 <span class="check">

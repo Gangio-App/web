@@ -16589,3 +16589,12 @@ msgstr "Ход чёрных"
 
 msgid "New game"
 msgstr "Новая игра"
+
+msgid "Game Room"
+msgstr "Игровая комната"
+
+msgid "Play Okey, 101 Okey or chess at the 3D tables with your friends."
+msgstr "Играйте с друзьями в Окей, 101 Окей или шахматы за 3D-столами."
+
+msgid "Requires Server Level 1"
+msgstr "Требуется 1-й уровень сервера"

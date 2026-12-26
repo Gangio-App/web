@@ -16589,3 +16589,12 @@ msgstr "Schwarz am Zug"
 
 msgid "New game"
 msgstr "Neues Spiel"
+
+msgid "Game Room"
+msgstr "Spielzimmer"
+
+msgid "Play Okey, 101 Okey or chess at the 3D tables with your friends."
+msgstr "Spiele mit Freunden Okey, 101 Okey oder Schach an den 3D-Tischen."
+
+msgid "Requires Server Level 1"
+msgstr "Server-Level 1 erforderlich"

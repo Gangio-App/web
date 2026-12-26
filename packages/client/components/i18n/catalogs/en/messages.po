@@ -17522,3 +17522,12 @@ msgstr "Black's turn"
 
 msgid "New game"
 msgstr "New game"
+
+msgid "Game Room"
+msgstr "Game Room"
+
+msgid "Play Okey, 101 Okey or chess at the 3D tables with your friends."
+msgstr "Play Okey, 101 Okey or chess at the 3D tables with your friends."
+
+msgid "Requires Server Level 1"
+msgstr "Requires Server Level 1"
