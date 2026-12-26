@@ -7,9 +7,9 @@
 export type BotScopeInfo = {
   /** Scope key stored on the bot */
   key: string;
-  /** Short name shown to people */
+  /** Short name shown to people. Also the message id in the catalog. */
   title: string;
-  /** What the scope lets the bot do */
+  /** What the scope lets the bot do. Also the message id in the catalog. */
   description: string;
 };
 

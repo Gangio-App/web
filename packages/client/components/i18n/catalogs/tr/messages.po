@@ -16987,3 +16987,183 @@ msgstr "Botlar Gangio tarafından doğrulanmaz."
 #: components/modal/modals/AddBot.tsx
 msgid "Adding a bot gives it no permissions. A server admin must give it a role."
 msgstr "Bir bot eklemek ona izin vermez. Bir sunucu yöneticisi ona rol vermelidir."
+
+#: components/common/lib/botScopes.ts
+msgid "Manage server"
+msgstr "Sunucuyu yönet"
+
+#: components/common/lib/botScopes.ts
+msgid "Edit the server's name, icon and other settings"
+msgstr "Sunucunun adını, simgesini ve diğer ayarlarını düzenle"
+
+#: components/common/lib/botScopes.ts
+msgid "Manage permissions"
+msgstr "İzinleri yönet"
+
+#: components/common/lib/botScopes.ts
+msgid "Manage roles"
+msgstr "Rolleri yönet"
+
+#: components/common/lib/botScopes.ts
+msgid "Create, edit and delete server roles"
+msgstr "Sunucu rollerini oluştur, düzenle ve sil"
+
+#: components/common/lib/botScopes.ts
+msgid "Manage customisation"
+msgstr "Özelleştirmeyi yönet"
+
+#: components/common/lib/botScopes.ts
+msgid "Create and edit server emoji"
+msgstr "Sunucu emojilerini oluştur ve düzenle"
+
+#: components/common/lib/botScopes.ts
+msgid "Kick members"
+msgstr "Üyeleri at"
+
+#: components/common/lib/botScopes.ts
+msgid "Remove lower-ranking members from the server"
+msgstr "Daha düşük rütbeli üyeleri sunucudan çıkar"
+
+#: components/common/lib/botScopes.ts
+msgid "Ban members"
+msgstr "Üyeleri yasakla"
+
+#: components/common/lib/botScopes.ts
+msgid "Timeout members"
+msgstr "Üyeleri zaman aşımına al"
+
+#: components/common/lib/botScopes.ts
+msgid "Stop lower-ranking members from speaking for a time"
+msgstr "Daha düşük rütbeli üyelerin bir süre konuşmasını engelle"
+
+#: components/common/lib/botScopes.ts
+msgid "Assign roles"
+msgstr "Rol ata"
+
+#: components/common/lib/botScopes.ts
+msgid "Give lower-ranked roles to other members"
+msgstr "Diğer üyelere daha düşük rütbeli roller ver"
+
+#: components/common/lib/botScopes.ts
+msgid "Manage nicknames"
+msgstr "Takma adları yönet"
+
+#: components/common/lib/botScopes.ts
+msgid "View channels"
+msgstr "Kanalları gör"
+
+#: components/common/lib/botScopes.ts
+msgid "See channels on the server"
+msgstr "Sunucudaki kanalları gör"
+
+#: components/common/lib/botScopes.ts
+msgid "Read message history"
+msgstr "Mesaj geçmişini oku"
+
+#: components/common/lib/botScopes.ts
+msgid "Send messages"
+msgstr "Mesaj gönder"
+
+#: components/common/lib/botScopes.ts
+msgid "Manage messages"
+msgstr "Mesajları yönet"
+
+#: components/common/lib/botScopes.ts
+msgid "Manage webhooks"
+msgstr "Webhook'ları yönet"
+
+#: components/common/lib/botScopes.ts
+msgid "Invite others"
+msgstr "Başkalarını davet et"
+
+#: components/common/lib/botScopes.ts
+msgid "Create invites for other people to use"
+msgstr "Başkalarının kullanabileceği davetler oluştur"
+
+#: components/common/lib/botScopes.ts
+msgid "Send embeds"
+msgstr "Gömülü içerik gönder"
+
+#: components/common/lib/botScopes.ts
+msgid "Send embedded content such as link previews"
+msgstr "Bağlantı önizlemeleri gibi gömülü içerik gönder"
+
+#: components/common/lib/botScopes.ts
+msgid "Upload files"
+msgstr "Dosya yükle"
+
+#: components/common/lib/botScopes.ts
+msgid "Send attachments and media in chat"
+msgstr "Sohbette ek ve medya gönder"
+
+#: components/common/lib/botScopes.ts
+msgid "Add reactions"
+msgstr "Tepki ekle"
+
+#: components/common/lib/botScopes.ts
+msgid "Mention everyone"
+msgstr "Herkesten bahset"
+
+#: components/common/lib/botScopes.ts
+msgid "Mention everyone and online members in the server"
+msgstr "Sunucudaki herkesten ve çevrimiçi üyelerden bahset"
+
+#: components/common/lib/botScopes.ts
+msgid "Join voice channels"
+msgstr "Sesli kanallara katıl"
+
+#: components/common/lib/botScopes.ts
+msgid "Speak in voice calls"
+msgstr "Sesli görüşmelerde konuş"
+
+#: components/common/lib/botScopes.ts
+msgid "Share video"
+msgstr "Video paylaş"
+
+#: components/common/lib/botScopes.ts
+msgid "Share camera or screen in voice calls"
+msgstr "Sesli görüşmelerde kamera veya ekran paylaş"
+
+#: components/common/lib/botScopes.ts
+msgid "Mute members"
+msgstr "Üyelerin sesini kapat"
+
+#: components/common/lib/botScopes.ts
+msgid "Mute lower-ranking members in voice calls"
+msgstr "Sesli görüşmelerde daha düşük rütbeli üyelerin sesini kapat"
+
+#: components/common/lib/botScopes.ts
+msgid "Deafen members"
+msgstr "Üyelerin kulaklığını kapat"
+
+#: components/common/lib/botScopes.ts
+msgid "Deafen lower-ranking members in voice calls"
+msgstr "Sesli görüşmelerde daha düşük rütbeli üyelerin kulaklığını kapat"
+
+#: components/common/lib/botScopes.ts
+msgid "Move members"
+msgstr "Üyeleri taşı"
+
+#: components/common/lib/botScopes.ts
+msgid "Message text"
+msgstr "Mesaj metni"
+
+#: components/common/lib/botScopes.ts
+msgid "Can read what is written in the channels it can see."
+msgstr "Görebildiği kanallarda yazılanları okuyabilir."
+
+#: components/common/lib/botScopes.ts
+msgid "Member list"
+msgstr "Üye listesi"
+
+#: components/common/lib/botScopes.ts
+msgid "Can see everyone in the community, not only who is online."
+msgstr "Yalnızca çevrimiçi olanları değil, topluluktaki herkesi görebilir."
+
+#: components/common/lib/botScopes.ts
+msgid "Online status and activity"
+msgstr "Çevrimiçi durum ve etkinlik"
+
+#: components/common/lib/botScopes.ts
+msgid "Can see who is online and what they are playing or listening to."
+msgstr "Kimin çevrimiçi olduğunu ve ne oynadığını veya ne dinlediğini görebilir."

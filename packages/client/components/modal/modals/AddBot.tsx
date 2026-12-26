@@ -35,7 +35,7 @@ import { Modals } from "../types";
  * Modal to join a server
  */
 export function AddBotModal(props: DialogProps & Modals & { type: "add_bot" }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const client = useClient();
   const { showError } = useModals();
 
@@ -159,7 +159,7 @@ export function AddBotModal(props: DialogProps & Modals & { type: "add_bot" }) {
                   {(scope) => (
                     <span class="permission">
                       <Symbol size={16}>check</Symbol>
-                      {scope.title}
+                      {i18n()._(scope.title)}
                     </span>
                   )}
                 </For>
@@ -181,8 +181,8 @@ export function AddBotModal(props: DialogProps & Modals & { type: "add_bot" }) {
                     <Symbol size={20}>{scope.icon}</Symbol>
                   </span>
                   <div class="text">
-                    <strong>{scope.title}</strong>
-                    <span>{scope.description}</span>
+                    <strong>{i18n()._(scope.title)}</strong>
+                    <span>{i18n()._(scope.description)}</span>
                   </div>
                 </div>
               )}

@@ -20,7 +20,7 @@ import { UserProfileEditor } from "../profile/UserProfileEditor";
  * View a specific bot
  */
 export function ViewBot(props: { bot: Bot }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   // `bot` will never change, so we don't care about reactivity here
   // eslint-disable-next-line solid/reactivity
   const profile = createProfileResource(props.bot.user!);
@@ -160,11 +160,11 @@ export function ViewBot(props: { bot: Bot }) {
               <SettingsRow
                 icon={scope.icon}
                 tone="purple"
-                title={scope.title}
-                description={scope.description}
+                title={i18n()._(scope.title)}
+                description={i18n()._(scope.description)}
                 control={
                   <Toggle
-                    label={scope.title}
+                    label={i18n()._(scope.title)}
                     checked={props.bot.dataAccess.includes(scope.key)}
                     disabled={savingScopes()}
                     onChange={() => void toggleScope("data_access", scope.key)}
@@ -178,11 +178,11 @@ export function ViewBot(props: { bot: Bot }) {
           <For each={BOT_PERMISSION_SCOPES}>
             {(scope) => (
               <SettingsRow
-                title={scope.title}
-                description={scope.description}
+                title={i18n()._(scope.title)}
+                description={i18n()._(scope.description)}
                 control={
                   <Toggle
-                    label={scope.title}
+                    label={i18n()._(scope.title)}
                     checked={props.bot.permissions.includes(scope.key)}
                     disabled={savingScopes()}
                     onChange={() => void toggleScope("permissions", scope.key)}

@@ -17111,3 +17111,183 @@ msgstr "Bots are not verified by Gangio."
 #: components/modal/modals/AddBot.tsx
 msgid "Adding a bot gives it no permissions. A server admin must give it a role."
 msgstr "Adding a bot gives it no permissions. A server admin must give it a role."
+
+#: components/common/lib/botScopes.ts
+msgid "Manage server"
+msgstr "Manage server"
+
+#: components/common/lib/botScopes.ts
+msgid "Edit the server's name, icon and other settings"
+msgstr "Edit the server's name, icon and other settings"
+
+#: components/common/lib/botScopes.ts
+msgid "Manage permissions"
+msgstr "Manage permissions"
+
+#: components/common/lib/botScopes.ts
+msgid "Manage roles"
+msgstr "Manage roles"
+
+#: components/common/lib/botScopes.ts
+msgid "Create, edit and delete server roles"
+msgstr "Create, edit and delete server roles"
+
+#: components/common/lib/botScopes.ts
+msgid "Manage customisation"
+msgstr "Manage customisation"
+
+#: components/common/lib/botScopes.ts
+msgid "Create and edit server emoji"
+msgstr "Create and edit server emoji"
+
+#: components/common/lib/botScopes.ts
+msgid "Kick members"
+msgstr "Kick members"
+
+#: components/common/lib/botScopes.ts
+msgid "Remove lower-ranking members from the server"
+msgstr "Remove lower-ranking members from the server"
+
+#: components/common/lib/botScopes.ts
+msgid "Ban members"
+msgstr "Ban members"
+
+#: components/common/lib/botScopes.ts
+msgid "Timeout members"
+msgstr "Timeout members"
+
+#: components/common/lib/botScopes.ts
+msgid "Stop lower-ranking members from speaking for a time"
+msgstr "Stop lower-ranking members from speaking for a time"
+
+#: components/common/lib/botScopes.ts
+msgid "Assign roles"
+msgstr "Assign roles"
+
+#: components/common/lib/botScopes.ts
+msgid "Give lower-ranked roles to other members"
+msgstr "Give lower-ranked roles to other members"
+
+#: components/common/lib/botScopes.ts
+msgid "Manage nicknames"
+msgstr "Manage nicknames"
+
+#: components/common/lib/botScopes.ts
+msgid "View channels"
+msgstr "View channels"
+
+#: components/common/lib/botScopes.ts
+msgid "See channels on the server"
+msgstr "See channels on the server"
+
+#: components/common/lib/botScopes.ts
+msgid "Read message history"
+msgstr "Read message history"
+
+#: components/common/lib/botScopes.ts
+msgid "Send messages"
+msgstr "Send messages"
+
+#: components/common/lib/botScopes.ts
+msgid "Manage messages"
+msgstr "Manage messages"
+
+#: components/common/lib/botScopes.ts
+msgid "Manage webhooks"
+msgstr "Manage webhooks"
+
+#: components/common/lib/botScopes.ts
+msgid "Invite others"
+msgstr "Invite others"
+
+#: components/common/lib/botScopes.ts
+msgid "Create invites for other people to use"
+msgstr "Create invites for other people to use"
+
+#: components/common/lib/botScopes.ts
+msgid "Send embeds"
+msgstr "Send embeds"
+
+#: components/common/lib/botScopes.ts
+msgid "Send embedded content such as link previews"
+msgstr "Send embedded content such as link previews"
+
+#: components/common/lib/botScopes.ts
+msgid "Upload files"
+msgstr "Upload files"
+
+#: components/common/lib/botScopes.ts
+msgid "Send attachments and media in chat"
+msgstr "Send attachments and media in chat"
+
+#: components/common/lib/botScopes.ts
+msgid "Add reactions"
+msgstr "Add reactions"
+
+#: components/common/lib/botScopes.ts
+msgid "Mention everyone"
+msgstr "Mention everyone"
+
+#: components/common/lib/botScopes.ts
+msgid "Mention everyone and online members in the server"
+msgstr "Mention everyone and online members in the server"
+
+#: components/common/lib/botScopes.ts
+msgid "Join voice channels"
+msgstr "Join voice channels"
+
+#: components/common/lib/botScopes.ts
+msgid "Speak in voice calls"
+msgstr "Speak in voice calls"
+
+#: components/common/lib/botScopes.ts
+msgid "Share video"
+msgstr "Share video"
+
+#: components/common/lib/botScopes.ts
+msgid "Share camera or screen in voice calls"
+msgstr "Share camera or screen in voice calls"
+
+#: components/common/lib/botScopes.ts
+msgid "Mute members"
+msgstr "Mute members"
+
+#: components/common/lib/botScopes.ts
+msgid "Mute lower-ranking members in voice calls"
+msgstr "Mute lower-ranking members in voice calls"
+
+#: components/common/lib/botScopes.ts
+msgid "Deafen members"
+msgstr "Deafen members"
+
+#: components/common/lib/botScopes.ts
+msgid "Deafen lower-ranking members in voice calls"
+msgstr "Deafen lower-ranking members in voice calls"
+
+#: components/common/lib/botScopes.ts
+msgid "Move members"
+msgstr "Move members"
+
+#: components/common/lib/botScopes.ts
+msgid "Message text"
+msgstr "Message text"
+
+#: components/common/lib/botScopes.ts
+msgid "Can read what is written in the channels it can see."
+msgstr "Can read what is written in the channels it can see."
+
+#: components/common/lib/botScopes.ts
+msgid "Member list"
+msgstr "Member list"
+
+#: components/common/lib/botScopes.ts
+msgid "Can see everyone in the community, not only who is online."
+msgstr "Can see everyone in the community, not only who is online."
+
+#: components/common/lib/botScopes.ts
+msgid "Online status and activity"
+msgstr "Online status and activity"
+
+#: components/common/lib/botScopes.ts
+msgid "Can see who is online and what they are playing or listening to."
+msgstr "Can see who is online and what they are playing or listening to."
