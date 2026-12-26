@@ -1,4 +1,4 @@
-import { For, Show, createSignal, onCleanup, splitProps } from "solid-js";
+import { For, Match, Show, Switch, createSignal, onCleanup, splitProps } from "solid-js";
 import { Portal } from "solid-js/web";
 
 import { useLingui } from "@lingui-solid/solid/macro";
@@ -162,8 +162,9 @@ function CommonUser(props: {
   // what they're sharing, e.g. "Watching YouTube"
   // eslint-disable-next-line solid/reactivity
   onCleanup(watchActivity(rest.userId));
+  const rawActivity = () => activityFor(rest.userId, client().user?.id);
   const activity = () => {
-    const a = activityFor(rest.userId, client().user?.id);
+    const a = rawActivity();
     if (!a) return undefined;
     const app = a.text;
     switch (a.kind) {
@@ -263,7 +264,28 @@ function CommonUser(props: {
         </PreviewUsername>
         <Show when={activity()}>
           <PreviewActivity title={activity()}>
-            <i class="live" />
+            <Switch fallback={<i class="live" />}>
+              <Match when={rawActivity()?.text === "3D Room"}>
+                <span class="act-ico room">
+                  <Symbol size={12}>view_in_ar</Symbol>
+                </span>
+              </Match>
+              <Match when={rawActivity()?.kind === "playing"}>
+                <span class="act-ico game">
+                  <Symbol size={12}>sports_esports</Symbol>
+                </span>
+              </Match>
+              <Match when={rawActivity()?.kind === "listening"}>
+                <span class="act-ico music">
+                  <Symbol size={12}>music_note</Symbol>
+                </span>
+              </Match>
+              <Match when={rawActivity()?.kind === "watching"}>
+                <span class="act-ico watch">
+                  <Symbol size={12}>play_circle</Symbol>
+                </span>
+              </Match>
+            </Switch>
             {activity()}
           </PreviewActivity>
         </Show>
@@ -503,6 +525,17 @@ const PreviewActivity = styled("span", {
       background: "#ef4444",
       boxShadow: "0 0 0 2px rgba(239, 68, 68, 0.25)",
     },
+    "& .act-ico": {
+      flexShrink: 0,
+      display: "inline-flex",
+      alignItems: "center",
+      justifyContent: "center",
+      color: "var(--md-sys-color-on-surface-variant)",
+    },
+    "& .act-ico.room": { color: "#a996ff" },
+    "& .act-ico.game": { color: "#34d399" },
+    "& .act-ico.music": { color: "#38bdf8" },
+    "& .act-ico.watch": { color: "#fbbf24" },
   },
 });
 
