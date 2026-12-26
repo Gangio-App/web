@@ -73,6 +73,7 @@ import { UserProfileMutualGroupsModal } from "./modals/UserProfileMutualGroups";
 import { UserProfileRolesModal } from "./modals/UserProfileRoles";
 import { IncomingCallModal } from "./modals/IncomingCall";
 import { RedeemCodeModal } from "./modals/RedeemCode";
+import { WishlistModal } from "./modals/Wishlist";
 import VoiceRoomModal from "./modals/VoiceRoom";
 
 /**
@@ -236,6 +237,8 @@ export function RenderModal(props: ActiveModal & { onClose: () => void }) {
       return <IncomingCallModal {...modalProps} />;
     case "redeem_code":
       return <RedeemCodeModal {...modalProps} />;
+    case "wishlist":
+      return <WishlistModal {...modalProps} />;
 
     default:
       console.error(

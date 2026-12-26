@@ -590,6 +590,56 @@ export const giftInfo = (token: string | undefined, id: string) =>
 export const claimGift = (token: string | undefined, id: string) =>
   giftCall<ShopProfile & { ok: true }>("claim", token, { id });
 
+// ---------- Wishlists ----------
+
+export interface WishlistData {
+  ids: string[];
+  items: ShopItem[];
+  owned: string[];
+  balance: number;
+}
+
+const [myWishlist, setMyWishlist] = createSignal<string[]>([]);
+export { myWishlist, setMyWishlist };
+
+async function wishlistCall<T>(path: string, token: string | undefined, body: Record<string, unknown> = {}) {
+  const res = await fetch(`/api/shop/public/wishlist/${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token, ...body }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error ?? "Request failed");
+  return data as T;
+}
+
+export const fetchWishlist = (token: string | undefined, user?: string) =>
+  wishlistCall<WishlistData>("get", token, user ? { user } : {});
+
+export async function refreshMyWishlist(token: string | undefined) {
+  if (!token) return;
+  try {
+    const data = await fetchWishlist(token);
+    setMyWishlist(data.ids ?? []);
+  } catch {
+    // ignore while offline
+  }
+}
+
+export async function toggleWishlistItem(token: string | undefined, item: string) {
+  const prev = myWishlist();
+  const has = prev.includes(item);
+  setMyWishlist(has ? prev.filter((id) => id !== item) : [...prev, item]);
+  try {
+    const res = await wishlistCall<{ saved: boolean; ids: string[] }>("toggle", token, { item });
+    setMyWishlist(res.ids ?? []);
+    return res.saved;
+  } catch (e) {
+    setMyWishlist(prev);
+    throw e;
+  }
+}
+
 // ---------- Server boosts ----------
 
 /** Boost levels (like Discord): boosts needed and emoji slots for each */

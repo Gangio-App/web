@@ -15,11 +15,13 @@ import { Dialog, DialogProps, Profile, Avatar, OverflowingText, NameGlow, UserSt
 import { ProfileEffectOverlay } from "@revolt/app/interface/ProfileEffect";
 import { ServerTag } from "@revolt/app/interface/ServerTag";
 import { useClient } from "@revolt/client";
+import { useState } from "@revolt/state";
 
 import { useModals } from "..";
 import { Modals } from "../types";
 import { BotTag } from "@revolt/app/interface/BotTag";
-import { activityFor, frameFor, privateProfileFor, liveFetch, watchActivity } from "@revolt/common/lib/gangio";
+import { ShopItemPreview } from "@revolt/app/interface/ShopItemPreview";
+import { activityFor, fetchWishlist, frameFor, privateProfileFor, liveFetch, watchActivity } from "@revolt/common/lib/gangio";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 // --- Activity types ---
@@ -90,6 +92,8 @@ export function UserProfileModal(
   const { openModal } = useModals();
   const { t } = useLingui();
   const client = useClient();
+  const state = useState();
+  const token = () => state.auth.getSession()?.token;
   const [activeTab, setActiveTab] = createSignal<TabType>("activity");
   // a game the desktop app detected (Roblox, Fortnite...): not on Steam, so it
   // comes from the shared activity instead of the query below
@@ -98,6 +102,12 @@ export function UserProfileModal(
   const [tick, setTick] = createSignal(Date.now());
   const ticker = setInterval(() => setTick(Date.now()), 30000);
   onCleanup(() => clearInterval(ticker));
+  const wishlistQuery = useQuery(() => ({
+    queryKey: ["wishlist", props.user.id],
+    queryFn: () => fetchWishlist(token(), props.user.id).catch(() => null),
+    staleTime: 30_000,
+    enabled: !props.user.bot,
+  }));
   const activityItems = (): ActivityItem[] => {
     const items: ActivityItem[] = activityQuery.data ?? [];
     const a = activityFor(props.user.id, client().user?.id);
@@ -541,6 +551,43 @@ export function UserProfileModal(
                 })}
               </BioText>
             </InfoBlock>
+
+            <Show when={wishlistQuery.data && wishlistQuery.data.items.length > 0}>
+              {(wl) => (
+                <WishlistGroup
+                  type="button"
+                  onClick={() => openModal({ type: "wishlist", user: props.user })}
+                >
+                  <div class="head">
+                    <span class="title">
+                      <Symbol size={14} fill>favorite</Symbol>
+                      <span>Wishlist</span>
+                      <span class="cnt">{wl().items.length}</span>
+                    </span>
+                    <Symbol size={16}>chevron_right</Symbol>
+                  </div>
+                  <div class="thumbs">
+                    <For each={wl().items.slice(0, 4)}>
+                      {(item) => (
+                        <div class="thumb">
+                          <ShopItemPreview
+                            item={item}
+                            user={{
+                              animatedAvatarURL: props.user.animatedAvatarURL,
+                              displayName: props.user.displayName || props.user.username,
+                            }}
+                            size="sm"
+                          />
+                        </div>
+                      )}
+                    </For>
+                    <Show when={wl().items.length > 4}>
+                      <div class="more">+{wl().items.length - 4}</div>
+                    </Show>
+                  </div>
+                </WishlistGroup>
+              )}
+            </Show>
 
             <Show when={!props.user.self}>
               <Profile.Note userId={props.user.id} />
@@ -1430,5 +1477,87 @@ const ServerIconWrap = styled("div", {
       background: "var(--md-sys-color-surface-container)",
     },
     "& .seal[data-official]": { color: "var(--md-sys-color-primary)" },
+  },
+});
+
+const WishlistGroup = styled("button", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "10px",
+    width: "100%",
+    padding: "12px",
+    borderRadius: "14px",
+    border: "none",
+    cursor: "pointer",
+    textAlign: "left",
+    color: "var(--md-sys-color-on-surface)",
+    background: "color-mix(in srgb, var(--md-sys-color-on-surface) 4%, var(--md-sys-color-surface-container))",
+    boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent)",
+    transition: "background 0.15s, box-shadow 0.15s, transform 0.15s",
+    _hover: {
+      background: "color-mix(in srgb, #f472b6 9%, var(--md-sys-color-surface-container))",
+      boxShadow: "inset 0 0 0 1px rgba(244, 114, 182, 0.35)",
+      transform: "translateY(-1px)",
+    },
+    "& .head": {
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      width: "100%",
+      color: "var(--md-sys-color-on-surface-variant)",
+    },
+    "& .title": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "6px",
+      fontSize: "12px",
+      fontWeight: 800,
+      letterSpacing: "0.04em",
+      textTransform: "uppercase",
+      color: "#f472b6",
+    },
+    "& .cnt": {
+      minWidth: "18px",
+      height: "18px",
+      padding: "0 6px",
+      borderRadius: "999px",
+      display: "inline-flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontSize: "11px",
+      fontWeight: 800,
+      color: "var(--md-sys-color-on-surface)",
+      background: "rgba(255, 255, 255, 0.08)",
+    },
+    "& .thumbs": {
+      display: "flex",
+      alignItems: "center",
+      gap: "8px",
+      overflow: "hidden",
+    },
+    "& .thumb": {
+      flexShrink: 0,
+      width: "56px",
+      height: "56px",
+      borderRadius: "10px",
+      display: "grid",
+      placeItems: "center",
+      overflow: "hidden",
+      background: "rgba(0, 0, 0, 0.24)",
+      boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.07)",
+    },
+    "& .more": {
+      flexShrink: 0,
+      width: "40px",
+      height: "56px",
+      borderRadius: "10px",
+      display: "grid",
+      placeItems: "center",
+      fontSize: "12px",
+      fontWeight: 800,
+      color: "var(--md-sys-color-on-surface-variant)",
+      background: "rgba(255, 255, 255, 0.06)",
+    },
   },
 });

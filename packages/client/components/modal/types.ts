@@ -412,4 +412,8 @@ export type Modals =
   | {
       type: "redeem_code";
       onRedeemed?: () => void;
+    }
+  | {
+      type: "wishlist";
+      user: User;
     };

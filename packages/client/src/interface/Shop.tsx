@@ -25,8 +25,11 @@ import {
   claimQuest,
   fetchQuests,
   fetchShop,
+  myWishlist,
   refreshFrames,
+  refreshMyWishlist,
   refreshNames,
+  toggleWishlistItem,
   setLocalFrame,
   setLocalPlate,
   refreshNameplates,
@@ -178,6 +181,11 @@ export function Shop() {
     if (!restored || !client().user) return;
     try { sessionStorage.setItem(cartKey(), JSON.stringify(items.map(i => i.id))); } catch {}
   });
+  createEffect(() => {
+    const tk = token();
+    if (tk) void refreshMyWishlist(tk);
+  });
+
   const [quests, { mutate: setQuests, refetch: refetchQuests }] = createResource(() =>
     fetchQuests(token()).catch(() => [] as Quest[]),
   );
@@ -485,31 +493,50 @@ export function Shop() {
         data-wide={props.wide ? "" : undefined}
         style={{ "animation-delay": `${Math.min(props.index, 12) * 35}ms` }}
       >
-        <button class="stage" onClick={() => details(props.item)} aria-label={props.item.name}>
-          <span class="art">{props.preview}</span>
-          <Show when={hasEmote()}>
-            <span class="chip emote-chip">
-              <Symbol size={12} fill>auto_awesome</Symbol>
-              <Trans>Special emote</Trans>
-            </span>
+        <div class="stage-wrap">
+          <button class="stage" onClick={() => details(props.item)} aria-label={props.item.name}>
+            <span class="art">{props.preview}</span>
+            <Show when={hasEmote()}>
+              <span class="chip emote-chip">
+                <Symbol size={12} fill>auto_awesome</Symbol>
+                <Trans>Special emote</Trans>
+              </span>
+            </Show>
+            <Show when={!owned() && props.item.is_new}>
+              <span class="chip new-chip">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2L14.6 8.9L21.5 11.5L14.6 14.1L12 21L9.4 14.1L2.5 11.5L9.4 8.9L12 2Z" />
+                </svg>
+                <Trans>New</Trans>
+              </span>
+            </Show>
+            <Show when={owned()}>
+              <span class="chip">
+                <Show when={props.equipped} fallback={<Trans>Owned</Trans>}>
+                  <Symbol size={13} fill>check_circle</Symbol>
+                  <Trans>Wearing</Trans>
+                </Show>
+              </span>
+            </Show>
+          </button>
+          <Show when={!owned()}>
+            <button
+              type="button"
+              class="wish-btn"
+              data-on={myWishlist().includes(props.item.id) ? "" : undefined}
+              aria-label="Wishlist"
+              title="Wishlist"
+              onClick={(e) => {
+                e.stopPropagation();
+                void toggleWishlistItem(token(), props.item.id).catch((err) =>
+                  say((err as Error).message, true),
+                );
+              }}
+            >
+              <Symbol size={16} fill={myWishlist().includes(props.item.id)}>favorite</Symbol>
+            </button>
           </Show>
-          <Show when={!owned() && props.item.is_new}>
-            <span class="chip new-chip">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M12 2L14.6 8.9L21.5 11.5L14.6 14.1L12 21L9.4 14.1L2.5 11.5L9.4 8.9L12 2Z" />
-              </svg>
-              <Trans>New</Trans>
-            </span>
-          </Show>
-          <Show when={owned()}>
-            <span class="chip">
-              <Show when={props.equipped} fallback={<Trans>Owned</Trans>}>
-                <Symbol size={13} fill>check_circle</Symbol>
-                <Trans>Wearing</Trans>
-              </Show>
-            </span>
-          </Show>
-        </button>
+        </div>
         <div class="body">
           <span class="name">{props.item.name}</span>
           <span class="price">
@@ -2044,6 +2071,42 @@ const Card = styled("div", {
       letterSpacing: "0.02em",
     },
     "& .chip.emote-chip": { left: "auto", right: "12px", color: "#fff", background: "#7c5cff" },
+    "& .stage-wrap": { position: "relative", display: "contents" },
+    "& .wish-btn": {
+      position: "absolute",
+      top: "12px",
+      right: "12px",
+      zIndex: 3,
+      width: "30px",
+      height: "30px",
+      borderRadius: "50%",
+      border: "none",
+      display: "grid",
+      placeItems: "center",
+      cursor: "pointer",
+      color: "rgba(255, 255, 255, 0.72)",
+      background: "rgba(10, 12, 20, 0.56)",
+      backdropFilter: "blur(6px)",
+      boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.12)",
+      opacity: 0,
+      transform: "scale(0.9)",
+      transition: "opacity 0.15s, transform 0.15s, color 0.15s, background 0.15s",
+      _hover: { color: "#f472b6", background: "rgba(244, 114, 182, 0.18)" },
+      "&[data-on]": {
+        opacity: 1,
+        transform: "scale(1)",
+        color: "#f472b6",
+        background: "rgba(244, 114, 182, 0.22)",
+        boxShadow: "inset 0 0 0 1px rgba(244, 114, 182, 0.45)",
+      },
+    },
+    "&:hover .wish-btn, &:has(.chip.emote-chip) .wish-btn": {
+      opacity: 1,
+      transform: "scale(1)",
+    },
+    "&:has(.chip.emote-chip) .wish-btn": {
+      top: "40px",
+    },
     "& .body": { position: "relative", display: "flex", flexDirection: "column", gap: "2px", padding: "4px 16px 16px" },
     "& .name": {
       fontSize: "18px",
