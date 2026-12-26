@@ -4,6 +4,10 @@ import { createEffect, createMemo, Match, Show, Switch, createSignal, onCleanup,
 const VoiceRoom = lazy(() => import("@revolt/rtc/room/VoiceRoom"));
 /** Chess in the call */
 const ChessStage = lazy(() => import("@revolt/rtc/chess/ChessStage"));
+/** Normal channel chat in fullscreen (lazy to avoid circular imports) */
+const FullscreenChat = lazy(() =>
+  import("./FullscreenChat").then((m) => ({ default: m.FullscreenChat })),
+);
 
 /**
  * Grid or room. Every call starts on the grid; the room only opens when you
@@ -31,7 +35,7 @@ import { isLocal, type TrackReferenceOrPlaceholder } from "@livekit/components-c
 import { css, cva } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
-import { DraftMessages, Messages, StreamContextMenu, UserContextMenu } from "@revolt/app";
+import { StreamContextMenu, UserContextMenu } from "@revolt/app";
 import { frameFor } from "@revolt/common/lib/gangio";
 import { outgoing } from "@revolt/rtc/ringing";
 import { useClient } from "@revolt/client";
@@ -43,7 +47,6 @@ import { roomView, setRoomView } from "@revolt/rtc/room/view";
 import { activityFor, setMyActivity } from "@revolt/common/lib/gangio";
 import { Avatar, IconButton } from "@revolt/ui/components/design";
 import { Tooltip } from "../../../floating/Tooltip";
-import { TypingIndicator } from "../../messaging/composition/TypingIndicator";
 import { OverflowingText } from "@revolt/ui/components/utils";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
@@ -57,12 +60,6 @@ import { CallingStage } from "./CallingStage";
 import type { StageChat } from "./VoiceCallCard";
 
 import { Channel } from "stoat.js";
-
-const MessageComposition = lazy(() =>
-  import("../../../../../../src/interface/channels/text/Composition").then((m) => ({
-    default: m.MessageComposition,
-  })),
-);
 
 const WATCH_TOPIC = "gangio.watch";
 const watchEnc = new TextEncoder();
@@ -797,139 +794,6 @@ function useFullscreenAutoHide(containerRef: () => HTMLDivElement | undefined) {
 }
 
 /**
- * Normal channel chat panel for fullscreen mode
- */
-function FullscreenChat(props: { channel: Channel; onClose: () => void }) {
-  const client = useClient();
-  const { t } = useLingui();
-  let jumpToBottomRef: ((nearby?: string) => void) | undefined;
-
-  return (
-    <ChatContainer
-      onClick={(e: MouseEvent) => e.stopPropagation()}
-      onDblClick={(e: MouseEvent) => e.stopPropagation()}
-      onKeyDown={(e: KeyboardEvent) => e.stopPropagation()}
-    >
-      <ChatHeader>
-        <Symbol size={18}>chat</Symbol>
-        <ChatTitle>{props.channel.name || t`Chat`}</ChatTitle>
-        <button
-          type="button"
-          class="close-btn"
-          aria-label={t`Close chat`}
-          onClick={props.onClose}
-        >
-          <Symbol size={18}>close</Symbol>
-        </button>
-      </ChatHeader>
-      <ChatMessages>
-        <Messages
-          channel={props.channel}
-          lastReadId={() => undefined}
-          highlightedMessageId={() => undefined}
-          clearHighlightedMessage={() => {}}
-          jumpToBottomRef={(fn) => (jumpToBottomRef = fn)}
-          pendingMessages={(pendingProps) => (
-            <DraftMessages
-              channel={props.channel}
-              tail={pendingProps.tail}
-              sentIds={pendingProps.ids}
-            />
-          )}
-          typingIndicator={
-            <TypingIndicator
-              users={props.channel.typing}
-              ownId={client().user!.id}
-            />
-          }
-        />
-      </ChatMessages>
-      <ChatComposer>
-        <Suspense>
-          <MessageComposition
-            channel={props.channel}
-            onMessageSend={() => jumpToBottomRef?.()}
-          />
-        </Suspense>
-      </ChatComposer>
-    </ChatContainer>
-  );
-}
-
-const ChatContainer = styled("div", {
-  base: {
-    width: "360px",
-    maxWidth: "42vw",
-    height: "100%",
-    flexShrink: 0,
-    background: "var(--gangio-chat, #16181f)",
-    borderLeft: "1px solid rgba(255, 255, 255, 0.08)",
-    display: "flex",
-    flexDirection: "column",
-    zIndex: 30,
-    color: "var(--md-sys-color-on-surface)",
-  },
-});
-
-const ChatHeader = styled("div", {
-  base: {
-    flexShrink: 0,
-    height: "48px",
-    padding: "0 14px",
-    borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
-    display: "flex",
-    alignItems: "center",
-    gap: "8px",
-    color: "var(--md-sys-color-on-surface)",
-    "& .close-btn": {
-      marginLeft: "auto",
-      width: "28px",
-      height: "28px",
-      borderRadius: "8px",
-      border: "none",
-      display: "grid",
-      placeItems: "center",
-      cursor: "pointer",
-      color: "var(--md-sys-color-on-surface-variant)",
-      background: "transparent",
-      _hover: {
-        color: "var(--md-sys-color-on-surface)",
-        background: "rgba(255, 255, 255, 0.08)",
-      },
-    },
-  },
-});
-
-const ChatTitle = styled("div", {
-  base: {
-    fontWeight: 700,
-    fontSize: "14px",
-    minWidth: 0,
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    whiteSpace: "nowrap",
-  },
-});
-
-const ChatMessages = styled("div", {
-  base: {
-    position: "relative",
-    flex: 1,
-    minHeight: 0,
-    display: "flex",
-    flexDirection: "column",
-    overflow: "hidden",
-  },
-});
-
-const ChatComposer = styled("div", {
-  base: {
-    flexShrink: 0,
-    paddingTop: "4px",
-  },
-});
-
-/**
  * Shown when the track source is a camera or placeholder
  */
 function UserTile() {
@@ -1146,7 +1010,9 @@ function UserTile() {
       </div>
 
       <Show when={isFullscreen() && isChatOpen() && voice.channel()}>
-        <FullscreenChat channel={voice.channel()!} onClose={() => setIsChatOpen(false)} />
+        <Suspense>
+          <FullscreenChat channel={voice.channel()!} onClose={() => setIsChatOpen(false)} />
+        </Suspense>
       </Show>
     </div>
   );
@@ -1643,7 +1509,9 @@ function ScreenshareTile() {
       </div>
 
       <Show when={isFullscreen() && isChatOpen() && voice.channel()}>
-        <FullscreenChat channel={voice.channel()!} onClose={() => setIsChatOpen(false)} />
+        <Suspense>
+          <FullscreenChat channel={voice.channel()!} onClose={() => setIsChatOpen(false)} />
+        </Suspense>
       </Show>
     </div>
   );
