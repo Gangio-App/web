@@ -192,6 +192,7 @@ const Config: SettingsConfiguration<{ server: Server }> = {
               keywords: t`email password username two-factor 2fa mfa delete disable`,
               sections: [
                 { id: "info", title: <Trans>Account info</Trans> },
+                { id: "health", title: <Trans>Account health</Trans> },
                 { id: "security", title: <Trans>Password & security</Trans> },
                 { id: "status", title: <Trans>Account status</Trans> },
               ],

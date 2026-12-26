@@ -1,3 +1,4 @@
+import { AccountHealth } from "./AccountHealth";
 import { Match, Show, Switch, createMemo, createSignal } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
@@ -41,6 +42,7 @@ export function MyAccount() {
       <SettingsSection id="info" title={<Trans>Account info</Trans>}>
         <EditAccount />
       </SettingsSection>
+      <AccountHealth />
       <SettingsSection
         id="security"
         title={<Trans>Password & security</Trans>}

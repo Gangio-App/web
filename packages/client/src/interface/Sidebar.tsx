@@ -102,8 +102,7 @@ export const Sidebar = (props: {
       />
       <Show
         when={
-          props.mobile || state.layout.getSectionState(LAYOUT_SECTIONS.PRIMARY_SIDEBAR, true) &&
-          !location.pathname.startsWith("/discover")
+          props.mobile || state.layout.getSectionState(LAYOUT_SECTIONS.PRIMARY_SIDEBAR, true)
         }
       >
         <div data-channel-column="" onClick={e => {
@@ -118,7 +117,7 @@ export const Sidebar = (props: {
         </div>
       </Show>
     </div>
-    <Show when={props.mobile || (state.layout.getSectionState(LAYOUT_SECTIONS.PRIMARY_SIDEBAR, true) && !location.pathname.startsWith("/discover"))}>
+    <Show when={props.mobile || (state.layout.getSectionState(LAYOUT_SECTIONS.PRIMARY_SIDEBAR, true))}>
           <div data-account-dock="" style={{ "flex-shrink": 0, "min-width": 0, contain: "inline-size" }}>
             <UserPanel />
           </div>

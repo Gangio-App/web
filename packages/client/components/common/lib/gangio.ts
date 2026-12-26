@@ -1720,3 +1720,22 @@ export const chessTournamentStart = async (token: string | undefined, tournament
   (await socialCall<TourRes>("chess/tournament/start", token, { tournament })).tournament;
 export const chessTournamentCancel = async (token: string | undefined, tournament: string) =>
   (await socialCall<TourRes>("chess/tournament/cancel", token, { tournament })).tournament;
+
+export interface HealthCase {
+  _id: string;
+  level: number;
+  category: string;
+  reason: string;
+  restrictions: string[];
+  createdAt: string;
+  updatedAt: string;
+  expiresAt?: string;
+  closedAt?: string;
+  outcome?: string;
+  appeal?: {state: string; response?: string};
+}
+
+export const healthHistory = (token: string, latest = false) =>
+  socialCall<{ history: HealthCase[] }>("health", token, { latest });
+export const appealHealth = (token: string | undefined, caseId: string, text: string) =>
+  socialCall("health/appeal", token, { caseId, text });

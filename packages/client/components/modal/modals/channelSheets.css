@@ -1,0 +1,20 @@
+.channel-picker,.channel-summary{color:var(--md-sys-color-on-surface);min-width:0;overflow-wrap:anywhere}
+.channel-picker{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+.channel-picker .picker-search,.channel-picker button,.channel-summary button,.channel-summary header,.channel-glyph{display:flex;align-items:center;gap:10px}
+.channel-picker .picker-search{border-radius:13px;border:1px solid var(--gangio-divider);background:var(--md-sys-color-surface-container-low);color:var(--md-sys-color-on-surface-variant);padding:0 12px}
+.channel-picker .picker-search:focus-within{border-color:var(--md-sys-color-primary);box-shadow:0 0 0 3px #8968ff20}
+.channel-picker input[type=search]{border:0;outline:none;background:none;color:inherit;min-width:0;flex:1;height:40px;font:inherit;font-size:14px}
+.channel-picker .picker-options{display:grid;gap:4px;max-height:144px;overflow:auto;scrollbar-width:thin}
+.channel-picker button,.channel-summary button{background:transparent;color:inherit;border:0;border-radius:12px;padding:10px;font:inherit;font-weight:600;font-size:14px;cursor:pointer;transition:background .15s}
+.channel-picker button{width:100%;text-align:left;min-width:0}
+.channel-picker button>span:nth-child(2){flex:1;overflow-wrap:anywhere}
+.channel-picker button:hover,.channel-summary button:hover{background:var(--gangio-row-selected)}
+.channel-picker button[aria-pressed=true]{background:#8460ff24;color:var(--md-sys-color-primary);box-shadow:inset 0 0 0 1px #906aff42}
+.channel-picker small{padding:10px;color:var(--md-sys-color-on-surface-variant)}
+.channel-summary{width:min(440px,94vw);background:var(--md-sys-color-surface-container-low);border-radius:26px;overflow:hidden}
+.channel-summary header{padding:20px;background:linear-gradient(115deg,#845cff22,transparent);border-bottom:1px solid var(--gangio-divider)}
+.channel-glyph{justify-content:center;flex:none;width:46px;height:46px;border-radius:15px;background:#8968ff26;color:var(--md-sys-color-primary)}
+.channel-summary h2{margin:0;font-size:20px;font-weight:750;line-height:1.25}
+.channel-summary small{color:var(--md-sys-color-on-surface-variant);font-size:13px}
+.channel-summary button{margin-left:auto}
+.channel-topic{padding:22px;max-height:55dvh;overflow:auto;line-height:1.55}

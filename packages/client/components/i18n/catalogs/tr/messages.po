@@ -17167,3 +17167,132 @@ msgstr "Çevrimiçi durum ve etkinlik"
 #: components/common/lib/botScopes.ts
 msgid "Can see who is online and what they are playing or listening to."
 msgstr "Kimin çevrimiçi olduğunu ve ne oynadığını veya ne dinlediğini görebilir."
+
+msgid "This account has been deleted."
+msgstr "Bu hesap silindi."
+
+msgid "This account is banned from Gangio."
+msgstr "Bu hesap Gangio’dan yasaklandı."
+
+msgid "This account is suspended."
+msgstr "Bu hesap askıya alındı."
+
+msgid "Account health"
+msgstr "Hesap sağlığı"
+
+msgid "Age group"
+msgstr "Yaş grubu"
+
+msgid "Adult (18+)"
+msgstr "Yetişkin (18+)"
+
+msgid "Teen (13–17)"
+msgstr "Genç (13–17)"
+
+msgid "Under 13"
+msgstr "13 yaş altı"
+
+msgid "Unavailable"
+msgstr "Bilgi alınamadı"
+
+msgid "Based on your birthday. Only you can see your age group here."
+msgstr "Doğum tarihine göre belirlenir. Buradaki yaş grubunu yalnızca sen görebilirsin."
+
+msgid "Account standing"
+msgstr "Hesap durumu"
+
+msgid "All good"
+msgstr "Sorun yok"
+
+msgid "Limited"
+msgstr "Kısıtlı"
+
+msgid "Very limited"
+msgstr "Çok kısıtlı"
+
+msgid "At risk"
+msgstr "Risk altında"
+
+msgid "Suspended"
+msgstr "Askıda"
+
+msgid "Banned"
+msgstr "Yasaklı"
+
+msgid "Deleted"
+msgstr "Silindi"
+
+msgid "Your account has a platform restriction."
+msgstr "Hesabında Gangio genelinde bir kısıtlama var."
+
+msgid "No active platform restrictions."
+msgstr "Hesabında aktif bir kısıtlama yok."
+
+msgid "This reflects your Gangio account. Individual server bans and timeouts are separate."
+msgstr "Bu durum Gangio hesabın için geçerlidir. Sunuculardaki yasaklar ve susturmalar ayrı değerlendirilir."
+
+msgid "Community Guidelines"
+msgstr "Topluluk Kuralları"
+
+msgid "Non-friend DMs"
+msgstr "Arkadaşın olmayanlara özel mesaj gönderme"
+
+msgid "Creating invites"
+msgstr "Davet oluşturma"
+
+msgid "Creating servers"
+msgstr "Sunucu oluşturma"
+
+msgid "Sending messages"
+msgstr "Mesaj gönderme"
+
+msgid "Appeal pending"
+msgstr "İtiraz inceleniyor"
+
+msgid "Appeal accepted"
+msgstr "İtiraz kabul edildi"
+
+msgid "Appeal rejected"
+msgstr "İtiraz reddedildi"
+
+msgid "Lifted"
+msgstr "Kaldırıldı"
+
+msgid "Harassment"
+msgstr "Taciz"
+
+msgid "Warning"
+msgstr "Uyarı"
+
+msgid "Case history"
+msgstr "İhlal geçmişi"
+
+msgid "No cases on record."
+msgstr "Kayıtlı ihlal yok."
+
+msgid "Ends"
+msgstr "Bitiş"
+
+msgid "Until lifted"
+msgstr "Kaldırılana kadar"
+
+msgid "Restricted actions"
+msgstr "Kısıtlanan işlemler"
+
+msgid "Appeal this decision"
+msgstr "Bu karara itiraz et"
+
+msgid "Tell us why we should review this decision."
+msgstr "Bu kararı neden incelememiz gerektiğini açıkla."
+
+msgid "Submit appeal"
+msgstr "İtirazı gönder"
+
+msgid "Could not submit appeal. Try again."
+msgstr "İtiraz gönderilemedi. Tekrar dene."
+
+msgid "Gangio Safety"
+msgstr "Gangio Güvenlik"
+
+msgid "Screen sharing"
+msgstr "Ekran paylaşımı"

@@ -13,3 +13,5 @@ h3{margin:28px 0 0}
 h3+p{margin-top:4px}
 @media(max-width:850px){header b{display:none}header{gap:10px;flex-wrap:wrap}header img{width:98px}header .cta{font-size:14px;padding:.5em .85em}nav{flex-wrap:wrap;position:static}nav a{font-size:14px;padding:.5em .7em}article h1{font-size:clamp(34px,7vw,54px)}}
 @media(max-width:520px){header img{width:84px}header .locale #language{min-width:0;width:auto;padding:6px 9px;gap:4px;font-size:14px}header #language svg:first-child{display:none}.hero{width:25%}main{margin-top:24px;gap:22px}}
+
+#permissions{scroll-margin:32px}.scopes{border-radius:16px;background:#ffffff06;border:1px solid #ffffff20;overflow:hidden}.scopes div{display:grid;grid-template-columns:45% 1fr;padding:12px 16px;gap:8px}.scopes div+div{border-top:1px solid #ffffff15}.scopes dd{margin:0;color:#ddd5f7}@media(max-width:620px){.scopes div{grid-template-columns:1fr;gap:2px}}

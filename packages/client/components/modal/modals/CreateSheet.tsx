@@ -249,7 +249,7 @@ const Sheet = styled("form", {
         height: "42px",
         padding: "0 20px",
         border: "none",
-        borderRadius: "999px",
+        borderRadius: "13px",
         cursor: "pointer",
         font: "inherit",
         fontSize: "14px",
@@ -263,7 +263,7 @@ const Sheet = styled("form", {
       },
       "& .go": {
         color: "#fff",
-        background: "#10b981",
+        background: "#7956ed",
         _hover: { filter: "brightness(1.08)" },
         _disabled: { opacity: 0.4, cursor: "default", filter: "none" },
         "& span": { animation: "spin 1s linear infinite" },

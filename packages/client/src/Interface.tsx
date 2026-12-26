@@ -1,3 +1,4 @@
+import { SafetyNotice } from "@revolt/app/interface/settings/user/HealthHistory";
 import { createSignal, JSX, Match, Show, Switch, createEffect, createMemo, onCleanup, onMount } from "solid-js";
 
 import { Server, type Channel } from "stoat.js";
@@ -264,6 +265,7 @@ const Interface = (props: { children: JSX.Element }) => {
         <Show when={isLoggedIn()}>
           <DownloadBar />
           <BirthdayGate />
+          <SafetyNotice />
           <Show when={lifecycle.loadedOnce()}>
             <EmailConfirmBar />
             <TwoFactorReminder />

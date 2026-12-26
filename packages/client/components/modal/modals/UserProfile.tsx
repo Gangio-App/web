@@ -1,3 +1,4 @@
+import { AccountNotice } from "@revolt/ui/components/floating/AccountNotice";
 import { gameIconFor } from "@revolt/common/lib/gameIcons";
 import { played } from "@revolt/ui/components/features/profiles/ProfileActivity";
 import { createSignal, onMount, onCleanup, For, Show, Switch, Match } from "solid-js";
@@ -446,6 +447,7 @@ export function UserProfileModal(
               <BadgeList>
                 <Profile.Badges user={props.user} compact />
               </BadgeList>
+              <AccountNotice flags={props.user.flags} />
             </IdentitySection>
 
             {/* one row: main action, then small square buttons */}

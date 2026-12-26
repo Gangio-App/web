@@ -1,3 +1,4 @@
+import { AccountNotice } from "@revolt/ui/components/floating/AccountNotice";
 import { JSX, Match, Show, Switch, createMemo, createSignal } from "solid-js";
 
 import { useLingui } from "@lingui-solid/solid/macro";
@@ -257,6 +258,7 @@ export function UserCard(
         <Badges>
           <Profile.Badges user={props.user} compact onOpen={props.onClose} />
         </Badges>
+        <AccountNotice flags={props.user.flags} />
       </Identity>
 
       {/* Bio, activity and roles */}

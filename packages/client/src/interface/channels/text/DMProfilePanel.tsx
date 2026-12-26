@@ -1,3 +1,4 @@
+import { AccountNotice } from "@revolt/ui/components/floating/AccountNotice";
 import { createEffect, createSignal, onCleanup, Match, Show, Switch } from "solid-js";
 
 import { useLingui } from "@lingui-solid/solid/macro";
@@ -132,6 +133,7 @@ export function DMProfilePanel(props: { user: User }) {
           <GenesisIcon userId={props.user.id} size={14} />
           <ServerTag userId={props.user.id} />
         </div>
+        <AccountNotice flags={props.user.flags} />
         <div class="badges">
           <Profile.Badges user={props.user} compact />
         </div>

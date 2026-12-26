@@ -1,3 +1,4 @@
+import "./channelSheets.css";
 import { For, Show, createSignal, onMount } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
@@ -14,7 +15,7 @@ import { ChannelIconPicker } from "../../app/ChannelIconPicker";
 import { useModals } from "..";
 import { Modals } from "../types";
 
-import { Chip, Choice, CreateSheet, FieldLabel, NameField } from "./CreateSheet";
+import { Choice, CreateSheet, FieldLabel, NameField } from "./CreateSheet";
 
 type ChannelKind = "Text" | "Voice" | "Link" | "Media";
 
@@ -48,6 +49,10 @@ export function CreateChannelModal(
     setTimeout(() => input?.focus(), 50);
   });
 
+  const [categorySearch, setCategorySearch] = createSignal("");
+  const [roleSearch, setRoleSearch] = createSignal("");
+  const matches = (name:string, query:string) => name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
+  const roles = () => [...props.server.roles.entries()].filter(([,role]) => matches(role.name,roleSearch()));
   const categories = () => props.server.categories ?? [];
 
   const defaultIcon = () => {
@@ -233,7 +238,7 @@ export function CreateChannelModal(
           </div>
           <SwitchBtn
             type="button"
-            role="switch"
+            role="switch" aria-label={t`Private channel`}
             aria-checked={isPrivate()}
             data-on={isPrivate() ? "" : undefined}
             onClick={() => setIsPrivate((v) => !v)}
@@ -242,36 +247,45 @@ export function CreateChannelModal(
           </SwitchBtn>
         </PrivateRow>
         <Show when={isPrivate()}>
-          <div style={{display:"grid",gap:"8px","max-height":"150px",overflow:"auto"}}>
-            <For each={[...props.server.roles.entries()]}>{([id, role]) =>
-              <label><input type="checkbox" checked={allowedRoles().includes(id)}
-                onChange={e => setAllowedRoles(old => e.currentTarget.checked ? [...old, id] : old.filter(v => v !== id))}/> {role.name}</label>
-            }</For>
-          </div>
-        </Show>
-
-        <Show when={categories().length}>
-          <div>
-            <FieldLabel>
-              <Trans>Category</Trans>
-            </FieldLabel>
-            <Chips>
-              <Chip type="button" data-on={!category() ? "" : undefined} onClick={() => setCategory(undefined)}>
-                <Trans>None</Trans>
-              </Chip>
-              <For each={categories()}>
-                {(cat) => (
-                  <Chip
-                    type="button"
-                    data-on={category() === cat.id ? "" : undefined}
-                    onClick={() => setCategory(cat.id)}
-                  >
-                    {cat.title}
-                  </Chip>
-                )}
+          <section class="channel-picker">
+            <FieldLabel><Trans>Roles</Trans> · {allowedRoles().length}</FieldLabel>
+            <label class="picker-search"><Symbol size={18}>search</Symbol>
+              <input type="search" aria-label={t`Search roles`} placeholder={t`Search roles`} value={roleSearch()} onInput={e => setRoleSearch(e.currentTarget.value)}
+                onKeyDown={e => { if(e.key==="Enter") e.preventDefault(); }} />
+            </label>
+            <div class="picker-options">
+              <For each={roles()} fallback={<small><Trans>No roles found.</Trans></small>}>{([id, role]) =>
+                <button type="button" aria-pressed={allowedRoles().includes(id)}
+                  onClick={() => setAllowedRoles(old => old.includes(id) ? old.filter(v => v !== id) : [...old,id])}>
+                  <Symbol size={18}>shield</Symbol><span>{role.name}</span>
+                  <Symbol size={19}>{allowedRoles().includes(id) ? "check_circle" : "radio_button_unchecked"}</Symbol>
+                </button>}
               </For>
-            </Chips>
-          </div>
+            </div>
+          </section>
+        </Show>
+        <Show when={categories().length}>
+          <section class="channel-picker">
+            <FieldLabel><Trans>Category</Trans> · {categories().find(c => c.id===category())?.title ?? t`None`}</FieldLabel>
+            <label class="picker-search"><Symbol size={18}>search</Symbol>
+              <input type="search" aria-label={t`Search categories`} placeholder={t`Search categories`} value={categorySearch()} onInput={e => setCategorySearch(e.currentTarget.value)}
+                onKeyDown={e => { if(e.key==="Enter") e.preventDefault(); }} />
+            </label>
+            <div class="picker-options">
+              <Show when={!categorySearch().trim()}>
+                <button type="button" aria-pressed={!category()} onClick={() => setCategory(undefined)}>
+                  <Symbol size={18}>folder_off</Symbol><span><Trans>None</Trans></span>
+                  <Show when={!category()}><Symbol size={19}>check</Symbol></Show>
+                </button>
+              </Show>
+              <For each={categories().filter(c => matches(c.title,categorySearch()))} fallback={<small><Trans>No categories found.</Trans></small>}>
+                {cat => <button type="button" aria-pressed={category()===cat.id} onClick={() => {setCategory(cat.id); setCategorySearch("");}}>
+                  <Symbol size={18}>folder</Symbol><span>{cat.title}</span>
+                  <Show when={category()===cat.id}><Symbol size={19}>check</Symbol></Show>
+                </button>}
+              </For>
+            </div>
+          </section>
         </Show>
       </CreateSheet>
     </Dialog>
@@ -280,16 +294,6 @@ export function CreateChannelModal(
 
 const Types = styled("div", {
   base: { display: "flex", flexDirection: "column", gap: "6px" },
-});
-
-const Chips = styled("div", {
-  base: {
-    display: "flex",
-    flexWrap: "wrap",
-    gap: "6px",
-    maxHeight: "96px",
-    overflowY: "auto",
-  },
 });
 
 const NameRow = styled("div", {

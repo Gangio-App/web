@@ -1,3 +1,4 @@
+import { autoModId, BotPage } from "./BotPage";
 import "./directory.css";
 import { For, Match, Show, Switch, createEffect, createSignal, untrack, createMemo } from "solid-js";
 
@@ -40,7 +41,8 @@ export function Discover() {
   const limit = 25;
   const [sort, setSort] = createSignal("recommended");
   const [submitted, setSubmitted] = createSignal("");
-  const bots = () => location.pathname === "/discover/bots";
+  const botId = () => location.pathname.match(/^\/discover\/bots\/([^/]+)\/?$/)?.[1];
+  const bots = () => !!botId() || location.pathname === "/discover/bots";
   const sorted = createMemo(() => {
     const list = [...results()];
     if (sort() === "members") list.sort((a,b) => (b.memberCount ?? 0) - (a.memberCount ?? 0));
@@ -131,8 +133,11 @@ export function Discover() {
     }
   }
 
+  let previousTab = "";
   createEffect(() => {
     const path = location.pathname;
+    if (botId() || previousTab === path) return;
+    previousTab = path;
     if (path === "/discover/servers" || path === "/discover/bots")
       untrack(() => search(""));
   });
@@ -177,6 +182,7 @@ export function Discover() {
         }}
       >
         <div class="dc">
+          <Show when={!botId()} fallback={<BotPage id={botId()!} />}>
           <section class="dc-hero">
             <div class="dc-hero-text">
               <h1>
@@ -192,6 +198,7 @@ export function Discover() {
                   <Trans>Public bots that add music, moderation, games and more to your server.</Trans>
                 </Show>
               </p>
+              <Show when={bots()}><div class="bot-actions"><button onClick={() => navigate("/settings/bots")}><Symbol size={19}>add</Symbol><Trans>Create bot</Trans></button><a href="/developers" target="_blank" rel="noopener"><Symbol size={19}>menu_book</Symbol><Trans>Developer documentation</Trans></a></div></Show>
               <form
                 class="dc-search"
                 onSubmit={(e) => {
@@ -268,10 +275,14 @@ export function Discover() {
             </Show>
 
             <Show when={bots()}>
-              <For each={botResults()}>
+              <For each={[true,false]}>{featured => {
+                const group = createMemo(() => botResults().filter(bot => (bot.id === autoModId) === featured));
+                return <Show when={group().length}>
+                  <h2 class="bot-section">{featured ? <Trans>Featured bots</Trans> : <Trans>Community bots</Trans>}</h2>
+                  <For each={group()}>
                 {(bot) => (
-                  <article class="dc-card">
-                    <div class="dc-banner dc-banner-bot" />
+                  <article class="dc-card bot-tile">
+                    <div class="dc-banner dc-banner-bot"><Symbol size={64}>smart_toy</Symbol></div>
                     <div class="dc-body">
                       <div class="dc-icon">
                         <Show when={bot.avatar} fallback={<span>{initials(bot.username)}</span>}>
@@ -285,13 +296,16 @@ export function Discover() {
                       <Show when={bot.description}>
                         <p class="directory-description">{bot.description}</p>
                       </Show>
-                      <button class="dc-join" onClick={() => navigate(`/bot/${bot.id}`)}>
-                        <Trans>View</Trans>
+                      <Show when={bot.serverCount != null}><span class="bot-count"><Symbol size={17}>dns</Symbol>{bot.serverCount} <Trans>servers</Trans></span></Show>
+                      <button class="dc-join" onClick={() => navigate(`/discover/bots/${bot.id}`)}>
+                        <Trans>View bot</Trans>
                       </button>
                     </div>
                   </article>
                 )}
-              </For>
+                  </For>
+                </Show>;
+              }}</For>
             </Show>
 
             <Show when={!bots()}>
@@ -361,6 +375,7 @@ export function Discover() {
               </button>
             </div>
           </Show>
+          </Show>
         </div>
       </div>
     </Base>
@@ -378,6 +393,7 @@ type DiscoverServer = {
 };
 
 type DiscoverBot = {
+  serverCount?: number;
   id: string;
   username: string;
   description?: string;
