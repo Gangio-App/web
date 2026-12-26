@@ -31,7 +31,7 @@ import { VoiceCallCardPreview } from "./VoiceCallCardPreview";
 export type StageChat = {
   open: () => boolean;
   toggle: () => void;
-  unread?: () => boolean;
+  unread?: () => number;
 };
 
 type Fixed = {

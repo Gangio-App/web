@@ -45,7 +45,7 @@ import { useUser } from "@revolt/markdown/users";
 import { InRoom, useVoice } from "@revolt/rtc";
 import { roomView, setRoomView } from "@revolt/rtc/room/view";
 import { activityFor, setMyActivity } from "@revolt/common/lib/gangio";
-import { Avatar, IconButton } from "@revolt/ui/components/design";
+import { Avatar } from "@revolt/ui/components/design";
 import { OverflowingText } from "@revolt/ui/components/utils";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
@@ -173,12 +173,6 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
   });
   const challenges = () =>
     Object.values(chess()?.games() ?? {}).filter((g) => g.status === "pending" && g.opponent === selfId());
-  const myTurn = () =>
-    Object.values(chess()?.games() ?? {}).some((g) => {
-      if (g.status !== "active") return false;
-      const turn = g.fen.split(" ")[1] === "w" ? g.white : g.black;
-      return turn === selfId();
-    });
   const chessName = (id: string | null) => {
     if (!id) return "…";
     const server = channel()?.server;
@@ -271,7 +265,7 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
             >
               <Symbol size={18}>{chat().open() ? "right_panel_close" : "chat"}</Symbol>
               <Show when={chat().unread?.()}>
-                <span class="dot" />
+                <span class="dot">{(chat().unread?.() ?? 0) > 99 ? "99+" : chat().unread?.()}</span>
               </Show>
             </PillButton>
           )}
@@ -280,20 +274,7 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
           <VoiceCallCardStatus channel={props.channel} />
         </div>
         <Controls data-dock="">
-        <VoiceCallCardActions
-          size="sm"
-          extra={
-            <Show when={channel()}>
-              <GamesButton
-                chess={chessOpen()}
-                watch={watchOpen() || watching()}
-                attention={!chessOpen() && (challenges().length > 0 || myTurn())}
-                onChess={() => { setWatchOpen(false); setChessOpen(!chessOpen()); }}
-                onWatch={() => { setChessOpen(false); if (watching()) setRoomView(false); else setWatchOpen(!watchOpen()); }}
-              />
-            </Show>
-          }
-        />
+          <VoiceCallCardActions size="sm" />
         </Controls>
         <div class="call-end">
           <Show when={channel()?.server}>
@@ -341,47 +322,14 @@ const PillButton = styled("button", {
     "&[data-on]": { color: "var(--md-sys-color-on-primary)", background: "var(--md-sys-color-primary)" },
     "& .dot": {
       position: "absolute",
-      top: "5px",
-      right: "5px",
-      width: "8px",
-      height: "8px",
-      borderRadius: "50%",
+      top: "-4px", right: "-5px", minWidth: "17px", height: "17px",
+      padding: "0 4px", borderRadius: "10px", fontSize: "11px", fontWeight: 700,
+      display: "grid", placeItems: "center", color: "var(--md-sys-color-on-error)",
       background: "#e5484d",
       boxShadow: "0 0 0 2px var(--md-sys-color-surface-container-high)",
     },
   },
 });
-
-function GamesButton(props: {
-  chess: boolean;
-  watch: boolean;
-  attention: boolean;
-  onChess: () => void;
-  onWatch: () => void;
-}) {
-  const { t } = useLingui();
-  return (
-    <>
-      <div style={{position:"relative"}} data-active={props.chess ? "" : undefined}>
-        <IconButton size="sm" variant={props.chess ? "filled" : "tonal"}
-          aria-label={t`Chess`} aria-pressed={props.chess} onPress={props.onChess}
-          use:floating={{ tooltip: { placement: "top", content: props.chess ? t`Close chess` : t`Chess` } }}>
-          <Symbol>chess</Symbol>
-        </IconButton>
-        <Show when={props.attention}>
-          <span style={{position:"absolute",top:"3px",right:"3px",width:"9px",height:"9px","border-radius":"50%",background:"#e5484d","pointer-events":"none"}} />
-        </Show>
-      </div>
-      <div data-active={props.watch ? "" : undefined}>
-        <IconButton size="sm" variant={props.watch ? "filled" : "tonal"}
-          aria-label={t`Watch together`} aria-pressed={props.watch} onPress={props.onWatch}
-          use:floating={{ tooltip: { placement: "top", content: t`Watch together` } }}>
-          <Symbol>smart_display</Symbol>
-        </IconButton>
-      </div>
-    </>
-  );
-}
 
 const ChessInvite = styled("div", {
   base: {
@@ -1352,29 +1300,7 @@ function ScreenshareTile() {
               </div>
             )}
           </Show>
-          <div
-            onClick={(e) => e.stopPropagation()}
-            onDblClick={(e) => e.stopPropagation()}
-            use:floating={{
-              tooltip: { placement: "bottom", content: watchTooltip() },
-            }}
-            class={css({
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "4px",
-              padding: "2px 7px",
-              borderRadius: "4px",
-              fontSize: "10px",
-              fontWeight: 700,
-              color: "#fff",
-              background: "rgba(0, 0, 0, 0.6)",
-              fontVariantNumeric: "tabular-nums",
-              cursor: "default",
-            })}
-          >
-            <Symbol size={13}>visibility</Symbol>
-            <span>{watchers().length}</span>
-          </div>
+
         </div>
 
         <Show when={!isOwnShare()}>
@@ -1436,16 +1362,40 @@ function ScreenshareTile() {
         </Show>
 
         <Overlay
-          showOnHover={!isOwnShare()}
+          showOnHover={false}
           style={{
             opacity: isOwnShare() ? 1 : isFullscreen() ? (showOverlay() ? 1 : 0) : undefined,
             "pointer-events": isFullscreen() && !showOverlay() ? "none" : undefined,
           }}
         >
-          <OverlayInner>
+          <OverlayInner data-stream="">
             <OverflowingText>
               <NameGlow userId={participant.identity}>{user().username}</NameGlow>
             </OverflowingText>
+            <div
+              onClick={(e) => e.stopPropagation()}
+              onDblClick={(e) => e.stopPropagation()}
+              use:floating={{
+                tooltip: { placement: "top", content: watchTooltip() },
+              }}
+              class={css({
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "4px",
+                padding: "2px 7px",
+                borderRadius: "4px",
+                fontSize: "10px",
+                fontWeight: 700,
+                color: "#fff",
+                background: "rgba(0, 0, 0, 0.6)",
+                fontVariantNumeric: "tabular-nums",
+                cursor: "default",
+                flexShrink: 0,
+              })}
+            >
+              <Symbol size={13}>visibility</Symbol>
+              <span>{watchers().length}</span>
+            </div>
             <Show when={isMuted()}>
               <Symbol size={18}>no_sound</Symbol>
             </Show>
@@ -1614,6 +1564,9 @@ const OverlayInner = styled("div", {
     alignItems: "center",
     flexDirection: "row",
     justifyContent: "space-between",
+    "&[data-stream]": { justifyContent: "flex-start" },
+    "&[data-stream] > :first-child": { minWidth: 0 },
+    "&[data-stream] > :nth-child(2)": { marginRight: "auto" },
     pointerEvents: "auto",
     
     fontWeight: 600,

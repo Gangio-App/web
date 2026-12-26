@@ -1,3 +1,4 @@
+import { voiceUnread } from "@revolt/ui/components/features/voice/callCard/voiceUnread";
 import {
   Match,
   Show,
@@ -117,7 +118,7 @@ export function TextChannel(props: ChannelPageProps) {
   const stageChat = {
     open: chatOpen,
     toggle: () => setChatOpen((open) => !open),
-    unread: () => !!props.channel.unread,
+    unread: createMemo(() => voiceRoom() ? voiceUnread(client, props.channel) : 0),
   };
 
   // Get a reference to the message box's load latest function
@@ -223,7 +224,7 @@ export function TextChannel(props: ChannelPageProps) {
   createEffect(
     on(
       // must be at the end of the conversation
-      () => props.channel.unread && (atEndRef ? atEndRef() : true),
+      () => (!voiceRoom() || chatOpen()) && props.channel.unread && (atEndRef ? atEndRef() : true),
       (unread) => {
         if (unread) {
           if (document.hasFocus()) {
@@ -245,7 +246,7 @@ export function TextChannel(props: ChannelPageProps) {
 
   // Mark as read on re-focus
   function onFocus() {
-    if (props.channel.unread && (atEndRef ? atEndRef() : true)) {
+    if ((!voiceRoom() || chatOpen()) && props.channel.unread && (atEndRef ? atEndRef() : true)) {
       props.channel.ack();
     }
   }
@@ -274,6 +275,7 @@ export function TextChannel(props: ChannelPageProps) {
 
   // Register ack/jump latest
   createKeybind(KeybindAction.CHAT_JUMP_END, () => {
+    if (voiceRoom() && !chatOpen()) return;
     // Mark channel as read if not already
     if (props.channel.unread) {
       props.channel.ack();

@@ -34,7 +34,7 @@ export function VoiceCallCardPreview(props: { channel: Channel; chat?: StageChat
           >
             <Symbol size={20}>chat</Symbol>
             <Show when={chat().unread?.()}>
-              <span class="dot" />
+              <span class="dot">{(chat().unread?.() ?? 0) > 99 ? "99+" : chat().unread?.()}</span>
             </Show>
           </ChatButton>
         )}
@@ -295,11 +295,9 @@ export const ChatButton = styled("button", {
 
     "& .dot": {
       position: "absolute",
-      top: "6px",
-      right: "6px",
-      width: "9px",
-      height: "9px",
-      borderRadius: "50%",
+      top: "-4px", right: "-5px", minWidth: "17px", height: "17px",
+      padding: "0 4px", borderRadius: "10px", fontSize: "11px", fontWeight: 700,
+      display: "grid", placeItems: "center", color: "var(--md-sys-color-on-error)",
       background: "var(--md-sys-color-error)",
       boxShadow: "0 0 0 2px var(--md-sys-color-surface-container-high)",
     },

@@ -1,3 +1,4 @@
+import { voiceUnread } from "@revolt/ui/components/features/voice/callCard/voiceUnread";
 import { BiRegularCheckCircle, BiSolidCheckCircle } from "solid-icons/bi";
 import {
   Accessor,
@@ -972,8 +973,9 @@ function Entry(
     props.channel.server?.havePermission("InviteOthers"),
   );
 
+  const client = useClient();
   const alertState = createMemo(
-    () =>
+    () => props.channel.isVoice ? voiceUnread(client, props.channel) :
       !props.active &&
       props.channel.unread &&
       (props.channel.mentions?.size || true),
@@ -981,7 +983,7 @@ function Entry(
 
   const inCall = () => props.channel.id === voice.channel()?.id;
 
-  const client = useClient();
+
   const { t } = useLingui();
 
   const meta = () => channelMetaFor(props.channel.serverId)?.[props.channel.id];
