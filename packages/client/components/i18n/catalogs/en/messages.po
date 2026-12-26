@@ -17435,3 +17435,90 @@ msgstr "All updates"
 
 msgid "Could not load updates."
 msgstr "Could not load updates."
+
+msgid "Enter Game Room"
+msgstr "Enter Game Room"
+
+msgid "Back to Lounge"
+msgstr "Back to Lounge"
+
+msgid "Boost server to Level 1 to open the door"
+msgstr "Boost server to Level 1 to open the door"
+
+msgid "Play Chess"
+msgstr "Play Chess"
+
+msgid "Play Okey"
+msgstr "Play Okey"
+
+msgid "Play 101 Okey"
+msgstr "Play 101 Okey"
+
+msgid "Leave table"
+msgstr "Leave table"
+
+msgid "New round"
+msgstr "New round"
+
+msgid "Start round"
+msgstr "Start round"
+
+msgid "Indicator"
+msgstr "Indicator"
+
+msgid "Draw tile"
+msgstr "Draw tile"
+
+msgid "Take discard"
+msgstr "Take discard"
+
+msgid "Open runs"
+msgstr "Open runs"
+
+msgid "Open pairs"
+msgstr "Open pairs"
+
+msgid "Auto arrange"
+msgstr "Auto arrange"
+
+msgid "Sort pairs"
+msgstr "Sort pairs"
+
+msgid "Waiting for players"
+msgstr "Waiting for players"
+
+msgid "Draw!"
+msgstr "Draw!"
+
+msgid "You won!"
+msgstr "You won!"
+
+msgid "Winner"
+msgstr "Winner"
+
+msgid "Draw a tile"
+msgstr "Draw a tile"
+
+msgid "Checkmate — You win!"
+msgstr "Checkmate — You win!"
+
+msgid "Checkmate!"
+msgstr "Checkmate!"
+
+msgid "Waiting for an opponent…"
+msgstr "Waiting for an opponent…"
+
+msgid "Your turn (Check!)"
+msgstr "Your turn (Check!)"
+
+msgid "Your turn — click a piece on the board"
+msgstr "Your turn — click a piece on the board"
+
+msgid "White's turn"
+msgstr "White's turn"
+
+msgid "Black's turn"
+msgstr "Black's turn"
+
+msgid "New game"
+msgstr "New game"

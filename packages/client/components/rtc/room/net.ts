@@ -1,5 +1,7 @@
 import { type Participant, type Room, RoomEvent } from "livekit-client";
 
+import type { ChessPacket } from "./games/chess3d";
+import type { OkeyPacket } from "./games/okey3d";
 import { type LightId, isLight } from "./lights";
 import { cleanOutfit } from "./outfit";
 import { type PoolPacket, cleanPool } from "./pool/rules";
@@ -19,6 +21,8 @@ export interface NetHandlers {
   /** Someone switched lights; `at` says when, by their clock */
   lights(id: string, off: LightId[], at: number): void;
   pool(id: string, m: PoolPacket): void;
+  chess?(id: string, m: ChessPacket): void;
+  okey?(id: string, m: OkeyPacket): void;
   /** Someone opened the room: they need to know what's going on in it */
   hello(id: string): void;
   left(id: string): void;
@@ -47,6 +51,14 @@ function cleanPose(p: unknown): Pose | undefined {
  */
 export class RoomNet {
   private seq = 0;
+  private gameRoom = false;
+  private greeted = new Set<string>();
+  setGameRoom(active:boolean) {
+    if (active === this.gameRoom) return;
+    this.gameRoom = active;
+    this.greeted.clear();
+    for (const id of this.room.remoteParticipants.keys()) this.h.left(id);
+  }
   private off: () => void;
 
   constructor(private room: Room, private h: NetHandlers) {
@@ -59,6 +71,10 @@ export class RoomNet {
         return;
       }
       const id = participant.identity;
+      if (!!(msg as { gameRoom?: boolean })?.gameRoom !== this.gameRoom) {
+        if(msg?.t === "hello"){ this.greeted.delete(id);h.left(id) }
+        return;
+      }
       switch (msg?.t) {
         case "pose": {
           const p = cleanPose(msg.p);
@@ -68,6 +84,7 @@ export class RoomNet {
         case "hello": {
           const p = cleanPose(msg.p);
           if (p) h.pose(id, p, cleanOutfit(msg.outfit));
+          if(!this.greeted.has(id)){this.greeted.add(id); h.joined(id)}
           h.hello(id);
           break;
         }
@@ -85,10 +102,17 @@ export class RoomNet {
           if (m) h.pool(id, m);
           break;
         }
+        case "chess":
+          if (msg.m && typeof msg.m === "object") h.chess?.(id, msg.m as ChessPacket);
+          break;
+        case "okey":
+          if (msg.m && typeof msg.m === "object") h.okey?.(id, msg.m as OkeyPacket);
+          break;
+
       }
     };
     const onJoin = (p: Participant) => h.joined(p.identity);
-    const onLeave = (p: Participant) => h.left(p.identity);
+    const onLeave = (p: Participant) => {this.greeted.delete(p.identity); h.left(p.identity)};
     room.on(RoomEvent.DataReceived, onData);
     room.on(RoomEvent.ParticipantConnected, onJoin);
     room.on(RoomEvent.ParticipantDisconnected, onLeave);
@@ -102,7 +126,7 @@ export class RoomNet {
   private send(packet: RoomPacket, reliable: boolean, to?: string[]) {
     if (this.room.state !== "connected") return;
     void this.room.localParticipant
-      .publishData(enc.encode(JSON.stringify(packet)), { reliable, topic: TOPIC, destinationIdentities: to })
+      .publishData(enc.encode(JSON.stringify({...packet,gameRoom:this.gameRoom})), { reliable, topic: TOPIC, destinationIdentities: to })
       .catch(() => void 0);
   }
 
@@ -130,6 +154,16 @@ export class RoomNet {
   pool(m: PoolPacket, fast = false, to?: string[]) {
     this.send({ t: "pool", m }, !fast, to);
   }
+
+  chess(m: ChessPacket, to?: string[]) {
+    this.send({ t: "chess", m }, true, to);
+  }
+
+  okey(m: OkeyPacket, to?: string[]) {
+    this.send({ t: "okey", m }, true, to);
+  }
+
+
 
   /** Voice level of a participant, 0..1 */
   level(id: string, selfId: string) {

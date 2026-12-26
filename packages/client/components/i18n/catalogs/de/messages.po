@@ -16502,3 +16502,90 @@ msgstr "All updates"
 
 msgid "Could not load updates."
 msgstr "Could not load updates."
+
+msgid "Enter Game Room"
+msgstr "Spielzimmer betreten"
+
+msgid "Back to Lounge"
+msgstr "Zurück zur Lounge"
+
+msgid "Boost server to Level 1 to open the door"
+msgstr "Für den Zugang ist Server-Level 1 nötig"
+
+msgid "Play Chess"
+msgstr "Schach spielen"
+
+msgid "Play Okey"
+msgstr "Okey spielen"
+
+msgid "Play 101 Okey"
+msgstr "101 Okey spielen"
+
+msgid "Leave table"
+msgstr "Tisch verlassen"
+
+msgid "New round"
+msgstr "Neue Runde"
+
+msgid "Start round"
+msgstr "Runde starten"
+
+msgid "Indicator"
+msgstr "Anzeige"
+
+msgid "Draw tile"
+msgstr "Stein ziehen"
+
+msgid "Take discard"
+msgstr "Ablage nehmen"
+
+msgid "Open runs"
+msgstr "Reihen auslegen"
+
+msgid "Open pairs"
+msgstr "Paare auslegen"
+
+msgid "Auto arrange"
+msgstr "Sortieren"
+
+msgid "Sort pairs"
+msgstr "Paare sortieren"
+
+msgid "Waiting for players"
+msgstr "Warte auf Spieler"
+
+msgid "Draw!"
+msgstr "Unentschieden!"
+
+msgid "You won!"
+msgstr "Gewonnen!"
+
+msgid "Winner"
+msgstr "Gewinner"
+
+msgid "Draw a tile"
+msgstr "Zieh einen Stein"
+
+msgid "Checkmate — You win!"
+msgstr "Schachmatt — Gewonnen!"
+
+msgid "Checkmate!"
+msgstr "Schachmatt!"
+
+msgid "Waiting for an opponent…"
+msgstr "Warte auf Gegner…"
+
+msgid "Your turn (Check!)"
+msgstr "Du bist dran (Schach!)"
+
+msgid "Your turn — click a piece on the board"
+msgstr "Dein Zug — Figur wählen"
+
+msgid "White's turn"
+msgstr "Weiß am Zug"
+
+msgid "Black's turn"
+msgstr "Schwarz am Zug"
+
+msgid "New game"
+msgstr "Neues Spiel"

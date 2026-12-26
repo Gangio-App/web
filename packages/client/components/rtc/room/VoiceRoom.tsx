@@ -1,4 +1,4 @@
-import { For, Match, Show, Suspense, Switch, createEffect, createMemo, createSignal, on, onCleanup, onMount } from "solid-js";
+import { For, Match, Show, Suspense, Switch, createEffect, createSignal, on, onCleanup, onMount } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { RemoteTrackPublication, RoomEvent, Track } from "livekit-client";
@@ -7,17 +7,22 @@ import { styled } from "styled-system/jsx";
 
 import { UserContextMenu } from "@revolt/app/menus/UserContextMenu";
 import { useClient } from "@revolt/client";
-import { roomOutfits, roomTheme, saveRoomOutfit } from "@revolt/common/lib/gangio";
+import { roomOutfits, roomTheme, saveRoomOutfit, serverBoostLevel } from "@revolt/common/lib/gangio";
 import { type KeybindId, isKeybindKey, keybind, keybindParts } from "@revolt/common/lib/keybinds";
 import { useModals } from "@revolt/modal";
+import { useNavigate } from "@revolt/routing";
 import { useState } from "@revolt/state";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import { floating as attachFloating } from "@revolt/ui/directives";
 
 import { useVoice } from "../state";
+import { Chess3dHud } from "./Chess3dHud";
 import { LightsMenu } from "./LightsMenu";
+import { Okey3dHud } from "./Okey3dHud";
 import { OutfitPanel } from "./OutfitPanel";
 import { PoolHud } from "./PoolHud";
+import type { ChessView } from "./games/chess3d";
+import type { OkeyView } from "./games/okey3d";
 import { loadChibi } from "./chibi";
 import { type RoomHint, type RoomView, RoomEngine } from "./engine";
 import { clearRoomGains, setRoomGains } from "./gains";
@@ -47,8 +52,12 @@ export default function VoiceRoom(props: {
   const client = useClient();
   const state = useState();
   const { openModal } = useModals();
+  const navigate = useNavigate();
   const token = () => state.auth.getSession()?.token;
   const selfId = () => client().user?.id ?? "";
+  const boostLevel = () => serverBoostLevel(props.channel.serverId);
+  const [chess3d, setChess3d] = createSignal<ChessView>();
+  const [okey3d, setOkey3d] = createSignal<OkeyView>();
 
   let host!: HTMLDivElement;
   const [engine, setEngine] = createSignal<RoomEngine>();
@@ -77,6 +86,18 @@ export default function VoiceRoom(props: {
   const people = () => [...props.channel.voiceParticipants.keys()];
   const outfitOf = (id: string) => outfits()[id] ?? starterOutfit(id);
 
+  function useDoor() {
+    if (theme() === "gameroom") {
+      applyTheme("lounge");
+      return;
+    }
+    if (boostLevel() < 1) {
+      if (props.channel.serverId) navigate(`/server/${props.channel.serverId}/settings/boost`);
+      return;
+    }
+    applyTheme("gameroom");
+  }
+
   // the channel's room and everyone's outfits
   // admins pick it in the channel's settings; a change reaches everyone here
   const applyTheme = (th: RoomTheme) => {
@@ -85,6 +106,8 @@ export default function VoiceRoom(props: {
     const e = engine();
     if (!e) return;
     e.setTheme(th);
+    net?.setGameRoom(th === "gameroom");
+    props.onScreen?.(e.screenSlot);
     net?.hello(outfitOf(selfId()), e.currentPose());
   };
   onMount(() => {
@@ -187,6 +210,11 @@ export default function VoiceRoom(props: {
             pool: (v) => setPool(v && { ...v }),
             sendPool: (m, fast) => net?.pool(m, fast),
             light: (id) => switchLights(lightsOff().includes(id) ? lightsOff().filter((x) => x !== id) : [...lightsOff(), id]),
+            door: useDoor,
+            chess: (v) => setChess3d(v && { ...v }),
+            sendChess: (m) => net?.chess(m),
+            okey: (v) => setOkey3d(v && { ...v }),
+            sendOkey: (m,to) => net?.okey(m,to),
             pick: (id) => {
               const user = client().users.get(id);
               if (user) openModal({ type: "user_profile", user });
@@ -211,14 +239,18 @@ export default function VoiceRoom(props: {
           joined: (id) => sayHello([id]),
           lights: (_id, off, at) => at > lightsAt && at < Date.now() + 86_400_000 && applyLights(off, at),
           pool: (id, m) => e.receivePool(id, m),
+          chess: (id, m) => e.receiveChess(id, m),
+          okey: (id, m) => e.receiveOkey(id, m),
           // someone walked in: one of us tells them about the lights and the game
           hello: (id) => {
+            e.greetTables(id,m=>net?.chess(m,[id]));
             if (!e.answers(id)) return;
             if (lightsAt) net?.lights(lightsOff(), lightsAt, [id]);
             e.pool?.hello((m) => net?.pool(m, false, [id]));
           },
         });
         const sayHello = (to?: string[]) => net?.hello(outfitOf(selfId()), e.currentPose(), to);
+        net.setGameRoom(theme() === "gameroom");
         setEngine(e);
         e.setLights(lightsOff());
         props.onScreen?.(e.screenSlot);
@@ -258,7 +290,7 @@ export default function VoiceRoom(props: {
     if (!e) return;
     const ids = people();
     const all = outfits();
-    for (const id of ids) if (id !== selfId()) e.park(id, all[id] ?? starterOutfit(id));
+    if(theme() !== "gameroom") for (const id of ids) if (id !== selfId()) e.park(id, all[id] ?? starterOutfit(id));
     // gone from the call
     for (const id of e.ids()) if (!ids.includes(id)) e.remove(id);
   });
@@ -451,14 +483,53 @@ export default function VoiceRoom(props: {
           </Loading>
         </Show>
 
+        <Show when={chess3d()?.me !== undefined}>
+          <Chess3dHud view={chess3d()!} table={engine()!.chess!} name={name} onLeave={() => engine()?.toggleChess()} />
+        </Show>
+
+        <Show when={okey3d()?.me !== undefined}>
+          <Okey3dHud view={okey3d()!} table={engine()!.okey!} name={name} onLeave={() => engine()?.toggleOkey()} />
+        </Show>
+
+
+
         <Show when={pool() && (pool()!.me !== undefined || (pool()!.state.players.some(Boolean) && near()))}>
           <PoolHud view={pool()!} table={engine()!.pool!} name={name} onLeave={() => engine()?.togglePool()} />
         </Show>
 
-        <Show when={pool()?.me === undefined}>
+        <Show when={pool()?.me === undefined && chess3d()?.me === undefined && okey3d()?.me === undefined}>
           <Bottom data-room-overlay="">
             <Prompt>
               <Switch>
+                <Match when={hint() === "door"}>
+                  <Puff kind={theme() === "gameroom" ? "cream" : "main"} type="button" onClick={useDoor}>
+                    <Keys id="room_sit" />
+                    <RoomIcon name={theme() === "gameroom" || boostLevel() >= 1 ? "leave" : "lock"} />
+                    <Show
+                      when={theme() === "gameroom"}
+                      fallback={
+                        <Show when={boostLevel() >= 1} fallback={<Trans>Boost server to Level 1 to open the door</Trans>}>
+                          <Trans>Enter Game Room</Trans>
+                        </Show>
+                      }
+                    >
+                      <Trans>Back to Lounge</Trans>
+                    </Show>
+                  </Puff>
+                </Match>
+                <Match when={hint() === "chess"}>
+                  <Puff kind="main" type="button" onClick={() => engine()?.toggleChess()}>
+                    <Keys id="room_sit" />
+                    <Trans>Play Chess</Trans>
+                  </Puff>
+                </Match>
+                <Match when={hint() === "okey"}>
+                  <Puff kind="main" type="button" onClick={() => engine()?.toggleOkey()}>
+                    <Keys id="room_sit" />
+                    {engine()?.near101 ? t`Play 101 Okey` : t`Play Okey`}
+                  </Puff>
+                </Match>
+
                 <Match when={hint() === "pool"}>
                   <Puff kind="main" type="button" onClick={() => engine()?.togglePool()}>
                     <Keys id="room_sit" />
@@ -499,6 +570,11 @@ export default function VoiceRoom(props: {
                     <i />
                     <Trans>Esc frees the mouse</Trans>
                   </span>
+                </Match>
+                <Match when={theme() === "gameroom" || theme() === "lounge" && boostLevel() >= 1}>
+                  <Puff type="button" kind="cream" onClick={useDoor}>
+                    {theme() === "gameroom" ? t`Back to Lounge` : t`Enter Game Room`}
+                  </Puff>
                 </Match>
                 <Match when={newcomer()}>
                   <span class="note">
@@ -922,5 +998,30 @@ const Help = styled(Card, {
     zIndex: 2,
     "& .muted": { color: "#8c7aa8" },
     "& kbd": { marginRight: "3px" },
+  },
+});
+
+const ChessOverlay = styled("div", {
+  base: {
+    position: "absolute",
+    inset: 0,
+    zIndex: 5,
+    display: "grid",
+    placeItems: "center",
+    padding: "16px",
+    background: "rgba(18, 12, 30, 0.56)",
+    backdropFilter: "blur(6px)",
+    "& .box": {
+      display: "flex",
+      flexDirection: "column",
+      gap: "10px",
+      width: "min(860px, 100%)",
+      height: "min(620px, 100%)",
+      padding: "14px",
+      borderRadius: "24px",
+      background: "var(--md-sys-color-surface-container)",
+      overflow: "hidden",
+    },
+    "& .bar": { display: "flex", justifyContent: "flex-end" },
   },
 });

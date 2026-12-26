@@ -16502,3 +16502,90 @@ msgstr "All updates"
 
 msgid "Could not load updates."
 msgstr "Could not load updates."
+
+msgid "Enter Game Room"
+msgstr "Войти в игровую"
+
+msgid "Back to Lounge"
+msgstr "Вернуться в лаунж"
+
+msgid "Boost server to Level 1 to open the door"
+msgstr "Повысьте уровень сервера до 1"
+
+msgid "Play Chess"
+msgstr "Играть в шахматы"
+
+msgid "Play Okey"
+msgstr "Играть в Окей"
+
+msgid "Play 101 Okey"
+msgstr "Играть в 101 Окей"
+
+msgid "Leave table"
+msgstr "Покинуть стол"
+
+msgid "New round"
+msgstr "Новый раунд"
+
+msgid "Start round"
+msgstr "Начать раунд"
+
+msgid "Indicator"
+msgstr "Индикатор"
+
+msgid "Draw tile"
+msgstr "Взять фишку"
+
+msgid "Take discard"
+msgstr "Взять сброс"
+
+msgid "Open runs"
+msgstr "Выложить ряды"
+
+msgid "Open pairs"
+msgstr "Выложить пары"
+
+msgid "Auto arrange"
+msgstr "Сортировать"
+
+msgid "Sort pairs"
+msgstr "По парам"
+
+msgid "Waiting for players"
+msgstr "Ожидание игроков"
+
+msgid "Draw!"
+msgstr "Ничья!"
+
+msgid "You won!"
+msgstr "Победа!"
+
+msgid "Winner"
+msgstr "Победитель"
+
+msgid "Draw a tile"
+msgstr "Возьмите фишку"
+
+msgid "Checkmate — You win!"
+msgstr "Мат — вы победили!"
+
+msgid "Checkmate!"
+msgstr "Мат!"
+
+msgid "Waiting for an opponent…"
+msgstr "Ожидание соперника…"
+
+msgid "Your turn (Check!)"
+msgstr "Ваш ход (шах!)"
+
+msgid "Your turn — click a piece on the board"
+msgstr "Ваш ход — выберите фигуру"
+
+msgid "White's turn"
+msgstr "Ход белых"
+
+msgid "Black's turn"
+msgstr "Ход чёрных"
+
+msgid "New game"
+msgstr "Новая игра"

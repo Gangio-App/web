@@ -16502,3 +16502,90 @@ msgstr "All updates"
 
 msgid "Could not load updates."
 msgstr "Could not load updates."
+
+msgid "Enter Game Room"
+msgstr "Wejdź do pokoju gier"
+
+msgid "Back to Lounge"
+msgstr "Wróć do salonu"
+
+msgid "Boost server to Level 1 to open the door"
+msgstr "Dostęp od 1. poziomu serwera"
+
+msgid "Play Chess"
+msgstr "Zagraj w szachy"
+
+msgid "Play Okey"
+msgstr "Zagraj w Okey"
+
+msgid "Play 101 Okey"
+msgstr "Zagraj w 101 Okey"
+
+msgid "Leave table"
+msgstr "Odejdź od stołu"
+
+msgid "New round"
+msgstr "Nowa runda"
+
+msgid "Start round"
+msgstr "Rozpocznij rundę"
+
+msgid "Indicator"
+msgstr "Wskaźnik"
+
+msgid "Draw tile"
+msgstr "Dobierz płytkę"
+
+msgid "Take discard"
+msgstr "Weź odrzuconą"
+
+msgid "Open runs"
+msgstr "Wyłóż serie"
+
+msgid "Open pairs"
+msgstr "Wyłóż pary"
+
+msgid "Auto arrange"
+msgstr "Ułóż płytki"
+
+msgid "Sort pairs"
+msgstr "Ułóż parami"
+
+msgid "Waiting for players"
+msgstr "Oczekiwanie na graczy"
+
+msgid "Draw!"
+msgstr "Remis!"
+
+msgid "You won!"
+msgstr "Wygrana!"
+
+msgid "Winner"
+msgstr "Zwycięzca"
+
+msgid "Draw a tile"
+msgstr "Dobierz płytkę"
+
+msgid "Checkmate — You win!"
+msgstr "Mat — wygrywasz!"
+
+msgid "Checkmate!"
+msgstr "Mat!"
+
+msgid "Waiting for an opponent…"
+msgstr "Oczekiwanie na przeciwnika…"
+
+msgid "Your turn (Check!)"
+msgstr "Twój ruch (szach!)"
+
+msgid "Your turn — click a piece on the board"
+msgstr "Twój ruch — wybierz figurę"
+
+msgid "White's turn"
+msgstr "Ruch białych"
+
+msgid "Black's turn"
+msgstr "Ruch czarnych"
+
+msgid "New game"
+msgstr "Nowa gra"

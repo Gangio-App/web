@@ -31,6 +31,8 @@ import { outfitKey, starterOutfit } from "./outfit";
 import { idleScreen } from "./idleScreen";
 import { popSound } from "./popcorn";
 import { LIGHTS, type LightId } from "./lights";
+import { ChessTable3D, type ChessPacket, type ChessView } from "./games/chess3d";
+import { OkeyTable3D, type OkeyPacket, type OkeyView } from "./games/okey3d";
 import { PoolTable, type PoolView } from "./pool/table";
 import type { Hit } from "./pool/physics";
 import type { PoolPacket } from "./pool/rules";
@@ -80,6 +82,13 @@ export interface EngineEvents {
   sendPool?(m: PoolPacket, fast?: boolean): void;
   /** Someone clicked a lamp */
   light?(id: LightId): void;
+  /** Someone activated the Lounge <-> Game Room door */
+  door?(): void;
+  /** 3D Chess / Okey / Table Tennis state & network */
+  chess?(v: ChessView | undefined): void;
+  sendChess?(m: ChessPacket): void;
+  okey?(v: OkeyView | undefined): void;
+  sendOkey?(m: OkeyPacket, to?: string[]): void;
   /** The room's model is downloading (GLB rooms), then done */
   loading?(on: boolean): void;
 }
@@ -87,8 +96,8 @@ export interface EngineEvents {
 /** Third person orbits behind you; first person looks out of your eyes */
 export type RoomView = "third" | "first";
 
-/** The interaction prompt under the room: sit on a close free seat, get up, or play 8-ball */
-export type RoomHint = "sit" | "stand" | "pool" | "popcorn" | "refund" | null;
+/** The interaction prompt under the room */
+export type RoomHint = "sit" | "stand" | "pool" | "popcorn" | "refund" | "door" | "chess" | "okey" | null;
 
 /** How close a free seat must be for the "E Sit" prompt (metres) */
 export const SIT_HINT_DISTANCE = 1.6;
@@ -146,6 +155,10 @@ export class RoomEngine {
 
   // camera orbit
   private table?: PoolTable;
+  private boards: ChessTable3D[] = [];
+  private racks: OkeyTable3D[] = [];
+  private chess3d?: ChessTable3D;
+  private okey3d?: OkeyTable3D;
   /** The view eases in when we step up to the table: 0 to 1 */
   private atTable = 0;
   private pull?: { x: number; y: number };
@@ -224,7 +237,7 @@ export class RoomEngine {
     room.ready?.then(
       () => {
         if (this.room !== room || !this.running) return;
-        this.placeRoom();
+        if (!room.stations) this.placeRoom();
         this.events.loading?.(false);
       },
       (err) => {
@@ -281,14 +294,33 @@ export class RoomEngine {
       this.scene.add(this.table.group);
       this.events.pool?.(this.table.view());
     }
+    const st = this.room.stations;
+    if (!st) return;
+    this.boards = st.chess.map((at, table) => new ChessTable3D(at,this.selfId,{
+      send:m=>this.events.sendChess?.({...m,table}),
+      changed:v=>{if(this.chess3d && this.chess3d.at === at)this.events.chess?.(v)}
+    }));
+    this.racks = st.okey.map((at, table) => new OkeyTable3D(at,this.selfId,{
+      send:(m,to)=>this.events.sendOkey?.({...m,table},to),
+      changed:v=>{if(this.okey3d && this.okey3d.at === at)this.events.okey?.(v)}
+    }, table===1));
+    for(const g of [...this.boards,...this.racks])this.scene.add(g.group);
   }
 
   private dropTable() {
-    if (!this.table) return;
-    if (this.table.playing) this.table.leave();
-    this.table.dispose();
-    this.table = undefined;
-    this.events.pool?.(undefined);
+    if (this.table) {
+      if (this.table.playing) this.table.leave();
+      this.table.dispose();
+      this.table = undefined;
+      this.events.pool?.(undefined);
+    }
+    for(const g of [...this.boards,...this.racks]){
+      if(g.playing)g.leave();
+      g.dispose();
+    }
+    this.boards=[];this.racks=[];
+    this.chess3d=undefined;this.okey3d=undefined;
+    this.events.chess?.(undefined);this.events.okey?.(undefined);
   }
 
   // ---------- lights ----------
@@ -479,10 +511,90 @@ export class RoomEngine {
     this.lastHintCheck = now;
     const t = this.table;
     const free = !!t && t.state.players.includes(null);
-    const hint: RoomHint = t?.playing ? null : sitting ? "stand" : this.nearPopcorn() ? (this.me.pose.pop ? "refund" : "popcorn") : free && this.nearTable() ? "pool" : close ? "sit" : null;
+    const st = this.nearStation();
+    const hint: RoomHint = t?.playing
+      ? null
+      : sitting
+        ? "stand"
+        : this.nearDoor()
+          ? "door"
+          : st
+            ? st
+            : this.nearPopcorn()
+              ? (this.me.pose.pop ? "refund" : "popcorn")
+              : free && this.nearTable()
+                ? "pool"
+                : close
+                  ? "sit"
+                  : null;
     if (hint !== this.hintNow) {
       this.hintNow = hint;
       this.events.hint?.(hint);
+    }
+  }
+
+  private nearDoor() {
+    const d = this.room.door;
+    if (!d) return false;
+    return Math.hypot(this.me.pose.x - d.x, this.me.pose.z - d.z) < 1.35;
+  }
+
+  private nearest<T extends {at:{x:number;z:number}}>(all:T[]){
+    const d=(g:T)=>Math.hypot(this.me.pose.x-g.at.x,this.me.pose.z-g.at.z);
+    return [...all].sort((a,b)=>d(a)-d(b))[0];
+  }
+  private nearStation(): "chess" | "okey" | null {
+    if(this.chess3d?.playing||this.okey3d?.playing)return null;
+    const s=this.room.stations;
+    if(!s)return null;
+    let distance=Infinity,kind:"chess"|"okey"|null=null;
+    for(const k of ["chess","okey"] as const)for(const pt of s[k]){
+      const d=Math.hypot(this.me.pose.x-pt.x,this.me.pose.z-pt.z);
+      if(d<pt.r&&d<distance){kind=k;distance=d}
+    }
+    return kind;
+  }
+  get chess(){return this.chess3d}
+  get near101(){return this.nearest(this.racks)?.hundred ?? false}
+  get okey(){return this.okey3d}
+  receiveChess(id:string,m:ChessPacket){this.boards[m.table??0]?.receive(id,m)}
+  receiveOkey(id:string,m:OkeyPacket){this.racks[m.table??0]?.receive(id,m)}
+  greetTables(id:string, chess:(m:ChessPacket)=>void){
+    this.boards.forEach((g,table)=>g.hello(m=>chess({...m,table})));
+    for(const g of this.racks)g.hello(id);
+  }
+  toggleChess(){
+    if(this.chess3d?.playing)return this.chess3d.leave();
+    if(this.nearStation()!=="chess")return;
+    if(this.view==="first")this.setView("third");
+    if(document.pointerLockElement)document.exitPointerLock();
+    this.chess3d=this.nearest(this.boards);
+    this.chess3d?.join();
+  }
+  toggleOkey(){
+    if(this.okey3d?.playing)return this.okey3d.leave();
+    if(this.nearStation()!=="okey")return;
+    if(this.view==="first")this.setView("third");
+    if(document.pointerLockElement)document.exitPointerLock();
+    this.okey3d=this.nearest(this.racks);
+    this.okey3d?.join();
+  }
+  private lookAtStation(dt: number) {
+    this.camera.up.set(0, 1, 0);
+    if (this.chess3d?.playing) {
+      const a = this.chess3d.at;
+      const side = this.chess3d.me === 1 ? -1 : 1;
+      const goal = new Vector3(a.x, a.y + 1.65, a.z + 0.67 * side);
+      this.camera.position.lerp(goal, Math.min(1, dt * 6));
+      this.camera.lookAt(a.x, a.y, a.z);
+    } else if (this.okey3d?.playing) {
+      const a = this.okey3d.at;
+      const m = this.okey3d.me ?? 0;
+      const offs: [number, number][] = [[0, 1.35], [1.35, 0], [0, -1.35], [-1.35, 0]];
+      const [ox, oz] = offs[m];
+      const goal = new Vector3(a.x + ox, a.y + 1.25, a.z + oz);
+      this.camera.position.lerp(goal, Math.min(1, dt * 6));
+      this.camera.lookAt(a.x, a.y, a.z);
     }
   }
 
@@ -626,11 +738,13 @@ export class RoomEngine {
   }
 
   remove(id: string) {
+    for(const g of [...this.boards,...this.racks])g.drop(id);
     const a = this.others.get(id);
     if (!a) return;
     a.char.dispose();
     this.others.delete(id);
     this.table?.drop(id);
+
   }
 
   has(id: string) {
@@ -767,7 +881,10 @@ export class RoomEngine {
         }
       if (document.activeElement !== canvas || e.repeat) return;
       if (isKeybindKey(e, "room_sit")) {
-        if (this.hintNow === "pool") this.togglePool();
+        if (this.hintNow === "door") this.events.door?.();
+        else if (this.hintNow === "chess") this.toggleChess();
+        else if (this.hintNow === "okey") this.toggleOkey();
+        else if (this.hintNow === "pool") this.togglePool();
         else if (this.hintNow === "popcorn" || this.hintNow === "refund") this.togglePopcorn();
         else this.toggleSit();
       }
@@ -790,6 +907,11 @@ export class RoomEngine {
 
     const pointerDown = (e: PointerEvent) => {
       canvas.focus();
+      if (this.okey3d?.playing) return;
+      if (this.chess3d?.playing && e.button === 0) {
+        this.raycaster.setFromCamera(this.ndc(e), this.camera);
+        if (this.chess3d.onPointerDown(this.raycaster.ray)) return;
+      }
       const t = this.table;
       if (t?.playing) {
         this.drag = { x: e.clientX, y: e.clientY, moved: false, button: e.button };
@@ -980,6 +1102,7 @@ export class RoomEngine {
   private moveLocal(dt: number) {
     const p = this.me.pose;
     const k = this.keys;
+    if(this.chess3d?.playing||this.okey3d?.playing){p.anim="idle";return}
     if (this.me.hop) return;
     if (this.table?.playing) {
       // at the table: the arrows and A, D nudge the aim
@@ -1129,6 +1252,9 @@ export class RoomEngine {
       t.update(now, shooter?.char.hand?.(this.hand));
     }
 
+    for(const g of this.racks)g.melds.update();
+    for(const g of this.boards)g.animateMove();
+
     // while we play there is only the table: no room, no people
     const playing = !!t?.playing;
     if (playing !== this.tableOnly) this.showOnlyTable(playing);
@@ -1136,7 +1262,9 @@ export class RoomEngine {
     // camera follows us
     const root = this.me.char.root.position;
     this.camFocus.lerp(new Vector3(root.x, root.y + 0.75, root.z), Math.min(1, dt * 6));
-    if (this.view === "first") {
+    if (this.chess3d?.playing || this.okey3d?.playing) {
+      this.lookAtStation(dt);
+    } else if (this.view === "first") {
       const eye = root.y + (this.me.char.eye ?? this.me.char.headTop - 0.14);
       const fx = -Math.sin(this.yaw);
       const fz = -Math.cos(this.yaw);

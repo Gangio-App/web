@@ -1,3 +1,5 @@
+import type { ChessPacket } from "./games/chess3d";
+import type { OkeyPacket } from "./games/okey3d";
 import type { PoolPacket } from "./pool/rules";
 
 /**
@@ -43,7 +45,7 @@ export interface Outfit {
   neck: string;
 }
 
-export type RoomTheme = "lounge" | "cinema" | "rooftop" | "campfire";
+export type RoomTheme = "lounge" | "cinema" | "gameroom" | "rooftop" | "campfire";
 
 /** A place to sit */
 export interface Seat {
@@ -80,4 +82,6 @@ export type RoomPacket =
   /** Which lights are off, and when that was decided (latest wins) */
   | { t: "lights"; off: string[]; at: number }
   /** 8-ball, see `pool/` */
-  | { t: "pool"; m: PoolPacket };
+  | { t: "pool"; m: PoolPacket }
+  | { t: "chess"; m: ChessPacket }
+  | { t: "okey"; m: OkeyPacket };

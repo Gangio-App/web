@@ -17305,3 +17305,90 @@ msgstr "Tüm güncellemeler"
 
 msgid "Could not load updates."
 msgstr "Güncellemeler yüklenemedi."
+
+msgid "Enter Game Room"
+msgstr "Oyun odasına gir"
+
+msgid "Back to Lounge"
+msgstr "Salona dön"
+
+msgid "Boost server to Level 1 to open the door"
+msgstr "Kapıyı açmak için sunucuyu 1. seviyeye yükselt"
+
+msgid "Play Chess"
+msgstr "Satranç oyna"
+
+msgid "Play Okey"
+msgstr "Okey oyna"
+
+msgid "Play 101 Okey"
+msgstr "101 Okey oyna"
+
+msgid "Leave table"
+msgstr "Masadan kalk"
+
+msgid "New round"
+msgstr "Yeni el"
+
+msgid "Start round"
+msgstr "Eli başlat"
+
+msgid "Indicator"
+msgstr "Gösterge"
+
+msgid "Draw tile"
+msgstr "Taş çek"
+
+msgid "Take discard"
+msgstr "Yerden al"
+
+msgid "Open runs"
+msgstr "Seri aç"
+
+msgid "Open pairs"
+msgstr "Çift aç"
+
+msgid "Auto arrange"
+msgstr "Oto taş diz"
+
+msgid "Sort pairs"
+msgstr "Çifte diz"
+
+msgid "Waiting for players"
+msgstr "Oyuncular bekleniyor"
+
+msgid "Draw!"
+msgstr "Berabere!"
+
+msgid "You won!"
+msgstr "Kazandın!"
+
+msgid "Winner"
+msgstr "Kazanan"
+
+msgid "Draw a tile"
+msgstr "Bir taş çek"
+
+msgid "Checkmate — You win!"
+msgstr "Şah mat — Kazandın!"
+
+msgid "Checkmate!"
+msgstr "Şah mat!"
+
+msgid "Waiting for an opponent…"
+msgstr "Rakip bekleniyor…"
+
+msgid "Your turn (Check!)"
+msgstr "Sıra sende (Şah!)"
+
+msgid "Your turn — click a piece on the board"
+msgstr "Sıra sende — bir taşa dokun"
+
+msgid "White's turn"
+msgstr "Beyaz oynar"
+
+msgid "Black's turn"
+msgstr "Siyah oynar"
+
+msgid "New game"
+msgstr "Yeni oyun"
