@@ -16,7 +16,7 @@ import { ServerTag, TagPill } from "@revolt/app/interface/ServerTag";
 import { useClient, useUser } from "@revolt/client";
 import { Nameplate } from "@revolt/app/interface/Nameplate";
 import { fetchShop, frameFor, plateFor, tagFor, tagOptions, wearTag } from "@revolt/common/lib/gangio";
-import { Markdown } from "@revolt/markdown";
+import { BioMarkdown } from "@revolt/ui/components/features/profiles/BioMarkdown";
 import { useModals } from "@revolt/modal";
 import { useNavigate, useSmartParams } from "@revolt/routing";
 import { useVoice } from "@revolt/rtc";
@@ -420,7 +420,7 @@ function SelfPopout(props: { anchor: HTMLDivElement; banner?: string; bio?: stri
                 </div>
                 <Show when={props.bio}>
                   <div class="bio">
-                    <Markdown content={props.bio!} />
+                    <BioMarkdown user={me()} content={props.bio!} />
                   </div>
                 </Show>
               </div>

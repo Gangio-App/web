@@ -272,6 +272,11 @@ export interface MarkdownProps {
    * Whether to prevent big emoji from rendering
    */
   disallowBigEmoji?: boolean;
+
+  /**
+   * Compact block spacing for bios: blank lines separate blocks, no extra break
+   */
+  compact?: boolean;
 }
 
 export { Emoji } from "./emoji/Emoji";
@@ -311,7 +316,7 @@ export function Markdown(props: MarkdownProps) {
    */
   function render(content = "") {
     const file = new VFile();
-    file.value = sanitise(content);
+    file.value = sanitise(content, !props.compact);
 
     const pipeline = pipelineFor(content);
     const hastNode = pipeline.runSync(pipeline.parse(file), file);
@@ -343,7 +348,7 @@ export function Markdown(props: MarkdownProps) {
   // If it ever updates, re-render the whole tree:
   createEffect(
     on(
-      () => [props.content, pipelineFor(props.content ?? "")] as const,
+      () => [props.content, props.compact, pipelineFor(props.content ?? "")] as const,
       ([content]) => setChildren(render(content)),
       { defer: true },
     ),

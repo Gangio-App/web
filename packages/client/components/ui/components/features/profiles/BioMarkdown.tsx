@@ -1,6 +1,7 @@
 import { createEffect, createMemo, createSignal, onCleanup, Show } from "solid-js";
 import { useLingui } from "@lingui-solid/solid/macro";
 import type { User } from "stoat.js";
+import { styled } from "styled-system/jsx";
 import { Markdown } from "@revolt/markdown";
 import { liveFetch, privateProfileFor } from "@revolt/common/lib/gangio";
 import { streamSeconds } from "@revolt/common/lib/streamTime";
@@ -90,5 +91,24 @@ export function BioMarkdown(props: {user: User; content: string}) {
       return seconds ? streamDuration(seconds,locale) : "—";
     },track());
   });
-  return <Show when={text()}><Markdown content={content()} disallowBigEmoji /></Show>;
+  return <Show when={text()}>
+    <BioBox>
+      <Markdown content={content()} disallowBigEmoji compact />
+    </BioBox>
+  </Show>;
 }
+
+const BioBox = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "6px",
+    overflowWrap: "anywhere",
+    "& > *": { margin: 0 },
+    "& p": { margin: 0 },
+    "& :is(ul,ol)": { margin: 0, paddingInlineStart: "20px" },
+    "& li + li": { marginTop: "2px" },
+    "& blockquote": { margin: 0 },
+    "& :is(h1,h2,h3,h4,h5,h6)": { margin: 0, lineHeight: 1.3 },
+  },
+});
