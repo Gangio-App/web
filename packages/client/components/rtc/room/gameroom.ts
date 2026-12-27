@@ -1,4 +1,4 @@
-import {Color, DirectionalLight, Group, HemisphereLight, Mesh} from "three";
+import {Color, DirectionalLight, Group, HemisphereLight, PointLight, Mesh} from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { HUES } from "./lights";
 import type {RoomBuild} from "./rooms";
@@ -16,6 +16,17 @@ export function gameRoom(): RoomBuild {
   const rim = new DirectionalLight(0xa77bff,1.05);
   rim.position.set(-5,3,-4);
   group.add(key,fill,rim);
+  const lamps=[
+    new PointLight(0xffddb6,1.35,3.8,2),
+    new PointLight(0xffddb6,1.35,3.8,2),
+    new PointLight(0x9fe5ff,3.2,6,2),
+    new PointLight(0xff87d3,3.2,6,2)
+  ];
+  lamps[0].position.set(-.6,2.38,-1.75);
+  lamps[1].position.set(-2.45,2.38,1.72);
+  lamps[2].position.set(-3.88,2.1,-1.615);
+  lamps[3].position.set(2.32,2.1,1.675);
+  group.add(...lamps);
   let party = false;
   let dead=false;
   const release=(root:Group)=>root.traverse(o=>{
@@ -51,17 +62,20 @@ export function gameRoom(): RoomBuild {
       scene.traverse(o=>{if(o instanceof Mesh)o.castShadow=o.receiveShadow=true});
       group.add(scene);
     })(),
-    lights:["room","cove"],
+    lights:["room","cove","pool","sconces"],
     setLights(off){
       const dim = off.includes("room");
-      key.intensity = dim ? .45 : 2.1;
-      fill.intensity = dim ? .85 : 2;
+      lamps[0].visible=lamps[1].visible=!off.includes("pool");
+      lamps[2].visible=lamps[3].visible=!off.includes("sconces");
+      key.intensity = dim ? .45 : 1.77;
+      fill.intensity = dim ? .85 : 1.65;
       rim.visible = !off.includes("cove");
       rim.intensity = dim ? 1.65 : .9;
       party = off.includes("hue_party");
+      lamps[2].color.set(0x9fe5ff);lamps[3].color.set(0xff87d3);
       rim.color.set(HUES.find(h=>h.id && off.includes(h.id))?.colour ?? "#a77bff");
     },
-    update(_dt,time){if(party)rim.color.setHSL((time*.07)%1,.76,.62)},
+    update(_dt,time){if(party){rim.color.setHSL((time*.07)%1,.76,.62);lamps[2].color.copy(rim.color);lamps[3].color.setHSL((time*.07+.32)%1,.8,.67)}},
     dispose(){dead=true;release(group);key.shadow.dispose();group.clear()},
   };
 }

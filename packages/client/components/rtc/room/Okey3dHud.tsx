@@ -1,9 +1,9 @@
-import { For, Show, createEffect, createMemo, createSignal } from "solid-js";
+import { For, Show, onCleanup, createEffect, createMemo, createSignal } from "solid-js";
 import { useLingui } from "@lingui-solid/solid/macro";
 import { useClient } from "@revolt/client";
 import { Avatar } from "@revolt/ui";
 import type { OkeyTable3D, OkeyView } from "./games/okey3d";
-import { arrange, targetFor } from "./games/sets";
+import { arrange, targetFor, plan101, legalPlan, mayTake, rackPoints } from "./games/sets";
 import { discardCorner, type OkeyTile, isOkeyTile, nextOkey } from "./okey";
 import "./okeyHud.css";
 
@@ -29,9 +29,21 @@ export function Okey3dHud(props:{view:OkeyView;table:OkeyTable3D;name:(id:string
       if(s().players[i])return s().discards[i].at(-1);
     }
   };
-  const sets = createMemo(()=>arrange(props.view.hundred?hand():[],s().gosterge,false,true,true));
-  const pairs = createMemo(()=>arrange(hand(),s().gosterge,true,true,true).groups.length);
   const opened = () => s().opened[me()];
+  const [notice,setNotice]=createSignal<OkeyView["state"]["notice"]>();
+  const announcement=createMemo(()=>s().notice,undefined,{equals:(a,b)=>a?.seat===b?.seat&&a?.value===b?.value&&a?.pairs===b?.pairs});
+  createEffect(()=>{
+    const n=announcement();
+    setNotice(n);
+    if(!n)return;
+    const timer=setTimeout(()=>setNotice(undefined),3600);
+    onCleanup(()=>clearTimeout(timer));
+  });
+  const required = () => mine()?s().required:undefined;
+  const sets = createMemo(()=>plan101(props.view.hundred?hand():[],s().gosterge,false,required()));
+  const pairPlan = createMemo(()=>plan101(props.view.hundred?hand():[],s().gosterge,true,required()));
+  const pairs = () => pairPlan().groups.length;
+  const takeAllowed = createMemo(()=>canDraw() && !!prev() && (!props.view.hundred || mayTake(hand(),prev()!,s().gosterge,opened(),s().sets)));
   const playable = createMemo(()=>new Set(
     props.view.hundred && playing()
       ? hand().filter(tile=>targetFor(s().sets,tile,s().gosterge)).map(tile=>tile.id)
@@ -39,7 +51,7 @@ export function Okey3dHud(props:{view:OkeyView;table:OkeyTable3D;name:(id:string
   ));
   const toExtend=()=>{
     if(!canPlay()||!opened()||hand().length<2)return;
-    const id=picked();
+    const id=required()??picked();
     if(id!==undefined)return playable().has(id)?id:undefined;
     // Never spend a real okey without an explicit selection.
     return hand().find(tile=>playable().has(tile.id)&&!isOkeyTile(tile,nextOkey(s().gosterge)))?.id;
@@ -48,10 +60,11 @@ export function Okey3dHud(props:{view:OkeyView;table:OkeyTable3D;name:(id:string
     if(!s().started) return t`Waiting for players`;
     if(s().phase==="over")return s().winner===undefined?t`Draw!`:s().winner===me()?t`You won!`:props.name(s().players[s().winner!]!)+" · "+t`Winner`;
     if(!mine())return props.name(s().players[s().turn]!)+" · "+t`Playing`;
+    if(required())return t`Use the tile from the left`;
     return canDraw()?t`Draw a tile`:t`Your turn`;
   };
   function discard(i:number){
-    if(canPlay()&&i>=0){props.table.discardTile(i);pick(undefined)}
+    if(canPlay()&&!s().required&&i>=0){props.table.discardTile(i);pick(undefined)}
   }
   const [layout,setLayout] = createSignal<number[]>([]);
   let lastLayout:number[]|undefined;
@@ -136,19 +149,47 @@ export function Okey3dHud(props:{view:OkeyView;table:OkeyTable3D;name:(id:string
       </div>
       <Show when={playing()}><div class="ok-count">{t`Indicator`} <b style={{color:inks[s().gosterge.colour]}}>{label(s().gosterge)}</b></div></Show>
     </div>
+    <Show when={playing()}>
+      <div class="ok-stock">
+        <span>{t`Stack`} <b>{s().left}</b></span>
+        <span>{t`Rack`} <b>{hand().length}</b></span>
+        <Show when={!props.view.hundred && s().shown===undefined && !s().drew?.[me()] && hand().some(tile=>tile.num===s().gosterge.num&&tile.colour===s().gosterge.colour)}>
+          <button type="button" onClick={()=>props.table.showIndicator()}>{t`Show indicator`}</button>
+        </Show>
+        <Show when={s().shown!==undefined}><span>{props.name(s().players[s().shown!]!)} · {t`Indicator`}</span></Show>
+        <Show when={props.view.hundred && !opened()}>
+          <span>{t`To open`} <b>{Math.max(0,101-sets().points)}</b> / <b>{Math.max(0,5-pairs())} ×2</b></span>
+        </Show>
+        <Show when={props.view.hundred && opened()}>
+          <span>{t`Hand points`} <b>{rackPoints(hand(),s().gosterge)}{opened()==="pairs"?" ×2":""}</b></span>
+        </Show>
+        <Show when={s().penalties?.[me()]}><span>+{s().penalties[me()]}</span></Show>
+      </div>
+    </Show>
+    <Show when={s().phase==="over"&&s().scores}>
+      <div class="ok-scores">
+        <strong>{t`Round score`} / {t`Total score`}</strong>
+        <For each={s().players}>{(id,i)=><Show when={id}>
+          <div>{props.name(id!)} <b>{s().scores?.[i()]} / {s().totals[i()]}</b></div>
+        </Show>}</For>
+      </div>
+    </Show>
     <Show when={!playing() && host()}>
       <button class="ok-start primary" onClick={()=>{pick(undefined);setLayout([]);props.table.startRound()}}>{s().started?t`New round`:t`Start round`}</button>
     </Show>
     <Show when={playing()}>
+      <Show when={notice()}>{n=><div role="status" class="ok-notice">
+        {props.name(s().players[n().seat]!)} · {t`Opened`} <b>{n().value} {n().pairs?t`pairs`:t`points`}</b>
+      </div>}</Show>
       <div class="ok-piles">
         <For each={[0,1,2,3]}>{offset=>{
           const seat=()=> (me()+offset)%4;
           const pile=()=>s().discards[seat()];
           const top=()=>pile().at(-1);
-          const take=()=>!!top()&&canDraw()&&prev()?.id===top()?.id;
+          const take=()=>!!top()&&takeAllowed()&&prev()?.id===top()?.id;
           return <Show when={s().players[seat()]}>
             <button type="button" data-corner={discardCorner(s().players,seat(),me())} classList={{take:take()}} disabled={!take()} onClick={()=>props.table.drawFromDiscard()}>
-              <span>{props.name(s().players[seat()]!)}</span>
+              <span>{props.name(s().players[seat()]!)}<Show when={s().openings?.[seat()]}>{v=><small style={{display:"block",color:"#95ffdf"}}>{v()} {s().opened[seat()]==="pairs"?t`pairs`:t`points`}</small>}</Show></span>
               <Show when={top()} keyed fallback={<i>–</i>}>{v=><i style={{color:inks[v.colour]}}>{label(v)}</i>}</Show>
             </button>
           </Show>;
@@ -159,11 +200,11 @@ export function Okey3dHud(props:{view:OkeyView;table:OkeyTable3D;name:(id:string
           <div class="ok-float" style={{left:d().x+"px",top:d().y+"px",color:inks[v().colour]}}>{label(v())}</div>
         }</Show>
       }</Show>
-      <Show when={drag() && canPlay()}><div class="ok-drop">{t`Discard tile`}</div></Show>
+      <Show when={drag() && canPlay() && !required()}><div class="ok-drop">{t`Discard tile`}</div></Show>
       <div class="ok-bottom">
         <div class="ok-tools">
-          <button type="button" disabled={!canDraw()} class="primary" onClick={()=>props.table.drawFromDeck()}>{t`Draw tile`} · {s().left}</button>
-          <button disabled={!canDraw()||!prev()} onClick={()=>props.table.drawFromDiscard()}>{t`Take discard`} <Show when={prev()}>{tile=><b style={{color:inks[tile().colour]}}>{label(tile())}</b>}</Show></button>
+          <button type="button" disabled={!canDraw()} class="primary" onClick={()=>props.table.drawFromDeck()}>{s().left?t`Draw tile`:t`End round`}</button>
+          <button disabled={!takeAllowed()} onClick={()=>props.table.drawFromDiscard()}>{t`Take discard`} <Show when={prev()}>{tile=><b style={{color:inks[tile().colour]}}>{label(tile())}</b>}</Show></button>
           <Show when={props.view.hundred}>
             <button type="button" class="ok-extend" disabled={toExtend()===undefined}
               title={t`Select a marked tile after opening your hand. Keep one tile to discard.`}
@@ -171,13 +212,13 @@ export function Okey3dHud(props:{view:OkeyView;table:OkeyTable3D;name:(id:string
               {t`Add to meld`}
             </button>
           </Show>
-          <button type="button" disabled={!canPlay()||index()<0} class="primary" onClick={()=>discard(index())}>{t`Discard tile`}</button>
+          <button type="button" disabled={!canPlay()||!!required()||index()<0} class="primary" onClick={()=>discard(index())}>{t`Discard tile`}</button>
         </div>
         <div class="ok-layout">
           <Show when={props.view.hundred}>
             <div class="ok-tools">
-              <button disabled={!canPlay()||opened()==="pairs"||!sets().groups.length||(!opened()&&sets().points<101)} onClick={()=>{pick(undefined);props.table.open(false)}}>{t`Open runs`} · {sets().points}{!opened()&&"/101"}</button>
-              <button disabled={!canPlay()||pairs()<(opened()?1:5)} onClick={()=>{pick(undefined);props.table.open(true)}}>{t`Open pairs`} · {pairs()}{!opened()&&"/5"}</button>
+              <Show when={opened()!=="pairs"}><button disabled={!canPlay()||!legalPlan(sets(),false,opened(),required())} onClick={()=>{pick(undefined);props.table.open(false)}}>{t`Open runs`} · {sets().points}{!opened()&&"/101"}</button></Show>
+              <Show when={opened()!=="sets"}><button disabled={!canPlay()||!legalPlan(pairPlan(),true,opened(),required())} onClick={()=>{pick(undefined);props.table.open(true)}}>{t`Open pairs`} · {pairs()}{!opened()&&"/5"}</button></Show>
             </div>
           </Show>
           <div class="ok-rack" ref={rack}>
@@ -185,7 +226,7 @@ export function Okey3dHud(props:{view:OkeyView;table:OkeyTable3D;name:(id:string
               const tile=()=>tileAt(i);
               return <button data-slot={i} aria-pressed={!!tile() && picked()===tile()?.id}
                 title={playable().has(slots()[i])?t`Playable tile`:undefined}
-                classList={{playable:playable().has(slots()[i]),empty:!tile(),moving:!!drag() && drag()?.id===tile()?.id,wild:!!tile()&&isOkeyTile(tile()!,nextOkey(s().gosterge))}}
+                classList={{required:required()===slots()[i],playable:playable().has(slots()[i]),empty:!tile(),moving:!!drag() && drag()?.id===tile()?.id,wild:!!tile()&&isOkeyTile(tile()!,nextOkey(s().gosterge))}}
                 style={{color:tile()?inks[tile()!.colour]:undefined}}
                 onPointerDown={e=>begin(e,i)} onPointerMove={track}
                 onPointerCancel={()=>{origin=undefined;setDrag(undefined)}}

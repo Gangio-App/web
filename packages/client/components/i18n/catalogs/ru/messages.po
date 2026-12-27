@@ -16734,3 +16734,27 @@ msgstr "Завершить раунд"
 
 msgid "Show indicator"
 msgstr "Показать индикатор"
+
+msgid "Hand points"
+msgstr "Очки на руках"
+
+msgid "Opened"
+msgstr "Открытие"
+
+msgid "pairs"
+msgstr "пар"
+
+msgid "points"
+msgstr "очков"
+
+msgid "Twilight"
+msgstr "Сумерки"
+
+msgid "Table focus"
+msgstr "Свет на стол"
+
+msgid "Okey tables"
+msgstr "Столы Окей"
+
+msgid "Chess tables"
+msgstr "Шахматные столы"

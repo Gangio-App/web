@@ -16734,3 +16734,27 @@ msgstr "Runde beenden"
 
 msgid "Show indicator"
 msgstr "Anzeiger zeigen"
+
+msgid "Hand points"
+msgstr "Handpunkte"
+
+msgid "Opened"
+msgstr "Ausgelegt"
+
+msgid "pairs"
+msgstr "Paare"
+
+msgid "points"
+msgstr "Punkte"
+
+msgid "Twilight"
+msgstr "Dämmerung"
+
+msgid "Table focus"
+msgstr "Tischfokus"
+
+msgid "Okey tables"
+msgstr "Okey-Tische"
+
+msgid "Chess tables"
+msgstr "Schachtische"

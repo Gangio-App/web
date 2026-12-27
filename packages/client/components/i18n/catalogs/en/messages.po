@@ -17667,3 +17667,27 @@ msgstr "End round"
 
 msgid "Show indicator"
 msgstr "Show indicator"
+
+msgid "Hand points"
+msgstr "Hand points"
+
+msgid "Opened"
+msgstr "Opened"
+
+msgid "pairs"
+msgstr "pairs"
+
+msgid "points"
+msgstr "points"
+
+msgid "Twilight"
+msgstr "Twilight"
+
+msgid "Table focus"
+msgstr "Table focus"
+
+msgid "Okey tables"
+msgstr "Okey tables"
+
+msgid "Chess tables"
+msgstr "Chess tables"

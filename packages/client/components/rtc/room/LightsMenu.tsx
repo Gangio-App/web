@@ -24,6 +24,7 @@ export function LightsMenu(props: { has: LightId[]; off: LightId[]; onChange: (o
   const flip = (id: LightId) => props.onChange(lit(id) ? [...props.off, id] : props.off.filter((x) => x !== id));
   const big = () => props.has.filter((x) => !LAMPS.includes(x));
   // the cinema: whole moods at once, and a colour for the lines on the walls
+  const games = () => props.has.includes("pool") && props.has.includes("cove");
   const cinema = () => props.has.includes("stage");
   const hue = () => props.off.find(isHue) ?? "";
   const paint = (id: LightId | "") => props.onChange([...props.off.filter((x) => !isHue(x) && x !== "cove"), ...(id ? [id] : [])]);
@@ -31,12 +32,17 @@ export function LightsMenu(props: { has: LightId[]; off: LightId[]; onChange: (o
     { id: "house", icon: "house", off: [] },
     { id: "trailers", icon: "trailer", off: ["room"] },
     { id: "movie", icon: "film", off: ["room", "cove", "sconces", "stage", "signs", "bar", "posters"] },
-    { id: "party", icon: "disco", off: ["room", "sconces", "hue_party"] },
+    { id: "party", icon: "disco", off: games()?["room","hue_party"]:["room", "sconces", "hue_party"] },
   ];
   const same = (a: LightId[], b: LightId[]) => a.length === b.length && a.every((x) => b.includes(x));
   // a chosen colour stays when the mood changes, except for the party's
-  const kept = (off: LightId[]) => (off.includes("hue_party") ? off : [...off, ...props.off.filter((x) => isHue(x) && x !== "hue_party")]);
+  const kept = (input: LightId[]) => {
+    const off=games()?input.filter(x=>isHue(x)||props.has.includes(x)):input;
+    return (off.includes("hue_party") ? off : [...off, ...props.off.filter((x) => isHue(x) && x !== "hue_party")]);
+  };
   function mood(id: string) {
+    if(games()&&id==="trailers")return t`Twilight`;
+    if(games()&&id==="movie")return t`Table focus`;
     switch (id) {
       case "house":
         return t`House lights`;
@@ -59,7 +65,7 @@ export function LightsMenu(props: { has: LightId[]; off: LightId[]; onChange: (o
       case "stars":
         return { name: t`Starry ceiling`, icon: "stars" };
       case "sconces":
-        return { name: t`Wall lamps`, icon: "sconce" };
+        return { name: games()?t`Chess tables`:t`Wall lamps`, icon: "sconce" };
       case "aisle":
         return { name: t`Step lights`, icon: "steps" };
       case "stage":
@@ -71,7 +77,7 @@ export function LightsMenu(props: { has: LightId[]; off: LightId[]; onChange: (o
       case "strings":
         return { name: t`String lights`, icon: "strings" };
       case "pool":
-        return { name: t`Pool table lamps`, icon: "pool" };
+        return { name: games()?t`Okey tables`:t`Pool table lamps`, icon: "pool" };
       case "dance":
         return { name: t`Dance floor`, icon: "floor" };
       case "signs":
@@ -109,7 +115,7 @@ export function LightsMenu(props: { has: LightId[]; off: LightId[]; onChange: (o
       <h3>
         <Trans>Lights</Trans>
       </h3>
-      <Show when={cinema()}>
+      <Show when={cinema()||games()}>
         <div class="moods">
           <For each={MOODS}>
             {(m) => (
@@ -176,7 +182,7 @@ export function LightsMenu(props: { has: LightId[]; off: LightId[]; onChange: (o
         </div>
       </Show>
       <div class="all">
-        <Show when={!cinema()}>
+        <Show when={!cinema()&&!games()}>
           <Puff kind="soft" type="button" onClick={() => props.onChange([...props.has].filter((x) => !LAMPS.includes(x) && x !== "strings"))}>
             <Trans>Cosy</Trans>
           </Puff>

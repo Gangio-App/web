@@ -82,3 +82,16 @@
 .ok-rack button.playable::before{content:"";position:absolute;top:-3px;right:-2px;width:clamp(5px,.8cqw,9px);aspect-ratio:1;border-radius:50%;background:#21eba0;border:1px solid #166450}
 .ok-rack button.playable{position:relative}
 @container(max-width:520px){.ok-game .ok-bottom>.ok-tools{flex-wrap:wrap;gap:5px}}
+
+.ok-stock,.ok-scores{position:absolute;left:50%;translate:-50% 0;display:flex;align-items:center;gap:12px;background:#241837ed;color:#fff;border:1px solid #fff3;border-radius:16px;box-shadow:0 4px 14px #22143142;font-size:clamp(11px,1.1cqw,14px);padding:7px 12px;white-space:nowrap}
+.ok-stock{top:calc(3% + 59px)}
+.ok-stock b,.ok-scores b{background:transparent;color:#94ffdb}
+.ok-stock button{padding:3px 6px;color:#42206d}
+.ok-scores{top:26%;display:grid;min-width:min(310px,90%);gap:8px;padding:16px}
+.ok-scores div{display:flex;justify-content:space-between;gap:8px}
+.ok-rack button.required{outline:3px solid #ffab30;translate:0 -10%}
+@container(max-height:500px){.ok-stock{top:calc(4% + 45px);padding:4px 8px}.ok-scores{top:25%;gap:3px;padding:7px}}
+@container(max-width:600px){.ok-stock{gap:4px;max-width:99%;white-space:normal;flex-wrap:wrap;justify-content:center;width:max-content}.ok-turn span:not(.active){display:none}.ok-game .ok-piles{top:28%;height:23%}}
+
+.ok-notice{position:absolute;left:50%;top:30%;translate:-50% 0;background:#301c51ed;color:white;border:1px solid #fff5;border-radius:20px;padding:10px 16px;box-shadow:0 6px 20px #25173750;max-width:85%;overflow-wrap:anywhere;z-index:2}
+.ok-notice b{color:#301c51;background:#a0ffe1}

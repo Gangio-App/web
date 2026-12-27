@@ -1,14 +1,14 @@
 import {type OkeyTile,isOkeyTile,nextOkey} from "../okey";
 
 // Each physical copy has its own bit. Disjoint groups cannot spend a joker twice.
-export function arrange(hand:OkeyTile[],indicator:OkeyTile,pairs:boolean,hundred:boolean,keepOne=false){
+export function arrange(hand:OkeyTile[],indicator:OkeyTile,pairs:boolean,hundred:boolean,keepOne=false,required?:number,finish=false){
   const wild=nextOkey(indicator);
   const keys=hand.map(t=>t.joker?wild:t);
   const choices=new Map<number,{mask:number;tiles:OkeyTile[];points:number;weight:number}>();
   function add(ids:number[],points:number){
     const mask=ids.reduce((m,i)=>m|1<<i,0);
     if((choices.get(mask)?.points??-1)>=points)return;
-    const weight=pairs?1:(hundred?points:ids.length)*100-1;
+    const weight=(ids.some(i=>hand[i].id===required)?1000000:0)+(pairs?1:((hundred?points:ids.length)+(finish?500*ids.length:0))*100-1);
     choices.set(mask,{mask,tiles:ids.map(i=>hand[i]),points,weight});
   }
   const colors=["red","blue","black","yellow"];
@@ -91,4 +91,28 @@ export function targetFor(groups:{tiles:OkeyTile[]}[],tile:OkeyTile,indicator:Ok
     const side=extension(groups[i].tiles,tile,indicator);
     if(side)return {i,side};
   }
+}
+
+export function plan101(hand:OkeyTile[],indicator:OkeyTile,pairs:boolean,required?:number){
+  const best=arrange(hand,indicator,pairs,true,true,required);
+  if(!pairs&&hand.length===22&&best.groups.flat().length!==21){
+    const full=arrange(hand,indicator,false,true,true,required,true);
+    if(full.groups.flat().length===21)return full;
+  }
+  return best;
+}
+export function legalPlan(plan:ReturnType<typeof arrange>,pairs:boolean,opened:"pairs"|"sets"|null,required?:number){
+  const tiles=plan.groups.flat();
+  if(!tiles.length||required!==undefined&&!tiles.some(t=>t.id===required))return false;
+  if(opened)return opened===(pairs?"pairs":"sets");
+  return pairs?plan.groups.length>=5:plan.points>=101||tiles.length===21;
+}
+export function mayTake(hand:OkeyTile[],tile:OkeyTile,indicator:OkeyTile,opened:"pairs"|"sets"|null,groups:{tiles:OkeyTile[]}[]){
+  if(opened&&hand.length&&targetFor(groups,tile,indicator))return true;
+  return [false,true].some(pairs=>legalPlan(plan101([...hand,tile],indicator,pairs,tile.id),pairs,opened,tile.id));
+}
+
+export function rackPoints(hand:OkeyTile[],indicator:OkeyTile){
+  const wild=nextOkey(indicator);
+  return hand.reduce((sum,t)=>sum+(isOkeyTile(t,wild)?101:t.joker?wild.num:t.num),0);
 }

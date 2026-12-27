@@ -17537,3 +17537,27 @@ msgstr "Eli bitir"
 
 msgid "Show indicator"
 msgstr "Göstergeyi göster"
+
+msgid "Hand points"
+msgstr "Elde kalan"
+
+msgid "Opened"
+msgstr "El açtı"
+
+msgid "pairs"
+msgstr "çift"
+
+msgid "points"
+msgstr "puan"
+
+msgid "Twilight"
+msgstr "Alacakaranlık"
+
+msgid "Table focus"
+msgstr "Masa odağı"
+
+msgid "Okey tables"
+msgstr "Okey masaları"
+
+msgid "Chess tables"
+msgstr "Satranç masaları"
