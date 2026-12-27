@@ -1,10 +1,10 @@
-import { For, Show, createMemo, createSignal } from "solid-js";
+import { For, Show, createEffect, createMemo, createSignal } from "solid-js";
 import { useLingui } from "@lingui-solid/solid/macro";
 import { useClient } from "@revolt/client";
 import { Avatar } from "@revolt/ui";
 import type { OkeyTable3D, OkeyView } from "./games/okey3d";
 import { arrange } from "./games/sets";
-import { type OkeyTile, isOkeyTile, nextOkey } from "./okey";
+import { discardCorner, type OkeyTile, isOkeyTile, nextOkey } from "./okey";
 import "./okeyHud.css";
 
 const inks = {red:"#cb2146",blue:"#1265c6",black:"#282037",yellow:"#bd6000"};
@@ -48,9 +48,15 @@ export function Okey3dHud(props:{view:OkeyView;table:OkeyTable3D;name:(id:string
     const order=layout()===lastLayout && prior ? prior : layout();
     lastLayout=layout();
     const next = Array.from({length:30},(_,i)=>ids.has(order[i])?order[i]:0);
+    if(!order.length){
+      const split=Math.ceil(ids.size/2);
+      [...ids].forEach((id,i)=>next[i<split?i:15+i-split]=id);
+      return next;
+    }
     for(const id of ids) if(!next.includes(id))next[next.indexOf(0)]=id;
     return next;
   });
+  createEffect(()=>props.table.melds.setLayout(slots()));
   const tileAt = (slot:number) => hand().find(t=>t.id===slots()[slot]);
   const [drag,setDrag] = createSignal<{id:number;x:number;y:number}>();
   let origin:{id:number;x:number;y:number;pointer:number}|undefined;
@@ -129,7 +135,7 @@ export function Okey3dHud(props:{view:OkeyView;table:OkeyTable3D;name:(id:string
           const top=()=>pile().at(-1);
           const take=()=>!!top()&&canDraw()&&prev()?.id===top()?.id;
           return <Show when={s().players[seat()]}>
-            <button type="button" classList={{take:take()}} disabled={!take()} onClick={()=>props.table.drawFromDiscard()}>
+            <button type="button" data-corner={discardCorner(s().players,seat(),me())} classList={{take:take()}} disabled={!take()} onClick={()=>props.table.drawFromDiscard()}>
               <span>{props.name(s().players[seat()]!)}</span>
               <Show when={top()} keyed fallback={<i>–</i>}>{v=><i style={{color:inks[v.colour]}}>{label(v)}</i>}</Show>
             </button>

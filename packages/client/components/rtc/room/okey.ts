@@ -105,3 +105,14 @@ export function isWinningHand(tiles: OkeyTile[], okey: { colour: TileColour; num
 
   return solve(normals, jokers);
 }
+
+// Clockwise from the viewer's near right. Empty seats don't interrupt the pass.
+export function discardCorner(players:(string|null)[], seat:number, viewer?:number) {
+  if(viewer===undefined)return seat;
+  const offset=(seat+4-viewer)%4;
+  if(offset && players[seat]){
+    for(let d=3;d>offset;d--)if(players[(viewer+d)%4])return offset;
+    return 3;
+  }
+  return offset;
+}

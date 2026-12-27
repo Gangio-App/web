@@ -3,7 +3,8 @@ import {type OkeyTile,makeDeck} from "../okey";
 import {type Meld,Melds} from "./melds";
 import {arrange} from "./sets";
 
-interface Board {
+export interface Board {
+  counts?:number[];
   players:(string|null)[];
   started:boolean;
   turn:number;
@@ -35,6 +36,13 @@ export class OkeyTable3D {
     this.group.add(this.melds.group);
     void this.melds.init().then(()=>this.paint());
   }
+  hasPlayer(id:string){return this.state.players.includes(id)}
+  chair(id:string){
+    const i=this.state.players.indexOf(id);
+    if(i<0)return;
+    const a=i*Math.PI/2;
+    return {id:"okey"+i,x:this.at.x+1.18*Math.sin(a),z:this.at.z+1.18*Math.cos(a),yaw:a+Math.PI+.42*Math.sin(a-(this.me??i)*Math.PI/2),y:.43};
+  }
   get me(){const i=this.state.players.indexOf(this.selfId);return i<0?undefined:i}
   get playing(){return this.me!==undefined}
   private get host(){return this.state.players.find(Boolean)}
@@ -42,7 +50,7 @@ export class OkeyTable3D {
     this.events.changed({state:{...this.state},me:this.me,hand:this.mine.slice(),hundred:this.hundred});
   }
   private paint(){
-    this.melds.board(this.state,this.hundred);
+    this.melds.board(this.state,this.hundred,this.me,this.mine);
     this.melds.set(this.state.sets);
     this.emit();
   }
@@ -55,6 +63,7 @@ export class OkeyTable3D {
   // The host deals. Only public board state and each player's own hand go over LiveKit.
   private publish(){
     this.state.left=this.deck.length;
+    this.state.counts=this.hands.map(h=>h.length);
     this.events.send({t:"state",board:this.state,hand:[]});
     this.state.players.forEach((id,i)=>{
       if(id&&id!==this.selfId)this.events.send({t:"state",board:this.state,hand:this.hands[i]},[id]);
@@ -141,7 +150,7 @@ export class OkeyTable3D {
     if(m.t!=="state"){if(this.host===this.selfId)this.act(from,m);return}
     const s=m.board;
     const tile=(t:OkeyTile)=>t&&Number.isInteger(t.num)&&t.num>=0&&t.num<=13&&Number.isInteger(t.id)&&t.id>=1&&t.id<=106&&["red","blue","black","yellow"].includes(t.colour);
-    if(!s||!tile(s.gosterge)||!Number.isInteger(s.turn)||s.turn<0||s.turn>3||!Number.isInteger(s.left)||s.left<0||s.left>106||
+    if(!s||(s.counts!==undefined&&(!Array.isArray(s.counts)||s.counts.length!==4||s.counts.some(n=>!Number.isInteger(n)||n<0||n>22)))||!tile(s.gosterge)||!Number.isInteger(s.turn)||s.turn<0||s.turn>3||!Number.isInteger(s.left)||s.left<0||s.left>106||
        !Array.isArray(s.discards)||s.discards.length!==4||s.discards.some(p=>!Array.isArray(p)||p.length>106||!p.every(tile))||
        !Array.isArray(s.opened)||!Array.isArray(s.players)||s.players.length!==4||s.players.find(Boolean)!==from||
        !Array.isArray(m.hand)||m.hand.length>22||!m.hand.every(tile)||!Array.isArray(s.sets)||s.sets.length>52||

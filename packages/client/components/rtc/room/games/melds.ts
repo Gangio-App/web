@@ -1,6 +1,7 @@
-import { Group, Mesh, MeshStandardMaterial, type Object3D } from "three";
+import { CanvasTexture, PlaneGeometry, MeshBasicMaterial, Group, Mesh, MeshStandardMaterial, type Object3D } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import type { OkeyTile } from "../okey";
+import type {Board} from "./okey3d";
+import {discardCorner,type OkeyTile} from "../okey";
 
 export interface Meld { seat: number; tiles: OkeyTile[] }
 const inks = { black:"#211b32", red:"#ce1736", blue:"#005aba", yellow:"#cc6900" };
@@ -23,8 +24,9 @@ export class Melds {
   private pending:Meld[]=[];
   private dead=false;
   private stacks=new Group();
-  private previous?:{left:number;turn:number;counts:number[]};
+  private previous?:{left:number;turn:number;counts:number[];tops:(OkeyTile|undefined)[]};
   private motions=new Map<Object3D,{start:number;from:number[];to:number[];remove:boolean}>();
+  private star?:Mesh<PlaneGeometry,MeshBasicMaterial>;
   private tile(t?:OkeyTile){
     const m=this.bank!.getObjectByName("Tile_"+(t?.num??0))!.clone();
     m.traverse(o=>{
@@ -35,9 +37,60 @@ export class Melds {
         o.material=this.materials.get(t.colour)!;
       }
     });
+    if(t?.joker){
+      if(!this.star){
+        const c=document.createElement("canvas");
+        c.width=c.height=128;
+        const ctx=c.getContext("2d")!;
+        ctx.font="110px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+        ctx.fillStyle="#792dad";ctx.fillText("★",64,68);
+        this.star=new Mesh(new PlaneGeometry(.05,.05),new MeshBasicMaterial({map:new CanvasTexture(c),transparent:true}));
+        this.star.rotation.x=-Math.PI/2;
+        this.star.position.y=.0205;
+      }
+      m.add(this.star.clone());
+    }
     return m;
   }
-  board(b:{started:boolean;left:number;turn:number;discards:OkeyTile[][];gosterge:OkeyTile},hundred:boolean){
+  private layout:number[]=[];
+  private racks=new Group();
+  private rackKey="";
+  private view?:{b:Board;me?:number;hand:OkeyTile[]};
+  setLayout(ids:number[]){
+    this.layout=ids;
+    this.drawRacks();
+  }
+  private drawRacks(){
+    if(!this.view||!this.bank)return;
+    const {b,me,hand}=this.view;
+    const key=JSON.stringify([b.started,b.players,b.counts,me,hand,this.layout]);
+    if(key===this.rackKey)return;
+    this.rackKey=key;
+    this.racks.clear();
+    if(!b.started)return;
+    if(!this.racks.parent)this.group.add(this.racks);
+    b.players.forEach((id,i)=>{
+      if(!id)return;
+      const rack=new Group();
+      rack.rotation.y=i*Math.PI/2;
+      this.racks.add(rack);
+      const n=i===me?hand.length:b.counts?.[i]??0;
+      const split=Math.ceil(n/2);
+      const ordered=i===me&&hand.every(t=>this.layout.includes(t.id));
+      for(let j=0;j<n;j++){
+        const slot=ordered?this.layout.indexOf(hand[j].id):j<split?j:15+j-split;
+        const row=Math.floor(slot/15);
+        const m=this.tile(i===me?hand[j]:undefined);
+        m.position.set((slot%15-7)*.074,.174-row*.108,.669+row*.049);
+        m.scale.set(1.20,1.31,1.26);
+        m.rotation.x=Math.PI/2;
+        rack.add(m);
+      }
+    });
+  }
+  board(b:Board,hundred:boolean,me?:number,hand:OkeyTile[]=[]){
+    this.view={b,me,hand};
+    this.drawRacks();
     if(!this.bank)return;
     const prev=this.previous;
     this.stacks.clear();
@@ -49,29 +102,39 @@ export class Melds {
       this.motions.clear();return;
     }
     const deckZ=hundred?-.46:0;
-    const seat=(i:number)=>[Math.sin(i*Math.PI/2)*.65,.045,Math.cos(i*Math.PI/2)*.65];
+    const seat=(i:number)=>[Math.sin(i*Math.PI/2)*.65,.17,Math.cos(i*Math.PI/2)*.65];
     const put=(m:Object3D,p:number[])=>{m.position.set(p[0],p[1],p[2]);this.stacks.add(m)};
     const fly=(m:Object3D,from:number[],to:number[],remove=false)=>{
       if(matchMedia("(prefers-reduced-motion: reduce)").matches){if(!remove)put(m,to);return}
       this.group.add(m);this.motions.set(m,{start:performance.now(),from,to,remove});
     };
-    const deck=(i:number)=>[(i%6-2.5)*.064,.002+Math.floor(i/6)*.022,deckZ];
+    const yaw=(me??0)*Math.PI/2;
+    const center=(x:number,y:number)=>[x*Math.cos(yaw)+deckZ*Math.sin(yaw),y,deckZ*Math.cos(yaw)-x*Math.sin(yaw)];
+    const deck=(i:number)=>center((i%6-2.5)*.064,.002+Math.floor(i/6)*.022);
     const count=Math.min(24,Math.ceil(b.left/4));
-    for(let i=0;i<count;i++)put(this.tile(),deck(i));
-    put(this.tile(b.gosterge),[-.25,.003,deckZ]);
+    for(let i=0;i<count;i++){const m=this.tile();m.rotation.y=yaw;put(m,deck(i))}
+    const marker=this.tile(b.gosterge);
+    marker.rotation.y=(me??0)*Math.PI/2;
+    put(marker,center(-.25,.003));
     if(prev&&b.left<prev.left)fly(this.tile(),deck(Math.max(0,count-1)),seat(prev.turn),true);
     b.discards.forEach((pile,i)=>{
-      const a=i*Math.PI/2+Math.PI/4;
-      const pos=(n:number)=>[Math.sin(a)*.75,.004+Math.min(3,n)*.022,Math.cos(a)*.75];
-      if(prev&&pile.length<prev.counts[i])fly(this.tile(),pos(pile.length),seat(prev.turn),true);
+      const corner=discardCorner(b.players,i,me);
+      const a=(me??0)*Math.PI/2;
+      const x=corner<2 ? .48 : -.48,z=corner===0||corner===3 ? .205 : -.27;
+      const pos=(n:number)=>[x*Math.cos(a)+z*Math.sin(a),.004+Math.min(3,n)*.028,z*Math.cos(a)-x*Math.sin(a)];
+      if(prev&&pile.length<prev.counts[i]){
+        const taken=this.tile(prev.tops[i]);
+        taken.rotation.y=a;
+        fly(taken,pos(pile.length),seat(prev.turn),true);
+      }
       for(let j=Math.max(0,pile.length-4);j<pile.length;j++){
         const m=this.tile(pile[j]),p=pos(j-Math.max(0,pile.length-4));
-        m.rotation.y=i*Math.PI/2;
+        m.rotation.y=a; m.scale.setScalar(1.35);
         if(prev&&j===pile.length-1&&pile.length>prev.counts[i])fly(m,seat(i),p);
         else put(m,p);
       }
     });
-    this.previous={left:b.left,turn:b.turn,counts:b.discards.map(p=>p.length)};
+    this.previous={left:b.left,turn:b.turn,tops:b.discards.map(p=>p.at(-1)),counts:b.discards.map(p=>p.length)};
   }
   async init(){
     const {scene,motion}=await loadTiles();
@@ -85,19 +148,21 @@ export class Melds {
     for(const [id,m] of this.placed)if(!ids.has(id)){
       this.flying.delete(m);this.placed.delete(id);m.removeFromParent();
     }
+    const yaw=(this.view?.me??0)*Math.PI/2;
     let row=0,col=0,delay=0;
     for(const {tiles,seat} of groups){
       if(col+tiles.length>17){row++;col=0}
       for(const tile of tiles){
-        const x=(col++-8)*.059,z=-.345+row*.085;
+        const dx=(col++-8)*.046,dz=-.30+row*.066;
+        const x=dx*Math.cos(yaw)+dz*Math.sin(yaw),z=dz*Math.cos(yaw)-dx*Math.sin(yaw);
         let m=this.placed.get(tile.id);
         if(!m){
-          m=this.tile(tile);
+          m=this.tile(tile);m.scale.setScalar(.78);
           this.placed.set(tile.id,m);this.group.add(m);
           if(animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches)
             this.flying.set(m,{start:performance.now()+delay++*42,x,z,seat});
         }
-        if(!this.flying.has(m))m.position.set(x,.001,z);
+        if(!this.flying.has(m)){m.position.set(x,.001,z);m.rotation.y=yaw}
       }
       col+=.55;
     }
@@ -111,7 +176,7 @@ export class Melds {
       const at=(k:number)=>f.from[k]*(1-u)+f.to[k]*u;
       m.position.set(at(0),at(1)+h*(f.remove?u*1.6:1),at(2));
       m.rotation.x=f.remove?-.5*Math.sin(Math.PI*u):tilt;
-      m.scale.y=stretch;
+      m.scale.y=m.scale.x*stretch;
       if(i===this.frames.length-1){
         this.motions.delete(m);
         if(f.remove)m.removeFromParent();else this.stacks.add(m);
@@ -122,10 +187,10 @@ export class Melds {
       const [travel,h,tilt,stretch]=this.frames[i],w=1-travel,a=f.seat*Math.PI/2;
       m.visible=now>=f.start;
       m.position.set(f.x*travel+Math.sin(a)*.67*w,.001+h,f.z*travel+Math.cos(a)*.67*w);
-      m.rotation.set(tilt,a*w,0,"YXZ");m.scale.y=stretch;
+      m.rotation.set(tilt,a*w+(this.view?.me??0)*Math.PI/2*travel,0,"YXZ");m.scale.y=.78*stretch;
       if(i===this.frames.length-1)this.flying.delete(m);
     }
-    return this.flying.size>0;
+    return this.flying.size>0||this.motions.size>0;
   }
-  dispose(){this.dead=true;this.materials.forEach(m=>m.dispose());this.group.removeFromParent()}
+  dispose(){this.dead=true;this.star?.geometry.dispose();this.star?.material.map?.dispose();this.star?.material.dispose();this.materials.forEach(m=>m.dispose());this.group.removeFromParent()}
 }

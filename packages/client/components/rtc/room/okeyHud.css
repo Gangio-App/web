@@ -41,7 +41,12 @@
 .ok-float{position:absolute;z-index:6;transform:translate(-50%,-68%) rotate(5deg);width:45px;height:60px;font-size:26px}
 .ok-piles{position:absolute;top:17%;left:2%;right:2%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:8px}
 .ok-piles button,.ok-piles button:disabled{background:#251737cd;color:white;border:1px solid #fff3;box-shadow:0 3px 8px #150a2740;display:flex;align-items:center;gap:8px;padding:6px 10px;max-width:100%;width:fit-content;pointer-events:none}
-.ok-piles button:nth-child(even){justify-self:end;flex-direction:row-reverse}
+.ok-piles{grid-template-rows:1fr 1fr;height:34%;align-items:center}
+.ok-piles button[data-corner="0"]{grid-area:2/2}
+.ok-piles button[data-corner="1"]{grid-area:1/2}
+.ok-piles button[data-corner="2"]{grid-area:1/1}
+.ok-piles button[data-corner="3"]{grid-area:2/1}
+.ok-piles button:is([data-corner="0"],[data-corner="1"]){justify-self:end;flex-direction:row-reverse}
 .ok-piles button.take{pointer-events:auto;box-shadow:0 0 0 3px #62ffd3}
 .ok-piles span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:12cqw}
 .ok-piles i{width:clamp(23px,3cqw,36px);aspect-ratio:3/4;font-size:clamp(15px,2cqw,22px);animation:ok-land .32s ease-out;color:#85664a}

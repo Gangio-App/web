@@ -590,11 +590,11 @@ export class RoomEngine {
     } else if (this.okey3d?.playing) {
       const a = this.okey3d.at;
       const m = this.okey3d.me ?? 0;
-      const offs: [number, number][] = [[0, 1.35], [1.35, 0], [0, -1.35], [-1.35, 0]];
-      const [ox, oz] = offs[m];
-      const goal = new Vector3(a.x + ox, a.y + 1.25, a.z + oz);
+      const ox=Math.sin(m*Math.PI/2),oz=Math.cos(m*Math.PI/2);
+      const dist=3.2;
+      const goal=new Vector3(a.x+ox*dist,a.y+dist*.65625,a.z+oz*dist);
       this.camera.position.lerp(goal, Math.min(1, dt * 6));
-      this.camera.lookAt(a.x, a.y, a.z);
+      this.camera.lookAt(a.x+ox*.42,a.y,a.z+oz*.42);
     }
   }
 
@@ -1203,6 +1203,7 @@ export class RoomEngine {
     }
     this.me.char.handsFree?.(!!this.table?.playing || anim === "clap" || !!p.pop);
     this.me.char.snack?.(!!p.pop);
+    this.me.char.root.visible=this.view==="third"&&!this.okey3d?.playing;
     this.show(this.me, dt, p.x, p.z, p.yaw, anim, this.events.level(this.selfId), this.room.seats.find((s) => s.id === p.seat));
 
     // send our pose: 10/s while it changes, once a second otherwise
@@ -1242,6 +1243,12 @@ export class RoomEngine {
       const far = Math.hypot(s.x - pos.x, s.z - pos.z) > 2.5 || s.anim === "sit" || !!a.hop;
       const f = far ? 1 : 1 - Math.exp(-dt * 18);
       a.char.root.visible = a.parked || now - a.buffer.lastAt < STALE_MS * 4;
+      const chair=this.okey3d?.chair(id) ?? this.racks.find(g=>g.hasPlayer(id))?.chair(id);
+      if(chair){
+        a.char.handsFree?.(true);
+        this.show(a,dt,chair.x,chair.z,chair.yaw,"sit",this.events.level(id),chair);
+        continue;
+      }
       this.show(a, dt, pos.x + (s.x - pos.x) * f, pos.z + (s.z - pos.z) * f, far ? s.yaw : turnTo(a.char.root.rotation.y, s.yaw, f), anim, this.events.level(id), seat);
     }
 
@@ -1262,6 +1269,14 @@ export class RoomEngine {
     // camera follows us
     const root = this.me.char.root.position;
     this.camFocus.lerp(new Vector3(root.x, root.y + 0.75, root.z), Math.min(1, dt * 6));
+    // Clip surrounding walls and furniture between the seat and the camera.
+    const near=this.okey3d?.playing?1.95:.1;
+    const zoom=this.okey3d?.playing?Math.min(1,this.camera.aspect/.82):1;
+    if(this.camera.near!==near||this.camera.zoom!==zoom){
+      this.camera.near=near;
+      this.camera.zoom=zoom;
+      this.camera.updateProjectionMatrix();
+    }
     if (this.chess3d?.playing || this.okey3d?.playing) {
       this.lookAtStation(dt);
     } else if (this.view === "first") {
