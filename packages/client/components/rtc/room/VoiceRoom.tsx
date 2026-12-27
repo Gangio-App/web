@@ -253,8 +253,27 @@ export default function VoiceRoom(props: {
           setFailed(true);
           return;
         }
+        const checking = new Map<string, Outfit>();
         net = new RoomNet(lk, {
-          pose: (id, p, o, ts) => e.receive(id, p, o, ts),
+          pose: (id, p, o, ts) => {
+            if (!o || o.extra !== "genesis_wings") {
+              if (o) checking.delete(id);
+              return e.receive(id, p, o, ts);
+            }
+            // A peer hello is not proof of ownership. Resolve the saved outfit first.
+            if (outfits()[id]?.extra === "genesis_wings") return e.receive(id, p, o, ts);
+            e.receive(id, p, { ...o, extra: "none" }, ts);
+            if (checking.has(id)) return;
+            checking.set(id, o);
+            roomOutfits(token(), [id]).then(raw => {
+              if (engine() !== e || checking.get(id) !== o) return;
+              const verified = cleanOutfit(raw[id], starterOutfit(id));
+              if (verified.extra === "genesis_wings") {
+                setOutfits(all => ({ ...all, [id]: verified }));
+                e.setOutfit(id, verified);
+              }
+            }).catch(() => {}).finally(() => { if (checking.get(id) === o) checking.delete(id); });
+          },
           emote: (id, a) => e.emote(id, a),
           // rooms come from the channel settings now; old clients may still send these
           theme: () => void 0,

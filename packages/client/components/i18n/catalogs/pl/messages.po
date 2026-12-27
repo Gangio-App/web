@@ -16809,3 +16809,30 @@ msgstr "Tryb wydajności transmisji jest włączony. Kliknij, aby go wyłączyć
 
 msgid "Reduce preview quality and limit 3D rooms to 30 FPS while sharing."
 msgstr "Obniż jakość podglądu i ogranicz płynność pokoi 3D do 30 FPS podczas udostępniania ekranu."
+
+msgid "Genesis Wings"
+msgstr "Skrzydła Genesis"
+
+msgid "Join Genesis to wear these wings."
+msgstr "Dołącz do Genesis, by nosić te skrzydła."
+
+msgid "Profile gradient"
+msgstr "Gradient profilu"
+
+msgid "Start color"
+msgstr "Kolor początkowy"
+
+msgid "End color"
+msgstr "Kolor końcowy"
+
+msgid "Couldn't save your profile gradient."
+msgstr "Nie udało się zapisać gradientu profilu."
+
+msgid "Gifting"
+msgstr "Prezenty"
+
+msgid "Each Gang Shop gift counts once when the recipient claims it."
+msgstr "Każdy prezent z Gang Shop liczy się raz, gdy odbiorca go odbierze."
+
+msgid "A private profile hides your bio, banner, badges, activity and wishlist from people outside your audience."
+msgstr "Prywatny profil ukrywa opis, baner, odznaki, aktywność i listę życzeń przed osobami bez dostępu."

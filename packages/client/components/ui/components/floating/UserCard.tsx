@@ -12,6 +12,7 @@ import { BotTag } from "@revolt/app/interface/BotTag";
 import { GenesisIcon } from "@revolt/app/interface/GenesisIcon";
 import { ServerTag as GangServerTag } from "@revolt/app/interface/ServerTag";
 import { frameFor, privateProfileFor } from "@revolt/common/lib/gangio";
+import { useProfileDetails, paintGradient } from "@revolt/common/lib/ProfileDetails";
 import { useClient } from "@revolt/client";
 import { userInformation } from "@revolt/markdown/users";
 import { useModals } from "@revolt/modal";
@@ -38,6 +39,8 @@ export function UserCard(
   const [busy, setBusy] = createSignal(false);
 
   const info = createMemo(() => userInformation(props.user, props.member));
+  const limited = () => privateProfileFor(props.user);
+  const details = useProfileDetails(() => props.user);
   const client = useClient();
 
   // the voice channel they are in right now, if we can see it
@@ -47,6 +50,7 @@ export function UserCard(
 
   const query = useQuery(() => ({
     queryKey: ["profile", props.user.id],
+    enabled: !limited(),
     queryFn: () => props.user.fetchProfile(),
   }));
 
@@ -99,15 +103,18 @@ export function UserCard(
     }
   }
 
-  const banner = () => query.data?.animatedBannerURL;
+  const banner = () => !limited() && query.data?.animatedBannerURL;
   const username = () => props.user.username;
   const placeholder = () => t`Message @${username()}`;
 
   return (
     <div style={{ position: "relative", "border-radius": "22px" }}>
-    <ProfileFrameOverlay userId={props.user.id} />
-    <ProfileEffectOverlay userId={props.user.id} />
+    <Show when={!limited()}>
+      <ProfileFrameOverlay userId={props.user.id} />
+      <ProfileEffectOverlay userId={props.user.id} />
+    </Show>
     <div
+      style={{ "background-image": paintGradient(details()?.gradient) }}
       use:invisibleScrollable={{ class: base() }}
       onMouseDown={(e) => {
         const target = e.target as HTMLElement;
@@ -220,7 +227,7 @@ export function UserCard(
           />
         </AvatarRing>
 
-        <Show when={props.user.status?.text}>
+        <Show when={!limited() && props.user.status?.text}>
           <Bubble title={props.user.status?.text ?? undefined}>
             <span class="text">{props.user.status?.text}</span>
             <i class="dot a" />
@@ -237,28 +244,28 @@ export function UserCard(
           fallback={
             <div class="name" style={{ color: info().colour ?? "var(--md-sys-color-on-surface)" }} onClick={openFull}>
               <NameGlow userId={props.user.id}>{info().username}</NameGlow>
-              <GenesisIcon userId={props.user.id} size={18} />
+              <Show when={!limited()}><GenesisIcon userId={props.user.id} size={18} /></Show>
             </div>
           }
         >
           <div class="name" onClick={openFull}>
             <ColouredText colour={info().colour!}>{info().username}</ColouredText>
-            <GenesisIcon userId={props.user.id} size={18} />
+            <Show when={!limited()}><GenesisIcon userId={props.user.id} size={18} /></Show>
           </div>
         </Show>
         <div class="handle">
           <span class="user" onClick={openFull}>
             @{username()}
           </span>
-          <GangServerTag userId={props.user.id} />
+          <Show when={!limited()}><GangServerTag userId={props.user.id} /></Show>
           <Show when={props.user.bot}>
             {/* Gennie, Gangio's own app, gets APP instead of BOT */}
             <BotTag userId={props.user.id} />
           </Show>
         </div>
-        <Badges>
+        <Show when={!limited()}><Badges>
           <Profile.Badges user={props.user} compact onOpen={props.onClose} />
-        </Badges>
+        </Badges></Show>
         <AccountNotice flags={props.user.flags} />
       </Identity>
 
@@ -281,7 +288,7 @@ export function UserCard(
           </section>
         </Show>
 
-        <Show when={voiceChannel()}>
+        <Show when={!limited() && voiceChannel()}>
           {(channel) => (
             <VoiceRow
               href={
@@ -317,13 +324,13 @@ export function UserCard(
           )}
         </Show>
 
-        <Profile.Activity userId={props.user.id} />
+        <Show when={!limited()}><Profile.Activity userId={props.user.id} /></Show>
 
-        <Show when={props.member}>
+        <Show when={!limited() && props.member}>
           <Profile.Roles member={props.member} />
         </Show>
 
-        <Show when={!props.user.self}>
+        <Show when={!props.user.self && !limited()}>
           <Profile.Note userId={props.user.id} />
         </Show>
 

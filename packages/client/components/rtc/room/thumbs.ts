@@ -47,6 +47,7 @@ export class Thumbs {
 
   /** The outfit seen from where this part shows best; `whole` steps back to the full body, `close` goes right up to the eyes */
   get(outfit: Outfit, part: keyof Outfit, whole: boolean | "close" = false): Promise<string | undefined> {
+    if (part === "extra" && outfit.extra === "genesis_wings") whole = true;
     const id = `${part}|${whole}|${outfitKey(outfit)}`;
     const hit = this.done.get(id);
     if (hit) return Promise.resolve(hit);
@@ -71,8 +72,8 @@ export class Thumbs {
       for (let i = 0; i < 12; i++) c.update(0.1, "idle", 0);
       const far = part === "hand" && LONG.includes(outfit.hand as string);
       const [y, d, yaw, x = 0] = (whole === "close" ? CLOSE_VIEW : whole ? undefined : far ? LONG_VIEW : VIEWS[part]) ?? (["samurai", "viking"].includes(outfit.hat) ? TALL_VIEW : [0.72, 3.4, 0.3]);
-      c.root.rotation.y = yaw;
-      this.camera.position.set(x, y + 0.06, d);
+      c.root.rotation.y = part === "extra" && outfit.extra === "genesis_wings" ? Math.PI : yaw;
+      this.camera.position.set(x, y + 0.06, part === "extra" && outfit.extra === "genesis_wings" ? 4.75 : d);
       this.camera.lookAt(x, y, 0);
       r.render(this.scene, this.camera);
       const url = r.domElement.toDataURL("image/webp", 0.9);

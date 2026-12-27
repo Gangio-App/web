@@ -16809,3 +16809,30 @@ msgstr "Режим производительности трансляции в�
 
 msgid "Reduce preview quality and limit 3D rooms to 30 FPS while sharing."
 msgstr "Снизить качество предпросмотра и ограничить частоту кадров в 3D-комнатах до 30 FPS при демонстрации экрана."
+
+msgid "Genesis Wings"
+msgstr "Крылья Genesis"
+
+msgid "Join Genesis to wear these wings."
+msgstr "Оформи Genesis, чтобы носить эти крылья."
+
+msgid "Profile gradient"
+msgstr "Градиент профиля"
+
+msgid "Start color"
+msgstr "Начальный цвет"
+
+msgid "End color"
+msgstr "Конечный цвет"
+
+msgid "Couldn't save your profile gradient."
+msgstr "Не удалось сохранить градиент профиля."
+
+msgid "Gifting"
+msgstr "Подарки"
+
+msgid "Each Gang Shop gift counts once when the recipient claims it."
+msgstr "Каждый подарок из Gang Shop засчитывается один раз, когда получатель его забирает."
+
+msgid "A private profile hides your bio, banner, badges, activity and wishlist from people outside your audience."
+msgstr "Закрытый профиль скрывает описание, баннер, значки, активность и список желаний от людей без доступа."

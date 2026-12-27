@@ -17612,3 +17612,30 @@ msgstr "Yayın performans modu açık. Kapatmak için tıkla."
 
 msgid "Reduce preview quality and limit 3D rooms to 30 FPS while sharing."
 msgstr "Önizleme kalitesini düşür ve ekran paylaşırken 3D odaları 30 FPS ile sınırla."
+
+msgid "Genesis Wings"
+msgstr "Genesis Kanatları"
+
+msgid "Join Genesis to wear these wings."
+msgstr "Bu kanatları takmak için Genesis’e katıl."
+
+msgid "Profile gradient"
+msgstr "Profil renk geçişi"
+
+msgid "Start color"
+msgstr "Başlangıç rengi"
+
+msgid "End color"
+msgstr "Bitiş rengi"
+
+msgid "Couldn't save your profile gradient."
+msgstr "Profil renk geçişi kaydedilemedi."
+
+msgid "Gifting"
+msgstr "Hediye verme"
+
+msgid "Each Gang Shop gift counts once when the recipient claims it."
+msgstr "Gang Shop’tan gönderdiğin her hediye, alıcı teslim aldığında bir kez sayılır."
+
+msgid "A private profile hides your bio, banner, badges, activity and wishlist from people outside your audience."
+msgstr "Gizli profilde izin vermediğin kişiler biyografini, afişini, rozetlerini, etkinliklerini ve istek listeni göremez."

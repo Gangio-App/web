@@ -1,7 +1,8 @@
 import { AccountNotice } from "@revolt/ui/components/floating/AccountNotice";
 import { gameIconFor } from "@revolt/common/lib/gameIcons";
 import { played } from "@revolt/ui/components/features/profiles/ProfileActivity";
-import { createSignal, onMount, onCleanup, For, Show, Switch, Match } from "solid-js";
+import { createEffect, createSignal, onMount, onCleanup, For, Show, Switch, Match } from "solid-js";
+import { useProfileDetails, paintGradient } from "@revolt/common/lib/ProfileDetails";
 import { useLingui } from "@lingui-solid/solid/macro";
 import { useQuery } from "@tanstack/solid-query";
 import { styled } from "styled-system/jsx";
@@ -95,11 +96,14 @@ export function UserProfileModal(
   const client = useClient();
   const state = useState();
   const token = () => state.auth.getSession()?.token;
-  const [activeTab, setActiveTab] = createSignal<TabType>("activity");
+  const limited = () => privateProfileFor(props.user);
+  const details = useProfileDetails(() => props.user);
+  const [chosenTab, setActiveTab] = createSignal<TabType>("activity");
+  const activeTab = () => limited() && chosenTab() === "activity" ? "friends" : chosenTab();
   // a game the desktop app detected (Roblox, Fortnite...): not on Steam, so it
   // comes from the shared activity instead of the query below
   // eslint-disable-next-line solid/reactivity
-  onCleanup(watchActivity(props.user.id));
+  createEffect(() => { if (!limited()) onCleanup(watchActivity(props.user.id)); });
   const [tick, setTick] = createSignal(Date.now());
   const ticker = setInterval(() => setTick(Date.now()), 30000);
   onCleanup(() => clearInterval(ticker));
@@ -107,7 +111,7 @@ export function UserProfileModal(
     queryKey: ["wishlist", props.user.id],
     queryFn: () => fetchWishlist(token(), props.user.id).catch(() => null),
     staleTime: 0,
-    enabled: !props.user.bot,
+    enabled: !limited() && !props.user.bot,
   }));
 
   async function openWishlistItem(e: MouseEvent, item: ShopItem) {
@@ -144,6 +148,7 @@ export function UserProfileModal(
   };
   const activityQuery = useQuery(() => ({
     queryKey: ["activity", props.user.id],
+    enabled: !limited(),
     queryFn: async () => {
       try {
         const [steamRes, spotifyRes, animeRes] = await Promise.allSettled([
@@ -281,6 +286,7 @@ export function UserProfileModal(
 
   const profileQuery = useQuery(() => ({
     queryKey: ["profile", props.user.id],
+    enabled: !limited(),
     queryFn: () => props.user.fetchProfile(),
   }));
 
@@ -361,9 +367,9 @@ export function UserProfileModal(
     >
       <Stage data-fx-stage="">
       {/* outside the card, which clips: entrances reach a little past its edges */}
-      <Entrance>
+      <Show when={!limited()}><Entrance>
         <ProfileEffectOverlay userId={props.user.id} />
-      </Entrance>
+      </Entrance></Show>
       <ModalContainer>
         <Show when={privateProfileFor(props.user)}>
           <PrivateStrip>
@@ -385,14 +391,14 @@ export function UserProfileModal(
         <Columns>
         {/* LEFT PANEL */}
         <div style={{ position: "relative", display: "flex", "flex-shrink": 0 }}>
-        <LeftPanel>
+        <LeftPanel style={{"background-image":paintGradient(details()?.gradient)}}>
           <CustomBanner
-            data-empty={profileQuery.data?.animatedBannerURL ? undefined : ""}
+            data-empty={!limited() && profileQuery.data?.animatedBannerURL ? undefined : ""}
             style={{
-              "background-image": profileQuery.data?.animatedBannerURL ? `url('${profileQuery.data.animatedBannerURL}')` : "none",
+              "background-image": !limited() && profileQuery.data?.animatedBannerURL ? `url('${profileQuery.data.animatedBannerURL}')` : "none",
             }}
             onClick={
-              profileQuery.data?.banner
+              !limited() && profileQuery.data?.banner
                 ? () => openModal({ type: "image_viewer", file: profileQuery.data!.banner! })
                 : undefined
             }
@@ -417,7 +423,7 @@ export function UserProfileModal(
                   interactive={props.user.avatar ? true : false}
                 />
               </CustomAvatarWrapper>
-              <Show when={props.user.status?.text}>
+              <Show when={!limited() && props.user.status?.text}>
                 <BubbleWrap>
                   <StatusBubble title={props.user.status?.text ?? undefined}>
                     {props.user.status?.text}
@@ -442,11 +448,11 @@ export function UserProfileModal(
                 <Show when={props.user.bot}>
                   <BotTag userId={props.user.id} />
                 </Show>
-                <ServerTag userId={props.user.id} />
+                <Show when={!limited()}><ServerTag userId={props.user.id} /></Show>
               </UsernameText>
-              <BadgeList>
+              <Show when={!limited()}><BadgeList>
                 <Profile.Badges user={props.user} compact />
-              </BadgeList>
+              </BadgeList></Show>
               <AccountNotice flags={props.user.flags} />
             </IdentitySection>
 
@@ -560,6 +566,7 @@ export function UserProfileModal(
               </InfoBlock>
             </Show>
 
+            <Show when={!limited()}>
             <InfoBlock>
               <SectionLabel>{t`Member Since`}</SectionLabel>
               <BioText>
@@ -630,6 +637,7 @@ export function UserProfileModal(
             <Show when={!props.user.self}>
               <Profile.Note userId={props.user.id} />
             </Show>
+            </Show>
           </LeftContent>
         </LeftPanel>
         </div>
@@ -637,6 +645,7 @@ export function UserProfileModal(
         {/* RIGHT PANEL */}
         <RightPanel>
           <TabBar>
+            <Show when={!limited()}>
             <Tab
               active={activeTab() === "activity"}
               onClick={() => {
@@ -646,6 +655,7 @@ export function UserProfileModal(
             >
               {t`Activity`}
             </Tab>
+            </Show>
             <Show when={!props.user.self && !props.user.bot}>
               <Tab
                 active={activeTab() === "friends"}

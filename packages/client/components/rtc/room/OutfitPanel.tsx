@@ -89,13 +89,15 @@ export function OutfitPanel(props: {
 
   /** The shop item behind a piece, and whether it still has to be bought */
   const locked = (k: string, v: string) => {
+    if (k === "extra" && v === "genesis_wings" && !shop()?.owned.includes("genesis-orbit-frame"))
+      return { id: "genesis_wings", item: undefined };
     const id = shopItemFor(k, v);
     if (!id || shop()?.owned.includes(id)) return undefined;
     return { id, item: shop()?.items.find((i) => i.id === id) };
   };
   const price = (n: number) => Math.round(n * (1 - (shop()?.genesis_discount ?? 0)));
   const missing = () =>
-    SLOTS.map((k) => ({ k, v: draft()[k], lock: locked(k, draft()[k]) })).filter((x) => x.lock);
+    ([...SLOTS, "extra"] as const).map((k) => ({ k, v: draft()[k], lock: locked(k, draft()[k]) })).filter((x) => x.lock);
 
   function buy() {
     const m = missing()[0];
@@ -162,7 +164,7 @@ export function OutfitPanel(props: {
       hat: Math.random() < 0.5 ? "none" : free("hat", HATS),
       eyewear: Math.random() < 0.6 ? "none" : free("eyewear", EYEWEAR),
       hand: Math.random() < 0.5 ? "none" : free("hand", HANDS),
-      extra: Math.random() < 0.6 ? "none" : any(EXTRAS),
+      extra: Math.random() < 0.6 ? "none" : free("extra", EXTRAS),
       beard: Math.random() < 0.7 ? "none" : free("beard", BEARDS),
       neck: Math.random() < 0.7 ? "none" : free("neck", NECKS),
     });
@@ -260,6 +262,8 @@ export function OutfitPanel(props: {
         return t`Backpack`;
       case "wings":
         return t`Wings`;
+      case "genesis_wings":
+        return t`Genesis Wings`;
       case "cape":
         return t`Cape`;
       case "twin":
@@ -577,7 +581,9 @@ export function OutfitPanel(props: {
               when={m().lock!.item}
               fallback={
                 <span class="hint">
-                  <Trans>{optionLabel(m().v)} comes to the Gang Shop soon. You can try it on until then.</Trans>
+                  <Show when={m().v === "genesis_wings"} fallback={<Trans>{optionLabel(m().v)} comes to the Gang Shop soon. You can try it on until then.</Trans>}>
+                    <Trans>Join Genesis to wear these wings.</Trans>
+                  </Show>
                 </span>
               }
             >

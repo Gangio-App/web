@@ -89,6 +89,7 @@ export class Mirror {
 
   private goal() {
     const o = this.char.outfit;
+    if (o.extra === "genesis_wings") return { y: .8, z: Math.max(4.5, 4.65 / Math.max(.5, this.camera.aspect)) };
     return TALL.includes(o.hat) || LONG.includes(o.hand) ? ROOMY : NORMAL;
   }
 

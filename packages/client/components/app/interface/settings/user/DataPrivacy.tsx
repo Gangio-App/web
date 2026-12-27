@@ -195,7 +195,7 @@ export default function DataPrivacy() {
         title={<Trans>Profile privacy</Trans>}
         description={
           <Trans>
-            A private profile hides your bio and banner. Others see a Private Profile label instead.
+            A private profile hides your bio, banner, badges, activity and wishlist from people outside your audience.
           </Trans>
         }
       >

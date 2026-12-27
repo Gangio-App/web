@@ -17742,3 +17742,30 @@ msgstr "Streaming performance mode is on. Click to turn it off."
 
 msgid "Reduce preview quality and limit 3D rooms to 30 FPS while sharing."
 msgstr "Reduce preview quality and limit 3D rooms to 30 FPS while sharing."
+
+msgid "Genesis Wings"
+msgstr "Genesis Wings"
+
+msgid "Join Genesis to wear these wings."
+msgstr "Join Genesis to wear these wings."
+
+msgid "Profile gradient"
+msgstr "Profile gradient"
+
+msgid "Start color"
+msgstr "Start color"
+
+msgid "End color"
+msgstr "End color"
+
+msgid "Couldn't save your profile gradient."
+msgstr "Couldn't save your profile gradient."
+
+msgid "Gifting"
+msgstr "Gifting"
+
+msgid "Each Gang Shop gift counts once when the recipient claims it."
+msgstr "Each Gang Shop gift counts once when the recipient claims it."
+
+msgid "A private profile hides your bio, banner, badges, activity and wishlist from people outside your audience."
+msgstr "A private profile hides your bio, banner, badges, activity and wishlist from people outside your audience."

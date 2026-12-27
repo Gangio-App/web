@@ -1,4 +1,6 @@
 import {streamSeconds} from "@revolt/common/lib/streamTime";
+import { giftIcon, giftLevels, giftNames, useProfileDetails } from "@revolt/common/lib/ProfileDetails";
+import { privateProfileFor } from "@revolt/common/lib/gangio";
 import {streamTier,streamArt,tiers,streamDuration,streamText} from "@revolt/common/lib/StreamBadge";
 import { useTime } from "@revolt/i18n";
 import { BiSolidShield } from "solid-icons/bi";
@@ -63,6 +65,7 @@ export function useBadgeCatalog() {
 type DayjsLike = (date: Date | string | number) => { format: (fmt: string) => string };
 
 export interface BadgeBuildContext {
+  gifts?: number;
   dayjs: DayjsLike;
   dynamicBadges?: Badge[];
   genesisTier: number;
@@ -77,6 +80,14 @@ export function buildBadgeItems(user: User, ctx: BadgeBuildContext): BadgeInfo[]
   const { t } = useLingui();
   const { dayjs, dynamicBadges, genesisTier, tierName } = ctx;
   const list: BadgeInfo[] = [];
+  if (privateProfileFor(user)) return list;
+  const gifts = ctx.gifts ?? 0;
+  const giftLevel = giftLevels.filter(n => n <= gifts).length - 1;
+  if (giftLevel >= 0) list.push({
+    key: "gifting", src: giftIcon(giftLevel), name: t`Gifting`, gifts,
+    label: giftNames[giftLevel], tip: giftNames[giftLevel] + " · " + gifts,
+    about: t`Each Gang Shop gift counts once when the recipient claims it.`,
+  });
   const bits = user.badges;
   // Only override if the dynamic badge actually has an icon to display
   const overridden = new Set<number>();
@@ -229,6 +240,7 @@ export function applyBadgePrefs<T extends { key: string }>(list: T[], pref?: Bad
 }
 
 export function ProfileBadges(props: { user: User; compact?: boolean; onOpen?: () => void }) {
+  const details = useProfileDetails(() => props.user);
   const { i18n } = useLingui();
   const dayjs = useTime();
   const dynamicBadges = useBadgeCatalog();
@@ -243,6 +255,7 @@ export function ProfileBadges(props: { user: User; compact?: boolean; onOpen?: (
   /** Every badge in display order, with what the badge dialog needs */
   const items = createMemo<BadgeInfo[]>(() => {
     const all = buildBadgeItems(props.user, {
+      gifts: details()?.gifts,
       dayjs,
       dynamicBadges: dynamicBadges(),
       genesisTier: tierOf(props.user.id),

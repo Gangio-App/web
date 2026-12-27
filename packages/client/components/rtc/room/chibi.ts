@@ -1,3 +1,4 @@
+import { GenesisWings } from "./genesisWings";
 import {
   AnimationAction,
   AnimationClip,
@@ -230,6 +231,7 @@ ${
 }
 
 class ChibiCharacter implements RoomCharacter {
+  private wings?: GenesisWings;
   readonly root = new Group();
   private model = new Group();
   private bones: Bone[];
@@ -295,6 +297,12 @@ class ChibiCharacter implements RoomCharacter {
   }
 
   setOutfit(o: Outfit) {
+    if (!this.headOnly && o.extra === "genesis_wings") {
+      this.wings ??= new GenesisWings(this.bones.find(b => b.name === "chest")!);
+    } else {
+      this.wings?.dispose();
+      this.wings = undefined;
+    }
     this.outfit = o;
     this.build();
     this.uniforms.uFace.value?.dispose();
@@ -304,7 +312,8 @@ class ChibiCharacter implements RoomCharacter {
   }
 
   get ready() {
-    return this.uniforms.uFace.value.userData.ready as Promise<unknown>;
+    const face = this.uniforms.uFace.value.userData.ready as Promise<unknown>;
+    return this.wings ? Promise.all([face, this.wings.ready]) : face;
   }
 
   handsFree(on: boolean) {
@@ -456,6 +465,7 @@ class ChibiCharacter implements RoomCharacter {
   update(dt: number, anim: Clip, speaking: number, seatY = SIT_SEAT, lift = 1) {
     this.play(anim);
     this.mixer.update(dt);
+    this.wings?.update(dt);
     // the clips are made for one seat height; the rest is lifted or lowered
     const up = anim === "sit" || anim in HOPS ? (seatY - SIT_SEAT) * lift : 0;
     this.model.position.y = up;
@@ -537,6 +547,7 @@ class ChibiCharacter implements RoomCharacter {
   }
 
   dispose() {
+    this.wings?.dispose();
     this.popcorn?.dispose();
     this.emoteFx?.dispose();
     this.mixer.stopAllAction();

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#FF9ECB"/><stop offset="1" stop-color="#EE397A"/></linearGradient>
+    <linearGradient id="ink" x2="0" y2="1"><stop stop-color="#BF225C"/><stop offset="1" stop-color="#6B123F"/></linearGradient>
+    
+  </defs>
+  <rect width="512" height="512" rx="190" fill="url(#bg)"/>
+  <g transform="translate(243 266) rotate(-9)">
+    <rect x="-143" y="-14" width="286" height="194" rx="53" fill="#BF225C"/>
+    <rect x="-143" y="-30" width="286" height="194" rx="53" fill="#fff"/>
+    <rect x="-115" y="-20" width="230" height="156" rx="30" fill="url(#ink)"/>
+    <path d="M0-60C-45-181-116-168-107-109Q-101-63 0-60C45-181 116-168 107-109Q101-63 0-60Z" stroke="#BF225C" stroke-width="36" transform="translate(0 11)"/>
+    <path d="M0-60C-45-181-116-168-107-109Q-101-63 0-60C45-181 116-168 107-109Q101-63 0-60Z" stroke="white" stroke-width="31"/>
+    <rect x="-166" y="-56" width="332" height="83" rx="27" fill="#BF225C"/>
+    <rect x="-166" y="-69" width="332" height="81" rx="27" fill="white"/>
+    <path d="M-28-69H28V12H-28Z" fill="#FF9ECB"/>
+    <g transform="translate(0 76)" fill="white">
+    <ellipse cx="-52" cy="-14" rx="17" ry="24"/>
+    <path d="M35-6Q50-35 70-12" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/>
+    <g fill="#FF8FC7"><ellipse cx="-78" cy="24" rx="17" ry="10"/><ellipse cx="78" cy="24" rx="17" ry="10"/></g>
+    <path d="M-24 19C-18 42 18 42 24 19" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round"/>
+  </g>
+  </g>
+  <path transform="translate(391 107) scale(0.84)" fill="#FFDF63" d="M-10-57Q0-73 10-57L21-21 57-10Q73 0 57 10L21 21 10 57Q0 73-10 57L-21 21-57 10Q-73 0-57-10L-21-21Z"/>
+  <path transform="translate(80 349) scale(0.41)" fill="#FFFFFF" d="M-10-57Q0-73 10-57L21-21 57-10Q73 0 57 10L21 21 10 57Q0 73-10 57L-21 21-57 10Q-73 0-57-10L-21-21Z"/>
+  
+  
+</svg>

@@ -1,4 +1,5 @@
 import {StreamProgress} from "@revolt/common/lib/StreamBadge";
+import { GiftProgress, useProfileDetails } from "@revolt/common/lib/ProfileDetails";
 import {streamSeconds,reportStream} from "@revolt/common/lib/streamTime";
 import { For, Show, createEffect, createMemo, createSignal, onMount } from "solid-js";
 
@@ -55,6 +56,7 @@ export function BadgeSettings() {
 
   const token = () => state.auth.getSession()?.token;
   const me = () => client().user!;
+  const details = useProfileDetails(me);
   onMount(() => { void reportStream(me().id,token(),0); });
 
   const [hidden, setHidden] = createSignal<string[]>([]);
@@ -79,6 +81,7 @@ export function BadgeSettings() {
   /** All owned badges in the chosen order, hidden ones included */
   const allItems = createMemo<BadgeInfo[]>(() => {
     const built = buildBadgeItems(me(), {
+      gifts: details()?.gifts,
       dayjs,
       dynamicBadges: dynamicBadges(),
       genesisTier: tierOf(me().id),
@@ -248,6 +251,7 @@ export function BadgeSettings() {
         </div>
 
         <StreamProgress seconds={streamSeconds(me().id)} />
+        <GiftProgress count={details()?.gifts ?? 0} />
         <Show
           when={allItems().length > 0}
           fallback={

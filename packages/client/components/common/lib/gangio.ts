@@ -1595,6 +1595,12 @@ export function privateProfileFor(user: {
 }
 
 export const fetchPrefs = (token: string | undefined) => socialCall<PrivacyPrefs>("prefs/get", token, {});
+export type ProfileGradient = [string, string];
+export type ProfileDetails = { gradient?: ProfileGradient | null; gifts?: number };
+export const profileDetails = (token: string | undefined, user: string) =>
+  socialCall<ProfileDetails>("profile/details", token, { user });
+export const saveGradient = (token: string | undefined, gradient: ProfileGradient | null) =>
+  socialCall<ProfileDetails>("profile/gradient", token, { gradient });
 export const savePrefs = (token: string | undefined, patch: Partial<PrivacyPrefs>) =>
   socialCall<PrivacyPrefs>("prefs/set", token, patch);
 

@@ -13,6 +13,7 @@ import { BotTag } from "@revolt/app/interface/BotTag";
 import { GenesisIcon } from "@revolt/app/interface/GenesisIcon";
 import { ServerTag } from "@revolt/app/interface/ServerTag";
 import { frameFor, privateProfileFor } from "@revolt/common/lib/gangio";
+import { useProfileDetails, paintGradient } from "@revolt/common/lib/ProfileDetails";
 import { BioMarkdown } from "@revolt/ui/components/features/profiles/BioMarkdown";
 import { useModals } from "@revolt/modal";
 import { Avatar, NameGlow, Profile, UserStatus } from "@revolt/ui";
@@ -24,9 +25,12 @@ import { Symbol } from "@revolt/ui/components/utils/Symbol";
 export function DMProfilePanel(props: { user: User }) {
   const { t } = useLingui();
   const { openModal } = useModals();
+  const limited = () => privateProfileFor(props.user);
+  const details = useProfileDetails(() => props.user);
 
   const query = useQuery(() => ({
     queryKey: ["profile", props.user.id],
+    enabled: !limited(),
     queryFn: () => props.user.fetchProfile(),
     staleTime: 5 * 60_000,
   }));
@@ -39,12 +43,12 @@ export function DMProfilePanel(props: { user: User }) {
     onCleanup(() => clearTimeout(timer));
   });
 
-  const banner = () => query.data?.animatedBannerURL;
+  const banner = () => !limited() && query.data?.animatedBannerURL;
   const openFull = () => openModal({ type: "user_profile", user: props.user });
 
   return (
-    <Panel>
-      <ProfileEffectOverlay userId={props.user.id} />
+    <Panel style={{"background-image":paintGradient(details()?.gradient)}}>
+      <Show when={!limited()}><ProfileEffectOverlay userId={props.user.id} /></Show>
       <div class="profile-scroll" aria-busy={query.isLoading}>
       <div class="banner-wrap">
         <div
@@ -112,7 +116,7 @@ export function DMProfilePanel(props: { user: User }) {
             overlay={<UserStatus.Graphic status={props.user.presence} userId={props.user?.id} />}
           />
         </div>
-        <Show when={props.user.status?.text}>
+        <Show when={!limited() && props.user.status?.text}>
           <div class="bubble" title={props.user.status?.text ?? undefined}>
             <span class="text">{props.user.status?.text}</span>
             <i class="dot a" />
@@ -130,17 +134,20 @@ export function DMProfilePanel(props: { user: User }) {
           <Show when={props.user.bot}>
             <BotTag userId={props.user.id} />
           </Show>
-          <GenesisIcon userId={props.user.id} size={14} />
-          <ServerTag userId={props.user.id} />
+          <Show when={!limited()}>
+            <GenesisIcon userId={props.user.id} size={14} />
+            <ServerTag userId={props.user.id} />
+          </Show>
         </div>
         <AccountNotice flags={props.user.flags} />
-        <div class="badges">
+        <Show when={!limited()}><div class="badges">
           <Profile.Badges user={props.user} compact />
-        </div>
+        </div></Show>
       </div>
 
       <div class="body">
-        <Show when={delayed() && !query.data}><div class="placeholder" aria-hidden="true" /></Show>
+        <Show when={limited()}><strong><Symbol size={16} fill>lock</Symbol> {t`Private Profile`}</strong></Show>
+        <Show when={!limited() && delayed() && !query.data}><div class="placeholder" aria-hidden="true" /></Show>
         <Show when={!privateProfileFor(props.user) && query.data?.content}>
           <section>
             <h4>{t`About me`}</h4>
@@ -149,7 +156,7 @@ export function DMProfilePanel(props: { user: User }) {
             </div>
           </section>
         </Show>
-        <Profile.Activity userId={props.user.id} />
+        <Show when={!limited()}><Profile.Activity userId={props.user.id} /></Show>
       </div>
 
       <div class="mutuals">
