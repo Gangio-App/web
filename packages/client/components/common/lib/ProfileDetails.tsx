@@ -207,7 +207,7 @@ export function GiftProgress(props: { count: number; compact?: boolean }) {
         max={next() ?? 20}
       />
       <Show when={!props.compact}>
-        <p>{t`Each Gang Shop gift counts once when the recipient claims it.`}</p>
+        <p>{t`Each Gang Shop or Genesis gift counts once when the recipient claims it.`}</p>
       </Show>
       <div
         style={{

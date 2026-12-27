@@ -16831,8 +16831,8 @@ msgstr "Nie udało się zapisać gradientu profilu."
 msgid "Gifting"
 msgstr "Prezenty"
 
-msgid "Each Gang Shop gift counts once when the recipient claims it."
-msgstr "Każdy prezent z Gang Shop liczy się raz, gdy odbiorca go odbierze."
+msgid "Each Gang Shop or Genesis gift counts once when the recipient claims it."
+msgstr "Każdy prezent z Gang Shop lub Genesis liczy się raz po odebraniu."
 
 msgid "A private profile hides your bio, banner, badges, activity and wishlist from people outside your audience."
 msgstr "Prywatny profil ukrywa opis, baner, odznaki, aktywność i listę życzeń przed osobami bez dostępu."

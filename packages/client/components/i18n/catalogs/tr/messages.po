@@ -17634,8 +17634,8 @@ msgstr "Profil renk geçişi kaydedilemedi."
 msgid "Gifting"
 msgstr "Hediye verme"
 
-msgid "Each Gang Shop gift counts once when the recipient claims it."
-msgstr "Gang Shop’tan gönderdiğin her hediye, alıcı teslim aldığında bir kez sayılır."
+msgid "Each Gang Shop or Genesis gift counts once when the recipient claims it."
+msgstr "Gang Shop ve Genesis hediyelerin, alıcı teslim aldığında birer kez sayılır."
 
 msgid "A private profile hides your bio, banner, badges, activity and wishlist from people outside your audience."
 msgstr "Gizli profilde izin vermediğin kişiler biyografini, afişini, rozetlerini, etkinliklerini ve istek listeni göremez."

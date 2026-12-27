@@ -16831,8 +16831,8 @@ msgstr "Der Profilfarbverlauf konnte nicht gespeichert werden."
 msgid "Gifting"
 msgstr "Geschenke"
 
-msgid "Each Gang Shop gift counts once when the recipient claims it."
-msgstr "Jedes Geschenk aus dem Gang Shop zählt einmal, sobald es angenommen wird."
+msgid "Each Gang Shop or Genesis gift counts once when the recipient claims it."
+msgstr "Jedes Gang Shop- oder Genesis-Geschenk zählt einmal, sobald es angenommen wird."
 
 msgid "A private profile hides your bio, banner, badges, activity and wishlist from people outside your audience."
 msgstr "Ein privates Profil verbirgt Bio, Banner, Abzeichen, Aktivitäten und Wunschliste vor Personen ohne Zugriff."

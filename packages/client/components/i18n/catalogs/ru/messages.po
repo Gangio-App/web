@@ -16831,8 +16831,8 @@ msgstr "Не удалось сохранить градиент профиля."
 msgid "Gifting"
 msgstr "Подарки"
 
-msgid "Each Gang Shop gift counts once when the recipient claims it."
-msgstr "Каждый подарок из Gang Shop засчитывается один раз, когда получатель его забирает."
+msgid "Each Gang Shop or Genesis gift counts once when the recipient claims it."
+msgstr "Каждый подарок из Gang Shop или подписка Genesis засчитывается один раз после получения."
 
 msgid "A private profile hides your bio, banner, badges, activity and wishlist from people outside your audience."
 msgstr "Закрытый профиль скрывает описание, баннер, значки, активность и список желаний от людей без доступа."

@@ -86,7 +86,7 @@ export function buildBadgeItems(user: User, ctx: BadgeBuildContext): BadgeInfo[]
   if (giftLevel >= 0) list.push({
     key: "gifting", src: giftIcon(giftLevel), name: t`Gifting`, gifts,
     label: giftNames[giftLevel], tip: giftNames[giftLevel] + " · " + gifts,
-    about: t`Each Gang Shop gift counts once when the recipient claims it.`,
+    about: t`Each Gang Shop or Genesis gift counts once when the recipient claims it.`,
   });
   const bits = user.badges;
   // Only override if the dynamic badge actually has an icon to display
