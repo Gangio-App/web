@@ -11,6 +11,7 @@ import { BOT_DATA_ACCESS_SCOPES, findBotDataAccess, findBotPermission } from "@r
 
 // Curated commands are tied to the listed account, never the editable display name.
 export const autoModId = "01M9B0ZD84G869SGTBTP198S9R";
+export const cadenceId = "01MAT6HS6QX5S865RAENQ3K7TM";
 
 export function BotPage(props: { id: string }) {
   const client = useClient();
@@ -61,6 +62,16 @@ export function BotPage(props: { id: string }) {
                     ["/help",t`Show available commands`], ["/warn",t`Warn a member`],
                     ["/timeout",t`Time out a member`], ["/kick",t`Remove a member`],
                     ["/ban",t`Ban a member`], ["/unban",t`Remove a ban`]
+                  ]}>{row => <div class="bot-command"><code>{row[0]}</code>{row[1]}</div>}</For>
+                </section>
+              </Show>
+              <Show when={bot.id === cadenceId}>
+                <section class="bot-panel"><h2><Symbol size={21}>terminal</Symbol><Trans>Commands</Trans></h2>
+                  <For each={[
+                    ["!setup",t`Set the bot up in chat`], ["!play",t`Play a song or link`],
+                    ["!search",t`Search for songs`], ["!queue",t`Show the queue`],
+                    ["!skip",t`Skip to the next song`], ["!filter",t`Change the sound filter`],
+                    ["!lyrics",t`Show song lyrics`], ["!help",t`Show available commands`]
                   ]}>{row => <div class="bot-command"><code>{row[0]}</code>{row[1]}</div>}</For>
                 </section>
               </Show>
