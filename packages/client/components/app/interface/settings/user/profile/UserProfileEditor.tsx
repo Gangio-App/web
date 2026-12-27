@@ -1,7 +1,8 @@
+import { BioMarkdown } from "@revolt/ui/components/features/profiles/BioMarkdown";
 import { EmailGate } from "@revolt/app/interface/EmailConfirm";
 import { emailConfirmed } from "@revolt/common/lib/emailConfirm";
 import { createFormControl, createFormGroup } from "solid-forms";
-import { Show, Suspense, createEffect, createMemo, createSignal, lazy, on, onCleanup } from "solid-js";
+import { For, Show, Suspense, createEffect, createMemo, createSignal, lazy, on, onCleanup } from "solid-js";
 import { createStore } from "solid-js/store";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
@@ -31,7 +32,8 @@ type ImageValue = string | File[] | null;
 export function UserProfileEditor(props: { user: User }) {
   // Only your own profile waits for the email code; bots and viewing others don't
   const locked = () => props.user.self && !emailConfirmed();
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
+  const tr = () => i18n().locale.startsWith("tr");
   const client = useClient();
   const queryClient = useQueryClient();
   const { navigate } = useSettingsNavigation();
@@ -399,6 +401,28 @@ export function UserProfileEditor(props: { user: User }) {
             control={form.controls.bio}
             placeholder={t`Something cool about me...`}
           />
+          <details style={{"font-size":"13px","line-height":"1.6","overflow-wrap":"anywhere"}}>
+            <summary style={{cursor:"pointer",color:"var(--md-sys-color-primary)"}}>
+              {tr() ? "Profil kodları ve önizleme" : "Bio codes and preview"}
+            </summary>
+            <div style={{display:"grid",gap:"5px",padding:"10px 0"}}>
+              <For each={[
+                ["<tz:Europe/Istanbul>", tr() ? "Yerel saat" : "Live local time"],
+                ["<birthday:05-21>", tr() ? "Doğum günü (ay-gün)" : "Birthday (month-day)"],
+                ["<joined>", tr() ? "Gangio’ya katılma tarihi" : "Date you joined Gangio"],
+                ["<streamtime>", tr() ? "Herkese açık yayın süresi" : "Public streaming time"],
+                ["<spotify>", tr() ? "Dinlediğin şarkı" : "Current public track"],
+                ["<github:username>", tr() ? "GitHub kullanıcı adın" : "Your GitHub username"],
+                ["<t:1798761600:R>", tr() ? "Göreli zaman" : "Relative time"],
+                ["**bold** · *italic* · `code`", "Markdown"],
+              ]}>{row=><div><code style={{"user-select":"all"}}>{row[0]}</code> · {row[1]}</div>}</For>
+            </div>
+            <Show when={form.controls.bio.value}>
+              <div style={{padding:"12px",background:"var(--md-sys-color-surface-container-high)","border-radius":"12px"}}>
+                <BioMarkdown user={props.user} content={form.controls.bio.value} />
+              </div>
+            </Show>
+          </details>
         </Body>
       </Card>
 

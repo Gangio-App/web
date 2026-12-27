@@ -11,7 +11,7 @@ import { ServerMember, User, Server, UserPermission } from "stoat.js";
 import { UserContextMenu } from "@revolt/app";
 import { useNavigate } from "@revolt/routing";
 
-import { Markdown } from "@revolt/markdown";
+import { BioMarkdown } from "@revolt/ui/components/features/profiles/BioMarkdown";
 import { Dialog, DialogProps, Profile, Avatar, OverflowingText, NameGlow, UserStatus } from "@revolt/ui";
 import { ProfileEffectOverlay } from "@revolt/app/interface/ProfileEffect";
 import { ServerTag } from "@revolt/app/interface/ServerTag";
@@ -551,11 +551,11 @@ export function UserProfileModal(
               </PrivateNote>
             </Show>
 
-            <Show when={profileQuery.data?.content}>
+            <Show when={!privateProfileFor(props.user) && profileQuery.data?.content}>
               <InfoBlock>
                 <SectionLabel>{t`About Me`}</SectionLabel>
                 <BioText>
-                  <Markdown content={profileQuery.data?.content ?? ""} />
+                  <BioMarkdown user={props.user} content={profileQuery.data?.content ?? ""} />
                 </BioText>
               </InfoBlock>
             </Show>

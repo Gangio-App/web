@@ -1,3 +1,4 @@
+import { BioMarkdown } from "@revolt/ui/components/features/profiles/BioMarkdown";
 import { AccountNotice } from "@revolt/ui/components/floating/AccountNotice";
 import { JSX, Match, Show, Switch, createMemo, createSignal } from "solid-js";
 
@@ -204,9 +205,10 @@ export function UserCard(
       {/* Avatar, status bubble and badges */}
       <Head>
         <AvatarRing
+          type="button" aria-label={t`View full profile`}
           data-fx-anchor=""
           onMouseDown={(e: MouseEvent) => e.stopPropagation()}
-          onClick={openFull}
+          onClick={(e: MouseEvent) => { e.stopPropagation(); openFull(); }}
           ref={(el: HTMLElement) => attachFloating(el, () => ({ tooltip: { placement: "top", content: presenceLabel() } }))}
         >
           <Avatar
@@ -214,7 +216,6 @@ export function UserCard(
             frame={frameFor(props.user.id) ?? undefined}
             size={80}
             holepunch="bottom-right"
-            interactive
             overlay={<UserStatus.Graphic status={props.user.presence} userId={props.user?.id} />}
           />
         </AvatarRing>
@@ -273,10 +274,10 @@ export function UserCard(
             })()}
           </PrivateNote>
         </Show>
-        <Show when={query.data?.content}>
+        <Show when={!privateProfileFor(props.user) && query.data?.content}>
           <section>
             <h4>{t`About me`}</h4>
-            <p class="bio">{query.data?.content}</p>
+            <div class="bio"><BioMarkdown user={props.user} content={query.data?.content ?? ""} /></div>
           </section>
         </Show>
 
@@ -394,7 +395,7 @@ const base = cva({
     background: CARD_BG,
     boxShadow: "0 18px 48px -12px rgba(0, 0, 0, 0.45), 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent)",
     width: "310px",
-    maxHeight: "680px",
+    maxHeight: "min(680px, calc(100dvh - 24px))",
     borderRadius: "22px",
     overflowY: "auto",
     overflowX: "hidden",
@@ -469,8 +470,11 @@ const Head = styled("div", {
   },
 });
 
-const AvatarRing = styled("div", {
+const AvatarRing = styled("button", {
   base: {
+    border: "none", display: "grid", zIndex: 1,
+    "& > *": { pointerEvents: "none" },
+    _focusVisible: { outline: "2px solid var(--md-sys-color-primary)", outlineOffset: "2px" },
     position: "absolute",
     top: "-46px",
     left: "14px",
@@ -580,7 +584,9 @@ const Body = styled("div", {
       whiteSpace: "pre-wrap",
       wordBreak: "break-word",
       color: "var(--md-sys-color-on-surface)",
-      lineClamp: "6",
+      "& p": { margin: 0 },
+      "& :is(ul,ol)": { paddingInlineStart: "18px" },
+      "& pre": { overflowX: "auto", maxWidth: "100%" },
     },
   },
 });

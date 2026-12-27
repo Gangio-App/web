@@ -12,8 +12,8 @@ import { ProfileEffectOverlay } from "@revolt/app/interface/ProfileEffect";
 import { BotTag } from "@revolt/app/interface/BotTag";
 import { GenesisIcon } from "@revolt/app/interface/GenesisIcon";
 import { ServerTag } from "@revolt/app/interface/ServerTag";
-import { frameFor } from "@revolt/common/lib/gangio";
-import { Markdown } from "@revolt/markdown";
+import { frameFor, privateProfileFor } from "@revolt/common/lib/gangio";
+import { BioMarkdown } from "@revolt/ui/components/features/profiles/BioMarkdown";
 import { useModals } from "@revolt/modal";
 import { Avatar, NameGlow, Profile, UserStatus } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
@@ -141,11 +141,11 @@ export function DMProfilePanel(props: { user: User }) {
 
       <div class="body">
         <Show when={delayed() && !query.data}><div class="placeholder" aria-hidden="true" /></Show>
-        <Show when={query.data?.content}>
+        <Show when={!privateProfileFor(props.user) && query.data?.content}>
           <section>
             <h4>{t`About me`}</h4>
             <div class="bio">
-              <Markdown content={query.data?.content ?? ""} />
+              <BioMarkdown user={props.user} content={query.data?.content ?? ""} />
             </div>
           </section>
         </Show>
