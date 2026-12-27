@@ -16800,3 +16800,12 @@ msgstr "Выбери фишку или перетащи её на стол"
 
 msgid "Drop your discard here"
 msgstr "Сбрось фишку сюда"
+
+msgid "Streaming performance mode"
+msgstr "Режим производительности трансляции"
+
+msgid "Streaming performance mode is on. Click to turn it off."
+msgstr "Режим производительности трансляции включён. Нажмите, чтобы выключить."
+
+msgid "Reduce preview quality and limit 3D rooms to 30 FPS while sharing."
+msgstr "Снизить качество предпросмотра и ограничить частоту кадров в 3D-комнатах до 30 FPS при демонстрации экрана."

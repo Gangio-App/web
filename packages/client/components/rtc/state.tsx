@@ -18,6 +18,7 @@ import { useLocation, useNavigate } from "@revolt/routing";
 import { RoomContext } from "solid-livekit-components";
 
 import { type AudioCaptureOptions, AudioPresets, DisconnectReason, Room, RoomEvent, Track, ScreenSharePresets, VideoPresets } from "livekit-client";
+import { monitorShare } from "./streamPerformance";
 import E2EEWorker from "livekit-client/e2ee-worker?worker";
 import { Channel } from "stoat.js";
 
@@ -103,6 +104,7 @@ type SavedScreen = {
   audio?: boolean;
   preset?: ScreenSharePreset;
   autoPause?: boolean;
+  performanceMode?: boolean;
   showOwn?: boolean;
 };
 
@@ -298,6 +300,8 @@ class Voice {
 
   /** Pause your own preview while Gangio isn't focused */
   autoPausePreview: Accessor<boolean>;
+  performanceMode: Accessor<boolean>;
+  #setPerformanceMode: Setter<boolean>;
   #setAutoPausePreview: Setter<boolean>;
 
   /** Show your own screen share as a tile in the call */
@@ -384,6 +388,9 @@ class Voice {
 
     const [autoPausePreview, setAutoPausePreview] = createSignal(savedScreen.autoPause ?? true);
     this.autoPausePreview = autoPausePreview;
+    const [performanceMode, setPerformanceMode] = createSignal(savedScreen.performanceMode === true);
+    this.performanceMode = performanceMode;
+    this.#setPerformanceMode = setPerformanceMode;
     this.#setAutoPausePreview = setAutoPausePreview;
 
     const [showOwnShare, setShowOwnShare] = createSignal(savedScreen.showOwn ?? true);
@@ -511,8 +518,8 @@ class Voice {
       dynacast: true,
       // Like micup: no adaptive stream. It stepped shares between layers on
       // every tile resize and paused video in background tabs, and each step
-      // waits for a keyframe, so the picture blinked. Shares are pinned to the
-      // top layer below instead.
+      // waits for a keyframe, so the picture blinked. Only sustained small
+      // previews request a lower layer, without toggling subscriptions.
       adaptiveStream: false,
       e2ee: encryption ? { keyProvider: encryption.keyProvider, worker: new E2EEWorker() } : undefined,
     });
@@ -739,6 +746,12 @@ class Voice {
 
   async togglePreviewPause() {
     this.#setPreviewPaused(!this.previewPaused());
+  }
+
+  togglePerformanceMode() {
+    const performanceMode = !this.performanceMode();
+    this.#setPerformanceMode(performanceMode);
+    this.#saveScreen({ performanceMode });
   }
 
   #saveScreen(patch: SavedScreen) {
@@ -1031,6 +1044,7 @@ export function VoiceContext(props: { children: JSX.Element }) {
   createEffect(() => {
     const room = voice.room();
     if (room && voice.screenshare()) {
+      onCleanup(monitorShare(room));
       onCleanup(trackStream(room, room.localParticipant.identity, state.auth.getSession()?.token));
     }
   });

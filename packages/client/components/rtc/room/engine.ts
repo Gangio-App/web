@@ -1186,12 +1186,30 @@ export class RoomEngine {
     if (this.view === "first" && p.anim !== "sit") p.yaw = turnTo(p.yaw, this.yaw + Math.PI, dt * 10);
   }
 
+  private sharing = false;
+  private nextRender = 0;
+
+  setStreamingPerformance(active: boolean) {
+    if (this.sharing === active) return;
+    this.sharing = active;
+    this.nextRender = 0;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, active ? 1 : 2));
+    this.renderer.shadowMap.enabled = !active;
+    this.fit();
+  }
+
   private loop = () => {
     if (!this.running) return;
     this.frame = requestAnimationFrame(this.loop);
+    const now = performance.now();
+    if (this.sharing) {
+      if (now < this.nextRender) return;
+      // Carry fractional frames across refresh rates, but never catch up after a stall.
+      const step = 1000 / 30;
+      this.nextRender = (now - this.nextRender >= step ? now : this.nextRender) + step;
+    }
     const dt = Math.min(0.05, this.clock.getDelta());
     this.time += dt;
-    const now = performance.now();
 
     this.moveLocal(dt);
     this.updateSeatRings(now);

@@ -16800,3 +16800,12 @@ msgstr "Wybierz kamień lub przeciągnij go na stół"
 
 msgid "Drop your discard here"
 msgstr "Upuść tutaj odrzucany kamień"
+
+msgid "Streaming performance mode"
+msgstr "Tryb wydajności transmisji"
+
+msgid "Streaming performance mode is on. Click to turn it off."
+msgstr "Tryb wydajności transmisji jest włączony. Kliknij, aby go wyłączyć."
+
+msgid "Reduce preview quality and limit 3D rooms to 30 FPS while sharing."
+msgstr "Obniż jakość podglądu i ogranicz płynność pokoi 3D do 30 FPS podczas udostępniania ekranu."

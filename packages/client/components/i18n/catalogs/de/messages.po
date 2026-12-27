@@ -16800,3 +16800,12 @@ msgstr "Stein wählen oder auf den Tisch ziehen"
 
 msgid "Drop your discard here"
 msgstr "Stein hier abwerfen"
+
+msgid "Streaming performance mode"
+msgstr "Leistungsmodus für Streams"
+
+msgid "Streaming performance mode is on. Click to turn it off."
+msgstr "Der Leistungsmodus für Streams ist aktiv. Zum Ausschalten klicken."
+
+msgid "Reduce preview quality and limit 3D rooms to 30 FPS while sharing."
+msgstr "Vorschauqualität reduzieren und 3D-Räume beim Teilen des Bildschirms auf 30 FPS begrenzen."

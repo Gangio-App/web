@@ -120,6 +120,23 @@ export function UserPanel() {
             </button>
             <div class="tools">
               <button
+                type="button"
+                class="tool performance"
+                aria-label={t`Streaming performance mode`}
+                aria-pressed={voice.performanceMode()}
+                onClick={() => voice.togglePerformanceMode()}
+                use:floating={{
+                  tooltip: {
+                    placement: "top",
+                    content: voice.performanceMode()
+                      ? t`Streaming performance mode is on. Click to turn it off.`
+                      : t`Reduce preview quality and limit 3D rooms to 30 FPS while sharing.`,
+                  },
+                }}
+              >
+                <Symbol size={20} fill={voice.performanceMode()}>sports_esports</Symbol>
+              </button>
+              <button
                 class="tool"
                 data-off={micOff() ? "" : undefined}
                 onClick={() => voice.toggleMute()}
@@ -679,6 +696,8 @@ const Panel = styled("div", {
     },
     "& .tool[data-off]": { color: "#f87171", background: "rgba(239, 68, 68, 0.14)" },
     "& .tool[data-off]:hover": { background: "rgba(239, 68, 68, 0.24)" },
+    "& .performance[aria-pressed=true]": { color: "var(--md-sys-color-on-primary-container)", background: "var(--md-sys-color-primary-container)" },
+    "& .performance:active": { transform: "scale(.92)" },
     "& .gear:hover span": { transform: "rotate(60deg)" },
     "& .gear span": { transition: "transform 0.3s" },
   },

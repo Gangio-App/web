@@ -17603,3 +17603,12 @@ msgstr "Bir taş seç veya masaya sürükle"
 
 msgid "Drop your discard here"
 msgstr "Atacağın taşı buraya bırak"
+
+msgid "Streaming performance mode"
+msgstr "Yayın performans modu"
+
+msgid "Streaming performance mode is on. Click to turn it off."
+msgstr "Yayın performans modu açık. Kapatmak için tıkla."
+
+msgid "Reduce preview quality and limit 3D rooms to 30 FPS while sharing."
+msgstr "Önizleme kalitesini düşür ve ekran paylaşırken 3D odaları 30 FPS ile sınırla."

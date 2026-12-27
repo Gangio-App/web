@@ -17733,3 +17733,12 @@ msgstr "Select a tile or drag it to the table"
 
 msgid "Drop your discard here"
 msgstr "Drop your discard here"
+
+msgid "Streaming performance mode"
+msgstr "Streaming performance mode"
+
+msgid "Streaming performance mode is on. Click to turn it off."
+msgstr "Streaming performance mode is on. Click to turn it off."
+
+msgid "Reduce preview quality and limit 3D rooms to 30 FPS while sharing."
+msgstr "Reduce preview quality and limit 3D rooms to 30 FPS while sharing."

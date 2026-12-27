@@ -5,10 +5,11 @@ interface VoiceNode {
   public_url: string;
 }
 
-const CACHE_MS = 10 * 60 * 1000;
+const CACHE_MS = 30_000;
 let cached: { at: number; name: string } | undefined;
 
-/** Round trip to a LiveKit node's HTTP root (it answers "OK") */
+/** Warm up TLS and fetch coarse host pressure in parallel with measuring RTT.
+ * Legacy nodes and restrictive proxies fall back to latency alone. */
 async function rtt(node: VoiceNode): Promise<number> {
   const url = node.public_url.replace(/^ws/, "http").replace(/\/?$/, "/");
   const ctrl = new AbortController();
@@ -17,8 +18,15 @@ async function rtt(node: VoiceNode): Promise<number> {
     // first request warms up DNS/TLS, the second is the one we time
     await fetch(url, { mode: "no-cors", cache: "no-store", signal: ctrl.signal });
     const start = performance.now();
-    await fetch(url, { mode: "no-cors", cache: "no-store", signal: ctrl.signal });
-    return performance.now() - start;
+    const response = await fetch(url + "gangio-load", { credentials: "omit", cache: "no-store", signal: ctrl.signal })
+      .catch(() => undefined);
+    const ms = performance.now() - start;
+    if (!response?.ok) return ms;
+    const data = await response.json().catch(() => undefined);
+    const pressure = data?.pressure;
+    if (!Number.isFinite(pressure) || pressure < 0 || pressure > 1) return ms;
+    // Keep nearby nodes attractive until capacity gets tight.
+    return ms + 240 * Math.max(0, (pressure - 0.6) / 0.4) ** 2;
   } catch {
     return Number.POSITIVE_INFINITY;
   } finally {

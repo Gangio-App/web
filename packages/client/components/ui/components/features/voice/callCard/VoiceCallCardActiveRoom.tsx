@@ -30,7 +30,8 @@ import {
   VideoTrack,
 } from "solid-livekit-components";
 
-import { type Participant, type RemoteTrackPublication, RoomEvent, Track } from "livekit-client";
+import { type Participant, type RemoteTrackPublication, RoomEvent, Track, VideoQuality } from "livekit-client";
+import { streamHealth } from "@revolt/rtc/streamPerformance";
 import { isLocal, type TrackReferenceOrPlaceholder } from "@livekit/components-core";
 import { css, cva } from "styled-system/css";
 import { styled } from "styled-system/jsx";
@@ -1134,20 +1135,57 @@ function ScreenshareTile() {
   const ownPaused = () => isOwnShare() && (voice.previewPaused() || (voice.autoPausePreview() && away()));
 
   // what the stream is sending: from the encoder for you, the video size for others
-  const [seen, setSeen] = createSignal<{ h: number; fps?: number }>();
+  const [seen, setSeen] = createSignal<{ h: number; fps?: number; dropped?: number }>();
+  let lower: ReturnType<typeof setTimeout> | undefined;
+  let reduced: RemoteTrackPublication | undefined;
+  function restore() {
+    clearTimeout(lower);
+    lower = undefined;
+    if (reduced?.isSubscribed) reduced.setVideoQuality(VideoQuality.HIGH);
+    reduced = undefined;
+  }
+  function sizePreview() {
+    if (!voice.performanceMode() || !videoRef || isOwnShare() || stopped() || !isTrackReference(track)) return restore();
+    const pub = track.publication as RemoteTrackPublication;
+    const videos = pub.track?.attachedElements;
+    if (!pub.isSubscribed || !videos?.length || document.fullscreenElement === videoRef ||
+        videos.some(v => v.dataset.roomScreen || v === document.pictureInPictureElement ||
+          v.clientWidth >= 520 || v.clientHeight >= 320)) return restore();
+    if (reduced || lower || !videos.every(v => v.clientWidth > 0 && v.clientWidth <= 420 && v.clientHeight <= 260)) return;
+    lower = setTimeout(() => {
+      lower = undefined;
+      if (!pub.isSubscribed || !pub.track?.attachedElements.length ||
+          !pub.track.attachedElements.every(v => !v.dataset.roomScreen && v !== document.pictureInPictureElement &&
+            v.clientWidth > 0 && v.clientWidth <= 420 && v.clientHeight <= 260)) return;
+      pub.setVideoQuality(VideoQuality.LOW);
+      reduced = pub;
+    }, 1500);
+  }
+  createEffect(() => {
+    if (!voice.performanceMode() || isOwnShare() || !videoRef || stopped() || isFullscreen()) return restore();
+    const observer = new ResizeObserver(sizePreview);
+    observer.observe(videoRef);
+    onCleanup(() => { observer.disconnect(); restore(); });
+  });
   const timer = setInterval(() => {
+    sizePreview();
     const video = videoRef?.querySelector("video");
     if (!video || !video.videoHeight) return;
     const shortSide = Math.min(video.videoWidth, video.videoHeight);
     let fps: number | undefined;
     const q = (video as HTMLVideoElement & { getVideoPlaybackQuality?: () => VideoPlaybackQuality }).getVideoPlaybackQuality?.();
+    let dropped: number | undefined;
     if (q) {
       const now = performance.now();
-      const last = (video as unknown as { _q?: [number, number] })._q;
-      if (last) fps = Math.round(((q.totalVideoFrames - last[0]) * 1000) / (now - last[1]));
-      (video as unknown as { _q?: [number, number] })._q = [q.totalVideoFrames, now];
+      const el = video as HTMLVideoElement & { _q?: [number, number, number] };
+      const last = el._q;
+      if (last && q.totalVideoFrames >= last[0]) {
+        dropped = Math.max(0, q.droppedVideoFrames - last[2]);
+        fps = Math.round(Math.max(0, q.totalVideoFrames - last[0] - dropped) * 1000 / (now - last[1]));
+      }
+      el._q = [q.totalVideoFrames, now, q.droppedVideoFrames];
     }
-    setSeen({ h: shortSide, fps });
+    setSeen({ h: shortSide, fps, dropped });
   }, 2000);
   onCleanup(() => clearInterval(timer));
 
@@ -1282,6 +1320,7 @@ function ScreenshareTile() {
           <Show when={quality()}>
             {(q) => (
               <div
+                title={isOwnShare() ? streamHealth() : [seen()?.fps != null && seen()?.fps + " FPS", seen()?.dropped != null && "↓ " + seen()?.dropped + " dropped / 2s"].filter(Boolean).join(" · ")}
                 class={css({
                   display: "flex",
                   alignItems: "center",

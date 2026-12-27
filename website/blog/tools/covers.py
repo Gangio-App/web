@@ -57,5 +57,25 @@ def silence():
         k = i / (n - 1); loud = max(0, 1 - k / .56) ** .7; h = 9 + loud * (70 + 165 * abs(np.sin(i * 2.4) * np.cos(i * 1.1 + .6))); x = 560 + i * 23
         c = (hexa("#ffb24a") * loud + hexa("#eaf2ff") * (1 - loud)).astype(int); d.rounded_rectangle((x - 7, 470 - h, x + 7, 470 + h), 7, fill=(*c, 255))
     im.alpha_composite(bars); put(im, toy(3), 330, 470, 470, -5); put(im, face(2), 1320, 470, 400, 4); return im
+def game_room():
+    im = ground("#211458", "#7351ef", "#ffacf1", .5, .52, .87)
+    assets = here.parents[2] / "packages/client/public/rooms/okey"
+    friends = Image.open(assets / "friends.png").convert("RGBA")
+    tiles = Image.open(assets / "tiles.png").convert("RGBA")
+    from PIL import ImageEnhance
+    star = ImageEnhance.Brightness(friends.crop((0, 512, 256, 768))).enhance(1.7)
+    tiles = ImageEnhance.Brightness(tiles).enhance(1.55)
+    for x, y, w, turn in ((213, 405, 146, 15), (1375, 328, 175, -12), (1300, 665, 80, 10)):
+        put(im, star, x, y, w, turn)
+    # The red run from the opening paragraph, using the in-game sprite sheets.
+    for column, number, x, y, tilt in ((2, 9, 488, 602, 11), (3, 11, 1112, 602, -11), (1, 10, 800, 552, 0)):
+        pet = friends.crop((column * 256, 256, (column + 1) * 256, 512))
+        tile = tiles.crop(((number - 1) * 152, 0, number * 152, 196))
+        put(im, pet, x - tilt * 4, y - 288, 338, tilt)
+        put(im, tile, x, y, 303, tilt)
+    return im
+
 if __name__ == "__main__":
-    for n in sys.argv[1:] or ("patch", "build", "goal", "versus", "coins", "server", "voice", "scale", "silence"): globals()[n]().convert("RGB").save(out / f"{n}.webp", quality=84); print(n)
+    for n in sys.argv[1:] or ("patch", "build", "goal", "versus", "coins", "server", "voice", "scale", "silence", "game-room"):
+        globals()[n.replace("-", "_")]().convert("RGB").save(out / f"{n}.webp", quality=84)
+        print(n)

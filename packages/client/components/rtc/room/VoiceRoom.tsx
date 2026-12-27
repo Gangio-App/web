@@ -306,6 +306,7 @@ export default function VoiceRoom(props: {
 
   // the channel name on the room's sign
   createEffect(() => engine()?.setSign(props.channel.name ?? ""));
+  createEffect(() => engine()?.setStreamingPerformance(voice.performanceMode() && voice.screenshare()));
 
   // people in the call who aren't looking at the room still get a spot
   createEffect(() => {
@@ -357,6 +358,7 @@ export default function VoiceRoom(props: {
     const share = shares()[0];
     if (!e) return;
     if (share) {
+      shareVideo.dataset.roomScreen = "true";
       share.track.attach(shareVideo);
       e.setScreenVideo(shareVideo);
       onCleanup(() => share.track.detach(shareVideo));
