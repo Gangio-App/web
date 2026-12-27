@@ -1,0 +1,94 @@
+@keyframes ok-pop{
+0.00%{transform:translateY(40.00px) rotate(-8.00deg) scale(0.300,0.200)}
+6.67%{transform:translateY(36.59px) rotate(-7.11deg) scale(0.361,0.246)}
+13.33%{transform:translateY(28.07px) rotate(-4.89deg) scale(0.513,0.364)}
+20.00%{transform:translateY(17.00px) rotate(-2.00deg) scale(0.710,0.524)}
+26.67%{transform:translateY(5.93px) rotate(0.89deg) scale(0.907,0.696)}
+33.33%{transform:translateY(-2.59px) rotate(3.11deg) scale(1.059,0.852)}
+40.00%{transform:translateY(-6.00px) rotate(4.00deg) scale(1.120,0.960)}
+46.67%{transform:translateY(-4.75px) rotate(3.06deg) scale(1.098,1.018)}
+53.33%{transform:translateY(-2.00px) rotate(1.00deg) scale(1.050,1.048)}
+60.00%{transform:translateY(0.75px) rotate(-1.06deg) scale(1.002,1.058)}
+66.67%{transform:translateY(2.00px) rotate(-2.00deg) scale(0.980,1.060)}
+73.33%{transform:translateY(1.79px) rotate(-1.79deg) scale(0.982,1.054)}
+80.00%{transform:translateY(1.30px) rotate(-1.30deg) scale(0.987,1.039)}
+86.67%{transform:translateY(0.70px) rotate(-0.70deg) scale(0.993,1.021)}
+93.33%{transform:translateY(0.21px) rotate(-0.21deg) scale(0.998,1.006)}
+100.00%{transform:translateY(0.00px) rotate(0.00deg) scale(1.000,1.000)}
+}
+@keyframes ok-tap{
+0.00%{transform:translateY(0.00px) rotate(0.00deg) scale(1.000,1.000)}
+7.69%{transform:translateY(0.52px) rotate(-1.30deg) scale(1.039,0.961)}
+15.38%{transform:translateY(1.48px) rotate(-3.70deg) scale(1.111,0.889)}
+23.08%{transform:translateY(2.00px) rotate(-5.00deg) scale(1.150,0.850)}
+30.77%{transform:translateY(0.75px) rotate(-3.44deg) scale(1.114,0.894)}
+38.46%{transform:translateY(-2.00px) rotate(0.00deg) scale(1.035,0.990)}
+46.15%{transform:translateY(-4.75px) rotate(3.44deg) scale(0.956,1.086)}
+53.85%{transform:translateY(-6.00px) rotate(5.00deg) scale(0.920,1.130)}
+61.54%{transform:translateY(-5.56px) rotate(4.63deg) scale(0.926,1.120)}
+69.23%{transform:translateY(-4.44px) rotate(3.70deg) scale(0.941,1.096)}
+76.92%{transform:translateY(-3.00px) rotate(2.50deg) scale(0.960,1.065)}
+84.62%{transform:translateY(-1.56px) rotate(1.30deg) scale(0.979,1.034)}
+92.31%{transform:translateY(-0.44px) rotate(0.37deg) scale(0.994,1.010)}
+100.00%{transform:translateY(0.00px) rotate(0.00deg) scale(1.000,1.000)}
+}
+@keyframes ok-burst{
+0.00%{transform:translateY(0.00px) rotate(0.00deg) scale(0.150,0.150)}
+3.12%{transform:translateY(-2.00px) rotate(0.98deg) scale(0.191,0.191)}
+6.25%{transform:translateY(-7.39px) rotate(3.74deg) scale(0.298,0.298)}
+9.38%{transform:translateY(-15.29px) rotate(8.01deg) scale(0.451,0.451)}
+12.50%{transform:translateY(-24.80px) rotate(13.49deg) scale(0.625,0.625)}
+15.62%{transform:translateY(-35.02px) rotate(19.91deg) scale(0.799,0.799)}
+18.75%{transform:translateY(-45.06px) rotate(26.98deg) scale(0.952,0.952)}
+21.88%{transform:translateY(-54.01px) rotate(34.44deg) scale(1.059,1.059)}
+25.00%{transform:translateY(-61.00px) rotate(42.00deg) scale(1.100,1.100)}
+28.12%{transform:translateY(-66.15px) rotate(49.44deg) scale(1.098,1.098)}
+31.25%{transform:translateY(-70.27px) rotate(56.76deg) scale(1.093,1.093)}
+34.38%{transform:translateY(-73.48px) rotate(64.05deg) scale(1.083,1.083)}
+37.50%{transform:translateY(-75.90px) rotate(71.37deg) scale(1.069,1.069)}
+40.62%{transform:translateY(-77.62px) rotate(78.80deg) scale(1.049,1.049)}
+43.75%{transform:translateY(-78.78px) rotate(86.40deg) scale(1.023,1.023)}
+46.88%{transform:translateY(-79.49px) rotate(94.25deg) scale(0.991,0.991)}
+50.00%{transform:translateY(-79.85px) rotate(102.42deg) scale(0.952,0.952)}
+53.12%{transform:translateY(-79.98px) rotate(110.98deg) scale(0.905,0.905)}
+56.25%{transform:translateY(-80.00px) rotate(120.00deg) scale(0.850,0.850)}
+59.38%{transform:translateY(-79.18px) rotate(129.51deg) scale(0.787,0.787)}
+62.50%{transform:translateY(-76.90px) rotate(139.39deg) scale(0.716,0.716)}
+65.62%{transform:translateY(-73.39px) rotate(149.46deg) scale(0.641,0.641)}
+68.75%{transform:translateY(-68.90px) rotate(159.55deg) scale(0.562,0.562)}
+71.88%{transform:translateY(-63.67px) rotate(169.49deg) scale(0.482,0.482)}
+75.00%{transform:translateY(-57.96px) rotate(179.11deg) scale(0.403,0.403)}
+78.12%{transform:translateY(-52.00px) rotate(188.23deg) scale(0.326,0.326)}
+81.25%{transform:translateY(-46.04px) rotate(196.70deg) scale(0.253,0.253)}
+84.38%{transform:translateY(-40.33px) rotate(204.33deg) scale(0.187,0.187)}
+87.50%{transform:translateY(-35.10px) rotate(210.95deg) scale(0.128,0.128)}
+90.62%{transform:translateY(-30.61px) rotate(216.41deg) scale(0.079,0.079)}
+93.75%{transform:translateY(-27.10px) rotate(220.51deg) scale(0.042,0.042)}
+96.88%{transform:translateY(-24.82px) rotate(223.10deg) scale(0.018,0.018)}
+100.00%{transform:translateY(-24.00px) rotate(224.00deg) scale(0.010,0.010)}
+}
+@keyframes ok-win{
+0.00%{transform:translateY(95.00px) rotate(-23.00deg) scale(0.100,0.100)}
+4.55%{transform:translateY(88.74px) rotate(-21.12deg) scale(0.168,0.162)}
+9.09%{transform:translateY(72.60px) rotate(-16.26deg) scale(0.342,0.322)}
+13.64%{transform:translateY(50.52px) rotate(-9.62deg) scale(0.580,0.541)}
+18.18%{transform:translateY(26.48px) rotate(-2.38deg) scale(0.840,0.779)}
+22.73%{transform:translateY(4.40px) rotate(4.26deg) scale(1.078,0.998)}
+27.27%{transform:translateY(-11.74px) rotate(9.12deg) scale(1.252,1.158)}
+31.82%{transform:translateY(-18.00px) rotate(11.00deg) scale(1.320,1.220)}
+36.36%{transform:translateY(-16.15px) rotate(9.67deg) scale(1.291,1.214)}
+40.91%{transform:translateY(-11.52px) rotate(6.33deg) scale(1.219,1.198)}
+45.45%{transform:translateY(-5.50px) rotate(2.00deg) scale(1.125,1.174)}
+50.00%{transform:translateY(0.52px) rotate(-2.33deg) scale(1.031,1.146)}
+54.55%{transform:translateY(5.15px) rotate(-5.67deg) scale(0.959,1.117)}
+59.09%{transform:translateY(7.00px) rotate(-7.00deg) scale(0.930,1.090)}
+63.64%{transform:translateY(6.76px) rotate(-6.76deg) scale(0.932,1.067)}
+68.18%{transform:translateY(6.12px) rotate(-6.12deg) scale(0.939,1.048)}
+72.73%{transform:translateY(5.19px) rotate(-5.19deg) scale(0.948,1.033)}
+77.27%{transform:translateY(4.08px) rotate(-4.08deg) scale(0.959,1.021)}
+81.82%{transform:translateY(2.92px) rotate(-2.92deg) scale(0.971,1.012)}
+86.36%{transform:translateY(1.81px) rotate(-1.81deg) scale(0.982,1.006)}
+90.91%{transform:translateY(0.88px) rotate(-0.88deg) scale(0.991,1.003)}
+95.45%{transform:translateY(0.24px) rotate(-0.24deg) scale(0.998,1.001)}
+100.00%{transform:translateY(0.00px) rotate(0.00deg) scale(1.000,1.000)}
+}

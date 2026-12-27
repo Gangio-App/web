@@ -16758,3 +16758,45 @@ msgstr "Столы Окей"
 
 msgid "Chess tables"
 msgstr "Шахматные столы"
+
+msgid "Won from hand"
+msgstr "Победа с руки"
+
+msgid "Screen glow"
+msgstr "Свет экрана"
+
+msgid "Night light"
+msgstr "Ночник"
+
+msgid "Projector beam"
+msgstr "Луч проектора"
+
+msgid "Sparkles"
+msgstr "Искры"
+
+msgid "Sky glow"
+msgstr "Сияние неба"
+
+msgid "Aqua neon"
+msgstr "Бирюзовый неон"
+
+msgid "Pink neon"
+msgstr "Розовый неон"
+
+msgid "101 Okey"
+msgstr "101 Окей"
+
+msgid "Chess II"
+msgstr "Шахматы II"
+
+msgid "Tile sounds"
+msgstr "Звуки фишек"
+
+msgid "Drag to your rack"
+msgstr "Перетащи на подставку"
+
+msgid "Select a tile or drag it to the table"
+msgstr "Выбери фишку или перетащи её на стол"
+
+msgid "Drop your discard here"
+msgstr "Сбрось фишку сюда"

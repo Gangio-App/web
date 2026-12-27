@@ -1,4 +1,4 @@
-import { CanvasTexture, PlaneGeometry, MeshBasicMaterial, Group, Mesh, MeshStandardMaterial, type Object3D } from "three";
+import { Vector3,type Camera, CanvasTexture, PlaneGeometry, MeshBasicMaterial, Group, Mesh, MeshStandardMaterial, type Object3D } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type {Board} from "./okey3d";
 import {discardCorner,type OkeyTile} from "../okey";
@@ -24,6 +24,13 @@ export class Melds {
   private pending:Meld[]=[];
   private dead=false;
   private stacks=new Group();
+  readonly targets=[new Vector3(),new Vector3(),new Vector3()];
+  onProject?:(stack:Vector3,left:Vector3,right:Vector3)=>void;
+  project(camera:Camera){
+    if(!this.onProject)return;
+    const [stack,left,right]=this.targets.map(v=>v.clone().applyMatrix4(this.group.matrixWorld).project(camera));
+    this.onProject(stack,left,right);
+  }
   private previous?:{left:number;turn:number;counts:number[];tops:(OkeyTile|undefined)[]};
   private motions=new Map<Object3D,{start:number;from:number[];to:number[];remove:boolean}>();
   private star?:Mesh<PlaneGeometry,MeshBasicMaterial>;
@@ -54,6 +61,8 @@ export class Melds {
   }
   private layout:number[]=[];
   private racks=new Group();
+  private drawn?:{id:number;start:number};
+  private arrivals=new Map<Object3D,number>();
   private rackKey="";
   private view?:{b:Board;me?:number;hand:OkeyTile[]};
   setLayout(ids:number[]){
@@ -66,7 +75,7 @@ export class Melds {
     const key=JSON.stringify([b.started,b.players,b.counts,me,hand,this.layout]);
     if(key===this.rackKey)return;
     this.rackKey=key;
-    this.racks.clear();
+    this.racks.clear();this.arrivals.clear();
     if(!b.started)return;
     if(!this.racks.parent)this.group.add(this.racks);
     b.players.forEach((id,i)=>{
@@ -84,11 +93,20 @@ export class Melds {
         m.position.set((slot%15-7)*.074,.174-row*.108,.669+row*.049);
         m.scale.set(1.20,1.31,1.26);
         m.rotation.x=Math.PI/2;
+        if(i===me&&this.drawn?.id===hand[j].id){
+          this.arrivals.set(m,this.drawn.start);
+          m.visible=false;
+        }
         rack.add(m);
       }
     });
   }
   board(b:Board,hundred:boolean,me?:number,hand:OkeyTile[]=[]){
+    const old=this.view;
+    if(old && me!==undefined && hand.length===old.hand.length+1 && this.previous && b.left<this.previous.left && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+      const tile=hand.find(t=>!old.hand.some(h=>h.id===t.id));
+      if(tile)this.drawn={id:tile.id,start:performance.now()};
+    }else this.drawn=undefined;
     this.view={b,me,hand};
     this.drawRacks();
     if(!this.bank)return;
@@ -111,6 +129,9 @@ export class Melds {
     const yaw=(me??0)*Math.PI/2;
     const center=(x:number,y:number)=>[x*Math.cos(yaw)+deckZ*Math.sin(yaw),y,deckZ*Math.cos(yaw)-x*Math.sin(yaw)];
     const deck=(i:number)=>center((i%6-2.5)*.064,.002+Math.floor(i/6)*.022);
+    this.targets[0].fromArray(center(0,.04));
+    this.targets[2].set(.48,.04,.205).applyAxisAngle(new Vector3(0,1,0),yaw);
+    this.targets[1].set(-.48,.04,.205).applyAxisAngle(new Vector3(0,1,0),yaw);
     const count=Math.min(24,Math.ceil(b.left/4));
     for(let i=0;i<count;i++){const m=this.tile();m.rotation.y=yaw;put(m,deck(i))}
     const marker=this.tile(b.gosterge);
@@ -149,11 +170,26 @@ export class Melds {
       this.flying.delete(m);this.placed.delete(id);m.removeFromParent();
     }
     const yaw=(this.view?.me??0)*Math.PI/2;
-    let row=0,col=0,delay=0;
-    for(const {tiles,seat,lastAdded} of groups){
-      if(col+tiles.length>17){row++;col=0}
+    // Start a new row for pairs and shrink only as more groups arrive.
+    const rows: {g:Meld;offset:number}[][]=[];
+    const width=ids.size<56?13:17;
+    let col=0,delay=0;
+    for(const g of groups){
+      const last=rows.at(-1);
+      if(!last||col+g.tiles.length>width||(last[0].g.tiles.length===2)!==(g.tiles.length===2)){
+        rows.push([]);col=0;
+      }
+      rows.at(-1)!.push({g,offset:col});
+      col+=g.tiles.length+.5;
+    }
+    const scale=Math.min(.79/(width*.059),.59/(Math.max(1,rows.length)*.086));
+    for(const [row,line] of rows.entries()){
+      const end=line.at(-1)!;
+      const half=(end.offset+end.g.tiles.length-1)/2;
+    for(const {g:{tiles,seat,lastAdded},offset} of line){
+      col=offset;
       for(const tile of tiles){
-        const dx=(col++-8)*.046,dz=-.30+row*.066;
+        const dx=(col++-half)*.059*scale,dz=-.055+(row-(rows.length-1)/2)*.086*scale;
         const x=dx*Math.cos(yaw)+dz*Math.sin(yaw),z=dz*Math.cos(yaw)-dx*Math.sin(yaw);
         let m=this.placed.get(tile.id);
         if(!m){
@@ -162,16 +198,27 @@ export class Melds {
           if(animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches)
             this.flying.set(m,{start:performance.now()+delay++*42,x,z,seat:lastAdded?.id===tile.id?lastAdded.seat:seat});
         }
+        m.scale.setScalar(scale);
         const flight=this.flying.get(m);
         if(flight){flight.x=x;flight.z=z}
         else {m.position.set(x,.001,z);m.rotation.y=yaw}
       }
-      col+=.55;
+      }
     }
     this.update();
   }
   update(){
     const now=performance.now();
+    for(const [m,start] of this.arrivals){
+      const frame=Math.floor((now-start-180)*.072);
+      if(frame<0)continue;
+      m.visible=true;
+      const [u,,tilt]=this.frames[Math.min(frame,this.frames.length-1)];
+      m.rotation.x=Math.PI/2+Math.PI*(1-u)+tilt;
+      if(frame>=this.frames.length-1){
+        m.rotation.x=Math.PI/2;this.arrivals.delete(m);this.drawn=undefined;
+      }
+    }
     for(const [m,f] of this.motions){
       const i=Math.min(this.frames.length-1,Math.floor((now-f.start)*.048));
       const [u,h,tilt,stretch]=this.frames[i];
@@ -189,7 +236,7 @@ export class Melds {
       const [travel,h,tilt,stretch]=this.frames[i],w=1-travel,a=f.seat*Math.PI/2;
       m.visible=now>=f.start;
       m.position.set(f.x*travel+Math.sin(a)*.67*w,.001+h,f.z*travel+Math.cos(a)*.67*w);
-      m.rotation.set(tilt,a*w+(this.view?.me??0)*Math.PI/2*travel,0,"YXZ");m.scale.y=.78*stretch;
+      m.rotation.set(tilt,a*w+(this.view?.me??0)*Math.PI/2*travel,0,"YXZ");m.scale.y=m.scale.x*stretch;
       if(i===this.frames.length-1)this.flying.delete(m);
     }
     return this.flying.size>0||this.motions.size>0;

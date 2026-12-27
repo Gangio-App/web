@@ -14,6 +14,8 @@ export interface Board {
   shown?:number;
   drew?:boolean[];
   firstOut?:boolean;
+  fromHand?:boolean;
+  justOpened?:number;
   counts?:number[];
   players:(string|null)[];
   started:boolean;
@@ -195,11 +197,11 @@ export class OkeyTable3D {
       const won = this.hundred ? !hand.length :
         arrange(hand,s.gosterge,false,false).groups.flat().length===14 ||
         arrange(hand,s.gosterge,true,false).groups.length===7;
-      if(won){s.winner=i;this.finish(last)}
+      if(won){s.fromHand=s.justOpened===i;s.winner=i;this.finish(last)}
       else{
         if(this.hundred&&(isOkeyTile(last,nextOkey(s.gosterge))||targetFor(s.sets,last,s.gosterge)))s.penalties[i]+=101;
         s.turn=next(1);s.phase="draw";
-        s.firstOut=false;
+        s.firstOut=false;s.justOpened=undefined;
         if(!this.deck.length){
           const nextHand=this.hands[s.turn];
           const canFinish=()=>nextHand.some((_,k)=>{
@@ -220,7 +222,7 @@ export class OkeyTable3D {
         s.openings??=[0,0,0,0];
         s.openings[i]=value;
         s.notice={seat:i,value,pairs};
-        s.opened[i]=m.t;
+        s.opened[i]=m.t;s.justOpened=i;
       }
       const used=new Set(plan.groups.flat());
       this.hands[i]=hand.filter(t=>!used.has(t));

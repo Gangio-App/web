@@ -1,6 +1,6 @@
-import {Color, DirectionalLight, Group, HemisphereLight, PointLight, Mesh} from "three";
+import {Color, DirectionalLight, Group, HemisphereLight, PointLight, MeshStandardMaterial, Mesh} from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { HUES } from "./lights";
+import { HUES,type LightId } from "./lights";
 import type {RoomBuild} from "./rooms";
 
 // Coordinate system of art/rooms/starcade_web.py. No demo characters or static hands.
@@ -28,6 +28,11 @@ export function gameRoom(): RoomBuild {
   lamps[3].position.set(2.32,2.1,1.675);
   group.add(...lamps);
   let party = false;
+  const surfaces:Record<string,LightId>={g_warm:"stars","sherbet sky":"sky","Peach planet":"sky",G:"signs",g_aqua:"aqua",g_melon:"melon"};
+  const glows=new Map<MeshStandardMaterial,{id:LightId;power:number}>();
+  const clock={value:0},pulse={value:0};
+  let disabled:LightId[]=[];
+  const circuits:LightId[]=["pool","okey101","sconces","chess2"];
   let dead=false;
   const release=(root:Group)=>root.traverse(o=>{
     if(o instanceof Mesh){
@@ -60,13 +65,29 @@ export function gameRoom(): RoomBuild {
       const {scene}=await new GLTFLoader().parseAsync(data,"");
       if(dead)return release(scene);
       scene.traverse(o=>{if(o instanceof Mesh)o.castShadow=o.receiveShadow=true});
+      // The Blender export batches props by material. Drive each emissive channel independently.
+      scene.traverse(o=>{
+        if(!(o instanceof Mesh))return;
+        for(const mat of [o.material].flat()){
+          if(!(mat instanceof MeshStandardMaterial)||!surfaces[mat.name])continue;
+          const id=surfaces[mat.name];
+          glows.set(mat,{id,power:mat.emissiveIntensity});
+          if(disabled.includes(id))mat.emissiveIntensity=0;
+          mat.onBeforeCompile=shader=>{
+            shader.uniforms.uClock=clock;shader.uniforms.uPulse=pulse;
+            shader.fragmentShader="uniform float uClock; uniform float uPulse;\n"+shader.fragmentShader.replace("#include <emissivemap_fragment>",
+              "#include <emissivemap_fragment>\n"+
+              "float wave = 0.5+0.5*sin(uClock*2.6+vViewPosition.x*2.0+vViewPosition.y);"+
+              "totalEmissiveRadiance *= mix(vec3(1.), 0.82+0.45*cos(vec3(0.,2.,4.)+uClock*1.7+wave),uPulse);");
+          };
+        }
+      });
       group.add(scene);
     })(),
-    lights:["room","cove","pool","sconces"],
+    lights:["room","cove","pool","okey101","sconces","chess2","stars","signs","sky","aqua","melon"],
     setLights(off){
       const dim = off.includes("room");
-      lamps[0].visible=lamps[1].visible=!off.includes("pool");
-      lamps[2].visible=lamps[3].visible=!off.includes("sconces");
+      disabled=[...off];
       key.intensity = dim ? .45 : 1.77;
       fill.intensity = dim ? .85 : 1.65;
       rim.visible = !off.includes("cove");
@@ -75,7 +96,12 @@ export function gameRoom(): RoomBuild {
       lamps[2].color.set(0x9fe5ff);lamps[3].color.set(0xff87d3);
       rim.color.set(HUES.find(h=>h.id && off.includes(h.id))?.colour ?? "#a77bff");
     },
-    update(_dt,time){if(party){rim.color.setHSL((time*.07)%1,.76,.62);lamps[2].color.copy(rim.color);lamps[3].color.setHSL((time*.07+.32)%1,.8,.67)}},
+    update(_dt,time){
+      const blend=Math.min(1,_dt*7);
+      clock.value=time;pulse.value+=((party?1:0)-pulse.value)*blend;
+      lamps.forEach((lamp,i)=>lamp.intensity+=((disabled.includes(circuits[i])?0:i<2?1.35:3.2)-lamp.intensity)*blend);
+      glows.forEach(({id,power},m)=>m.emissiveIntensity+=((disabled.includes(id)?0:power)-m.emissiveIntensity)*blend);
+      if(party){rim.color.setHSL((time*.07)%1,.76,.62);lamps[2].color.copy(rim.color);lamps[3].color.setHSL((time*.07+.32)%1,.8,.67)}},
     dispose(){dead=true;release(group);key.shadow.dispose();group.clear()},
   };
 }

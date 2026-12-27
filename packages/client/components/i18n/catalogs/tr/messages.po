@@ -17561,3 +17561,45 @@ msgstr "Okey masaları"
 
 msgid "Chess tables"
 msgstr "Satranç masaları"
+
+msgid "Won from hand"
+msgstr "Elden bitti!"
+
+msgid "Screen glow"
+msgstr "Ekran ışığı"
+
+msgid "Night light"
+msgstr "Gece ışığı"
+
+msgid "Projector beam"
+msgstr "Projeksiyon ışığı"
+
+msgid "Sparkles"
+msgstr "Parıltılar"
+
+msgid "Sky glow"
+msgstr "Gökyüzü ışığı"
+
+msgid "Aqua neon"
+msgstr "Turkuaz neon"
+
+msgid "Pink neon"
+msgstr "Pembe neon"
+
+msgid "101 Okey"
+msgstr "101 Okey"
+
+msgid "Chess II"
+msgstr "Satranç II"
+
+msgid "Tile sounds"
+msgstr "Taş sesleri"
+
+msgid "Drag to your rack"
+msgstr "Istakana sürükle"
+
+msgid "Select a tile or drag it to the table"
+msgstr "Bir taş seç veya masaya sürükle"
+
+msgid "Drop your discard here"
+msgstr "Atacağın taşı buraya bırak"

@@ -17691,3 +17691,45 @@ msgstr "Okey tables"
 
 msgid "Chess tables"
 msgstr "Chess tables"
+
+msgid "Won from hand"
+msgstr "Won from hand"
+
+msgid "Screen glow"
+msgstr "Screen glow"
+
+msgid "Night light"
+msgstr "Night light"
+
+msgid "Projector beam"
+msgstr "Projector beam"
+
+msgid "Sparkles"
+msgstr "Sparkles"
+
+msgid "Sky glow"
+msgstr "Sky glow"
+
+msgid "Aqua neon"
+msgstr "Aqua neon"
+
+msgid "Pink neon"
+msgstr "Pink neon"
+
+msgid "101 Okey"
+msgstr "101 Okey"
+
+msgid "Chess II"
+msgstr "Chess II"
+
+msgid "Tile sounds"
+msgstr "Tile sounds"
+
+msgid "Drag to your rack"
+msgstr "Drag to your rack"
+
+msgid "Select a tile or drag it to the table"
+msgstr "Select a tile or drag it to the table"
+
+msgid "Drop your discard here"
+msgstr "Drop your discard here"

@@ -1306,6 +1306,7 @@ export class RoomEngine {
     if (this.marker.visible) this.marker.scale.setScalar(1 + Math.sin(this.time * 6) * 0.08);
     if (this.tvMode === "video") this.fitTvVideo();
     this.renderer.render(this.scene, this.camera);
+    if(this.okey3d?.playing)this.okey3d.melds.project(this.camera);
     if (this.tvMode === "page") this.css.render(this.cssScene, this.camera);
 
     // name tags follow heads

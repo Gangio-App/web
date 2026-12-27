@@ -16758,3 +16758,45 @@ msgstr "Stoły Okey"
 
 msgid "Chess tables"
 msgstr "Stoły szachowe"
+
+msgid "Won from hand"
+msgstr "Wygrana z ręki"
+
+msgid "Screen glow"
+msgstr "Blask ekranu"
+
+msgid "Night light"
+msgstr "Lampka nocna"
+
+msgid "Projector beam"
+msgstr "Światło projektora"
+
+msgid "Sparkles"
+msgstr "Iskierki"
+
+msgid "Sky glow"
+msgstr "Blask nieba"
+
+msgid "Aqua neon"
+msgstr "Turkusowy neon"
+
+msgid "Pink neon"
+msgstr "Różowy neon"
+
+msgid "101 Okey"
+msgstr "101 Okey"
+
+msgid "Chess II"
+msgstr "Szachy II"
+
+msgid "Tile sounds"
+msgstr "Dźwięki kamieni"
+
+msgid "Drag to your rack"
+msgstr "Przeciągnij na stojak"
+
+msgid "Select a tile or drag it to the table"
+msgstr "Wybierz kamień lub przeciągnij go na stół"
+
+msgid "Drop your discard here"
+msgstr "Upuść tutaj odrzucany kamień"

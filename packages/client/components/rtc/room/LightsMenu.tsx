@@ -37,7 +37,7 @@ export function LightsMenu(props: { has: LightId[]; off: LightId[]; onChange: (o
   const same = (a: LightId[], b: LightId[]) => a.length === b.length && a.every((x) => b.includes(x));
   // a chosen colour stays when the mood changes, except for the party's
   const kept = (input: LightId[]) => {
-    const off=games()?input.filter(x=>isHue(x)||props.has.includes(x)):input;
+    const off=games()&&input.includes("stage")?props.has.filter(x=>!["pool","sconces","chess2","okey101"].includes(x)):input;
     return (off.includes("hue_party") ? off : [...off, ...props.off.filter((x) => isHue(x) && x !== "hue_party")]);
   };
   function mood(id: string) {
@@ -58,6 +58,15 @@ export function LightsMenu(props: { has: LightId[]; off: LightId[]; onChange: (o
 
   function label(id: LightId): { name: string; icon: RoomIconName } {
     switch (id) {
+      case "screen": return {name:t`Screen glow`,icon:"film"};
+      case "night": return {name:t`Night light`,icon:"dark"};
+      case "beam": return {name:t`Projector beam`,icon:"trailer"};
+      case "dust": return {name:t`Sparkles`,icon:"stars"};
+      case "sky": return {name:t`Sky glow`,icon:"stars"};
+      case "aqua": return {name:t`Aqua neon`,icon:"neon"};
+      case "melon": return {name:t`Pink neon`,icon:"neon"};
+      case "okey101": return {name:t`101 Okey`,icon:"pool"};
+      case "chess2": return {name:t`Chess II`,icon:"stage"};
       case "room":
         return cinema() ? { name: t`House lights`, icon: "house" } : { name: t`Room light`, icon: lit(id) ? "lights" : "dark" };
       case "cove":
@@ -65,7 +74,7 @@ export function LightsMenu(props: { has: LightId[]; off: LightId[]; onChange: (o
       case "stars":
         return { name: t`Starry ceiling`, icon: "stars" };
       case "sconces":
-        return { name: games()?t`Chess tables`:t`Wall lamps`, icon: "sconce" };
+        return { name: games()?t`Chess tables`+" 1":t`Wall lamps`, icon: "sconce" };
       case "aisle":
         return { name: t`Step lights`, icon: "steps" };
       case "stage":
@@ -77,7 +86,7 @@ export function LightsMenu(props: { has: LightId[]; off: LightId[]; onChange: (o
       case "strings":
         return { name: t`String lights`, icon: "strings" };
       case "pool":
-        return { name: games()?t`Okey tables`:t`Pool table lamps`, icon: "pool" };
+        return { name: games()?"Okey":t`Pool table lamps`, icon: "pool" };
       case "dance":
         return { name: t`Dance floor`, icon: "floor" };
       case "signs":

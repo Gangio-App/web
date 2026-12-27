@@ -166,7 +166,7 @@ export function cinemaRoom(): RoomBuild {
     background: new Color("#150b1f"),
     walls: [],
     switches: [],
-    lights: ["room", "cove", "stars", "sconces", "aisle", "stage", "signs", "bar", "posters"],
+    lights: ["room", "cove", "stars", "sconces", "aisle", "stage", "signs", "bar", "posters","screen","night","beam","dust"],
     levels: [0, 0.28, 0.3, 0.6, 0.9, 1.2],
     look: { yaw: 0.12, pitch: 0.4, distance: 7 },
     brightness: 1,
@@ -185,7 +185,7 @@ export function cinemaRoom(): RoomBuild {
       const playing = mode !== "off";
       const ease = Math.min(1, dt * (playing ? 2.4 : 3.5));
       groups.forEach((g, i) => {
-        goal[i] = g === "night" ? 1 : g === "screen" ? (playing ? 1 : 0.55) : off.has(g) ? 0 : playing ? (DIM[g] ?? 1) : 1;
+        goal[i] = off.has(g) ? 0 : g === "night" ? 1 : g === "screen" ? (playing ? 1 : 0.55) : playing ? (DIM[g] ?? 1) : 1;
         now[i] += (goal[i] - now[i]) * (off.has(g) ? Math.min(1, dt * 7) : ease);
       });
       read(time);
@@ -204,9 +204,9 @@ export function cinemaRoom(): RoomBuild {
       const c = groups.indexOf("cove");
       if (c >= 0) tints[c].copy(cove).multiplyScalar(party ? 1.15 + 0.35 * Math.sin(time * 5.2) : 1);
 
-      beamOn += ((playing ? 1 : 0) - beamOn) * Math.min(1, dt * 2.2);
+      beamOn += ((playing && !off.has("beam") ? 1 : 0) - beamOn) * Math.min(1, dt * 2.2);
       u.uTime.value = time;
-      u.uShow.value = playing ? 1 : 0.62;
+      u.uShow.value = (playing ? 1 : 0.62) * (s < 0 ? 1 : now[s]);
       const v = film?.image as HTMLVideoElement | undefined;
       const a = mode === "video" && v?.videoWidth ? v.videoWidth / v.videoHeight : 16 / 9;
       const frame = u.uScreen.value.z / u.uScreen.value.w;
@@ -225,7 +225,8 @@ export function cinemaRoom(): RoomBuild {
       shade.opacity = 0.12 + 0.2 * room;
       build.background.copy(DARK).lerp(DAY, room);
       if (beam) {
-        beam.visible = dust.visible = beamOn > 0.01;
+        beam.visible = beamOn > 0.01;
+        dust.visible=beam.visible&&!off.has("dust");
         (beam.material as ShaderMaterial).uniforms.uOn.value = beamOn;
         (dust.material as ShaderMaterial).uniforms.uOn.value = beamOn;
       }
