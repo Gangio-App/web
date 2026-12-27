@@ -31,7 +31,7 @@
 .dc-icon img{width:100%;height:100%;object-fit:cover}
 .dc-name{margin:6px 0 0;display:flex;align-items:center;gap:6px;font-size:17px;font-weight:800;line-height:1.3;color:var(--md-sys-color-on-surface);min-width:0}
 .dc-name>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dc-tag{flex:none;font-size:10.5px;font-weight:800;letter-spacing:.06em;padding:2px 6px;border-radius:5px;background:#7C5CFF;color:#fff}
+.dc-tag{display:inline-flex;align-items:center;vertical-align:middle;gap:3px;flex:none;font-size:10.5px;font-weight:800;letter-spacing:.06em;padding:2px 6px;border-radius:5px;background:#7C5CFF;color:#fff}
 .dc-members{display:flex;align-items:center;gap:5px;font-size:13.5px;font-weight:600;color:var(--md-sys-color-on-surface-variant)}
 .dc-join{margin-top:auto;border:none;cursor:pointer;font:inherit;font-weight:700;padding:11px;border-radius:12px;background:var(--md-sys-color-surface-container-highest);color:var(--md-sys-color-on-surface);transition:background .15s,color .15s}
 .dc-card:hover .dc-join:not(:disabled),.dc-join:not(:disabled):hover{background:#7C5CFF;color:#fff}
@@ -78,7 +78,7 @@
 .bot-tile .bot-count{margin:8px 0}
 @container(max-width:720px){.bot-columns{grid-template-columns:minmax(0,1fr)}.bot-head .bot-actions{width:100%}.bot-panel{padding:16px}.bot-actions button,.bot-actions a{padding:10px 12px}}
 
-.bot-section{grid-column:1/-1;font-size:19px;font-weight:750;margin:4px 0}
+
 .bot-command{display:flex;align-items:center;gap:12px;padding:8px 0;font-size:14px}
 .bot-command code{background:#8460ff22;color:var(--md-sys-color-primary);padding:4px 9px;border-radius:8px;min-width:94px}
 .dc-banner-bot{display:flex;align-items:center;justify-content:flex-end;padding:20px;color:#ffffff55;background:radial-gradient(ellipse at 90% 0%,#8c68f9,transparent 70%),linear-gradient(125deg,#211948,#543b9e)}

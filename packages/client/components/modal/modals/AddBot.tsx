@@ -1,9 +1,5 @@
 import { createFormControl, createFormGroup } from "solid-forms";
-import {
-  BOT_DATA_ACCESS_SCOPES,
-  findBotDataAccess,
-  findBotPermission,
-} from "@revolt/common/lib/botScopes";
+import { useBotScopes } from "@revolt/common/lib/botScopes";
 import { isThread } from "@revolt/common/lib/threads";
 import { For, Show, createMemo, createSignal } from "solid-js";
 
@@ -35,7 +31,8 @@ import { Modals } from "../types";
  * Modal to join a server
  */
 export function AddBotModal(props: DialogProps & Modals & { type: "add_bot" }) {
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
+  const { BOT_DATA_ACCESS_SCOPES, findBotDataAccess, findBotPermission } = useBotScopes();
   const client = useClient();
   const { showError } = useModals();
 
@@ -159,7 +156,7 @@ export function AddBotModal(props: DialogProps & Modals & { type: "add_bot" }) {
                   {(scope) => (
                     <span class="permission">
                       <Symbol size={16}>check</Symbol>
-                      {i18n()._(scope.title)}
+                      {scope.title}
                     </span>
                   )}
                 </For>
@@ -181,8 +178,8 @@ export function AddBotModal(props: DialogProps & Modals & { type: "add_bot" }) {
                     <Symbol size={20}>{scope.icon}</Symbol>
                   </span>
                   <div class="text">
-                    <strong>{i18n()._(scope.title)}</strong>
-                    <span>{i18n()._(scope.description)}</span>
+                    <strong>{scope.title}</strong>
+                    <span>{scope.description}</span>
                   </div>
                 </div>
               )}

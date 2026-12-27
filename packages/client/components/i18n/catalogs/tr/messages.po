@@ -2360,7 +2360,7 @@ msgstr "Bot ID"
 
 #: src/interface/Discover.tsx
 msgid "bots"
-msgstr "botlar"
+msgstr "bot"
 
 #: src/interface/Discover.tsx
 msgid "Bots"
@@ -17413,3 +17413,127 @@ msgstr "İşlek taş"
 
 msgid "Select a marked tile after opening your hand. Keep one tile to discard."
 msgstr "El açtıktan sonra işaretli bir taş seç. Atmak için bir taş bırak."
+
+#: src/interface/Discover.tsx
+msgid "View bot"
+msgstr "Botu görüntüle"
+
+#: src/interface/BotPage.tsx
+msgid "Verified bot"
+msgstr "Doğrulanmış bot"
+
+#: src/interface/BotPage.tsx
+msgid "Protect your server from spam and manage warnings, timeouts and bans with slash commands."
+msgstr "Sunucunu spamden koru. Eğik çizgi komutlarıyla üyelere uyarı ver, zaman aşımı uygula veya üyeleri yasakla."
+
+#: src/interface/BotPage.tsx
+msgid "Play music in voice channels. Use !play to request a song and !help to see commands."
+msgstr "Ses kanallarında müzik çal. Şarkı istemek için !play, komutları görmek için !help yaz."
+
+#: src/interface/BotPage.tsx
+msgid "This bot is unavailable."
+msgstr "Bu bota şu anda ulaşılamıyor."
+
+#: src/interface/BotPage.tsx
+msgid "Add to server"
+msgstr "Sunucuya ekle"
+
+#: src/interface/BotPage.tsx
+msgid "No description provided."
+msgstr "Açıklama eklenmemiş."
+
+#: src/interface/BotPage.tsx
+msgid "Commands"
+msgstr "Komutlar"
+
+#: src/interface/BotPage.tsx
+msgid "Show available commands"
+msgstr "Kullanılabilir komutları göster"
+
+#: src/interface/BotPage.tsx
+msgid "Warn a member"
+msgstr "Bir üyeyi uyar"
+
+#: src/interface/BotPage.tsx
+msgid "Time out a member"
+msgstr "Bir üyeye zaman aşımı uygula"
+
+#: src/interface/BotPage.tsx
+msgid "Remove a member"
+msgstr "Bir üyeyi sunucudan çıkar"
+
+#: src/interface/BotPage.tsx
+msgid "Ban a member"
+msgstr "Bir üyeyi yasakla"
+
+#: src/interface/BotPage.tsx
+msgid "Remove a ban"
+msgstr "Yasağı kaldır"
+
+#: src/interface/BotPage.tsx
+msgid "Set the bot up in chat"
+msgstr "Botu sohbetten ayarla"
+
+#: src/interface/BotPage.tsx
+msgid "Play a song or link"
+msgstr "Şarkı çal veya bağlantıdan oynat"
+
+#: src/interface/BotPage.tsx
+msgid "Search for songs"
+msgstr "Şarkı ara"
+
+#: src/interface/BotPage.tsx
+msgid "Show the queue"
+msgstr "Çalma sırasını göster"
+
+#: src/interface/BotPage.tsx
+msgid "Skip to the next song"
+msgstr "Sonraki şarkıya geç"
+
+#: src/interface/BotPage.tsx
+msgid "Change the sound filter"
+msgstr "Ses filtresini değiştir"
+
+#: src/interface/BotPage.tsx
+msgid "Show song lyrics"
+msgstr "Şarkı sözlerini göster"
+
+#: src/interface/BotPage.tsx
+msgid "No permissions requested."
+msgstr "İzin istenmiyor."
+
+#: src/interface/Friends.tsx
+msgid "Friend suggestions"
+msgstr "Arkadaş önerileri"
+
+#: src/interface/Friends.tsx
+msgid "Suggestions"
+msgstr "Öneriler"
+
+#: src/interface/Friends.tsx
+msgid "No friend suggestions right now."
+msgstr "Şu anda arkadaş önerisi yok."
+
+msgid "Stack"
+msgstr "Ortada"
+
+msgid "Rack"
+msgstr "Istaka"
+
+msgid "To open"
+msgstr "Açmaya kalan"
+
+msgid "Round score"
+msgstr "El puanı"
+
+msgid "Total score"
+msgstr "Toplam puan"
+
+msgid "Use the tile from the left"
+msgstr "Soldan aldığın taşı kullan"
+
+msgid "End round"
+msgstr "Eli bitir"
+
+msgid "Show indicator"
+msgstr "Göstergeyi göster"

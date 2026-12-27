@@ -17543,3 +17543,127 @@ msgstr "Playable tile"
 
 msgid "Select a marked tile after opening your hand. Keep one tile to discard."
 msgstr "Select a marked tile after opening your hand. Keep one tile to discard."
+
+#: src/interface/Discover.tsx
+msgid "View bot"
+msgstr "View bot"
+
+#: src/interface/BotPage.tsx
+msgid "Verified bot"
+msgstr "Verified bot"
+
+#: src/interface/BotPage.tsx
+msgid "Protect your server from spam and manage warnings, timeouts and bans with slash commands."
+msgstr "Protect your server from spam and manage warnings, timeouts and bans with slash commands."
+
+#: src/interface/BotPage.tsx
+msgid "Play music in voice channels. Use !play to request a song and !help to see commands."
+msgstr "Play music in voice channels. Use !play to request a song and !help to see commands."
+
+#: src/interface/BotPage.tsx
+msgid "This bot is unavailable."
+msgstr "This bot is unavailable."
+
+#: src/interface/BotPage.tsx
+msgid "Add to server"
+msgstr "Add to server"
+
+#: src/interface/BotPage.tsx
+msgid "No description provided."
+msgstr "No description provided."
+
+#: src/interface/BotPage.tsx
+msgid "Commands"
+msgstr "Commands"
+
+#: src/interface/BotPage.tsx
+msgid "Show available commands"
+msgstr "Show available commands"
+
+#: src/interface/BotPage.tsx
+msgid "Warn a member"
+msgstr "Warn a member"
+
+#: src/interface/BotPage.tsx
+msgid "Time out a member"
+msgstr "Time out a member"
+
+#: src/interface/BotPage.tsx
+msgid "Remove a member"
+msgstr "Remove a member"
+
+#: src/interface/BotPage.tsx
+msgid "Ban a member"
+msgstr "Ban a member"
+
+#: src/interface/BotPage.tsx
+msgid "Remove a ban"
+msgstr "Remove a ban"
+
+#: src/interface/BotPage.tsx
+msgid "Set the bot up in chat"
+msgstr "Set the bot up in chat"
+
+#: src/interface/BotPage.tsx
+msgid "Play a song or link"
+msgstr "Play a song or link"
+
+#: src/interface/BotPage.tsx
+msgid "Search for songs"
+msgstr "Search for songs"
+
+#: src/interface/BotPage.tsx
+msgid "Show the queue"
+msgstr "Show the queue"
+
+#: src/interface/BotPage.tsx
+msgid "Skip to the next song"
+msgstr "Skip to the next song"
+
+#: src/interface/BotPage.tsx
+msgid "Change the sound filter"
+msgstr "Change the sound filter"
+
+#: src/interface/BotPage.tsx
+msgid "Show song lyrics"
+msgstr "Show song lyrics"
+
+#: src/interface/BotPage.tsx
+msgid "No permissions requested."
+msgstr "No permissions requested."
+
+#: src/interface/Friends.tsx
+msgid "Friend suggestions"
+msgstr "Friend suggestions"
+
+#: src/interface/Friends.tsx
+msgid "Suggestions"
+msgstr "Suggestions"
+
+#: src/interface/Friends.tsx
+msgid "No friend suggestions right now."
+msgstr "No friend suggestions right now."
+
+msgid "Stack"
+msgstr "Stack"
+
+msgid "Rack"
+msgstr "Rack"
+
+msgid "To open"
+msgstr "To open"
+
+msgid "Round score"
+msgstr "Round score"
+
+msgid "Total score"
+msgstr "Total score"
+
+msgid "Use the tile from the left"
+msgstr "Use the tile from the left"
+
+msgid "End round"
+msgstr "End round"
+
+msgid "Show indicator"
+msgstr "Show indicator"

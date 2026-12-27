@@ -4,10 +4,7 @@ import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { Bot } from "stoat.js";
 
 import { createProfileResource } from "@revolt/client/resources";
-import {
-  BOT_DATA_ACCESS_SCOPES,
-  BOT_PERMISSION_SCOPES,
-} from "@revolt/common/lib/botScopes";
+import { useBotScopes } from "@revolt/common/lib/botScopes";
 import { useModals } from "@revolt/modal";
 import { Column, TextField } from "@revolt/ui";
 
@@ -20,7 +17,8 @@ import { UserProfileEditor } from "../profile/UserProfileEditor";
  * View a specific bot
  */
 export function ViewBot(props: { bot: Bot }) {
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
+  const { BOT_DATA_ACCESS_SCOPES, BOT_PERMISSION_SCOPES } = useBotScopes();
   // `bot` will never change, so we don't care about reactivity here
   // eslint-disable-next-line solid/reactivity
   const profile = createProfileResource(props.bot.user!);
@@ -160,11 +158,11 @@ export function ViewBot(props: { bot: Bot }) {
               <SettingsRow
                 icon={scope.icon}
                 tone="purple"
-                title={i18n()._(scope.title)}
-                description={i18n()._(scope.description)}
+                title={scope.title}
+                description={scope.description}
                 control={
                   <Toggle
-                    label={i18n()._(scope.title)}
+                    label={scope.title}
                     checked={props.bot.dataAccess.includes(scope.key)}
                     disabled={savingScopes()}
                     onChange={() => void toggleScope("data_access", scope.key)}
@@ -178,11 +176,11 @@ export function ViewBot(props: { bot: Bot }) {
           <For each={BOT_PERMISSION_SCOPES}>
             {(scope) => (
               <SettingsRow
-                title={i18n()._(scope.title)}
-                description={i18n()._(scope.description)}
+                title={scope.title}
+                description={scope.description}
                 control={
                   <Toggle
-                    label={i18n()._(scope.title)}
+                    label={scope.title}
                     checked={props.bot.permissions.includes(scope.key)}
                     disabled={savingScopes()}
                     onChange={() => void toggleScope("permissions", scope.key)}

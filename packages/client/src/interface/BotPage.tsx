@@ -7,17 +7,38 @@ import { useNavigate } from "@revolt/routing";
 import { Markdown } from "@revolt/markdown";
 import { Avatar } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
-import { BOT_DATA_ACCESS_SCOPES, findBotDataAccess, findBotPermission } from "@revolt/common/lib/botScopes";
+import { useBotScopes } from "@revolt/common/lib/botScopes";
 
 // Curated commands are tied to the listed account, never the editable display name.
 export const autoModId = "01M9B0ZD84G869SGTBTP198S9R";
 export const cadenceId = "01MAT6HS6QX5S865RAENQ3K7TM";
 
+export function BotLabel(props: { id: string }) {
+  const { t } = useLingui();
+  const verified = () => props.id === autoModId || props.id === cadenceId;
+  const label = () => verified() ? t`Verified bot` : "BOT";
+  return <span class="dc-tag" title={label()} aria-label={label()}>
+    <Show when={verified()}><Symbol size={14}>verified</Symbol></Show>
+    BOT
+  </span>;
+}
+
+export function useBotDescription() {
+  const { t } = useLingui();
+  return (id: string, original?: string | null) => {
+    if (id === autoModId) return t`Protect your server from spam and manage warnings, timeouts and bans with slash commands.`;
+    if (id === cadenceId) return t`Play music in voice channels. Use !play to request a song and !help to see commands.`;
+    return original;
+  };
+}
+
 export function BotPage(props: { id: string }) {
+  const describe = useBotDescription();
   const client = useClient();
   const navigate = useNavigate();
   const { openModal, showError } = useModals();
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
+  const { BOT_DATA_ACCESS_SCOPES, findBotDataAccess, findBotPermission } = useBotScopes();
   const [copied, setCopied] = createSignal(false);
   const [result, {refetch}] = createResource(() => props.id, async id => {
     setCopied(false);
@@ -37,7 +58,7 @@ export function BotPage(props: { id: string }) {
         {({bot,count,data}) => <>
           <div class="bot-head">
             <Avatar size={84} src={bot.avatar?.originalUrl} fallback={bot.username}/>
-            <div class="bot-id"><h1>{bot.username}</h1>
+            <div class="bot-id"><h1>{bot.username} <BotLabel id={bot.id} /></h1>
               <span class="bot-count"><Symbol size={18}>dns</Symbol>{count} <Trans>servers</Trans></span>
             </div>
             <div class="bot-actions">
@@ -54,7 +75,7 @@ export function BotPage(props: { id: string }) {
           <div class="bot-columns">
             <div>
               <section class="bot-panel"><h2><Symbol size={21}>smart_toy</Symbol><Trans>Overview</Trans></h2>
-                <Show when={bot.description} fallback={<Trans>No description provided.</Trans>}>{description => <Markdown content={description()} />}</Show>
+                <Show when={describe(bot.id, bot.description)} fallback={<Trans>No description provided.</Trans>}>{description => <Markdown content={description()} />}</Show>
               </section>
               <Show when={bot.id === autoModId}>
                 <section class="bot-panel"><h2><Symbol size={21}>terminal</Symbol><Trans>Commands</Trans></h2>
@@ -79,14 +100,14 @@ export function BotPage(props: { id: string }) {
                 <div class="bot-scopes">
                   <For each={bot.permissions} fallback={<Trans>No permissions requested.</Trans>}>{key => {
                     const scope = findBotPermission(key);
-                    return <span title={scope ? i18n()._(scope.description) : key}><Symbol size={16}>check</Symbol>{scope ? i18n()._(scope.title) : key}</span>;
+                    return <span title={scope ? scope.description : key}><Symbol size={16}>check</Symbol>{scope ? scope.title : key}</span>;
                   }}</For>
                 </div>
               </section>
             </div>
             <section class="bot-panel"><h2><Symbol size={21}>visibility</Symbol><Trans>Data access</Trans></h2>
               <For each={data}>{scope => <div class="bot-access">
-                <Symbol size={21}>{scope.icon}</Symbol><div><strong>{i18n()._(scope.title)}</strong><p>{i18n()._(scope.description)}</p></div>
+                <Symbol size={21}>{scope.icon}</Symbol><div><strong>{scope.title}</strong><p>{scope.description}</p></div>
               </div>}</For>
               <Show when={bot.privacyPolicyUrl && /^https?:\/\//i.test(bot.privacyPolicyUrl)} fallback={<small><Trans>Its developer has not shared a privacy policy.</Trans></small>}>
                 <a href={bot.privacyPolicyUrl!} target="_blank" rel="noopener noreferrer"><Trans>Privacy Policy</Trans> ↗</a>

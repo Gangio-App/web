@@ -16610,3 +16610,127 @@ msgstr "Подходящая фишка"
 
 msgid "Select a marked tile after opening your hand. Keep one tile to discard."
 msgstr "После открытия выбери отмеченную фишку. Оставь одну для сброса."
+
+#: src/interface/Discover.tsx
+msgid "View bot"
+msgstr "Посмотреть бота"
+
+#: src/interface/BotPage.tsx
+msgid "Verified bot"
+msgstr "Проверенный бот"
+
+#: src/interface/BotPage.tsx
+msgid "Protect your server from spam and manage warnings, timeouts and bans with slash commands."
+msgstr "Защищай сервер от спама и управляй предупреждениями, тайм-аутами и банами с помощью команд со слешем."
+
+#: src/interface/BotPage.tsx
+msgid "Play music in voice channels. Use !play to request a song and !help to see commands."
+msgstr "Включай музыку в голосовых каналах. Введи !play для заказа песни или !help для просмотра команд."
+
+#: src/interface/BotPage.tsx
+msgid "This bot is unavailable."
+msgstr "Этот бот недоступен."
+
+#: src/interface/BotPage.tsx
+msgid "Add to server"
+msgstr "Добавить на сервер"
+
+#: src/interface/BotPage.tsx
+msgid "No description provided."
+msgstr "Описание отсутствует."
+
+#: src/interface/BotPage.tsx
+msgid "Commands"
+msgstr "Команды"
+
+#: src/interface/BotPage.tsx
+msgid "Show available commands"
+msgstr "Показать доступные команды"
+
+#: src/interface/BotPage.tsx
+msgid "Warn a member"
+msgstr "Предупредить участника"
+
+#: src/interface/BotPage.tsx
+msgid "Time out a member"
+msgstr "Назначить участнику тайм-аут"
+
+#: src/interface/BotPage.tsx
+msgid "Remove a member"
+msgstr "Исключить участника"
+
+#: src/interface/BotPage.tsx
+msgid "Ban a member"
+msgstr "Забанить участника"
+
+#: src/interface/BotPage.tsx
+msgid "Remove a ban"
+msgstr "Снять бан"
+
+#: src/interface/BotPage.tsx
+msgid "Set the bot up in chat"
+msgstr "Настроить бота в чате"
+
+#: src/interface/BotPage.tsx
+msgid "Play a song or link"
+msgstr "Воспроизвести песню или трек по ссылке"
+
+#: src/interface/BotPage.tsx
+msgid "Search for songs"
+msgstr "Найти песни"
+
+#: src/interface/BotPage.tsx
+msgid "Show the queue"
+msgstr "Показать очередь"
+
+#: src/interface/BotPage.tsx
+msgid "Skip to the next song"
+msgstr "Перейти к следующей песне"
+
+#: src/interface/BotPage.tsx
+msgid "Change the sound filter"
+msgstr "Изменить фильтр звука"
+
+#: src/interface/BotPage.tsx
+msgid "Show song lyrics"
+msgstr "Показать текст песни"
+
+#: src/interface/BotPage.tsx
+msgid "No permissions requested."
+msgstr "Разрешения не запрошены."
+
+#: src/interface/Friends.tsx
+msgid "Friend suggestions"
+msgstr "Возможные друзья"
+
+#: src/interface/Friends.tsx
+msgid "Suggestions"
+msgstr "Рекомендации"
+
+#: src/interface/Friends.tsx
+msgid "No friend suggestions right now."
+msgstr "Пока нет рекомендаций друзей."
+
+msgid "Stack"
+msgstr "В стопке"
+
+msgid "Rack"
+msgstr "На руках"
+
+msgid "To open"
+msgstr "До открытия"
+
+msgid "Round score"
+msgstr "За раунд"
+
+msgid "Total score"
+msgstr "Всего очков"
+
+msgid "Use the tile from the left"
+msgstr "Сыграй фишку слева"
+
+msgid "End round"
+msgstr "Завершить раунд"
+
+msgid "Show indicator"
+msgstr "Показать индикатор"

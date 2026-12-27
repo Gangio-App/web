@@ -1,4 +1,4 @@
-import { autoModId, BotPage } from "./BotPage";
+import { BotLabel, BotPage, useBotDescription } from "./BotPage";
 import "./directory.css";
 import { For, Match, Show, Switch, createEffect, createSignal, untrack, createMemo } from "solid-js";
 
@@ -29,6 +29,7 @@ export function Discover() {
   const { openModal, showError } = useModals();
   const location = useLocation();
   const { t } = useLingui();
+  const describe = useBotDescription();
 
   const [query, setQuery] = createSignal("");
   const [results, setResults] = createSignal<DiscoverServer[]>([]);
@@ -275,11 +276,7 @@ export function Discover() {
             </Show>
 
             <Show when={bots()}>
-              <For each={[true,false]}>{featured => {
-                const group = createMemo(() => botResults().filter(bot => (bot.id === autoModId) === featured));
-                return <Show when={group().length}>
-                  <h2 class="bot-section">{featured ? <Trans>Featured bots</Trans> : <Trans>Community bots</Trans>}</h2>
-                  <For each={group()}>
+              <For each={botResults()}>
                 {(bot) => (
                   <article class="dc-card bot-tile">
                     <div class="dc-banner dc-banner-bot"><Symbol size={64}>smart_toy</Symbol></div>
@@ -291,10 +288,10 @@ export function Discover() {
                       </div>
                       <h2 class="dc-name">
                         <span>{bot.username}</span>
-                        <span class="dc-tag">BOT</span>
+                        <BotLabel id={bot.id} />
                       </h2>
-                      <Show when={bot.description}>
-                        <p class="directory-description">{bot.description}</p>
+                      <Show when={describe(bot.id, bot.description)}>
+                        {description => <p class="directory-description">{description()}</p>}
                       </Show>
                       <Show when={bot.serverCount != null}><span class="bot-count"><Symbol size={17}>dns</Symbol>{bot.serverCount} <Trans>servers</Trans></span></Show>
                       <button class="dc-join" onClick={() => navigate(`/discover/bots/${bot.id}`)}>
@@ -303,9 +300,7 @@ export function Discover() {
                     </div>
                   </article>
                 )}
-                  </For>
-                </Show>;
-              }}</For>
+              </For>
             </Show>
 
             <Show when={!bots()}>
