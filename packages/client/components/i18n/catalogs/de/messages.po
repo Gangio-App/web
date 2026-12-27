@@ -16601,3 +16601,12 @@ msgstr "Server-Level 1 erforderlich"
 
 msgid "Discard tile"
 msgstr "Stein ablegen"
+
+msgid "Add to meld"
+msgstr "Anlegen"
+
+msgid "Playable tile"
+msgstr "Anlegbarer Stein"
+
+msgid "Select a marked tile after opening your hand. Keep one tile to discard."
+msgstr "Wähle nach dem Auslegen einen markierten Stein. Behalte einen Stein zum Abwerfen."

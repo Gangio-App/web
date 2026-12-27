@@ -58,3 +58,37 @@ export function arrange(hand:OkeyTile[],indicator:OkeyTile,pairs:boolean,hundred
   }
   return solve((1<<hand.length)-1,keepOne);
 }
+
+// 101 melds stay in their original order. A false joker represents the
+// printed value of the okey. A real okey fills one missing position.
+export function extension(tiles:OkeyTile[], tile:OkeyTile, indicator:OkeyTile){
+  if(tiles.length<3||tiles.length>=13)return;
+  const wild=nextOkey(indicator);
+  const value=(t:OkeyTile)=>isOkeyTile(t,wild)?undefined:t.joker?wild:t;
+  const values=tiles.map(value);
+  const anchor=values.findIndex(Boolean);
+  if(anchor<0)return;
+  const first=values[anchor]!;
+  const added=value(tile);
+  const start=first.num-anchor, end=start+tiles.length-1;
+  if(start>=1&&end<=13&&values.every((v,i)=>!v||v.colour===first.colour&&v.num===start+i)){
+    if(end<13&&(!added||added.colour===first.colour&&added.num===end+1))return "right";
+    if(start>1&&(!added||added.colour===first.colour&&added.num===start-1))return "left";
+  }
+  if(tiles.length===3){
+    const colors=new Set<string>();
+    for(const v of [...values,added]){
+      if(!v)continue;
+      if(v.num!==first.num||colors.has(v.colour))return;
+      colors.add(v.colour);
+    }
+    return "right";
+  }
+}
+
+export function targetFor(groups:{tiles:OkeyTile[]}[],tile:OkeyTile,indicator:OkeyTile){
+  for(let i=0;i<groups.length;i++){
+    const side=extension(groups[i].tiles,tile,indicator);
+    if(side)return {i,side};
+  }
+}

@@ -16601,3 +16601,12 @@ msgstr "Wymagany poziom 1 serwera"
 
 msgid "Discard tile"
 msgstr "Odrzuć płytkę"
+
+msgid "Add to meld"
+msgstr "Dołóż"
+
+msgid "Playable tile"
+msgstr "Pasujący kamień"
+
+msgid "Select a marked tile after opening your hand. Keep one tile to discard."
+msgstr "Po otwarciu wybierz zaznaczony kamień. Zostaw jeden do odrzucenia."

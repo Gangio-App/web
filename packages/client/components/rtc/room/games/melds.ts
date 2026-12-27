@@ -3,7 +3,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type {Board} from "./okey3d";
 import {discardCorner,type OkeyTile} from "../okey";
 
-export interface Meld { seat: number; tiles: OkeyTile[] }
+export interface Meld { seat: number; tiles: OkeyTile[]; lastAdded?:{id:number;seat:number} }
 const inks = { black:"#211b32", red:"#ce1736", blue:"#005aba", yellow:"#cc6900" };
 let shared:Promise<{scene:Group; motion:number[][]}>|undefined;
 export function loadTiles(url="/rooms/starcade-tiles.glb",frames?:number[][]){
@@ -150,7 +150,7 @@ export class Melds {
     }
     const yaw=(this.view?.me??0)*Math.PI/2;
     let row=0,col=0,delay=0;
-    for(const {tiles,seat} of groups){
+    for(const {tiles,seat,lastAdded} of groups){
       if(col+tiles.length>17){row++;col=0}
       for(const tile of tiles){
         const dx=(col++-8)*.046,dz=-.30+row*.066;
@@ -160,9 +160,11 @@ export class Melds {
           m=this.tile(tile);m.scale.setScalar(.78);
           this.placed.set(tile.id,m);this.group.add(m);
           if(animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches)
-            this.flying.set(m,{start:performance.now()+delay++*42,x,z,seat});
+            this.flying.set(m,{start:performance.now()+delay++*42,x,z,seat:lastAdded?.id===tile.id?lastAdded.seat:seat});
         }
-        if(!this.flying.has(m)){m.position.set(x,.001,z);m.rotation.y=yaw}
+        const flight=this.flying.get(m);
+        if(flight){flight.x=x;flight.z=z}
+        else {m.position.set(x,.001,z);m.rotation.y=yaw}
       }
       col+=.55;
     }

@@ -76,3 +76,9 @@
   .table-lights{top:calc(50% - 25px);bottom:auto;right:4px}
   .table-lights>div{top:50%;bottom:auto!important;translate:0 -50%}
 }
+
+.ok-game .ok-extend:enabled{color:#073a37;background:#74f6c6;box-shadow:0 4px #319886}
+.ok-rack button.playable{box-shadow:inset 0 0 0 2px #08bb84,0 2px #337b65,0 0 8px #61ffbf88}
+.ok-rack button.playable::before{content:"";position:absolute;top:-3px;right:-2px;width:clamp(5px,.8cqw,9px);aspect-ratio:1;border-radius:50%;background:#21eba0;border:1px solid #166450}
+.ok-rack button.playable{position:relative}
+@container(max-width:520px){.ok-game .ok-bottom>.ok-tools{flex-wrap:wrap;gap:5px}}

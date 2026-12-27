@@ -3,7 +3,7 @@ import { useLingui } from "@lingui-solid/solid/macro";
 import { useClient } from "@revolt/client";
 import { Avatar } from "@revolt/ui";
 import type { OkeyTable3D, OkeyView } from "./games/okey3d";
-import { arrange } from "./games/sets";
+import { arrange, targetFor } from "./games/sets";
 import { discardCorner, type OkeyTile, isOkeyTile, nextOkey } from "./okey";
 import "./okeyHud.css";
 
@@ -32,6 +32,18 @@ export function Okey3dHud(props:{view:OkeyView;table:OkeyTable3D;name:(id:string
   const sets = createMemo(()=>arrange(props.view.hundred?hand():[],s().gosterge,false,true,true));
   const pairs = createMemo(()=>arrange(hand(),s().gosterge,true,true,true).groups.length);
   const opened = () => s().opened[me()];
+  const playable = createMemo(()=>new Set(
+    props.view.hundred && playing()
+      ? hand().filter(tile=>targetFor(s().sets,tile,s().gosterge)).map(tile=>tile.id)
+      : []
+  ));
+  const toExtend=()=>{
+    if(!canPlay()||!opened()||hand().length<2)return;
+    const id=picked();
+    if(id!==undefined)return playable().has(id)?id:undefined;
+    // Never spend a real okey without an explicit selection.
+    return hand().find(tile=>playable().has(tile.id)&&!isOkeyTile(tile,nextOkey(s().gosterge)))?.id;
+  };
   const status = () => {
     if(!s().started) return t`Waiting for players`;
     if(s().phase==="over")return s().winner===undefined?t`Draw!`:s().winner===me()?t`You won!`:props.name(s().players[s().winner!]!)+" · "+t`Winner`;
@@ -152,6 +164,13 @@ export function Okey3dHud(props:{view:OkeyView;table:OkeyTable3D;name:(id:string
         <div class="ok-tools">
           <button type="button" disabled={!canDraw()} class="primary" onClick={()=>props.table.drawFromDeck()}>{t`Draw tile`} · {s().left}</button>
           <button disabled={!canDraw()||!prev()} onClick={()=>props.table.drawFromDiscard()}>{t`Take discard`} <Show when={prev()}>{tile=><b style={{color:inks[tile().colour]}}>{label(tile())}</b>}</Show></button>
+          <Show when={props.view.hundred}>
+            <button type="button" class="ok-extend" disabled={toExtend()===undefined}
+              title={t`Select a marked tile after opening your hand. Keep one tile to discard.`}
+              onClick={()=>{const id=toExtend();if(id!==undefined){props.table.extend(id);pick(undefined)}}}>
+              {t`Add to meld`}
+            </button>
+          </Show>
           <button type="button" disabled={!canPlay()||index()<0} class="primary" onClick={()=>discard(index())}>{t`Discard tile`}</button>
         </div>
         <div class="ok-layout">
@@ -165,7 +184,8 @@ export function Okey3dHud(props:{view:OkeyView;table:OkeyTable3D;name:(id:string
             <For each={Array.from({length:30},(_,i)=>i)}>{i=>{
               const tile=()=>tileAt(i);
               return <button data-slot={i} aria-pressed={!!tile() && picked()===tile()?.id}
-                classList={{empty:!tile(),moving:!!drag() && drag()?.id===tile()?.id,wild:!!tile()&&isOkeyTile(tile()!,nextOkey(s().gosterge))}}
+                title={playable().has(slots()[i])?t`Playable tile`:undefined}
+                classList={{playable:playable().has(slots()[i]),empty:!tile(),moving:!!drag() && drag()?.id===tile()?.id,wild:!!tile()&&isOkeyTile(tile()!,nextOkey(s().gosterge))}}
                 style={{color:tile()?inks[tile()!.colour]:undefined}}
                 onPointerDown={e=>begin(e,i)} onPointerMove={track}
                 onPointerCancel={()=>{origin=undefined;setDrag(undefined)}}

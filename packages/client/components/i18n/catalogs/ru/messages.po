@@ -16601,3 +16601,12 @@ msgstr "Требуется 1-й уровень сервера"
 
 msgid "Discard tile"
 msgstr "Сбросить фишку"
+
+msgid "Add to meld"
+msgstr "Доложить"
+
+msgid "Playable tile"
+msgstr "Подходящая фишка"
+
+msgid "Select a marked tile after opening your hand. Keep one tile to discard."
+msgstr "После открытия выбери отмеченную фишку. Оставь одну для сброса."

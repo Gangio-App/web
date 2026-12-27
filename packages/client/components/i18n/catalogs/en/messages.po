@@ -17534,3 +17534,12 @@ msgstr "Requires Server Level 1"
 
 msgid "Discard tile"
 msgstr "Discard tile"
+
+msgid "Add to meld"
+msgstr "Add to meld"
+
+msgid "Playable tile"
+msgstr "Playable tile"
+
+msgid "Select a marked tile after opening your hand. Keep one tile to discard."
+msgstr "Select a marked tile after opening your hand. Keep one tile to discard."

@@ -17404,3 +17404,12 @@ msgstr "Sunucu seviyesi 1 olmalı"
 
 msgid "Discard tile"
 msgstr "Taş at"
+
+msgid "Add to meld"
+msgstr "Taş İşle"
+
+msgid "Playable tile"
+msgstr "İşlek taş"
+
+msgid "Select a marked tile after opening your hand. Keep one tile to discard."
+msgstr "El açtıktan sonra işaretli bir taş seç. Atmak için bir taş bırak."

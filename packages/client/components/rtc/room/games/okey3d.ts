@@ -1,7 +1,7 @@
 import {Group} from "three";
 import {type OkeyTile,makeDeck} from "../okey";
 import {type Meld,Melds} from "./melds";
-import {arrange} from "./sets";
+import {arrange,targetFor} from "./sets";
 
 export interface Board {
   counts?:number[];
@@ -16,7 +16,7 @@ export interface Board {
   sets:Meld[];
   opened:("pairs"|"sets"|null)[];
 }
-type Request={t:"join"|"leave"|"start"|"draw"|"take"|"pairs"|"sets"}|{t:"discard";id:number};
+type Request={t:"join"|"leave"|"start"|"draw"|"take"|"pairs"|"sets"}|{t:"discard"|"extend";id:number};
 export type OkeyPacket={table?:number}&(Request|{t:"state";board:Board;hand:OkeyTile[]});
 export interface OkeyView {state:Board;hand:OkeyTile[];me?:number;hundred:boolean}
 const four=()=>Array.from({length:4},()=>[] as OkeyTile[]);
@@ -87,6 +87,7 @@ export class OkeyTable3D {
   drawFromDeck(){this.request({t:"draw"})}
   drawFromDiscard(){this.request({t:"take"})}
   discardTile(i:number){if(this.mine[i])this.request({t:"discard",id:this.mine[i].id})}
+  extend(id:number){this.request({t:"extend",id})}
   open(pairs:boolean){this.request({t:pairs?"pairs":"sets"})}
   swapTiles(i:number,j:number){
     if(!this.mine[i]||!this.mine[j])return;
@@ -124,6 +125,17 @@ export class OkeyTable3D {
       const t=(m.t==="take"?s.discards[next(-1)]:this.deck).pop();
       if(!t)return;
       hand.push(t);s.phase="discard";
+    }else if(this.hundred&&m.t==="extend"){
+      if(!s.opened[i]||hand.length<2)return;
+      const j=hand.findIndex(t=>t.id===m.id);
+      if(j<0)return;
+      const target=targetFor(s.sets,hand[j],s.gosterge);
+      if(!target)return;
+      const [tile]=hand.splice(j,1);
+      const group=s.sets[target.i];
+      if(target.side==="left")group.tiles.unshift(tile);
+      else group.tiles.push(tile);
+      group.lastAdded={id:tile.id,seat:i};
     }else if(m.t==="discard"){
       const j=hand.findIndex(t=>t.id===m.id);if(j<0)return;
       s.discards[i].push(hand.splice(j,1)[0]);
@@ -154,7 +166,7 @@ export class OkeyTable3D {
        !Array.isArray(s.discards)||s.discards.length!==4||s.discards.some(p=>!Array.isArray(p)||p.length>106||!p.every(tile))||
        !Array.isArray(s.opened)||!Array.isArray(s.players)||s.players.length!==4||s.players.find(Boolean)!==from||
        !Array.isArray(m.hand)||m.hand.length>22||!m.hand.every(tile)||!Array.isArray(s.sets)||s.sets.length>52||
-       s.sets.some(g=>!Array.isArray(g?.tiles)||g.tiles.length>13||!g.tiles.every(tile)))return;
+       s.sets.some(g=>!Array.isArray(g?.tiles)||g.tiles.length>13||(g.lastAdded!==undefined&&(!Number.isInteger(g.lastAdded?.seat)||g.lastAdded.seat<0||g.lastAdded.seat>3))||!g.tiles.every(tile)))return;
     if(this.host&&this.host!==from&&!(this.host===this.selfId&&!this.state.started&&from<this.selfId))return;
     if(s.players.includes(this.selfId)&&s.started&&!m.hand.length&&!(s.phase==="over"&&this.hundred&&s.winner===s.players.indexOf(this.selfId)))return;
     const retry=this.playing&&!s.players.includes(this.selfId)&&this.host===this.selfId;
