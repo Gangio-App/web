@@ -83,6 +83,7 @@ export function ShopItemPreview(props: {
         </PlateBox>
       </Match>
 
+      <Match when={props.item.type === "sticker_pack"}><img src="/stickers/snow-day/wave-still.webp" alt={props.item.name} width={AVATAR_SIZE[sz()]} /></Match>
       <Match when={props.item.type === "room_item"}>
         <RoomItemArt item={props.item} size={ROOM_SIZE[sz()]} />
       </Match>

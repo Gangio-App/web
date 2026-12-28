@@ -232,6 +232,10 @@ export function Discover() {
                 <Symbol size={18}>smart_toy</Symbol>
                 <Trans>Bots</Trans>
               </button>
+              <button role="tab" aria-selected={false} onClick={() => navigate("/shop/stickers")}>
+                <Symbol size={18}>sticky_note_2</Symbol>
+                <Trans>Stickers</Trans>
+              </button>
             </div>
             <div class="dc-meta">
               <Show when={submitted()}>

@@ -86,3 +86,5 @@
 .dc-hero .dc-search{background:#19162cd9;color:#cec4fc;box-shadow:inset 0 0 0 1px #ffffff36}
 .dc-hero .dc-search input{color:white;background:transparent}
 .dc-hero .dc-search input::placeholder{color:#c6bfdf}
+
+@media (max-width:560px){.dc-seg{max-width:100%;overflow-x:auto}.dc-seg button{padding:9px 10px;font-size:13px;gap:4px;white-space:nowrap}}

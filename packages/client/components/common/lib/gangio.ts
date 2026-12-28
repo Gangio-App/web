@@ -116,11 +116,11 @@ export const GENNIE_ID = "01M9WWT7CGJCYDVE3KT4ZEVSHK";
 export interface ShopItem {
   id: string;
   name: string;
-  type: "frame" | "name_effect" | "name_font" | "name_color" | "vibe" | "nameplate" | "profile_frame" | "profile_effect" | "room_item";
+  type: "frame" | "name_effect" | "name_font" | "name_color" | "vibe" | "nameplate" | "profile_frame" | "profile_effect" | "room_item" | "sticker_pack";
   image: string | null;
   style: string | null;
   /** Vibe packs: the emojis and text the pack sets */
-  preset?: { emojis: { u: string }[]; text: string } | null;
+  preset?: { emojis: { u: string }[]; text: string; color?: string } | null;
   price: number;
   rarity: "common" | "rare" | "epic" | "legendary" | "mythic";
   /** Set the item belongs to, e.g. "countries" */
@@ -807,7 +807,17 @@ export interface AfkSettings {
   /** Minutes without talking before they're moved */
   minutes: number;
 }
-const afkCache = new Map<string, { at: number; value: Promise<AfkSettings> }>();
+/** Bound session lookups when switching between large communities. */
+class LookupCache<T> extends Map<string, T> {
+  constructor(private limit: number) { super(); }
+  set(key: string, value: T) {
+    this.delete(key);
+    if (this.size >= this.limit) this.delete(this.keys().next().value!);
+    return super.set(key, value);
+  }
+}
+
+const afkCache = new LookupCache<{ at: number; value: Promise<AfkSettings> }>(80);
 /** A server's AFK settings (members can read them), cached for a few minutes */
 export function afkSettings(token: string | undefined, server: string, fresh = false) {
   const hit = afkCache.get(server);
@@ -866,7 +876,7 @@ export interface ForwardSnapshot {
 export const createForward = (token: string | undefined, channel: string, message: string) =>
   socialCall<{ id: string }>("forward/create", token, { channel, message });
 
-const forwardCache = new Map<string, Promise<ForwardSnapshot | null>>();
+const forwardCache = new LookupCache<Promise<ForwardSnapshot | null>>(100);
 /** Snapshot of a forwarded message (cached) */
 export function forwardInfo(id: string) {
   if (!forwardCache.has(id)) {
@@ -1255,8 +1265,11 @@ export async function saveRoleIcon(
   return r.icons || {};
 }
 
+export const ghostMessage = /^\[Snow Day:([0-5]):([0-9a-f]{32})\]$/;
+
 /** Which special Gangio message a content string is, if any */
-export function specialMessageKind(content?: string | null): "gift" | "poll" | "forward" | undefined {
+export function specialMessageKind(content?: string | null): "gift" | "poll" | "forward" | "sticker" | undefined {
+  if (content && ghostMessage.test(content)) return "sticker";
   if (!content || !content.startsWith("gangio:")) return undefined;
   if (GIFT_MESSAGE.test(content)) return "gift";
   if (POLL_MESSAGE.test(content)) return "poll";
@@ -1349,7 +1362,7 @@ interface LiveEntry {
   pending?: Promise<void>;
 }
 
-const liveCache = new Map<string, LiveEntry>();
+const liveCache = new LookupCache<LiveEntry>(128);
 
 /** How long an answer stays fresh: "not connected" (404) barely changes */
 function liveTtl(status: number) {
@@ -1359,7 +1372,7 @@ function liveTtl(status: number) {
 }
 
 /** Who has connected an app: asked once for everyone on screen, kept for five minutes */
-const linkedCache = new Map<string, { at: number; linked: Promise<boolean> }>();
+const linkedCache = new LookupCache<{ at: number; linked: Promise<boolean> }>(512);
 const linkedQueue = new Map<string, Map<string, (linked: boolean) => void>>();
 
 function askLinked(app: string) {
@@ -1497,7 +1510,14 @@ export async function snapshotTrack(track: MediaStreamTrack, width = 384): Promi
   video.playsInline = true;
   video.srcObject = new MediaStream([track]);
   try {
-    await video.play();
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const ready = await Promise.race([
+        video.play().then(() => true),
+        new Promise<false>(resolve => { timeout = setTimeout(() => resolve(false), 2500); }),
+      ]);
+      if (!ready) return null;
+    } finally { clearTimeout(timeout); }
     if (!video.videoWidth) await new Promise((r) => setTimeout(r, 300));
     const w = video.videoWidth;
     const h = video.videoHeight;
@@ -1506,7 +1526,15 @@ export async function snapshotTrack(track: MediaStreamTrack, width = 384): Promi
     canvas.width = width;
     canvas.height = Math.round((h / w) * width);
     canvas.getContext("2d")!.drawImage(video, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL("image/jpeg", 0.62);
+    // Encode asynchronously so a large capture cannot stall the UI thread.
+    const jpeg = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/jpeg", .62));
+    canvas.width = canvas.height = 0;
+    if (!jpeg) return null;
+    return new Promise<string | null>(resolve => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(typeof reader.result === "string" ? reader.result : null);
+      reader.readAsDataURL(jpeg);
+    });
   } catch {
     return null;
   } finally {

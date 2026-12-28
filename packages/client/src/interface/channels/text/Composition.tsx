@@ -1,3 +1,4 @@
+import { GhostPicker } from "@revolt/app/interface/GhostStickers";
 import { styled } from "styled-system/jsx";
 import {
   For,
@@ -681,6 +682,10 @@ export function MessageComposition(props: Props) {
                       </span>
                     </MessageBox.InlineIcon>
                   </Show>
+                  <MessageBox.InlineIcon size="normal">
+                    <GhostPicker disabled={slowModeCooldown() > 0}
+                      send={(index, receipt) => void sendMessage("[Snow Day:" + index + ":" + receipt + "]")} />
+                  </MessageBox.InlineIcon>
                   <Show when={composerButtons().gif}>
                     <MessageBox.InlineIcon size="normal">
                       <span style={{ display: "inline-flex" }} use:floating={{ tooltip: { placement: "top", content: t`GIFs` } }}>

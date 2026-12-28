@@ -45,7 +45,7 @@ function CountUp(props: { value: number }) {
 /** Quests, challenges and earning share the last tab */
 const shown = (tab?: Tab) => (tab === "challenges" || tab === "earn" ? "quests" : tab);
 
-const BROWSE_TABS: Tab[] = ["bundles", "frames", "plates", "names", "vibes", "room"];
+const BROWSE_TABS: Tab[] = ["bundles", "frames", "plates", "names", "vibes", "stickers", "room"];
 const isBrowseTab = (tab?: Tab) => !!tab && BROWSE_TABS.includes(tab);
 
 function Buttons(props: { active?: Tab; claimable?: boolean; newTabs?: Partial<Record<Tab, boolean>>; onTab: (tab: Tab) => void; refs?: Partial<Record<Tab, HTMLButtonElement>> }) {
@@ -57,6 +57,7 @@ function Buttons(props: { active?: Tab; claimable?: boolean; newTabs?: Partial<R
     ["plates", t`Nameplates`],
     ["names", t`Name styles`],
     ["vibes", t`Typing Vibes`],
+    ["stickers", t`Stickers`],
     ["room", t`Voice room`],
     ["quests", t`Earn coins`],
   ];
@@ -129,6 +130,7 @@ export function ShopBar(props: {
     { id: "plates", label: t`Nameplates`, icon: "badge" },
     { id: "names", label: t`Name styles`, icon: "palette" },
     { id: "vibes", label: t`Typing Vibes`, icon: "mood" },
+    { id: "stickers", label: t`Stickers`, icon: "sticky_note_2" },
     { id: "room", label: t`Voice room`, icon: "weekend" },
   ];
 
@@ -139,6 +141,33 @@ export function ShopBar(props: {
     if (s === "quests") return "quests";
     return "browse";
   };
+
+  let hoverOnly = false;
+  let hoverTimer: ReturnType<typeof setTimeout>;
+  const cancelHover = () => clearTimeout(hoverTimer);
+  onCleanup(cancelHover);
+  function enterBrowse(event: PointerEvent) {
+    cancelHover();
+    if (event.pointerType !== "mouse" || menuOpen()) return;
+    hoverTimer = setTimeout(() => {
+      hoverOnly = true;
+      setMenuOpen(true);
+    }, 110);
+  }
+  function leaveBrowse() {
+    cancelHover();
+    if (hoverOnly) hoverTimer = setTimeout(() => setMenuOpen(false), 220);
+  }
+  function toggleBrowse() {
+    cancelHover();
+    if (menuOpen() && hoverOnly) {
+      hoverOnly = false;
+      (menuEl?.querySelector<HTMLButtonElement>('[aria-checked=true]') ?? menuEl?.querySelector('button'))?.focus();
+    } else {
+      hoverOnly = false;
+      setMenuOpen(!menuOpen());
+    }
+  }
 
   function positionMenu() {
     const rect = refs.browse?.getBoundingClientRect();
@@ -178,7 +207,7 @@ export function ShopBar(props: {
     if (!menuOpen()) return;
     positionMenu();
     queueMicrotask(() => {
-      if (!menuOpen()) return;
+      if (!menuOpen() || hoverOnly) return;
       const active = menuEl?.querySelector<HTMLButtonElement>('[aria-checked="true"]');
       (active ?? menuEl?.querySelector("button"))?.focus({ preventScroll: true });
     });
@@ -186,6 +215,11 @@ export function ShopBar(props: {
       const target = event.target as Node | null;
       if (!menuEl?.contains(target) && !refs.browse?.contains(target)) setMenuOpen(false);
     };
+    const escapeHover = (event: KeyboardEvent) => {
+      if (hoverOnly && event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", escapeHover);
+    onCleanup(() => window.removeEventListener("keydown", escapeHover));
     window.addEventListener("pointerdown", onOutside);
     window.addEventListener("focusin", onOutside);
     window.addEventListener("resize", positionMenu);
@@ -237,11 +271,16 @@ export function ShopBar(props: {
             data-open={menuOpen() ? "" : undefined}
             aria-expanded={menuOpen()}
             aria-haspopup="menu"
-            onClick={() => setMenuOpen((open) => !open)}
+            onPointerEnter={enterBrowse}
+            onPointerLeave={leaveBrowse}
+            onClick={toggleBrowse}
             onKeyDown={(event) => {
               if (event.key === "ArrowDown" || event.key === "ArrowUp") {
                 event.preventDefault();
-                setMenuOpen(true);
+                cancelHover();
+                hoverOnly = false;
+                if (menuOpen()) menuEl?.querySelector("button")?.focus();
+                else setMenuOpen(true);
               }
             }}
           >
@@ -270,6 +309,8 @@ export function ShopBar(props: {
           <Portal>
             <BrowseMenu
               ref={menuEl}
+              onPointerEnter={cancelHover}
+              onPointerLeave={leaveBrowse}
               style={{ top: "var(--menu-top)", "--menu-top": menuPos().top + "px", left: `${menuPos().left}px` }}
               role="menu"
               aria-label={t`Discover`}
@@ -391,7 +432,7 @@ export function ShopBarLinks(props: { balance?: number; buying?: boolean }) {
   return (
     <ShopBar
       query=""
-      onTab={(tab) => navigate(`/shop?tab=${tab}`)}
+      onTab={(tab) => navigate(tab === "stickers" ? "/shop/stickers" : `/shop?tab=${tab}`)}
       onSearch={(text) => text && navigate(`/shop?q=${encodeURIComponent(text)}`)}
       onFilters={() => navigate("/shop?filters=1")}
       balance={props.balance}

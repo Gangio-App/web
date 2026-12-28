@@ -112,6 +112,7 @@ export function useShopWords() {
           return t`Profile effects`;
         case "names":
           return t`Name styles`;
+        case "sticker_pack": return t`Stickers`;
         case "room_item":
           return t`Voice room`;
         default:
@@ -169,7 +170,7 @@ export function useShopWords() {
   };
 }
 
-const KINDS = ["bundle", "frame", "profile_frame", "nameplate", "profile_effect", "names", "vibe", "room_item"];
+const KINDS = ["bundle", "frame", "profile_frame", "nameplate", "profile_effect", "names", "vibe", "sticker_pack", "room_item"];
 export const PARTS = ["top", "hat", "eyewear", "beard", "neck", "hand"] as const;
 const RARITIES: ShopItem["rarity"][] = ["common", "rare", "epic", "legendary", "mythic"];
 const SORTS: Sort[] = ["featured", "low", "high", "rarity"];

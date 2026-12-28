@@ -210,6 +210,7 @@ render(
           <Route path="/friends" component={Friends} />
           <Route path="/message-requests" component={MessageRequests} />
           <Route path="/shop" component={Shop} />
+          <Route path="/shop/stickers" component={Shop} />
           <Route path="/shop/:bundle" component={Shop} />
           <Route path="/gang-coins/buy" component={BuyGangCoins} />
           <Route path="/gang-coins" component={GangCoins} />

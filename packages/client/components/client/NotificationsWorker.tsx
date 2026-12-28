@@ -187,7 +187,7 @@ export function NotificationsWorker() {
     if (message.content) {
       const kind = specialMessageKind(message.content);
       body =
-        kind === "gift"
+        kind === "sticker" ? t`Stickers` : kind === "gift"
           ? t`🎁 Sent a gift`
           : kind === "poll"
             ? t`📊 Started a poll`

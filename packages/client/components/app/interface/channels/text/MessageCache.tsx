@@ -62,13 +62,29 @@ export function MessageCache(props: { client: Client; children: JSX.Element }) {
     }
   }
 
+  // Only release inactive channel snapshots. Drafts and the open timeline live separately.
+  function trimHistory() {
+    recent.clear();
+    while (cache.size > 3) cache.delete(cache.keys().next().value!);
+  }
+  let idle: ReturnType<typeof setTimeout>;
+  function onVisibility() {
+    clearTimeout(idle);
+    if (document.hidden) idle = setTimeout(trimHistory, 30_000);
+  }
+
   // Add listener for messages
   onMount(() => {
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("gangio:trim", trimHistory);
     props.client.addListener("messageCreate", onMessage);
     props.client.addListener("messageDelete", onMessageDelete);
   });
 
   onCleanup(() => {
+    clearTimeout(idle);
+    document.removeEventListener("visibilitychange", onVisibility);
+    window.removeEventListener("gangio:trim", trimHistory);
     props.client.removeListener("messageCreate", onMessage);
     props.client.removeListener("messageDelete", onMessageDelete);
   });
@@ -97,7 +113,7 @@ export function MessageCache(props: { client: Client; children: JSX.Element }) {
         },
         load: (channel, nearby) => recent.load(channel, nearby),
         manage(channel, state) {
-          if (cache.size >= 32) cache.delete(cache.keys().next().value!);
+          if (cache.size >= 12) cache.delete(cache.keys().next().value!);
           owners.set(state, channel);
           cache.set(channel.id, state);
         },

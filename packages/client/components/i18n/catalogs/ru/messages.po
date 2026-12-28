@@ -16836,3 +16836,9 @@ msgstr "Каждый подарок из Gang Shop или подписка Genes
 
 msgid "A private profile hides your bio, banner, badges, activity and wishlist from people outside your audience."
 msgstr "Закрытый профиль скрывает описание, баннер, значки, активность и список желаний от людей без доступа."
+
+msgid "Stickers"
+msgstr "Стикеры"
+
+msgid "Send stickers in chat or react in rooms and streams."
+msgstr "Отправляй стикеры в чате или реагируй в комнатах и на трансляциях."

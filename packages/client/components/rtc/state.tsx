@@ -18,7 +18,7 @@ import { useLocation, useNavigate } from "@revolt/routing";
 import { RoomContext } from "solid-livekit-components";
 
 import { type AudioCaptureOptions, AudioPresets, DisconnectReason, Room, RoomEvent, Track, ScreenSharePresets, VideoPresets } from "livekit-client";
-import { monitorShare } from "./streamPerformance";
+import { monitorShare, streamUnderLoad } from "./streamPerformance";
 import E2EEWorker from "livekit-client/e2ee-worker?worker";
 import { Channel } from "stoat.js";
 
@@ -1040,10 +1040,13 @@ export function VoiceContext(props: { children: JSX.Element }) {
   );
 
   // While sharing, upload a small preview frame for the voice list hover card
+  let firstThumb: ReturnType<typeof setTimeout>;
   let thumbTimer: ReturnType<typeof setInterval> | undefined;
   createEffect(() => {
     const room = voice.room();
     if (room && voice.screenshare()) {
+      window.dispatchEvent(new Event("gangio:sharing"));
+      onCleanup(() => window.dispatchEvent(new Event("gangio:share-ended")));
       onCleanup(monitorShare(room));
       onCleanup(trackStream(room, room.localParticipant.identity, state.auth.getSession()?.token));
     }
@@ -1053,6 +1056,7 @@ export function VoiceContext(props: { children: JSX.Element }) {
   createEffect(
     on(voice.screenshare, (sharing) => {
       const token = state.auth.getSession()?.token;
+      clearTimeout(firstThumb);
       clearInterval(thumbTimer);
       clearInterval(questTimer);
       thumbTimer = undefined;
@@ -1060,19 +1064,27 @@ export function VoiceContext(props: { children: JSX.Element }) {
       if (sharing) {
         // weekly "stream for 15 minutes" quest
         questTimer = setInterval(() => pingStreaming(state.auth.getSession()?.token), 60_000);
+        let busy = false;
+        let lastPreview = 0;
+        let cancelled = false;
+        onCleanup(() => { cancelled = true; });
         const upload = async () => {
+          if (busy || cancelled || (voice.performanceMode() && (streamUnderLoad() || Date.now() - lastPreview < 35_000))) return;
           const track = voice
             .room()
             ?.localParticipant.getTrackPublication(Track.Source.ScreenShare)
             ?.track?.mediaStreamTrack;
           if (!track) return;
-          const image = await snapshotTrack(track);
-          if (image) {
+          busy = true;
+          const image = await snapshotTrack(track, voice.performanceMode() ? 256 : 384).catch(() => null);
+          busy = false;
+          if (image && !cancelled && voice.screenshare() && voice.room()?.localParticipant.getTrackPublication(Track.Source.ScreenShare)?.track?.mediaStreamTrack === track) {
+            lastPreview = Date.now();
             sentThumb = true;
             setStreamThumb(token, image);
           }
         };
-        setTimeout(upload, 1500);
+        firstThumb = setTimeout(upload, 1500);
         thumbTimer = setInterval(upload, 20_000);
       } else if (sentThumb) {
         sentThumb = false;
@@ -1082,6 +1094,7 @@ export function VoiceContext(props: { children: JSX.Element }) {
   );
   onCleanup(() => {
     clearInterval(thumbTimer);
+    clearTimeout(firstThumb);
     clearInterval(questTimer);
   });
 

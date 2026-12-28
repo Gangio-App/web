@@ -1,4 +1,4 @@
-import { createSignal, For, Show, createEffect, onCleanup, onMount } from "solid-js";
+import { createSignal, For, Show, createEffect, onCleanup } from "solid-js";
 import { createStore, reconcile } from "solid-js/store";
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import { styled } from "styled-system/jsx";
@@ -21,35 +21,39 @@ export function DesktopScreenshareModal(props: DialogProps & Modals & { type: "d
   const { t } = useLingui();
   const [tab, setTab] = createSignal<TabType>("Applications");
 
-  const fetchSources = async () => {
-    if ((window as any).native?.getDesktopSources) {
-      return await (window as any).native.getDesktopSources({ 
-        types: ["window", "screen"], 
-        thumbnailSize: { width: 480, height: 270 }, 
-        fetchWindowIcons: true 
-      });
-    }
-    return [];
-  };
-
   // sources live in a keyed store: a refresh only swaps thumbnails in place, so cards never
   // re-mount, flicker or lose the selection while you are choosing
   const [sources, setSources] = createStore<DesktopSource[]>([]);
   const [loaded, setLoaded] = createSignal(false);
   const [picked, setPicked] = createSignal<string>();
 
-  const refresh = async () => {
-    try {
-      const next = (await fetchSources()) as DesktopSource[];
-      setSources(reconcile(next, { key: "id", merge: true }));
-    } finally {
-      setLoaded(true);
+  createEffect(() => {
+    const windows = tab() === "Applications";
+    setPicked(undefined);
+    setLoaded(false);
+    setSources([]);
+    let disposed = false;
+    let timer: ReturnType<typeof setTimeout>;
+    async function refresh() {
+      try {
+        if (document.hidden) return;
+        const next: DesktopSource[] = await (window as any).native.getDesktopSources({
+          types: [windows ? "window" : "screen"],
+          thumbnailSize: { width: 320, height: 180 },
+          fetchWindowIcons: windows,
+        });
+        if (!disposed) setSources(reconcile(next, { key: "id", merge: true }));
+      } catch {
+        if (!disposed) setSources([]);
+      } finally {
+        if (!disposed) {
+          setLoaded(true);
+          timer = setTimeout(refresh, 5000);
+        }
+      }
     }
-  };
-  onMount(() => {
     void refresh();
-    const interval = setInterval(() => void refresh(), 5000);
-    onCleanup(() => clearInterval(interval));
+    onCleanup(() => { disposed = true; clearTimeout(timer); });
   });
 
   const filteredSources = () => {

@@ -17639,3 +17639,9 @@ msgstr "Gang Shop ve Genesis hediyelerin, alıcı teslim aldığında birer kez 
 
 msgid "A private profile hides your bio, banner, badges, activity and wishlist from people outside your audience."
 msgstr "Gizli profilde izin vermediğin kişiler biyografini, afişini, rozetlerini, etkinliklerini ve istek listeni göremez."
+
+msgid "Stickers"
+msgstr "Çıkartmalar"
+
+msgid "Send stickers in chat or react in rooms and streams."
+msgstr "Sohbette çıkartma gönder, odalarda ve yayınlarda tepki ver."

@@ -150,6 +150,7 @@ export function MessageReply(props: Props) {
             <Show when={props.message!.content}>
               <ReplyContent>
                 <Switch fallback={renderReplyContent(props.message!.content!)}>
+                  <Match when={specialMessageKind(props.message!.content) === "sticker"}><Trans>Stickers</Trans></Match>
                   <Match when={specialMessageKind(props.message!.content) === "gift"}>
                     <Trans>🎁 Sent a gift</Trans>
                   </Match>

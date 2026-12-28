@@ -1,3 +1,4 @@
+import { GhostSheet } from "@revolt/app/interface/GhostStickers";
 import {
   For,
   JSX,
@@ -51,7 +52,7 @@ import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { GangCoin as Coin } from "@revolt/app/interface/GangCoin";
 import { CoinsBanner, SHOP_HERO } from "@revolt/app/interface/ShopArt";
-import { useNavigate, useParams, useSearchParams } from "@revolt/routing";
+import { useLocation, useNavigate, useParams, useSearchParams } from "@revolt/routing";
 
 import { tilt } from "./GenesisShowcase";
 import { DailyCoins, EarnCoins, EarnHero, type EarnActions, useEarnText } from "./EarnCoins";
@@ -68,8 +69,8 @@ import { roomOutfits, saveRoomOutfit } from "@revolt/common/lib/gangio";
 import { cleanOutfit, dress, pieceOf, starterOutfit, undress } from "@revolt/rtc/room/outfit";
 import { fetchMyVibe, rememberVibe, saveVibe } from "@revolt/common/lib/vibes";
 
-export type Tab = "all" | "bundles" | "frames" | "plates" | "names" | "vibes" | "room" | "wishlist" | "quests" | "challenges" | "earn";
-const TABS: Tab[] = ["all", "bundles", "frames", "plates", "names", "vibes", "room", "wishlist", "quests", "challenges", "earn"];
+export type Tab = "all" | "bundles" | "frames" | "plates" | "names" | "vibes" | "stickers" | "room" | "wishlist" | "quests" | "challenges" | "earn";
+const TABS: Tab[] = ["all", "bundles", "frames", "plates", "names", "vibes", "stickers", "room", "wishlist", "quests", "challenges", "earn"];
 
 
 /**
@@ -81,6 +82,8 @@ export function Shop() {
   const client = useClient();
   const { openModal } = useModals();
   const navigate = useNavigate();
+  const location = useLocation();
+  const stickerPage = () => location.pathname.replace(/\/$/, "") === "/shop/stickers";
   const token = () => state.auth.getSession()?.token;
   const [myVibe, { refetch: refetchVibe }] = createResource(() => fetchMyVibe(token()).catch(() => null));
   /** The pack your current vibe came from (same animation and text) */
@@ -108,10 +111,10 @@ export function Shop() {
   const route = useParams<{ bundle?: string }>();
   const openBundle = () => (route.bundle ? profile()?.bundles?.find((b) => b.id === route.bundle) : undefined);
   const [tab, setTab] = createSignal<Tab>(
-    TABS.includes(params.tab as Tab) ? (params.tab as Tab) : "all",
+    stickerPage() ? "stickers" : TABS.includes(params.tab as Tab) ? (params.tab as Tab) : "all",
   );
   // the user menu links here with ?tab=, also while the shop is already open
-  createEffect(on(() => params.tab, (next) => TABS.includes(next as Tab) && setTab(next as Tab), { defer: true }));
+  createEffect(on(() => stickerPage() ? "stickers" : params.tab ?? "all", (next) => TABS.includes(next as Tab) && setTab(next as Tab), { defer: true }));
   const SEEN_NEW_KEY = "gangio:shop_seen_new";
   const loadSeenNew = (): Set<string> => {
     try {
@@ -589,6 +592,7 @@ export function Shop() {
                 </>
               }
             >
+              <Show when={props.item.type !== "sticker_pack"} fallback={<Action data-kind="equip" onClick={() => details(props.item)}><Trans>Stickers</Trans></Action>}>
               <Show
                 when={props.equipped}
                 fallback={
@@ -600,6 +604,7 @@ export function Shop() {
                 <Action data-kind="remove" disabled={busy() === props.item.id} onClick={props.onRemove}>
                   <Trans>Remove</Trans>
                 </Action>
+              </Show>
               </Show>
             </Show>
             <Tooltip content={() => t`Gift`} placement="top" aria={t`Gift`}>
@@ -655,6 +660,7 @@ export function Shop() {
   function AnyCard(props: { p: ShopProfile; item: ShopItem; index: number; wide?: boolean }) {
     const item = props.item;
     const preview = () => {
+      if (item.type === "sticker_pack") return <GhostSheet />;
       switch (item.type) {
         case "frame":
           return (
@@ -775,7 +781,8 @@ export function Shop() {
     setBrowsing(false);
     setFilters(NO_FILTERS);
     if (next === "quests") refetchQuests();
-    if (openBundle()) navigate("/shop");
+    if (next === "stickers") navigate("/shop/stickers");
+    else if (openBundle() || stickerPage()) navigate("/shop?tab=" + next);
   };
   const search = (text: string) => {
     if (text && openBundle()) navigate("/shop");
@@ -807,6 +814,7 @@ export function Shop() {
     (t === "frames" && i.type === "frame") ||
     (t === "plates" && i.type === "nameplate") ||
     (t === "names" && (i.type === "name_effect" || i.type === "name_font" || i.type === "name_color")) ||
+    (t === "stickers" && i.type === "sticker_pack") ||
     (t === "vibes" && i.type === "vibe") ||
     (t === "room" && i.type === "room_item");
 
@@ -838,6 +846,7 @@ export function Shop() {
       frames: has((i) => i.type === "frame"),
       plates: has((i) => i.type === "nameplate"),
       names: has((i) => i.type === "name_effect" || i.type === "name_font" || i.type === "name_color"),
+      stickers: has((i) => i.type === "sticker_pack"),
       vibes: has((i) => i.type === "vibe"),
       room: has((i) => i.type === "room_item"),
       bundles: !!p.bundles?.some((b) => bundleItems(p, b).some((i) => i.is_new && !seen.has(i.id))),
@@ -955,6 +964,7 @@ export function Shop() {
                           title: t`Name styles`,
                           items: [...ofType(p(), "name_effect"), ...ofType(p(), "name_font")],
                         },
+                        { tab: "stickers" as Tab, title: t`Stickers`, items: ofType(p(), "sticker_pack") },
                         { tab: "vibes" as Tab, title: t`Typing Vibes`, items: ofType(p(), "vibe") },
                       ].filter((x) => x.items.length);
                     return (
@@ -1253,6 +1263,36 @@ export function Shop() {
                   <Grid>
                     <For each={ofType(p(), "nameplate")}>{(item, i) => <AnyCard p={p()} item={item} index={i()} />}</For>
                   </Grid>
+                </Show>
+
+                <Show when={tab() === "stickers"}>
+                  <h1 class="snow-title"><Trans>Stickers</Trans></h1>
+                  <For each={ofType(p(), "sticker_pack")} fallback={<Footnote><Trans>Nothing matches your search</Trans></Footnote>}>
+                    {item => (
+                      <section class="snow-pack">
+                        <div>
+                          <span class="snow-count"><Symbol size={17}>sticky_note_2</Symbol> 6 · <Trans>Stickers</Trans></span>
+                          <h2>{item.name}</h2>
+                          <p><Trans>Send stickers in chat or react in rooms and streams.</Trans></p>
+                          <div class="snow-buttons">
+                            <Show when={!p().owned.includes(item.id)} fallback={<span><Trans>In your collection</Trans></span>}>
+                              <Action data-kind="buy" onClick={() => checkout(item)} disabled={busy() === item.id}>
+                                <Show when={p().balance >= priceOf(item)} fallback={<Trans>Buy Gang Coins</Trans>}>
+                                  <Coin size={18} /> {priceOf(item).toLocaleString()}
+                                </Show>
+                              </Action>
+                            </Show>
+                            <Action data-kind="equip" onClick={() => openModal({
+                              type: "shop_gift", item, balance: p().balance, onSent: () => refetch(),
+                            })}><Symbol size={17}>redeem</Symbol><Trans>Gift</Trans></Action>
+                          </div>
+                        </div>
+                        <button class="snow-preview" type="button" onClick={() => details(item)} aria-label={item.name}>
+                          <GhostSheet large />
+                        </button>
+                      </section>
+                    )}
+                  </For>
                 </Show>
 
                 {/* Typing Vibe packs */}

@@ -1,3 +1,4 @@
+import { GhostSheet } from "@revolt/app/interface/GhostStickers";
 import { For, Match, Show, Suspense, Switch, createSignal, lazy } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
@@ -37,6 +38,7 @@ const RARITY: Record<string, string> = {
 function ItemArt(props: { recipient?: User; item: ShopItem; size: number; nameSize?: number }) {
   const client = useClient();
   const me = () => props.recipient ?? client().user;
+  if (props.item.type === "sticker_pack") return <img src="/stickers/snow-day/wave-still.webp" width={props.size} alt={props.item.name} />;
   if (props.item.type === "room_item") return <RoomItemArt item={props.item} size={Math.max(props.size, 56)} />;
   if (props.item.type === "profile_effect") {
     const poster = effectPoster(profileEffectOf(props.item));
@@ -273,6 +275,7 @@ function useLabels() {
           return t`Profile frame`;
         case "profile_effect":
           return t`Profile effect`;
+        case "sticker_pack": return t`Stickers`;
         case "room_item":
           return t`Voice room outfit`;
       }
@@ -289,6 +292,7 @@ function useLabels() {
           return t`Wraps your whole profile card, for everyone who opens it.`;
         case "profile_effect":
           return t`An animation that plays over your profile card whenever someone opens it.`;
+        case "sticker_pack": return t`Send stickers in chat or react in rooms and streams.`;
         case "room_item":
           return t`Your character wears it in 3D voice rooms.`;
         default:
@@ -494,7 +498,8 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
               <RoomItemStage item={props.item} also={also()} />
             </Suspense>
           </Show>
-          <Show when={!room()}>
+          <Show when={props.item.type === "sticker_pack"}><GhostSheet large /></Show>
+          <Show when={!room() && props.item.type !== "sticker_pack"}>
           <Show when={props.item.type === "nameplate"} fallback={<>
           <div class="card" style={{ position: "relative", overflow: "visible" }}>
             <ProfileFrameOverlay frame={profileFrameOf(props.item)} scale={0.6} />

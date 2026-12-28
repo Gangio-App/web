@@ -17769,3 +17769,9 @@ msgstr "Each Gang Shop or Genesis gift counts once when the recipient claims it.
 
 msgid "A private profile hides your bio, banner, badges, activity and wishlist from people outside your audience."
 msgstr "A private profile hides your bio, banner, badges, activity and wishlist from people outside your audience."
+
+msgid "Stickers"
+msgstr "Stickers"
+
+msgid "Send stickers in chat or react in rooms and streams."
+msgstr "Send stickers in chat or react in rooms and streams."

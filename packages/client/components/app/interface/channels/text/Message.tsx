@@ -1,3 +1,4 @@
+import { ChatGhost, ghostMessage } from "@revolt/app/interface/GhostStickers";
 import { For, Match, Show, Switch, createSignal, onMount, createEffect, onCleanup } from "solid-js";
 
 import { useLingui } from "@lingui-solid/solid/macro";
@@ -346,6 +347,9 @@ export function Message(props: Props) {
         </Match>
         <Match when={props.message.content?.match(GENESIS_GIFT_MESSAGE)}>
           {(m) => <GenesisGiftCard id={m()[1]} />}
+        </Match>
+        <Match when={props.message.content?.match(ghostMessage)}>
+          {(match) => <ChatGhost match={match()} author={props.message.authorId ?? ""} />}
         </Match>
         <Match when={props.message.content?.match(GIFT_MESSAGE)}>
           {(m) => <GiftCard id={m()[1]} />}

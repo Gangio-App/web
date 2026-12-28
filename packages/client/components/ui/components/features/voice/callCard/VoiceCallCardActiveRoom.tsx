@@ -1,3 +1,4 @@
+import { GhostReactions } from "@revolt/rtc/GhostReactions";
 import { createEffect, createMemo, Match, Show, Switch, createSignal, onCleanup, For, lazy, Suspense } from "solid-js";
 
 /** The 3D voice room (three.js), loaded only when someone opens it */
@@ -1373,6 +1374,9 @@ function ScreenshareTile() {
           </Show>
         </Show>
 
+        <Show when={isOwnShare() || !stopped()}>
+          <GhostReactions room={room?.()} stream={participant.identity} hide={isFullscreen() && !showOverlay()} />
+        </Show>
         <Show when={isOwnShare()}>
           {/* your own share: live, unless you paused the preview */}
           <VideoTrack

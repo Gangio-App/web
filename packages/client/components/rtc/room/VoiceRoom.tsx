@@ -1,3 +1,5 @@
+import { GhostReactions } from "../GhostReactions";
+import { ghostMessage } from "@revolt/app/interface/GhostStickers";
 import { For, Match, Show, Suspense, Switch, createEffect, createMemo, createSignal, on, onCleanup, onMount } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
@@ -390,6 +392,7 @@ export default function VoiceRoom(props: {
     const c = client();
     const onMessage = (m: Message) => {
       if (m.channelId !== props.channel.id || !m.authorId || !m.content) return;
+      if (ghostMessage.test(m.content)) return;
       const text = m.content.length > 90 ? `${m.content.slice(0, 89)}…` : m.content;
       const key = Date.now();
       setBubbles((b) => ({ ...b, [m.authorId!]: { text, key } }));
@@ -475,6 +478,7 @@ export default function VoiceRoom(props: {
           </span>
         </Empty>
       </Show>
+      <Show when={inCall() && engine() && !dressing()}><GhostReactions room={voice.room()} /></Show>
       <Show when={!inCall() && !failed()}>
         <Empty>
           <Symbol size={36}>meeting_room</Symbol>
