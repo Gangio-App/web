@@ -116,8 +116,8 @@ export function ShopBar(props: {
   const { openModal } = useModals();
   const refs: Partial<Record<"all" | "browse" | "quests", HTMLButtonElement>> = {};
   const [line, setLine] = createSignal({ left: 0, width: 0 });
-  const [megaOpen, setMegaOpen] = createSignal(false);
-  const [megaPos, setMegaPos] = createSignal({ top: 58, left: 24 });
+  const [menuOpen, setMenuOpen] = createSignal(false);
+  const [menuPos, setMenuPos] = createSignal({ top: 58, left: 24 });
   let menuEl: HTMLDivElement | undefined;
   let input!: HTMLInputElement;
 
@@ -140,37 +140,59 @@ export function ShopBar(props: {
     return "browse";
   };
 
-  function toggleMega() {
-    if (megaOpen()) {
-      setMegaOpen(false);
+  function positionMenu() {
+    const rect = refs.browse?.getBoundingClientRect();
+    if (!rect) return;
+    setMenuPos({
+      top: Math.round(rect.bottom + 8),
+      left: Math.max(12, Math.min(Math.round(rect.left), window.innerWidth - 260)),
+    });
+  }
+
+  function closeMenu() {
+    setMenuOpen(false);
+    refs.browse?.focus({ preventScroll: true });
+  }
+
+  function navigateMenu(event: KeyboardEvent) {
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      closeMenu();
       return;
     }
-    const btn = refs.browse;
-    if (btn) {
-      const r = btn.getBoundingClientRect();
-      setMegaPos({
-        top: Math.round(r.bottom + 10),
-        left: Math.max(16, Math.min(Math.round(r.left - 24), window.innerWidth - 576)),
-      });
+    const items = Array.from(menuEl?.querySelectorAll("button") ?? []);
+    const current = items.findIndex((item) => item === document.activeElement);
+    let next: number;
+    switch (event.key) {
+      case "Home": next = 0; break;
+      case "End": next = items.length - 1; break;
+      case "ArrowDown": next = current + 1; break;
+      case "ArrowUp": next = current - 1; break;
+      default: return;
     }
-    setMegaOpen(true);
+    event.preventDefault();
+    items[(next + items.length) % items.length]?.focus();
   }
 
   createEffect(() => {
-    if (!megaOpen()) return;
-    const onDown = (e: MouseEvent) => {
-      const target = e.target as Node | null;
-      if (menuEl?.contains(target) || refs.browse?.contains(target)) return;
-      setMegaOpen(false);
+    if (!menuOpen()) return;
+    positionMenu();
+    queueMicrotask(() => {
+      if (!menuOpen()) return;
+      const active = menuEl?.querySelector<HTMLButtonElement>('[aria-checked="true"]');
+      (active ?? menuEl?.querySelector("button"))?.focus({ preventScroll: true });
+    });
+    const onOutside = (event: Event) => {
+      const target = event.target as Node | null;
+      if (!menuEl?.contains(target) && !refs.browse?.contains(target)) setMenuOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMegaOpen(false);
-    };
-    window.addEventListener("mousedown", onDown);
-    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onOutside);
+    window.addEventListener("focusin", onOutside);
+    window.addEventListener("resize", positionMenu);
     onCleanup(() => {
-      window.removeEventListener("mousedown", onDown);
-      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onOutside);
+      window.removeEventListener("focusin", onOutside);
+      window.removeEventListener("resize", positionMenu);
     });
   });
 
@@ -198,7 +220,7 @@ export function ShopBar(props: {
             ref={(el) => (refs.all = el)}
             data-active={shown(props.active) === "all" ? "" : undefined}
             onClick={() => {
-              setMegaOpen(false);
+              setMenuOpen(false);
               props.onTab("all");
             }}
           >
@@ -212,9 +234,16 @@ export function ShopBar(props: {
             class="browse-btn"
             ref={(el) => (refs.browse = el)}
             data-active={isBrowseTab(props.active) ? "" : undefined}
-            data-open={megaOpen() ? "" : undefined}
-            aria-expanded={megaOpen()}
-            onClick={toggleMega}
+            data-open={menuOpen() ? "" : undefined}
+            aria-expanded={menuOpen()}
+            aria-haspopup="menu"
+            onClick={() => setMenuOpen((open) => !open)}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                event.preventDefault();
+                setMenuOpen(true);
+              }
+            }}
           >
             <span>{t`Discover`}</span>
             <Symbol size={17} class="chev">expand_more</Symbol>
@@ -227,7 +256,7 @@ export function ShopBar(props: {
             ref={(el) => (refs.quests = el)}
             data-active={shown(props.active) === "quests" ? "" : undefined}
             onClick={() => {
-              setMegaOpen(false);
+              setMenuOpen(false);
               props.onTab("quests");
             }}
           >
@@ -237,57 +266,39 @@ export function ShopBar(props: {
             </Show>
           </button>
         </nav>
-        <Show when={megaOpen()}>
+        <Show when={menuOpen()}>
           <Portal>
-            <MegaMenu
+            <BrowseMenu
               ref={menuEl}
-              style={{ top: `${megaPos().top}px`, left: `${megaPos().left}px` }}
+              style={{ top: "var(--menu-top)", "--menu-top": menuPos().top + "px", left: `${menuPos().left}px` }}
               role="menu"
+              aria-label={t`Discover`}
+              onKeyDown={navigateMenu}
             >
-              <div class="hero">
-                <div class="hero-left">
-                  <span class="eyebrow">
-                    <Symbol size={13} fill>auto_awesome</Symbol>
-                    {t`Gang Shop`}
-                  </span>
-                  <strong>{t`Discover`}</strong>
-                </div>
-                <button
-                  type="button"
-                  class="all-btn"
-                  onClick={() => {
-                    setMegaOpen(false);
-                    props.onTab("all");
-                  }}
-                >
-                  <span>{t`Featured`}</span>
-                  <Symbol size={15}>arrow_forward</Symbol>
-                </button>
-              </div>
-              <div class="grid">
-                <For each={browseItems()}>
-                  {(item) => (
-                    <button
-                      type="button"
-                      class="cat-card"
-                      data-active={shown(props.active) === item.id ? "" : undefined}
-                      onClick={() => {
-                        setMegaOpen(false);
-                        props.onTab(item.id);
-                      }}
-                    >
-                      <span class="art" aria-hidden="true">
-                        <Symbol size={20}>{item.icon}</Symbol>
-                      </span>
-                      <span class="label">{item.label}</span>
-                      <Show when={props.newTabs?.[item.id]}>
-                        <i class="cat-dot" />
-                      </Show>
-                    </button>
-                  )}
-                </For>
-              </div>
-            </MegaMenu>
+              <For each={browseItems()}>
+                {(item) => (
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    tabIndex={-1}
+                    aria-checked={shown(props.active) === item.id}
+                    onClick={() => {
+                      closeMenu();
+                      props.onTab(item.id);
+                    }}
+                  >
+                    <Symbol size={19}>{item.icon}</Symbol>
+                    <span class="label">{item.label}</span>
+                    <Show when={props.newTabs?.[item.id]}>
+                      <i class="cat-dot" />
+                    </Show>
+                    <Show when={shown(props.active) === item.id}>
+                      <Symbol size={17}>check</Symbol>
+                    </Show>
+                  </button>
+                )}
+              </For>
+            </BrowseMenu>
           </Portal>
         </Show>
         <label class="search">
@@ -591,134 +602,60 @@ export function ShopTabsLinks() {
 
 const Beside = styled("div", { base: { position: "relative", padding: "0 24px", "@media (max-width: 1360px)": { marginBottom: "14px" } } });
 
-const MegaMenu = styled("div", {
+const BrowseMenu = styled("div", {
   base: {
     position: "fixed",
     zIndex: 9990,
-    width: "min(560px, calc(100vw - 32px))",
-    borderRadius: "20px",
-    overflow: "hidden",
-    background: "rgba(20, 21, 32, 0.96)",
-    backdropFilter: "blur(18px)",
-    boxShadow: "0 24px 60px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.1)",
+    boxSizing: "border-box",
+    width: "min(248px, calc(100vw - 24px))",
+    maxHeight: "calc(100dvh - var(--menu-top) - 12px)",
+    overflowY: "auto",
+    padding: "6px",
+    borderRadius: "14px",
     color: "var(--md-sys-color-on-surface)",
-    "& .hero": {
-      position: "relative",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "space-between",
-      padding: "16px 18px",
-      background:
-        "url('/assets/web/shop/chest.webp') right 16% top 44% / auto 145% no-repeat, url('/assets/web/shop/stars.svg') center / cover no-repeat, linear-gradient(100deg, #2a1670 20%, #6b48e8 100%)",
-      "&::before": {
-        content: '""',
-        position: "absolute",
-        inset: 0,
-        background: "linear-gradient(90deg, rgba(24, 14, 58, 0.78) 0%, rgba(42, 22, 112, 0.35) 55%, rgba(24, 14, 58, 0.55) 100%)",
-      },
-      "& > *": { position: "relative", zIndex: 1 },
-    },
-    "& .hero-left": {
-      display: "flex",
-      flexDirection: "column",
-      gap: "2px",
-      "& .eyebrow": {
-        display: "inline-flex",
-        alignItems: "center",
-        gap: "5px",
-        fontSize: "11px",
-        fontWeight: 800,
-        letterSpacing: "0.06em",
-        textTransform: "uppercase",
-        color: "#c4b5fd",
-      },
-      "& strong": {
-        fontSize: "18px",
-        fontWeight: 900,
-        letterSpacing: "-0.02em",
-        color: "#fff",
-      },
-    },
-    "& .all-btn": {
-      display: "inline-flex",
-      alignItems: "center",
-      gap: "5px",
-      height: "32px",
-      padding: "0 12px",
-      borderRadius: "999px",
-      border: "none",
-      cursor: "pointer",
-      fontSize: "12.5px",
-      fontWeight: 800,
-      color: "#fff",
-      background: "rgba(255, 255, 255, 0.14)",
-      backdropFilter: "blur(6px)",
-      transition: "background 0.15s",
-      _hover: { background: "rgba(124, 92, 255, 0.85)" },
-    },
-    "& .grid": {
-      display: "grid",
-      gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-      gap: "8px",
-      padding: "12px",
-    },
-    "& .cat-card": {
-      position: "relative",
+    background: "var(--md-sys-color-surface-container-high)",
+    border: "1px solid color-mix(in srgb, currentColor 10%, transparent)",
+    boxShadow: "0 10px 28px rgba(0,0,0,.24), 0 2px 6px rgba(0,0,0,.12)",
+    "& button": {
       display: "flex",
       alignItems: "center",
       gap: "12px",
-      padding: "10px 12px",
-      borderRadius: "14px",
+      width: "100%",
+      minHeight: "40px",
+      padding: "8px 12px",
       border: "none",
+      borderRadius: "9px",
+      background: "transparent",
       cursor: "pointer",
-      textAlign: "left",
-      color: "var(--md-sys-color-on-surface)",
-      background: "rgba(255, 255, 255, 0.04)",
-      boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.06)",
-      transition: "background 0.15s, box-shadow 0.15s, transform 0.15s",
-      _hover: {
-        background: "rgba(124, 92, 255, 0.12)",
-        boxShadow: "inset 0 0 0 1px rgba(124, 92, 255, 0.4)",
-        transform: "translateY(-1px)",
-      },
-      "&[data-active]": {
-        background: "rgba(124, 92, 255, 0.18)",
-        boxShadow: "inset 0 0 0 1.5px #7c5cff",
-      },
+      textAlign: "start",
+      color: "var(--md-sys-color-on-surface-variant)",
+      transition: "background-color 120ms, color 120ms",
     },
     "& .label": {
+      flex: 1,
       fontSize: "14px",
-      fontWeight: 800,
-      letterSpacing: "-0.01em",
-      minWidth: 0,
-      overflow: "hidden",
-      textOverflow: "ellipsis",
-      whiteSpace: "nowrap",
+      fontWeight: 600,
+      lineHeight: "20px",
+      color: "var(--md-sys-color-on-surface)",
+    },
+    "& button:hover, & button:focus-visible": {
+      background: "color-mix(in srgb, currentColor 8%, transparent)",
+      color: "var(--md-sys-color-on-surface)",
+    },
+    "& button[aria-checked=true]": {
+      background: "color-mix(in srgb, var(--md-sys-color-primary) 13%, transparent)",
+      color: "var(--md-sys-color-primary)",
+    },
+    "& button[aria-checked=true] .label": { color: "inherit" },
+    "& button:focus-visible": {
+      outline: "2px solid var(--md-sys-color-primary)",
+      outlineOffset: "-2px",
     },
     "& .cat-dot": {
-      marginLeft: "auto",
-      flexShrink: 0,
-      width: "7px",
-      height: "7px",
+      width: "6px",
+      height: "6px",
       borderRadius: "50%",
-      background: "#10b981",
-      boxShadow: "0 0 8px rgba(16, 185, 129, 0.7)",
-    },
-    "& .art": {
-      flexShrink: 0,
-      width: "40px",
-      height: "40px",
-      borderRadius: "11px",
-      display: "grid",
-      placeItems: "center",
-      color: "var(--md-sys-color-on-surface-variant)",
-      background: "rgba(124, 92, 255, 0.12)",
-      boxShadow: "inset 0 0 0 1px rgba(124, 92, 255, 0.2)",
-      transition: "color 0.15s, background 0.15s",
-    },
-    "& .cat-card:hover .art, & .cat-card[data-active] .art": {
-      color: "#c4b5fd",
-      background: "rgba(124, 92, 255, 0.22)",
+      background: "var(--md-sys-color-primary)",
     },
   },
 });
