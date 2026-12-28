@@ -7,8 +7,8 @@ import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 // ------------------------------------------------------------------ prefs
 
-type PrefKey = "gif" | "media" | "emoji" | "send";
-const DEFAULTS: Record<PrefKey, boolean> = { gif: true, media: true, emoji: true, send: false };
+type PrefKey = "stickers" | "gif" | "media" | "emoji" | "send";
+const DEFAULTS: Record<PrefKey, boolean> = { stickers: true, gif: true, media: true, emoji: true, send: false };
 const KEY = "gangio:composer-buttons";
 
 function load(): Record<PrefKey, boolean> {
@@ -60,6 +60,7 @@ export function PlusMenu(props: { items: PlusItem[]; extra?: JSX.Element; onClos
   });
 
   const toggles: { key: PrefKey; label: () => string }[] = [
+    { key: "stickers", label: () => t`Show stickers button` },
     { key: "gif", label: () => t`Show GIFs button` },
     { key: "media", label: () => t`Show media button` },
     { key: "emoji", label: () => t`Show emoji button` },

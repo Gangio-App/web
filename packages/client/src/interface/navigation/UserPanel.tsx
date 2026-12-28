@@ -396,7 +396,15 @@ function SelfPopout(props: { anchor: HTMLDivElement; banner?: string; bio?: stri
             <>
               <div class="banner" data-empty={props.banner ? undefined : ""} style={props.banner ? { "background-image": `url('${props.banner}')` } : undefined} />
               <div class="head">
-                <div class="avatar" data-fx-anchor="">
+                <div class="avatar" data-fx-anchor="" role="button" tabIndex={0}
+                  aria-label={me().displayName}
+                  style={{ cursor: "pointer" }}
+                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } }}
+                  onClick={go(() => {
+                    const file = me().avatar;
+                    if (file) openModal({ type: "image_viewer", file });
+                    else openModal({ type: "settings", config: "user", page: "profile" });
+                  })}>
                   <Avatar
                     size={80}
                     src={me().animatedAvatarURL}
@@ -443,7 +451,7 @@ function SelfPopout(props: { anchor: HTMLDivElement; banner?: string; bio?: stri
               </div>
 
               <div class="group">
-                <button class="row" onClick={go(() => openModal({ type: "settings", config: "user", context: { page: "profile" } }))}>
+                <button class="row" onClick={go(() => openModal({ type: "settings", config: "user", page: "profile" }))}>
                   <Symbol size={20}>edit</Symbol>
                   <span class="label">
                     <Trans>Edit Profile</Trans>

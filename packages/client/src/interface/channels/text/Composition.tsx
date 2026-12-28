@@ -1,4 +1,4 @@
-import { GhostPicker } from "@revolt/app/interface/GhostStickers";
+import { StickerTab } from "@revolt/app/interface/GhostStickers";
 import { styled } from "styled-system/jsx";
 import {
   For,
@@ -663,6 +663,8 @@ export function MessageComposition(props: Props) {
           notice={recordError()}
           actionsEnd={
             <CompositionMediaPicker
+              stickers={close => <StickerTab disabled={slowModeCooldown() > 0} close={close}
+                send={(index, receipt) => void sendMessage("[Snow Day:" + index + ":" + receipt + "]")} />}
               onMessage={sendMessage}
               onTextReplacement={(text) => setNodeReplacement([text])}
             >
@@ -682,10 +684,15 @@ export function MessageComposition(props: Props) {
                       </span>
                     </MessageBox.InlineIcon>
                   </Show>
-                  <MessageBox.InlineIcon size="normal">
-                    <GhostPicker disabled={slowModeCooldown() > 0}
-                      send={(index, receipt) => void sendMessage("[Snow Day:" + index + ":" + receipt + "]")} />
-                  </MessageBox.InlineIcon>
+                  <Show when={composerButtons().stickers}>
+                    <MessageBox.InlineIcon size="normal">
+                      <span style={{ display: "inline-flex" }} use:floating={{ tooltip: { placement: "top", content: t`Stickers` } }}>
+                        <IconButton aria-label={t`Stickers`} onPress={triggerProps.onClickStickers}>
+                          <Symbol>note_stack</Symbol>
+                        </IconButton>
+                      </span>
+                    </MessageBox.InlineIcon>
+                  </Show>
                   <Show when={composerButtons().gif}>
                     <MessageBox.InlineIcon size="normal">
                       <span style={{ display: "inline-flex" }} use:floating={{ tooltip: { placement: "top", content: t`GIFs` } }}>

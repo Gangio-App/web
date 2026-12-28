@@ -14,6 +14,8 @@ import { useLingui } from "@lingui-solid/solid/macro";
 import { useQuery } from "@tanstack/solid-query";
 import { styled } from "styled-system/jsx";
 
+import { useState } from "@revolt/state";
+import { savedMedia, toggleSaved, isSaved } from "@revolt/common/lib/savedMedia";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
 import { CompositionMediaPickerContext, PickerSearch } from "./CompositionMediaPicker";
@@ -35,17 +37,24 @@ const GIPHY_API_KEY = "3FZme1a1eGFbp5ziEXNqoP508pRVeza9";
 export function GifPicker() {
   const { t } = useLingui();
   /** What's in the box, and what we search for (a moment after typing stops) */
+  const state = useState();
+  const media = savedMedia(state.auth.getSession()?.token);
+  const [stars, setStars] = createSignal(false);
+  const favorites = createMemo(() => (media() ?? []).filter(item => item.kind === "gif"));
   const [text, setText] = createSignal("");
   const [query, setQuery] = createSignal("");
   let timer: number | undefined;
   onCleanup(() => clearTimeout(timer));
 
   const type = (v: string) => {
+    setStars(false);
     setText(v);
     clearTimeout(timer);
     timer = setTimeout(() => setQuery(v.trim().toLowerCase()), v ? 350 : 0) as unknown as number;
   };
   const open = (v: string) => {
+    clearTimeout(timer);
+    setStars(false);
     setText(v === "trending" ? "" : v);
     setQuery(v);
   };
@@ -57,13 +66,19 @@ export function GifPicker() {
         value={text()}
         onInput={type}
         lead={
-          query() ? (
+          query() || stars() ? (
             <button class={back} aria-label={t`Back`} onClick={() => open("")}>
               <Symbol size={20}>arrow_back</Symbol>
             </button>
           ) : undefined
         }
       />
+      <button type="button" aria-pressed={stars()} onClick={() => {
+        const next = !stars(); open(""); setStars(next);
+      }} style={{ display:"flex", "align-items":"center", gap:"6px", margin:"0 10px", padding:"8px 12px",
+        border:0, "border-radius":"10px", cursor:"pointer", background:stars() ? "var(--md-sys-color-primary-container)" : "var(--md-sys-color-surface-container-high)", color:"inherit" }}>
+        <Symbol size={18} fill={true}>star</Symbol> {t`Favorite GIFs`} · {favorites().length}
+      </button>
       {/* the search box stays while GIFs load */}
       <Suspense
         fallback={
@@ -75,6 +90,18 @@ export function GifPicker() {
         }
       >
         <Switch fallback={<Categories open={open} />}>
+          <Match when={stars()}>
+            <Scroller>
+              <Show when={favorites().length} fallback={<None><Symbol size={36}>star</Symbol>{t`Star a GIF to save it here.`}</None>}>
+                <Masonry><For each={favorites()}>{(m, i) =>
+                  <GifItem index={i()} item={{ url:m.url, title:m.name ?? "", images:{
+                    original:{ url:m.url }, fixed_height_small:{ webp:m.url },
+                    fixed_width:{ webp:m.url, width:String(m.width ?? 4), height:String(m.height ?? 3) }
+                  } }} />
+                }</For></Masonry>
+              </Show>
+            </Scroller>
+          </Match>
           <Match when={query()}>
             <GifSearch query={query()} />
           </Match>
@@ -345,6 +372,11 @@ const None = styled("div", {
 const GifItem = (props: { item: GifResult; index: number }) => {
   const { t } = useLingui();
   const { onMessage, close } = useContext(CompositionMediaPickerContext);
+  const state = useState();
+  const [busy, setBusy] = createSignal(false);
+  const [failed, setFailed] = createSignal(false);
+  const url = () => props.item.images.original.url;
+  const label = () => isSaved(url()) ? t`Remove from favorites` : t`Add to favorites`;
   const ratio = () => {
     const w = Number(props.item.images.fixed_width?.width);
     const h = Number(props.item.images.fixed_width?.height);
@@ -352,6 +384,7 @@ const GifItem = (props: { item: GifResult; index: number }) => {
   };
 
   return (
+    <div style={{ position:"relative", "break-inside":"avoid", "margin-bottom":"8px" }}>
     <Gif
       style={{ "aspect-ratio": ratio(), "animation-delay": `${Math.min(props.index, 12) * 30}ms` }}
       aria-label={props.item.title || t`Send GIF`}
@@ -365,6 +398,23 @@ const GifItem = (props: { item: GifResult; index: number }) => {
         <Symbol size={16}>send</Symbol>
       </span>
     </Gif>
+    <button type="button" title={label()} aria-label={label()} aria-pressed={isSaved(url())}
+      disabled={busy()} style={{position:"absolute", top:"6px", left:"6px", background:"#161624ca",
+        color:isSaved(url()) ? "#ffda65" : "white", border:0, "border-radius":"50%", cursor:"pointer",
+        width:"32px", height:"32px", display:"grid", "place-items":"center" }}
+      onClick={async e => {
+        e.stopPropagation();
+        setBusy(true); setFailed(false);
+        try {
+          const image = props.item.images.fixed_width;
+          await toggleSaved(state.auth.getSession()?.token, { kind:"gif", url:url(), name:props.item.title || null,
+            width:Number(image?.width) || null, height:Number(image?.height) || null });
+        } catch { setFailed(true); } finally { setBusy(false); }
+      }}>
+      <Symbol size={20} fill={isSaved(url())}>star</Symbol>
+    </button>
+    <Show when={failed()}><span role="alert">{t`Try again`}</span></Show>
+    </div>
   );
 };
 

@@ -75,6 +75,18 @@ def game_room():
         put(im, tile, x, y, 303, tilt)
     return im
 
+def desktop_performance():
+    im = ground("#191438", "#5036ad", "#8d66ff", .55, .54, .85)
+    bars = Image.new("RGBA", im.size)
+    d = ImageDraw.Draw(bars)
+    for i, h in enumerate([84, 142, 223, 349, 294, 196, 160, 104, 182, 328, 438, 362, 215, 176, 128, 83]):
+        x = 660 + 47*i
+        d.rounded_rectangle((x, 468-h/2, x+29, 468+h/2), 14, fill="#94ffe0")
+    im.alpha_composite(bars)
+    put(im, pic("spirit.webp"), 535, 465, 720, -6)
+    put(im, toy(2), 1310, 665, 178, -10)
+    return im
+
 if __name__ == "__main__":
     for n in sys.argv[1:] or ("patch", "build", "goal", "versus", "coins", "server", "voice", "scale", "silence", "game-room"):
         globals()[n.replace("-", "_")]().convert("RGB").save(out / f"{n}.webp", quality=84)

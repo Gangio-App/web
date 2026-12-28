@@ -27,9 +27,10 @@ import { EmojiPicker } from "./EmojiPicker";
 import { GifPicker } from "./GifPicker";
 import { SavedMediaPicker } from "./SavedMediaPicker";
 
-type Tab = "gif" | "media" | "emoji";
+type Tab = "stickers" | "gif" | "media" | "emoji";
 
 interface Props {
+  stickers?: (close: () => void) => JSX.Element;
   /**
    * User card trigger area
    * @param triggerProps Props that need to be applied to the trigger area
@@ -37,6 +38,7 @@ interface Props {
   children: (triggerProps: {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     ref: Ref<any>;
+    onClickStickers: () => void;
     onClickGif: () => void;
     onClickMedia: () => void;
     onClickEmoji: () => void;
@@ -74,6 +76,7 @@ export function CompositionMediaPicker(props: Props) {
     <CompositionMediaPickerContext.Provider value={context}>
       {props.children({
         ref: setAnchor,
+        onClickStickers: () => setShow(current => current === "stickers" ? undefined : "stickers"),
         onClickGif: () =>
           setShow((current) => (current === "gif" ? undefined : "gif")),
         onClickMedia: () =>
@@ -92,6 +95,7 @@ export function CompositionMediaPicker(props: Props) {
               style={{ "transform-origin": "bottom right" }}
             >
               <Picker
+                stickers={props.stickers}
                 anchor={anchor}
                 show={show}
                 setShow={setShow}
@@ -107,7 +111,7 @@ export function CompositionMediaPicker(props: Props) {
 }
 
 function Picker(
-  props: Pick<Props, "onMessage" | "onTextReplacement"> & {
+  props: Pick<Props, "stickers" | "onMessage" | "onTextReplacement"> & {
     anchor: Accessor<HTMLElement | undefined>;
     show: Accessor<Tab | undefined>;
     setShow: Setter<Tab | undefined>;
@@ -142,8 +146,8 @@ function Picker(
       on:mousedown={(e) => e.stopPropagation()}
     >
       <Container>
-        <Tabs role="tablist" data-at={props.show()}>
-          <i class="pill" />
+        <Tabs style={{ "grid-template-columns": props.stickers ? "repeat(4,minmax(0,1fr))" : "repeat(3,minmax(0,1fr))" }} role="tablist" data-at={props.show()}>
+          <i class="pill" style={{ width: props.stickers ? "calc((100% - 8px) / 4)" : "calc((100% - 8px) / 3)" }} />
           <button
             role="tab"
             aria-selected={props.show() === "gif"}
@@ -171,11 +175,20 @@ function Picker(
             <Symbol size={18}>mood</Symbol>
             {t`Emoji`}
           </button>
+          <Show when={props.stickers}><button role="tab" aria-selected={props.show() === "stickers"}
+            data-on={props.show() === "stickers" ? "" : undefined}
+            onClick={() => props.setShow("stickers")}>
+            <Symbol size={18}>note_stack</Symbol>
+            {t`Stickers`}
+          </button></Show>
         </Tabs>
 
         {/* what loads in here must not reach the chat's own loading state */}
         <Suspense>
         <Switch>
+          <Match when={props.show() === "stickers"}>
+            {props.stickers?.(() => props.setShow())}
+          </Match>
           <Match when={props.show() === "gif"}>
             <GifPicker />
           </Match>
@@ -244,19 +257,20 @@ const Tabs = styled("div", {
   base: {
     position: "relative",
     display: "grid",
-    gridTemplateColumns: "1fr 1fr 1fr",
+    gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+    "@media (max-width: 470px)": { "& button > :first-child": { display: "none" } },
     flexShrink: 0,
     margin: "0 10px",
     padding: "4px",
     borderRadius: "12px",
     background: "var(--md-sys-color-surface-container-high)",
-    // the highlight slides between the two tabs
+    "&[data-at=stickers] .pill": { transform: "translateX(300%)" },
     "& .pill": {
       position: "absolute",
       top: "4px",
       bottom: "4px",
       left: "4px",
-      width: "calc((100% - 8px) / 3)",
+      width: "calc((100% - 8px) / 4)",
       borderRadius: "9px",
       background: "var(--md-sys-color-surface-container-highest)",
       boxShadow: "0 2px 8px -2px rgba(0,0,0,0.35), inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)",
@@ -269,12 +283,12 @@ const Tabs = styled("div", {
       display: "inline-flex",
       alignItems: "center",
       justifyContent: "center",
-      gap: "6px",
+      minWidth: 0, padding: 0, gap: "3px",
       height: "32px",
       border: "none",
       cursor: "pointer",
       font: "inherit",
-      fontSize: "13.5px",
+      fontSize: "12px",
       fontWeight: 800,
       color: "var(--md-sys-color-on-surface-variant)",
       background: "none",

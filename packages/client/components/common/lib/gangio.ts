@@ -772,6 +772,9 @@ export async function saveBirthday(token: string | undefined, dob: string) {
   if (!res.ok) throw Object.assign(new Error(data.error ?? "Request failed"), { underage: !!data.underage });
 }
 
+export const fetchFriendSuggestions = (token: string) =>
+  socialCall<{ ids: string[] }>("friend-suggestions", token, {});
+
 async function socialCall<T>(path: string, token: string | undefined, body: Record<string, unknown>) {
   const res = await fetch(`/api/social/public/${path}`, {
     method: "POST",

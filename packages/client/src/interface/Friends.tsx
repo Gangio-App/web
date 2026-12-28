@@ -1,4 +1,4 @@
-import { For, Match, Show, Switch, createMemo, createSignal } from "solid-js";
+import { For, Match, Show, Switch, createMemo, createResource, createSignal } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import type { User } from "stoat.js";
@@ -6,7 +6,8 @@ import { styled } from "styled-system/jsx";
 
 import { UserContextMenu } from "@revolt/app";
 import { useClient } from "@revolt/client";
-import { activityFor, elapsedSince, frameFor } from "@revolt/common/lib/gangio";
+import { useState } from "@revolt/state";
+import { fetchFriendSuggestions, activityFor, elapsedSince, frameFor } from "@revolt/common/lib/gangio";
 import { gameIconFor } from "@revolt/common/lib/gameIcons";
 import { useModals } from "@revolt/modal";
 import { useVoice } from "@revolt/rtc";
@@ -43,21 +44,24 @@ export function Friends() {
     try { localStorage.setItem(dismissalKey(), JSON.stringify([...ids])); } catch { /* Session only. */ }
   }
 
-  // Use only known members of joined servers. Never fetch an entire roster.
-  const sharedServers = createMemo(() => {
-    const shared = new Map<string, number>();
-    for (const member of client().serverMembers.filter(m => !!client().servers.get(m.id.server))) {
-      const id = member.id.user;
-      shared.set(id, (shared.get(id) ?? 0) + 1);
-    }
-    return shared;
-  });
-  const suggestions = createMemo(() => {
-    const shared = sharedServers();
-    return client().users.toList()
-      .filter(u => shared.has(u.id) && !u.self && !u.bot && u.relationship === "None" && !dismissed().has(u.id))
-      .sort((a, b) => shared.get(b.id)! - shared.get(a.id)! || a.displayName.localeCompare(b.displayName));
-  });
+  const state = useState();
+  const [candidates] = createResource(
+    () => tab() === "suggestions" && state.auth.getSession()?.token,
+    async token => {
+      const current = client();
+      const { ids } = await fetchFriendSuggestions(token).catch(() => ({ ids: [] as string[] }));
+      const users: User[] = [];
+      for (let i = 0; i < ids.length; i += 4) {
+        if (client() !== current || tab() !== "suggestions") break;
+        const batch = await Promise.all(ids.slice(i, i + 4).map(id => current.users.fetch(id).catch(() => undefined)));
+        for (const user of batch) if (user) users.push(user);
+      }
+      return users;
+    },
+  );
+  const suggestions = createMemo(() => (candidates() ?? []).filter(u =>
+    !u.self && !u.bot && u.relationship === "None" && !dismissed().has(u.id)
+  ));
 
   const lists = createMemo(() => {
     const all = client().users.toList();
@@ -184,6 +188,7 @@ function Person(props: { user: User; dismiss?: () => void }) {
   const { openModal, showError } = useModals();
 
   const room = createMemo(() => {
+    if (props.dismiss) return;
     const id = props.user.id;
     const ch = client().channels.find((c) => !!c.voiceParticipants?.has(id));
     if (!ch) return;

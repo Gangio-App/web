@@ -66,6 +66,39 @@ export function ChatGhost(props: { match: RegExpMatchArray; author: string }) {
   </span>;
 }
 
+export function StickerTab(props: { close: () => void; disabled: boolean; send: (index: number, receipt: string) => void }) {
+  const { t } = useLingui();
+  const state = useState();
+  const navigate = useNavigate();
+  const [license, { refetch }] = createResource(() => state.auth.getSession()?.token,
+    token => request("stickers", token).then(r => r.receipt as string | null).catch(() => undefined));
+  return <section class="snow-tab">
+    <strong>Snow Day</strong>
+    <div class="snow-sheet snow-large">
+      <For each={faces}>{(_, i) =>
+        <button type="button" disabled={props.disabled || license.loading || !license()} onClick={() => {
+          const receipt = license();
+          if (!receipt || props.disabled) return;
+          props.send(i(), receipt);
+          props.close();
+        }}>
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcset={asset(i(), true)} />
+            <img src={asset(i())} alt={labels[i()]} />
+          </picture>
+        </button>}
+      </For>
+    </div>
+    <Show when={!license.loading && !license()}>
+      <button type="button" class="snow-link" onClick={() => {
+        if (license() !== null) { void refetch(); return; }
+        props.close();
+        navigate("/shop/stickers");
+      }}>{license() === null ? t`Gang Shop` : t`Try again`} →</button>
+    </Show>
+  </section>;
+}
+
 export function GhostPicker(props: { send: (index: number, receipt: string) => void; disabled?: boolean; mascot?: boolean }) {
   const { t } = useLingui();
   const state = useState();
@@ -95,7 +128,7 @@ export function GhostPicker(props: { send: (index: number, receipt: string) => v
         e.stopPropagation();
         panel.togglePopover();
         if (panel.matches(":popover-open")) position();
-      }}>{props.mascot ? <img src={asset(0,true)} width="32" alt="" /> : <Symbol size={21}>sticky_note_2</Symbol>}</button>
+      }}>{props.mascot ? <img src={asset(0,true)} width="32" alt="" /> : <Symbol size={21}>note_stack</Symbol>}</button>
     <div ref={panel} class="snow-picker" onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}>
       <strong>Snow Day</strong>
       <div class="snow-sheet">

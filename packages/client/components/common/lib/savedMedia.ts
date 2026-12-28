@@ -12,6 +12,7 @@ export interface SavedMedia {
 }
 
 const [media, setMedia] = createSignal<SavedMedia[]>();
+let owner: string | undefined;
 let loading: Promise<void> | undefined;
 
 async function call<T>(path: string, token: string | undefined, body: Record<string, unknown> = {}) {
@@ -27,15 +28,20 @@ async function call<T>(path: string, token: string | undefined, body: Record<str
 
 /** Saved media, loaded once per session */
 export function savedMedia(token: string | undefined) {
-  if (!media() && !loading) {
+  if (owner !== token) {
+    owner = token;
+    loading = undefined;
+    setMedia(undefined);
+  }
+  if (token && !media() && !loading) {
     loading = call<{ media: SavedMedia[] }>("list", token)
       .then((r) => {
-        setMedia(r.media);
+        if (owner === token) setMedia(r.media);
       })
       .catch(() => {
-        setMedia([]);
+        if (owner === token) setMedia([]);
       })
-      .finally(() => (loading = undefined));
+      .finally(() => { if (owner === token) loading = undefined; });
   }
   return media;
 }
@@ -57,16 +63,20 @@ export async function saveMedia(
   item: Omit<SavedMedia, "id" | "at">,
 ): Promise<void> {
   const { id } = await call<{ id: string }>("save", token, item);
+  if (owner !== token) return;
   setMedia((list) => [{ ...item, id, at: new Date().toISOString() }, ...(list ?? []).filter((m) => m.id !== id)]);
 }
 
 export async function removeMedia(token: string | undefined, id: string): Promise<void> {
-  setMedia((list) => (list ?? []).filter((m) => m.id !== id));
   await call("remove", token, { id });
+  if (owner === token) setMedia((list) => (list ?? []).filter((m) => m.id !== id));
 }
 
 /** Save if missing, remove if saved */
 export async function toggleSaved(token: string | undefined, item: Omit<SavedMedia, "id" | "at">) {
+  savedMedia(token);
+  await loading;
+  if (!token || owner !== token) return false;
   const found = media()?.find((m) => m.url === item.url);
   if (found) await removeMedia(token, found.id);
   else await saveMedia(token, item);

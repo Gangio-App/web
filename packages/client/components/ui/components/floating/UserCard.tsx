@@ -85,13 +85,20 @@ export function UserCard(
     }
   };
 
-  function openEdit() {
+  function openEdit(e: MouseEvent) {
+    e.stopPropagation();
     props.onClose();
-    setTimeout(() =>
-      props.member
-        ? openModal({ type: "server_identity", member: props.member })
-        : openModal({ type: "settings", config: "user", context: { page: "profile" } }),
-    0);
+    setTimeout(() => openModal({ type: "settings", config: "user", page: "profile" }), 0);
+  }
+
+  function openImage(e: MouseEvent, bannerImage = false) {
+    e.stopPropagation();
+    const file = bannerImage ? query.data?.banner : props.user.avatar;
+    if (!file || (bannerImage && limited())) {
+      return props.user.self ? openEdit(e) : openFull();
+    }
+    props.onClose();
+    setTimeout(() => openModal({ type: "image_viewer", file }), 0);
   }
 
   async function act(fn: () => Promise<unknown>) {
@@ -145,7 +152,7 @@ export function UserCard(
         <Banner
           data-empty={banner() ? undefined : ""}
           style={banner() ? { "background-image": `url('${banner()}')` } : undefined}
-          onClick={openFull}
+          onClick={(e) => openImage(e, true)}
         />
         <div class={actions}>
           <Show when={props.user.self}>
@@ -215,7 +222,7 @@ export function UserCard(
           type="button" aria-label={t`View full profile`}
           data-fx-anchor=""
           onMouseDown={(e: MouseEvent) => e.stopPropagation()}
-          onClick={(e: MouseEvent) => { e.stopPropagation(); openFull(); }}
+          onClick={(e: MouseEvent) => openImage(e)}
           ref={(el: HTMLElement) => attachFloating(el, () => ({ tooltip: { placement: "top", content: presenceLabel() } }))}
         >
           <Avatar
@@ -342,11 +349,7 @@ export function UserCard(
         <Show when={props.user.self}>
           <button
             class={css(editButton)}
-            onClick={() => {
-              props.onClose();
-              // after this click, so the settings window isn't closed by it
-              setTimeout(() => openModal({ type: "settings", config: "user", context: { page: "profile" } }), 0);
-            }}
+            onClick={openEdit}
           >
             <Symbol size={18}>edit</Symbol>
             {t`Edit profile`}

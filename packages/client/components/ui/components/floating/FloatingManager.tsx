@@ -188,8 +188,9 @@ function Floating(props: FloatingElement & { mouseX: number; mouseY: number }) {
   /**
    * Dismiss floating element when clicking elsewhere
    */
-  function onMouseDown() {
+  function onMouseDown(event: MouseEvent) {
     const currentlyShown = props.show();
+    if (currentlyShown?.userCard && floating()?.contains(event.target as Node)) return;
     if (!currentlyShown?.contextMenu && !currentlyShown?.userCard) return;
 
     props.hide();
