@@ -34,6 +34,7 @@ import {
   FiZap,
 } from "solid-icons/fi";
 import { IoLogoApple, IoLogoMicrosoft } from "solid-icons/io";
+import { SiLinux } from "solid-icons/si";
 import { css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
@@ -109,7 +110,7 @@ const PLATFORMS: PlatformDef[] = [
     name: "Linux",
     tag: "AppImage · deb · rpm",
     desc: "Builds for major distributions are available on our GitHub releases page.",
-    icon: FiHardDrive,
+    icon: SiLinux,
     href: DOWNLOAD_URLS.releases,
     external: true,
     primaryCta: "View releases",
@@ -507,19 +508,19 @@ export function DownloadPage() {
             </DetectChip>
 
             <HeroCtas ref={heroCtaRef}>
-              <Show when={primaryPlatform()}>
+              <Show when={primaryPlatform()} keyed>
                 {(plat) => {
-                  const PrimaryIcon = plat().icon;
+                  const PrimaryIcon = plat.icon;
                   return (
                     <button
                       type="button"
                       class={primaryBtnLg()}
-                      onClick={() => startDownload(plat())}
+                      onClick={() => startDownload(plat)}
                     >
                       <PrimaryIcon size={18} />
-                      {detected() === plat().id
-                        ? `Download for ${plat().name}`
-                        : plat().primaryCta}
+                      {detected() === plat.id
+                        ? `Download for ${plat.name}`
+                        : plat.primaryCta}
                       <FiArrowRight size={16} />
                     </button>
                   );
@@ -730,7 +731,7 @@ export function DownloadPage() {
           </ReqCard>
           <ReqCard>
             <ReqIcon>
-              <FiHardDrive size={22} />
+              <SiLinux size={22} />
             </ReqIcon>
             <ReqTitle>Linux</ReqTitle>
             <ReqList>
@@ -799,20 +800,20 @@ export function DownloadPage() {
             phone, your browser.
           </FinalLead>
           <CtaRow>
-            <Show when={primaryPlatform()}>
+            <Show when={primaryPlatform()} keyed>
               {(plat) => {
-                const FinalIcon = plat().icon;
-                                  return (
-                    <button
-                      type="button"
-                      class={primaryBtnLg()}
-                      onClick={() => startDownload(plat())}
-                    >
-                      <FinalIcon size={18} />
-                      Download for {plat().name}
-                      <FiArrowRight size={16} />
-                    </button>
-                  );
+                const FinalIcon = plat.icon;
+                return (
+                  <button
+                    type="button"
+                    class={primaryBtnLg()}
+                    onClick={() => startDownload(plat)}
+                  >
+                    <FinalIcon size={18} />
+                    Download for {plat.name}
+                    <FiArrowRight size={16} />
+                  </button>
+                );
               }}
             </Show>
             <a class={ghostBtnLg()} href={DOWNLOAD_URLS.login}>
