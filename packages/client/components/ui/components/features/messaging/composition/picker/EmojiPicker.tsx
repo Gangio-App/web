@@ -17,7 +17,10 @@ import { styled } from "styled-system/jsx";
 
 import { useClient } from "@revolt/client";
 import { UnicodeEmoji } from "@revolt/markdown/emoji";
-import { UNICODE_EMOJI_PACK_PUA } from "@revolt/markdown/emoji/UnicodeEmoji";
+import {
+  UNICODE_EMOJI_PACK_PUA,
+  unicodeEmojiUrl,
+} from "@revolt/markdown/emoji/UnicodeEmoji";
 import { useState } from "@revolt/state";
 import { Avatar } from "@revolt/ui/components/design";
 import { Row } from "@revolt/ui/components/layout";
@@ -71,6 +74,9 @@ type Item =
 const COLUMNS = 9;
 const CELL = 40;
 const RECENT_KEY = "gangio:recent-emoji";
+const UNICODE_ITEMS = Object.entries(emojiMapping).map(
+  ([name, text]): Extract<Item, { t: 4 }> => ({ t: 4, name, text }),
+);
 
 type Recent = { id: string } | { name: string; text: string };
 
@@ -111,8 +117,21 @@ export function EmojiPicker() {
     while (items.length % COLUMNS) items.push({ t: 1 });
   };
 
+  const serverEmojis = createMemo(() => {
+    const byServer = new Map<string, Emoji[]>();
+    for (const emoji of client().emojis.toList()) {
+      const parent = emoji.parent;
+      if (parent.type !== "Server") continue;
+      const emojis = byServer.get(parent.id);
+      if (emojis) emojis.push(emoji);
+      else byServer.set(parent.id, [emoji]);
+    }
+    return byServer;
+  });
+
   const built = createMemo(() => {
     const filterText = filter().toLowerCase();
+    const emojisByServer = serverEmojis();
 
     if (filterText) {
       return {
@@ -121,13 +140,13 @@ export function EmojiPicker() {
           ...state.ordering
             .orderedServers(client())
             .flatMap((server) =>
-              server.emojis
+              (emojisByServer.get(server.id) ?? [])
                 .filter((emoji) => emoji.name.toLowerCase().includes(filterText))
                 .map((emoji) => ({ t: 2, emoji })),
             ),
-          ...Object.entries(emojiMapping)
-            .filter(([name]) => name.toLowerCase().includes(filterText))
-            .map(([name, text]) => ({ t: 4, name, text })),
+          ...UNICODE_ITEMS.filter(({ name }) =>
+            name.toLowerCase().includes(filterText),
+          ),
         ] as Item[],
       };
     }
@@ -154,8 +173,8 @@ export function EmojiPicker() {
     }
 
     for (const server of state.ordering.orderedServers(client())) {
-      const emojis = server.emojis;
-      if (emojis.length === 0) continue;
+      const emojis = emojisByServer.get(server.id);
+      if (!emojis?.length) continue;
 
       sections.push({ key: server.id, row: items.length / COLUMNS, server, label: server.name });
       items.push({ t: 0, server });
@@ -168,9 +187,7 @@ export function EmojiPicker() {
     items.push({ t: 3, title: t`Emoji` });
     pad(items);
 
-    for (const emoji of Object.entries(emojiMapping)) {
-      items.push({ t: 4, name: emoji[0], text: emoji[1] as string });
-    }
+    items.push(...UNICODE_ITEMS);
 
     return { items, sections };
   });
@@ -468,17 +485,54 @@ const EmojiItem = (props: { style: unknown; tabIndex: number; item: Item }) => {
           <span>{(props.item as Item & { t: 3 }).title}</span>
         </Match>
         <Match when={props.item.t === 4}>
-          <Show keyed when={(props.item as Item & { t: 4 }).text}>
-            <UnicodeEmoji
-              emoji={(props.item as Item & { t: 4 }).text}
-              pack={state.settings.getValue("appearance:unicode_emoji")}
-            />
-          </Show>
+          <PickerUnicodeEmoji text={(props.item as Item & { t: 4 }).text} />
         </Match>
       </Switch>
     </EmojiOption>
   );
 };
+
+function PickerUnicodeEmoji(props: { text: string }) {
+  const state = useState();
+  const pack = () => state.settings.getValue("appearance:unicode_emoji");
+
+  return (
+    <Show keyed when={unicodeEmojiUrl(pack(), props.text)}>
+      {(url) => {
+        const [loaded, setLoaded] = createSignal(false);
+
+        return (
+          <EmojiPreview>
+            <Show when={!loaded()}>
+              <span>{props.text}</span>
+            </Show>
+            <img
+              src={url}
+              alt={props.text}
+              draggable={false}
+              loading="eager"
+              decoding="async"
+              onLoad={() => setLoaded(true)}
+              style={{ visibility: loaded() ? "visible" : "hidden" }}
+            />
+          </EmojiPreview>
+        );
+      }}
+    </Show>
+  );
+}
+
+const EmojiPreview = styled("span", {
+  base: {
+    display: "grid",
+    placeItems: "center",
+    width: "100%",
+    height: "100%",
+    fontSize: "24px",
+    lineHeight: 1,
+    "& > *": { gridArea: "1 / 1" },
+  },
+});
 
 const EmojiOption = styled("div", {
   base: {},
