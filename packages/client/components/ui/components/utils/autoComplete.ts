@@ -27,7 +27,6 @@ function generateSearchSpaceFrom(
     if (object.type === "DirectMessage") {
       return {
         users: [...object.recipientIds]
-          .filter((id) => id !== client.user?.id)
           .map((id) => client.users.get(id))
           .filter((user): user is User => user !== undefined),
       };
