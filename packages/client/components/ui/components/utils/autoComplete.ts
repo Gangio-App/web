@@ -24,6 +24,14 @@ function generateSearchSpaceFrom(
     if (object.channel) return generateSearchSpaceFrom(object.channel, client);
   } else if (object instanceof Channel) {
     if (object.server) return generateSearchSpaceFrom(object.server, client);
+    if (object.type === "DirectMessage") {
+      return {
+        users: [...object.recipientIds]
+          .filter((id) => id !== client.user?.id)
+          .map((id) => client.users.get(id))
+          .filter((user): user is User => user !== undefined),
+      };
+    }
     if (object.type === "Group") {
       return {
         users: object.recipients,
