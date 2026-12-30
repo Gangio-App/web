@@ -321,6 +321,9 @@ export const profileEffectOf = (item?: ShopItem | null): ProfileEffectInfo | und
 
 /** A still picture of an effect for tiles, if it has one */
 export const effectPoster = (info?: ProfileEffectInfo) => {
+  if (info && /^mercury-flight-(blue|red|green|pink)$/.test(info.key))
+    return `${info.url}/key.png`;
+  if (info?.key === "genesis-eclipse") return "/shop-assets/genesis-orbit/crest.webp";
   // a clip has its icon beside it, under the same name
   if (info?.key.endsWith(".webm")) return info.url.replace(/\.webm$/, ".webp");
   const frame = info && POSTER_FRAMES[info.key];

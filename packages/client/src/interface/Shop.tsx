@@ -337,6 +337,12 @@ export function Shop() {
   const pages = () => Math.max(1, Math.ceil((profile()?.bundles?.length ?? 0) / SETS));
   const page = () => Math.min(turned(), pages() - 1);
   const pageSets = createMemo(() => (profile()?.bundles ?? []).slice(page() * SETS, (page() + 1) * SETS));
+  const standaloneEffects = createMemo(() => {
+    const catalog = profile();
+    if (!catalog || page() !== 0) return [];
+    const bundled = new Set((catalog.bundles ?? []).flatMap((bundle) => bundle.items));
+    return ofType(catalog, "profile_effect").filter((item) => item.price > 0 && !bundled.has(item.id));
+  });
   /** Collections sit on a page of their own, or the last one when there are fewer pages */
   const onPage = (n: number) => page() === Math.min(n, pages() - 1);
   /** The characters come right after Dragon Hoard */
@@ -972,6 +978,16 @@ export function Shop() {
 
 
                         <span ref={pageTop} style={{ "scroll-margin-top": "72px", "margin-bottom": "-20px" }} />
+                        <Show when={standaloneEffects().length > 0}>
+                          <section>
+                            <SectionHead><h2><Trans>Profile effects</Trans></h2></SectionHead>
+                            <Grid>
+                              <For each={standaloneEffects()}>
+                                {(item, i) => <AnyCard p={p()} item={item} index={i()} />}
+                              </For>
+                            </Grid>
+                          </section>
+                        </Show>
                         <For each={pageSets()}>
                           {(b, n) => (
                             <>
