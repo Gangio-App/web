@@ -1,21 +1,48 @@
 .gangio-resources {
+  --ink: var(--md-sys-color-on-surface);
+  --muted: var(--md-sys-color-on-surface-variant);
+  --tint: color-mix(in srgb, var(--ink) 7%, transparent);
   position: fixed; inset: auto; margin: 0; box-sizing: border-box;
-  width: min(338px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); overflow: auto;
-  padding: 10px; border: 1px solid var(--md-sys-color-outline-variant);
-  background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface);
-  border-radius: 20px; box-shadow: 0 10px 40px #0005; font: inherit;
+  width: min(320px, calc(100vw - 16px)); max-height: calc(100dvh - 16px);
+  overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  padding: 8px; border: 0; border-radius: 20px;
+  background: var(--md-sys-color-surface-container); color: var(--ink);
+  box-shadow: 0 24px 60px -16px #0009, inset 0 0 0 1px var(--tint);
+  font: inherit; text-align: start; transform-origin: bottom right;
 }
 .gangio-resources:not(:popover-open) { display:none }
-.gangio-resources strong { display:block; font-size:16px; padding: 5px 10px 10px }
 .gangio-resources button {
-  color: inherit; background: transparent; padding: 10px; margin: 2px 0; text-align: start;
-  border: none; width:100%; cursor:pointer; font: inherit; font-size:14px; border-radius:13px;
-  display:grid; grid-template-columns:22px 1fr 18px; align-items:center; gap:10px;
+  font: inherit; color: inherit; border: 0; cursor: pointer; background: transparent;
+  transition: background .14s, transform .14s;
 }
-.gangio-resources button:hover { background:var(--md-sys-color-surface-container-highest) }
-.gangio-resources button[aria-pressed=true] {
-  background:var(--md-sys-color-primary-container); color:var(--md-sys-color-on-primary-container)
+.gangio-resources button:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: -2px }
+.gangio-resources button:hover { background: var(--tint) }
+.gangio-resources button:active { transform: scale(.98) }
+.resource-heading { padding: 2px 4px 6px 10px; display:flex; align-items:center; justify-content:space-between; font-size:15px }
+.resource-heading button { padding: 6px; border-radius: 9px; color:var(--muted) }
+.gangio-resources .resource-option {
+  --accent: var(--md-sys-color-primary);
+  display: grid; grid-template-columns: 34px minmax(0,1fr) 18px; width: 100%; gap: 10px;
+  text-align: start; align-items: center; padding: 9px; margin-bottom: 2px;
+  border-radius: 12px; font-size: 14px; line-height: 1.3;
 }
-.gangio-resources small,.gangio-resources footer { display:block; font-size:12px; line-height:1.4; opacity:.87; margin-top:3px }
-.gangio-resources footer { border-top:1px solid var(--md-sys-color-outline-variant); margin:7px 8px 0; padding:9px 0 2px; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
-.gangio-resources footer b,.gangio-resources footer div { display:block; margin-bottom:4px }
+.resource-option[data-mode=eco] { --accent: color-mix(in srgb, #28ce90 72%, var(--ink)) }
+.resource-option[data-mode=balanced] { --accent: color-mix(in srgb, #75a8fa 72%, var(--ink)) }
+.resource-option[aria-pressed=true] {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.resource-icon, .resource-check { display:grid; place-items:center }
+.resource-icon { width:34px; height:34px; border-radius:11px; color:var(--accent); background:color-mix(in srgb, var(--accent) 13%, transparent) }
+.resource-check { width:18px; height:18px; color:var(--md-sys-color-surface-container); background:var(--accent); border-radius:50% }
+.resource-option small, .resource-details { display:block; font-size:12px; font-weight:500; line-height:1.35; color:var(--muted); margin-top:2px }
+.resource-details { margin: 6px 9px 3px; padding-top: 9px; border-top: 1px solid var(--tint); font-size:11.5px; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+.resource-details > div { margin-bottom:6px }
+.resource-stats { display:flex; flex-wrap:wrap; align-items:center; gap:5px }
+.resource-stats > span:nth-child(2) { margin-inline-end:auto }
+.resource-stats b { padding:3px 6px; background:var(--tint); border-radius:6px; color:var(--ink) }
+@media (prefers-reduced-motion:no-preference) {
+  .gangio-resources:popover-open { animation: resource-in .16s ease-out }
+  .resource-check { animation: resource-in .18s ease-out }
+}
+@keyframes resource-in { from { opacity:0; transform:translateY(4px) scale(.97) } }
