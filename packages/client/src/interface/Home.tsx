@@ -39,6 +39,9 @@ const SET_HIDDEN = "gangio:home-set-hidden";
 const SET_PAUSE = 30 * 86_400_000;
 
 const QUEST_ICONS: Record<string, SolidIconName> = {
+  buddy10: "users",
+  chatDays4: "chat",
+  voiceDays3: "headphones",
   msgs20: "chat",
   channels3: "chat",
   voice30: "headphones",

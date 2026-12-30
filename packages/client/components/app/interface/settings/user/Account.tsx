@@ -1,3 +1,4 @@
+import { spotifyAuthUrl } from "./spotifyAuth";
 import { AccountHealth } from "./AccountHealth";
 import { Match, Show, Switch, createMemo, createSignal } from "solid-js";
 
@@ -122,11 +123,7 @@ function SpotifyAccount() {
     const userId = client().user?.id;
     if (!userId) return;
 
-    const clientId = import.meta.env.VITE_SPOTIFY_CLIENT_ID || "1c3e239518c74651a4e758e37be6947d";
-    const callbackUrl = import.meta.env.VITE_SPOTIFY_CALLBACK || `${window.location.origin}/api/spotify/callback`;
-    const redirectUri = encodeURIComponent(callbackUrl);
-    const scope = encodeURIComponent("user-read-currently-playing");
-    const authUrl = `https://accounts.spotify.com/authorize?client_id=${clientId}&response_type=code&redirect_uri=${redirectUri}&scope=${scope}&state=${userId}`;
+    const authUrl = spotifyAuthUrl(userId);
 
     window.open(authUrl, "_blank", "width=600,height=800");
   };

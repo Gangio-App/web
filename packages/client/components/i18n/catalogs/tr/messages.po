@@ -17645,3 +17645,15 @@ msgstr "Çıkartmalar"
 
 msgid "Send stickers in chat or react in rooms and streams."
 msgstr "Sohbette çıkartma gönder, odalarda ve yayınlarda tepki ver."
+
+#: src/interface/EarnCoins.tsx
+msgid "Spend {goal} minutes in voice with a friend"
+msgstr "Bir arkadaşınla sesli sohbette {goal} dakika geçir"
+
+#: src/interface/EarnCoins.tsx
+msgid "Send messages on {goal} different days this week"
+msgstr "Bu hafta {goal} farklı günde mesaj gönder"
+
+#: src/interface/EarnCoins.tsx
+msgid "Join voice on {goal} different days this week"
+msgstr "Bu hafta {goal} farklı günde sesli sohbete katıl"

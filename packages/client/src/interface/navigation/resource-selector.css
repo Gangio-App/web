@@ -35,12 +35,7 @@
 .resource-icon, .resource-check { display:grid; place-items:center }
 .resource-icon { width:34px; height:34px; border-radius:11px; color:var(--accent); background:color-mix(in srgb, var(--accent) 13%, transparent) }
 .resource-check { width:18px; height:18px; color:var(--md-sys-color-surface-container); background:var(--accent); border-radius:50% }
-.resource-option small, .resource-details { display:block; font-size:12px; font-weight:500; line-height:1.35; color:var(--muted); margin-top:2px }
-.resource-details { margin: 6px 9px 3px; padding-top: 9px; border-top: 1px solid var(--tint); font-size:11.5px; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
-.resource-details > div { margin-bottom:6px }
-.resource-stats { display:flex; flex-wrap:wrap; align-items:center; gap:5px }
-.resource-stats > span:nth-child(2) { margin-inline-end:auto }
-.resource-stats b { padding:3px 6px; background:var(--tint); border-radius:6px; color:var(--ink) }
+.resource-option small { display:block; font-size:12px; font-weight:500; line-height:1.35; color:var(--muted); margin-top:2px }
 @media (prefers-reduced-motion:no-preference) {
   .gangio-resources:popover-open { animation: resource-in .16s ease-out }
   .resource-check { animation: resource-in .18s ease-out }

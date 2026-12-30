@@ -70,6 +70,7 @@ function Buttons(props: { active?: Tab; claimable?: boolean; newTabs?: Partial<R
           data-active={shown(props.active) === id ? "" : undefined}
           onClick={() => props.onTab(id)}
         >
+          <Show when={id === "quests"}><Symbol size={17}>trophy</Symbol></Show>
           <span>{label}</span>
           <Show when={(id === "quests" && props.claimable) || props.newTabs?.[id]}>
             <i class="dot" />
@@ -299,6 +300,7 @@ export function ShopBar(props: {
               props.onTab("quests");
             }}
           >
+            <Symbol size={18}>trophy</Symbol>
             <span>{t`Earn coins`}</span>
             <Show when={props.claimable || props.newTabs?.quests}>
               <i class="dot" />

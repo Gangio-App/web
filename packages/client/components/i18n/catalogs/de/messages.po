@@ -16842,3 +16842,15 @@ msgstr "Sticker"
 
 msgid "Send stickers in chat or react in rooms and streams."
 msgstr "Sende Sticker im Chat oder reagiere in Räumen und Streams."
+
+#: src/interface/EarnCoins.tsx
+msgid "Spend {goal} minutes in voice with a friend"
+msgstr "Verbringe {goal} Minuten mit einem Freund im Sprachchat"
+
+#: src/interface/EarnCoins.tsx
+msgid "Send messages on {goal} different days this week"
+msgstr "Schreibe diese Woche an {goal} verschiedenen Tagen Nachrichten"
+
+#: src/interface/EarnCoins.tsx
+msgid "Join voice on {goal} different days this week"
+msgstr "Nimm diese Woche an {goal} verschiedenen Tagen am Sprachchat teil"

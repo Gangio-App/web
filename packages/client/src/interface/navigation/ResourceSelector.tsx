@@ -2,18 +2,17 @@ import { For, Show, createSignal, createUniqueId, onCleanup, onMount } from "sol
 import { Portal } from "solid-js/web";
 import { i18n } from "@lingui/core";
 import { resourceMode, selectMode, type ResourceMode } from "@revolt/common/lib/resourceMode";
-import { streamHealth } from "@revolt/rtc/streamPerformance";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import "./resource-selector.css";
 
 const modes: ResourceMode[] = ["balanced", "gaming", "eco"];
 const icons: Record<ResourceMode, string> = { balanced: "tune", gaming: "sports_esports", eco: "eco" };
 const labels: Record<string, string[]> = {
-  en: ["Performance", "Balanced", "Gaming", "Eco", "Full visuals and faster chat switching.", "30 FPS rooms, lighter previews and hover-only nameplates.", "20 FPS rooms, still stickers and fewer cached chats.", "App renderer", "Voice and outgoing stream settings stay unchanged."],
-  tr: ["Performans", "Dengeli", "Oyun", "Tasarruf", "Tüm efektler ve hızlı sohbet geçişleri.", "Odalarda 30 FPS, hafif önizlemeler ve üzerine gelince oynayan isim plakaları.", "Odalarda 20 FPS, sabit çıkartmalar ve daha küçük sohbet önbelleği.", "Uygulama arayüzü", "Ses ve yayın ayarların değişmez."],
-  de: ["Leistung", "Ausgewogen", "Gaming", "Eco", "Alle Effekte und schneller Chatwechsel.", "Räume mit 30 FPS, kleinere Vorschauen und Namensschilder bei Mausbewegung.", "Räume mit 20 FPS, statische Sticker und weniger Chats im Cache.", "App-Oberfläche", "Sprach- und Sendeeinstellungen bleiben gleich."],
-  pl: ["Wydajność", "Zrównoważony", "Gra", "Eko", "Wszystkie efekty i szybka zmiana czatu.", "Pokoje 30 FPS, mniejsze podglądy i animacje tabliczek po najechaniu.", "Pokoje 20 FPS, statyczne naklejki i mniej czatów w pamięci.", "Interfejs", "Ustawienia głosu i transmisji pozostają bez zmian."],
-  ru: ["Производительность", "Баланс", "Игра", "Эко", "Все эффекты и быстрое переключение чатов.", "Комнаты 30 FPS, лёгкие превью и анимация табличек при наведении.", "Комнаты 20 FPS, статичные стикеры и меньше чатов в кеше.", "Интерфейс", "Настройки голоса и трансляции не меняются."],
+  en: ["Performance", "Balanced", "Gaming", "Eco", "Full visuals and faster chat switching.", "30 FPS rooms, lighter previews and hover-only nameplates.", "20 FPS rooms, still stickers and fewer cached chats."],
+  tr: ["Performans", "Dengeli", "Oyun", "Tasarruf", "Tüm efektler ve hızlı sohbet geçişleri.", "Odalarda 30 FPS, hafif önizlemeler ve üzerine gelince oynayan isim plakaları.", "Odalarda 20 FPS, sabit çıkartmalar ve daha küçük sohbet önbelleği."],
+  de: ["Leistung", "Ausgewogen", "Gaming", "Eco", "Alle Effekte und schneller Chatwechsel.", "Räume mit 30 FPS, kleinere Vorschauen und Namensschilder bei Mausbewegung.", "Räume mit 20 FPS, statische Sticker und weniger Chats im Cache."],
+  pl: ["Wydajność", "Zrównoważony", "Gra", "Eko", "Wszystkie efekty i szybka zmiana czatu.", "Pokoje 30 FPS, mniejsze podglądy i animacje tabliczek po najechaniu.", "Pokoje 20 FPS, statyczne naklejki i mniej czatów w pamięci."],
+  ru: ["Производительность", "Баланс", "Игра", "Эко", "Все эффекты и быстрое переключение чатов.", "Комнаты 30 FPS, лёгкие превью и анимация табличек при наведении.", "Комнаты 20 FPS, статичные стикеры и меньше чатов в кеше."],
 };
 
 export function ResourceSelector() {
@@ -23,7 +22,6 @@ export function ResourceSelector() {
   const [locale, setLocale] = createSignal(i18n.locale);
   const text = () => labels[locale().split(/[-_]/)[0]] ?? labels.en;
   const [open, setOpen] = createSignal(false);
-  const [metrics, setMetrics] = createSignal<[number, number]>();
   const label = () => text()[0] + " · " + text()[1 + modes.indexOf(resourceMode())];
   function position() {
     const rect = trigger.getBoundingClientRect();
@@ -32,31 +30,16 @@ export function ResourceSelector() {
   }
   onMount(() => {
     const unsubscribe = i18n.on("change", () => setLocale(i18n.locale));
-    let timer: ReturnType<typeof setInterval> | undefined;
-    const sample = () => {
-      if (!document.hidden) window.dispatchEvent(new Event("gangio:sample"));
-    };
-    const update = (e: Event) => {
-      const pair = (e as CustomEvent).detail;
-      if (Array.isArray(pair) && pair.length === 2 && pair.every(Number.isFinite))
-        setMetrics([pair[0], pair[1]]);
-    };
     const resize = new ResizeObserver(position);
     function toggle() {
       const active = panel.matches(":popover-open");
       setOpen(active);
-      clearInterval(timer);
       resize.disconnect();
       window.removeEventListener("resize", position);
-      window.removeEventListener("gangio:metrics", update);
       if (!active) return;
       position();
       resize.observe(panel);
       window.addEventListener("resize", position);
-      window.addEventListener("gangio:metrics", update);
-      setMetrics(undefined);
-      sample();
-      timer = setInterval(sample, 2500);
       panel.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
     }
     panel.setAttribute("popover", "auto");
@@ -64,11 +47,9 @@ export function ResourceSelector() {
     panel.addEventListener("toggle", toggle);
     onCleanup(() => {
       unsubscribe();
-      clearInterval(timer);
       resize.disconnect();
       panel.removeEventListener("toggle", toggle);
       window.removeEventListener("resize", position);
-      window.removeEventListener("gangio:metrics", update);
     });
   });
   return <>
@@ -95,17 +76,6 @@ export function ResourceSelector() {
             </Show>
           </button>}
         </For>
-        <div class="resource-details">
-          <Show when={metrics()}>{pair =>
-            <div class="resource-stats">
-              <Symbol size={15}>memory</Symbol>
-              <span>{text()[7]}</span>
-              <b>{pair()[0]} MiB</b><b>{pair()[1]}% CPU</b>
-            </div>}
-          </Show>
-          <Show when={open() && streamHealth()}><div>{streamHealth()}</div></Show>
-          {text()[8]}
-        </div>
       </div>
     </Portal>
   </>;

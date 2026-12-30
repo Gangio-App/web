@@ -1,3 +1,6 @@
+import spotifyLogo from "../../../../../assets/socials/spotify.svg?url";
+import steamLogo from "../../../../../assets/socials/steam.svg?url";
+import { spotifyAuthUrl } from "./spotifyAuth";
 import { JSX, Show, createEffect, createSignal } from "solid-js";
 
 import { Trans } from "@lingui-solid/solid/macro";
@@ -22,7 +25,7 @@ export function Integrations() {
   const [steamConnected, setSteamConnected] = createSignal(false);
 
   const streamerMode = () => state.settings.getValue("privacy:streamer_mode");
-  const apiUrl = import.meta.env.VITE_API_URL || "https://gangio.pro/api";
+  const apiUrl = import.meta.env.VITE_API_URL || "/api";
 
   const checkSpotifyStatus = async () => {
     const userId = client().user?.id;
@@ -56,9 +59,7 @@ export function Integrations() {
     const userId = client().user?.id;
     if (!userId) return;
 
-    const clientId = import.meta.env.VITE_SPOTIFY_CLIENT_ID || "1c3e239518c74651a4e758e37be6947d";
-    const callbackUrl = import.meta.env.VITE_SPOTIFY_CALLBACK || `${window.location.origin}/api/spotify/callback`;
-    const authUrl = `https://accounts.spotify.com/authorize?client_id=${clientId}&response_type=code&redirect_uri=${encodeURIComponent(callbackUrl)}&scope=${encodeURIComponent("user-read-currently-playing")}&state=${userId}`;
+    const authUrl = spotifyAuthUrl(userId);
 
     const popup = window.open(authUrl, "_blank", "width=600,height=800");
     const timer = setInterval(() => {
@@ -131,7 +132,7 @@ export function Integrations() {
       >
         <SettingsCard>
           <Connection
-            logo="/assets/socials/spotify.svg"
+            logo={spotifyLogo}
             name="Spotify"
             connected={spotifyConnected()}
             hidden={!!streamerMode()}
@@ -146,7 +147,7 @@ export function Integrations() {
             onDisconnect={disconnectSpotify}
           />
           <Connection
-            logo="/assets/socials/steam.svg"
+            logo={steamLogo}
             name="Steam"
             connected={steamConnected()}
             hidden={!!streamerMode()}
@@ -177,9 +178,9 @@ function Connection(props: {
 }) {
   return (
     <ListItem
-      media={
+      lead={
         <Logo>
-          <img src={props.logo} alt="" />
+          <img src={props.logo} width={28} height={28} alt="" />
         </Logo>
       }
       title={
@@ -220,11 +221,12 @@ const Logo = styled("span", {
   base: {
     display: "grid",
     placeItems: "center",
+    flexShrink: 0,
     width: "44px",
     height: "44px",
     borderRadius: "12px",
     background: "var(--md-sys-color-surface-container-high)",
-    "& img": { width: "26px", height: "26px" },
+    "& img": { display: "block", width: "28px", height: "28px" },
   },
 });
 

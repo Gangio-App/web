@@ -37,6 +37,9 @@ export function useEarnText() {
     const goal = q.goal;
     return (
       {
+        buddy10: t`Spend ${goal} minutes in voice with a friend`,
+        chatDays4: t`Send messages on ${goal} different days this week`,
+        voiceDays3: t`Join voice on ${goal} different days this week`,
         msgs20: t`Send ${goal} messages`,
         channels3: t`Chat in ${goal} different channels`,
         voice30: t`Spend ${goal} minutes in voice`,
@@ -47,7 +50,7 @@ export function useEarnText() {
     )[q.id] ?? q.id;
   };
   const questIcon = (id: string) =>
-    ({ msgs20: "chat", channels3: "forum", voice30: "headset_mic", stream15: "screen_share", friends3: "group", checkin5: "event_available" })[id] ?? "flag";
+    ({ buddy10: "group", chatDays4: "forum", voiceDays3: "headphones", msgs20: "chat", channels3: "forum", voice30: "headset_mic", stream15: "screen_share", friends3: "group", checkin5: "event_available" })[id] ?? "flag";
   const streakText = (p: ShopProfile) => {
     const streak = p.streak;
     return t`${streak} day streak`;
