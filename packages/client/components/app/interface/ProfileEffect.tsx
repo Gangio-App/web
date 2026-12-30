@@ -1,3 +1,4 @@
+import { resourceMode, pageHidden } from "@revolt/common/lib/resourceMode";
 import { Show, onCleanup, onMount } from "solid-js";
 
 import { styled } from "styled-system/jsx";
@@ -47,7 +48,7 @@ export function ProfileEffectOverlay(props: {
 }) {
   const info = () => props.effect ?? profileEffectFor(props.userId);
   return (
-    <Show when={info()} keyed>
+    <Show when={!pageHidden() && (props.hover || resourceMode() !== "eco") && info()} keyed>
       {(i) => <Player info={i} loop={props.loop} hover={props.hover} />}
     </Show>
   );
@@ -60,6 +61,11 @@ function Player(props: { info: ProfileEffectInfo; loop?: boolean; hover?: boolea
   let loopTimer: ReturnType<typeof setTimeout> | undefined;
   let token = 0;
   let looping = !!props.loop;
+  let activeClip: HTMLVideoElement | undefined;
+  function releaseClip() {
+    activeClip?.pause();
+    activeClip = undefined;
+  }
 
   const reduced = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -70,7 +76,11 @@ function Player(props: { info: ProfileEffectInfo; loop?: boolean; hover?: boolea
     cancelAnimationFrame(raf);
     clearTimeout(loopTimer);
     const assets = await effect.load?.(props.info.url);
-    if (mine !== token || !box.isConnected) return;
+    if (mine !== token || !box.isConnected) {
+      if (assets instanceof HTMLVideoElement) assets.pause();
+      return;
+    }
+    if (assets instanceof HTMLVideoElement) activeClip = assets;
 
     const w = box.offsetWidth;
     const h = box.offsetHeight;
@@ -104,7 +114,8 @@ function Player(props: { info: ProfileEffectInfo; loop?: boolean; hover?: boolea
       if (t < effect.duration) raf = requestAnimationFrame(step);
       else {
         g.clearRect(-w * 0.25, -114, w * 1.5, h + 228);
-        if (looping) loopTimer = setTimeout(run, 2200);
+        releaseClip();
+        if (looping && (props.hover || resourceMode() === "balanced")) loopTimer = setTimeout(run, 2200);
       }
     };
     raf = requestAnimationFrame(step);
@@ -112,6 +123,7 @@ function Player(props: { info: ProfileEffectInfo; loop?: boolean; hover?: boolea
 
   function stop() {
     token++;
+    releaseClip();
     cancelAnimationFrame(raf);
     clearTimeout(loopTimer);
     canvas.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
@@ -136,6 +148,7 @@ function Player(props: { info: ProfileEffectInfo; loop?: boolean; hover?: boolea
   });
   onCleanup(() => {
     token++;
+    releaseClip();
     cancelAnimationFrame(raf);
     clearTimeout(loopTimer);
   });

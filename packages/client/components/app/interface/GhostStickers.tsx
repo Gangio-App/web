@@ -1,3 +1,4 @@
+import { pageHidden, resourceMode } from "@revolt/common/lib/resourceMode";
 import { createResource, createSignal, For, onCleanup, onMount, Show } from "solid-js";
 import { useLingui } from "@lingui-solid/solid/macro";
 import { useState } from "@revolt/state";
@@ -60,7 +61,7 @@ export function ChatGhost(props: { match: RegExpMatchArray; author: string }) {
     <Show when={valid()} fallback={"Snow Day " + labels[index()]}>
       <picture>
         <source media="(prefers-reduced-motion: reduce)" srcset={asset(index(), true)} />
-        <img width="136" height="136" src={asset(index(), !visible())} alt={"Snow Day " + labels[index()]} />
+        <img width="136" height="136" src={asset(index(), !visible() || pageHidden() || resourceMode() === "eco")} alt={"Snow Day " + labels[index()]} />
       </picture>
     </Show>
   </span>;

@@ -1,3 +1,4 @@
+import { ResourceSelector } from "./ResourceSelector";
 import { For, Show, createEffect, createResource, createSignal, onCleanup, onMount } from "solid-js";
 
 import { keybind, keybindParts } from "@revolt/common/lib/keybinds";
@@ -119,23 +120,7 @@ export function UserPanel() {
               </span>
             </button>
             <div class="tools">
-              <button
-                type="button"
-                class="tool performance"
-                aria-label={t`Streaming performance mode`}
-                aria-pressed={voice.performanceMode()}
-                onClick={() => voice.togglePerformanceMode()}
-                use:floating={{
-                  tooltip: {
-                    placement: "top",
-                    content: voice.performanceMode()
-                      ? t`Streaming performance mode is on. Click to turn it off.`
-                      : t`Reduce preview quality and limit 3D rooms to 30 FPS while sharing.`,
-                  },
-                }}
-              >
-                <Symbol size={20} fill={voice.performanceMode()}>sports_esports</Symbol>
-              </button>
+              <ResourceSelector />
               <button
                 class="tool"
                 data-off={micOff() ? "" : undefined}

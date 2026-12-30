@@ -1,3 +1,4 @@
+import { budget, resourceMode } from "@revolt/common/lib/resourceMode";
 import {
   type JSX,
   createContext,
@@ -70,8 +71,15 @@ export function MessageCache(props: { client: Client; children: JSX.Element }) {
   let idle: ReturnType<typeof setTimeout>;
   function onVisibility() {
     clearTimeout(idle);
-    if (document.hidden) idle = setTimeout(trimHistory, 30_000);
+    if (document.hidden) idle = setTimeout(trimHistory, budget().idleMs);
   }
+
+  createEffect(() => {
+    const limit = budget().chats;
+    while (cache.size > limit) cache.delete(cache.keys().next().value!);
+    if (resourceMode() !== "balanced") recent.clear();
+    onVisibility();
+  });
 
   // Add listener for messages
   onMount(() => {
@@ -107,13 +115,13 @@ export function MessageCache(props: { client: Client; children: JSX.Element }) {
     <CacheContext.Provider
       value={{
         preload(channel) {
-          if (!cache.has(channel.id) && lifecycle.lifecycle.state() === State.Connected) {
+          if (resourceMode() === "balanced" && !document.hidden && !cache.has(channel.id) && lifecycle.lifecycle.state() === State.Connected) {
             recent.warm(channel);
           }
         },
         load: (channel, nearby) => recent.load(channel, nearby),
         manage(channel, state) {
-          if (cache.size >= 12) cache.delete(cache.keys().next().value!);
+          if (cache.size >= budget().chats) cache.delete(cache.keys().next().value!);
           owners.set(state, channel);
           cache.set(channel.id, state);
         },

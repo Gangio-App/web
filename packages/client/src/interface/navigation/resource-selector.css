@@ -1,0 +1,21 @@
+.gangio-resources {
+  position: fixed; inset: auto; margin: 0; box-sizing: border-box;
+  width: min(338px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); overflow: auto;
+  padding: 10px; border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface);
+  border-radius: 20px; box-shadow: 0 10px 40px #0005; font: inherit;
+}
+.gangio-resources:not(:popover-open) { display:none }
+.gangio-resources strong { display:block; font-size:16px; padding: 5px 10px 10px }
+.gangio-resources button {
+  color: inherit; background: transparent; padding: 10px; margin: 2px 0; text-align: start;
+  border: none; width:100%; cursor:pointer; font: inherit; font-size:14px; border-radius:13px;
+  display:grid; grid-template-columns:22px 1fr 18px; align-items:center; gap:10px;
+}
+.gangio-resources button:hover { background:var(--md-sys-color-surface-container-highest) }
+.gangio-resources button[aria-pressed=true] {
+  background:var(--md-sys-color-primary-container); color:var(--md-sys-color-on-primary-container)
+}
+.gangio-resources small,.gangio-resources footer { display:block; font-size:12px; line-height:1.4; opacity:.87; margin-top:3px }
+.gangio-resources footer { border-top:1px solid var(--md-sys-color-outline-variant); margin:7px 8px 0; padding:9px 0 2px; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+.gangio-resources footer b,.gangio-resources footer div { display:block; margin-bottom:4px }

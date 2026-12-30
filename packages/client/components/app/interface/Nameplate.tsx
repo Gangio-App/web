@@ -1,4 +1,5 @@
-import { Show, onCleanup, onMount } from "solid-js";
+import { pageHidden, resourceMode } from "@revolt/common/lib/resourceMode";
+import { createEffect, createSignal, Show, onCleanup, onMount } from "solid-js";
 
 import { styled } from "styled-system/jsx";
 
@@ -33,24 +34,30 @@ function Plate(props: { url: string; playing?: boolean; hoverHost?: string; dim?
   let video!: HTMLVideoElement;
   const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  const [visible, setVisible] = createSignal(false);
+  const [hover, setHover] = createSignal(false);
   onMount(() => {
-    if (props.playing && !still()) {
-      video.play().catch(() => {});
-      return;
-    }
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    observer.observe(video);
     const row = (props.hoverHost && video.closest(props.hoverHost)) || video.parentElement?.parentElement;
-    if (!row) return;
-    const play = () => !still() && video.play().catch(() => {});
-    const stop = () => {
-      video.pause();
-      video.currentTime = 0;
-    };
-    row.addEventListener("pointerenter", play);
-    row.addEventListener("pointerleave", stop);
+    const enter = () => setHover(true);
+    const leave = () => setHover(false);
+    row?.addEventListener("pointerenter", enter);
+    row?.addEventListener("pointerleave", leave);
     onCleanup(() => {
-      row.removeEventListener("pointerenter", play);
-      row.removeEventListener("pointerleave", stop);
+      observer.disconnect();
+      row?.removeEventListener("pointerenter", enter);
+      row?.removeEventListener("pointerleave", leave);
+      video.pause();
     });
+  });
+  createEffect(() => {
+    if (visible() && !pageHidden() && !still() && (hover() || (props.playing && resourceMode() === "balanced"))) {
+      void video.play().catch(() => {});
+    } else {
+      video.pause();
+      if (!hover() && !props.playing && video.currentTime) video.currentTime = 0;
+    }
   });
 
   return (

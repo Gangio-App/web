@@ -1,3 +1,4 @@
+import { budget, resourceMode } from "@revolt/common/lib/resourceMode";
 import { trackStream } from "../common/lib/streamTime";
 import {
   Accessor,
@@ -301,7 +302,7 @@ class Voice {
   /** Pause your own preview while Gangio isn't focused */
   autoPausePreview: Accessor<boolean>;
   performanceMode: Accessor<boolean>;
-  #setPerformanceMode: Setter<boolean>;
+
   #setAutoPausePreview: Setter<boolean>;
 
   /** Show your own screen share as a tile in the call */
@@ -388,9 +389,7 @@ class Voice {
 
     const [autoPausePreview, setAutoPausePreview] = createSignal(savedScreen.autoPause ?? true);
     this.autoPausePreview = autoPausePreview;
-    const [performanceMode, setPerformanceMode] = createSignal(savedScreen.performanceMode === true);
-    this.performanceMode = performanceMode;
-    this.#setPerformanceMode = setPerformanceMode;
+    this.performanceMode = () => resourceMode() !== "balanced";
     this.#setAutoPausePreview = setAutoPausePreview;
 
     const [showOwnShare, setShowOwnShare] = createSignal(savedScreen.showOwn ?? true);
@@ -748,11 +747,6 @@ class Voice {
     this.#setPreviewPaused(!this.previewPaused());
   }
 
-  togglePerformanceMode() {
-    const performanceMode = !this.performanceMode();
-    this.#setPerformanceMode(performanceMode);
-    this.#saveScreen({ performanceMode });
-  }
 
   #saveScreen(patch: SavedScreen) {
     try {
@@ -1069,14 +1063,14 @@ export function VoiceContext(props: { children: JSX.Element }) {
         let cancelled = false;
         onCleanup(() => { cancelled = true; });
         const upload = async () => {
-          if (busy || cancelled || (voice.performanceMode() && (streamUnderLoad() || Date.now() - lastPreview < 35_000))) return;
+          if (busy || cancelled || (voice.performanceMode() && (streamUnderLoad() || Date.now() - lastPreview < budget().previewMs))) return;
           const track = voice
             .room()
             ?.localParticipant.getTrackPublication(Track.Source.ScreenShare)
             ?.track?.mediaStreamTrack;
           if (!track) return;
           busy = true;
-          const image = await snapshotTrack(track, voice.performanceMode() ? 256 : 384).catch(() => null);
+          const image = await snapshotTrack(track, budget().previewWidth).catch(() => null);
           busy = false;
           if (image && !cancelled && voice.screenshare() && voice.room()?.localParticipant.getTrackPublication(Track.Source.ScreenShare)?.track?.mediaStreamTrack === track) {
             lastPreview = Date.now();

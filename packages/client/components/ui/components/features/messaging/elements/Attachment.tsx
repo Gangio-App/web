@@ -1,5 +1,6 @@
+import { pageHidden, resourceMode } from "@revolt/common/lib/resourceMode";
 import { previewAt } from "@revolt/common/lib/previewAt";
-import { Match, Show, Switch } from "solid-js";
+import { Match, Show, Switch, createSignal, onCleanup } from "solid-js";
 
 import { File, ImageEmbed, Message, VideoEmbed } from "stoat.js";
 import { css } from "styled-system/css";
@@ -38,6 +39,16 @@ export const AttachmentContainer = styled(Column, {
  */
 export function Attachment(props: { file: File; message?: Message; pictures?: Picture[] }) {
   const { openModal } = useModals();
+  const [near, setNear] = createSignal(false);
+  function observeGif(node: HTMLImageElement) {
+    if (props.file.contentType !== "image/gif" || typeof IntersectionObserver === "undefined") {
+      setNear(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), { rootMargin: "160px" });
+    observer.observe(node);
+    onCleanup(() => observer.disconnect());
+  }
 
   return (
     <Switch fallback={`Could not render ${props.file.metadata.type}!`}>
@@ -55,6 +66,7 @@ export function Attachment(props: { file: File; message?: Message; pictures?: Pi
             <Spoiler contentType="Image" />
           </Show>
           <img
+            ref={observeGif}
             class={css({ cursor: "pointer" })}
             onClick={() =>
               openModal({
@@ -67,9 +79,10 @@ export function Attachment(props: { file: File; message?: Message; pictures?: Pi
             loading="lazy"
             decoding="async"
             src={props.file.contentType === "image/gif"
-              ? props.file.createFileURL()
-              : previewAt(props.file.createFileURL(), window.devicePixelRatio > 1 ? 960 : 512)}
+              ? (near() && !pageHidden() ? props.file.createFileURL() : undefined)
+              : previewAt(props.file.createFileURL(), resourceMode() === "eco" ? 440 : window.devicePixelRatio > 1 ? 960 : 512)}
             onError={(e) => {
+              if (props.file.contentType === "image/gif") return;
               const src = props.file.createFileURL();
               if (src && e.currentTarget.getAttribute("src") !== src) e.currentTarget.src = src;
             }}

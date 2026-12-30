@@ -1186,14 +1186,15 @@ export class RoomEngine {
     if (this.view === "first" && p.anim !== "sit") p.yaw = turnTo(p.yaw, this.yaw + Math.PI, dt * 10);
   }
 
-  private sharing = false;
+  private roomFps = 0;
   private nextRender = 0;
 
-  setStreamingPerformance(active: boolean) {
-    if (this.sharing === active) return;
-    this.sharing = active;
+  setStreamingPerformance(fps: number) {
+    if (this.roomFps === fps) return;
+    const active = fps > 0;
+    this.roomFps = fps;
     this.nextRender = 0;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, active ? 1 : 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, fps === 20 ? 0.8 : active ? 1 : 2));
     this.renderer.shadowMap.enabled = !active;
     this.fit();
   }
@@ -1202,10 +1203,10 @@ export class RoomEngine {
     if (!this.running) return;
     this.frame = requestAnimationFrame(this.loop);
     const now = performance.now();
-    if (this.sharing) {
+    if (this.roomFps) {
       if (now < this.nextRender) return;
       // Carry fractional frames across refresh rates, but never catch up after a stall.
-      const step = 1000 / 30;
+      const step = 1000 / this.roomFps;
       this.nextRender = (now - this.nextRender >= step ? now : this.nextRender) + step;
     }
     const dt = Math.min(0.05, this.clock.getDelta());

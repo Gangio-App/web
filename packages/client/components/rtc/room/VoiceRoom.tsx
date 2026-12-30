@@ -1,3 +1,5 @@
+import { budget } from "@revolt/common/lib/resourceMode";
+import { streamUnderLoad } from "../streamPerformance";
 import { GhostReactions } from "../GhostReactions";
 import { ghostMessage } from "@revolt/app/interface/GhostStickers";
 import { For, Match, Show, Suspense, Switch, createEffect, createMemo, createSignal, on, onCleanup, onMount } from "solid-js";
@@ -327,7 +329,7 @@ export default function VoiceRoom(props: {
 
   // the channel name on the room's sign
   createEffect(() => engine()?.setSign(props.channel.name ?? ""));
-  createEffect(() => engine()?.setStreamingPerformance(voice.performanceMode() && voice.screenshare()));
+  createEffect(() => engine()?.setStreamingPerformance(voice.performanceMode() && voice.screenshare() && streamUnderLoad() ? Math.min(20, budget().roomFps) : budget().roomFps));
 
   // people in the call who aren't looking at the room still get a spot
   createEffect(() => {
