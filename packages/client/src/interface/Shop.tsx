@@ -336,7 +336,13 @@ export function Shop() {
   const [turned, setTurned] = createSignal(0);
   const pages = () => Math.max(1, Math.ceil((profile()?.bundles?.length ?? 0) / SETS));
   const page = () => Math.min(turned(), pages() - 1);
-  const pageSets = createMemo(() => (profile()?.bundles ?? []).slice(page() * SETS, (page() + 1) * SETS));
+  // Starter leads the default shop, even for owners and after new releases.
+  const shopBundles = createMemo(() => {
+    const list = profile()?.bundles ?? [];
+    const starter = list.find((b) => b.id === "starter");
+    return starter ? [starter, ...list.filter((b) => b !== starter)] : list;
+  });
+  const pageSets = createMemo(() => shopBundles().slice(page() * SETS, (page() + 1) * SETS));
   const standaloneEffects = createMemo(() => {
     const catalog = profile();
     if (!catalog || page() !== 0) return [];
@@ -363,12 +369,7 @@ export function Shop() {
       .sort((a, b) => Number(owned.has(a.id)) - Number(owned.has(b.id)) || a.price - b.price)
       .slice(n * 4, n * 4 + 4);
   };
-  /** The set worn in the hero: the first one with an entrance that you don't own yet */
-  const featured = createMemo(() => {
-    const p = profile();
-    const sets = (p?.bundles ?? []).filter((b) => bundleItems(p!, b).some((i) => i.type === "profile_effect"));
-    return sets.find((b) => !b.items.every((id) => p!.owned.includes(id))) ?? sets[0] ?? p?.bundles?.[0];
-  }, undefined, { equals: (a, b) => a?.id === b?.id });
+  const featured = createMemo(() => shopBundles()[0], undefined, { equals: (a, b) => a?.id === b?.id });
 
   const [query, setQuery] = createSignal(typeof params.q === "string" ? params.q : "");
   /** The results page is open: something is typed, or the filters were opened */
@@ -978,16 +979,6 @@ export function Shop() {
 
 
                         <span ref={pageTop} style={{ "scroll-margin-top": "72px", "margin-bottom": "-20px" }} />
-                        <Show when={standaloneEffects().length > 0}>
-                          <section>
-                            <SectionHead><h2><Trans>Profile effects</Trans></h2></SectionHead>
-                            <Grid>
-                              <For each={standaloneEffects()}>
-                                {(item, i) => <AnyCard p={p()} item={item} index={i()} />}
-                              </For>
-                            </Grid>
-                          </section>
-                        </Show>
                         <For each={pageSets()}>
                           {(b, n) => (
                             <>
@@ -1003,6 +994,16 @@ export function Shop() {
                           )}
                         </For>
 
+                        <Show when={standaloneEffects().length > 0}>
+                          <section>
+                            <SectionHead><h2><Trans>Profile effects</Trans></h2></SectionHead>
+                            <Grid>
+                              <For each={standaloneEffects()}>
+                                {(item, i) => <AnyCard p={p()} item={item} index={i()} />}
+                              </For>
+                            </Grid>
+                          </section>
+                        </Show>
                         {/* one collection to a page, so no page gets long */}
                         <Show when={onPage(1) && helmets(p()).length}>
                           <HelmetBand items={helmets(p())} owned={p().owned} onSeeAll={() => setQuery("helmet")}>
@@ -1148,7 +1149,7 @@ export function Shop() {
                     const RANK: Record<ShopItem["rarity"], number> = { common: 0, rare: 1, epic: 2, legendary: 3, mythic: 4 };
                     const shownBundles = () => {
                       const f = filters();
-                      const list = (p().bundles ?? []).filter((b) => {
+                      const list = shopBundles().filter((b) => {
                         const items = bundleItems(p(), b);
                         if (!items.length) return false;
                         const best = items.reduce((a, x) => (RANK[x.rarity] > RANK[a.rarity] ? x : a), items[0]);
