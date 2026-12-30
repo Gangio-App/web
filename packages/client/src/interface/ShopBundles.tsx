@@ -43,10 +43,10 @@ export function BundleStage(props: { p: ShopProfile; bundle: ShopBundle; big?: b
   const pframe = () => profileFrameOf(items().find((i) => i.type === "profile_frame"));
   const effect = () => profileEffectOf(items().find((i) => i.type === "profile_effect"));
   const extras = () => items().filter((i) => !["frame", "nameplate", "profile_frame", "profile_effect"].includes(i.type));
-  if (props.big || pframe()) {
+  if (props.big || pframe() || effect()) {
     return (
       <Stage data-big={props.big ? "" : undefined} data-show="" style={{ "--accent": props.bundle.accent ?? "#7c5cff" }}>
-        <ProfileShowcase avatarFrame={frame()} plate={plate()} profileFrame={pframe()} effect={effect()} message scale={props.big ? 1 : roomy ? 1 : 0.56} />
+        <ProfileShowcase avatarFrame={frame()} plate={plate()} profileFrame={pframe()} effect={effect()} message scale={roomy || (props.big && window.innerWidth > 640) ? 1 : 0.56} />
       </Stage>
     );
   }
@@ -95,13 +95,13 @@ export function ProfileShowcase(props: {
   const [profile] = createResource(() => me()?.fetchProfile().catch(() => undefined));
   const banner = () => profile()?.animatedBannerURL;
   return (
-    <Show_ data-fx-host="" style={{ "--s": String(props.scale ?? 1) }} data-solo={props.message ? undefined : ""} data-pf={props.profileFrame ? "" : undefined}>
+    <Show_ data-fx-host="" data-effect={props.effect ? "" : undefined} style={{ "--s": String(props.scale ?? 1) }} data-solo={props.message ? undefined : ""} data-pf={props.profileFrame ? "" : undefined}>
       <div class="card">
-        <ProfileFrameOverlay frame={props.profileFrame} scale={0.8 * (props.scale ?? 1)} />
+        <ProfileFrameOverlay frame={props.profileFrame} scale={(props.effect ? 0.39 : 0.8) * (props.scale ?? 1)} />
         <ProfileEffectOverlay effect={props.effect} hover />
         <div class="banner" style={banner() ? { "background-image": `url('${banner()}')` } : undefined} />
         <div class="av" data-fx-anchor="">
-          <Avatar size={Math.round(84 * (props.scale ?? 1))} src={me()?.animatedAvatarURL} fallback={me()?.displayName} frame={props.avatarFrame} />
+          <Avatar size={Math.round((props.effect ? 56 : 84) * (props.scale ?? 1))} src={me()?.animatedAvatarURL} fallback={me()?.displayName} frame={props.avatarFrame} />
         </div>
         <div class="who">
           <strong>{me()?.displayName ?? "gangio"}</strong>
@@ -152,6 +152,25 @@ const Show_ = styled("div", {
     "&[data-solo][data-pf]": { height: "calc(268px * var(--s))" },
     "&[data-pf] .card": { top: "calc(58px * var(--s))" },
     "&[data-pf]:not([data-solo])": { height: "calc(296px * var(--s))" },
+    // Reserve separate space for the entrance and the nameplate sample.
+    "&[data-effect]": {
+      width: "calc(524px * var(--s))", height: "calc(296px * var(--s))",
+      "& .card": {
+        top: "auto", bottom: 0, width: "calc(166.5px * var(--s))", height: "auto", aspectRatio: "9 / 16",
+      },
+      "& .banner": { height: "calc(76px * var(--s))" },
+      "& .av": { top: "calc(46px * var(--s))", left: "calc(14px * var(--s))" },
+      "& .who": {
+        padding: "calc(36px * var(--s)) calc(14px * var(--s)) 0",
+        "& strong, & > span": { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" },
+        "& strong": { fontSize: "calc(16px * var(--s))" },
+        "& > span": { fontSize: "calc(12px * var(--s))" },
+      },
+      "& .msg": { bottom: "14%", maxWidth: "calc(100% - 180px * var(--s))", gridTemplateColumns: "auto minmax(0, 1fr)", overflow: "hidden" },
+    },
+    "&[data-effect][data-pf] .card": { top: "auto", width: "calc(148.5px * var(--s))" },
+    "&[data-effect][data-solo] .card": { width: "100%" },
+    "&[data-effect][data-solo]": { width: "calc(180px * var(--s))", height: "calc(320px * var(--s))" },
     "& .card": {
       position: "absolute",
       left: 0,

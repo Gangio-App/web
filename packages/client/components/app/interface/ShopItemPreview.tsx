@@ -217,6 +217,7 @@ const MiniProfile = styled("span", {
       borderRadius: "999px",
       background: "rgba(255,255,255,0.24)",
     },
+    "&[data-fx-host][data-size]": { width: "30.375px", "&[data-size=md]": { width: "36px" }, "&[data-size=lg]": { width: "66.375px" }, boxSizing: "border-box", flex: "none", justifySelf: "center" },
     "&[data-size=sm]": { width: "54px", height: "54px", borderRadius: "12px" },
     "&[data-size=md]": { width: "86px", height: "64px", borderRadius: "12px", gap: "4px", paddingBlock: "6px" },
     "&[data-size=lg]": { width: "160px", height: "118px", borderRadius: "16px", gap: "8px", paddingBlock: "10px" },

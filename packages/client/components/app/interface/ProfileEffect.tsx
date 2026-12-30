@@ -6,7 +6,7 @@ import { styled } from "styled-system/jsx";
 import { type ProfileEffectInfo, profileEffectFor } from "@revolt/common/lib/gangio";
 import { EFFECTS, type Effect } from "@revolt/common/lib/profileEffects";
 
-// Admin-uploaded transparent clips fit the full profile, including the crest.
+const washes = new WeakMap<HTMLVideoElement, CanvasRenderingContext2D>();
 const videoEntrance: Effect = {
   duration: 6,
   async load(url) {
@@ -25,7 +25,27 @@ const videoEntrance: Effect = {
     if (t >= 6) { clip.pause(); return; }
     g.save();
     g.globalAlpha = Math.min(1, (6 - t) * 4);
-    g.drawImage(clip, -w / 4, -114, w * 1.5, h + 228);
+    const sw = clip.videoWidth, sh = clip.videoHeight;
+    const cover = Math.max(w / sw, h / sh);
+    // Keep the subject intact on wide profiles. Extend just the light and colour
+    // behind it using a tiny, smoothed sample of the same decoded frame.
+    const scale = Math.min(cover, 1.12 * Math.min(w / sw, h / sh));
+    if (cover > scale) {
+      let wash = washes.get(clip);
+      if (!wash) {
+        const buffer = document.createElement("canvas");
+        buffer.width = buffer.height = 24;
+        wash = buffer.getContext("2d")!;
+        washes.set(clip, wash);
+      }
+      wash.clearRect(0, 0, 24, 24);
+      wash.drawImage(clip, 0, 0, 24, 24);
+      g.save();
+      g.globalAlpha *= 0.55;
+      g.drawImage(wash.canvas, (w - sw * cover) / 2, (h - sh * cover) / 2, sw * cover, sh * cover);
+      g.restore();
+    }
+    g.drawImage(clip, (w - sw * scale) / 2, (h - sh * scale) / 2, sw * scale, sh * scale);
     g.restore();
   },
 };
@@ -34,8 +54,7 @@ const videoEntrance: Effect = {
 export const FX_ANCHOR = "data-fx-anchor";
 
 /**
- * Plays a profile effect over the box it sits in (a positioned box that
- * doesn't clip). It runs once when it appears, or again and again with `loop`.
+ * Plays a profile effect over the box it sits in (a positioned box). It runs once when it appears, or again and again with `loop`.
  */
 export function ProfileEffectOverlay(props: {
   userId?: string;
@@ -62,7 +81,10 @@ function Player(props: { info: ProfileEffectInfo; loop?: boolean; hover?: boolea
   let token = 0;
   let looping = !!props.loop;
   let activeClip: HTMLVideoElement | undefined;
+  let observer: ResizeObserver | undefined;
   function releaseClip() {
+    observer?.disconnect();
+    observer = undefined;
     activeClip?.pause();
     activeClip = undefined;
   }
@@ -70,8 +92,9 @@ function Player(props: { info: ProfileEffectInfo; loop?: boolean; hover?: boolea
   const reduced = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
   async function run() {
-    const effect = /^clip-[a-f0-9]+\.webm$/.test(props.info.key) ? videoEntrance : EFFECTS[props.info.key];
+    const effect = /\.webm$/i.test(props.info.key) ? videoEntrance : EFFECTS[props.info.key];
     if (!effect || !box.isConnected) return;
+    releaseClip();
     const mine = ++token;
     cancelAnimationFrame(raf);
     clearTimeout(loopTimer);
@@ -82,38 +105,42 @@ function Player(props: { info: ProfileEffectInfo; loop?: boolean; hover?: boolea
     }
     if (assets instanceof HTMLVideoElement) activeClip = assets;
 
-    const w = box.offsetWidth;
-    const h = box.offsetHeight;
-    if (!w || !h) return;
+    let w = 0, h = 0;
+    if (!box.offsetWidth || !box.offsetHeight) return releaseClip();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(w * 1.5 * dpr);
-    canvas.height = Math.round((h + 228) * dpr);
-
-    // land on the avatar if the card marks it, else a typical spot
-    const stage = box.closest("[data-fx-stage]") ?? box.parentElement;
-    const anchor = stage?.querySelector<HTMLElement>(`[${FX_ANCHOR}]`);
-    let ax = 75;
-    let ay = 140;
-    let ar = 46;
-    if (anchor) {
-      const a = anchor.getBoundingClientRect();
-      const b = box.getBoundingClientRect();
-      const scale = b.width / w || 1;
-      ax = (a.left + a.width / 2 - b.left) / scale;
-      ay = (a.top + a.height / 2 - b.top) / scale;
-      ar = a.width / scale / 2;
+    let ax = 75, ay = 140, ar = 46;
+    function measure() {
+      w = box.offsetWidth;
+      h = box.offsetHeight;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      const stage = box.closest("[data-fx-stage]") ?? box.parentElement;
+      const anchor = stage?.querySelector<HTMLElement>("[data-fx-anchor]");
+      if (anchor) {
+        const a = anchor.getBoundingClientRect();
+        const b = box.getBoundingClientRect();
+        const scale = b.width / w || 1;
+        ax = (a.left + a.width / 2 - b.left) / scale;
+        ay = (a.top + a.height / 2 - b.top) / scale;
+        ar = a.width / scale / 2;
+      }
     }
+    measure();
+    observer = new ResizeObserver(() => {
+      if (w !== box.offsetWidth || h !== box.offsetHeight) measure();
+    });
+    observer.observe(box);
 
     const g = canvas.getContext("2d")!;
     const start = performance.now();
     const step = (now: number) => {
       const t = (now - start) / 1000;
-      g.setTransform(dpr, 0, 0, dpr, w * 0.25 * dpr, 114 * dpr);
-      g.clearRect(-w * 0.25, -114, w * 1.5, h + 228);
-      effect.draw(g, { w, h, ax, ay, ar }, t, assets);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, w, h);
+      if (w && h) effect.draw(g, { w, h, ax, ay, ar }, t, assets);
       if (t < effect.duration) raf = requestAnimationFrame(step);
       else {
-        g.clearRect(-w * 0.25, -114, w * 1.5, h + 228);
+        g.clearRect(0, 0, w, h);
         releaseClip();
         if (looping && (props.hover || resourceMode() === "balanced")) loopTimer = setTimeout(run, 2200);
       }
@@ -166,12 +193,13 @@ const Box = styled("div", {
     inset: 0,
     zIndex: 6,
     pointerEvents: "none",
+    borderRadius: "inherit",
+    overflow: "hidden",
     "& canvas": {
       position: "absolute",
-      left: "-25%",
-      top: "-114px",
-      width: "150%",
-      height: "calc(100% + 228px)",
+      inset: 0,
+      width: "100%",
+      height: "100%",
       pointerEvents: "none",
     },
   },

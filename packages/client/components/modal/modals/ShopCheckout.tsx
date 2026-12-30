@@ -487,6 +487,7 @@ export function ShopItemModal(props: DialogProps & Modals & { type: "shop_item" 
 
         <div
           class="scene"
+          data-effect={props.item.type === "profile_effect" ? "" : undefined}
           data-room={room() ? "" : undefined}
           style={{ "--hero": room() ? "url('/rooms/view-lounge.webp')" : "url('/assets/web/genesis_page/genesis_page_header_bg.webp')" }}
         >
@@ -941,6 +942,11 @@ const Details = styled("div", {
       boxShadow: "0 24px 50px -20px rgba(0, 0, 0, 0.7)",
       animation: "gangioFadeUp 0.4s cubic-bezier(.22,1,.36,1) both",
     },
+    "& .scene[data-effect] .card": {
+      width: "min(244px, 42vh, 90%)", aspectRatio: "9 / 16", boxSizing: "border-box", flex: "none",
+      "& .banner": { borderRadius: "18px 18px 0 0" },
+      "& .name, & .handle": { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+    },
     "& .card .banner": {
       height: "84px",
       background: "linear-gradient(135deg, color-mix(in srgb, var(--md-sys-color-primary) 55%, #000), color-mix(in srgb, var(--md-sys-color-primary) 20%, #000))",
@@ -982,7 +988,9 @@ const Details = styled("div", {
       flexDirection: "column",
       height: "auto",
       "& .side": { flex: "none" },
-      "& .scene:not([data-room])": { display: "none" },
+      "& .scene:not([data-room]):not([data-effect])": { display: "none" },
+      "& .scene[data-effect]": { order: -1, flex: "none", paddingBlock: "14px" },
+      "& .scene[data-effect] .card": { width: "clamp(128px, 22vh, 184px)" },
       // your character comes first, the text below it
       "& .scene[data-room]": { order: -1, flex: "none", height: "min(300px, 38vh)" },
       maxHeight: "88vh",

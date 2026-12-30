@@ -931,18 +931,8 @@ export function UserProfileModal(
 
 const Stage = styled("div", { base: { position: "relative" } });
 
-// the entrance plays over the left column, the part that matches the small profile
 const Entrance = styled("div", {
-  base: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    width: "360px",
-    height: "100%",
-    zIndex: 6,
-    pointerEvents: "none",
-    "@media (max-width: 760px)": { width: "100%", height: "min(100%, 560px)" },
-  },
+  base: { position: "absolute", inset: 0, borderRadius: "16px", zIndex: 6, pointerEvents: "none" },
 });
 
 const ModalContainer = styled("div", {
