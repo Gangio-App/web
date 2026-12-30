@@ -32,11 +32,24 @@ export function ProfileFrameOverlay(props: {
             ...(props.inset ? { inset: props.inset, "border-radius": "16px" } : {}),
           }}
         >
-          <span class="edge" />
-          <img class="c tl" src={`${f.url}/corner.webp`} alt="" />
-          <img class="c tr" src={`${f.url}/corner.webp`} alt="" />
-          <img class="c bl" src={`${f.url}/corner.webp`} alt="" />
-          <img class="c br" src={`${f.url}/corner.webp`} alt="" />
+          <Show
+            when={/\/riftblade\/?$/.test(f.url)}
+            fallback={<>
+              <span class="edge" />
+              <img class="c tl" src={`${f.url}/corner.webp`} alt="" />
+              <img class="c tr" src={`${f.url}/corner.webp`} alt="" />
+              <img class="c bl" src={`${f.url}/corner.webp`} alt="" />
+              <img class="c br" src={`${f.url}/corner.webp`} alt="" />
+            </>}
+          >
+            {/* Keep the corners fixed and repeat whole edge sections between them. */}
+            <span style={{
+              position: "absolute",
+              inset: "calc(-28px * var(--pf))",
+              border: "calc(52px * var(--pf)) solid transparent",
+              "border-image": `url("${f.url}/edge.webp") 104 / 1 / 0 round`,
+            }} />
+          </Show>
           <Show when={!props.noCrest}>
             <img class="crest" src={`${f.url}/crest.webp`} alt="" />
           </Show>
