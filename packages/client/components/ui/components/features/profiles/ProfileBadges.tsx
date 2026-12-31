@@ -168,7 +168,9 @@ export function buildBadgeItems(user: User, ctx: BadgeBuildContext): BadgeInfo[]
     list.push({
       key: `d${badge.bit}`,
       // badge files are cached for a year: raise v when a picture is replaced
-      src: `/assets/badges/${badge.icon_name}?v=2`,
+      src: [1, 3, 5, 10, 25].includes(Number(badge.referral_threshold))
+        ? `/referral-stars/${badge.referral_threshold}.svg`
+        : `/assets/badges/${badge.icon_name}?v=2`,
       name: getBadgeName(badge),
       label: getBadgeName(badge),
       about: badge.description?.trim()

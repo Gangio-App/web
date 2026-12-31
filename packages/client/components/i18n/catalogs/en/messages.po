@@ -17787,3 +17787,54 @@ msgstr "Send messages on {goal} different days this week"
 #: src/interface/EarnCoins.tsx
 msgid "Join voice on {goal} different days this week"
 msgstr "Join voice on {goal} different days this week"
+
+msgid "Favorite GIFs"
+msgstr "Favorite GIFs"
+
+msgid "Star a GIF to save it here."
+msgstr "Star a GIF to save it here."
+
+msgid "Remove from favorites"
+msgstr "Remove from favorites"
+
+msgid "Add to favorites"
+msgstr "Add to favorites"
+
+msgid "System message"
+msgstr "System message"
+
+msgid "No roles"
+msgstr "No roles"
+
+msgid "Timed out"
+msgstr "Timed out"
+
+msgid "Server owner"
+msgstr "Server owner"
+
+msgid "Bot"
+msgstr "Bot"
+
+msgid "Search by name, role or ID"
+msgstr "Search by name, role or ID"
+
+msgid "Could not load members"
+msgstr "Could not load members"
+
+msgid "Earn 150 GC per verified invite and 200 GC for each star."
+msgstr "Earn 150 GC per verified invite and 200 GC for each star."
+
+msgid "Verified invites"
+msgstr "Verified invites"
+
+msgid "Star bonuses"
+msgstr "Star bonuses"
+
+msgid "All stars earned"
+msgstr "All stars earned"
+
+msgid "Stars unlock on sign-up. Coin rewards count verified invites only."
+msgstr "Stars unlock on sign-up. Coin rewards count verified invites only."
+
+msgid "Join me on Gangio!"
+msgstr "Join me on Gangio!"

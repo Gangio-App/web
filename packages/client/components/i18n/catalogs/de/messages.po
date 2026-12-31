@@ -15222,7 +15222,7 @@ msgstr ""
 
 #: src/interface/Shop.tsx
 msgid "Show more"
-msgstr ""
+msgstr "Mehr anzeigen"
 
 #: src/interface/Shop.tsx
 msgid "Your character wears these in 3D voice rooms. Things you hold are put away while you play 8-ball."
@@ -16854,3 +16854,54 @@ msgstr "Schreibe diese Woche an {goal} verschiedenen Tagen Nachrichten"
 #: src/interface/EarnCoins.tsx
 msgid "Join voice on {goal} different days this week"
 msgstr "Nimm diese Woche an {goal} verschiedenen Tagen am Sprachchat teil"
+
+msgid "Favorite GIFs"
+msgstr "GIF-Favoriten"
+
+msgid "Star a GIF to save it here."
+msgstr "Markiere ein GIF mit einem Stern, um es hier zu speichern."
+
+msgid "Remove from favorites"
+msgstr "Aus Favoriten entfernen"
+
+msgid "Add to favorites"
+msgstr "Zu Favoriten hinzufügen"
+
+msgid "System message"
+msgstr "Systemnachricht"
+
+msgid "No roles"
+msgstr "Ohne Rollen"
+
+msgid "Timed out"
+msgstr "In Auszeit"
+
+msgid "Server owner"
+msgstr "Serverinhaber"
+
+msgid "Bot"
+msgstr "Bot"
+
+msgid "Search by name, role or ID"
+msgstr "Nach Name, Rolle oder ID suchen"
+
+msgid "Could not load members"
+msgstr "Mitglieder konnten nicht geladen werden"
+
+msgid "Earn 150 GC per verified invite and 200 GC for each star."
+msgstr "Erhalte 150 GC pro bestätigter Einladung und 200 GC pro Stern."
+
+msgid "Verified invites"
+msgstr "Bestätigte Einladungen"
+
+msgid "Star bonuses"
+msgstr "Sternboni"
+
+msgid "All stars earned"
+msgstr "Alle Sterne verdient"
+
+msgid "Stars unlock on sign-up. Coin rewards count verified invites only."
+msgstr "Sterne gibt es bei der Registrierung. Für GC zählen nur bestätigte Einladungen."
+
+msgid "Join me on Gangio!"
+msgstr "Komm zu mir auf Gangio!"

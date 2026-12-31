@@ -106,7 +106,7 @@ export function MessageReplyPreview(props: Props) {
       <div class="message">
         <MessageReply message={props.message} noDecorations />
       </div>
-      <Show when={!props.self}>
+      <Show when={!props.self && !props.message?.systemMessage}>
         <button type="button" class="mention" aria-pressed={props.mention} onClick={() => props.toggle()}>
           <Symbol size={16}>alternate_email</Symbol>
           <Show when={props.mention} fallback={<Trans>Off</Trans>}>

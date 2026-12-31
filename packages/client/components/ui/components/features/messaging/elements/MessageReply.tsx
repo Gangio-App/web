@@ -12,6 +12,7 @@ import { renderSimpleMarkdown } from "@revolt/markdown";
 import { Avatar, typography } from "@revolt/ui/components/design";
 import { NonBreakingText } from "@revolt/ui/components/utils";
 
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import { Username } from "../../legacy";
 
 interface Props {
@@ -119,6 +120,12 @@ export function MessageReply(props: Props) {
   return (
     <Base noDecorations={props.noDecorations}>
       <Switch fallback={<Trans>Message not loaded, click to jump</Trans>}>
+        <Match when={props.message?.systemMessage}>
+          <div class={user()}>
+            <Symbol size={15} fill>info</Symbol>
+            <NonBreakingText><Trans>System message</Trans></NonBreakingText>
+          </div>
+        </Match>
         <Match when={props.message?.author?.relationship === "Blocked"}>
           <Trans>Blocked User</Trans>
         </Match>

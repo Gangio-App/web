@@ -15222,7 +15222,7 @@ msgstr ""
 
 #: src/interface/Shop.tsx
 msgid "Show more"
-msgstr ""
+msgstr "Показать ещё"
 
 #: src/interface/Shop.tsx
 msgid "Your character wears these in 3D voice rooms. Things you hold are put away while you play 8-ball."
@@ -16854,3 +16854,54 @@ msgstr "Отправляй сообщения в течение {goal} разн�
 #: src/interface/EarnCoins.tsx
 msgid "Join voice on {goal} different days this week"
 msgstr "Заходи в голосовой чат в течение {goal} разных дней на этой неделе"
+
+msgid "Favorite GIFs"
+msgstr "Избранные GIF"
+
+msgid "Star a GIF to save it here."
+msgstr "Отметьте GIF звёздочкой, чтобы сохранить его здесь."
+
+msgid "Remove from favorites"
+msgstr "Удалить из избранного"
+
+msgid "Add to favorites"
+msgstr "Добавить в избранное"
+
+msgid "System message"
+msgstr "Системное сообщение"
+
+msgid "No roles"
+msgstr "Без ролей"
+
+msgid "Timed out"
+msgstr "Тайм-аут"
+
+msgid "Server owner"
+msgstr "Владелец сервера"
+
+msgid "Bot"
+msgstr "Бот"
+
+msgid "Search by name, role or ID"
+msgstr "Поиск по имени, роли или ID"
+
+msgid "Could not load members"
+msgstr "Не удалось загрузить участников"
+
+msgid "Earn 150 GC per verified invite and 200 GC for each star."
+msgstr "Получайте 150 GC за каждое подтверждённое приглашение и 200 GC за каждую звезду."
+
+msgid "Verified invites"
+msgstr "Подтверждённые приглашения"
+
+msgid "Star bonuses"
+msgstr "Бонусы за звёзды"
+
+msgid "All stars earned"
+msgstr "Все звёзды получены"
+
+msgid "Stars unlock on sign-up. Coin rewards count verified invites only."
+msgstr "Звёзды открываются при регистрации друзей. Для наград в GC учитываются только подтверждённые приглашения."
+
+msgid "Join me on Gangio!"
+msgstr "Присоединяйся ко мне в Gangio!"

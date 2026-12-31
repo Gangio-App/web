@@ -26,7 +26,8 @@ import { ColouredText } from "@revolt/ui";
 
 import { SettingsConfiguration } from ".";
 import { ChannelPermissionsEditor } from "./channel/permissions/ChannelPermissionsEditor";
-import { ServerPreferences, Moderation, Audit } from "./server/Community";
+import { Moderation } from "./server/Moderation";
+import { ServerPreferences, Audit } from "./server/Community";
 import Overview from "./server/Overview";
 import { ServerBoost } from "./server/Boost";
 import { BoostPerks } from "./server/BoostPerks";

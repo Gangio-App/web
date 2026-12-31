@@ -1,8 +1,7 @@
 import { useClient } from "@revolt/client";
-import { useModals } from "@revolt/modal";
 import { useState } from "@revolt/state";
 import { useQuery } from "@tanstack/solid-query";
-import { For, Show, createMemo, createSignal } from "solid-js";
+import { For, Show, createSignal } from "solid-js";
 import type { Server } from "stoat.js";
 import { styled } from "styled-system/jsx";
 
@@ -332,94 +331,5 @@ export function Audit(props: Props) {
         </Show>
       </Box>
     </Show>
-  );
-}
-
-export function Moderation(props: Props) {
-  const client = useClient();
-  const { openModal } = useModals();
-  const [text, filter] = createSignal("");
-  const [limit, more] = createSignal(40);
-  const query = useQuery(() => ({
-    queryKey: ["moderation", props.server.id, client().user?.id],
-    queryFn: async () => {
-      await props.server.syncMembers();
-      return true;
-    },
-  }));
-  const members = createMemo(() =>
-    client().serverMembers.filter(
-      (m) =>
-        m.id.server === props.server.id &&
-        !!m.user &&
-        [m.id.user, m.user?.username, m.nickname].some((s) =>
-          s?.toLowerCase().includes(text()),
-        ),
-    ),
-  );
-  return (
-    <Box>
-      <strong>Members · {members().length}</strong>
-      <input
-        placeholder="Search username, nickname or ID"
-        onInput={(e) => {
-          filter(e.currentTarget.value.toLowerCase());
-          more(40);
-        }}
-      />
-      <Show when={query.isError}>
-        <button onClick={() => query.refetch()}>
-          Could not load members. Retry
-        </button>
-      </Show>
-      <For each={members().slice(0, limit())}>
-        {(m) => (
-          <article>
-            <span>
-              {m.nickname || m.user?.username}{" "}
-              <small>@{m.user?.username}</small>
-            </span>
-            <Show
-              when={
-                props.server.member &&
-                !m.user?.self &&
-                m.inferiorTo(props.server.member!)
-              }
-            >
-              <span>
-                <Show when={props.server.havePermission("TimeoutMembers")}>
-                  <button
-                    onClick={() =>
-                      openModal({ type: "timeout_member", member: m })
-                    }
-                  >
-                    Timeout
-                  </button>
-                </Show>
-                <Show when={props.server.havePermission("KickMembers")}>
-                  <button
-                    onClick={() =>
-                      openModal({ type: "kick_member", member: m })
-                    }
-                  >
-                    Kick
-                  </button>
-                </Show>
-                <Show when={props.server.havePermission("BanMembers")}>
-                  <button
-                    onClick={() => openModal({ type: "ban_member", member: m })}
-                  >
-                    Ban
-                  </button>
-                </Show>
-              </span>
-            </Show>
-          </article>
-        )}
-      </For>
-      <Show when={members().length > limit()}>
-        <button onClick={() => more((v) => v + 40)}>Show more</button>
-      </Show>
-    </Box>
   );
 }

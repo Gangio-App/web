@@ -33,7 +33,7 @@ export async function loadAndSwitchLocale(
             .messages;
 
     i18n.load({
-      [key]: data,
+      [key]: data === en ? en : { ...en, ...data },
     });
 
     i18n.activate(key);

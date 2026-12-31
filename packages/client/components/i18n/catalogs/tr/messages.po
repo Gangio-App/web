@@ -17657,3 +17657,57 @@ msgstr "Bu hafta {goal} farklı günde mesaj gönder"
 #: src/interface/EarnCoins.tsx
 msgid "Join voice on {goal} different days this week"
 msgstr "Bu hafta {goal} farklı günde sesli sohbete katıl"
+
+msgid "Favorite GIFs"
+msgstr "Favori GIF’ler"
+
+msgid "Star a GIF to save it here."
+msgstr "Buraya kaydetmek için GIF’in yıldızına dokun."
+
+msgid "Remove from favorites"
+msgstr "Favorilerden çıkar"
+
+msgid "Add to favorites"
+msgstr "Favorilere ekle"
+
+msgid "System message"
+msgstr "Sistem mesajı"
+
+msgid "No roles"
+msgstr "Rolü yok"
+
+msgid "Timed out"
+msgstr "Susturulanlar"
+
+msgid "Server owner"
+msgstr "Sunucu sahibi"
+
+msgid "Bot"
+msgstr "Bot"
+
+msgid "Search by name, role or ID"
+msgstr "Ad, rol veya kimlikle ara"
+
+msgid "Could not load members"
+msgstr "Üyeler yüklenemedi"
+
+msgid "Earn 150 GC per verified invite and 200 GC for each star."
+msgstr "Doğrulanan her davet için 150 GC, her yıldız için 200 GC kazan."
+
+msgid "Verified invites"
+msgstr "Doğrulanan davetler"
+
+msgid "Star bonuses"
+msgstr "Yıldız ödülleri"
+
+msgid "All stars earned"
+msgstr "Tüm yıldızları kazandın"
+
+msgid "Stars unlock on sign-up. Coin rewards count verified invites only."
+msgstr "Arkadaşların kaydolunca yıldız kazanırsın. GC ödüllerinde yalnızca doğrulanan davetler sayılır."
+
+msgid "Join me on Gangio!"
+msgstr "Gangio’da bana katıl!"
+
+msgid "Show more"
+msgstr "Daha fazla göster"
