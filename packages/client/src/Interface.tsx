@@ -292,6 +292,19 @@ const Interface = (props: { children: JSX.Element }) => {
             <PolicyNotice />
             <MobileMenu.Provider value={{ mobile, open: () => setBrowsing(true), members, setMembers }}>
             <Layout
+              on:contextmenu={(event) => {
+                const target = event.target;
+                // Keep the browser's editing commands in fields without an app menu.
+                if (
+                  target instanceof HTMLInputElement ||
+                  target instanceof HTMLTextAreaElement ||
+                  (target instanceof HTMLElement && target.isContentEditable)
+                ) {
+                  return;
+                }
+
+                event.preventDefault();
+              }}
               onTouchStart={e => {
                 const touch=e.touches[0];
                 edge=mobile() && e.touches.length===1 && touch.clientX<28 && !browsing()
