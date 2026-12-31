@@ -365,11 +365,7 @@ export function UserProfileModal(
       padding={0}
       wide
     >
-      <Stage data-fx-stage="">
-      {/* outside the card, which clips: entrances reach a little past its edges */}
-      <Show when={!limited()}><Entrance>
-        <ProfileEffectOverlay userId={props.user.id} />
-      </Entrance></Show>
+      <Stage>
       <ModalContainer>
         <Show when={privateProfileFor(props.user)}>
           <PrivateStrip>
@@ -390,7 +386,7 @@ export function UserProfileModal(
 
         <Columns>
         {/* LEFT PANEL */}
-        <div style={{ position: "relative", display: "flex", "flex-shrink": 0 }}>
+        <div data-fx-stage="" style={{ position: "relative", display: "flex", "flex-shrink": 0 }}>
         <LeftPanel style={{"background-image":paintGradient(details()?.gradient)}}>
           <CustomBanner
             data-empty={!limited() && profileQuery.data?.animatedBannerURL ? undefined : ""}
@@ -640,6 +636,9 @@ export function UserProfileModal(
             </Show>
           </LeftContent>
         </LeftPanel>
+        <Show when={!limited()}>
+          <ProfileEffectOverlay userId={props.user.id} />
+        </Show>
         </div>
 
         {/* RIGHT PANEL */}
@@ -930,10 +929,6 @@ export function UserProfileModal(
 // ===== Styled Components =====
 
 const Stage = styled("div", { base: { position: "relative" } });
-
-const Entrance = styled("div", {
-  base: { position: "absolute", inset: 0, borderRadius: "16px", zIndex: 6, pointerEvents: "none" },
-});
 
 const ModalContainer = styled("div", {
   base: {
