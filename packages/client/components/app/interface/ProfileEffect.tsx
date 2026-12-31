@@ -25,7 +25,11 @@ const videoEntrance: Effect = {
     if (t >= 6) { clip.pause(); return; }
     g.save();
     g.globalAlpha = Math.min(1, (6 - t) * 4);
-    const sw = clip.videoWidth, sh = clip.videoHeight;
+    // Gangio exports leave transparent space around a 380 × 660 card for
+    // flying particles. Size to the card, not the padded 570 × 888 stage.
+    const padded = clip.videoWidth === 570 && clip.videoHeight === 888;
+    const sx = padded ? 95 : 0, sy = padded ? 114 : 0;
+    const sw = clip.videoWidth - 2 * sx, sh = clip.videoHeight - 2 * sy;
     const cover = Math.max(w / sw, h / sh);
     // Keep the subject intact on wide profiles. Extend just the light and colour
     // behind it using a tiny, smoothed sample of the same decoded frame.
@@ -39,13 +43,13 @@ const videoEntrance: Effect = {
         washes.set(clip, wash);
       }
       wash.clearRect(0, 0, 24, 24);
-      wash.drawImage(clip, 0, 0, 24, 24);
+      wash.drawImage(clip, sx, sy, sw, sh, 0, 0, 24, 24);
       g.save();
       g.globalAlpha *= 0.55;
       g.drawImage(wash.canvas, (w - sw * cover) / 2, (h - sh * cover) / 2, sw * cover, sh * cover);
       g.restore();
     }
-    g.drawImage(clip, (w - sw * scale) / 2, (h - sh * scale) / 2, sw * scale, sh * scale);
+    g.drawImage(clip, sx, sy, sw, sh, (w - sw * scale) / 2, (h - sh * scale) / 2, sw * scale, sh * scale);
     g.restore();
   },
 };
@@ -105,14 +109,21 @@ function Player(props: { info: ProfileEffectInfo; loop?: boolean; hover?: boolea
     }
     if (assets instanceof HTMLVideoElement) activeClip = assets;
 
-    let w = 0, h = 0;
+    // The dragon flies through both side margins. Keep those pixels on the
+    // preview canvas while the painted backdrop stays aligned to the card.
+    const flight = props.info.flight && activeClip?.videoWidth === 570 && activeClip.videoHeight === 888;
+    let w = 0, h = 0, margin = 0;
     if (!box.offsetWidth || !box.offsetHeight) return releaseClip();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     let ax = 75, ay = 140, ar = 46;
     function measure() {
       w = box.offsetWidth;
       h = box.offsetHeight;
-      canvas.width = Math.round(w * dpr);
+      margin = flight && Math.abs(w / h - 9 / 16) < 0.02 ? w / 4 : 0;
+      box.style.overflow = margin ? "visible" : "hidden";
+      canvas.style.width = margin ? "150%" : "100%";
+      canvas.style.left = margin ? "-25%" : "0";
+      canvas.width = Math.round((w + 2 * margin) * dpr);
       canvas.height = Math.round(h * dpr);
       const stage = box.closest("[data-fx-stage]") ?? box.parentElement;
       const anchor = stage?.querySelector<HTMLElement>("[data-fx-anchor]");
@@ -136,11 +147,15 @@ function Player(props: { info: ProfileEffectInfo; loop?: boolean; hover?: boolea
     const step = (now: number) => {
       const t = (now - start) / 1000;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      g.clearRect(0, 0, w, h);
-      if (w && h) effect.draw(g, { w, h, ax, ay, ar }, t, assets);
+      g.clearRect(0, 0, w + 2 * margin, h);
+      if (margin && activeClip && activeClip.readyState >= 2 && !activeClip.ended) {
+        const scale = h / 660;
+        const width = 570 * scale;
+        g.drawImage(activeClip, 0, 114, 570, 660, (w + 2 * margin - width) / 2, 0, width, h);
+      } else if (w && h) effect.draw(g, { w, h, ax, ay, ar }, t, assets);
       if (t < effect.duration) raf = requestAnimationFrame(step);
       else {
-        g.clearRect(0, 0, w, h);
+        g.clearRect(0, 0, w + 2 * margin, h);
         releaseClip();
         if (looping && (props.hover || resourceMode() === "balanced")) loopTimer = setTimeout(run, 2200);
       }

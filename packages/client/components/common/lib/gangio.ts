@@ -301,6 +301,8 @@ export function setLocalProfileFrame(userId: string, frame?: ProfileFrame) {
 // ---------- Profile effects: an animation played over a profile card ----------
 
 export interface ProfileEffectInfo {
+  /** Preserve the flight path outside the portrait in Dragon Hoard previews. */
+  flight?: boolean;
   /** which animation (see profileEffects.ts) */
   key: string;
   /** folder with the animation's frames, if it has any */
@@ -316,7 +318,7 @@ export const profileEffectFor = (userId?: string) => (userId ? peffects()[userId
 export const profileEffectOf = (item?: ShopItem | null): ProfileEffectInfo | undefined => {
   if (item?.type !== "profile_effect" || !item.image) return undefined;
   const key = item.image.split("/").filter(Boolean).pop() ?? "";
-  return { key, url: `/shop-assets/profile-effects/${key}` };
+  return { key, flight: /dragon[\s_-]*hoard/i.test([item.collection, item.name, item.id].join(" ")), url: `/shop-assets/profile-effects/${key}` };
 };
 
 /** A still picture of an effect for tiles, if it has one */
