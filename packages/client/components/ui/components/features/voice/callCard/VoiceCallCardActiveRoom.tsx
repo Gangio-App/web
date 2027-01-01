@@ -1219,6 +1219,47 @@ function ScreenshareTile() {
   });
 
   createEffect(() => {
+    // Fit the call dock to the visible share, excluding letterboxing and the
+    // participant strip. Only the focused share owns the room footer.
+    const tile = videoRef;
+    if (!tile || stopped() || isFullscreen() || !tile.closest("[data-focused-call] .main")) return;
+    const host = tile.closest<HTMLElement>("[data-call-room]");
+    if (!host) return;
+    function alignDock() {
+      if (!host || !tile) return;
+      const bounds = host.getBoundingClientRect();
+      const rect = tile.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const video = tile.querySelector("video");
+      const ratio = video?.videoWidth && video.videoHeight
+        ? video.videoWidth / video.videoHeight : rect.width / rect.height;
+      const width = Math.min(rect.width, rect.height * ratio);
+      const height = Math.min(rect.height, rect.width / ratio);
+      const bottom = bounds.bottom - rect.bottom + (rect.height - height) / 2;
+      host.style.setProperty("--live-bottom", bottom + "px");
+      host.style.setProperty("--live-inset", Math.max(0,(bounds.width-width)/2) + "px");
+      tile.style.setProperty("--video-y", (rect.height-height)/2 + "px");
+      tile.style.setProperty("--video-x", (rect.width-width)/2 + "px");
+      host.toggleAttribute("data-compact-stream", width < 680);
+    }
+    const observer = new ResizeObserver(alignDock);
+    observer.observe(tile);
+    observer.observe(host);
+    observer.observe(tile.closest(".main")!);
+    tile.addEventListener("resize", alignDock, true);
+    alignDock();
+    onCleanup(() => {
+      observer.disconnect();
+      tile.removeEventListener("resize", alignDock, true);
+      host.style.removeProperty("--live-bottom");
+      host.style.removeProperty("--live-inset");
+      tile.style.removeProperty("--video-y");
+      tile.style.removeProperty("--video-x");
+      host.removeAttribute("data-compact-stream");
+    });
+  });
+
+  createEffect(() => {
     if (!isOwnShare()) return;
     const video = videoRef?.querySelector("video");
     if (!video) return;
