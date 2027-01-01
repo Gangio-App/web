@@ -6,6 +6,7 @@ import { GangCoin } from "@revolt/app/interface/GangCoin";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import { saveGradient, type ProfileDetails, type ProfileGradient } from "@revolt/common/lib/gangio";
 import { RowButton } from "../../_layout/Rows";
+import { ThemePicker } from "./ThemePicker";
 import "./themeEditor.css";
 
 export const themePresets: ProfileGradient[] = [
@@ -25,6 +26,7 @@ export function ThemeEditor(props: {
   const [error,setError] = createSignal(false);
   const [saved,setSaved] = createSignal(false);
   const [confirmation,setConfirmation] = createSignal("");
+  const [editing,setEditing] = createSignal<number>();
   const theme = () => props.details?.theme;
   const owned = () => theme()?.colors;
   const pair = () => props.draft ?? props.details?.gradient ?? owned() ?? themePresets[0];
@@ -38,6 +40,7 @@ export function ThemeEditor(props: {
   }
   async function save() {
     if (!props.details || !changed() || busy()) return;
+    setEditing(undefined);
     if (price() && !confirming()) { setConfirmation(quote()); return; }
     setBusy(true);
     setError(false);
@@ -55,9 +58,6 @@ export function ThemeEditor(props: {
     } finally { setBusy(false); setConfirmation(""); }
   }
   return <section class="theme-editor">
-    <Show when={!owned()}>
-      <img class="theme-art" src="/profile-themes.webp" alt={t`Profile themes`} />
-    </Show>
     <h3>{t`Profile themes`}</h3>
     <Show when={!owned()}><p>{t`Preview for free. Unlock includes your first theme.`}</p></Show>
     <div class="theme-prices">
@@ -69,39 +69,46 @@ export function ThemeEditor(props: {
         <For each={themePresets}>{colors=>{
           const active=()=>selected()?.join()===colors.join();
           return <button type="button" aria-label={colors.join(" / ")} aria-pressed={active()}
-            style={{background:"linear-gradient(145deg,"+colors.join()+")"}} onClick={()=>choose(colors)}>
+            style={{background:"linear-gradient(145deg,"+colors.join()+")"}} onClick={()=>{setEditing(undefined); choose(colors);}}>
             <Show when={active()}><Symbol size={20}>check</Symbol></Show>
           </button>;
         }}</For>
       </div>
       <div class="theme-colors">
         <For each={[0,1]}>{index=>
-          <label>
+          <button type="button" aria-expanded={editing()===index}
+            onClick={()=>setEditing(editing()===index ? undefined : index)}>
             <span>{index ? t`Bottom color` : t`Top color`}</span>
-            <span><i style={{background:pair()[index]}}/>{pair()[index].toUpperCase()}</span>
-            <input type="color" value={pair()[index]} onInput={e=>{
-              const next:ProfileGradient=[...pair()];
-              next[index]=e.currentTarget.value; choose(next);
-            }}/>
-          </label>
+            <span><i style={{background:pair()[index]}}/>{pair()[index].toUpperCase()}
+              <Symbol size={18}>{editing()===index ? "expand_less" : "expand_more"}</Symbol>
+            </span>
+          </button>
         }</For>
       </div>
+      <Show keyed when={editing() === 0 ? "top" : editing() === 1 ? "bottom" : undefined}>{stop=>
+        <ThemePicker initial={pair()[stop==="top" ? 0 : 1]} label={stop==="top" ? t`Top color` : t`Bottom color`}
+          close={()=>setEditing(undefined)} change={hex=>{
+            const next:ProfileGradient=[...pair()];
+            next[stop==="top" ? 0 : 1]=hex;
+            choose(next);
+          }}/>
+      }</Show>
       <Show when={confirming()}>
         <p role="status">{t`Confirm purchase`} · {pair().join(" → ")} </p>
       </Show>
       <div class="theme-actions">
         <Show when={changed()} fallback={
           <Show when={props.details?.gradient || owned()}>
-            <RowButton type="button" onClick={()=>choose(props.details?.gradient ? null : owned())}>
+            <RowButton type="button" onClick={()=>{setEditing(undefined); choose(props.details?.gradient ? null : owned());}}>
               {props.details?.gradient ? t`Remove` : t`Restore theme`}
             </RowButton>
           </Show>
         }>
-          <RowButton type="button" onClick={()=>choose(undefined)}>{t`Cancel`}</RowButton>
+          <RowButton type="button" onClick={()=>{setEditing(undefined); choose(undefined);}}>{t`Cancel`}</RowButton>
           <Show when={price() <= props.balance} fallback={
             <RowButton type="button" data-kind="primary" onClick={props.buy}>{t`Buy Gang Coins`}</RowButton>
           }>
-            <RowButton type="button" data-kind="primary" onClick={save}>
+            <RowButton type="button" data-kind={confirming() ? "confirm" : "primary"} onClick={save}>
               {confirming() ? t`Confirm` : price() === 1000 ? t`Unlock` : t`Save`}
               <Show when={price() > 0}><GangCoin size={16}/>{price().toLocaleString()}</Show>
             </RowButton>

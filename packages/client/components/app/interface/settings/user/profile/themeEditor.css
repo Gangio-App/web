@@ -1,6 +1,5 @@
 .theme-editor {
   display:grid;gap:12px;min-width:0;
-  & .theme-art {width:100%;max-height:250px;object-fit:contain;background:#1a082c;border-radius:16px}
   & h3 {font-size:20px;font-weight:800;letter-spacing:-.03em}
   & p {font-size:14px;line-height:1.45;color:var(--md-sys-color-on-surface-variant)}
   & [role=alert] {color:var(--md-sys-color-error)}
@@ -13,11 +12,21 @@
   & .theme-presets button:hover {transform:translateY(-2px)}
   & .theme-presets button[aria-pressed=true] {outline:2px solid var(--md-sys-color-primary);outline-offset:2px}
   & .theme-colors {display:flex;flex-wrap:wrap;gap:10px}
-  & label {flex:1;display:grid;gap:7px;position:relative;font-size:13px;font-weight:600}
-  & label span:nth-child(2) {border-radius:10px;background:var(--md-sys-color-surface-container-highest);padding:10px;display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
-  & label:focus-within span:nth-child(2) {outline:2px solid var(--md-sys-color-primary)}
+  & .theme-colors button {flex:1;display:grid;gap:7px;text-align:left;color:inherit;cursor:pointer;font-size:13px;font-weight:600}
+  & .theme-colors button span:nth-child(2) {border-radius:10px;background:var(--md-sys-color-surface-container-highest);padding:10px;display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+  & .theme-colors button[aria-expanded=true] span:nth-child(2), & .theme-picker :focus-visible {outline:2px solid var(--md-sys-color-primary);outline-offset:2px}
   & i {width:22px;height:22px;border-radius:7px;box-shadow:inset 0 0 0 1px #ffffff30}
-  & input {position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+  & .theme-picker {display:grid;gap:14px;padding:12px;border-radius:14px;background:var(--md-sys-color-surface-container-low);border:1px solid var(--gangio-divider)}
+  & .shade {height:132px;border-radius:10px;position:relative;cursor:crosshair;touch-action:none;background-image:linear-gradient(transparent,#000),linear-gradient(90deg,white,transparent)}
+  & .shade span {position:absolute;width:16px;height:16px;border:2px solid white;box-shadow:0 1px 5px #0009;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+  & .hue {appearance:none;width:100%;height:12px;cursor:pointer;border-radius:10px;background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+  & .hue::-webkit-slider-thumb {appearance:none;width:18px;height:18px;background:transparent;border:3px solid white;box-shadow:0 1px 4px #0009;border-radius:50%}
+  & .hue::-moz-range-thumb {background:transparent;border:3px solid white;box-shadow:0 1px 4px #0009;border-radius:50%}
+  & .picker-tools {display:flex;gap:10px;align-items:center}
+  & .picker-tools input {min-width:0;flex:1;background:var(--md-sys-color-surface-container-highest);color:inherit;border-radius:9px;padding:8px 10px;font:600 14px monospace}
+  & .picker-tools button {display:grid;place-items:center;cursor:pointer;border-radius:10px;height:34px;width:36px}
+  & .theme-actions button[data-kind=confirm], & .picker-tools button {background:#42dda2;color:#062e23}
+  & .theme-actions button[data-kind=confirm]:hover, & .picker-tools button:hover {background:#69ebba}
   & .theme-actions {justify-content:flex-end}
   & .theme-actions:empty {display:none}
 }
