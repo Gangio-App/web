@@ -259,7 +259,21 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
         </Show>
       </Area>
 
-      <footer data-call-footer="" data-hud="">
+      <CallFooter channel={channel()} chat={props.chat} chess={chessOpen()} toggleMode={()=>{
+        if (chessOpen()) { setChessOpen(false); setRoomView(false); }
+        else setRoomView(!roomView());
+      }}/>
+    </Room>
+  );
+}
+
+function CallFooter(props: {
+  channel?: Channel; chat?: StageChat; chess?: boolean; fullscreen?: boolean; toggleMode: () => void;
+}) {
+  const { t } = useLingui();
+  return (
+      <footer data-call-footer="" data-hud="" data-stream-hud={props.fullscreen ? "" : undefined}
+        onDblClick={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()}>
         <div class="call-start">
         <Show when={props.chat}>
           {(chat) => (
@@ -283,20 +297,16 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
           <VoiceCallCardActions size="sm" />
         </Controls>
         <div class="call-end">
-          <Show when={channel()?.server}>
-            <button type="button" class="view-mode" aria-pressed={roomView() && !chessOpen()}
-              data-view-tip="" aria-label={chessOpen() || roomView() ? t`Back to grid` : t`Enter 3D Room`}
-              onClick={() => {
-                if (chessOpen()) { setChessOpen(false); setRoomView(false); }
-                else setRoomView(!roomView());
-              }}>
-              <Symbol size={20}>{roomView() || chessOpen() ? "grid_view" : "view_in_ar"}</Symbol>
-              <span class="view-label">{roomView() || chessOpen() ? t`Grid` : t`3D Room`}</span>
+          <Show when={props.channel?.server}>
+            <button type="button" class="view-mode" aria-pressed={roomView() && !props.chess}
+              data-view-tip="" aria-label={props.chess || roomView() ? t`Back to grid` : t`Enter 3D Room`}
+              onClick={props.toggleMode}>
+              <Symbol size={20}>{roomView() || props.chess ? "grid_view" : "view_in_ar"}</Symbol>
+              <span class="view-label">{roomView() || props.chess ? t`Grid` : t`3D Room`}</span>
             </button>
           </Show>
         </div>
       </footer>
-    </Room>
   );
 }
 
@@ -1225,13 +1235,17 @@ function ScreenshareTile() {
     // Fit the call dock to the visible share, excluding letterboxing and the
     // participant strip. Only the focused share owns the room footer.
     const tile = videoRef;
-    if (!tile || stopped() || isFullscreen() || !tile.closest("[data-focused-call] .main")) return;
-    const host = tile.closest<HTMLElement>("[data-call-room]");
+    if (!tile || stopped()) return;
+    const full = isFullscreen();
+    const stage = tile.closest("[data-focused-call] .main");
+    if (!full && !stage) return;
+    const surface = tile.firstElementChild as HTMLElement;
+    const host = full ? surface : tile.closest<HTMLElement>("[data-call-room]");
     if (!host) return;
     function alignDock() {
       if (!host || !tile) return;
       const bounds = host.getBoundingClientRect();
-      const rect = tile.getBoundingClientRect();
+      const rect = surface.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const video = tile.querySelector("video");
       const ratio = video?.videoWidth && video.videoHeight
@@ -1248,7 +1262,8 @@ function ScreenshareTile() {
     const observer = new ResizeObserver(alignDock);
     observer.observe(tile);
     observer.observe(host);
-    observer.observe(tile.closest(".main")!);
+    observer.observe(surface);
+    if (stage) observer.observe(stage);
     tile.addEventListener("resize", alignDock, true);
     alignDock();
     onCleanup(() => {
@@ -1490,44 +1505,12 @@ function ScreenshareTile() {
         </Overlay>
 
         <Show when={isFullscreen()}>
-          <div
-            class="top-controls"
-            data-dock="" data-stream-hud=""
-            style={{
-              position: "absolute",
-              bottom: "16px",
-              left: "16px",
-              display: "flex",
-              "z-index": 40,
-              transition: "opacity 0.3s ease",
-            }}
-          >
-            <PillButton
-              type="button"
-              data-on={isChatOpen() ? "" : undefined}
-              onClick={() => setIsChatOpen(!isChatOpen())}
-              aria-label={isChatOpen() ? t`Hide chat` : t`Show chat`}
-              data-view-tip=""
-            >
-              <Symbol size={18}>{isChatOpen() ? "right_panel_close" : "chat"}</Symbol>
-            </PillButton>
-          </div>
-
-          <div
-            class="controls-container"
-            data-dock="" data-stream-hud=""
-            style={{
-              position: "absolute",
-              bottom: "16px",
-              left: "50%",
-              transform: "translateX(-50%)",
-              display: "flex",
-              "z-index": 20,
-              transition: "opacity 0.3s ease",
-            }}
-          >
-            <VoiceCallCardActions size="sm" />
-          </div>
+          <CallFooter fullscreen channel={voice.channel()}
+            chat={{ open: isChatOpen, toggle: () => setIsChatOpen(v=>!v) }}
+            toggleMode={async () => {
+              if (document.fullscreenElement) await document.exitFullscreen();
+              setRoomView(true);
+            }}/>
         </Show>
       </div>
 
