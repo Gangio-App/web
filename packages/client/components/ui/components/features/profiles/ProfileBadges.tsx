@@ -269,14 +269,15 @@ export function ProfileBadges(props: { user: User; compact?: boolean; limit?: nu
 
   const open = (key: string) => {
     const list = items();
+    const self = props.user.self;
     const owner = props.user.displayName ?? props.user.username;
     props.onOpen?.();
     // after this click has finished, so closing the card doesn't take the sheet with it
-    setTimeout(() => openModal({ type: "badges", owner, items: list, selected: key }), 0);
+    setTimeout(() => openModal(self ? { type: "badge_settings", selected: key } : { type: "badges", owner, items: list, selected: key }), 0);
   };
 
   const content = (
-    <BadgeRow data-limited={props.limit || undefined}>
+    <BadgeRow data-compact={props.compact || undefined} data-limited={props.limit || undefined}>
       {/* Index, not For: the list is rebuilt whenever the user updates, and
           recreating the buttons made an open tooltip flicker */}
       <Index each={props.limit ? items().slice(0, props.limit) : items()}>
@@ -359,10 +360,15 @@ const BadgeRow = styled("div", {
       display: "flex",
       borderRadius: "6px",
     },
-    "&[data-limited] button": {
-      padding: "4px", transition: "background-color .15s",
-      "&:is(:hover,:focus-visible)": { backgroundColor: "color-mix(in srgb, currentColor 12%, transparent)" },
+    "&[data-compact]": {
+      width: "fit-content", maxWidth: "100%", borderRadius: "10px",
+      transition: "background-color .15s, box-shadow .15s",
+      "&:is(:hover,:has(:focus-visible))": {
+        backgroundColor: "color-mix(in srgb, currentColor 10%, transparent)",
+        boxShadow: "0 0 0 3px color-mix(in srgb, currentColor 10%, transparent)",
+      },
     },
+    "&[data-limited] button": { padding: "4px" },
     // the image grows, not the button, so the hover area stays put
     "& button > *": { transition: "transform 0.2s cubic-bezier(.34,1.56,.64,1)" },
     "& button:hover > *": { transform: "scale(1.18) translateY(-1px)" },

@@ -1,3 +1,6 @@
+import { badgePrefsFor, saveBadgePrefs } from "@revolt/ui/components/features/profiles/ProfileBadges";
+import { RowButton } from "@revolt/app/interface/settings/_layout/Rows";
+import { useState } from "@revolt/state";
 import {StreamProgress} from "@revolt/common/lib/StreamBadge";
 import { GiftProgress } from "@revolt/common/lib/ProfileDetails";
 import { For, Show, createSignal } from "solid-js";
@@ -49,7 +52,7 @@ const BADGE = "167, 139, 250";
  * large on the left with the rest underneath, what it's for on the right and,
  * for the Server booster badge, the tier ladder.
  */
-export function BadgesModal(props: DialogProps & Modals & { type: "badges" }) {
+export function BadgesModal(props: DialogProps & Modals & { type: "badges"; editable?: boolean }) {
   const { t } = useLingui();
   const [selected, setSelected] = createSignal(props.selected);
   const badge = () => props.items.find((i) => i.key === selected()) ?? props.items[0];
@@ -67,6 +70,41 @@ export function BadgesModal(props: DialogProps & Modals & { type: "badges" }) {
   const step = () => (badge()?.months !== undefined ? boosterStep(badge()!.months!) : -1);
   const next = () => (step() >= 0 ? BOOSTER_STEPS[step() + 1] : undefined);
   const client = useClient();
+  const state = useState();
+  const me = () => client().user?.id;
+  const prefs = () => props.editable ? badgePrefsFor(me()) : undefined;
+  const [saving,setSaving] = createSignal(false);
+  const [failed,setFailed] = createSignal(false);
+  const [dragging,setDragging] = createSignal("");
+  const [target,setTarget] = createSignal("");
+  const hidden = (key:string) => !!prefs()?.hidden.includes(key);
+  const position = () => props.items.findIndex(item => item.key === badge()?.key);
+  const locked = () => !prefs() || saving();
+  async function persist(order:string[], hide:string[]) {
+    const id = me();
+    if (!props.editable || !id || locked()) return;
+    setSaving(true);
+    setFailed(false);
+    try {
+      await saveBadgePrefs(state.auth.getSession()?.token,id,{order,hidden:hide});
+    } catch { setFailed(true); }
+    finally { setSaving(false); }
+  }
+  function toggle() {
+    const key = badge()?.key, pref = prefs();
+    if (!key || !pref) return;
+    void persist(pref.order,hidden(key) ? pref.hidden.filter(k => k !== key) : [...pref.hidden,key]);
+  }
+  function move(key:string, to:number) {
+    const order = props.items.map(item => item.key);
+    const from = order.indexOf(key);
+    if (locked() || from < 0 || from === to || to < 0 || to >= order.length) return;
+    order.splice(from,1);
+    order.splice(to,0,key);
+    setSelected(key);
+    void persist([...order,...prefs()!.order.filter(k=>!order.includes(k))],prefs()!.hidden);
+  }
+  function endDrag() { setDragging(""); setTarget(""); }
   const navigate = useNavigate();
   const tierOf = useGenesisTier();
   const tierName = useGenesisTierName();
@@ -121,20 +159,40 @@ export function BadgesModal(props: DialogProps & Modals & { type: "badges" }) {
                   <h2>{b().name}</h2>
                   <p>{b().label}</p>
                 </div>
-                <Show when={props.items.length > 1}>
+                <Show when={props.editable || props.items.length > 1}>
                   <div class="others">
-                    <span>{t`${props.owner}'s badges`}</span>
+                    <span>{props.editable ? t`Your badges` : t`${props.owner}'s badges`}</span>
                     <div class="grid">
                       <For each={props.items}>
                         {(item) => (
                           <button
                             type="button"
-                            aria-label={item.name}
+                            aria-label={hidden(item.key) ? t`Show ${item.name} on profile` : item.name}
+                            aria-pressed={item.key===b().key}
+                            draggable={!!props.editable && !locked()}
+                            data-hidden={hidden(item.key) ? "" : undefined}
+                            data-drop={target() === item.key ? "" : undefined}
+                            onDragStart={e=>{
+                              if (!props.editable || locked()) {e.preventDefault();return;}
+                              setDragging(item.key);
+                              e.dataTransfer?.setData("text/plain",item.key);
+                            }}
+                            onDragOver={e=>{
+                              if (dragging()) {e.preventDefault();setTarget(item.key);}
+                            }}
+                            onDrop={e=>{
+                              if (!dragging()) return;
+                              e.preventDefault();
+                              move(dragging(),props.items.indexOf(item));
+                              endDrag();
+                            }}
+                            onDragEnd={endDrag}
                             use:floating={{ tooltip: { placement: "top", content: item.name } }}
                             data-active={item.key === b().key ? "" : undefined}
                             onClick={() => setSelected(item.key)}
                           >
                             {art(item, 30)}
+                            <Show when={hidden(item.key)}><i><Symbol size={13}>visibility_off</Symbol></i></Show>
                           </button>
                         )}
                       </For>
@@ -148,6 +206,27 @@ export function BadgesModal(props: DialogProps & Modals & { type: "badges" }) {
                   <Symbol size={18}>close</Symbol>
                 </button>
 
+                <Show when={props.editable}>
+                  <div class="manage">
+                    <div class="move-controls">
+                      <RowButton type="button" disabled={locked()} onClick={toggle}
+                        aria-label={hidden(b().key) ? t`Show ${b().name} on profile` : t`Hide ${b().name} on profile`}>
+                        <Symbol size={17}>{hidden(b().key) ? "visibility" : "visibility_off"}</Symbol>
+                        {hidden(b().key) ? t`Show ${b().name} on profile` : t`Hide`}
+                      </RowButton>
+                      <RowButton type="button" disabled={locked() || position() <= 0}
+                        title={t`Move ${b().name} earlier`} aria-label={t`Move ${b().name} earlier`} onClick={()=>move(b().key,position()-1)}>
+                        <Symbol size={18}>arrow_back</Symbol>
+                      </RowButton>
+                      <RowButton type="button" disabled={locked() || position() >= props.items.length-1}
+                        title={t`Move ${b().name} later`} aria-label={t`Move ${b().name} later`} onClick={()=>move(b().key,position()+1)}>
+                        <Symbol size={18}>arrow_forward</Symbol>
+                      </RowButton>
+                    </div>
+                    <small role="status">{failed() ? t`Could not save. Try again.` : saving() ? t`Saving…` :
+                      t`Drag a badge to change its place. Hide the ones you do not want others to see.`}</small>
+                  </div>
+                </Show>
                 <section>
                   <h3>
                     <Trans>What it is for</Trans>
@@ -292,7 +371,7 @@ const Sheet = styled("div", {
     background: "var(--md-sys-color-surface-container-low)",
 
     "& .side": {
-      flex: "0 0 320px",
+      flex: "0 0 320px", overflowY:"auto",
       display: "flex",
       flexDirection: "column",
       padding: "24px",
@@ -328,6 +407,7 @@ const Sheet = styled("div", {
     "& .others > span": { fontSize: "12px", fontWeight: 800, color: "var(--md-sys-color-on-surface-variant)" },
     "& .grid": { display: "flex", flexWrap: "wrap", gap: "6px" },
     "& .grid button": {
+      position:"relative",
       display: "grid",
       placeItems: "center",
       width: "44px",
@@ -341,6 +421,15 @@ const Sheet = styled("div", {
       transition: "background 0.15s, border-color 0.15s",
       _hover: { background: "var(--md-sys-color-surface-container-highest)" },
     },
+    "& .grid button[draggable=true]": {cursor:"grab"},
+    "& .grid button > *": {pointerEvents:"none"},
+    "& .grid button[data-hidden] > :first-child": {opacity:0.36},
+    "& .grid button i": {position:"absolute",bottom:"1px",right:"1px",display:"grid",background:"var(--md-sys-color-surface-container)",borderRadius:"6px",padding:"2px"},
+    "& .grid button[data-drop]": {outline:"2px solid var(--md-sys-color-primary)"},
+    "& .manage": {display:"grid",gap:"10px",paddingRight:"24px"},
+    "& .manage small": {color:"var(--md-sys-color-on-surface-variant)",lineHeight:1.45},
+    "& .move-controls": {display:"flex",gap:"6px",flexWrap:"wrap"},
+    "& .move-controls button": {padding:"0 10px"},
     "& .grid button[data-active]": { borderColor: "rgb(var(--rc))", background: "rgba(var(--rc), 0.16)" },
 
     "& .main": {

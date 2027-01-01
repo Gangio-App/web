@@ -17738,3 +17738,42 @@ msgstr "Kick başka bir tarayıcıda açılırsa aldığın kodu buraya yapışt
 
 msgid "Kick return code"
 msgstr "Kick bağlantı kodu"
+
+msgid "Paste code"
+msgstr "Kodu yapıştır"
+
+msgid "Paste this code in Gangio. Never share it with anyone."
+msgstr "Bu kodu Gangio’ya yapıştır. Kimseyle paylaşma."
+
+msgid "Return to Gangio"
+msgstr "Gangio’ya dön"
+
+msgid "Show code"
+msgstr "Kodu göster"
+
+msgid "Copy code"
+msgstr "Kodu kopyala"
+
+msgid "Expires in"
+msgstr "Kalan süre"
+
+msgid "Preview for free. Unlock includes your first theme."
+msgstr "Ücretsiz önizle. İlk teman açılış ücretine dahil."
+
+msgid "Change colors"
+msgstr "Renk değişikliği"
+
+msgid "Top color"
+msgstr "Üst renk"
+
+msgid "Bottom color"
+msgstr "Alt renk"
+
+msgid "Confirm purchase"
+msgstr "Satın almayı onayla"
+
+msgid "Restore theme"
+msgstr "Temayı geri yükle"
+
+msgid "Could not save your theme. Check your balance and try again."
+msgstr "Tema kaydedilemedi. Bakiyeni kontrol edip tekrar dene."

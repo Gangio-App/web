@@ -9,7 +9,6 @@ import { SettingsSection } from "../../_layout/Section";
 import { useSettingsNavigation } from "../../Settings";
 
 import { UserProfileEditor } from "./UserProfileEditor";
-import { GradientEditor } from "@revolt/common/lib/ProfileDetails";
 
 /**
  * Edit profile: the editable profile card, then one row per customisation that opens in its own window
@@ -47,11 +46,6 @@ export function EditProfile() {
             description={<Trans>Frames, effects, nameplates, name styles, server tags and typing vibes, with a live preview.</Trans>}
             chevron
             onClick={() => navigate("decorations")}
-          />
-          <SettingsRow
-            icon="palette"
-            title={<Trans>Profile gradient</Trans>}
-            below={<GradientEditor user={client().user!} />}
           />
         </SettingsCard>
       </SettingsSection>

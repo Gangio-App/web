@@ -17865,3 +17865,42 @@ msgstr "If Kick opens in another browser, paste the return code here."
 
 msgid "Kick return code"
 msgstr "Kick return code"
+
+msgid "Paste code"
+msgstr "Paste code"
+
+msgid "Paste this code in Gangio. Never share it with anyone."
+msgstr "Paste this code in Gangio. Never share it with anyone."
+
+msgid "Return to Gangio"
+msgstr "Return to Gangio"
+
+msgid "Show code"
+msgstr "Show code"
+
+msgid "Copy code"
+msgstr "Copy code"
+
+msgid "Expires in"
+msgstr "Expires in"
+
+msgid "Preview for free. Unlock includes your first theme."
+msgstr "Preview for free. Unlock includes your first theme."
+
+msgid "Change colors"
+msgstr "Change colors"
+
+msgid "Top color"
+msgstr "Top color"
+
+msgid "Bottom color"
+msgstr "Bottom color"
+
+msgid "Confirm purchase"
+msgstr "Confirm purchase"
+
+msgid "Restore theme"
+msgstr "Restore theme"
+
+msgid "Could not save your theme. Check your balance and try again."
+msgstr "Could not save your theme. Check your balance and try again."

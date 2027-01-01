@@ -1,3 +1,6 @@
+import { ThemeEditor, themePresets } from "./ThemeEditor";
+import { useProfileDetails, profileTheme, paintGradient } from "@revolt/common/lib/ProfileDetails";
+import type { ProfileGradient } from "@revolt/common/lib/gangio";
 import { For, Match, Show, Switch, createMemo, createResource, createSignal } from "solid-js";
 
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
@@ -44,7 +47,7 @@ import { Dropdown } from "../../_layout/Dropdown";
 import { EmptyNote, SearchBox } from "../../_layout/Fields";
 import { RowButton, SettingsCard, SettingsRow } from "../../_layout/Rows";
 
-type Tab = "frames" | "plates" | "effects" | "names" | "tag" | "vibe";
+type Tab = "themes" | "frames" | "plates" | "effects" | "names" | "tag" | "vibe";
 type Filter = "all" | "owned" | "locked";
 type Kind = "frame" | "name_effect" | "name_font" | "nameplate" | "profile_frame" | "profile_effect";
 
@@ -86,6 +89,11 @@ export function Decorations(props: { tab?: Tab }) {
   const [tags, { mutate: mutateTags }] = createResource(() => tagOptions(token()).catch(() => null));
 
   const user = () => client().user!;
+  const details = useProfileDetails(user);
+  const [themeDraft, setThemeDraft] = createSignal<ProfileGradient | null>();
+  const tryingTheme = () => tab() === "themes" && themeDraft() !== undefined;
+  const previewing = () => tab() === "themes" ? tryingTheme() : !!trying();
+  const colors = () => !pinWorn() && tryingTheme() ? themeDraft() : details()?.gradient;
   const owns = (item: ShopItem) => !!shop()?.owned.includes(item.id);
   const itemsOf = (kind: Kind) => {
     const q = query().trim().toLowerCase();
@@ -418,6 +426,15 @@ export function Decorations(props: { tab?: Tab }) {
         </Banner>
 
         <Tabs>
+          <button type="button" data-on={tab() === "themes" ? "" : undefined}
+            onClick={()=>{
+              setTrying(undefined);
+              setPinWorn(false);
+              if (details() && !details()?.gradient && !details()?.theme?.colors && themeDraft() === undefined) setThemeDraft(themePresets[0]);
+              setTab("themes");
+            }}>
+            <Symbol size={18}>palette</Symbol><Trans>Profile themes</Trans>
+          </button>
           <button type="button" data-on={tab() === "frames" ? "" : undefined} onClick={() => setTab("frames")}>
             <Symbol size={18}>account_circle</Symbol>
             <Trans>Frames</Trans>
@@ -457,6 +474,12 @@ export function Decorations(props: { tab?: Tab }) {
 
         <Show when={shop()} fallback={<EmptyNote icon="hourglass_top" title={<Trans>Loading your decorations…</Trans>} />}>
           <Switch>
+            <Match when={tab() === "themes"}>
+              <ThemeEditor userId={user().id} balance={shop()!.balance} details={details()}
+                draft={themeDraft()} change={pair=>{setThemeDraft(pair); setPinWorn(false);}}
+                onPaid={balance=>mutate(old=>old && {...old,balance})}
+                buy={()=>{modals.closeAll();navigate("/gang-coins/buy");}} />
+            </Match>
             <Match when={tab() === "frames"}>
               <Part>
                 <h3>
@@ -622,25 +645,25 @@ export function Decorations(props: { tab?: Tab }) {
         <div class="mode" role="radiogroup" aria-label={t`Preview`}>
           <button
             role="radio"
-            aria-checked={pinWorn() || !trying()}
-            data-on={pinWorn() || !trying() ? "" : undefined}
+            aria-checked={pinWorn() || !previewing()}
+            data-on={pinWorn() || !previewing() ? "" : undefined}
             onClick={() => setPinWorn(true)}
           >
             <Trans>Worn</Trans>
           </button>
           <button
             role="radio"
-            aria-checked={!pinWorn() && !!trying()}
-            data-on={!pinWorn() && trying() ? "" : undefined}
+            aria-checked={!pinWorn() && previewing()}
+            data-on={!pinWorn() && previewing() ? "" : undefined}
             onClick={() => setPinWorn(false)}
           >
             <Trans>Trying on</Trans>
-            <Show when={!pinWorn() && trying()}>
+            <Show when={!pinWorn() && previewing()}>
               <i class="live" />
             </Show>
           </button>
         </div>
-        <Card>
+        <Card data-profile-theme={colors() ? "" : undefined} style={{...profileTheme(colors()), "background-image":paintGradient(colors())}}>
           <ProfileFrameOverlay frame={previewProfileFrame()} inset="6px" scale={0.5} noCrest />
           <ProfileEffectOverlay effect={previewProfileEffect()} loop />
           <div
@@ -666,6 +689,12 @@ export function Decorations(props: { tab?: Tab }) {
             </strong>
             <span>@{user().username}</span>
           </div>
+          <Show when={tab() === "themes"}>
+            <div style={{margin:"0 16px 16px", padding:"10px", "border-radius":"10px", "text-align":"center",
+              "font-weight":700, background:"var(--md-sys-color-primary)", color:"var(--md-sys-color-on-primary)"}}>
+              <Trans>Message</Trans>
+            </div>
+          </Show>
         </Card>
         <h4>
           <Symbol size={15}>group</Symbol>

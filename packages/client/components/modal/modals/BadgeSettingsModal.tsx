@@ -1,30 +1,35 @@
-import { Trans } from "@lingui-solid/solid/macro";
+import { createMemo, onMount } from "solid-js";
+import { useLingui } from "@lingui-solid/solid/macro";
+import { useClient } from "@revolt/client";
+import { useTime } from "@revolt/i18n";
+import { useState } from "@revolt/state";
+import { useProfileDetails } from "@revolt/common/lib/ProfileDetails";
+import { reportStream } from "@revolt/common/lib/streamTime";
+import { useGenesisTier, useGenesisTierName } from "@revolt/app/interface/GenesisIcon";
+import { applyBadgePrefs, badgePrefsFor, buildBadgeItems, loadBadgePrefs, useBadgeCatalog } from "@revolt/ui/components/features/profiles/ProfileBadges";
+import type { DialogProps } from "@revolt/ui";
+import type { Modals } from "../types";
+import { BadgesModal } from "./Badges";
 
-import { BadgeSettings } from "@revolt/app/interface/settings/user/profile/BadgeSettings";
-import { Dialog, DialogProps } from "@revolt/ui";
-
-import { Modals } from "../types";
-
-import { CreateSheet } from "./CreateSheet";
-
-/**
- * Edit badges in the CreateSheet layout: preview, tiles to drag, hide and reorder
- */
 export function BadgeSettingsModal(props: DialogProps & Modals & { type: "badge_settings" }) {
-  return (
-    <Dialog show={props.show} onClose={props.onClose} padding={24}>
-      <CreateSheet
-        icon="military_tech"
-        title={<Trans>Customize your badges</Trans>}
-        subtitle={<Trans>Drag a badge to change its place. Hide the ones you do not want others to see.</Trans>}
-        submitText={<Trans>Done</Trans>}
-        canSubmit
-        cancelText={null}
-        onCancel={props.onClose}
-        onSubmit={props.onClose}
-      >
-        <BadgeSettings />
-      </CreateSheet>
-    </Dialog>
-  );
+  const client = useClient();
+  const state = useState();
+  const { i18n } = useLingui();
+  const me = () => client().user!;
+  const details = useProfileDetails(me);
+  const dayjs = useTime();
+  const catalog = useBadgeCatalog();
+  const tier = useGenesisTier();
+  const tierName = useGenesisTierName();
+  onMount(() => {
+    loadBadgePrefs(me().id);
+    void reportStream(me().id, state.auth.getSession()?.token, 0);
+  });
+  const items = createMemo(() => applyBadgePrefs(buildBadgeItems(me(), {
+    gifts:details()?.gifts, dayjs, dynamicBadges:catalog(), genesisTier:tier(me().id),
+    tierName, locale:i18n().locale,
+  }), {hidden:[], order:badgePrefsFor(me().id)?.order ?? []}));
+
+  return <BadgesModal show={props.show} onClose={props.onClose} type="badges" editable
+    owner={me().displayName ?? me().username} items={items()} selected={props.selected ?? ""} />;
 }

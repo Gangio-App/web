@@ -123,6 +123,7 @@ const SLUGS = [
   "resident-evil-4",
   "resident-evil-village",
   "rimworld",
+  "pokemmo",
   "roblox",
   "rocket-league",
   "rust",

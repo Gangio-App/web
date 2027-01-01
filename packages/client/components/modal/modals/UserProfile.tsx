@@ -3,7 +3,7 @@ import { AccountNotice } from "@revolt/ui/components/floating/AccountNotice";
 import { gameIconFor } from "@revolt/common/lib/gameIcons";
 import { played } from "@revolt/ui/components/features/profiles/ProfileActivity";
 import { createEffect, createSignal, onMount, onCleanup, For, Show, Switch, Match } from "solid-js";
-import { useProfileDetails, paintGradient } from "@revolt/common/lib/ProfileDetails";
+import { useProfileDetails, paintGradient, profileTheme } from "@revolt/common/lib/ProfileDetails";
 import { useLingui } from "@lingui-solid/solid/macro";
 import { useQuery } from "@tanstack/solid-query";
 import { styled } from "styled-system/jsx";
@@ -367,7 +367,7 @@ export function UserProfileModal(
       wide
     >
       <Stage>
-      <ModalContainer>
+      <ModalContainer data-profile-theme={details()?.gradient ? "" : undefined} style={profileTheme(details()?.gradient)}>
         <Show when={privateProfileFor(props.user)}>
           <PrivateStrip>
             <Symbol size={16} fill>
@@ -636,7 +636,7 @@ export function UserProfileModal(
         </div>
 
         {/* RIGHT PANEL */}
-        <RightPanel>
+        <RightPanel style={{ "background-image": paintGradient(details()?.gradient, 23) }}>
           <TabBar>
             <Show when={!limited()}>
             <Tab
@@ -1135,7 +1135,7 @@ const BadgeList = styled("div", {
     gap: "4px",
     marginTop: "4px",
     "&:empty": { display: "none" },
-    "& > div": { display: "flex", gap: "4px", padding: 0, background: "none" },
+    "& > div": { display: "flex", gap: "4px", padding: 0 },
   },
 });
 

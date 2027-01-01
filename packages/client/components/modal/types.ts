@@ -207,6 +207,7 @@ export type Modals =
     }
   | {
       type: "badge_settings";
+      selected?: string;
     }
   | {
       type: "profile_customize";

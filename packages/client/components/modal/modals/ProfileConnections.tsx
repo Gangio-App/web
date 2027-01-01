@@ -7,9 +7,10 @@ import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import "./profileConnections.css";
 
 function Account(props: { link: LinkedProfile; expanded?: boolean }) {
+  const { t } = useLingui();
   const logo = () => props.link.provider === "Kick" ? "/kick.svg"
     : "/assets/socials/" + props.link.provider.toLowerCase() + ".svg";
-  const label = () => props.link.provider + " · " + props.link.name;
+  const label = () => props.link.provider + " · " + props.link.name + " · " + t`Verified`;
   return (
     <a class="linked-account" href={props.link.url} target="_blank" rel="noopener noreferrer"
       aria-label={label()} use:floating={props.expanded ? {} : {tooltip:{content:label(), placement:"top"}}}>
@@ -17,7 +18,7 @@ function Account(props: { link: LinkedProfile; expanded?: boolean }) {
       <Show when={props.expanded}>
         <span><strong>{props.link.provider}</strong><small>{props.link.name}</small></span>
       </Show>
-      <Symbol size={15} fill>verified</Symbol>
+
     </a>
   );
 }

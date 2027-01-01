@@ -1,15 +1,14 @@
+import "./profileTheme.css";
 import { useLingui } from "@lingui-solid/solid/macro";
 import { useClient } from "@revolt/client";
 import { useState } from "@revolt/state";
-import { useQuery, useQueryClient } from "@tanstack/solid-query";
-import { For, Show, createSignal } from "solid-js";
+import { useQuery } from "@tanstack/solid-query";
+import { For, Show } from "solid-js";
 import type { User } from "stoat.js";
 import {
-  type ProfileDetails,
   type ProfileGradient,
   privateProfileFor,
   profileDetails,
-  saveGradient,
 } from "./gangio";
 
 export function useProfileDetails(user: () => User) {
@@ -34,144 +33,24 @@ export function useProfileDetails(user: () => User) {
   return () => (privateProfileFor(user()) ? undefined : query.data);
 }
 
-export function paintGradient(pair?: ProfileGradient | null) {
+export function profileTheme(pair?: ProfileGradient | null) {
+  if (!pair) return {};
+  return {
+    "--md-sys-color-primary": "color-mix(in srgb, " + pair[0] + " 58%, white)",
+    "--md-sys-color-on-primary": "#161320",
+    "--profile-edge": "linear-gradient(180deg," + pair[0] + "," + pair[1] + ")",
+    "--profile-tint": "color-mix(in srgb," + pair[0] + " 50%," + pair[1] + ")",
+  };
+}
+
+export function paintGradient(pair?: ProfileGradient | null, strength = 42) {
   if (!pair) return undefined;
   const color = (c: string) =>
     "color-mix(in srgb, " +
     c +
-    " 42%, var(--md-sys-color-surface-container-low))";
+    " " + strength + "%, var(--md-sys-color-surface-container-low))";
   return (
     "linear-gradient(155deg," + color(pair[0]) + "," + color(pair[1]) + ")"
-  );
-}
-
-const looks: ProfileGradient[] = [
-  ["#834aff", "#ed62ce"],
-  ["#266aff", "#38d5bf"],
-  ["#f1456c", "#59124c"],
-  ["#ffa849", "#f65a85"],
-  ["#323452", "#030211"],
-];
-export function GradientEditor(props: { user: User }) {
-  const { t } = useLingui();
-  const state = useState();
-  const cache = useQueryClient();
-  const details = useProfileDetails(() => props.user);
-  const [draft, setDraft] = createSignal<ProfileGradient | null | undefined>();
-  const current = () => (draft() === undefined ? details()?.gradient : draft());
-  const [saving, setSaving] = createSignal(false);
-  const [error, setError] = createSignal(false);
-  async function save() {
-    const pair = current() ?? null;
-    setSaving(true);
-    setError(false);
-    try {
-      await saveGradient(state.auth.getSession()?.token, pair);
-      cache.setQueriesData<ProfileDetails>(
-        { queryKey: ["profile-details", props.user.id, props.user.id] },
-        (old) => ({ ...old, gradient: pair }),
-      );
-      setDraft(undefined);
-    } catch {
-      setError(true);
-    } finally {
-      setSaving(false);
-    }
-  }
-  return (
-    <section>
-      <div
-        aria-hidden="true"
-        style={{
-          height: "36px",
-          background: paintGradient(current()) ?? "var(--md-sys-color-surface-container-low)",
-          "border-radius": "10px",
-        }}
-      />
-      <fieldset
-        disabled={saving()}
-        style={{
-          border: 0,
-          padding: "12px 0 0",
-          margin: 0,
-          display: "flex",
-          gap: "10px",
-          "align-items": "center",
-          "flex-wrap": "wrap",
-        }}
-      >
-        <For each={looks}>
-          {(pair) => (
-            <button
-              type="button"
-              aria-label={pair.join(" → ")}
-              aria-pressed={pair.join() === current()?.join()}
-              style={{
-                background: "linear-gradient(145deg," + pair.join() + ")",
-                width: "34px",
-                height: "34px",
-                "border-radius": "50%",
-                cursor: "pointer",
-                border: "2px solid transparent",
-                outline:
-                  pair.join() === current()?.join()
-                    ? "2px solid currentColor"
-                    : "none",
-              }}
-              onClick={() => setDraft(pair)}
-            />
-          )}
-        </For>
-        <For each={[0, 1]}>
-          {(i) => (
-            <input
-              type="color"
-              aria-label={i ? t`End color` : t`Start color`}
-              value={(current() ?? looks[0])[i]}
-              style={{
-                width: "34px",
-                height: "34px",
-                background: "transparent",
-                border: 0,
-                cursor: "pointer",
-              }}
-              onInput={(e) => {
-                const pair: ProfileGradient = [...(current() ?? looks[0])];
-                pair[i] = e.currentTarget.value;
-                setDraft(pair);
-              }}
-            />
-          )}
-        </For>
-        <button
-          type="button"
-          style={{
-            cursor: "pointer",
-            color: "inherit",
-            background: "transparent",
-            border: 0,
-          }}
-          onClick={() => setDraft(null)}
-        >{t`Reset`}</button>
-        <button
-          type="button"
-          disabled={draft() === undefined}
-          onClick={save}
-          style={{
-            opacity: draft() === undefined ? 0.5 : 1,
-            cursor: "pointer",
-            padding: "9px 18px",
-            "border-radius": "12px",
-            border: 0,
-            background: "var(--md-sys-color-primary)",
-            color: "var(--md-sys-color-on-primary)",
-          }}
-        >{t`Save`}</button>
-      </fieldset>
-      <Show when={error()}>
-        <span role="alert">{t`Couldn't save your profile gradient.`}</span>
-      </Show>
-    </section>
   );
 }
 

@@ -1,0 +1,23 @@
+/* Keep the theme on the stationary shell, below the optional frame and entrance. */
+[data-profile-theme] {
+  isolation: isolate;
+  --md-sys-color-surface-container: color-mix(in srgb, var(--profile-tint) 14%, var(--md-sys-color-surface));
+  --md-sys-color-surface-container-low: color-mix(in srgb, var(--profile-tint) 10%, var(--md-sys-color-surface));
+  --md-sys-color-surface-container-high: color-mix(in srgb, var(--profile-tint) 22%, var(--md-sys-color-surface));
+  --md-sys-color-surface-container-highest: color-mix(in srgb, var(--profile-tint) 30%, var(--md-sys-color-surface));
+}
+
+[data-profile-theme]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  border-radius: inherit;
+  padding: 4px;
+  background: var(--profile-edge);
+  -webkit-mask: linear-gradient(white 0 0) content-box, linear-gradient(white 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(white 0 0) content-box, linear-gradient(white 0 0);
+  mask-composite: exclude;
+}

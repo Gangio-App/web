@@ -1635,11 +1635,11 @@ export type LinkedProfile = { provider: string; name: string; url: string };
 export const profileConnections = (token: string | undefined, user: string) =>
   socialCall<{ connections?: LinkedProfile[] }>("profile/connections", token, { user });
 export type ProfileGradient = [string, string];
-export type ProfileDetails = { gradient?: ProfileGradient | null; gifts?: number };
+export type ProfileDetails = { theme?: {colors: ProfileGradient | null; enabled:boolean; revision:number} | null; gradient?: ProfileGradient | null; gifts?: number };
 export const profileDetails = (token: string | undefined, user: string) =>
   socialCall<ProfileDetails>("profile/details", token, { user });
-export const saveGradient = (token: string | undefined, gradient: ProfileGradient | null) =>
-  socialCall<ProfileDetails>("profile/gradient", token, { gradient });
+export const saveGradient = (token: string | undefined, gradient: ProfileGradient | null, revision: number, price: number) =>
+  socialCall<ProfileDetails & {balance:number}>("profile/gradient", token, { gradient, revision, price });
 export const savePrefs = (token: string | undefined, patch: Partial<PrivacyPrefs>) =>
   socialCall<PrivacyPrefs>("prefs/set", token, patch);
 

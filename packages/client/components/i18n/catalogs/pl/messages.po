@@ -9311,7 +9311,7 @@ msgstr ""
 
 #: src/interface/GenesisShowcase.tsx
 msgid "Profile themes"
-msgstr ""
+msgstr "Motywy profilu"
 
 #: components/app/interface/settings/user/Referrals.tsx
 msgid "Progress"
@@ -12470,7 +12470,7 @@ msgstr ""
 
 #: components/app/interface/settings/user/profile/Decorations.tsx
 msgid "Unlock"
-msgstr ""
+msgstr "Odblokuj"
 
 #: components/app/interface/settings/user/profile/NameStyleSettings.tsx
 msgid "Unlock Custom Colour in the Gang Shop"
@@ -12885,7 +12885,7 @@ msgstr ""
 #: src/interface/navigation/channels/ServerSidebar.tsx
 #: components/modal/modals/UserProfile.tsx
 msgid "Verified"
-msgstr ""
+msgstr "Zweryfikowano"
 
 #: components/auth/src/flows/MfaStep.tsx
 msgid "Verify"
@@ -16932,3 +16932,42 @@ msgstr "Jeśli Kick otworzy się w innej przeglądarce, wklej tutaj otrzymany ko
 
 msgid "Kick return code"
 msgstr "Kod potwierdzenia Kick"
+
+msgid "Paste code"
+msgstr "Wklej kod"
+
+msgid "Paste this code in Gangio. Never share it with anyone."
+msgstr "Wklej ten kod w Gangio. Nikomu go nie udostępniaj."
+
+msgid "Return to Gangio"
+msgstr "Wróć do Gangio"
+
+msgid "Show code"
+msgstr "Pokaż kod"
+
+msgid "Copy code"
+msgstr "Kopiuj kod"
+
+msgid "Expires in"
+msgstr "Wygasa za"
+
+msgid "Preview for free. Unlock includes your first theme."
+msgstr "Podgląd jest darmowy. Pierwszy motyw jest w cenie odblokowania."
+
+msgid "Change colors"
+msgstr "Zmień kolory"
+
+msgid "Top color"
+msgstr "Górny kolor"
+
+msgid "Bottom color"
+msgstr "Dolny kolor"
+
+msgid "Confirm purchase"
+msgstr "Potwierdź zakup"
+
+msgid "Restore theme"
+msgstr "Przywróć motyw"
+
+msgid "Could not save your theme. Check your balance and try again."
+msgstr "Nie udało się zapisać motywu. Sprawdź saldo i spróbuj ponownie."

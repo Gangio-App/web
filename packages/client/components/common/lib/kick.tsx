@@ -1,3 +1,6 @@
+import { TextInput } from "@revolt/app/interface/settings/_layout/Fields";
+import { RowButton } from "@revolt/app/interface/settings/_layout/Rows";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import { Show, createSignal, onCleanup } from "solid-js";
 import { useLingui } from "@lingui-solid/solid/macro";
 
@@ -78,13 +81,23 @@ export function useKick(mode: "login" | "link", token: () => string | undefined,
   function Feedback() {
     return <>
       <Show when={waiting()}>
-        <div style={{display:"flex",gap:"8px","flex-wrap":"wrap",padding:"12px", "align-items":"center"}}>
-          <label style={{width:"100%","font-size":"14px"}}>{t`If Kick opens in another browser, paste the return code here.`}</label>
-          <input type="password" aria-label={t`Kick return code`} autocomplete="off" maxLength={43}
-            style={{flex:"1","min-width":"100px",padding:"10px",background:"var(--md-sys-color-surface-container-highest)","border-radius":"10px"}}
-            value={code()} onInput={e=>setCode(e.currentTarget.value.trim())} />
-          <button type="button" disabled={busy() || code().length!==43} onClick={()=>finish(code())}>{t`Continue`}</button>
-          <button type="button" disabled={busy()} onClick={cancel}>{t`Cancel`}</button>
+        <div style={{display:"grid", gap:"12px", padding:mode === "link" ? "16px" : "4px 0", "min-width":0}}>
+          <TextInput type="password" label={t`Kick return code`} aria-label={t`Kick return code`}
+            placeholder={t`Paste code`} autocomplete="off" spellcheck={false}
+            hint={t`If Kick opens in another browser, paste the return code here.`}
+            value={code()} onInput={e=>setCode(e.currentTarget.value.trim())}
+            onKeyDown={e=>{
+              if (e.key === "Enter") {
+                e.preventDefault();
+                if (code().length === 43) void finish(code());
+              }
+            }} />
+          <div style={{ display:"flex", gap:"8px", "justify-content":"flex-end", "flex-wrap":"wrap" }}>
+            <RowButton type="button" disabled={busy()} onClick={cancel}>{t`Cancel`}</RowButton>
+            <RowButton type="button" data-kind="primary" disabled={busy() || code().length!==43} onClick={()=>finish(code())}>
+              {t`Continue`}<Symbol size={17}>arrow_forward</Symbol>
+            </RowButton>
+          </div>
         </div>
       </Show>
       <Show when={problem()}><div role="alert" style={{padding:"10px",color:"var(--md-sys-color-error)"}}>{problem()}</div></Show>

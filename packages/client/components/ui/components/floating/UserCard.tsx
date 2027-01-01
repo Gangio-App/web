@@ -12,7 +12,7 @@ import { BotTag } from "@revolt/app/interface/BotTag";
 import { GenesisIcon } from "@revolt/app/interface/GenesisIcon";
 import { ServerTag as GangServerTag } from "@revolt/app/interface/ServerTag";
 import { frameFor, privateProfileFor } from "@revolt/common/lib/gangio";
-import { useProfileDetails, paintGradient } from "@revolt/common/lib/ProfileDetails";
+import { useProfileDetails, paintGradient, profileTheme } from "@revolt/common/lib/ProfileDetails";
 import { useClient } from "@revolt/client";
 import { userInformation } from "@revolt/markdown/users";
 import { useModals } from "@revolt/modal";
@@ -115,7 +115,7 @@ export function UserCard(
   const placeholder = () => t`Message @${username()}`;
 
   return (
-    <div style={{ position: "relative", "border-radius": "22px" }}>
+    <div data-profile-theme={details()?.gradient ? "" : undefined} style={{ position: "relative", "border-radius": "22px", ...profileTheme(details()?.gradient) }}>
     <Show when={!limited()}>
       <ProfileFrameOverlay userId={props.user.id} />
       <ProfileEffectOverlay userId={props.user.id} />
