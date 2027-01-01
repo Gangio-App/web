@@ -191,7 +191,11 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
     hide = setTimeout(() => setIdle(true), 2600);
   };
   wake();
-  onCleanup(() => clearTimeout(hide));
+  document.addEventListener("fullscreenchange", wake);
+  onCleanup(() => {
+    clearTimeout(hide);
+    document.removeEventListener("fullscreenchange", wake);
+  });
 
   return (
     <Room data-call-room="" data-chess={chessOpen() ? "" : undefined} data-idle={idle() ? "" : undefined}
@@ -1206,7 +1210,6 @@ function ScreenshareTile() {
   const [isFullscreen, setIsFullscreen] = createSignal(false);
   const [isChatOpen, setIsChatOpen] = createSignal(false);
 
-  const showOverlay = useFullscreenAutoHide(() => videoRef);
 
   createEffect(() => {
     const handleFullscreenChange = () => {
@@ -1284,7 +1287,7 @@ function ScreenshareTile() {
   return (
     <div
       ref={videoRef}
-      data-share-tile=""
+      data-share-tile="" data-playing={stopped() ? undefined : ""}
       class={tile({ fullscreen: isFullscreen() }) + " group"}
       onClick={(e) => {
         if (document.fullscreenElement) return;
@@ -1305,7 +1308,7 @@ function ScreenshareTile() {
         ),
       }}
       style={{ 
-        cursor: isOwnShare() ? "default" : isFullscreen() ? (showOverlay() ? "default" : "none") : "pointer",
+        cursor: isOwnShare() || isFullscreen() ? "default" : "pointer",
         display: isFullscreen() && isChatOpen() ? "flex" : "grid"
       }}
     >
@@ -1329,10 +1332,7 @@ function ScreenshareTile() {
             gap: "6px",
             transition: "opacity 0.3s ease",
           })}
-          style={{
-            opacity: isFullscreen() ? (showOverlay() ? 1 : 0) : 1,
-            "pointer-events": isFullscreen() && !showOverlay() ? "none" : "auto",
-          }}
+          data-stream-hud=""
         >
           <div
             class={css({
@@ -1417,7 +1417,7 @@ function ScreenshareTile() {
         </Show>
 
         <Show when={isOwnShare() || !stopped()}>
-          <GhostReactions room={room?.()} stream={participant.identity} hide={isFullscreen() && !showOverlay()} />
+          <GhostReactions room={room?.()} stream={participant.identity} />
         </Show>
         <Show when={isOwnShare()}>
           {/* your own share: live, unless you paused the preview */}
@@ -1446,13 +1446,7 @@ function ScreenshareTile() {
           </Show>
         </Show>
 
-        <Overlay
-          showOnHover={false}
-          style={{
-            opacity: isOwnShare() ? 1 : isFullscreen() ? (showOverlay() ? 1 : 0) : undefined,
-            "pointer-events": isFullscreen() && !showOverlay() ? "none" : undefined,
-          }}
-        >
+        <Overlay showOnHover={false} data-stream-hud="">
           <OverlayInner data-stream="" data-watching={!isOwnShare() && !stopped() ? "" : undefined}>
             <OverflowingText>
               <NameGlow userId={participant.identity}>{user().username}</NameGlow>
@@ -1498,15 +1492,13 @@ function ScreenshareTile() {
         <Show when={isFullscreen()}>
           <div
             class="top-controls"
-            data-dock=""
+            data-dock="" data-stream-hud=""
             style={{
               position: "absolute",
               bottom: "16px",
               left: "16px",
               display: "flex",
-              "pointer-events": showOverlay() ? "auto" : "none",
               "z-index": 40,
-              opacity: showOverlay() ? 1 : 0,
               transition: "opacity 0.3s ease",
             }}
           >
@@ -1523,7 +1515,7 @@ function ScreenshareTile() {
 
           <div
             class="controls-container"
-            data-dock=""
+            data-dock="" data-stream-hud=""
             style={{
               position: "absolute",
               bottom: "16px",
@@ -1531,9 +1523,7 @@ function ScreenshareTile() {
               transform: "translateX(-50%)",
               display: "flex",
               "z-index": 20,
-              opacity: showOverlay() ? 1 : 0,
               transition: "opacity 0.3s ease",
-              "pointer-events": showOverlay() ? "auto" : "none",
             }}
           >
             <VoiceCallCardActions size="sm" />

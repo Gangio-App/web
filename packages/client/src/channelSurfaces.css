@@ -78,6 +78,20 @@
 [data-call-room] [data-share-tile] .snow-actions {bottom:8px;right:8px;background:#101217db}
 [data-call-room] [data-share-tile]:has([data-watching]) .snow-actions {right:84px}
 [data-call-room] [data-share-tile] .snow-trigger img {width:26px}
+/* Share the room idle timer across the stream, fullscreen and the call dock.
+   Keep menus and keyboard navigation available even with a stationary pointer. */
+[data-share-tile] .snow-actions {transition:opacity .22s}
+[data-call-room][data-idle]:not(:has(.menu,:popover-open,[data-dock] :focus-visible,[data-view-tip]:focus-visible,[data-dock] [aria-expanded=true]))
+  :is([data-share-tile][data-playing] :is([data-stream-hud],.snow-actions),
+      .slot:has(> [data-share-tile][data-playing]) > .back,
+      [data-call-stage]:has([data-playing]) + [data-call-footer]) {
+  opacity:0!important;
+  pointer-events:none!important;
+  & * {pointer-events:none!important}
+}
+[data-call-room][data-idle] [data-share-tile][data-playing]:not(:has(:popover-open,:focus-visible)) > div:first-child {
+  cursor:none
+}
 [data-call-room] [data-focused-call] .main [data-share-tile]:not(:fullscreen) [data-stream] {
   margin-inline:var(--video-x,0px);transform:translateY(calc(0px - var(--viewer-offset,76px) - var(--video-y,0px)))
 }
