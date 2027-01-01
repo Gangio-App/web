@@ -262,7 +262,7 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
             <PillButton
               type="button"
               data-on={chat().open() ? "" : undefined}
-              title={chat().open() ? t`Hide chat` : t`Show chat`}
+              data-view-tip="" aria-label={chat().open() ? t`Hide chat` : t`Show chat`}
               onClick={() => chat().toggle()}
             >
               <Symbol size={18}>{chat().open() ? "right_panel_close" : "chat"}</Symbol>
@@ -281,7 +281,7 @@ export function VoiceCallCardActiveRoom(props: { channel?: Channel; chat?: Stage
         <div class="call-end">
           <Show when={channel()?.server}>
             <button type="button" class="view-mode" aria-pressed={roomView() && !chessOpen()}
-              title={chessOpen() || roomView() ? t`Back to grid` : t`Enter 3D Room`}
+              data-view-tip="" aria-label={chessOpen() || roomView() ? t`Back to grid` : t`Enter 3D Room`}
               onClick={() => {
                 if (chessOpen()) { setChessOpen(false); setRoomView(false); }
                 else setRoomView(!roomView());
@@ -542,7 +542,7 @@ function Participants() {
       }
     >
       {(ref) => (
-        <Focus>
+        <Focus data-focused-call="">
           <div
             class="main"
             ref={main.ref}
@@ -558,7 +558,7 @@ function Participants() {
               <button
                 type="button"
                 class="back"
-                title={t`Show everyone`}
+                aria-label={t`Show everyone`} data-view-tip=""
                 onClick={(e) => {
                   e.stopPropagation();
                   setFocusChoice(null);
@@ -652,7 +652,7 @@ const Focus = styled("div", {
       transition: "opacity 0.2s ease",
     },
 
-    "& .main:hover .back": { opacity: 1 },
+    "& .main:hover .back, & .back:focus-visible": { opacity: 1 },
 
     "& .strip": {
       flexShrink: 0,
@@ -905,7 +905,7 @@ function UserTile() {
               muted={isMuted()}
             />
             <Show when={isTrackReference(track) && !isVideoMuted()}>
-              <FullscreenButtonIcon onClick={toggleFullscreen}>
+              <FullscreenButtonIcon type="button" data-view-tip="" aria-label={isFullscreen() ? t`Exit full screen` : t`Fullscreen`} onDblClick={e=>e.stopPropagation()} onClick={toggleFullscreen}>
                 <Symbol size={22}>{isFullscreen() ? "fullscreen_exit" : "fullscreen"}</Symbol>
               </FullscreenButtonIcon>
             </Show>
@@ -932,7 +932,7 @@ function UserTile() {
               data-on={isChatOpen() ? "" : undefined}
               onClick={() => setIsChatOpen(!isChatOpen())}
               aria-label={isChatOpen() ? t`Hide chat` : t`Show chat`}
-              title={isChatOpen() ? t`Hide chat` : t`Show chat`}
+              data-view-tip=""
             >
               <Symbol size={18}>{isChatOpen() ? "right_panel_close" : "chat"}</Symbol>
             </PillButton>
@@ -1243,6 +1243,7 @@ function ScreenshareTile() {
   return (
     <div
       ref={videoRef}
+      data-share-tile=""
       class={tile({ fullscreen: isFullscreen() }) + " group"}
       onClick={(e) => {
         if (document.fullscreenElement) return;
@@ -1411,7 +1412,7 @@ function ScreenshareTile() {
             "pointer-events": isFullscreen() && !showOverlay() ? "none" : undefined,
           }}
         >
-          <OverlayInner data-stream="">
+          <OverlayInner data-stream="" data-watching={!isOwnShare() && !stopped() ? "" : undefined}>
             <OverflowingText>
               <NameGlow userId={participant.identity}>{user().username}</NameGlow>
             </OverflowingText>
@@ -1443,15 +1444,10 @@ function ScreenshareTile() {
               <Symbol size={18}>no_sound</Symbol>
             </Show>
             <Show when={!isOwnShare() && !stopped()}>
-              <FullscreenButtonIcon
-                onClick={toggleWatch}
-                use:floating={{
-                  tooltip: { placement: "top", content: "Stop watching" },
-                }}
-              >
+              <FullscreenButtonIcon type="button" data-view-tip="" aria-label={t`Stop watching`} onDblClick={e=>e.stopPropagation()} onClick={toggleWatch}>
                 <Symbol size={20}>visibility_off</Symbol>
               </FullscreenButtonIcon>
-              <FullscreenButtonIcon onClick={toggleFullscreen}>
+              <FullscreenButtonIcon type="button" data-view-tip="" aria-label={isFullscreen() ? t`Exit full screen` : t`Fullscreen`} onDblClick={e=>e.stopPropagation()} onClick={toggleFullscreen}>
                 <Symbol size={22}>{isFullscreen() ? "fullscreen_exit" : "fullscreen"}</Symbol>
               </FullscreenButtonIcon>
             </Show>
@@ -1478,7 +1474,7 @@ function ScreenshareTile() {
               data-on={isChatOpen() ? "" : undefined}
               onClick={() => setIsChatOpen(!isChatOpen())}
               aria-label={isChatOpen() ? t`Hide chat` : t`Show chat`}
-              title={isChatOpen() ? t`Hide chat` : t`Show chat`}
+              data-view-tip=""
             >
               <Symbol size={18}>{isChatOpen() ? "right_panel_close" : "chat"}</Symbol>
             </PillButton>
@@ -1620,15 +1616,17 @@ const OverlayInner = styled("div", {
   },
 });
 
-const FullscreenButtonIcon = styled("div", {
+const FullscreenButtonIcon = styled("button", {
   base: {
+    position:"relative", color:"white", background:"rgba(16,18,23,.82)",
+    alignItems:"center", justifyContent:"center", width:"32px", height:"32px", borderRadius:"10px", flexShrink:0,
     display: "inline-flex",
     transition: "transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s, opacity 0.2s",
     opacity: 0.85,
     cursor: "pointer",
     
     _hover: {
-      transform: "scale(1.3) translateY(-2px)",
+      transform: "translateY(-2px)",
       opacity: 1,
       color: "var(--md-sys-color-primary)",
       filter: "drop-shadow(0px 2px 4px rgba(0,0,0,0.5))",

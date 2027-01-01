@@ -54,6 +54,41 @@
 [data-call-room] [data-voice-grid] {box-sizing:border-box;padding:12px 14px 76px}
 [data-call-room][data-chess] [data-call-stage] {margin-bottom:76px}
 [data-call-stage] {container:stage / size}
+/* Keep the call dock above the participant strip, including when chat resizes the stage. */
+[data-call-room]:has([data-focused-call] > .strip) [data-call-footer] {bottom:120px}
+[data-call-room] [data-focused-call] .strip {justify-content:safe center}
+[data-call-room] [data-share-tile] {container-type:inline-size;grid-template: minmax(0,1fr) / minmax(0,1fr)}
+[data-call-room] [data-share-tile] > div:first-child {min-width:0;min-height:0;grid-template:minmax(0,1fr) / minmax(0,1fr)}
+[data-call-room] [data-share-tile] [data-stream] {padding-right:38px;box-sizing:border-box}
+[data-call-room] [data-share-tile] [data-stream][data-watching] {padding-right:0}
+[data-call-room] [data-share-tile] [data-stream][data-watching] button:first-of-type {margin-left:38px}
+[data-call-room] [data-share-tile] .snow-actions {bottom:8px;right:8px;background:#101217db}
+[data-call-room] [data-share-tile]:has([data-watching]) .snow-actions {right:84px}
+[data-call-room] [data-share-tile] .snow-trigger img {width:26px}
+[data-call-room] [data-focused-call] .main [data-share-tile]:not(:fullscreen) [data-stream],
+[data-call-room] [data-share-tile]:fullscreen [data-stream] {transform:translateY(-76px)}
+[data-call-room] [data-focused-call] .main [data-share-tile]:not(:fullscreen) .snow-actions,
+[data-call-room] [data-share-tile]:fullscreen .snow-actions {bottom:84px}
+@container call (max-width:480px) {
+  [data-focused-call] .main {padding-bottom:126px}
+  [data-call-room] [data-focused-call] .main [data-share-tile]:not(:fullscreen) [data-stream] {transform:none}
+  [data-call-room] [data-focused-call] .main [data-share-tile]:not(:fullscreen) .snow-actions {bottom:8px}
+}
+@container (max-width:290px) {
+  [data-share-tile] [data-stream][data-watching] > :first-child {display:none}
+}
+/* Render tooltip text in the fullscreen subtree so it stays above the video. */
+[data-call-room] [data-view-tip]:not(.back) {position:relative}
+[data-call-room] [data-view-tip]:is(:hover,:focus-visible)::after {
+  content:attr(aria-label);position:absolute;bottom:calc(100% + 8px);right:0;
+  pointer-events:none;z-index:9999;background:#101116;color:#fff;padding:6px 10px;
+  box-shadow:0 3px 12px #0005;border:1px solid #ffffff1a;border-radius:8px;
+  font-family:inherit;font-weight:700;font-size:12px;line-height:1.35;
+  white-space:nowrap;letter-spacing:normal
+}
+[data-call-room] .back[data-view-tip]::after {top:calc(100% + 8px);bottom:auto}
+[data-call-room] :is(.call-start,.top-controls) [data-view-tip]::after {right:auto;left:0}
+[data-call-room] [data-share-tile]:has([data-watching]) .snow-actions [data-view-tip]::after {right:50%;transform:translateX(50%)}
 [data-call-room][data-idle] [data-hud]:not(:hover,:focus-within,:has([data-on],.menu)) > * {pointer-events:none}
 @container call (max-width:395px) {
   [data-call-room] [data-voice-grid] {padding-bottom:126px}

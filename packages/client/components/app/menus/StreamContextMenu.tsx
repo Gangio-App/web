@@ -120,7 +120,7 @@ export function StreamContextMenu(props: {
           icon={icon(props.stopped ? "visibility" : "visibility_off")}
           onClick={() => props.onToggleWatch?.()}
         >
-          {props.stopped ? <Trans>Watch stream</Trans> : "Stop watching"}
+          {props.stopped ? <Trans>Watch stream</Trans> : <Trans>Stop watching</Trans>}
         </ContextMenuButton>
       </Show>
       <ContextMenuDivider />

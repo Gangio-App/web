@@ -16971,3 +16971,6 @@ msgstr "Восстановить тему"
 
 msgid "Could not save your theme. Check your balance and try again."
 msgstr "Не удалось сохранить тему. Проверьте баланс и попробуйте ещё раз."
+
+msgid "Stop watching"
+msgstr "Прекратить просмотр"

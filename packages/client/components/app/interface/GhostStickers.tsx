@@ -124,7 +124,7 @@ export function GhostPicker(props: { send: (index: number, receipt: string) => v
     onCleanup(() => { observer.disconnect(); panel.removeEventListener("toggle", toggle); });
   });
   return <>
-    <button class="snow-trigger" type="button" ref={trigger} title={t`Stickers`} aria-label={t`Stickers`}
+    <button class="snow-trigger" type="button" ref={trigger} title={props.mascot ? undefined : t`Stickers`} data-view-tip={props.mascot ? "" : undefined} aria-label={t`Stickers`}
       disabled={props.disabled} aria-expanded={open()} onClick={e => {
         e.stopPropagation();
         panel.togglePopover();

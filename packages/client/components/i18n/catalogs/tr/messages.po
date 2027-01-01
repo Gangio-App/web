@@ -17777,3 +17777,6 @@ msgstr "Temayı geri yükle"
 
 msgid "Could not save your theme. Check your balance and try again."
 msgstr "Tema kaydedilemedi. Bakiyeni kontrol edip tekrar dene."
+
+msgid "Stop watching"
+msgstr "İzlemeyi bırak"

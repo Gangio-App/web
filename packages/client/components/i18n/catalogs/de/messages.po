@@ -16971,3 +16971,6 @@ msgstr "Design wiederherstellen"
 
 msgid "Could not save your theme. Check your balance and try again."
 msgstr "Design konnte nicht gespeichert werden. Prüfe dein Guthaben und versuche es erneut."
+
+msgid "Stop watching"
+msgstr "Zuschauen beenden"

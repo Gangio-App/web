@@ -17904,3 +17904,6 @@ msgstr "Restore theme"
 
 msgid "Could not save your theme. Check your balance and try again."
 msgstr "Could not save your theme. Check your balance and try again."
+
+msgid "Stop watching"
+msgstr "Stop watching"

@@ -16971,3 +16971,6 @@ msgstr "Przywróć motyw"
 
 msgid "Could not save your theme. Check your balance and try again."
 msgstr "Nie udało się zapisać motywu. Sprawdź saldo i spróbuj ponownie."
+
+msgid "Stop watching"
+msgstr "Przestań oglądać"
