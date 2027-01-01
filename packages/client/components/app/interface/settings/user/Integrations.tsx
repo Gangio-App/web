@@ -1,3 +1,4 @@
+import { kickPost, useKick } from "@revolt/common/lib/kick";
 import spotifyLogo from "../../../../../assets/socials/spotify.svg?url";
 import steamLogo from "../../../../../assets/socials/steam.svg?url";
 import { spotifyAuthUrl } from "./spotifyAuth";
@@ -23,6 +24,24 @@ export function Integrations() {
   const state = useState();
   const [spotifyConnected, setSpotifyConnected] = createSignal(false);
   const [steamConnected, setSteamConnected] = createSignal(false);
+
+  const token = () => state.auth.getSession()?.token;
+  const [kickStatus, setKickStatus] = createSignal<{enabled:boolean; name:string|null}>();
+  const kick = useKick("link", token, result => setKickStatus({enabled:true, name:result.name}));
+  createEffect(() => {
+    const current = token();
+    setKickStatus(undefined);
+    if (current) void kickPost("/status", {token:current}).then(status => {
+      if (token() === current) setKickStatus(status);
+    }).catch(() => {});
+  });
+  async function unlinkKick() {
+    kick.clear();
+    try {
+      await kickPost("/disconnect", {token:token()});
+      setKickStatus({enabled:!!kickStatus()?.enabled, name:null});
+    } catch (e) { kick.fail(e); }
+  }
 
   const streamerMode = () => state.settings.getValue("privacy:streamer_mode");
   const apiUrl = import.meta.env.VITE_API_URL || "/api";
@@ -146,6 +165,16 @@ export function Integrations() {
             onConnect={linkSpotify}
             onDisconnect={disconnectSpotify}
           />
+          <Show when={kickStatus()?.enabled || kickStatus()?.name}>
+            <Connection logo="/kick.svg" name="Kick" connected={!!kickStatus()?.name}
+              hidden={!!streamerMode() || kick.waiting()}
+              text={<>
+                <Show when={kickStatus()?.name && !streamerMode()}>@{kickStatus()?.name} · </Show>
+                <Trans>Use Kick to sign in and show when you’re live in member lists.</Trans>
+              </>}
+              onConnect={kick.start} onDisconnect={unlinkKick} />
+            <kick.Feedback />
+          </Show>
           <Connection
             logo={steamLogo}
             name="Steam"

@@ -421,7 +421,7 @@ const Or = styled("div", {
   },
 });
 
-const Steam = styled("button", {
+export const Steam = styled("button", {
   base: {
     display: "flex",
     alignItems: "center",

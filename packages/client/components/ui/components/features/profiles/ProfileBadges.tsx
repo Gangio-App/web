@@ -241,9 +241,9 @@ export function applyBadgePrefs<T extends { key: string }>(list: T[], pref?: Bad
     .sort((a, b) => (rank.get(a.key) ?? Number.MAX_SAFE_INTEGER) - (rank.get(b.key) ?? Number.MAX_SAFE_INTEGER));
 }
 
-export function ProfileBadges(props: { user: User; compact?: boolean; onOpen?: () => void }) {
+export function ProfileBadges(props: { user: User; compact?: boolean; limit?: number; onOpen?: () => void }) {
   const details = useProfileDetails(() => props.user);
-  const { i18n } = useLingui();
+  const { i18n, t } = useLingui();
   const dayjs = useTime();
   const dynamicBadges = useBadgeCatalog();
 
@@ -276,10 +276,10 @@ export function ProfileBadges(props: { user: User; compact?: boolean; onOpen?: (
   };
 
   const content = (
-    <BadgeRow>
+    <BadgeRow data-limited={props.limit || undefined}>
       {/* Index, not For: the list is rebuilt whenever the user updates, and
           recreating the buttons made an open tooltip flicker */}
-      <Index each={items()}>
+      <Index each={props.limit ? items().slice(0, props.limit) : items()}>
         {(item) => (
           <button
             type="button"
@@ -307,6 +307,12 @@ export function ProfileBadges(props: { user: User; compact?: boolean; onOpen?: (
           </button>
         )}
       </Index>
+      <Show when={props.limit && items().length > props.limit}>
+        <button type="button" aria-label={t`Badges`} use:floating={{tooltip:{content:t`Badges`}}}
+          onClick={() => open(items()[props.limit!]!.key)}>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        </button>
+      </Show>
     </BadgeRow>
   );
 
@@ -352,6 +358,10 @@ const BadgeRow = styled("div", {
       cursor: "pointer",
       display: "flex",
       borderRadius: "6px",
+    },
+    "&[data-limited] button": {
+      padding: "4px", transition: "background-color .15s",
+      "&:is(:hover,:focus-visible)": { backgroundColor: "color-mix(in srgb, currentColor 12%, transparent)" },
     },
     // the image grows, not the button, so the hover area stays put
     "& button > *": { transition: "transform 0.2s cubic-bezier(.34,1.56,.64,1)" },

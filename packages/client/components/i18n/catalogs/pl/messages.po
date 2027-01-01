@@ -16905,3 +16905,30 @@ msgstr "Gwiazdki zdobywasz za rejestracje. Do nagród GC liczą się tylko potwi
 
 msgid "Join me on Gangio!"
 msgstr "Dołącz do mnie na Gangio!"
+
+msgid "Continue with Kick"
+msgstr "Kontynuuj z Kick"
+
+msgid "Live on Kick"
+msgstr "Na żywo na Kick"
+
+msgid "Use Kick to sign in and show when you’re live in member lists."
+msgstr "Loguj się przez Kick i pokazuj na listach członków, kiedy nadajesz na żywo."
+
+msgid "Sign in to Gangio first and link Kick under Settings → Connections."
+msgstr "Najpierw zaloguj się do Gangio i połącz Kick w Ustawienia → Połączenia."
+
+msgid "This account is already linked. Disconnect it first."
+msgstr "To konto jest już połączone. Najpierw je odłącz."
+
+msgid "Use your regular Gangio sign-in for this account."
+msgstr "Zaloguj się na to konto w zwykły sposób przez Gangio."
+
+msgid "Kick connection failed. Try again."
+msgstr "Nie udało się połączyć z Kick. Spróbuj ponownie."
+
+msgid "If Kick opens in another browser, paste the return code here."
+msgstr "Jeśli Kick otworzy się w innej przeglądarce, wklej tutaj otrzymany kod."
+
+msgid "Kick return code"
+msgstr "Kod potwierdzenia Kick"

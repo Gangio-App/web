@@ -5,7 +5,8 @@
   --muted:color-mix(in srgb,currentColor 75%,transparent);
   & section {border:1px solid var(--line);border-radius:20px;padding:20px;background:var(--md-sys-color-surface-container)}
   & .ref-intro {background:radial-gradient(ellipse at 92% -20%,#7445b866,transparent 58%),linear-gradient(112deg,#242039,#322564);color:white;overflow:hidden}
-  & .ref-intro img {float:right;width:clamp(60px,13cqi,88px);margin:-4px 8px 8px 18px;transform:rotate(10deg);filter:drop-shadow(0 6px 12px #bc83ff55)}
+  & .ref-coins {display:inline-flex;align-items:center;gap:4px;vertical-align:middle;white-space:nowrap}
+  & .ref-intro > img {float:right;width:clamp(60px,13cqi,88px);margin:-4px 8px 8px 18px;transform:rotate(10deg);filter:drop-shadow(0 6px 12px #bc83ff55)}
   & h2 {font-size:clamp(20px,4cqi,26px);font-weight:750;line-height:1.2;letter-spacing:-.03em}
   & p, & small {color:var(--muted);font-size:13px;line-height:1.45}
   & .ref-intro p {margin:8px 0 18px;color:#e3defc;font-size:15px}

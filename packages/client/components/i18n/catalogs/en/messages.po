@@ -17838,3 +17838,30 @@ msgstr "Stars unlock on sign-up. Coin rewards count verified invites only."
 
 msgid "Join me on Gangio!"
 msgstr "Join me on Gangio!"
+
+msgid "Continue with Kick"
+msgstr "Continue with Kick"
+
+msgid "Live on Kick"
+msgstr "Live on Kick"
+
+msgid "Use Kick to sign in and show when you’re live in member lists."
+msgstr "Use Kick to sign in and show when you’re live in member lists."
+
+msgid "Sign in to Gangio first and link Kick under Settings → Connections."
+msgstr "Sign in to Gangio first and link Kick under Settings → Connections."
+
+msgid "This account is already linked. Disconnect it first."
+msgstr "This account is already linked. Disconnect it first."
+
+msgid "Use your regular Gangio sign-in for this account."
+msgstr "Use your regular Gangio sign-in for this account."
+
+msgid "Kick connection failed. Try again."
+msgstr "Kick connection failed. Try again."
+
+msgid "If Kick opens in another browser, paste the return code here."
+msgstr "If Kick opens in another browser, paste the return code here."
+
+msgid "Kick return code"
+msgstr "Kick return code"

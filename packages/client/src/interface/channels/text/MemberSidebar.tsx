@@ -1,3 +1,4 @@
+import { useKickLive } from "@revolt/common/lib/kickLive";
 import {
   Match,
   Show,
@@ -561,6 +562,8 @@ function Member(props: { user?: User; member?: ServerMember; sharers: Set<string
 
   const u = () => (props.user ?? props.member?.user);
 
+  const kickLive = useKickLive(() => u()?.id);
+
   // Member rows are virtualised/reused. We must ignore stale async responses.
   let activityToken = 0;
 
@@ -851,6 +854,12 @@ function Member(props: { user?: User; member?: ServerMember; sharers: Set<string
                 userId={(props.user ?? props.member?.user)?.id}
               />
             </FitText>
+            <Show when={kickLive()}>
+              <Tooltip placement="top" content={t`Live on Kick`}>
+                <img src="/kick.svg" width={15} height={15} alt={t`Live on Kick`}
+                  style={{display:"block","min-width":"15px"}} />
+              </Tooltip>
+            </Show>
             <Show when={(props.user ?? props.member?.user)?.bot}>
               <BotTag userId={(props.user ?? props.member?.user)?.id} />
             </Show>

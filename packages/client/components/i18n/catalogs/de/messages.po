@@ -16905,3 +16905,30 @@ msgstr "Sterne gibt es bei der Registrierung. Für GC zählen nur bestätigte Ei
 
 msgid "Join me on Gangio!"
 msgstr "Komm zu mir auf Gangio!"
+
+msgid "Continue with Kick"
+msgstr "Mit Kick fortfahren"
+
+msgid "Live on Kick"
+msgstr "Live auf Kick"
+
+msgid "Use Kick to sign in and show when you’re live in member lists."
+msgstr "Melde dich mit Kick an und zeige in Mitgliederlisten, wenn du live bist."
+
+msgid "Sign in to Gangio first and link Kick under Settings → Connections."
+msgstr "Melde dich zuerst bei Gangio an und verknüpfe Kick unter Einstellungen → Verbindungen."
+
+msgid "This account is already linked. Disconnect it first."
+msgstr "Dieses Konto ist bereits verknüpft. Trenne es zuerst."
+
+msgid "Use your regular Gangio sign-in for this account."
+msgstr "Melde dich für dieses Konto wie gewohnt bei Gangio an."
+
+msgid "Kick connection failed. Try again."
+msgstr "Verbindung mit Kick fehlgeschlagen. Versuche es erneut."
+
+msgid "If Kick opens in another browser, paste the return code here."
+msgstr "Wenn sich Kick in einem anderen Browser öffnet, füge hier den Code ein."
+
+msgid "Kick return code"
+msgstr "Kick-Bestätigungscode"

@@ -8,6 +8,7 @@ import { Avatar, CircularProgress } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import { EmptyNote, IconAction, SearchBox } from "../_layout/Fields";
 import { RowButton, SettingsCard } from "../_layout/Rows";
+import { floating as attachFloating } from "@revolt/ui/directives";
 import "./moderation.css";
 
 const page = 40;
@@ -113,19 +114,22 @@ export function Moderation(props: { server: Server }) {
                     <Show when={manage()}>
                       <div class="mr-actions" role="group" aria-label={m.displayName}>
                         <Show when={props.server.havePermission("TimeoutMembers")}>
-                          <IconAction aria-label={timeoutLabel()} use:floating={{tooltip:{content:timeoutLabel()}}}
+                          <IconAction aria-label={timeoutLabel()} data-tooltip-layer="9999"
+                            ref={(el: HTMLElement) => attachFloating(el, () => ({ tooltip: { placement: "top", content: timeoutLabel() } }))}
                             onClick={() => openModal({type:"timeout_member", member:m})}>
                             <Symbol size={19}>timer</Symbol>
                           </IconAction>
                         </Show>
                         <Show when={props.server.havePermission("KickMembers")}>
-                          <IconAction aria-label={t`Kick`} use:floating={{tooltip:{content:t`Kick`}}}
+                          <IconAction aria-label={t`Kick`} data-tooltip-layer="9999"
+                            ref={(el: HTMLElement) => attachFloating(el, () => ({ tooltip: { placement: "top", content: t`Kick` } }))}
                             onClick={() => openModal({type:"kick_member", member:m})}>
                             <Symbol size={19}>person_remove</Symbol>
                           </IconAction>
                         </Show>
                         <Show when={props.server.havePermission("BanMembers")}>
-                          <IconAction data-danger="" aria-label={t`Ban`} use:floating={{tooltip:{content:t`Ban`}}}
+                          <IconAction data-danger="" aria-label={t`Ban`} data-tooltip-layer="9999"
+                            ref={(el: HTMLElement) => attachFloating(el, () => ({ tooltip: { placement: "top", content: t`Ban` } }))}
                             onClick={() => openModal({type:"ban_member", member:m})}>
                             <Symbol size={19}>block</Symbol>
                           </IconAction>

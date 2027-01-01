@@ -25,7 +25,8 @@ import { useState } from "@revolt/state";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import { FlowTitle } from "./Flow";
 import { Fields, Form } from "./Form";
-import { AltLink, Primary, SteamLogin, openSteamLogin } from "./AuthUI";
+import { kickBase, useKick } from "@revolt/common/lib/kick";
+import { AltLink, Primary, Steam, SteamLogin, openSteamLogin } from "./AuthUI";
 import { MfaRequest, MfaStep } from "./MfaStep";
 
 /**
@@ -71,6 +72,13 @@ export default function FlowLogin() {
   const { lifecycle, isLoggedIn, login, selectUsername } = useClientLifecycle();
   const [searchParams] = useSearchParams();
 
+  const [kickEnabled, setKickEnabled] = createSignal(false);
+  void fetch(kickBase + "/config").then(r => r.json()).then(data => setKickEnabled(data.enabled === true)).catch(() => {});
+  const kick = useKick("login", () => undefined, ({session}) => {
+    const createdSession = { ...session, valid: false };
+    state.auth.setSession(createdSession);
+    lifecycle.transition({type: TransitionType.LoginUncached, session: createdSession});
+  });
   const steamError = () => searchParams.error === "steam_internal_error";
 
   // Set while the account asks for a second factor
@@ -277,6 +285,12 @@ export default function FlowLogin() {
             </AltLink>
 
             <SteamLogin onClick={openSteamLogin} />
+            <Show when={kickEnabled()}>
+              <Steam type="button" disabled={kick.waiting() || pending()} onClick={kick.start}>
+                <img src="/kick.svg" alt="" /><Trans>Continue with Kick</Trans>
+              </Steam>
+              <kick.Feedback />
+            </Show>
           </>
         }
       >

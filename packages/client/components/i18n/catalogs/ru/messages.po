@@ -16905,3 +16905,30 @@ msgstr "Звёзды открываются при регистрации дру
 
 msgid "Join me on Gangio!"
 msgstr "Присоединяйся ко мне в Gangio!"
+
+msgid "Continue with Kick"
+msgstr "Продолжить с Kick"
+
+msgid "Live on Kick"
+msgstr "В эфире на Kick"
+
+msgid "Use Kick to sign in and show when you’re live in member lists."
+msgstr "Входите через Kick и показывайте в списках участников, когда вы в эфире."
+
+msgid "Sign in to Gangio first and link Kick under Settings → Connections."
+msgstr "Сначала войдите в Gangio и привяжите Kick в разделе Настройки → Подключения."
+
+msgid "This account is already linked. Disconnect it first."
+msgstr "Этот аккаунт уже привязан. Сначала отвяжите его."
+
+msgid "Use your regular Gangio sign-in for this account."
+msgstr "Войдите в этот аккаунт обычным способом через Gangio."
+
+msgid "Kick connection failed. Try again."
+msgstr "Не удалось подключиться к Kick. Попробуйте ещё раз."
+
+msgid "If Kick opens in another browser, paste the return code here."
+msgstr "Если Kick откроется в другом браузере, вставьте код сюда."
+
+msgid "Kick return code"
+msgstr "Код подтверждения Kick"

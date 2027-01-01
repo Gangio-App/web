@@ -17711,3 +17711,30 @@ msgstr "Gangio’da bana katıl!"
 
 msgid "Show more"
 msgstr "Daha fazla göster"
+
+msgid "Continue with Kick"
+msgstr "Kick ile devam et"
+
+msgid "Live on Kick"
+msgstr "Kick’te canlı yayında"
+
+msgid "Use Kick to sign in and show when you’re live in member lists."
+msgstr "Kick ile giriş yap ve canlı yayında olduğunu üye listelerinde göster."
+
+msgid "Sign in to Gangio first and link Kick under Settings → Connections."
+msgstr "Önce Gangio’ya giriş yap ve Ayarlar → Bağlantılar’dan Kick hesabını bağla."
+
+msgid "This account is already linked. Disconnect it first."
+msgstr "Bu hesap zaten bağlı. Önce bağlantıyı kes."
+
+msgid "Use your regular Gangio sign-in for this account."
+msgstr "Bu hesap için normal Gangio girişini kullan."
+
+msgid "Kick connection failed. Try again."
+msgstr "Kick bağlantısı başarısız oldu. Tekrar dene."
+
+msgid "If Kick opens in another browser, paste the return code here."
+msgstr "Kick başka bir tarayıcıda açılırsa aldığın kodu buraya yapıştır."
+
+msgid "Kick return code"
+msgstr "Kick bağlantı kodu"

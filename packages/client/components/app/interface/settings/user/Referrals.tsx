@@ -3,6 +3,7 @@ import { For, Match, Show, Switch, createResource, createSignal } from "solid-js
 import { Trans, useLingui } from "@lingui-solid/solid/macro";
 import "./referrals.css";
 
+import { GangCoin } from "@revolt/app/interface/GangCoin";
 import { useClient } from "@revolt/client";
 import { useState } from "@revolt/state";
 import { CircularProgress } from "@revolt/ui";
@@ -120,6 +121,13 @@ export function Referrals() {
     return Math.max(0, Math.min(100, Math.round((done / total) * 100)));
   };
 
+  const rewardText = (text: string) => (
+    <For each={text.split(/(\d+ GC|\bGC\b)/g)}>{part =>
+      /^(\d+ )?GC$/.test(part)
+        ? <span class="ref-coins">{part.slice(0, -2).trim()}<GangCoin size={16} /></span>
+        : part
+    }</For>
+  );
   const paid = (threshold: number) => data()?.rewards?.paid.includes(threshold);
   const icon = (m: Milestone) => [1,3,5,10,25].includes(m.referral_threshold)
     ? "/referral-stars/" + m.referral_threshold + ".svg"
@@ -129,7 +137,7 @@ export function Referrals() {
       <section class="ref-intro">
         <img src="/referral-stars/25.svg" alt="" />
         <h2><Trans>Invite friends to Gangio</Trans></h2>
-        <p><Trans>Earn 150 GC per verified invite and 200 GC for each star.</Trans></p>
+        <p>{rewardText(t`Earn 150 GC per verified invite and 200 GC for each star.`)}</p>
         <div class="ref-link">
           <input aria-label={t`Your link`} readOnly value={referralLink()} onFocus={e => e.currentTarget.select()} />
           <RowButton type="button" disabled={!referralLink()} data-kind="primary" onClick={copyLink}>
@@ -148,7 +156,7 @@ export function Referrals() {
             <section class="ref-totals">
               <div><small><Trans>People referred</Trans></small><strong>{d().count}</strong></div>
               <div><small><Trans>Verified invites</Trans></small><strong>{d().rewards?.verified ?? "—"}</strong></div>
-              <div><small><Trans>Star bonuses</Trans></small><strong>{d().rewards ? d().rewards!.paid.length * 200 + " GC" : "—"}</strong></div>
+              <div><small><Trans>Star bonuses</Trans></small><strong>{d().rewards ? <span class="ref-coins">{d().rewards!.paid.length * 200}<GangCoin size={20} /></span> : "—"}</strong></div>
             </section>
             <section class="ref-track">
               <div class="ref-next">
@@ -166,12 +174,12 @@ export function Referrals() {
                     <strong>{milestoneName(m)}</strong>
                     <small><Symbol size={15}>{m.referral_threshold <= d().count ? "check_circle" : "group"}</Symbol>{m.referral_threshold}</small>
                     <b data-paid={!!paid(m.referral_threshold)}>
-                      <Show when={paid(m.referral_threshold)}><Symbol size={14}>check</Symbol></Show>+200 GC
+                      <Show when={paid(m.referral_threshold)}><Symbol size={14}>check</Symbol></Show>+200 <GangCoin size={15} />
                     </b>
                   </div>
                 )}</For>
               </div>
-              <p><Trans>Stars unlock on sign-up. Coin rewards count verified invites only.</Trans></p>
+              <p>{rewardText(t`Stars unlock on sign-up. Coin rewards count verified invites only.`)}</p>
               <Show when={!d().rewards}>
                 <RowButton onClick={() => refetch()}><Trans>Retry</Trans></RowButton>
               </Show>

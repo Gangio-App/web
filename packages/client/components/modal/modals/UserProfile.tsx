@@ -1,3 +1,4 @@
+import { ProfileConnections } from "./ProfileConnections";
 import { AccountNotice } from "@revolt/ui/components/floating/AccountNotice";
 import { gameIconFor } from "@revolt/common/lib/gameIcons";
 import { played } from "@revolt/ui/components/features/profiles/ProfileActivity";
@@ -447,7 +448,7 @@ export function UserProfileModal(
                 <Show when={!limited()}><ServerTag userId={props.user.id} /></Show>
               </UsernameText>
               <Show when={!limited()}><BadgeList>
-                <Profile.Badges user={props.user} compact />
+                <Profile.Badges user={props.user} compact limit={6} />
               </BadgeList></Show>
               <AccountNotice flags={props.user.flags} />
             </IdentitySection>
@@ -563,16 +564,12 @@ export function UserProfileModal(
             </Show>
 
             <Show when={!limited()}>
-            <InfoBlock>
-              <SectionLabel>{t`Member Since`}</SectionLabel>
-              <BioText>
-                {props.user.createdAt.toLocaleDateString(undefined, {
-                  year: "numeric",
-                  month: "short",
-                  day: "numeric",
-                })}
-              </BioText>
-            </InfoBlock>
+            <Show when={!props.user.self}>
+              <Profile.Note userId={props.user.id} />
+            </Show>
+            <Show when={!props.user.bot}>
+              <ProfileConnections userId={props.user.id} activityLoaded={activityQuery.isFetchedAfterMount} />
+            </Show>
 
             <Show when={props.user.self || (wishlistQuery.data && wishlistQuery.data.items.length > 0)}>
               <WishlistGroup
@@ -630,9 +627,6 @@ export function UserProfileModal(
               </WishlistGroup>
             </Show>
 
-            <Show when={!props.user.self}>
-              <Profile.Note userId={props.user.id} />
-            </Show>
             </Show>
           </LeftContent>
         </LeftPanel>

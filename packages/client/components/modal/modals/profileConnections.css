@@ -1,0 +1,22 @@
+.profile-connections {
+  & h3 { font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.65;margin-bottom:6px; }
+  & .linked-row, & .linked-account, & button, & header { display:flex;align-items:center;gap:4px; }
+  & .linked-row { flex-wrap:wrap;gap:3px; }
+  & .linked-account, & button {
+    color:inherit;cursor:pointer;text-decoration:none;border-radius:9px;padding:6px;transition:background-color .15s;
+    &:is(:hover,:focus-visible) {background-color:color-mix(in srgb,currentColor 12%,transparent)}
+  }
+  & .linked-account {color:var(--md-sys-color-primary)}
+  & .linked-account img {width:21px;height:21px;object-fit:contain}
+  & dialog {
+    margin:auto;padding:0;width:min(380px,92vw);max-height:75dvh;overflow:auto;
+    color:var(--md-sys-color-on-surface);background:var(--md-sys-color-surface-container);
+    border:1px solid var(--gangio-divider);border-radius:20px;box-shadow:0 16px 50px #0005;
+    &::backdrop {background:#08081299}
+    & > div {padding:16px}
+    & header {justify-content:space-between;margin-bottom:10px}
+    & .linked-account {padding:10px;gap:12px}
+    & .linked-account > span {display:grid;flex:1;overflow-wrap:anywhere;color:var(--md-sys-color-on-surface)}
+    & small {opacity:.72}
+  }
+}

@@ -1631,6 +1631,9 @@ export function privateProfileFor(user: {
 }
 
 export const fetchPrefs = (token: string | undefined) => socialCall<PrivacyPrefs>("prefs/get", token, {});
+export type LinkedProfile = { provider: string; name: string; url: string };
+export const profileConnections = (token: string | undefined, user: string) =>
+  socialCall<{ connections?: LinkedProfile[] }>("profile/connections", token, { user });
 export type ProfileGradient = [string, string];
 export type ProfileDetails = { gradient?: ProfileGradient | null; gifts?: number };
 export const profileDetails = (token: string | undefined, user: string) =>
