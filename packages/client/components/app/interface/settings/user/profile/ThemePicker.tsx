@@ -1,4 +1,4 @@
-import { createSignal } from "solid-js";
+import { createSignal, onCleanup, onMount } from "solid-js";
 import { useLingui } from "@lingui-solid/solid/macro";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
@@ -30,8 +30,36 @@ export function ThemePicker(props:{initial:string; label:string; change:(hex:str
     const rect = e.currentTarget.getBoundingClientRect();
     update({s:clamp((e.clientX-rect.left)/rect.width),v:clamp(1-(e.clientY-rect.top)/rect.height)});
   }
-  return <div class="theme-picker" role="group" aria-label={props.label}
-    onKeyDown={e=>{if(e.key==="Escape"){e.stopPropagation(); props.close();}}}>
+  let popup!: HTMLDialogElement;
+  onMount(() => {
+    const anchor = popup.closest("fieldset")?.querySelector(".theme-colors [aria-expanded=true]");
+    popup.showModal();
+    function position() {
+      if (!anchor) return;
+      const rect = anchor.getBoundingClientRect();
+      const {offsetWidth:w,offsetHeight:h} = popup;
+      const below = rect.bottom + 10;
+      const above = rect.top - h - 10;
+      const top = below+h <= innerHeight-12 ? below : above>=12 ? above : (innerHeight-h)/2;
+      popup.style.left = Math.max(12,Math.min(rect.left,innerWidth-w-12))+"px";
+      popup.style.top = Math.max(12,top)+"px";
+    }
+    position();
+    window.addEventListener("resize",position);
+    onCleanup(()=>{
+      window.removeEventListener("resize",position);
+      popup.close();
+    });
+  });
+  return <dialog ref={popup} class="theme-picker" aria-label={props.label}
+    onPointerDown={e=>{
+      if(e.target!==popup)return;
+      const r=popup.getBoundingClientRect();
+      if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) props.close();
+    }}
+    onCancel={e=>{e.preventDefault();props.close();}}
+    onKeyDown={e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();props.close();}}}>
+    <strong>{props.label}</strong>
     <div class="shade" role="slider" tabIndex={0} aria-label={props.label}
       aria-valuenow={Math.round(color().v*100)} aria-valuetext={hex()}
       style={{"background-color":"hsl("+color().h+" 100% 50%)"}}
@@ -60,5 +88,5 @@ export function ThemePicker(props:{initial:string; label:string; change:(hex:str
         onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();e.currentTarget.blur();}}}/>
       <button type="button" aria-label={t`Close`} onClick={props.close}><Symbol size={18}>check</Symbol></button>
     </div>
-  </div>;
+  </dialog>;
 }
